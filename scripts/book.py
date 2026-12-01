@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from urllib.parse import quote, urlencode
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
@@ -50,7 +51,6 @@ def source_actions(config, source, title, decks):
     path = source.relative_to(ROOT).as_posix()
     if subdir:
         path = f"{subdir}/{path}"
-    reference_path = quote(str(Path(path).with_name("reference.md")))
     path = quote(path)
     issue = urlencode({"title": f"[LLMSys] {title}"})
     actions = [
@@ -58,8 +58,6 @@ def source_actions(config, source, title, decks):
         ("exclamation-circle", "Report an issue", f"{repo}/issues/new?{issue}"),
         ("github", "View source", f"{repo}/blob/{branch}/{path}"),
     ]
-    if source.name == "main.md":
-        actions.append(("journal-text", "参考资料", f"{repo}/blob/{branch}/{reference_path}"))
     items = "".join(
         f'<li><a href="{html.escape(url)}"><i class="bi bi-{icon}" aria-hidden="true"></i>{label}</a></li>'
         for icon, label, url in actions
@@ -127,6 +125,35 @@ def downloads_for(directory, decks):
     )
 
 
+def sync_home():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    content = re.sub(r"^# LLMSys · 大模型系统\n+", "", readme, count=1, flags=re.M)
+    config = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
+    repo = re.search(r"^  repo-url: (\S+)", config, re.M)[1]
+    branch = re.search(r"^  repo-branch: (\S+)", config, re.M)[1]
+    source_url = f"{repo}/blob/{branch}/"
+
+    def website_link(match):
+        path = match[1]
+        if path.endswith("/main.md"):
+            path = str(Path(path).with_name("section.qmd"))
+        elif path.endswith("/") and (ROOT / path / "reference.md").is_file():
+            path += "section.qmd#section-slide-downloads"
+        else:
+            path = source_url + quote(path)
+        return f"]({path})"
+
+    content = re.sub(r"\]\(((?:0[1-3]-[^)]+|outline\.md|config\.md|migration\.md|LICENSE-AIInfra))\)", website_link, content)
+    content = re.sub(
+        r"(^\| \*\*大纲\*\* [^\n]*\n(?:^\|[^\n]*\n)+)",
+        r"::: {.llmsys-home-outline}\n\n\1\n:::\n",
+        content, count=1, flags=re.M,
+    )
+    target = ROOT / "_home-content.md"
+    if not target.exists() or target.read_text(encoding="utf-8") != content:
+        target.write_text(content, encoding="utf-8")
+
+
 def prepare():
     entries = INDEX_ENTRY.findall((ROOT / "references.md").read_text(encoding="utf-8"))
     config = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
@@ -165,12 +192,26 @@ def prepare():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "render", "preview"])
+    parser.add_argument("command", choices=["prepare", "render", "preview", "sync-home"])
     parser.add_argument("quarto_args", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if args.command == "sync-home":
+        sync_home()
+        return 0
     if args.command != "prepare" and not shutil.which("quarto"):
         parser.exit(1, "找不到 Quarto。请安装 Quarto 并将其加入 PATH。\n")
+    if args.command == "preview" and not args.quarto_args:
+        prepare()
+        result = subprocess.call(["quarto", "render"], cwd=ROOT)
+        if result:
+            return result
+        print("本地预览：http://127.0.0.1:4200/", flush=True)
+        return subprocess.call(
+            [sys.executable, "-m", "http.server", "4200", "--bind", "127.0.0.1", "--directory", "_book"],
+            cwd=ROOT,
+        )
     prepare()
+    sync_home()
     if args.command != "prepare":
         return subprocess.call(["quarto", args.command, *args.quarto_args], cwd=ROOT)
     return 0

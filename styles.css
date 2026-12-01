@@ -553,3 +553,59 @@ summary:focus-visible {
 #quarto-document-content .source-credit p { margin: 0; }
 footer.footer { display: none; }
 #quarto-content { padding-bottom: 0; }
+
+/* Keep the outline and page actions on the same reading scale. */
+#quarto-margin-sidebar {
+  font-family: inherit;
+  color: var(--llmsys-ink);
+  font-size: .94rem;
+  line-height: 1.5;
+}
+
+#TOC .nav-link {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+#TOC .nav-link.active { font-weight: 600; }
+
+.page-navigation {
+  gap: .75rem;
+  padding-block: 1rem;
+}
+
+.page-navigation .pagination-link {
+  gap: .35rem;
+  padding: .65rem .8rem;
+  border: 0;
+  background: transparent;
+  color: var(--llmsys-accent-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-navigation .pagination-link :is(.bi, .nav-page-text) { color: inherit; }
+.page-navigation .pagination-link:is(:hover, :focus-visible) {
+  color: var(--llmsys-accent-hover);
+  background: transparent;
+  text-decoration: underline;
+}
+
+.page-navigation .pagination-link .nav-page-text::before {
+  display: block;
+  margin-bottom: .12rem;
+  color: inherit;
+  font-size: .78rem;
+  font-weight: 400;
+}
+
+.nav-page-previous .nav-page-text::before { content: "上一篇"; }
+.nav-page-next .nav-page-text::before { content: "下一篇"; }
+
+.llmsys-home-outline { overflow-x: auto; }
+.llmsys-home-outline table { width: 100%; min-width: 44rem; table-layout: fixed; }
+.llmsys-home-outline th:nth-child(1) { width: 25%; }
+.llmsys-home-outline th:nth-child(2) { width: 43%; }
+.llmsys-home-outline th:nth-child(3) { width: 23%; }
+.llmsys-home-outline th:nth-child(4) { width: 9%; }
+.llmsys-home-outline td:nth-child(n+3) { white-space: nowrap; }

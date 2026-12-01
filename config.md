@@ -1,6 +1,6 @@
 # LLMSys 构建与发布
 
-LLMSys 使用 **Quarto Website + Cosmo** 来组织在线电子书。全书 140 节各有独立页面。该配置提供可折叠的篇、章、章内分组与小节导航、站内搜索、页内目录和上一节／下一节。主格式为 HTML，可同时展示视频、公式、图片、图表和可复制的代码块。侧栏字标使用 `assets/logo-wordmark.png`，浏览器图标使用 `assets/logo-square.svg`。
+LLMSys 使用 **Quarto Website + Cosmo** 来组织在线电子书。
 
 ## 1. 安装与预览
 
@@ -13,7 +13,7 @@ quarto --version
 python3 scripts/book.py preview
 ```
 
-打开终端显示的本地地址。修改 Markdown 或添加、删除课件后，重启这条预览命令，让构建脚本重新选择正文和下载文件。用下面的命令生成静态网页。
+预览启动时构建一次，再在 http://127.0.0.1:4200/ 提供静态网页。点击章节链接时直接读取 HTML。修改 Markdown 或课件后，停止并重启预览即可刷新。需要 Quarto 的实时预览时，可运行 `python3 scripts/book.py prepare` 后执行 `quarto preview`。用下面的命令可以只构建。
 
 ```bash
 python3 scripts/book.py render
@@ -23,7 +23,7 @@ python3 scripts/book.py render
 
 ## 页面导航与外观
 
-- 顶部的 Home 和 About 分别编辑 `index.qmd` 与 `about.qmd`。左栏搜索由 Quarto 提供，在 `website.search` 配置。顶栏搜索弹窗由 `assets/navigation.js` 实现，与左栏共用生成的 `search.json`。请通过本地预览地址或发布后的网站测试搜索。
+- 首页以 `README.md` 为唯一内容来源，构建时自动同步。顶部的「贡献」页面编辑 `about.qmd`。左栏搜索由 Quarto 提供，在 `website.search` 配置。顶栏搜索弹窗由 `assets/navigation.js` 实现，与左栏共用生成的 `search.json`。请通过本地预览地址或发布后的网站测试搜索。
 - 字号、颜色和两侧导航的行距集中在 `styles.css`。在线版把原始参考条目排成类型、可点击的标题和简述，GitHub 上的 `reference.md` 保留完整 URL。
 - 右侧的 GitHub 操作指向当前渲染使用的 `main.md` 或 `reference.md`。目标仓库和分支来自 `website.repo-url` 与 `website.repo-branch`。如果电子书源码放在仓库子目录，在同一处设置 `repo-subdir`。
 
@@ -44,7 +44,7 @@ python3 scripts/book.py render
 └── 02-normalization.pptx
 ```
 
-- 没有 `main.md` 时，电子书展示 `reference.md`。存在 `main.md` 时，电子书展示正文，页面右侧提供参考资料链接。两种情况共用同一条 `section.html` 地址。
+- 没有 `main.md` 时，电子书展示 `reference.md`。存在 `main.md` 时，电子书展示正文，参考资料可从仓库目录表打开。两种情况共用同一条 `section.html` 地址。
 - 正文的 `##`、`###` 和 `####` 会按节编号自动生成层级编号。例如 1.1 的第一个二级标题是 `1.1.1`，其第一个三级标题是 `1.1.1.1`。右侧目录使用相同编号。若个别标题需要跳过编号，可在标题末尾加 `{.unnumbered}`。
 - 正文使用 Markdown 文本。页面标题和编号来自 `references.md` 的索引，正文可以直接从段落或 `##` 开始。可选的开篇一级标题会被页面标题替代。全书元数据写在 `_quarto.yml`。
 - 将课件 `.ppt`、`.pptx` 放到节根目录。右栏显示完整文件名，文末自动生成 **Materials** 下载表。**Date** 取自 PPTX 文档属性中的最后修改日期，缺失时显示 `—`。用 `01-`、`02-` 前缀调整顺序。要手工编辑文末表格或填写已确认的发布日期，在节目录创建 `downloads.md`，按 Title、Type、Date、Materials 四列填写。
@@ -134,4 +134,4 @@ git -C ../LLMSys-upload push -u origin restructure-book
 2. 在 **Actions → Publish LLMSys** 检查构建和部署。工作流在推送 `main` 时运行，也可以用 **Run workflow** 手动启动。若正式分支使用其他名称，同步修改 `.github/workflows/pages.yml` 和 `_quarto.yml` 中的分支配置。
 3. 部署成功后打开 **Settings → Pages** 提供的地址。默认项目站地址通常是 `https://zomi-chen.github.io/LLMSys/`。确认后可在 `_quarto.yml` 的 `website:` 中设置 `site-url`。
 
-提交 Markdown、图片、课件、构建脚本和配置。生成的 `section.qmd`、`_book/` 与 `.quarto/` 已由 `.gitignore` 排除。 [GitHub Pages 自定义发布工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-actions)
+若部署日志提示同一次运行有多个同名 Pages 产物，请将修复后的工作流推送到 `main`，或在最新提交上启动新的 **Publish LLMSys**。新版工作流按运行编号和尝试编号命名产物，并由部署任务读取构建任务实际使用的名称。旧提交的重试仍会使用旧工作流。

@@ -4,19 +4,4 @@ toc: false
 llmsys-section: ""
 ---
 
-《大模型系统》从大模型的计算与数据流出发，研究模型架构、计算硬件和系统软件怎样共同决定训练和推理的性能。
-
-## 从哪一篇开始
-
-| 篇 | 内容 |
-| :-- | :-- |
-| [第一篇 大模型基础](01-Foundations/01-SystemOverview/01-SystemEvolution/section.qmd) | 计算范式、模型架构、后训练、Agent、数据与评估 |
-| [第二篇 计算硬件](02-Hardware/06-Chips/01-ChipWorkloads/section.qmd) | 芯片、互联、存储、集群与超节点 |
-| [第三篇 系统软件](03-Software/10-Compilers/01-ExecutionFlow/section.qmd) | 编译器、集合通信、分布式训练、推理引擎和在线服务 |
-
-## 两个贯穿模型
-
-- **50B Dense Transformer**：用稠密模型推导训练 FLOPs、激活显存、并行通信和推理吞吐。
-- **500B-A40 MoE Transformer**：用约 5000 亿主干参数、每 token 约 400 亿名义激活主干参数的假设模型，讨论专家驻留、负载均衡和跨设备通信。
-
-[参考模型规格](model-spec.md)列出全书共用的工作负载与模型配置。
+{{< include _home-content.md >}}

@@ -1,16 +1,19 @@
 ---
-title: About
-subtitle: 关于《大模型系统》
+title: 参与贡献
 toc: false
 llmsys-section: ""
 ---
 
-《大模型系统》（LLMSys）是一本面向大模型工程实践的中文技术电子书。全书从模型计算和数据流出发，讨论支撑训练、推理和 Agent 的算法、硬件与系统软件。
+欢迎一起完善《大模型系统》的文字、课件和工程案例。
 
-## 两个贯穿模型
+## 勘误和建议
 
-**50B Dense Transformer** 用于推导稠密模型的计算量、显存和通信成本。**500B-A40 MoE Transformer** 以约 5000 亿主干参数、每 token 约 400 亿名义激活主干参数为假设，用于讨论专家路由、负载均衡和部署。
+在 [Issues](https://github.com/ZOMI-CHEN/LLMSys/issues) 留下章节编号、问题位置和可核对的出处。遇到链接或公式错误时，请附上现有内容和建议修改。
 
-## 参与贡献
+## 提交内容
 
-欢迎提供勘误、写作建议或可复核的工程资料。请在反馈中附上节编号及相关技术出处。 [LLMSys 项目仓库](https://github.com/ZOMI-CHEN/LLMSys)
+从页面右侧的 **Edit this page** 进入对应源文件，或 fork 仓库后提交 Pull Request。正文写入对应小节的 `main.md`，参考资料写入 `reference.md`。在本地运行 `python3 scripts/book.py preview`，检查公式、图片和链接。
+
+## 署名与许可
+
+迁入的内容保留原作者署名。引用和转载请标明出处，并遵循原有许可。[AIInfra 项目](https://github.com/Infrasys-AI/AIInfra/) · [原许可](https://github.com/ZOMI-CHEN/LLMSys/blob/main/LICENSE-AIInfra)
