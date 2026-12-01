@@ -10,6 +10,31 @@ document.addEventListener("DOMContentLoaded", () => {
     link.classList.toggle("llmsys-draft-link", !/\bDONE\b/i.test(link.textContent));
   }
 
+  function expandChapterGroups(chapter) {
+    for (const group of chapter.querySelectorAll(".sidebar-section.depth3.collapse")) {
+      group.classList.add("show");
+      const toggle = group.parentElement.querySelector(":scope > .sidebar-item-container .sidebar-item-toggle");
+      if (toggle) {
+        toggle.classList.remove("collapsed");
+        toggle.setAttribute("aria-expanded", "true");
+      }
+    }
+  }
+
+  for (const chapter of sidebar.querySelectorAll(".sidebar-section.depth2.collapse")) {
+    if (chapter.classList.contains("show")) expandChapterGroups(chapter);
+    chapter.addEventListener("show.bs.collapse", event => {
+      if (event.target === chapter) expandChapterGroups(chapter);
+    });
+  }
+
+  for (const credit of document.querySelectorAll("#quarto-document-content .source-credit")) {
+    const icon = document.createElement("i");
+    icon.className = "bi bi-person-fill";
+    icon.setAttribute("aria-hidden", "true");
+    credit.prepend(icon);
+  }
+
   function iconButton(className, iconName, label) {
     const button = document.createElement("button");
     button.type = "button";

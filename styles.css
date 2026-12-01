@@ -571,7 +571,9 @@ footer.footer { display: none; }
 
 .page-navigation {
   gap: .75rem;
-  padding-block: 1rem;
+  padding: 1rem .35rem;
+  background: #00857c19;
+  border-radius: .45rem;
 }
 
 .page-navigation .pagination-link {
@@ -579,12 +581,16 @@ footer.footer { display: none; }
   padding: .65rem .8rem;
   border: 0;
   background: transparent;
-  color: var(--llmsys-accent-hover);
+  color: #161c1a;
+  font-size: 1.12rem;
   font-weight: 600;
   text-decoration: none;
 }
 
-.page-navigation .pagination-link :is(.bi, .nav-page-text) { color: inherit; }
+.page-navigation .pagination-link :is(.bi, .nav-page-text, .llmsys-heading-number) {
+  color: inherit;
+}
+
 .page-navigation .pagination-link:is(:hover, :focus-visible) {
   color: var(--llmsys-accent-hover);
   background: transparent;
@@ -595,7 +601,7 @@ footer.footer { display: none; }
   display: block;
   margin-bottom: .12rem;
   color: inherit;
-  font-size: .78rem;
+  font-size: .92rem;
   font-weight: 400;
 }
 
@@ -610,29 +616,28 @@ footer.footer { display: none; }
 .llmsys-home-outline th:nth-child(4) { width: 9%; }
 .llmsys-home-outline td:nth-child(n+3) { white-space: nowrap; }
 
-.page-navigation {
-  background: #00857c0d;
-  border-radius: .45rem;
-  padding-inline: .35rem;
-}
-
-.page-navigation .pagination-link {
-  transition: scale 120ms ease;
-}
-
-.page-navigation .pagination-link:hover { scale: 1.04; }
-.nav-page-previous .pagination-link { transform-origin: left center; }
-.nav-page-next .pagination-link { transform-origin: right center; }
-
-@media (prefers-reduced-motion: reduce) {
-  .page-navigation .pagination-link { transition: none; }
-}
-
-#quarto-document-content .source-credit p {
-  display: inline-block;
-  padding: .22rem .55rem;
-  border-radius: .3rem;
+#quarto-document-content .source-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .26rem .6rem;
+  border-radius: .38rem;
   background: var(--llmsys-active);
   color: var(--llmsys-accent-hover);
   font-weight: 600;
+}
+
+#quarto-document-content .source-credit .bi {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+#quarto-document-content table tbody tr:hover > *,
+#quarto-document-content .section-deck-table tbody tr:hover > * {
+  background: #00857c19;
+  box-shadow: none;
+}
+
+#quarto-document-content figure > figcaption {
+  text-align: center;
 }
