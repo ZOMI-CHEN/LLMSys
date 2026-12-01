@@ -1,0 +1,171 @@
+const llmsysSearchIndex = new URL("../search.json", document.currentScript.src);
+
+document.addEventListener("DOMContentLoaded", () => {
+  const sidebar = document.querySelector("#quarto-sidebar");
+  const title = document.querySelector("#title-block-header");
+  const navbar = document.querySelector("#quarto-header .navbar-container");
+  if (!sidebar || !title || !navbar) return;
+
+  for (const link of sidebar.querySelectorAll(".sidebar-item:not(.sidebar-item-section) a.sidebar-item-text")) {
+    link.classList.toggle("llmsys-draft-link", !/\bDONE\b/i.test(link.textContent));
+  }
+
+  function iconButton(className, iconName, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    const icon = document.createElement("i");
+    icon.className = `bi bi-${iconName}`;
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+    return button;
+  }
+
+  const toggle = iconButton("llmsys-sidebar-toggle", "list", "切换全书目录");
+  toggle.setAttribute("aria-controls", sidebar.id);
+  const breadcrumb = title.querySelector(".quarto-title-breadcrumbs");
+  if (breadcrumb) breadcrumb.prepend(toggle);
+  else title.prepend(toggle);
+
+  function setHidden(hidden) {
+    document.body.classList.toggle("llmsys-sidebar-hidden", hidden);
+    toggle.setAttribute("aria-expanded", String(!hidden));
+    toggle.setAttribute("aria-label", hidden ? "展开全书目录" : "隐藏全书目录");
+    toggle.title = toggle.getAttribute("aria-label");
+    sessionStorage.setItem("llmsys-sidebar-hidden", String(hidden));
+  }
+  setHidden(sessionStorage.getItem("llmsys-sidebar-hidden") === "true");
+  toggle.addEventListener("click", () => setHidden(toggle.getAttribute("aria-expanded") === "true"));
+
+  const search = iconButton("llmsys-top-search", "search", "Search");
+  search.setAttribute("aria-haspopup", "dialog");
+  search.setAttribute("aria-controls", "llmsys-search-dialog");
+  navbar.querySelector(".quarto-navbar-tools").append(search);
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "llmsys-search-dialog";
+  dialog.setAttribute("aria-labelledby", "llmsys-search-label");
+  dialog.innerHTML = `
+    <div class="llmsys-search-header">
+      <label id="llmsys-search-label" for="llmsys-search-input">Search</label>
+    </div>
+    <input id="llmsys-search-input" type="search" placeholder="Search the book" autocomplete="off" autofocus>
+    <p class="llmsys-search-status" role="status"></p>
+    <ol class="llmsys-search-results"></ol>
+  `;
+  const close = iconButton("llmsys-search-close", "x-lg", "Close search");
+  dialog.querySelector(".llmsys-search-header").append(close);
+  document.body.append(dialog);
+  const input = dialog.querySelector("input");
+  const status = dialog.querySelector("[role=status]");
+  const results = dialog.querySelector("ol");
+  let index;
+  let loading;
+
+  function showResults() {
+    const terms = input.value.trim().toLowerCase().split(/\s+/u).filter(Boolean);
+    results.replaceChildren();
+    if (!terms.length) {
+      status.textContent = "";
+      return;
+    }
+    if (!index) {
+      status.textContent = loading ? "Loading search index…" : "Search index unavailable.";
+      return;
+    }
+    const matches = [];
+    for (const entry of index) {
+      if (!terms.every(term => entry.haystack.includes(term))) continue;
+      const score = terms.reduce((sum, term) => sum +
+        (entry.title.toLowerCase().includes(term) ? 3 : 0) +
+        (entry.section.toLowerCase().includes(term) ? 2 : 0), 0);
+      matches.push({ entry, score });
+    }
+    matches.sort((left, right) => right.score - left.score);
+    const visible = matches.slice(0, 12);
+    status.textContent = matches.length
+      ? `Showing ${visible.length} of ${matches.length} results`
+      : "No matching results.";
+    for (const { entry } of visible) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = new URL(entry.href, llmsysSearchIndex);
+      link.textContent = entry.section ? `${entry.title} · ${entry.section}` : entry.title;
+      const excerpt = document.createElement("small");
+      const text = entry.text.trim().replace(/\s+/gu, " ");
+      const start = Math.max(0, text.toLowerCase().indexOf(terms[0]) - 34);
+      excerpt.textContent = (start ? "…" : "") + text.slice(start, start + 140) +
+        (text.length > start + 140 ? "…" : "");
+      item.append(link, excerpt);
+      results.append(item);
+    }
+  }
+
+  function openSearch() {
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+    if (!index && !loading) {
+      loading = fetch(llmsysSearchIndex)
+        .then(response => {
+          if (!response.ok) throw new Error("Search index unavailable");
+          return response.json();
+        })
+        .then(entries => {
+          index = entries.map(({ href, title, section = "", text = "" }) => ({
+            href, title, section, text,
+            haystack: `${title} ${section} ${text}`.toLowerCase()
+          }));
+        })
+        .catch(() => {})
+        .finally(() => {
+          loading = undefined;
+          showResults();
+        });
+    }
+    showResults();
+  }
+  search.addEventListener("click", openSearch);
+  close.addEventListener("click", () => dialog.close());
+  input.addEventListener("input", showResults);
+  input.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown") return;
+    const first = results.querySelector("a");
+    if (!first) return;
+    event.preventDefault();
+    first.focus();
+  });
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      dialog.close();
+    }
+  });
+  results.addEventListener("click", event => {
+    if (event.target.closest("a")) dialog.close();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (dialog.open && event.key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dialog.close();
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openSearch();
+    }
+  }, true);
+
+  const searchBox = sidebar.querySelector(".sidebar-search");
+  if (searchBox) {
+    const keys = document.createElement("span");
+    keys.className = "llmsys-search-keys";
+    keys.setAttribute("aria-hidden", "true");
+    const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+    keys.innerHTML = `<kbd>${modifier}</kbd><span>+</span><kbd>K</kbd>`;
+    searchBox.append(keys);
+  }
+});

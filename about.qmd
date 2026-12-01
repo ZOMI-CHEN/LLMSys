@@ -1,0 +1,16 @@
+---
+title: About
+subtitle: 关于《大模型系统》
+toc: false
+llmsys-section: ""
+---
+
+《大模型系统》（LLMSys）是一本面向大模型工程实践的中文技术电子书。全书从模型计算和数据流出发，讨论支撑训练、推理和 Agent 的算法、硬件与系统软件。
+
+## 两个贯穿模型
+
+**50B Dense Transformer** 用于推导稠密模型的计算量、显存和通信成本。**500B-A40 MoE Transformer** 以约 5000 亿主干参数、每 token 约 400 亿名义激活主干参数为假设，用于讨论专家路由、负载均衡和部署。
+
+## 参与贡献
+
+欢迎提供勘误、写作建议或可复核的工程资料。请在反馈中附上节编号及相关技术出处。 [LLMSys 项目仓库](https://github.com/ZOMI-CHEN/LLMSys)

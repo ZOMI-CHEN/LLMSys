@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gold" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#a9763e"/><stop offset="1" stop-color="#d2a36c"/>
+    </linearGradient>
+    <linearGradient id="honey" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#bb8953"/><stop offset="1" stop-color="#e1b786"/>
+    </linearGradient>
+    <linearGradient id="sand" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#d3a46e"/><stop offset="1" stop-color="#efd4ad"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sand)" d="M9 42l4-2 15 8a8 8 0 0 0 8 0l15-8 4 2a4 4 0 0 1 0 7L36 59a8 8 0 0 1-8 0L9 49a4 4 0 0 1 0-7Z"/>
+  <path fill="url(#honey)" d="M9 30l4-2 15 8a8 8 0 0 0 8 0l15-8 4 2a4 4 0 0 1 0 7L36 47a8 8 0 0 1-8 0L9 37a4 4 0 0 1 0-7Z"/>
+  <path fill="url(#gold)" d="M9 18 28 8a8 8 0 0 1 8 0l19 10a4 4 0 0 1 0 7L36 35a8 8 0 0 1-8 0L9 25a4 4 0 0 1 0-7Z"/>
+</svg>

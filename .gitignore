@@ -1,0 +1,8 @@
+/_book/
+/.quarto/
+/_freeze/
+/0[1-3]-*/*/*/section.qmd
+__pycache__/
+.DS_Store
+
+**/*.quarto_ipynb
