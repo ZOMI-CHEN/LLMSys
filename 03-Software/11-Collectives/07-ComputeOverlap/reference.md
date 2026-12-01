@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.7 通算融合与通信优化
 
 **大纲范围**　Async Collective、Stream/Event、Gradient Overlap；Dispatch/Compute/Combine Pipeline、GEMM-Collective Fusion、Tile-level Overlap；通信编译、Triton-distributed、TileLink；计算与通信资源竞争、联合调度与融合优化

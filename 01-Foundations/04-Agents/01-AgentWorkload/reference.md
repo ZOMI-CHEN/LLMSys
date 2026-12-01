@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.1 Agent 计算范式
 
 **大纲范围**　Workflow 与 Agent、Agentic Reasoning；感知、推理、决策、行动与反馈；自主性、环境交互、长周期任务与计算负载

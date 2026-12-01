@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.6 RSI 与自我进化
 
 **大纲范围**　反馈改进：Self-Rewarding、Self-Refine、Reflexion；能力进化：Memory/Skill Evolution；进化搜索：AlphaEvolve；自我修改：Darwin Gödel Machine、Harness Evolution；Recursive Self-Improvement、能力增长与验证边界

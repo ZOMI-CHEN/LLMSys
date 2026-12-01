@@ -245,6 +245,10 @@
 - [14.11 多模态大模型推理](03-Software/14-Inference/11-MultimodalInference/reference.md)
 - [14.12 迭代生成与动作推理](03-Software/14-Inference/12-IterativeInference/reference.md)
 
+**并行推理**
+
+- [14.13 并行推理](03-Software/14-Inference/13-ParallelInference/reference.md)
+
 ### 第15章 分布式推理与 Agentic Infra
 
 **分布式推理**

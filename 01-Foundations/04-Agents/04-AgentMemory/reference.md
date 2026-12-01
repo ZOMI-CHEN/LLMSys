@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.4 记忆与经验学习
 
 **大纲范围**　记忆层次：Working、Episodic、Semantic、Procedural Memory；记忆机制：Write、Retrieve、Consolidate、Forget；经验反思、经验迁移、Skill Abstraction 与个性化适应

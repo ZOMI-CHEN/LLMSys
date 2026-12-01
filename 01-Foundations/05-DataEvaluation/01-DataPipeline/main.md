@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.1 数据流水线与质量控制
 
 先从数据获取到训练语料梳理流水线，再展开过滤和去重。清洗结果决定后续的数据配比与训练喂入。
@@ -5,10 +7,9 @@
 ## 大模型数据流水线与质量评价
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/06AlgoData/07DataEngineer/01DataOverview.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 在 Transformer 架构趋于同质化的今天，Scaling Law（缩放定律）的重心已从单纯的算力堆叠转移至数据质量的博弈。本节旨在揭示数据工程在构建 SOTA 级 LLM 时的核心壁垒。
@@ -276,7 +277,7 @@ NVIDIA 的 Nemotron-CC 和微软的 Phi 系列展示了极其激进的策略：�
 ## 数据解析、清洗与去重
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/06AlgoData/07DataEngineer/03DataCuration.md)
+By ZOMI
 :::
 
 数据工程是大模型训练的生命线，决定了模型能力的上限与下限。本节将深入探讨大模型数据工程的核心环节——**Data Curation（数据筛选与整理）**，聚焦代码、多语言、数学与推理、长文本、工具使用、数据真实性与可控性七大关键领域。通过理论解析与工程实践相结合的方式，帮助同学们掌握构建高质量训练数据集的核心技术和方法论。

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.10 先进封装与 Chiplet
 
 **大纲范围**　2.5D/3D、CoWoS、SoIC、Interposer、Chiplet；Die-to-Die、UCIe、Hybrid Bonding；HBM 集成、三维存算集成、带宽密度、功耗与散热

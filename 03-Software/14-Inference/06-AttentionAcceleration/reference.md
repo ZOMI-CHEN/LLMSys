@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.6 Attention 加速
 
 **大纲范围**　Prefill/Decode Attention 计算特征；FlashAttention、FlashDecoding、FlashMLA、FlashInfer；Split-KV、Online Softmax、分块计算、稀疏访问；算子融合、Attention 数据流与访存优化

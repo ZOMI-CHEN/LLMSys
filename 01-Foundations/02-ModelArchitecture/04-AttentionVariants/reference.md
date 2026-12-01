@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.4 Attention 架构演进
 
 **大纲范围**　标准 Attention 与计算复杂度；KV 共享与压缩：MHA、MQA、GQA、MLA；稀疏访问与序列压缩：Sliding Window、Block Sparse、MoBA、NSA、DSA、CSA、HCA；KV Cache 与访存成本

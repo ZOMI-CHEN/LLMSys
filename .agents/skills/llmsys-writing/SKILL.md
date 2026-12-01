@@ -29,6 +29,8 @@ description: >-
 
 识别文章标题、大纲范围、贯穿模型写作切入点（如有）、各级知识点、参考链接及阅读重点。
 
+规划标题和正文沿用目标读者熟悉的工程术语，例如「动态 batch」「Runtime」。标题直接点明要讲的技术对象和机制。首次定义及用词示例见 [writing-style.md](references/writing-style.md)。
+
 兼容现有 reference.md 的链接标记格式。仅在 PLAN / REFERENCE 或作者明确授权的修订任务中修改 reference.md；WRITE 阶段只读。
 
 reference.md 是写作范围和研究任务，而不是必须逐字复制的正文目录。可以依据技术逻辑重组、合并标题或补充必要前置知识，但不得遗漏核心知识点，也不得随意扩展到其他章节的职责范围。

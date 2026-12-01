@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.5 多 Agent 协同
 
 **大纲范围**　任务分解与角色分工、Dynamic Delegation；协同推理、知识共享、Negotiation、Arbitration；Collective Intelligence、Multi-Agent Scaling、协调成本与能力边界

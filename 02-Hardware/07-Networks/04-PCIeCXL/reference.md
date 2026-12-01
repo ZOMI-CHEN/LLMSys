@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.4 PCIe 与 CXL
 
 **大纲范围**　PCIe 5.0/6.0/7.0、Root Complex、Switch、TLP、FLIT Mode、P2P、地址映射；CXL.io、CXL.cache、CXL.mem、Memory Expansion、Memory Pooling；设备互联与内存一致性

@@ -1,10 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.4 AI 服务器与 IO
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/01AICluster/02L0L1Base/01Server.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by: ZOMI

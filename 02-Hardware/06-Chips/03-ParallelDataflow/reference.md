@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.3 并行计算与数据流
 
 **大纲范围**　计算单元：Scalar、Vector、Tensor、MAC；并行机制：SIMD、SIMT、Spatial Parallelism；计算阵列：PE Array、Systolic Array；数据流：Weight/Output/Row Stationary；矩阵分块、数据复用与计算效率

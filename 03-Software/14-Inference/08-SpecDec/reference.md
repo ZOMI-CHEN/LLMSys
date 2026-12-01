@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.8 推测解码与并行生成
 
 **大纲范围**　Draft Model、Self-Speculation、Speculative Sampling、EAGLE、MTP；Tree Verification、Token Acceptance、状态回滚；动态推测长度、接受率、验证开销与单 Token 成本优化

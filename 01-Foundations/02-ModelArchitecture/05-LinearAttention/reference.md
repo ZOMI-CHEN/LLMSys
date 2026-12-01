@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.5 Linear Attention 与混合架构
 
 **大纲范围**　Linear Attention、Delta Rule、Gated DeltaNet、KDA、Gated Attention；Full/Linear Attention 混合、State Cache；Qwen3-Next、Kimi Linear

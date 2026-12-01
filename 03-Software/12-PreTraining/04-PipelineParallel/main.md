@@ -1,10 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.4 流水线并行
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/02ParallelAdv/09PPInterleaved.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by：高亮

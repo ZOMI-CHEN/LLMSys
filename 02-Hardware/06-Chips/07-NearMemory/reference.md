@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.7 存算一体计算原理
 
 **大纲范围**　Memory Wall、Data Movement；存算融合：CIM、PIM、Near-Memory Computing；Computing-centric 与 Memory-centric 架构；存储介质：SRAM、DRAM、HBM、RRAM、Flash；算力密度、存储密度与能效

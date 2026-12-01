@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.12 光互联与交换
 
 **大纲范围**　硅光、光模块、800G/1.6T/3.2T；光电集成：LPO、NPO、CPO；光交换：OCS、MEMS、光路重构；光电混合网络、带宽密度、传输距离与能耗

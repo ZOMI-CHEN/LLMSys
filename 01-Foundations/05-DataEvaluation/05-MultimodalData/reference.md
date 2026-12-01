@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.5 多模态数据工程
 
 **大纲范围**　图文、视频、音频与交错文档；时空采样、跨模态对齐与数据合成；物理世界数据：Observation-Action Trajectory、Teleoperation、Simulation Data

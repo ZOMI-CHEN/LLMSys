@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.3 上下文与知识增强
 
 **大纲范围**　信息选择、Context Budget、Context Compaction、Context Isolation；知识增强：RAG、Agentic Retrieval；长上下文与动态知识获取

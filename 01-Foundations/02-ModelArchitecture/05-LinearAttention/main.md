@@ -1,10 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.5 Linear Attention 与混合架构
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/06AlgoData/03NewArch/02Efficient.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author：张嘉瑶

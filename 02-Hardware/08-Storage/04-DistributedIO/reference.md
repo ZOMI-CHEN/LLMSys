@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.4 分布式存储与 IO
 
 **大纲范围**　Block/File/Object Storage、Metadata、Striping、Replication、Erasure Coding；Lustre、Ceph、DeepSeek 3FS；Direct IO、Async IO、DMA、GPUDirect Storage、NVMe-oF；存储网络与端到端数据通路

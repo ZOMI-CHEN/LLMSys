@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.3 训练目标与预测机制
 
 **大纲范围**　Next-Token Prediction、Multi-Token Prediction、Masked Prediction、辅助预测与辅助损失；自回归与非自回归生成

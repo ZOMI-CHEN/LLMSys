@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.6 Checkpoint 存储与加载
 
 **大纲范围**　模型权重、Optimizer State、训练状态；Sharded Checkpoint、Async/Incremental Checkpoint；多级存储与一致性；Parallel Loading、Hierarchical Loading、Resharding；故障恢复与带宽建模

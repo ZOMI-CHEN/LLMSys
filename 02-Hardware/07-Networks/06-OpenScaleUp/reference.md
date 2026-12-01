@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.6 Scale-Up 互联演进
 
 **大纲范围**　UALink、灵衢 UnifiedBus、Scale-Up Ethernet：ESUN、SUE-T；协议语义、交换架构、流控机制、异构互联与规模扩展

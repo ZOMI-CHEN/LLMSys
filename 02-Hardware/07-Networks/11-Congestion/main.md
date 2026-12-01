@@ -1,10 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.11 网络传输与拥塞控制
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/02NetworkComm/03Lossless.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by: 焦方正

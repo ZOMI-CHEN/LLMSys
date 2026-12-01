@@ -1,12 +1,13 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.11 分布式训练控制与执行
 
 以可靠性正文为起点，沿训练任务的启动、监控、故障处理和恢复组织本节。训练框架与分布式控制的资料见本节参考页。
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/03TrainAcceler/Code02GradCheck.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 本文将探讨深度学习训练过程中的内存瓶颈问题，重点介绍梯度检查点技术及其实现。通过实际代码演示，我们将展示如何通过重计算策略减少内存占用，并分析内存与计算之间的权衡关系。

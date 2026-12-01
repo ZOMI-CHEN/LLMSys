@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.1 分布式计算与通信
 
 **大纲范围**　参考模型的多设备张量分布；局部计算与全局结果、通信依赖与同步关系；Rank、Process Group；集合通信的输入输出语义、通信量、Algorithm Bandwidth、Bus Bandwidth、执行时间与性能下界

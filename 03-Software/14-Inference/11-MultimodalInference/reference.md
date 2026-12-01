@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.11 多模态大模型推理
 
 **大纲范围**　VLM、Omni、Vision/Audio/Video Encoder；多模态 Token、Encoder Cache、跨模态计算、变长输入；Streaming Audio、Speech-to-Speech；多模态流式调度、Encoder 与 Backbone 解耦及异构执行

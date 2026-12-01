@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.5 AI 机柜结构
 
 **大纲范围**　Rack-Scale Architecture、Compute Tray、Switch Tray、Backplane、Blind Mate、Busbar；机柜空间、承重、线缆组织、信号完整性与可维护性

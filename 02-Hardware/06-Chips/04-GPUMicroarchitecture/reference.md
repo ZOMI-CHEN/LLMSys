@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.4 GPU 微架构
 
 **大纲范围**　SM、Warp、Warp Scheduler、Register File、CUDA Core、Tensor Core；Shared Memory/L1、Tensor Memory、Load/Store、TMA；Instruction Pipeline、Occupancy 与异步执行

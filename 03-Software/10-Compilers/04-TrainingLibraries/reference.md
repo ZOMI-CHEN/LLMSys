@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.4 训练算子库与框架适配
 
 **大纲范围**　PyTorch Backend、ATen、Dispatcher、Dispatch Key；前向与反向算子、Autograd、Autocast；Custom Operator、算子注册、算子分解、Fallback；算子库交付、算子覆盖与硬件适配

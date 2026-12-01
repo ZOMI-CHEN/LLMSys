@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.4 Rollout 推理加速
 
 **大纲范围**　Parallel Rollout、Group Sampling、Shared Prefix；Continuous Batching、Speculative Decoding 在 RL 中的应用；Long-CoT Rollout、长尾生成、Tail Batching、Partial Rollout、RollPacker；采样并行、有效轨迹生成与推理吞吐优化

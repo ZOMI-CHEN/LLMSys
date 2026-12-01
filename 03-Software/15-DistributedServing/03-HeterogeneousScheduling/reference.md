@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.3 异构推理与调度
 
 **大纲范围**　GPU、NPU 与数字存算异构资源池；模型状态兼容、KV/Activation 数据传输、跨设备内存访问；计算任务分配、拓扑感知调度、缓存感知路由、动态负载均衡；异构计算协同与服务成本优化

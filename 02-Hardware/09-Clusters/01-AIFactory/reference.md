@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.1 HPC 到 AI 数据中心
 
 **大纲范围**　HPC、Supercomputer、AI Cluster、AI Factory；计算集群演进、系统分层与建设模式；计算、通信、存储、供电与散热协同

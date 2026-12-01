@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.1 存储墙与分层架构
 
 **大纲范围**　50B Dense、500B-A40 MoE；训练状态、模型权重、激活值、KV Cache 与任务状态；数据生命周期、访问频率与局部性；Capacity/Bandwidth/Latency/IO Wall；Hot/Warm/Cold Data、Data Placement、Caching、Prefetch、Offload；数据分层与搬移成本

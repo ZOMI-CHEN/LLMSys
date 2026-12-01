@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.1 大模型推理执行流程
 
 **大纲范围**　从输入请求到输出 Token；Prefill 与 Decode 的逐层执行、张量形状、KV 状态生成与更新；Logits Processing、Temperature、Top-k、Top-p、Structured Output 与流式输出；50B Dense、500B-A40 MoE 的大小 Batch 计算与访存分析；推理时延组成、资源消耗与成本瓶颈

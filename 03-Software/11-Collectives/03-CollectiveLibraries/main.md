@@ -1,9 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.3 集合通信库架构
 
 ## NCCL 整体架构
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/04CommLibrary/04NCCLIntro.md)
+By ZOMI
 :::
 
 Author by: 刘军
@@ -288,7 +290,7 @@ NCCL 系列之深入理解内部原理和运行机制，[https://mp.weixin.qq.co
 ## XCCL 与异构通信
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/04CommLibrary/02XCCL.md)
+By ZOMI
 :::
 
 Author by: 刘军

@@ -2,11 +2,11 @@
   <img src="assets/logo-wordmark.png" alt="LLMSys 标志" width="380">
 </p>
 
-# LLMSys · 大模型系统
+# 
 
 文字内容和课件正在逐节更新，欢迎参与维护、提出勘误和补充工程案例。
 
-[在线阅读](https://zomi-chen.github.io/LLMSys/) · [B 站 ZOMI 酱](https://space.bilibili.com/517221395) · [YouTube](https://www.youtube.com/@ZOMI666) · [全书大纲](outline.md) · [构建与发布](config.md)
+[在线阅读](https://zomi-chen.github.io/LLMSys/) · [B 站 ZOMI 酱](https://space.bilibili.com/517221395) · [YouTube](https://www.youtube.com/@ZOMI666) · [构建与发布](config.md)
 
 ## 课程背景
 
@@ -226,6 +226,7 @@
 | 推理加速算法 | 14.10 长上下文与混合架构推理 | [参考](03-Software/14-Inference/10-LongContext/reference.md) | 有资料 |
 | 多模态与新型模型推理 | 14.11 多模态大模型推理 | [参考](03-Software/14-Inference/11-MultimodalInference/reference.md) | 有资料 |
 | 多模态与新型模型推理 | 14.12 迭代生成与动作推理 | [参考](03-Software/14-Inference/12-IterativeInference/reference.md) | 待补 |
+| 并行推理 | 14.13 并行推理 | [参考](03-Software/14-Inference/13-ParallelInference/reference.md) | 待补 |
 
 #### 第15章 分布式推理与 Agentic Infra
 

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.5 上下文并行
 
 **大纲范围**　CP、Ring Attention、Ulysses、Dynamic CP；Variable-length Training、Sequence Packing、Attention Load Balance；序列切分、Attention 通信、长上下文计算与混合架构并行

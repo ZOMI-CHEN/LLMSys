@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.5 GPU 宏架构
 
 **大纲范围**　GPC、TPC、SM Cluster、全局任务调度；L2 Cache、HBM Interface、Memory Controller；NoC、Crossbar、GPU IO；以 NVIDIA Hopper、Blackwell、Rubin 为例分析架构演进

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.4 流水线并行
 
 **大纲范围**　PP、Microbatch、GPipe、1F1B、Interleaved Pipeline、Zero Bubble、DualPipe；Pipeline Bubble、Stage Balance、激活存储；流水线调度算法、双向流水线与通算重叠

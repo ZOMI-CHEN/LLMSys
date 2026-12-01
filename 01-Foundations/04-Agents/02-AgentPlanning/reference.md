@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.2 任务规划与推理决策
 
 **大纲范围**　任务规划：Task Decomposition、Plan-and-Execute；推理与行动：ReAct、Action Selection；推理搜索：Tree of Thoughts、LATS、Best-of-N；反馈决策：Verification、Replanning；长程规划与动态计算预算

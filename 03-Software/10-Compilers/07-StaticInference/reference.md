@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.7 静态推理图编译
 
 **大纲范围**　模型转换：torch.export、ONNX、Graph IR；图规范化：算子分解、Functionalization、Shape Inference；全图优化：常量折叠、算子融合、Layout Transformation、量化适配、图分区；AOT 编译与可执行图生成

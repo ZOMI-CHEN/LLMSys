@@ -1,13 +1,15 @@
 """Prepare, render, or preview the LLMSys Quarto book."""
 import argparse
 from datetime import datetime
+from functools import partial
 import html
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
+import signal
 from urllib.parse import quote, urlencode
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
@@ -154,6 +156,22 @@ def sync_home():
         target.write_text(content, encoding="utf-8")
 
 
+COPYRIGHT = "<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->"
+
+
+def normalize_article(path):
+    original = path.read_text(encoding="utf-8-sig")
+    content = re.sub(r"^<!--\s*Copyright © ZOMI[^\n]*-->[ \t]*\n?", "", original, flags=re.M)
+    content = re.sub(
+        r"(^:::[ \t]+\{\.source-credit\}[ \t]*\nBy ZOMI)[ \t]*·[ \t]*\[AIInfra 原文\]\([^\n]*\)[ \t]*$",
+        r"\1", content, flags=re.M,
+    ).lstrip("\n")
+    normalized = COPYRIGHT + "\n\n" + content
+    if normalized != original:
+        path.write_text(normalized, encoding="utf-8")
+    return content
+
+
 def prepare():
     entries = INDEX_ENTRY.findall((ROOT / "references.md").read_text(encoding="utf-8"))
     config = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
@@ -166,10 +184,14 @@ def prepare():
         reference = ROOT / path
         main = reference.with_name("main.md")
         source = main if main.is_file() else reference
-        content = source.read_text(encoding="utf-8-sig").lstrip("\n")
+        reference_content = normalize_article(reference)
+        content = normalize_article(main) if source == main else reference_content
         if content.startswith("---\n"):
             raise SystemExit(f"{source.relative_to(ROOT)} 请使用正文 Markdown，页面元数据由构建脚本生成。")
-        content = re.sub(r"^# [^\n]+\n+", "", content, count=1)
+        content = re.sub(
+            r"\A((?:<!--(?:(?!-->).)*-->\s*)*)#[ \t]+[^\n]+(?:\n+|$)",
+            r"\1", content, count=1, flags=re.S,
+        )
         if source == reference:
             content = reading_references(content)
         target = ROOT / page
@@ -190,6 +212,26 @@ def prepare():
     print(f"已准备 {len(outputs)} 节。", flush=True)
 
 
+def serve_preview():
+    def stop_preview(signum, frame):
+        raise KeyboardInterrupt
+
+    if hasattr(signal, "SIGTSTP"):
+        signal.signal(signal.SIGTSTP, stop_preview)
+
+    handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / "_book"))
+    try:
+        with ThreadingHTTPServer(("127.0.0.1", 4200), handler) as server:
+            print("本地预览：http://127.0.0.1:4200/（Ctrl+C 或 Ctrl+Z 退出）", flush=True)
+            server.serve_forever()
+    except KeyboardInterrupt:
+        return 0
+    except OSError as error:
+        print(f"无法启动本地预览（4200）：{error}", flush=True)
+        return 1
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["prepare", "render", "preview", "sync-home"])
@@ -198,18 +240,18 @@ def main():
     if args.command == "sync-home":
         sync_home()
         return 0
+    static_preview = args.command == "preview" and args.quarto_args in ([], ["--rebuild"])
+    if static_preview and not args.quarto_args and all(
+        (ROOT / "_book" / file).is_file() for file in ("index.html", "search.json")
+    ):
+        print("复用已生成的 HTML。更新书稿后可用 preview --rebuild。", flush=True)
+        return serve_preview()
     if args.command != "prepare" and not shutil.which("quarto"):
         parser.exit(1, "找不到 Quarto。请安装 Quarto 并将其加入 PATH。\n")
-    if args.command == "preview" and not args.quarto_args:
+    if static_preview:
         prepare()
         result = subprocess.call(["quarto", "render"], cwd=ROOT)
-        if result:
-            return result
-        print("本地预览：http://127.0.0.1:4200/", flush=True)
-        return subprocess.call(
-            [sys.executable, "-m", "http.server", "4200", "--bind", "127.0.0.1", "--directory", "_book"],
-            cwd=ROOT,
-        )
+        return result or serve_preview()
     prepare()
     sync_home()
     if args.command != "prepare":

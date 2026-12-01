@@ -1,12 +1,13 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.7 Scale-Out 网络架构
 
 先按 InfiniBand 与 Ethernet 的协议栈理解数据如何跨节点传输，再用拓扑文章解释端口组织、超额订阅和流量路径。
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/02NetworkComm/05Topology.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 author by: 张万豪

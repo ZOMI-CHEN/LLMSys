@@ -5,7 +5,6 @@ function Pandoc(doc)
     return doc
   end
 
-  local prefix = pandoc.utils.stringify(section)
   local counts = {0, 0, 0}
 
   return doc:walk({
@@ -25,9 +24,6 @@ function Pandoc(doc)
       end
 
       local number = table.concat(counts, ".", 1, depth)
-      if prefix ~= "" then
-        number = prefix .. "." .. number
-      end
       heading.content:insert(1, pandoc.Space())
       heading.content:insert(1, pandoc.Span({pandoc.Str(number)}, pandoc.Attr("", {"llmsys-heading-number"})))
       return heading

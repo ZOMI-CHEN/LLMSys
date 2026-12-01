@@ -1,7 +1,9 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.5 强化学习基础
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/04PostTrainRL/03PPO_DPO.md)
+By ZOMI
 :::
 
 ##  PPO（Proximal Policy Optimization）

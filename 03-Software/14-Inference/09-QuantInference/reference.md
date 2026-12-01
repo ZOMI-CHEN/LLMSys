@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.9 模型转换与推理量化
 
 **大纲范围**　模型结构转换、权重 Layout、目标硬件适配；量化工具架构：QuantTool、Calibration、精度选择与量化策略；量化算法：PTQ、QAT、GPTQ、AWQ、SmoothQuant；量化对象：Weight-only、Weight-Activation、KV Cache Quantization；FP8、NVFP4、MXFP4、INT4；混合精度、已有量化模型适配、权重打包、低精度计算与量化精度验证

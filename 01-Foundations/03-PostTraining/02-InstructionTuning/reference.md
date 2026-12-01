@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.2 指令微调
 
 **大纲范围**　监督学习目标、Instruction Tuning、Conversation Modeling、Loss Masking；指令遵循、多轮对话与工具调用学习

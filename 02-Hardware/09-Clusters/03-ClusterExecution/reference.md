@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.3 集群执行架构与数据流
 
 **大纲范围**　预训练、后训练与推理的集群执行流程；多网络平面：计算面、参数面、存储面、业务面、控制面与管理面；Scale-Up/Scale-Out Fabric、Storage Fabric、In-band/Out-of-Band Management；业务接入、任务分发、训推资源池、权重同步、PD 分离；多平面组网、流量隔离与端到端数据通路

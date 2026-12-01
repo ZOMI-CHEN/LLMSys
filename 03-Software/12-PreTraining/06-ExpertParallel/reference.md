@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.6 专家并行
 
 **大纲范围**　EP、Expert Tensor Parallel、Expert Placement；Router、Token Dispatch/Combine、Grouped GEMM、Expert Capacity、EPLB；稀疏计算、动态专家负载、专家并行加速与跨超节点映射

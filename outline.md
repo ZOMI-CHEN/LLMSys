@@ -318,7 +318,7 @@
 
 14.1 大模型推理执行流程（从输入请求到输出 Token；Prefill 与 Decode 的逐层执行、张量形状、KV 状态生成与更新；Logits Processing、Temperature、Top-k、Top-p、Structured Output 与流式输出；50B Dense、500B-A40 MoE 的大小 Batch 计算与访存分析；推理时延组成、资源消耗与成本瓶颈）
 
-14.2 GPU 推理架构（动态推理架构：Scheduler、Cache Manager、Model Runner、Sampler；动态 Kernel、算子库、局部图编译、CUDA Graph、Device Runtime；推理并行：TP、PP、DP、EP、CP；大 Batch 并行计算、权重复用、小 Batch 低时延执行；并行策略选择、CPU 调度开销、Host-Device 执行重叠与硬件执行；vLLM、SGLang、DeepInfer）
+14.2 GPU 推理架构（以 vLLM 为例解释动态推理：Scheduler、KV Cache Manager、Model Runner、Sampler；动态 batch、变长序列与执行元数据；单算子调度、动态 Kernel 分派与算子库；局部图编译、CUDA Graph 与 eager fallback；CPU 调度、Kernel 提交与 CPU/GPU 重叠；SGLang、DeepInfer 等 GPU 引擎的动态推理加速）
 
 14.3 存算 NPU 推理架构（静态图推理、Compiled Model、Device Runtime；模型加载、输入输出绑定、图规格选择、Dynamic Batch、Padding；权重驻留、存算阵列执行、KV Cache 管理、异构算子协同；小 Batch GEMV、大 Batch GEMM、阵列利用率、访存与能效优化；Host Runtime 与预编译图执行协同、推理调度）
 
@@ -345,6 +345,10 @@
 14.11 多模态大模型推理（VLM、Omni、Vision/Audio/Video Encoder；多模态 Token、Encoder Cache、跨模态计算、变长输入；Streaming Audio、Speech-to-Speech；多模态流式调度、Encoder 与 Backbone 解耦及异构执行）
 
 14.12 迭代生成与动作推理（Diffusion LM、Masked Diffusion、Block Diffusion；DiT、Flow Matching、迭代生成、Step Batching、特征缓存；时空并行、World Model、VLA、Action Chunking；并行生成、实时交互与动作推理）
+
+**并行推理**
+
+14.13 并行推理（推理并行：TP、PP、DP、EP、CP；权重、KV 状态与计算的分片和复制；Prefill 与 Decode 的并行配置、rank 映射与通信域；大 batch 权重复用、小 batch 低时延；显存容量、拓扑、通信与时延约束下的并行选型；50B Dense 与 500B-A40 MoE 配置案例）
 
 ### 第 15 章　分布式推理与 Agentic Infra
 
@@ -400,7 +404,7 @@
 | 11 | 集合通信语义、算法、库、通算协同与通信性能 | 7、9、10；并行策略参见 12、14 |
 | 12 | 预训练执行、多维并行、训练加速与规模化实践 | 2、5–11 |
 | 13 | 后训练资源组织、训推协同、轨迹与学习吞吐 | 3、5、8、11、12、14 |
-| 14 | 单引擎执行、请求调度、缓存、算子与模型推理加速 | 2、6、8、10、11 |
+| 14 | 单引擎执行、请求调度、缓存、算子与模型推理加速、多 GPU 并行配置 | 2、6、8、10、11 |
 | 15 | 集群推理、异构解耦、个人计算与 Agentic Infra | 4、7–9、13、14 |
 
 ### 3. 高频交叉主题的分工
@@ -411,7 +415,7 @@
 | MoE | 2.6：专家及路由算法；6.9、8.7：权重驻留与硬件/存储映射；11.6：通信及负载均衡；12.6：训练并行；14.7：推理专家执行 |
 | 低精度 | 6.2：数值格式与计算表示；10.7：图编译量化适配；12.8：训练精度与收敛；14.9：模型转换、量化算法和部署验证 |
 | KV Cache | 2.4：状态来源与复杂度；8.8：分层存储、共享及持久化；14.5：引擎内存分配与缓存管理；14.6、14.10：算子访问与状态压缩；15.2、15.3：跨资源池传输与调度 |
-| 并行与通信 | 7：网络机制与带宽；11：通信原语及库实现；12.2–12.7：训练张量切分及执行策略；14.2、14.7：推理并行；9：物理集群组织 |
+| 并行与通信 | 7：网络机制与带宽；11：通信原语及库实现；12.2–12.7：训练张量切分及执行策略；14.13：推理并行选型；14.7：MoE 专家执行；9：物理集群组织 |
 | 编译与 Runtime | 10：IR、Lowering、静态/动态编译与设备执行；14.2、14.3：引擎如何调用并组织这些能力，不重复编译器全流程 |
 | 强化学习与蒸馏 | 3：学习算法；5.3、5.4：数据生产与筛选；13：训推协同与执行效率；15.8：Agent 环境扩展与真实任务闭环 |
 | 推理与解耦 | 14：单引擎及局部调度；15.1–15.3：集群资源池、跨阶段/模块状态传输与服务成本；9.3：物理集群数据通路；13.2：后训练训推资源组织 |

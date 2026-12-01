@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.10 新架构与预测式学习
 
 **大纲范围**　状态空间：SSM、SSD、Mamba；递归状态：RWKV、RetNet；预测式表征学习：JEPA、V-JEPA、Latent Prediction；状态压缩、并行递归与潜空间建模

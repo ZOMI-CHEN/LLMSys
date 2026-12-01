@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.6 动态推理编译
 
 **大纲范围**　运行时驱动：vLLM、SGLang、llama.cpp/GGML；Kernel Dispatch、算子库调用、动态 Shape 与 Kernel Specialization；Piecewise Compilation、CUDA Graph、Compilation Cache；编译器与推理引擎协同

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.8 通信性能分析
 
 **大纲范围**　50B Dense、500B-A40 MoE；训练与推理通信量、Scale-Up/Scale-Out 带宽需求、超节点拓扑映射；NCCL Tests、有效带宽、暴露通信时间、通算重叠效率；通信瓶颈与硬件配置优化

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.8 KV Cache 存储
 
 **大纲范围**　Active KV、Prefix KV、Session KV；GPU/DRAM/SSD 分层缓存、共享存储、缓存复用与持久化；LMCache、Mooncake Store、HiCache；缓存命中率、数据搬移与重计算成本

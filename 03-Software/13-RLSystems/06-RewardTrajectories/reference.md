@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.6 奖励计算与轨迹管理
 
 **大纲范围**　Reward Model、Rule-based Reward、Verifier；Outcome/Process Reward、Reward Aggregation、Advantage；Trajectory、Logprob、动态采样、有效样本筛选；Context Budget、Trajectory Truncation、数据回流与训练样本构建

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.5 KV Cache 管理
 
 先看 KV 的分页分配、复用和回收，再用推理内存稿估算 KV 工作集。算例中的权重和临时缓冲帮助核对整机显存占用。分层存储方案见 8.8。
@@ -5,10 +7,9 @@
 ## KV Cache 管理与缓存复用
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/05Infer/02InferSpeedUp/01KVCache.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by: 张艺蓉
@@ -353,10 +354,9 @@ Ningyanggege. (2023, November 10). Large model inference memory optimization: Pa
 ## 两类模型的推理分析
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/01AICluster/04Performance/06InferenceMemory.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by: 周浩杰

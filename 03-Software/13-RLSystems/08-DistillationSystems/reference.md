@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.8 知识蒸馏系统
 
 **大纲范围**　Teacher-Student Architecture、Offline Distillation、On-Policy Distillation、Multi-Teacher Distillation、Self-Distillation；教师推理、学生采样与训练、Logit/Trajectory Transfer；教师计算复用、Top-k Logits 压缩；动态数据生成、异构计算与教师学生资源配比

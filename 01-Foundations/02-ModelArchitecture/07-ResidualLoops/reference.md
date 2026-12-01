@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.7 残差连接与循环计算
 
 **大纲范围**　残差演进：Hyper-Connections、mHC、Attention Residuals；循环计算：Loop Transformer、Recurrent Depth、Adaptive Computation；参数共享与动态深度

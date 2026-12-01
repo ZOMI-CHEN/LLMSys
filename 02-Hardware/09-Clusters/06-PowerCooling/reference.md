@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.6 供配电与散热
 
 **大纲范围**　供电体系：变压器、UPS、PDU、PSU、HVDC、800 VDC、BESS；散热体系：风冷、冷板式液冷、浸没式液冷、CDU、冷却回路；功率密度、供电效率、PUE 与 WUE

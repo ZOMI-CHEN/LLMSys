@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.9 大模型压测与集群评估
 
 **大纲范围**　50B Dense、500B-A40 MoE 的预训练、后训练与推理压测；MFU、Tokens/s、TTFT、TPOT、Goodput、Scaling Efficiency；MLPerf、集群有效算力、模型扩展线性度、能效与 TCO

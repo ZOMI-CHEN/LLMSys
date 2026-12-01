@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.9 NIC 与 DPU 架构
 
 **大纲范围**　NIC、SmartNIC、DPU、IPU；硬件架构：DMA Engine、RDMA Engine、Programmable Core、Queue Manager；数据处理：Packet Processing、Transport Offload、Storage Offload；基础设施卸载、异构数据移动与超节点协同；ConnectX、BlueField、Pensando

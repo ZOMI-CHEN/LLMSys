@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.10 网络交换芯片架构
 
 **大纲范围**　Switch ASIC、Ingress/Egress Pipeline、Switch Fabric；Packet Buffer、VOQ、Head-of-Line Blocking；Store-and-Forward、Cut-through Switching；Port Radix、Switching Capacity；SHARP、In-Network Computing

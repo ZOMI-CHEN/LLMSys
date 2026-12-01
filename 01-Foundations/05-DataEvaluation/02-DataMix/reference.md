@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.2 数据配比与训练喂入
 
 **大纲范围**　数据配比：Domain Mixing、DoReMi、RegMix；动态配比：Curriculum、Annealing、Adaptive Mixing；训练喂入：Sampling、Shuffle、Sequence Packing、Batch Construction、Token Budget

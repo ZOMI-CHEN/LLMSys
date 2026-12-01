@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.4 推理请求调度
 
 **大纲范围**　Static/Dynamic/Continuous Batching、Iteration-level Scheduling；Chunked Prefill、Token Budget、Admission Control、Preemption；大 Batch 吞吐调度、小 Batch 低时延调度、Batch Size 自适应；异步调度、静态图规格匹配、Padding 开销；SLO-aware Scheduling、吞吐与时延优化

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 1.6 贯穿全文的参考模型
 
 **大纲范围**　面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射

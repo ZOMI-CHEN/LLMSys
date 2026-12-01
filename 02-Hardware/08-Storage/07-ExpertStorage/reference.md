@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.7 模型权重与专家分层存储
 
 **大纲范围**　Weight Residency、Model Loading、Cold Start；HBM/DRAM/HBF/SSD 分层；MoE Expert Residency、Expert Cache、Offloading、Prefetch；路由感知存储与权重访问优化

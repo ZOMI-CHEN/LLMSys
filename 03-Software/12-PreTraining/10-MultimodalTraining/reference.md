@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.10 多模态与新型模型训练
 
 **大纲范围**　VLM、Omni、DiT、Diffusion LM、World Model、VLA；多模态编码与异构模块训练、变长时空序列、视频与音频负载均衡；扩散模型训练、Latent 计算、时空并行；Linear Attention/SSM 并行扫描、Action Expert 联合训练；新型模型架构与分布式训练协同

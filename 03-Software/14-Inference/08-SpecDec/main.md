@@ -1,10 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.8 推测解码与并行生成
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/05Infer/05Sampling/Code01Speculative.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 大语言模型推理面临的一个关键挑战是自回归解码过程的串行特性。每个 token 的生成都依赖于前面所有 token，导致推理速度受限。投机采样作为一种有效的推理加速技术，可以在不改变模型输出质量的前提下显著提升推理速度。这类似于写作时先快速列出大纲再仔细润色的过程，而非一边写一边反复斟酌每个词句。

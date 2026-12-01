@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.2 推理计算解耦
 
 **大纲范围**　推理阶段、模型模块与模态计算解耦；PD、AF、AE、EPD 分离；计算负载匹配、状态与中间结果传输、计算流水线；独立扩展、通信开销与资源配比

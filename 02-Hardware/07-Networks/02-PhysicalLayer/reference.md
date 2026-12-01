@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.2 互联物理层
 
 **大纲范围**　SerDes、Lane、Link、NRZ/PAM4；信号完整性、BER、FEC、CRC、Retry；Retimer、Gearbox、PCB、DAC、AEC；传输速率、距离与能耗

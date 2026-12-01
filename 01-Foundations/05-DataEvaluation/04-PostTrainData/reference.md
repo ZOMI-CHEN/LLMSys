@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.4 后训练数据与自我对话
 
 **大纲范围**　后训练数据：Instruction、Preference Pair、CoT、Rejection Sampling、Verifiable Task；自我生成与自举学习：Self-Instruct、Self-Dialogue、STaR；自我博弈：Self-Play、Absolute Zero；自我评价、数据反馈闭环与 Model Collapse

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.7 RL 训练与长轨迹优化
 
 **大纲范围**　训练序列组织：Sequence Packing、Token-balanced Batching、Response/Loss Mask；损失与梯度计算：Token-level/Sequence-level Loss、Loss Aggregation、Global Token Normalization、分布式梯度聚合；长上下文优化：Dynamic CP、Activation Recomputation；训练负载均衡、梯度计算正确性与学习稳定性

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.2 计算精度与数据格式
 
 **大纲范围**　数值表示：FP32、TF32、FP16、BF16、FP8、FP4、INT8/INT4；低精度格式：MXFP8、MXFP6、MXFP4、NVFP4；Block Scaling、累加精度与混合精度

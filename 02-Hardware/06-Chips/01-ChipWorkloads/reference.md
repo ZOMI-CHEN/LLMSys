@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.1 大模型计算负载
 
 **大纲范围**　50B Dense、500B-A40 MoE；Attention、FFN、MoE 的张量形状与计算特征；GEMM、GEMV、Reduction；前向与反向计算、大小 Batch 推理；计算量、数据复用、算术强度、算力与访存瓶颈；芯片性能上限、算力密度与能效

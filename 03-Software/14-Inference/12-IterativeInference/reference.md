@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.12 迭代生成与动作推理
 
 **大纲范围**　Diffusion LM、Masked Diffusion、Block Diffusion；DiT、Flow Matching、迭代生成、Step Batching、特征缓存；时空并行、World Model、VLA、Action Chunking；并行生成、实时交互与动作推理

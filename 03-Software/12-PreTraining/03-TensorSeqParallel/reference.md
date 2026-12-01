@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.3 张量并行与序列并行
 
 **大纲范围**　TP、SP；Column/Row Parallel、Attention 与 FFN 切分、Activation Sharding；前向与反向计算、AllGather、ReduceScatter；张量切分算法、通算重叠与硬件映射

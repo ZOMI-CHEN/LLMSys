@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.8 Agentic RL 系统
 
 **大纲范围**　真实任务与环境交互；多轮 Rollout、任务轨迹采集、反馈与验证；并行环境、异步执行、环境扩展与计算资源配比；Harnessed Agentic RL、轨迹回流与策略学习闭环

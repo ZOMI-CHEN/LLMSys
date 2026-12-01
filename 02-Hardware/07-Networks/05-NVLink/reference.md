@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.5 NVLink 与 NVSwitch
 
 **大纲范围**　NVLink 协议与代际演进、NVLink-C2C、NVLink Fusion；NVSwitch 架构、GPU P2P、内存访问语义、全互联拓扑、NVLink SHARP 与带宽分析

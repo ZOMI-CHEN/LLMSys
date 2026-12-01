@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.9 知识蒸馏与能力迁移
 
 **大纲范围**　知识表示：Logit KD、Sequence KD；轨迹学习：Offline Distillation、GKD、On-Policy Distillation；教师机制：Multi-Teacher Distillation、On-Policy Self-Distillation；Distribution Shift、蒸馏与强化学习

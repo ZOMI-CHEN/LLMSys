@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.13 网络性能分析
 
 **大纲范围**　P2P Bandwidth/Latency、RDMA Benchmark、链路利用率、Port Counter、ECN/PFC、重传与拥塞热点；50B Dense、500B-A40 MoE 的 TP/EP/DP/PP 通信需求、Scale-Up 域配置、Scale-Out 带宽、拓扑映射与网络瓶颈

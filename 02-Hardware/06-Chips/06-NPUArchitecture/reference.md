@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 6.6 NPU 架构
 
 **大纲范围**　昇腾 Da Vinci：Cube/Vector/Scalar、L0/L1、Unified Buffer、显式数据搬运；Google TPU：MXU、Systolic Array、Vector/Scalar Unit、片上 Buffer；计算阵列、Dataflow、存储组织与调度对比

@@ -1,9 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.4 奖励建模与偏好优化
 
 先用偏好对训练奖励模型，再看怎样在 RLHF 流程使用奖励信号，最后讨论 DPO 怎样直接用偏好对更新策略。后两种更新方式共享偏好数据，训练时使用的模型和目标函数各有区别。
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/04PostTrainRL/02RLHF.md)
+By ZOMI
 :::
 
 ## 概述

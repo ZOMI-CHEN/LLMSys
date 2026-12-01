@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.1 Transformer 基本原理
 
 **大纲范围**　Encoder/Decoder、Embedding、Self-Attention、FFN、Residual、RMSNorm、SwiGLU；数值稳定性：QK-Norm、QK-Clip；张量形状、参数量与计算复杂度

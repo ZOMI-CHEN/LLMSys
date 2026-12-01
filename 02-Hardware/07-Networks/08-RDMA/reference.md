@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.8 RDMA 与 GPUDirect
 
 **大纲范围**　Verbs、Queue Pair、Completion Queue、Memory Registration；Send/Recv、RDMA Read/Write、RoCEv2、GPUDirect RDMA；Zero-copy、地址映射与同步机制

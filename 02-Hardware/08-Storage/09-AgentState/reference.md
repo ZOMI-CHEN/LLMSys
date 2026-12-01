@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.9 Agent 存储
 
 **大纲范围**　Session State、Task Snapshot、Episodic/Semantic/Procedural Memory、Artifact；长期记忆与任务状态持久化；向量、文件与对象存储；Multi-Agent Shared State、版本管理、一致性与存储规模扩展

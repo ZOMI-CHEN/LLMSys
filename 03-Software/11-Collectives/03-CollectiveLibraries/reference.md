@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.3 集合通信库架构
 
 **大纲范围**　以 NCCL 为例；Communicator、Topology Discovery、Channel、Collective Kernel、Transport；设备侧通信、CPU Proxy、通信 Buffer 与异步进度管理；算法与协议选择、通信执行流程；Scale-Up/Scale-Out 拓扑映射、分层通信与异构硬件适配

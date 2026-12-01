@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.6 模型评测
 
 **大纲范围**　评价机制：规则验证、Human Evaluation、LLM-as-Judge；评价方法：Pass\@k、Pass^k、Pairwise Comparison、Arena/Elo；代表性评测：GPQA、HLE、SWE-bench、τ²-bench、MMMU、Video-MME、MMAU；评测可信度、质量与性能成本联合评价

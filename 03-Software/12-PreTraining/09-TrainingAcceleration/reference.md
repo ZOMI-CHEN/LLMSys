@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.9 训练加速算法
 
 **大纲范围**　Attention 加速：FlashAttention、稀疏 Attention；矩阵计算：DeepGEMM、Grouped GEMM、低精度 GEMM；激活优化：Activation Checkpointing、Selective Recomputation、Activation Offload；算子融合、内存复用、计算与访存优化

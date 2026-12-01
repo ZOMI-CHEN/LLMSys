@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.9 静态图映射
 
 **大纲范围**　GPU/NPU/数字存算；计算阵列映射、权重驻留、专家放置、Tiling、Layout、Tensorization；全局内存规划、Buffer Allocation/Reuse、Dataflow Scheduling；异构算子协同、异步 Pipeline、指令生成、Command Stream 与 Executable；算力、容量、带宽约束与映射优化

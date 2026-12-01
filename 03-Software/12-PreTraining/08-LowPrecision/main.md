@@ -1,10 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.8 低精度训练与优化器
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/03TrainAcceler/Code03FP8.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 在 AI 模型训练过程中，计算精度与训练效率之间一直存在着权衡关系。传统的单精度浮点数（FP32）训练虽然数值稳定性好，但计算和存储开销较大。FP8 混合精度训练技术通过将大部分计算操作转换为 8 位浮点数格式，同时保持关键部分的精度，实现了训练加速和内存节省。

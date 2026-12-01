@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.4 训练集合通信
 
 **大纲范围**　DP、TP、PP、SP、CP、EP 的通信模式；参数与梯度同步、Activation 通信；AllReduce、ReduceScatter、AllGather、Gradient Bucket；训练通信量、带宽需求、扩展效率；后训练权重同步与 Resharding

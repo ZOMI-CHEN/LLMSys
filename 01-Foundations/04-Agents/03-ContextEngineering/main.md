@@ -1,9 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 4.3 上下文与知识增强
 
 RAG 正文覆盖检索、召回和上下文注入。写作时沿信息从检索结果进入模型输入的过程，继续补充预算、压缩、隔离和 Agent 主动检索。相关资料见本节参考页。
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/07Application/03RAG/02RAG%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6.md)
+By ZOMI
 :::
 
 主要分为三个部分，检索器，检索融合，生成器，下面分别从这三个部分出发，详细介绍每个部分的组件。

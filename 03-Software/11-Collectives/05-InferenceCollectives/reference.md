@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.5 推理集合通信
 
 **大纲范围**　Prefill/Decode 通信特征；TP/EP、Activation 通信、小消息集合通信；低时延 AllReduce、Custom AllReduce、通信图复用；Scale-Up 域内通信、跨域通信；通信时延、TTFT、TPOT 与推理吞吐

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.2 易失性存储
 
 **大纲范围**　SRAM、DRAM、DDR、LPDDR、GDDR、HBM；存储单元、Row Buffer、Bank、Rank、Channel、Memory Controller；内存访问、并行读写、刷新机制、带宽与时延

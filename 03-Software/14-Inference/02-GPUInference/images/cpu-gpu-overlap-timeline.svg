@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="408" viewBox="0 0 1040 408" role="img" aria-labelledby="title description">
+  <title id="title">串行执行与 CPU/GPU 重叠的示意时间线</title>
+  <desc id="description">在串行路径中 GPU 等待 CPU 处理输出并提交下一轮。重叠路径在 GPU 执行期间处理可提前完成的 CPU 工作，同时保留下一轮的 token 数据依赖。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    text{font:21px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#202020}
+    .title{font-weight:600;font-size:24px}
+    .task{stroke:#555;stroke-width:1.5;rx:4}
+    .line{fill:none;stroke:#555;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <rect width="1040" height="408" fill="#fff"/>
+  <text class="title" x="24" y="34">串行执行</text>
+  <text x="24" y="89">CPU</text><text x="24" y="149">GPU</text>
+  <rect class="task" x="120" y="121" width="250" height="43" fill="#cdeeb5"/>
+  <rect class="task" x="370" y="61" width="280" height="43" fill="#b7ddf5"/>
+  <rect class="task" x="650" y="121" width="250" height="43" fill="#cdeeb5"/>
+  <path d="M370 143H650" stroke="#555" stroke-width="2" stroke-dasharray="7 5"/>
+  <path class="line" d="M370 124V108"/><path class="line" d="M650 102V117"/>
+  <g text-anchor="middle">
+    <text x="245" y="149">前向与采样 t</text><text x="510" y="89">处理结果 t，准备 t+1</text>
+    <text x="510" y="174">GPU 空档</text><text x="775" y="149">前向与采样 t+1</text>
+  </g>
+  <path d="M24 203H1016" stroke="#b8b8b8"/>
+  <text class="title" x="24" y="240">CPU/GPU 重叠</text>
+  <text x="24" y="293">CPU</text><text x="24" y="353">GPU</text>
+  <rect class="task" x="120" y="265" width="298" height="43" fill="#b7ddf5"/>
+  <rect class="task" x="418" y="265" width="164" height="43" fill="#fff6b0"/>
+  <rect class="task" x="120" y="325" width="298" height="43" fill="#cdeeb5"/>
+  <rect class="task" x="582" y="325" width="298" height="43" fill="#cdeeb5"/>
+  <path d="M418 347H582" stroke="#555" stroke-width="2" stroke-dasharray="7 5"/>
+  <path class="line" d="M418 325V312"/><path class="line" d="M582 307V321"/>
+  <g text-anchor="middle">
+    <text x="269" y="293">处理 t−1，准备 t+1</text><text x="500" y="293">确认依赖</text>
+    <text x="269" y="353">前向与采样 t</text><text x="731" y="353">前向与采样 t+1</text>
+  </g>
+  <path class="line" d="M120 389H896"/>
+  <text x="913" y="396">时间</text>
+</svg>

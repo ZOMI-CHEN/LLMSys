@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.9 多模态与物理 AI 后训练
 
 **大纲范围**　VLM、Omni、Video RL、DiT/Flow Matching RL、World Model、VLA；多模态编码、时空数据组织、多模态生成与奖励；动作轨迹、Physics Simulation、Simulation Rollout、Real2Sim2Real；异构计算、仿真并行与训练闭环

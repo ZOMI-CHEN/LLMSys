@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.1 大模型编译与执行
 
 **大纲范围**　从模型计算到设备执行；Attention/FFN 的计算表示与编译过程；训练算子库、动态推理与静态图执行路径；编译产物、运行时接口与软硬件映射

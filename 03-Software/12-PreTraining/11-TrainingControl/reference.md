@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.11 分布式训练控制与执行
 
 **大纲范围**　训练控制架构：Controller、Launcher、Worker；集群资源组织、任务分发、分布式进程启动；Rank、World Size、Rendezvous、Process Group、DeviceMesh；模型初始化与分片、数据加载、全局训练执行；控制流、数据流、计算流与通信流；超节点与跨数据中心训练、Scale-Across、分层同步

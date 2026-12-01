@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.3 数据蒸馏
 
 **大纲范围**　教师学生机制、Teacher Generation；指令、推理、多模态与 Agent 轨迹蒸馏；数据筛选、难度匹配、多教师融合、真实与合成数据配比

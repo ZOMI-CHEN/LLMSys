@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.5 同步与异步强化学习
 
 **大纲范围**　Synchronous/Asynchronous RL、Rollout-Training Pipeline；Weight Version、Policy Staleness、Bounded Staleness、Off-policy Correction；异步缓冲、Backpressure、动态调度；AReaL、DORA；训推流水线、有效学习吞吐与 Time to Quality

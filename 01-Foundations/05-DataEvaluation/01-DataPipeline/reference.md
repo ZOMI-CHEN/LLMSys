@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 5.1 数据流水线与质量控制
 
 **大纲范围**　数据获取、解析与清洗；质量判定：正确性、多样性、难度与信息密度；数据过滤、去重、污染检测与 Data Utility

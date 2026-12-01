@@ -1,12 +1,13 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.1 预训练执行流程
 
 用训练预算稿建立单步 FLOPs、参数和激活的量级，再沿数据喂入、前后向计算与参数更新标注资源。各类并行策略在 12.2–12.7 分别展开。
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/01AICluster/04Performance/05TrainingMemory.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by: 刘凯旋

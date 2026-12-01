@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.3 编译器架构与编译流程
 
 **大纲范围**　编译分层：Graph Compiler、Tensor Compiler、Kernel Compiler；编译表示：多层 IR、计算图、张量与指令表示；编译流程：Frontend、Middle-end、Backend、Pass、Lowering、AOT/JIT；硬件抽象、目标架构描述、Schedule、Auto-tuning、Cost Model；自动优化与代码生成；LLVM、MLIR、Triton、TileLang、CuTe DSL、AI 辅助算子生成

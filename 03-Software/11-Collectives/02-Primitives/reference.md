@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.2 集合通信原语与算法
 
 **大纲范围**　通信原语：AllReduce、AllGather、ReduceScatter、All-to-All/Alltoallv、Broadcast、Send/Recv；通信算法：Ring、Tree、Recursive Doubling、Hierarchical Collective；消息分块、算法复杂度与通信效率

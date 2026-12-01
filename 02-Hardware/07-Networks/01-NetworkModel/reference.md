@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.1 大模型通信负载
 
 **大纲范围**　50B Dense、500B-A40 MoE；参数、梯度、Activation、Token 与 KV 状态传输；通信模式、消息大小、通信频率与流量局部性；计算面、参数面、存储面、业务面、控制面与管理面；Scale-Up/Scale-Out/Scale-Across；带宽、时延、Bisection Bandwidth 与拓扑需求

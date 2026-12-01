@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.3 存算 NPU 推理架构
 
 **大纲范围**　静态图推理、Compiled Model、Device Runtime；模型加载、输入输出绑定、图规格选择、Dynamic Batch、Padding；权重驻留、存算阵列执行、KV Cache 管理、异构算子协同；小 Batch GEMV、大 Batch GEMM、阵列利用率、访存与能效优化；Host Runtime 与预编译图执行协同、推理调度

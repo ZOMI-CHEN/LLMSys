@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.5 训练数据加载
 
 **大纲范围**　Dataset Sharding、Streaming Dataset、DataLoader、Prefetch、Pinned Memory；本地缓存、数据本地性、IO Pipeline；数据吞吐与训练 IO 瓶颈

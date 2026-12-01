@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.7 Agent 分布式计算
 
 **大纲范围**　多任务并发与单任务计算扩展；任务分解、依赖关系、关键路径、并行执行、动态委派与结果融合；多 Agent 通信、共享状态与一致性；模型、工具及环境资源池、任务调度与计算预算；Agentic Scaling、Multi-Agent Scaling；任务质量、执行时延与 Cost per Task

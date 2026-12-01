@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.8 Agentic RL 与长轨迹学习
 
 **大纲范围**　环境交互：POMDP、Multi-turn Rollout、Environment Reward；长程优化：Hierarchical Credit Assignment、Trajectory Learning；能力扩展：Self-Play、Environment Scaling

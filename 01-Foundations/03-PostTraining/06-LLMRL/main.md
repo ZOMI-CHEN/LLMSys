@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.6 大模型 RL 算法
 
 先建立 GRPO 的采样与更新流程，再用可验证奖励案例说明奖励如何从生成结果得到。DAPO、GSPO 的比较沿用同一流程，重点观察采样、裁剪和优化粒度。
@@ -5,7 +7,7 @@
 ## GRPO 与新一代策略优化
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/04PostTrainRL/04GRPO.md)
+By ZOMI
 :::
 
 ### 概述
@@ -96,7 +98,7 @@ DAPO 使用不对称裁剪，上调正向阈值，让正优势 token 的概率�
 ## 可验证强化学习与推理能力训练
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/04Train/04PostTrainRL/07RLVR.md)
+By ZOMI
 :::
 
 ### RLVR（Reinforcement Learning with Verifiable Rewards）

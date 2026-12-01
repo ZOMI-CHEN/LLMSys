@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.5 Agent 执行架构
 
 **大纲范围**　从模型请求到智能任务；Agent 执行循环、模型调用、工具交互与反馈；Harness、Runtime、上下文与任务状态管理；任务状态机、事件驱动执行、持续执行、任务暂停与恢复；执行重试与幂等性

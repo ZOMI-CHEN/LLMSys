@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.3 Scale-Up 架构与语义
 
 **大纲范围**　Load/Store、Atomic、Memory Mapping、Ordering、Cache Coherence；P2P、DMA、Remote Memory Access；Direct Connect、Full Mesh、Switch Fabric、Multi-plane、Credit-based Flow Control

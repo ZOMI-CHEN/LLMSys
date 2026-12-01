@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.10 存储容量与性能分析
 
 **大纲范围**　50B Dense、500B-A40 MoE；训练状态、Checkpoint、模型权重、KV Cache 与 Agent 数据容量；HBM/DRAM/SSD/分布式存储配置、有效带宽、加载时间、数据搬移量、能效与成本优化

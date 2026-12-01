@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.2 计算架构与编译映射
 
 **大纲范围**　SIMT 线程映射、SIMD 向量映射、Spatial Dataflow 张量阵列映射；指令与编程模型、Layout、显式数据搬运、片上存储管理；静态与动态调度；GPU、NPU 与数字存算架构对比

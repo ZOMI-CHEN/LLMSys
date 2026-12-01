@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.7 RL 稳定性与探索
 
 **大纲范围**　训练稳定性：Entropy Collapse、Length Bias；奖励失效：Reward Hacking、Reward Sparsity；探索与采样：Entropy Regularization、Dynamic Sampling、Curriculum Learning

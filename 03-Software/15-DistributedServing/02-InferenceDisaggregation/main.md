@@ -1,9 +1,11 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.2 推理计算解耦
 
 以 Prefill 和 Decode 分离为起点，沿阶段边界追踪计算与 KV 传输。AF、AE 和 EPD 分离及其资源配比见本节参考资料。
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/05Infer/04LongInfer/05-2%20PD%E5%88%86%E7%A6%BB.md)
+By ZOMI
 :::
 
 Authored by：汪袁烁

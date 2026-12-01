@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.8 集群硬件压测
 
 **大纲范围**　单卡算力与访存测试、单机 IO 测试、超节点通信测试、跨节点网络测试、存储吞吐测试；GEMM、GEMV、P2P、NCCL/HCCL Tests、HPL；计算效率、通信效率、稳定性与硬件瓶颈定位

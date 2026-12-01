@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 2.11 世界模型与具身智能
 
 **大纲范围**　世界模型：状态表征、World Dynamics、Action-conditioned Prediction；VLA：动作表示、Action Expert、Action Chunking；World-Action Model：预测式规划、动作生成与闭环决策

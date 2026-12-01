@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.1 预训练执行流程
 
 **大纲范围**　50B Dense、500B-A40 MoE；一次 Training Step 的完整执行：输入数据、Forward、Loss、Backward、Optimizer Step；模型权重、Activation、Gradient、Optimizer State 的生命周期；Global Batch、Microbatch、Gradient Accumulation；单设备执行与分布式训练需求

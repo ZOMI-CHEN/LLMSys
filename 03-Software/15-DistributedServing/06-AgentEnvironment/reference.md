@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 15.6 Agent 计算环境
 
 **大纲范围**　个人工作空间、计算环境与环境生命周期；CPU/GPU/NPU、文件系统、工具服务与存储；Sandbox、Container、MicroVM；环境隔离、权限控制、状态持久化、CPU/内存/IO 密集型任务与模型推理资源协同

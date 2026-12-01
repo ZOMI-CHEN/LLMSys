@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.5 强化学习基础
 
 **大纲范围**　决策建模：MDP、Reward、Return；策略学习：Policy Gradient、REINFORCE；价值与优势估计：Value Function、Actor-Critic、GAE；策略更新：PPO、KL Constraint；On-policy 与 Off-policy

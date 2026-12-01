@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.10 设备 Runtime
 
 **大纲范围**　Driver、Firmware、Device Runtime；编译产物加载、输入输出绑定、Memory Allocator、Memory Pool；Stream、Event、Command Queue、Host-Device 交互、异步提交、执行开销与同步；算子正确性、数值一致性、执行时延与硬件利用率

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.1 后训练系统架构
 
 **大纲范围**　50B Dense、500B-A40 MoE；SFT 与蒸馏执行路径简述；一次强化学习更新的完整执行：策略采样、奖励计算、优势估计、轨迹组织与参数更新；Trainer、Rollout Engine、Reward Worker、Trajectory Buffer；训练、推理与奖励资源池；控制流、计算依赖、轨迹流、权重流与执行闭环

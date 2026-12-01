@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 1.1 大模型发展与计算范式
 
 **大纲范围**　模型架构演进：Transformer、MoE、多模态、Loop Transformer；学习与推理范式：Pretraining、Post-training、Reasoning Model；应用演进：Agent、Physical AI、RSI

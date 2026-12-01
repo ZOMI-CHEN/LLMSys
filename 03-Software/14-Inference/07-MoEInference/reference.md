@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.7 MoE 推理加速
 
 **大纲范围**　EP/TP/DP、Grouped GEMM、Fused MoE、DeepGEMM、DeepEP；Expert Residency、Expert Cache、Weight Prefetch；专家负载均衡、Dispatch/Compute/Combine Pipeline；大 Batch 专家计算聚合、小 Batch 稀疏专家执行、专家激活覆盖率与权重复用；专家执行优化

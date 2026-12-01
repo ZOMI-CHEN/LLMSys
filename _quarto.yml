@@ -135,27 +135,19 @@ website:
               - 02-Hardware/06-Chips/10-Chiplets/section.qmd
           - section: "第07章 AI 互联与网络"
             contents:
-              - section: "公共互联基础"
-                contents:
-                  - 02-Hardware/07-Networks/01-NetworkModel/section.qmd
-                  - 02-Hardware/07-Networks/02-PhysicalLayer/section.qmd
-              - section: "Scale-Up 互联"
-                contents:
-                  - 02-Hardware/07-Networks/03-ScaleUpSemantics/section.qmd
-                  - 02-Hardware/07-Networks/04-PCIeCXL/section.qmd
-                  - 02-Hardware/07-Networks/05-NVLink/section.qmd
-                  - 02-Hardware/07-Networks/06-OpenScaleUp/section.qmd
-              - section: "Scale-Out 网络"
-                contents:
-                  - 02-Hardware/07-Networks/07-ScaleOut/section.qmd
-                  - 02-Hardware/07-Networks/08-RDMA/section.qmd
-                  - 02-Hardware/07-Networks/09-NICDPU/section.qmd
-                  - 02-Hardware/07-Networks/10-SwitchASIC/section.qmd
-                  - 02-Hardware/07-Networks/11-Congestion/section.qmd
-              - section: "互联演进与性能分析"
-                contents:
-                  - 02-Hardware/07-Networks/12-Optics/section.qmd
-                  - 02-Hardware/07-Networks/13-NetworkPerformance/section.qmd
+              - 02-Hardware/07-Networks/01-NetworkModel/section.qmd
+              - 02-Hardware/07-Networks/02-PhysicalLayer/section.qmd
+              - 02-Hardware/07-Networks/03-ScaleUpSemantics/section.qmd
+              - 02-Hardware/07-Networks/04-PCIeCXL/section.qmd
+              - 02-Hardware/07-Networks/05-NVLink/section.qmd
+              - 02-Hardware/07-Networks/06-OpenScaleUp/section.qmd
+              - 02-Hardware/07-Networks/07-ScaleOut/section.qmd
+              - 02-Hardware/07-Networks/08-RDMA/section.qmd
+              - 02-Hardware/07-Networks/09-NICDPU/section.qmd
+              - 02-Hardware/07-Networks/10-SwitchASIC/section.qmd
+              - 02-Hardware/07-Networks/11-Congestion/section.qmd
+              - 02-Hardware/07-Networks/12-Optics/section.qmd
+              - 02-Hardware/07-Networks/13-NetworkPerformance/section.qmd
           - section: "第08章 AI 存储系统"
             contents:
               - 02-Hardware/08-Storage/01-StorageModel/section.qmd
@@ -183,117 +175,76 @@ website:
         contents:
           - section: "第10章 AI 编译器与运行时"
             contents:
-              - section: "编译基础"
-                contents:
-                  - 03-Software/10-Compilers/01-ExecutionFlow/section.qmd
-                  - 03-Software/10-Compilers/02-ComputeMapping/section.qmd
-                  - 03-Software/10-Compilers/03-CompilerPipeline/section.qmd
-              - section: "训练编译"
-                contents:
-                  - 03-Software/10-Compilers/04-TrainingLibraries/section.qmd
-                  - 03-Software/10-Compilers/05-TrainingGraph/section.qmd
-              - section: "推理编译"
-                contents:
-                  - 03-Software/10-Compilers/06-DynamicInference/section.qmd
-                  - 03-Software/10-Compilers/07-StaticInference/section.qmd
-                  - 03-Software/10-Compilers/08-GraphSpecialization/section.qmd
-                  - 03-Software/10-Compilers/09-StaticMapping/section.qmd
-              - section: "设备执行"
-                contents:
-                  - 03-Software/10-Compilers/10-DeviceRuntime/section.qmd
+              - 03-Software/10-Compilers/01-ExecutionFlow/section.qmd
+              - 03-Software/10-Compilers/02-ComputeMapping/section.qmd
+              - 03-Software/10-Compilers/03-CompilerPipeline/section.qmd
+              - 03-Software/10-Compilers/04-TrainingLibraries/section.qmd
+              - 03-Software/10-Compilers/05-TrainingGraph/section.qmd
+              - 03-Software/10-Compilers/06-DynamicInference/section.qmd
+              - 03-Software/10-Compilers/07-StaticInference/section.qmd
+              - 03-Software/10-Compilers/08-GraphSpecialization/section.qmd
+              - 03-Software/10-Compilers/09-StaticMapping/section.qmd
+              - 03-Software/10-Compilers/10-DeviceRuntime/section.qmd
           - section: "第11章 集合通信与通算协同"
             contents:
-              - section: "通信基础"
-                contents:
-                  - 03-Software/11-Collectives/01-CollectiveModel/section.qmd
-                  - 03-Software/11-Collectives/02-Primitives/section.qmd
-                  - 03-Software/11-Collectives/03-CollectiveLibraries/section.qmd
-              - section: "大模型通信"
-                contents:
-                  - 03-Software/11-Collectives/04-TrainingCollectives/section.qmd
-                  - 03-Software/11-Collectives/05-InferenceCollectives/section.qmd
-                  - 03-Software/11-Collectives/06-MoECollectives/section.qmd
-              - section: "通算协同"
-                contents:
-                  - 03-Software/11-Collectives/07-ComputeOverlap/section.qmd
-                  - 03-Software/11-Collectives/08-CommPerformance/section.qmd
+              - 03-Software/11-Collectives/01-CollectiveModel/section.qmd
+              - 03-Software/11-Collectives/02-Primitives/section.qmd
+              - 03-Software/11-Collectives/03-CollectiveLibraries/section.qmd
+              - 03-Software/11-Collectives/04-TrainingCollectives/section.qmd
+              - 03-Software/11-Collectives/05-InferenceCollectives/section.qmd
+              - 03-Software/11-Collectives/06-MoECollectives/section.qmd
+              - 03-Software/11-Collectives/07-ComputeOverlap/section.qmd
+              - 03-Software/11-Collectives/08-CommPerformance/section.qmd
           - section: "第12章 预训练"
             contents:
               - 03-Software/12-PreTraining/01-TrainingFlow/section.qmd
-              - section: "分布式并行"
-                contents:
-                  - 03-Software/12-PreTraining/02-DataParallel/section.qmd
-                  - 03-Software/12-PreTraining/03-TensorSeqParallel/section.qmd
-                  - 03-Software/12-PreTraining/04-PipelineParallel/section.qmd
-                  - 03-Software/12-PreTraining/05-ContextParallel/section.qmd
-                  - 03-Software/12-PreTraining/06-ExpertParallel/section.qmd
-                  - 03-Software/12-PreTraining/07-AutomaticParallelism/section.qmd
-              - section: "训练加速"
-                contents:
-                  - 03-Software/12-PreTraining/08-LowPrecision/section.qmd
-                  - 03-Software/12-PreTraining/09-TrainingAcceleration/section.qmd
-                  - 03-Software/12-PreTraining/10-MultimodalTraining/section.qmd
-              - section: "训练系统"
-                contents:
-                  - 03-Software/12-PreTraining/11-TrainingControl/section.qmd
-                  - 03-Software/12-PreTraining/12-TrainingCases/section.qmd
+              - 03-Software/12-PreTraining/02-DataParallel/section.qmd
+              - 03-Software/12-PreTraining/03-TensorSeqParallel/section.qmd
+              - 03-Software/12-PreTraining/04-PipelineParallel/section.qmd
+              - 03-Software/12-PreTraining/05-ContextParallel/section.qmd
+              - 03-Software/12-PreTraining/06-ExpertParallel/section.qmd
+              - 03-Software/12-PreTraining/07-AutomaticParallelism/section.qmd
+              - 03-Software/12-PreTraining/08-LowPrecision/section.qmd
+              - 03-Software/12-PreTraining/09-TrainingAcceleration/section.qmd
+              - 03-Software/12-PreTraining/10-MultimodalTraining/section.qmd
+              - 03-Software/12-PreTraining/11-TrainingControl/section.qmd
+              - 03-Software/12-PreTraining/12-TrainingCases/section.qmd
           - section: "第13章 大模型后训练系统"
             contents:
-              - section: "后训练基础"
-                contents:
-                  - 03-Software/13-RLSystems/01-RLFlow/section.qmd
-              - section: "训推协同"
-                contents:
-                  - 03-Software/13-RLSystems/02-RolloutPlacement/section.qmd
-                  - 03-Software/13-RLSystems/03-WeightSync/section.qmd
-              - section: "强化学习系统"
-                contents:
-                  - 03-Software/13-RLSystems/04-RolloutServing/section.qmd
-                  - 03-Software/13-RLSystems/05-AsyncRL/section.qmd
-                  - 03-Software/13-RLSystems/06-RewardTrajectories/section.qmd
-                  - 03-Software/13-RLSystems/07-LongTrajectoryTraining/section.qmd
-              - section: "知识蒸馏与多模态后训练"
-                contents:
-                  - 03-Software/13-RLSystems/08-DistillationSystems/section.qmd
-                  - 03-Software/13-RLSystems/09-PhysicalAI/section.qmd
+              - 03-Software/13-RLSystems/01-RLFlow/section.qmd
+              - 03-Software/13-RLSystems/02-RolloutPlacement/section.qmd
+              - 03-Software/13-RLSystems/03-WeightSync/section.qmd
+              - 03-Software/13-RLSystems/04-RolloutServing/section.qmd
+              - 03-Software/13-RLSystems/05-AsyncRL/section.qmd
+              - 03-Software/13-RLSystems/06-RewardTrajectories/section.qmd
+              - 03-Software/13-RLSystems/07-LongTrajectoryTraining/section.qmd
+              - 03-Software/13-RLSystems/08-DistillationSystems/section.qmd
+              - 03-Software/13-RLSystems/09-PhysicalAI/section.qmd
           - section: "第14章 大模型推理引擎"
             contents:
-              - section: "推理基础与架构"
-                contents:
-                  - 03-Software/14-Inference/01-InferenceFlow/section.qmd
-                  - 03-Software/14-Inference/02-GPUInference/section.qmd
-                  - 03-Software/14-Inference/03-CIMInference/section.qmd
-              - section: "推理调度与存储"
-                contents:
-                  - 03-Software/14-Inference/04-EngineScheduling/section.qmd
-                  - 03-Software/14-Inference/05-KVCache/section.qmd
-              - section: "推理加速算法"
-                contents:
-                  - 03-Software/14-Inference/06-AttentionAcceleration/section.qmd
-                  - 03-Software/14-Inference/07-MoEInference/section.qmd
-                  - 03-Software/14-Inference/08-SpecDec/section.qmd
-                  - 03-Software/14-Inference/09-QuantInference/section.qmd
-                  - 03-Software/14-Inference/10-LongContext/section.qmd
-              - section: "多模态与新型模型推理"
-                contents:
-                  - 03-Software/14-Inference/11-MultimodalInference/section.qmd
-                  - 03-Software/14-Inference/12-IterativeInference/section.qmd
+              - 03-Software/14-Inference/01-InferenceFlow/section.qmd
+              - 03-Software/14-Inference/02-GPUInference/section.qmd
+              - 03-Software/14-Inference/03-CIMInference/section.qmd
+              - 03-Software/14-Inference/04-EngineScheduling/section.qmd
+              - 03-Software/14-Inference/05-KVCache/section.qmd
+              - 03-Software/14-Inference/06-AttentionAcceleration/section.qmd
+              - 03-Software/14-Inference/07-MoEInference/section.qmd
+              - 03-Software/14-Inference/08-SpecDec/section.qmd
+              - 03-Software/14-Inference/09-QuantInference/section.qmd
+              - 03-Software/14-Inference/10-LongContext/section.qmd
+              - 03-Software/14-Inference/11-MultimodalInference/section.qmd
+              - 03-Software/14-Inference/12-IterativeInference/section.qmd
+              - 03-Software/14-Inference/13-ParallelInference/section.qmd
           - section: "第15章 分布式推理与 Agentic Infra"
             contents:
-              - section: "分布式推理"
-                contents:
-                  - 03-Software/15-DistributedServing/01-DistributedModel/section.qmd
-                  - 03-Software/15-DistributedServing/02-InferenceDisaggregation/section.qmd
-                  - 03-Software/15-DistributedServing/03-HeterogeneousScheduling/section.qmd
-              - section: "个人智能计算"
-                contents:
-                  - 03-Software/15-DistributedServing/04-CloudPersonalCompute/section.qmd
-              - section: "Agentic Infra"
-                contents:
-                  - 03-Software/15-DistributedServing/05-AgentExecution/section.qmd
-                  - 03-Software/15-DistributedServing/06-AgentEnvironment/section.qmd
-                  - 03-Software/15-DistributedServing/07-DistributedAgents/section.qmd
-                  - 03-Software/15-DistributedServing/08-AgenticRLSystems/section.qmd
+              - 03-Software/15-DistributedServing/01-DistributedModel/section.qmd
+              - 03-Software/15-DistributedServing/02-InferenceDisaggregation/section.qmd
+              - 03-Software/15-DistributedServing/03-HeterogeneousScheduling/section.qmd
+              - 03-Software/15-DistributedServing/04-CloudPersonalCompute/section.qmd
+              - 03-Software/15-DistributedServing/05-AgentExecution/section.qmd
+              - 03-Software/15-DistributedServing/06-AgentEnvironment/section.qmd
+              - 03-Software/15-DistributedServing/07-DistributedAgents/section.qmd
+              - 03-Software/15-DistributedServing/08-AgenticRLSystems/section.qmd
 
 format:
   html:

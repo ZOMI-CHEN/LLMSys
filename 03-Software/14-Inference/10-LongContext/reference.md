@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.10 长上下文与混合架构推理
 
 **大纲范围**　KV 状态压缩：MLA；上下文压缩与稀疏访问：NSA、DSA、CSA/HCA、Sliding Window、DeepSelect；递归状态计算：Linear Attention、Gated DeltaNet、KDA、SSM；State Cache、Hybrid KV Cache；状态复用、混合模型执行与长序列加速

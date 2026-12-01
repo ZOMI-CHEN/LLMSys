@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 1.2 Scaling Law 与扩展范式
 
 本节先建立预训练中参数、数据和算力的关系，再讨论在推理阶段怎样把计算分配给生成、采样和验证。后训练、Agentic 与多 Agent 扩展所需的补充材料见本节参考资料。
@@ -5,10 +7,9 @@
 ## Scaling Law 的发展与整体演进
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/00Summary/02StandardScaling.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by：侯宇博
@@ -224,10 +225,9 @@ Kaplan et al.发现模型在域外数据上的性能相比于训练集会出现�
 ## 预训练与推理时计算扩展
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/00Summary/03TTScaling.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 Author by：侯宇博

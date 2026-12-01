@@ -609,3 +609,30 @@ footer.footer { display: none; }
 .llmsys-home-outline th:nth-child(3) { width: 23%; }
 .llmsys-home-outline th:nth-child(4) { width: 9%; }
 .llmsys-home-outline td:nth-child(n+3) { white-space: nowrap; }
+
+.page-navigation {
+  background: #00857c0d;
+  border-radius: .45rem;
+  padding-inline: .35rem;
+}
+
+.page-navigation .pagination-link {
+  transition: scale 120ms ease;
+}
+
+.page-navigation .pagination-link:hover { scale: 1.04; }
+.nav-page-previous .pagination-link { transform-origin: left center; }
+.nav-page-next .pagination-link { transform-origin: right center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-navigation .pagination-link { transition: none; }
+}
+
+#quarto-document-content .source-credit p {
+  display: inline-block;
+  padding: .22rem .55rem;
+  border-radius: .3rem;
+  background: var(--llmsys-active);
+  color: var(--llmsys-accent-hover);
+  font-weight: 600;
+}

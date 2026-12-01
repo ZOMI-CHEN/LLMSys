@@ -13,7 +13,7 @@ quarto --version
 python3 scripts/book.py preview
 ```
 
-预览启动时构建一次，再在 http://127.0.0.1:4200/ 提供静态网页。点击章节链接时直接读取 HTML。修改 Markdown 或课件后，停止并重启预览即可刷新。需要 Quarto 的实时预览时，可运行 `python3 scripts/book.py prepare` 后执行 `quarto preview`。用下面的命令可以只构建。
+普通预览优先复用 `_book/`，缺少首页或搜索索引时才构建。更新书稿、课件或模板后，运行 `python3 scripts/book.py preview --rebuild` 重新构建并预览。浏览地址为 http://127.0.0.1:4200/。静态服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。需要实时预览时，可先运行 `python3 scripts/book.py prepare`，再执行 `quarto preview`。用下面的命令可以只构建。
 
 ```bash
 python3 scripts/book.py render
@@ -45,8 +45,8 @@ python3 scripts/book.py render
 ```
 
 - 没有 `main.md` 时，电子书展示 `reference.md`。存在 `main.md` 时，电子书展示正文，参考资料可从仓库目录表打开。两种情况共用同一条 `section.html` 地址。
-- 正文的 `##`、`###` 和 `####` 会按节编号自动生成层级编号。例如 1.1 的第一个二级标题是 `1.1.1`，其第一个三级标题是 `1.1.1.1`。右侧目录使用相同编号。若个别标题需要跳过编号，可在标题末尾加 `{.unnumbered}`。
-- 正文使用 Markdown 文本。页面标题和编号来自 `references.md` 的索引，正文可以直接从段落或 `##` 开始。可选的开篇一级标题会被页面标题替代。全书元数据写在 `_quarto.yml`。
+- 每个小节内，正文的 `##`、`###` 和 `####` 独立编号，例如 `1`、`1.1`、`1.1.1`。右侧目录使用相同编号，首页标题不编号。若个别标题需要跳过编号，可在标题末尾加 `{.unnumbered}`。
+- 正文使用 Markdown 文本。页面标题和编号来自 `references.md` 的索引，正文可以直接从段落或 `##` 开始。可选的开篇一级标题会被页面标题替代，即使前面有版权注释。构建脚本会把节内 Markdown 的版权注释放到首行，并规范已有的作者署名块。全书元数据写在 `_quarto.yml`。
 - 将课件 `.ppt`、`.pptx` 放到节根目录。右栏显示完整文件名，文末自动生成 **Materials** 下载表。**Date** 取自 PPTX 文档属性中的最后修改日期，缺失时显示 `—`。用 `01-`、`02-` 前缀调整顺序。要手工编辑文末表格或填写已确认的发布日期，在节目录创建 `downloads.md`，按 Title、Type、Date、Materials 四列填写。
 - 引用其他节时，使用对应的相对页面路径，例如 `[Tokenization](../02-TokenPosEncoding/section.qmd)`。Quarto 会将内部链接转为 HTML。
 - 添加新节时，在篇／章下建立带编号的英文目录并创建 `reference.md`。然后同时更新 `references.md` 和 `_quarto.yml` 的章节清单，顺序保持一致。脚本会核查两份清单。

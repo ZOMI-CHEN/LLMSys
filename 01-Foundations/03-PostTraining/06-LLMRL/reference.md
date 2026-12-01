@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.6 大模型 RL 算法
 
 **大纲范围**　可验证奖励：RLVR、Verifier；优势估计：RLOO、GRPO；策略更新与采样优化：DAPO、GSPO、CISPO；Importance Sampling、Token/Sequence-level Optimization

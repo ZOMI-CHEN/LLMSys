@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.7 Scale-Out 网络架构
 
 **大纲范围**　InfiniBand、Ethernet、网络协议栈；Leaf-Spine、Clos、Fat-Tree、Dragonfly、Torus；Oversubscription、Rail-optimized Architecture、网络拓扑与流量组织

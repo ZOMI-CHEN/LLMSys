@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.2 数据并行与参数分片
 
 **大纲范围**　DP、DDP；训练状态分片：Distributed Optimizer、ZeRO-1/2/3、FSDP/FSDP2、Hybrid Sharding；参数、梯度与优化器状态分布；通信重叠、显存优化与扩展效率

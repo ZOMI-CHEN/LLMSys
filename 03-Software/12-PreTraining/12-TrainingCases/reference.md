@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.12 大规模预训练实践
 
 **大纲范围**　50B Dense、500B-A40 MoE；训练 Token Budget、GPU/NPU 数量、多维并行配置、超节点映射；计算量、显存占用、通信带宽、训练吞吐、MFU、Scaling Efficiency、训练周期、能耗与 TCO

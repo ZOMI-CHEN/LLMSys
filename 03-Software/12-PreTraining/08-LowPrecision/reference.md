@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 12.8 低精度训练与优化器
 
 **大纲范围**　BF16、FP8、MXFP8、NVFP4、MXFP4；Mixed Precision、Block Scaling、Stochastic Rounding、Hadamard Transform；AdamW、Muon、MuonClip、Fused Optimizer；低精度计算、数值稳定性与收敛效率

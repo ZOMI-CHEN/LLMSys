@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.2 超节点架构
 
 **大纲范围**　Scale-Up Domain、计算域与通信域、Switch Fabric、内存访问语义、跨机柜扩展；代表架构：NVIDIA NVL72/NVL576、华为 Atlas、AMD Helios、Google TPU Pod；架构对比与扩展边界

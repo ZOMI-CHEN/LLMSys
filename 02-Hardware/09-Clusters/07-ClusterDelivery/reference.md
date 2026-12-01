@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 9.7 万卡集群建设与交付
 
 **大纲范围**　Supernode、Pod、Scalable Unit、Cluster；50B Dense、500B-A40 MoE 的芯片、超节点、网络与存储配置；多网络面组网、带宽规划与冗余设计；机房布局、模块化建设、容量规划；硬件可靠性、故障域、Burn-in 与分层交付验收；万卡与十万卡集群案例

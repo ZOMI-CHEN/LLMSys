@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.5 KV Cache 管理
 
 **大纲范围**　PagedAttention、KV Block、Page Table、Copy-on-Write；Prefix Cache、RadixAttention、缓存共享、Eviction；KV Offload、Cache Layout、缓存命中率、数据搬移与重计算成本

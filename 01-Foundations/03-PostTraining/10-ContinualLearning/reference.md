@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 3.10 持续学习与能力演进
 
 **大纲范围**　持续更新：Continual Pre-Training、Continual Fine-Tuning；知识保持：Replay、Catastrophic Forgetting、Knowledge Retention；能力迁移与持续提升

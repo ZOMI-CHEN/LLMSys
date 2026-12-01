@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 7.11 网络传输与拥塞控制
 
 **大纲范围**　流量控制：PFC；拥塞反馈与控制：ECN、DCQCN、TIMELY、HPCC、Swift；负载均衡：ECMP、Adaptive Routing、Packet Spraying；Ultra Ethernet、UET、多路径传输与拥塞遥测

@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 11.6 MoE 通信与负载均衡
 
 **大纲范围**　Token Dispatch/Combine、All-to-All/Alltoallv；DeepEP、NCCL EP、高吞吐与低时延通信、低精度通信；Expert Placement、Expert Replication、EPLB；Token Skew、Hot Expert、跨超节点通信与专家负载均衡

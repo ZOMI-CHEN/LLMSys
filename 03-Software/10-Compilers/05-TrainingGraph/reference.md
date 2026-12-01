@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 10.5 训练图编译与优化
 
 **大纲范围**　torch.compile、TorchDynamo、AOTAutograd、TorchInductor；Graph Capture、Graph Break、Guard、Dynamic Shape；前后向图优化、算子融合、内存规划；SPMD Partitioning、分布式编译与编译缓存

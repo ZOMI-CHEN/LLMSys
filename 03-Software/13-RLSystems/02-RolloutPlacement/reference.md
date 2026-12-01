@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 13.2 训推共置与训推分离
 
 **大纲范围**　Colocated、Disaggregated、Hybrid Engine；训练与推理资源池、显存复用、训推阶段切换；GPU/NPU/存算芯片异构训推、低精度 Rollout、资源配比与动态资源分配

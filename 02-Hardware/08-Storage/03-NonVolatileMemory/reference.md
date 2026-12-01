@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 8.3 非易失性存储
 
 **大纲范围**　NAND Flash、SLC/MLC/TLC/QLC、3D NAND；Page、Block、Flash Controller、FTL、GC、Wear Leveling；NVMe SSD、HBF、HDD；存储密度、读写放大、访问时延与寿命

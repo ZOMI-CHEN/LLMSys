@@ -1,115 +1,120 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.2 GPU 推理架构
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/05Infer/01Foundation/02InferEngine.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
+GPU 推理的灵活性来自 GPU 的可编程执行模型。模型可以由一组算子组成，Runtime 在运行时根据输入尺寸选择 kernel、设置启动网格，并把序列长度、缓存位置等作为参数传入。即使模型权重和网络结构固定，每一轮也可以换一组请求，处理不同数量的 token，或为短查询与长序列选择不同的 Attention 路径。支持动态 shape 的 kernel 还可以用同一份代码处理一系列尺寸。
 
+这种灵活性让同一个服务实例能同时应对短问答和长生成。短请求完成后，新请求可以尽快补进来。引擎也可以按显存和时延预算缩小本轮的 Prefill，给正在 Decode 的请求留出执行时间。代价也随之出现。CPU 要重新组织请求和元数据，细粒度 kernel 调用会产生提交开销，变长计算会留下不满的 tile，混合 Prefill 和 Decode 也可能让正在生成的请求等得更久。下面用同一个聊天服务的例子看这些代价在哪儿产生，以及引擎怎样减少它们。
 
-Author by：杨小珑
+## 动态推理的请求与执行
 
-大模型的推理框架是 LLM 应用需求暴增后出现的产物，也是当今 LLM （LLM）推理部署过程中最重要的组件。所以本节将对大模型的推理框架进行简单的介绍，并初步对认识当下主流大模型推理框架的特点。
+### 大模型推理引擎的一轮工作
 
-## 推理框架概念理解
+**请求调度**决定这一轮处理哪些请求，以及每条请求推进几个 token。**状态管理**检查本轮所需的 KV 空间，为新 token 提供写入位置，并保留继续生成所需的历史状态。**模型执行**用这份计划打包 token、位置和缓存索引，运行前向。**采样与请求更新**从需要输出的位置取 logits，采样新 token，更新请求进度，并判断请求是否结束。
 
-对于接触过深度学习的同学来说，提到“框架”可能首先想到的是 pytorch、tensorflow 等深度学习框架。而对于了解过 AI 模型部署的同学，还了解过一些如 TensorRT 的深度神经网络推理引擎。那么现在所谓的大模型“推理框架”与这些传统的概念之间有什么联系和区别呢？
+大模型推理引擎可以把其中的部分职责合在一起。例如模型执行端可以直接在 GPU 上完成采样，只把 token ID 和必要结果交回请求管理端，由后者判断停止条件、更新状态和归还资源。模块名可以因框架而异，跨模块传递的对象依然是本轮计划、状态索引和生成结果。迭代级调度让引擎在每轮刷新这份计划 [1, 2]。
 
-接下来将简单梳理深度学习的发展历程，来从需求的角度理解到底什么是大模型推理框架以及为什么现在需要大模型推理框架。
+### 三个用户，两轮动态 batch
 
-![大模型发展](images/02InferEngine01.png)
+想象一个只有少量请求的聊天服务。用户 A 问 “What's your name?”，用户 B 问 “Can you give me a simple pancake recipe?”。到第 $t$ 轮开始时，A 已经收到简短的自我介绍，B 正收到配方的原料列表。两条请求各有一个刚生成的 token 等待送回模型。此轮前向后，A 采样到结束标记，B 采样到下一个普通 token，它还要继续写步骤。
 
-### 深度学习框架起源
+在第 $t$ 轮运行期间，用户 C 问 “Why is ice slippery?”。调度器在第 $t+1$ 轮看到 A 已完成，便把 C 的 Prefill 与 B 的 Decode 合在一轮。为便于跟踪，假设 C 在示例中有 5 个待处理的输入 token。这里的数量是教学设定，实际分词和聊天模板会改变 token 数。这个混合 batch 也以当前的 token 预算、KV 空间和 backend 支持为前提。
 
-从图（大模型发展）可以看到，自 2012 年 AlexNet 问世之后，大量科研领域的工作者开始研究深度学习。此时如果使用像 Numpy 这样的 python 数学库来进行深度神经网络的训练，会面临很多麻烦。例如如何利用 GPU 进行加速？如何对整个网络进行反向传播求梯度？...等等。在这样的需求背景下，各式各样的为深度学习而搭建的框架开始涌现。其目的就是为了方便开发人员快速搭建、训练出自己想要的神经网络。
+![聊天服务中 A 完成、B 继续、C 加入的两轮动态 batch](images/dynamic-batch-iterations.svg){#fig-gpu-dynamic-batch}
 
-时至今日 Pytroch 框架基本上成为了学术界首选的深度学习框架。而 Pytroch 能赢得大家喜欢的原因也很简单，那就是在此阶段，深度神经网络大大部分用户都是“科研人员”。对于他们来说，简单、易用、兼容性好就是评判一个框架最主要的标准。至于到底哪个框架运行的更快、更轻量化，绝大部分人们都不是很在乎。
+| 轮次 | 按请求顺序执行 | 实际输入 token 数 | 轮末发生的事 |
+|---|---|---:|---|
+| $t$ | A Decode，B Decode | $1+1=2$ | A 结束。B 的新 token 留给下一轮。 |
+| $t+1$ | B Decode，C Prefill | $1+5=6$ | B 继续生成。C 完成 prompt 的处理后采样首 token。 |
 
-### LLM 应用需求爆发
+两轮都处理两条请求，输入 token 数却从 2 变成 6。B 复用原有 KV block，追加当前 token 的 KV。C 获得新的状态空间，写入 prompt 的 KV。A 结束后，属于该请求的引用可以释放，物理 block 是否立即可复用取决于是否还有其他引用或缓存保留策略。普通生成时，C 这轮的 5 个输入 token 只在最后一个 prompt 位置取 logits 来采样一个输出 token。第 14.4 节会继续讨论如何选择每轮的请求和 token 预算，第 14.5 节展开 KV block 的管理。
 
-随着 2023 年 GPT4 问世之后，LLM 的巨大潜力使得深度学习真正“出圈”。各行各业开始关注 LLM 模型的发展与应用。至此人们对于深度学习的需求不再仅仅是“训练”，更多的用户需要一些更高效的“推理需求”。在大量的个人用户以及云服务厂商等应用侧的需求推动之下，如何将一个动辄几十上百亿参数的模型高效的部署、如何进行多卡集群的联动、合理利用硬件资源等便成为了关键的问题。显然这些需求都不是 Pytroch 这样以“简单、易用”的训练为目的框架能够解决的问题。所以自 2024 年之后，以推理服务和推理引擎构成的大模型推理框架开始不断涌现。
+## 单算子调度与 kernel dispatch
 
-### 推理引擎、服务、框架概念区分
+### 六个 token 如何进入同一个算子
 
-在进行后续对推理框架的对比介绍之前，需要明确“推理引擎”、“推理服务”和“推理框架”之间的区别和联系。正如下图所示，大部分推理框架包含了“推理服务”和“推理引擎”两大部分。
+第 $t+1$ 轮可以把输入打包成六行。第一行属于 B，后五行属于 C。对线性层而言，每一行都乘同一份权重，输入的 token 维是 6，即 $X\in\mathbb{R}^{6\times d}$，其中 $d$ 是隐藏维度。batch 变化时，矩阵乘法的行数跟着变，权重尺寸保持固定。
 
-![推理概念区分](images/02InferEngine02.png)
+Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 token 数做前缀和，本轮得到 $[0,1,6]$。它表示 B 的输入行是 $[0,1)$，C 的输入行是 $[1,6)$。运行 Attention 时，每条请求还带自己的历史长度和 KV block 映射。B 的 query 会访问 B 的历史及本轮写入的 KV，C 的第 $j$ 个 query 只访问 C 的前 $j$ 个位置。矩阵中的相邻行可以共享权重，Attention 的访问边界则由元数据明确给出 [1, 3]。
 
-其中，推理引擎部分主要是用来优化大模型在推理时，关于硬件资源的利用率、效率等偏底层的优化。也就是 runtime 运行时的优化。有的是以加速库的形式进行优化、也有例如 TVM 这样的深度学习编译器，都可以称之为推理引擎。而推理服务则是偏向应用层的例如 KV cache 的管理、模型的 sample 采样策略甚至是用户对话的 Web 界面等等。例如 ollama 则是一个典型的推理服务，它主要为用户提供一键式运行环境、Web 界面等偏上层应用的服务，而底层后端则是有 llama.cpp 作为 backend 提供推理支持。
+### 算子如何选 kernel，kernel 如何处理变长
 
-但是也有部分如推理框架如 Lmdeploy 只包含推理引擎。或者 llama.cpp 虽然是 ollama 的推理引擎，但其自身也有关于 llm 的服务支持，也被看作是一个推理框架。所以在后文中，除了特别情况下，统一将这些用于部署大模型的库、框架、引擎等都笼统的称为“推理框架”。
+以 eager 路径为例。前向执行到一个算子时，框架或算子库根据设备、dtype、layout、shape 等条件选用已经支持这些条件的实现。这一步叫 **kernel dispatch**。一个 backend 可以在模型加载时选定，随后在每次调用时根据本轮输入选择专用或通用 kernel，也可以让同一个 kernel 消费不同的运行时参数。选好实现后，Runtime 把 kernel、输入指针和启动参数提交给 CUDA Stream，这一步是 **kernel launch**。一次算子调用可能启动多个 kernel。
 
-## 大模型推理加速目的
+先用一个简化的逐元素算子看 GPU 在哪里处理边界。假设 kernel 每个线程块处理 4 个元素，实际输入为 $N=6$。Runtime 启动 $\lceil N/4\rceil=2$ 个线程块。线程块编号为 $b$，块内位置为 $u$，则元素编号 $i=4b+u$。第一个块处理 0–3，第二个块覆盖 4–7，其中只有 4 和 5 满足 $i<N$。对带边界判断的实现，后两个位置的读写会被屏蔽。下轮收到新的 $N$ 时，可以刷新网格大小和参数，继续使用相同的 kernel。若另有适用于对齐输入的向量化实现，dispatch 也可以在满足对齐等条件时选择它。线程块大小取 4 只为示意，实际实现还需考虑访存粒度、寄存器、并行度等约束 [4]。
 
-接下来需要明确作为一个大模型推理框架，其首要目的是什么？
+![从算子调用、kernel dispatch 到运行时网格及边界判断](images/dynamic-kernel-dispatch.svg){#fig-gpu-kernel-dispatch}
 
-明确核心的目标，才能设计出一个好的推理框架，而不是在一些次要的方向上进行过多的优化。在这里可以大致将推理框架的目的总结为两个方向：那就是**高吞吐**和**低延迟**。而这两点在通常情况下属于鱼和熊掌不可兼得的关系，需要进行设计平衡。
+变长 Attention 多了一层工作分解。仍用 B 的 1 行和 C 的 5 行作例子，假设每个 query tile 最多处理 4 行。执行前可由偏移算出各请求的 query 长度，再构造任务列表。B 生成一个 tile，C 生成两个 tile。任务带有请求编号、query 起点和有效行数。线程块拿到任务后，通过请求编号找到对应的 KV block，并对末尾不足 4 行的位置做边界判断。读历史 KV 时还要按该请求的长度和因果边界处理。这样可以把不同形状的任务送进同一次 kernel launch，也能保留各请求自己的访问范围。图中的逐元素例子用全局长度判断边界，Attention 例子则在每个请求或 tile 内判断边界。
 
-例如对于一个云服务器厂商来说，希望服务器集群可以拥有尽可能多的并发吞吐能力，也就是同时能够处理尽可能多的用户的请求。但如果设置同时处理过多的用户请求，则会导致单个请求的推理总时长增加。显然对于用户来说其希望能够在一次询问后，尽快得到想要的答复。尤其是对于现如今的思考模型（Reasoning Model），一次简单的询问可能会产生数百个 Token，过慢的推理延迟是用户所不能容忍的。所以如何在保持较高吞吐量的前提下，为用户的单批次请求提供更低的延迟，是云服务器场景下大模型推理框架的核心诉求。
+| 任务 | 请求 | 读入 query 行 | 有效行数 |
+|---|---|---|---:|
+| 0 | B | 0 | 1 |
+| 1 | C | 1–4 | 4 |
+| 2 | C | 5 | 1 |
 
-不过对于边缘侧来说，例如个人 PC 或者边缘嵌入式设备，这样的场景下往往并没有过多的并发请求。大部分用户只关心一次推理请求的延迟时间。所以对于在这样边缘场景下运行的大模型框架来说，往往首要考虑的是推理的延迟，而不是推理的吞吐能力亦或者两者的平衡。
+第 2 个 C tile 的 query 起点是全局第 5 行，在 C 内处于第 4 个位置（从 0 开始）。去掉 B 占用的 1 行后，才能用 C 自己的位置计算因果边界。类似地，B 在打包后虽然处在第 0 行，其时间位置仍是 B 已有上下文长度。
 
-## 推理框架对比介绍
+任务表是一种实现方式。真实的 Attention backend 还可以按 head、查询或 KV 维度拆分工作，或为单 token Decode 选更合适的 kernel。长序列可能需要扫描更多 KV，即使 query 数相同也可能占用更久。短查询专用 kernel 可以针对常见形状做得更紧凑，通用变长路径则覆盖多种请求组合。两者的取舍来自可用并行度、访存和元数据开销 [3]。
 
-这里将会对业界主流的推理框架进行简单的介绍，后面将会以 vLLM、SGLang 等业界主流的大模型框架进行展开其框架架构。
+## 局部图优化加速
 
-| 推理引擎       | Star(k) | Contributors | Support Models(familys) | Languages  |
-|---------------|---------|:------------:|:-----------------------:|-----------|
-|[TGI](https://github.com/huggingface/text-generation-inference)| 10.2 | 164 | 26 | Python(79.7%)、Rust(15.5%)              |
-|[vLLM](https://github.com/vLLM-project/vLLM)                   | 49.5 | 1207| 72 | Python(85.3%)、Cuda(9.4%)               |
-[SGLang](https://github.com/sgl-project/sglang)                 | 15.0 | 478 | 29 | Python(88.0%)、C++(5.2%)、Cuda(4.7%)    |
-|[llama.cpp](https://github.com/ggml-org/llama.cpp)             | 81.7 | 1165| 63 | C++(63.4%)、C(11.4%)                    |
-|[TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM)         | 10.7 | 233 | 52 | C++(94.4%)                              |
-|[Imdeploy](https://github.com/InternLM/lmdeploy)               | 6.5  | 113 | 30 | Python(61.7%)、C++(21.8%)、Cuda(15.4%)  |
+### 局部图编译如何划分算子
 
-(注:表格信息收集与 2025 年 6 月 12 日)
+把模型前向简化成「归一化 → QKV 投影 → 变长 Attention → 输出投影 → 残差」。逐算子执行时，Runtime 按这条依赖链调用各实现。**整图编译**要把选定范围内的前向表示成一个可追踪的图，编译器在整个范围里看到数据依赖，可以做跨算子分析。图可以包含支持的外部算子，也可以通过符号 shape 支持一部分动态尺寸。
 
-接下来将借助上面这个表格来逐个进行对比了解当下一些比较流行的推理框架的基本情况:
+**局部图编译**显式选择图的边界。例如前后两段投影与逐元素算子由编译器优化，中间的 Attention 保留为一个由 Runtime 调用的算子。编译器可以在投影后的 bias 和 activation、或输出投影后的逐元素运算之间消除部分中间读写，具体融合取决于 backend。到了 Attention 的边界，Runtime 把 Q、序列边界和 KV 状态交给它，再把输出交给后一段。Attention 内部仍能按本轮元数据选择实现。这样可以独立复用前后段的编译产物。代价是跨边界的融合机会减少，中间张量可能要落到显存，Runtime 也多一次交接 [5]。
 
-### TGI（text-generation-inference）
+![逐算子执行、整图编译和局部图编译的算子边界](images/piecewise-graph-compilation.svg){#fig-gpu-piecewise-compile}
 
-它是用 Huggingface 推出的用于大模型推理的一个框架。其最大的特点是作为 Huggingface 官方推理框架，享受到了 Huggingface 的生态生态便利，可以做到开箱即用。比较值得注意的是而该推理框架的编程语言采用了 Python+Rust 形式，其中使用 Rust 进行后端设计与优化。但也正是因为这一点，导致很多 Python 开发者难以使用该框架进行二次开发与优化，加上该框架本身投入的开发人员较少，导致该社区的参与者相对较少，只有一百六十个左右。总的来说，TGI 有以下特点：
+运行时先检查两侧编译产物的适用条件，例如 dtype、layout 和 token 维的范围，再顺序执行前段、Attention 和后段。假设前段把 token 维记成符号 $T$，而且编译后的条件同时覆盖 $T=2$ 和 $T=6$，两轮就能使用同一份编译产物。Attention 仍分别读取两轮各自的请求边界。若某段只为 $T=2$ 做了专门优化，第 $t+1$ 轮便要选另一份产物、重新编译，或使用通用路径，具体取决于引擎。整图也能支持符号 shape。区别在于局部图把需要重新选路径的范围限制在对应区域，同时缩小了编译器的优化视野 [5]。
 
-- TGI 宣称使用了 pagedattention,但是实际吞吐性能一般，预分配显存时浪费严重，batch_size 无法增长。
-- TGI 的 cpu 和 gpu 调度串行模型，导致 cpu 调度计算时 gpu 闲置。吞吐性能变差。
-- TGI 使用 rust 来实现调度逻辑，导致广大开发者无法快速上手进行二次开发优化。
-- 自身开发人员投入不够，版本更新太慢。
+划分时优先看边界是否让有用的优化落空。如果一段内只有少数大 kernel，切得更细可能既省不了多少显存流量，也省不下多少 launch。反过来，把一段容易随输入变化的逻辑隔开，可能让两侧更经常命中已编译的执行路径。图中的 Attention 边界只是一个可解释的选择，实际编译器也可以把兼容的 Attention 纳入更大的图。
 
-### vLLM
+### CUDA Graph 如何复用 GPU 提交
 
-该项目最初由加州大学伯克利分校(（UCB）)的 Sky Computing Lab 所开发的项目，现如今已经发展成为一个由学术界和工业界共同贡献的开源社区项目。事实上 vLLM 已经成为 llm 业界推理的标杆框架之一了。而该推理框架有如下几个特点：
+局部图编译改变的是**一段算子如何生成和执行**。CUDA Graph 缓存的是**一段 GPU 工作怎样提交**。一段已编译的子图可以由 Runtime 普通提交，也可以提前预热和 capture，之后用一次 graph launch 重放其中的多项 GPU 工作。常见 capture/replay 路径需要复用捕获时的缓冲区地址和兼容的执行规格，输入 token 和元数据可以写进这些固定缓冲区 [6]。
 
-  - 有着大量且稳定的开发者，作者基本为在读博士生，在 github 上的 Star 仅次于 llama.cpp，但 Contributors 是所有推理框架中最多的。因此 vLLM 对于模型的支持以及功能特性都是最完善的。
-  - 社区活跃度最高，github 上 issue 和 pr 都很多。大量 paper 都是以 vLLM 作为 baseline 来开发 demo，因此各种新技术的引入 vLLM 是具有更大优势的。
-  - 基础的各种优化以及进阶的权重量化、kv 压缩、speculate decode、chunked prefill、prompt cache、constrained decoding 等功能都是完备的。
+例如引擎准备了一个容纳 8 个输入 token 的规格。它要重放第 $t+1$ 轮的 6 行，前提是捕获段支持这种混合输入，并能正确处理另外 2 行的 padding。实际 token 利用率是 $6/8$，padding 是否造成额外工作取决于那两行经过哪些算子。规格过少，更多 batch 要用普通提交或承担较多 padding。规格过多则会增加捕获时间和缓冲区管理成本。实际引擎因此可以对固定形状的 Decode 路径做大段重放，对混合 batch 做分段重放，也可以直接提交。普通提交仍可以使用已经编译好的局部图。
 
-### SGLang
+### CPU/GPU 重叠如何缩短步间空档
 
-该项目也是由加州大学伯克利分校(（UCB）)的团队开源创建的，其借鉴了包括不限于 vLLM、LightLLM、FlashInfer 等推理框架与引擎，是一个以极致吞吐为目标的推理框架。虽然该框架的 star 数量以及 Contributors 不及 vLLM，但是其设计活跃度并不低，并且作者团队也在积极维护开发者生态。其有如下几个特点：
+即使一次 GPU 前向用 CUDA Graph 提交，CPU 若必须等本轮输出才能整理下一轮，GPU 在两轮之间仍可能空闲。引擎可以先做独立于本轮结果的工作，例如接收新请求、计算候选 token 预算、处理上一轮已经就绪的输出。下一轮如果依赖本轮采样的 token，则仍要保证生产和消费的顺序。同一 CUDA Stream 可以通过执行顺序表达依赖，跨 Stream 可以用 Event 表达。需要根据停止条件决定是否继续的工作，也要等结果就绪。
 
-  - SGLang 吞吐性能最优，通过多进程 ZMQ 传输中间数据来 cover 掉 cpu 开销高负载下 gpu 利用率可以到 80% 以上。
-  - SGLang 代码可拓展性很高，主流功能都有支持的情况下，代码比 vLLM 清晰简单很多，对于二次开发来说是很重要的。
-  - SGLang 开源维护者积极地回复 issue，而且开发节奏快，有些功能还不太完善的地方下一个版本基本马上就更新了。
+![串行执行与 CPU/GPU 重叠的示意时间线](images/cpu-gpu-overlap-timeline.svg){#fig-gpu-overlap}
 
-### llama.cpp
+设稳定 Decode 时每轮 GPU 工作耗时 $G$，可以与 GPU 重叠的 CPU 工作耗时 $H$，必须留在关键路径上的串行依赖耗时 $D$。串行时，理想化的步周期是 $G+H+D$。没有额外争用时，$G$ 与 $H$ 最多重叠 $\min(G,H)$，因此重叠后的周期下界为
 
-该框架最开始是一个由 Georgi Gerganov 个人创办的一个 c++高性能推理框架，随着该项目受到越来越多人的关注和支持，现如今已经变成 ggml 开源生态组织的项目，而不再属于其个人。该框架与其他大模型推理框架最显著的区别是，其专著与在边缘侧场景的推理部署（如个人 pc、手机等边缘嵌入式设备）。所以该框架可以高效的在包括苹果 mac 系列芯片在内的很多 arm 设备、以及各种边缘加速器上高效运行。其特点可以概括为以下几点：
+$$
+P_{\mathrm{overlap}}\ge\max(G,H)+D.
+$$
 
-  - 轻量级、无依赖。该框架仅仅使用自己的 ggml 作为张量库进行构建，无任何第三方库的依赖，使得开发者二次开发难度大大降低。
-  - 丰富的后端支持：支持 x86、arm、Nidia_GPU、AMD_GPU、Intel_GPU、Vulkan、NPU_CANN 等等。
-  - 支持 CPU AVX 指令集进行矢量计算加速、cpu 多核并行计算、CPU+GPU 混合计算。
-  - 支持低精度量化：1.5bit、2 bit、3 bit、4 bit、5 bit、6 bit 和 8 bit 整数量化，可加快推理速度并减少内存使用。
+这条式子解释了何时值得优先减少 CPU 工作。如果 $H$ 已经完全藏在 $G$ 里，继续削减 $H$ 对稳定步周期的收益有限。若每轮还要等待一次取回采样结果的同步，压低 $D$ 才能继续缩短 GPU 的空档。GPU 空档缩短能改善持续 Decode 的输出间隔，单请求 TPOT 还取决于它何时被选进 batch，以及同轮有没有较重的 Prefill。
 
-### TensorRT-LLM
+## 主流引擎怎样降低动态执行的开销
 
-该框架是英伟达官方推出的针对自家 nvidia 系列产品而优化的 llm 推理框架。值得注意的是，该框架最开始推出时包括核心的调度机制等代码都没有开源，属于半开源的状态，直至 2025 年 3 月 22 日才进行了完全的开源，成为开源框架。该框架支持 pytroch 和 TensorRT 两种类型的后端推理，可由用户自行选择。
+**vLLM：减少逐 kernel 提交和不必要的 padding。** 纯 Decode 的 query 形状通常更规整，混合 batch 中每条请求推进的 token 数可能不同。引擎先用本轮 token 数和 batch 形态匹配已有捕获规格，再结合 Attention backend 的能力选择全图、分段图或普通提交。以 B 和 C 的混合 batch 为例，前后两段可以按可用规格重放，变长 Attention 则保留自己的执行路径。适合重放的区域省去逐 kernel 提交，经常变化的部分仍能读取当轮元数据 [5, 7]。
 
-### lmdeploy
+**SGLang：把上一轮的 CPU 工作挪到当前轮 GPU 前向期间。** 在串行循环中，处理生成结果占用的 CPU 时间可能落在两轮 GPU 工作之间。重叠循环先选择并提交当前 batch，把对应记录放入结果队列，再取出上一 batch 的结果更新请求。若采样需要额外准备，循环会在依赖满足后触发。这个改动减少的是步间 CPU 等待产生的 GPU 空档，关键在于结果何时可消费以及哪些准备工作可以提前做 [8]。
 
-该框架由 MMDeploy 和 MMRazor 团队联合开发，是涵盖了 LLM 任务的全套轻量化、部署和服务解决方案。该框架和 vLLM 和 SGlang 的一个区别是其 python 的使用占比只有一半左右，其中大量使用了 c++进行底层构建与优化。该框架的特性如下：
+**TensorRT-LLM：先做容量判断，再组本轮 batch。** 动态加入请求时，KV block 可能不足，有些请求的先前工作也可能尚未完成。其 PyTorch backend 的调度流程先从活动请求中判断哪些请求可以得到资源，再从满足容量条件的集合里挑出本轮 context 和 generation 请求。第二步还可以根据在途请求和当前依赖跳过未就绪的工作。这项设计让容量约束和本轮执行计划在提交 GPU 前相互对齐，针对的是动态 batch 的资源管理成本 [9]。
 
-  - 相比 vLLM 和 sglang 的 python 实现，lmdeploy 调度和执行 runtime 代码使用了 C++ 实现
-  - cpu 调度策略优，高负载下 gpu 利用率稳定在 95%
-  - 对多模态模型支持很好，支持大量的多模态模型
-  - 对国内 GPU 厂商的硬件支持较好
-  - 开发人员较少，功能比 vLLM 和 sglang 来说功能还是不太丰富。
+**DeepInfer：提前准备下一轮，并按 query 数查找捕获规格。** 官方说明把当前轮的 GPU 前向与采样，与 CPU 准备下一轮及处理更早的输出交错起来。其公开 graph runner 维护有序的捕获规格，对本轮 query 总数做下界查找，取最小可覆盖的规格，然后重放。查找函数在超出已捕获范围时报错，调用方必须保证适用条件或另行处理。这是 DeepSeek 公开离线实现中可核对的路径 [10, 11]。
+
+## 参考与引用
+
+1. Yu G I, Jeong J S, Kim G W, et al. Orca: A Distributed Serving System for Transformer-Based Generative Models. *OSDI*, 2022. [论文](https://www.usenix.org/system/files/osdi22-yu.pdf)
+2. Kwon W, Li Z, Zhuang S, et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. *SOSP*, 2023. [论文](https://arxiv.org/html/2309.06180)
+3. FlashInfer Project. FlashInfer Attention Kernels. [技术文档](https://docs.flashinfer.ai/api/attention.html)
+4. Triton Project. Fused Softmax. [技术教程](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html)
+5. vLLM Project. torch.compile Integration. [设计文档](https://docs.vllm.ai/en/v0.11.2/design/torch_compile/)
+6. PyTorch Contributors. CUDA Semantics, CUDA Graphs. [技术文档](https://docs.pytorch.org/docs/2.9/notes/cuda.html#cuda-graphs)
+7. vLLM Project. CUDA Graphs. [设计文档](https://docs.vllm.ai/en/v0.11.2/design/cuda_graphs/)
+8. SGLang Project. Scheduler, v0.5.5. [源码](https://github.com/sgl-project/sglang/blob/v0.5.5/python/sglang/srt/managers/scheduler.py#L892-L941)
+9. NVIDIA. TensorRT-LLM PyTorch Backend Scheduler. [技术文档](https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/torch/scheduler.md)
+10. DeepSeek-AI. DeepInfer Inference Deployment Q&A. [技术说明](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)
+11. DeepSeek-AI. DeepInfer CUDA Graph Runner. [源码](https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/cuda_graph_runner.py)

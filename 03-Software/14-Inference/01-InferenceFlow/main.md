@@ -1,3 +1,5 @@
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
 # 14.1 大模型推理执行流程
 
 先沿请求进入引擎、逐层计算直至输出 Token 梳理执行，再用 Prefill 与 Decode 的对比分析同一个模型如何从高复用计算转向带宽敏感的逐步生成。
@@ -5,10 +7,9 @@
 ## 推理完整执行流程
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/00Summary/05InferStack.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 > Author by: ZOMI
@@ -380,10 +381,9 @@ Token Parallel 则针对**长序列推理瓶颈**：传统单卡处理长序列�
 ## Prefill/Decode 计算与性能模型
 
 ::: {.source-credit}
-By ZOMI · [AIInfra 原文](https://github.com/Infrasys-AI/AIInfra/blob/main/05Infer/01Foundation/03Performance.md)
+By ZOMI
 :::
 
-<!--Copyright © ZOMI 适用于[License](https://github.com/Infrasys-AI/AIInfra)版权许可-->
 
 
 Author by：杨小珑
