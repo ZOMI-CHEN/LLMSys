@@ -125,6 +125,11 @@ summary:focus-visible {
   line-height: 1.53;
 }
 
+#quarto-sidebar .sidebar-section.depth3 > .sidebar-item > .sidebar-item-container > a.sidebar-item-text {
+  padding-block: .13rem;
+  line-height: 1.42;
+}
+
 #quarto-sidebar .sidebar-item-section > .sidebar-item-container .menu-text {
   font-weight: 700;
 }

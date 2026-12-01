@@ -1,48 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="527" viewBox="0 0 1040 527" role="img" aria-labelledby="title desc">
-<title id="title">三条聊天请求的两轮动态 batch</title><desc id="desc">上图为引擎职责。第 t 轮从左到右是 A、B。A 完成，B 继续，C 加入。第 t+1 轮从左到右是 B、C。</desc>
-<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536172"/></marker></defs>
-<style>text{font:21px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#243242}.strong{font-weight:600}.small{font-size:19px}.arrow{fill:none;stroke:#536172;stroke-width:2;marker-end:url(#arrow)}.rule{stroke:#aab2bb;stroke-width:1}</style>
-<rect width="1040" height="527" fill="#fff"/>
-<rect x="24" y="22" width="221" height="69" rx="5" fill="#f5f7f9" stroke="#536172" stroke-width="1.5"/>
-<text x="134" y="50" class="strong" text-anchor="middle">请求调度</text>
-<text x="134" y="76" class="small" text-anchor="middle">选择请求和 token 数</text>
-<rect x="281" y="22" width="221" height="69" rx="5" fill="#f5f7f9" stroke="#536172" stroke-width="1.5"/>
-<text x="391" y="50" class="strong" text-anchor="middle">状态管理</text>
-<text x="391" y="76" class="small" text-anchor="middle">分配空间、提供索引</text>
-<rect x="538" y="22" width="221" height="69" rx="5" fill="#f5f7f9" stroke="#536172" stroke-width="1.5"/>
-<text x="648" y="50" class="strong" text-anchor="middle">模型执行</text>
-<text x="648" y="76" class="small" text-anchor="middle">打包输入、运行前向</text>
-<rect x="795" y="22" width="221" height="69" rx="5" fill="#f5f7f9" stroke="#536172" stroke-width="1.5"/>
-<text x="905" y="50" class="strong" text-anchor="middle">采样与请求更新</text>
-<text x="905" y="76" class="small" text-anchor="middle">生成 token、更新进度</text>
-<path class="arrow" d="M245 56H277"/>
-<path class="arrow" d="M502 56H534"/>
-<path class="arrow" d="M759 56H791"/>
-<path class="arrow" d="M906 91V112H134V95"/>
-<text x="520" y="142" class="small" text-anchor="middle">生成结果和资源状态交回调度侧</text>
-<path class="rule" d="M24 162H1016"/>
-<text x="24" y="198" class="strong" text-anchor="start">第 t 轮</text>
-<rect x="150" y="177" width="290" height="78" rx="5" fill="#e5def4" stroke="#536172" stroke-width="1.5"/>
-<text x="165" y="210" class="strong" text-anchor="start">A · “What’s your name?”</text>
-<text x="165" y="239" class="small" text-anchor="start">Decode 1 token → 结束</text>
-<rect x="472" y="177" width="290" height="78" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
-<text x="487" y="210" class="strong" text-anchor="start">B · 请求煎饼食谱</text>
-<text x="487" y="239" class="small" text-anchor="start">Decode 1 token → 继续</text>
-<text x="799" y="227" class="strong" text-anchor="start">2 个输入 token</text>
-<path class="arrow" d="M295 255V273"/>
-<text x="295" y="294" class="small" text-anchor="middle">A 完成，退出 batch</text>
-<path class="arrow" d="M617 255V330H295V398"/>
-<text x="343" y="319" class="small" text-anchor="start">B 的采样结果成为下一轮输入</text>
-<rect x="472" y="346" width="290" height="42" rx="5" fill="#fff0d3" stroke="#536172" stroke-width="1.5"/>
-<text x="617" y="374" class="small" text-anchor="middle">C · “Why is ice slippery?”</text>
-<path class="arrow" d="M617 388V398"/>
-<text x="24" y="444" class="strong" text-anchor="start">第 t+1 轮</text>
-<rect x="150" y="402" width="290" height="78" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
-<text x="165" y="434" class="strong" text-anchor="start">B · 继续食谱</text>
-<text x="165" y="464" class="small" text-anchor="start">Decode 1 token</text>
-<rect x="472" y="402" width="290" height="78" rx="5" fill="#fff0d3" stroke="#536172" stroke-width="1.5"/>
-<text x="487" y="434" class="strong" text-anchor="start">C · 新一轮处理 prompt</text>
-<text x="487" y="464" class="small" text-anchor="start">Prefill 5 token（示意）</text>
-<text x="799" y="452" class="strong" text-anchor="start">6 个输入 token</text>
-<text x="150" y="511" class="small" text-anchor="start">从左到右为本轮输入的打包顺序。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="title"><title id="title">三轮动态 batch 与相邻轮次的请求交接</title>
+<rect width="960" height="500" fill="white"/>
+<defs><marker id="tip" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 1 L7 4 L0 7" fill="#526976"/></marker></defs>
+<text x="264" y="30" text-anchor="middle" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">第 1 轮 · Prefill</text>
+<text x="506" y="30" text-anchor="middle" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">第 2 轮 · Decode</text>
+<text x="748" y="30" text-anchor="middle" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">第 3 轮 · 混合 batch</text>
+<text x="14" y="90" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">A · 问名字</text>
+<rect x="153" y="47" width="222" height="69" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="264.0" y="77.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Prefill · 4</text>
+<text x="264.0" y="102.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">采样 Ada</text>
+<path d="M377 82 L392 82" fill="none" stroke="#526976" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="395" y="47" width="222" height="69" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="506.0" y="77.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Decode · 1</text>
+<text x="506.0" y="102.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">输入 Ada，采样 EOS</text>
+<path d="M619 82 L634 82" fill="none" stroke="#526976" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="637" y="47" width="222" height="69" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="748.0" y="77.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">已结束</text>
+<text x="748.0" y="102.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">释放请求的 KV 引用</text>
+<text x="14" y="174" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">B · 要食谱</text>
+<rect x="153" y="131" width="222" height="69" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="264.0" y="161.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Prefill · 7</text>
+<text x="264.0" y="186.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">采样 Mix</text>
+<path d="M377 166 L392 166" fill="none" stroke="#526976" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="395" y="131" width="222" height="69" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="506.0" y="161.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Decode · 1</text>
+<text x="506.0" y="186.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">输入 Mix，采样 flour</text>
+<path d="M619 166 L634 166" fill="none" stroke="#526976" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="637" y="131" width="222" height="69" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="748.0" y="161.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Decode · 1</text>
+<text x="748.0" y="186.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">输入 flour，继续生成</text>
+<text x="14" y="258" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">C · 问冰面</text>
+<rect x="153" y="215" width="222" height="69" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="264.0" y="245.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">尚未到达</text>
+<path d="M377 250 L392 250" fill="none" stroke="#526976" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="395" y="215" width="222" height="69" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="506.0" y="245.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">到达并排队</text>
+<text x="506.0" y="270.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">等待下一轮</text>
+<path d="M619 250 L634 250" fill="none" stroke="#526976" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="637" y="215" width="222" height="69" rx="7" fill="#fff0ce" stroke="#a5b9c3"/>
+<text x="748.0" y="245.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Prefill · 5</text>
+<text x="748.0" y="270.5" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">写入 KV，采样首 token</text>
+<text x="14" y="332" text-anchor="start" font-size="22" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">第 2 → 3 轮：调度器更新请求集合、输入 token 与 KV 映射</text>
+<text x="14" y="389" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">第 2 轮输入</text>
+<rect x="164" y="361" width="194" height="41" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="261.0" y="387.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">A · Ada</text>
+<rect x="376" y="361" width="194" height="41" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="473.0" y="387.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">B · Mix</text>
+<text x="14" y="452" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">第 3 轮输入</text>
+<rect x="164" y="424" width="194" height="41" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="261.0" y="450.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">B · flour</text>
+<rect x="376" y="424" width="194" height="41" rx="7" fill="#fff0ce" stroke="#a5b9c3"/>
+<text x="473.0" y="450.5" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">C · prompt × 5</text>
+<text x="598" y="387" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">2 个 Decode token</text>
+<text x="598" y="451" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">1 个 Decode + 5 个 Prefill token</text>
 </svg>

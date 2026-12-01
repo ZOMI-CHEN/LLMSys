@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 664" role="img" aria-labelledby="title"><title id="title">NVIDIA GPU 大模型推理引擎的软件栈</title>
+<rect width="960" height="664" fill="white"/>
+<defs><marker id="tip" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 1 L7 4 L0 7" fill="#526976"/></marker></defs>
+<rect x="16" y="8" width="928" height="84" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="31" y="57" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">客户端</text>
+<rect x="167.0" y="16" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="353.5" y="46.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">应用 / SDK</text>
+<text x="353.5" y="71.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">发送 prompt、采样参数</text>
+<rect x="549.0" y="16" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="735.5" y="46.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">流式响应</text>
+<text x="735.5" y="71.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">接收增量文本</text>
+<rect x="16" y="102" width="928" height="84" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="31" y="151" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">服务入口</text>
+<rect x="167.0" y="110" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="353.5" y="140.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">API Server</text>
+<text x="353.5" y="165.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">接收请求、维护连接</text>
+<rect x="549.0" y="110" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="735.5" y="140.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Tokenizer</text>
+<text x="735.5" y="165.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">文本 ⇄ token ID</text>
+<rect x="16" y="196" width="928" height="84" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="31" y="245" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">生成与调度</text>
+<rect x="167.0" y="204" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="289.8333333333333" y="234.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">请求调度</text>
+<text x="289.8333333333333" y="259.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">动态 batch · 分块 Prefill</text>
+<rect x="421.66666666666663" y="204" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="544.5" y="234.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">KV Cache 管理</text>
+<text x="544.5" y="259.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">容量预算 · block table</text>
+<rect x="676.3333333333333" y="204" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="799.1666666666666" y="234.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">输出采样</text>
+<text x="799.1666666666666" y="259.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">temperature · top-p</text>
+<rect x="16" y="290" width="928" height="84" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="31" y="339" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Runtime</text>
+<rect x="167.0" y="298" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="353.5" y="328.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">大模型执行器</text>
+<text x="353.5" y="353.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">组织 Prefill / Decode 输入</text>
+<rect x="549.0" y="298" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="735.5" y="328.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">前向执行</text>
+<text x="735.5" y="353.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">eager · 编译子图 · 图重放</text>
+<rect x="16" y="384" width="928" height="84" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="31" y="433" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">算子与实现</text>
+<rect x="167.0" y="392" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="289.8333333333333" y="422.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">GEMM</text>
+<text x="289.8333333333333" y="447.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">cuBLASLt · 量化 kernel</text>
+<rect x="421.66666666666663" y="392" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="544.5" y="422.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Attention</text>
+<text x="544.5" y="447.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">FlashInfer 等 backend</text>
+<rect x="676.3333333333333" y="392" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="799.1666666666666" y="422.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">逐元素 / 归约</text>
+<text x="799.1666666666666" y="447.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Activation · RMSNorm</text>
+<rect x="16" y="478" width="928" height="84" rx="7" fill="#fff0ce" stroke="#a5b9c3"/>
+<text x="31" y="527" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">NVIDIA GPU</text>
+<rect x="167.0" y="486" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="353.5" y="516.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">SM</text>
+<text x="353.5" y="541.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">warp 执行 · Tensor Core</text>
+<rect x="549.0" y="486" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
+<text x="735.5" y="516.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">GPU 显存</text>
+<text x="735.5" y="541.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">权重 · 激活 · KV 数据</text>
+<rect x="16" y="581" width="928" height="68" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="32" y="610" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">加载时</text>
+<text x="138" y="610" text-anchor="start" font-size="20" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">大模型配置与权重 → 选择网络实现、数值格式和兼容的算子 backend</text>
+<text x="138" y="636" text-anchor="start" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">每轮沿栈向下提交计算，采样结果向上更新请求并返回客户端。</text>
+</svg>

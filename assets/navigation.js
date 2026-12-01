@@ -21,12 +21,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  for (const chapter of sidebar.querySelectorAll(".sidebar-section.depth2.collapse")) {
+  const chapters = sidebar.querySelectorAll(".sidebar-section.depth2.collapse");
+  const chapterObserver = new MutationObserver(changes => {
+    for (const { target: chapter } of changes) {
+      if (chapter.classList.contains("show")) expandChapterGroups(chapter);
+    }
+  });
+
+  for (const chapter of chapters) {
     if (chapter.classList.contains("show")) expandChapterGroups(chapter);
-    chapter.addEventListener("show.bs.collapse", event => {
-      if (event.target === chapter) expandChapterGroups(chapter);
-    });
+    chapterObserver.observe(chapter, { attributes: true, attributeFilter: ["class"] });
   }
+
+  sidebar.addEventListener("click", event => {
+    const toggle = event.target.closest(".sidebar-item-toggle[aria-controls]");
+    if (!toggle || toggle.getAttribute("aria-expanded") === "true") return;
+    const chapter = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (chapter?.matches(".sidebar-section.depth2")) expandChapterGroups(chapter);
+  }, true);
 
   for (const credit of document.querySelectorAll("#quarto-document-content .source-credit")) {
     const icon = document.createElement("i");

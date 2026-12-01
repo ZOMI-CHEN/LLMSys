@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="406" viewBox="0 0 1040 406" role="img" aria-labelledby="title desc">
-<title id="title">算子调用、kernel dispatch 和动态网格</title><desc id="desc">N 等于 6。固定块大小 4，启动两个块，第二块只读写编号 4 和 5。</desc>
+<title id="title">算子调用、kernel dispatch 和动态 grid</title><desc id="desc">N 等于 6。固定块大小 4，启动两个块，第二块只读写编号 4 和 5。</desc>
 <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536172"/></marker></defs>
 <style>text{font:21px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#243242}.strong{font-weight:600}.small{font-size:19px}.arrow{fill:none;stroke:#536172;stroke-width:2;marker-end:url(#arrow)}.rule{stroke:#aab2bb;stroke-width:1}</style>
 <rect width="1040" height="406" fill="#fff"/>
@@ -11,7 +11,7 @@
 <text x="391" y="80" class="small" text-anchor="middle">选择带边界判断的实现</text>
 <rect x="538" y="24" width="221" height="72" rx="5" fill="#f1f5f8" stroke="#536172" stroke-width="1.5"/>
 <text x="648" y="53" class="strong" text-anchor="middle">kernel launch</text>
-<text x="648" y="80" class="small" text-anchor="middle">设置网格，启动 2 个块</text>
+<text x="648" y="80" class="small" text-anchor="middle">grid 含 2 个 block</text>
 <rect x="795" y="24" width="221" height="72" rx="5" fill="#f1f5f8" stroke="#536172" stroke-width="1.5"/>
 <text x="905" y="53" class="strong" text-anchor="middle">GPU 执行</text>
 <text x="905" y="80" class="small" text-anchor="middle">只读写 i &lt; N 的元素</text>
@@ -19,8 +19,8 @@
 <path class="arrow" d="M502 60H534"/>
 <path class="arrow" d="M759 60H791"/>
 <path class="rule" d="M24 121H1016"/>
-<text x="24" y="154" class="strong" text-anchor="start">线程块大小固定为 4，同一个 kernel 接收运行时长度 N</text>
-<text x="297" y="207" class="strong" text-anchor="middle">线程块 0</text>
+<text x="24" y="154" class="strong" text-anchor="start">block 大小固定为 4，同一个 kernel 接收运行时长度 N</text>
+<text x="297" y="207" class="strong" text-anchor="middle">block 0</text>
 <rect x="150" y="226" width="68" height="57" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
 <text x="184" y="262" class="" text-anchor="middle">0</text>
 <rect x="225" y="226" width="68" height="57" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
@@ -30,7 +30,7 @@
 <rect x="375" y="226" width="68" height="57" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
 <text x="409" y="262" class="" text-anchor="middle">3</text>
 <text x="297" y="316" class="small" text-anchor="middle">4 个有效位置</text>
-<text x="717" y="207" class="strong" text-anchor="middle">线程块 1</text>
+<text x="717" y="207" class="strong" text-anchor="middle">block 1</text>
 <rect x="570" y="226" width="68" height="57" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
 <text x="604" y="262" class="" text-anchor="middle">4</text>
 <rect x="645" y="226" width="68" height="57" rx="5" fill="#d9eafa" stroke="#536172" stroke-width="1.5"/>
