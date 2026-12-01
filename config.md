@@ -23,7 +23,7 @@ python3 scripts/book.py render
 
 ## 页面导航与外观
 
-- 首页以 `README.md` 为唯一内容来源，构建时自动同步。顶部的「贡献」页面编辑 `about.qmd`。左栏搜索由 Quarto 提供，在 `website.search` 配置。顶栏搜索弹窗由 `assets/navigation.js` 实现，与左栏共用生成的 `search.json`。请通过本地预览地址或发布后的网站测试搜索。
+- 首页以 `README.md` 为唯一内容来源，构建时自动同步。顶部的 About 页面编辑 `about.qmd`。左栏搜索由 Quarto 提供，在 `website.search` 配置。顶栏搜索弹窗由 `assets/navigation.js` 实现，与左栏共用生成的 `search.json`。请通过本地预览地址或发布后的网站测试搜索。
 - 字号、颜色和两侧导航的行距集中在 `styles.css`。在线版把原始参考条目排成类型、可点击的标题和简述，GitHub 上的 `reference.md` 保留完整 URL。
 - 右侧的 GitHub 操作指向当前渲染使用的 `main.md` 或 `reference.md`。目标仓库和分支来自 `website.repo-url` 与 `website.repo-branch`。如果电子书源码放在仓库子目录，在同一处设置 `repo-subdir`。
 
@@ -115,11 +115,11 @@ git push -u origin main
 git clone https://github.com/ZOMI-CHEN/LLMSys.git ../LLMSys-upload
 git -C ../LLMSys-upload switch -c restructure-book
 rsync -av --exclude='.git/' --exclude='.agents/' --exclude='_book/' --exclude='.quarto/' \
-  --exclude='_freeze/' --exclude='section.qmd' --exclude='__pycache__/' \
+  --exclude='_freeze/' --exclude='_home-content.md' --exclude='section.html' --exclude='section.qmd' --exclude='__pycache__/' \
   --exclude='.DS_Store' ./ ../LLMSys-upload/
 ```
 
-若远程已有旧版书稿，根据[旧节与新节对照](migration.md#旧节与新节对照)在克隆中核对并移除已迁移的旧路径，同时检查同名文件和工作流的差异。确认修改范围后提交并推送分支，再在 GitHub 上向默认分支发起 Pull Request。
+若远程已有旧版书稿，在克隆中对照当前大纲和目录核对旧路径，同时检查同名文件和工作流的差异。确认修改范围后提交并推送分支，再在 GitHub 上向默认分支发起 Pull Request。
 
 ```bash
 git -C ../LLMSys-upload add -A

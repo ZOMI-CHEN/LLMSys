@@ -39,7 +39,7 @@ website:
       - href: index.qmd
         text: Home
       - href: about.qmd
-        text: 贡献
+        text: About
     right:
       - icon: github
         href: https://github.com/ZOMI-CHEN/LLMSys
@@ -304,7 +304,7 @@ format:
     toc-title: Contents 本节目录
     toc-depth: 4
     grid:
-      sidebar-width: 330px
+      sidebar-width: 345px
       body-width: 980px
       margin-width: 335px
       gutter-width: 24px

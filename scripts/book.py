@@ -143,11 +143,11 @@ def sync_home():
             path = source_url + quote(path)
         return f"]({path})"
 
-    content = re.sub(r"\]\(((?:0[1-3]-[^)]+|outline\.md|config\.md|migration\.md|LICENSE-AIInfra))\)", website_link, content)
+    content = re.sub(r"\]\(((?:0[1-3]-[^)]+|outline\.md|config\.md|LICENSE-AIInfra))\)", website_link, content)
     content = re.sub(
         r"(^\| \*\*大纲\*\* [^\n]*\n(?:^\|[^\n]*\n)+)",
         r"::: {.llmsys-home-outline}\n\n\1\n:::\n",
-        content, count=1, flags=re.M,
+        content, flags=re.M,
     )
     target = ROOT / "_home-content.md"
     if not target.exists() or target.read_text(encoding="utf-8") != content:
