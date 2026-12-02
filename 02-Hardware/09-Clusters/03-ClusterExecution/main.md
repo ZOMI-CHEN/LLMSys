@@ -36,7 +36,7 @@ Pod 是 k8s 中最核心的设计之一，本质上是一组超亲密容器集�
 
 答案见下图中的 infra container。它作为 Pod 中第一个启动的容器，负责申请基础的 UTS、IPC、网络等命名空间，而其他容器通过 setns 共享该命名空间。但是 PID 和文件系统的命名空间仍然是隔离的，因为容器需要独立的文件系统，并且避免某些容器进程缺少 PID=1 的进程。当然，如果想要共享 PID 命名空间，也可以在 Pod 的 yaml 中设置 shareProcessNamespace:true 来实现。
 
-![CRI 架构](images/01pod.svg)
+![CRI 架构](images/01pod.png)
 
 有了 Pod 作为最小调度单元后，于是又抽象出 Deployment 这个概念，用于管理应用发布。它可以通过定义 Pod 模版，来控制 ReplicSet 的创建和更新，实现滚动更新等管理功能。
 
@@ -67,7 +67,7 @@ Service 通过为变化的 Pod 提供稳定的访问入口，屏蔽 Pod Ip 变�
 
 如下图定义了 k8s 中核心功能模块关系图，本章节重点介绍了 Pod、Deployment、Service 和 Ingress 等概念，后续章节将继续介绍剩下的模块。
 
-![k8s 核心功能模块图](images/01k8score.svg)
+![k8s 核心功能模块图](images/01k8score.png)
 
 ### 控制器模型
 

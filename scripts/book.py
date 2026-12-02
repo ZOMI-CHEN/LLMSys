@@ -145,7 +145,7 @@ def sync_home():
             path = source_url + quote(path)
         return f"]({path})"
 
-    content = re.sub(r"\]\(((?:0[1-3]-[^)]+|outline\.md|config\.md|LICENSE-AIInfra))\)", website_link, content)
+    content = re.sub(r"\]\(((?:0[1-3]-[^)]+|outline\.md|LICENSE-AIInfra))\)", website_link, content)
     content = re.sub(
         r"(^\| \*\*大纲\*\* [^\n]*\n(?:^\|[^\n]*\n)+)",
         r"::: {.llmsys-home-outline}\n\n\1\n:::\n",

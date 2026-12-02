@@ -14,7 +14,7 @@ By ZOMI
 
 图像分类这类 CV 推理通常在一次前向后返回结果。大模型在线生成需要把多轮前向组织成一个服务：每轮都要选请求、安排 token 和 KV 空间，再把采样结果交回请求管理。@fig-gpu-engine-stack 将这套架构画成客户端、CPU 侧推理引擎和 NVIDIA GPU 三部分，展示执行计划怎样下发、采样结果怎样返回 [1, 2, 13]。
 
-![NVIDIA GPU 上的大模型在线推理架构。改绘自作者《LLM 推理引擎与服务化》，硬件部分依据 NVIDIA Hopper 架构简化绘制 [17]。NVIDIA 标志见 [22]。](images/gpu-engine-stack.svg){#fig-gpu-engine-stack}
+![NVIDIA GPU 上的大模型在线推理架构。改绘自作者《LLM 推理引擎与服务化》，硬件部分依据 NVIDIA Hopper 架构简化绘制 [17]。NVIDIA 标志见 [22]。](images/gpu-engine-stack.png){#fig-gpu-engine-stack}
 
 先沿 @fig-gpu-engine-stack 上半部分的向下路径看。服务入口将 prompt 转成 token ID。请求调度器在队列和活跃请求之间分配 token 预算，并向右侧的 KV Cache 管理模块确认新增位置能写入哪些 block。两条线一起接到大模型执行器，分别传入本轮工作和读取历史需要的 KV 索引。图右侧的灰色虚线来自加载过程。大模型的网络结构、权重格式与 GPU 共同约束可用的 backend，例如低比特打包权重需要能解释其布局和缩放参数的 GEMM 实现 [14]。
 
@@ -38,7 +38,7 @@ By ZOMI
 
 如 @fig-gpu-dynamic-batch 所示，上下两部分分别展示三轮时间线和两轮输入的变化。
 
-![上半图展示三条请求的完整时间线，下半图对照第 2、3 轮实际提交的输入。](images/dynamic-batch-iterations.svg){#fig-gpu-dynamic-batch}
+![上半图展示三条请求的完整时间线，下半图对照第 2、3 轮实际提交的输入。](images/dynamic-batch-iterations.png){#fig-gpu-dynamic-batch}
 
 | 轮次 | A | B | C | 输入 token |
 |:---:|:---:|:---:|:---:|---:|
@@ -64,13 +64,13 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 @fig-gpu-kernel-dispatch 将 dispatch、launch 和 GPU 上的边界判断分开标出。
 
-![从算子调用、kernel dispatch 到 grid 配置及边界判断](images/dynamic-kernel-dispatch.svg){#fig-gpu-kernel-dispatch}
+![从算子调用、kernel dispatch 到 grid 配置及边界判断](images/dynamic-kernel-dispatch.png){#fig-gpu-kernel-dispatch}
 
 ### GPU 如何并行处理变长输入
 
 @fig-gpu-block-warp 展示了四个 block 分到两个 SM 的一种可能方式。
 
-![一次 launch 的 grid 如何映射到 NVIDIA GPU 的 SM。箭头给出一种可能的分配。](images/gpu-block-warp.svg){#fig-gpu-block-warp}
+![一次 launch 的 grid 如何映射到 NVIDIA GPU 的 SM。箭头给出一种可能的分配。](images/gpu-block-warp.png){#fig-gpu-block-warp}
 
 把上例放大到实际的线程组织。假设逐元素 kernel 每个线程处理一个元素，每个 block 配置 64 个线程，处理 250 个元素就需要 4 个 block。GPU 将就绪的 block 分配给有足够寄存器和 shared memory 的 SM，每个 block 在一个 SM 上执行。一个 block 的 64 个线程组成两个 32 线程的 warp，SM 从就绪的 warp 中选择并发射指令。最后一个 block 的线程仍按相同方式组成 warp，只是编号 250–255 的线程在边界判断处屏蔽读写。输入增长时可以增加 grid 中的 block 数；SM 的个数和每个 warp 的宽度都无需随请求改变 [12]。
 
@@ -96,7 +96,7 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 如 @fig-gpu-piecewise-compile 所示，Attention 前后的切分把可编译算子分成两段。
 
-![沿依赖链划分局部图。示例把需要独立调度的 Attention 留在两个编译段之间。](images/piecewise-graph-compilation.svg){#fig-gpu-piecewise-compile}
+![沿依赖链划分局部图。示例把需要独立调度的 Attention 留在两个编译段之间。](images/piecewise-graph-compilation.png){#fig-gpu-piecewise-compile}
 
 运行时先检查两侧编译产物的适用条件，例如 dtype、layout 和 token 维的范围，再顺序执行前段、Attention 和后段。假设前段把 token 维记成符号 $T$，而且编译后的条件同时覆盖 $T=2$ 和 $T=6$，两轮就能使用同一份编译产物。Attention 仍分别读取两轮各自的请求边界。若某段只为 $T=2$ 做了专门优化，第 3 轮便要选另一份产物、重新编译，或使用通用路径，具体取决于推理引擎。整图也能支持符号 shape。区别在于局部图把需要重新选路径的范围限制在对应区域，同时缩小了编译器的优化视野 [5]。
 
@@ -108,7 +108,7 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 如 @fig-gpu-graph-replay 所示，捕获一次后，每轮只刷新固定缓冲区里的数据并提交一次图。
 
-![CUDA Graph 的捕获与重放。K₁、K₂、K₃ 是有先后依赖的三个 kernel。](images/cuda-graph-replay.svg){#fig-gpu-graph-replay}
+![CUDA Graph 的捕获与重放。K₁、K₂、K₃ 是有先后依赖的三个 kernel。](images/cuda-graph-replay.png){#fig-gpu-graph-replay}
 
 捕获时，Runtime 在 stream 上记录各项 GPU 工作及其依赖，再实例化可执行图。重放时，先把当轮数据写入捕获时约定的地址，保证写入对后续读取可见，再提交这张图。GPU 仍然要执行图中的每个 kernel，省下来的是 CPU 为同一串操作逐次发起 launch 的工作。
 
@@ -120,7 +120,7 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 对照 @fig-gpu-overlap 的两行 GPU 时间线，可以看到 CPU 工作在串行路径上留下空档，在重叠路径上则与前向并行。
 
-![串行执行与 CPU/GPU 重叠的示意时间线](images/cpu-gpu-overlap-timeline.svg){#fig-gpu-overlap}
+![串行执行与 CPU/GPU 重叠的示意时间线](images/cpu-gpu-overlap-timeline.png){#fig-gpu-overlap}
 
 设稳定 Decode 时每轮 GPU 工作耗时 $G$，可以与 GPU 重叠的 CPU 工作耗时 $H$，必须留在关键路径上的串行依赖耗时 $D$。串行时，理想化的步周期是 $G+H+D$。没有额外争用时，$G$ 与 $H$ 最多重叠 $\min(G,H)$，因此重叠后的周期下界为
 
@@ -148,7 +148,7 @@ vLLM 用多种图重放路径适配不同 batch。规则的 Decode 可在 backen
 
 TensorRT-LLM 的分块 Prefill 针对 GPU 已经忙碌的场景。如 @fig-gpu-chunked-prefill 所示，整段 Prefill 会把全部 prompt 工作集中到当前步。拆分后，每步只做 prompt 的一部分并写入 KV，后续块读取先前的 KV，直到末段完成才采样首 token。这样可以限制单步挤入的 Prefill，给 Decode 留出更稳定的推进机会，代价是长 prompt 可能要等更多轮才能返回首 token [16]。
 
-![整段与分块 Prefill。绿色表示本步 Decode，黄色表示本步处理的 prompt。](images/chunked-prefill.svg){#fig-gpu-chunked-prefill}
+![整段与分块 Prefill。绿色表示本步 Decode，黄色表示本步处理的 prompt。](images/chunked-prefill.png){#fig-gpu-chunked-prefill}
 
 ### 跨轮重叠减少 GPU 空档
 

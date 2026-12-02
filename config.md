@@ -1,31 +1,44 @@
 # LLMSys 构建与发布
 
-LLMSys 使用 **Quarto Website + Cosmo** 来组织在线电子书。
+LLMSys 使用 **Quarto + Cosmo** 来组织在线电子书。
 
 ## 1. 安装与预览
 
-安装 Python 3.8 或更新版本和 Quarto。GitHub Actions 使用 Quarto **1.9.38**。macOS 可以从官方发布页下载安装。Windows 上可将下面的 `python3` 替换成 `py -3`。 [Quarto 发行包](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.9.38)
+安装 Python 3.11 级以上更新版本和 Quarto。GitHub Actions 使用 Quarto **1.9.38**。macOS 可以从官方发布页下载安装。Windows 上可将下面的 `python3` 替换成 `py -3`。 [Quarto 发行包](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.9.38)
 
-在项目根目录运行下面的命令。
+在项目根目录运行下面的命令执行静态页面预览：
 
 ```bash
 quarto --version
 python3 scripts/book.py preview
 ```
 
-普通预览优先复用 `_book/`，缺少首页或搜索索引时才构建。更新书稿、课件或模板后，运行 `python3 scripts/book.py preview --rebuild` 重新构建并预览。浏览地址为 http://127.0.0.1:4200/。静态服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。需要实时预览时，可先运行 `python3 scripts/book.py prepare`，再执行 `quarto preview`。用下面的命令可以只构建。
+普通预览优先复用 `_book/`，缺少首页或搜索索引时才构建。更新书稿、课件或模板后，运行下面命令重新构建静态页面并预览：
 
 ```bash
-python3 scripts/book.py render
+ python3 scripts/book.py preview --rebuild
 ```
 
-输出位于 `_book/`。也可以先执行 `python3 scripts/book.py prepare`，再使用 `quarto render` 或 `quarto preview`。每次重新准备都会按最新源文件生成节页面。
+浏览地址为 http://127.0.0.1:4200/。服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。
 
-## 页面导航与外观
+编辑一个小节时，优先在保存后运行下方的单页构建命令，再刷新预览。存在 `main.md` 的小节以正文为页面来源，`reference.md` 用于参考资料。`prepare` 只同步到 `section.qmd`。Quarto 实时预览监听生成的构建输入，在预览已经启动后修改正文时，需要再次执行 `prepare` 才会把改动传给它。需要在启动实时预览时就强制构建，可运行：
 
-- 首页以 `README.md` 为唯一内容来源，构建时自动同步。顶部的 About 页面编辑 `about.qmd`。左栏搜索由 Quarto 提供，在 `website.search` 配置。顶栏搜索弹窗由 `assets/navigation.js` 实现，与左栏共用生成的 `search.json`。请通过本地预览地址或发布后的网站测试搜索。
-- 字号、颜色和两侧导航的行距集中在 `styles.css`。在线版把原始参考条目排成类型、可点击的标题和简述，GitHub 上的 `reference.md` 保留完整 URL。
-- 右侧的 GitHub 操作指向当前渲染使用的 `main.md` 或 `reference.md`。目标仓库和分支来自 `website.repo-url` 与 `website.repo-branch`。如果电子书源码放在仓库子目录，在同一处设置 `repo-subdir`。
+```bash
+python3 scripts/book.py prepare
+quarto preview --render html
+```
+
+只构建整站时，运行 `python3 scripts/book.py render`，输出位于 `_book/`。
+
+### 只构建一个小节
+
+例如只更新 **14.2 GPU 推理架构**，在项目根目录复制执行：
+
+```bash
+python3 scripts/book.py render 03-Software/14-Inference/02-GPUInference/section.qmd
+```
+
+命令参数是 `section.qmd`，输出是 `_book/03-Software/14-Inference/02-GPUInference/section.html`。已有本地预览时刷新该页即可，也可用 `python3 scripts/book.py preview` 打开已生成的 HTML。
 
 ## 2. 写一节正文
 
@@ -54,6 +67,8 @@ python3 scripts/book.py render
 `section.qmd` 由脚本生成，日常编辑以 `main.md`、`reference.md` 和本节资源为准。 [Quarto 网站导航](https://quarto.org/docs/websites/website-navigation.html) · [Quarto 网站配置项](https://quarto.org/docs/reference/projects/websites.html)
 
 ## 3. 插入代码、公式、图和视频
+
+正文插图使用 PNG 或 JPEG。draw.io 图保留可编辑的 `.drawio` 源文件，导出 PNG 后在 Markdown 中引用。带文字或线条的示意图优先用 PNG。
 
 下面的 Markdown 可以直接写到 `main.md`。图片和 MP4 路径相对于本节目录。将视频示例里的 `VIDEO_ID` 替换为实际 ID。
 
@@ -135,3 +150,8 @@ git -C ../LLMSys-upload push -u origin restructure-book
 3. 部署成功后打开 **Settings → Pages** 提供的地址。默认项目站地址通常是 `https://zomi-chen.github.io/LLMSys/`。确认后可在 `_quarto.yml` 的 `website:` 中设置 `site-url`。
 
 若部署日志提示同一次运行有多个同名 Pages 产物，请将修复后的工作流推送到 `main`，或在最新提交上启动新的 **Publish LLMSys**。新版工作流按运行编号和尝试编号命名产物，并由部署任务读取构建任务实际使用的名称。旧提交的重试仍会使用旧工作流。
+
+## 页面导航与外观
+
+- 首页 `README.md` 为唯一内容来源，构建时自动同步，顶部 About 在 `about.qmd`，顶部 Config `在config.md`。
+- 左栏搜索由 Quarto 提供，在 `website.search` 配置。顶栏搜索弹窗由 `assets/navigation.js` 实现，与左栏共用生成的 `search.json`。请通过本地预览地址或发布后的网站测试搜索。字号、颜色和两侧导航的行距集中在 `styles.css`。

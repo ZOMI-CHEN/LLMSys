@@ -1,246 +1,252 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.6 MoE 与稀疏激活
+# 2.6 MoE 专家与稀疏激活 (DONE)
 
 ::: {.source-credit}
-By ZOMI
+By：张晓天，ZOMI
 :::
 
+训练样本如果包含不同子任务，同一个网络就得用一组权重拟合它们。一次更新可能改善一个子任务，却干扰另一个子任务。混合专家（Mixture of Experts，MoE）最初研究的就是这个问题。它为输入空间的不同区域提供多组独立权重，并学习如何把样本分给这些权重。随着 LLM 规模增长，同样的结构也可以扩展模型容量。模型可以拥有更多专家，每个 token 只执行其中几组。
 
+路由决定哪些专家收到训练样本，也决定一次前向要执行多少矩阵乘，一个 Batch 会触达多少专家权重。
 
-Author by: 张晓天
+## MoE 的历史发展
 
-**MoE（Mixture of Experts，混合专家）**，这绝非一个全新的概念，它的思想甚至可以追溯到几十年前。近年来，它随着 Mixtral 8x7B 的推出，在开源人工智能社区又引起了关注。但真正让它在大模型时代大放异彩、成为突破“成本-性能”瓶颈关键钥匙的，是国内幻方团队推出的 DeepSeek V3 和 R1 模型。
+最早的 MoE 想解决训练样本之间的干扰。后来，LSTM 和 Transformer 把专家做成网络中的一层，让一个 token 只调用少数几组权重。专家宽度和 Top-k 固定时，增加可用专家数不会增加单 token 的专家矩阵乘。
 
-可以想象一下，当你向 AI 助手提问，它流畅地写出千字长文，精准分析复杂数据时，这一切的成本**低至每百万次交互（Tokens）只需几分钱，甚至不到一分美金（< \$0.001 / 1M Tokens）**。而这就是 DeepSeek V3 和 R1 模型所创造的现实。
+### 最初的局部专家分工
 
-**这不禁让人追问：**
+以元音识别为例，某些输入区域的类别边界可以用简单模型刻画，其他区域需要另一组边界。Jacobs、Jordan、Nowlan 与 Hinton [[1]](#ref-1) 在 1991 年让门控网络和多个专家一起学习。若直接优化加权预测的残差，各专家容易共同承担一个预测误差。论文用门控概率描述随机选单个专家的过程，并以混合概率模型来训练，让能较好解释该样本的专家获得更高的责任权重。Jordan 与 Jacobs [[2]](#ref-2) 随后把门控组织成树，输入沿多个层级获得混合权重，叶节点承担局部预测。@fig-moe-local 中，同一个输入 $x$ 进入 Gate 和各个 Expert。Gate 输出 $p_j(x)$，供 stochastic selector 选择专家输出。
 
-1. 为什么幻方 DeepSeek V3 和 R1 模型能够做到这么便宜的 Tokens/pre $?
-2. 幻方的 DeepSeek MoE 架构到底有什么主要特性使得算力利用率上去？
-3. 幻方的 DeepSeek MoE 架构会不会降低对训练算力和推理算力的需求？
+![早期局部专家的 stochastic selector](images/moe-local-experts-paper.png){#fig-moe-local width="54%"}
 
-这些问题的核心都将围绕 MoE 进行展开，本章将提供一系列的文章一步步的揭开 MoE 的面纱。
+### 稀疏 MoE 进入 RNN
 
-## 什么是 MoE 混合专家模型？
+2017 年，Shazeer 等人 [[3]](#ref-3) 把稀疏 MoE 放进堆叠 LSTM。LSTM 在序列位置上产生带上下文的 hidden state，插在 LSTM 层之间的 MoE 对每个位置分别执行门控与前馈专家。两个相邻位置可以选择不同的专家组合，递归状态仍由 LSTM 传递。若保持专家宽度和每次调用数不变，增加专家总数会扩大专家权重池，专家矩阵乘法的每位置开销仍受调用数控制。Router 计算 score、权重存储和数据搬移须另外计算。
 
-都知道模型规模是提升模型性能的关键因素之一。在有限的计算资源预算下，用更少的训练步数训练一个更大的模型，往往比用更多的步数训练一个较小的模型效果更佳。
+@fig-moe-lstm 左侧的横向箭头沿时间轴传递 LSTM state，纵向箭头在同一 timestep 经过下层 LSTM、MoE 和上层 LSTM。右侧放大了其中一次 MoE 调用，显示 Gating Network 选中两个专家并加权合并它们的输出。
 
-传统稠密模型 (Dense Model)，必须**激活其绝大部分甚至全部参数**来处理每一个输入（Token），这一方面导致了处理简单问题也动用庞大算力，其次模型总参数量的直接增加、线性地推高每次推理的计算成本和延迟。
+![MoE 插在堆叠 LSTM 之间，以及一次选择两个专家的放大视图](images/moe-lstm-paper.png){#fig-moe-lstm width="100%"}
 
-混合专家模型 (MoE) 的一个显著优势是它们能够在远少于稠密模型所需的计算资源下进行有效的预训练。这意味着在相同的计算预算条件下，可以显著扩大模型或数据集的规模。
+### 从 GShard 到 Switch Transformers
 
-MoE 主要由两个关键部分组成:
+GShard [[4]](#ref-4) 把 MoE 放到多语言翻译 Transformer 任务中，并在 Encoder 和 Decoder 中交替使用 Dense FFN 与稀疏专家层。路由先得到两个候选专家，第二个候选还要经过随机门控，两路都受组内 expert capacity 约束。超过上限的分配会发生 token overflow，因此训练时用辅助损失缓解分配集中。
 
-1. 稀疏 MoE 层：MoE 层代替传统 Transformer 中 FFN 层。MoE 层包含若干“专家 Expert”，每个专家本身是一个独立的神经网络。
+Switch Transformers [[5]](#ref-5) 把路由简化为 Top-1。每个 token 最多进入一个专家，所选专家的输出仍乘以它在全体专家间算出的 softmax 概率。@fig-moe-switch 的右侧给出了两个 token 的不同执行路径。Top-1 简化了分发与加权，也降低了平均每个专家需要承接的分配数。多个 token 仍可能同时选择一个专家。当分配数超过 expert capacity 时，就会发生 token overflow。
 
-2. 门控网络或路由：用于决定哪些 token 发送到哪个专家。例如，More 可能被发送到第二个专家 FFN2，Parameters 被发送到第一个专家 FFN1。有时，一个 token 可以被发送到多个专家 Expert。 token 的路由方式是 MoE 中一个关键点，因为路由器由学习的参数组成，并且与网络的其他部分一同进行预训练。
+![Switch Transformer Encoder block 的 Top-1 路由。截取自 Fedus 等人论文 Figure 2，CC BY 4.0。](images/moe-switch-paper.png){#fig-moe-switch width="100%"}
 
-![Moe 架构的介绍](images/01MOEIntroducion_01.png)
+## Transformer 稠密 FFN 到稀疏 MoE
 
-门控网络或路由根据该 Token 与**每个专家**的“匹配度”或“相关性得分”，只为当前 Token 选择得分最高的前 K 个专家（通常 K 非常小，如 1, 2, 或 4）。只有这 K 个被选中的专家会被激活并处理该 Token，其他专家则处于“待机”状态，**不参与此次计算**。这就是条件计算（Conditional Computation）的精髓。
+Dense FFN 用同一组权重处理整个 Batch。换成 MoE 后，先按专家 分组，算完再按原 token 顺序汇合。沿着这条路径就能看出，MoE 省掉了哪些矩阵乘，又多了哪些数据搬运。
 
-MoE 架构的核心价值在于它巧妙地解耦了 **模型总容量 (Total Capacity)** 和 激活计算量(Activated Computation)。MoE 模型的**总参数量**可以非常庞大（例如 DeepSeek-V3 MoE 拥有 **2360 亿总参数**），这赋予了它强大的知识储备和表示能力，理论上能处理更复杂、更多样化的任务。然而其每次处理一个 Token 时，**实际参与计算的参数只是所有专家参数的一小部分**（取决于 K 和专家数量）。例如，如果模型有 64 个专家，每次只激活 Top-2 (`K=2`)，那么每次 Token 计算只激活了 `2/64 ≈ 3.1%` 的总参数。
+### 稀疏性发生在哪一步
 
-这种**稀疏性**直接转化为计算效率的显著提升和推理成本与延迟的显著降低。同时在训练时，虽然整体训练量依然庞大，但对于训练数据中的**每个 Token**，其梯度计算和参数更新也**只影响被选中的 `K` 个专家**。这意味着，在相同计算资源下，**处理单个 Token 的训练成本也可能低于等总参数量稠密模型**。
+设一个 token 的 hidden state 为 $x_t\in\mathbb R^d$。@fig-moe-dense（b）中的单个专家可写成 $F_j(x_t)=W_{2,j}\operatorname{ReLU}(W_{1,j}x_t)$，其中 $W_{1,j}$ 和 $W_{2,j}$ 的 shape 分别是 $[e,d]$ 与 $[d,e]$。Dense FFN 对每个 token 使用同一组矩阵。MoE 层有 $E$ 组这样的矩阵，Router 为 token $t$ 选出集合 $S_t$，再用混合权重 $g_{tj}$ 合成 routed 分支的输出 [[4]](#ref-4) [[5]](#ref-5)。
 
-虽然 MoE 提供更高效的预训练和与稠密模型相比更快的推理速度，但也伴随着一些挑战：
+$$
+y_t^{\mathrm{routed}}=\sum_{j\in S_t}g_{tj}F_j(x_t).
+$$
 
-1. 训练挑战：MoE 能够实现更高效的计算预训练，在微调阶段往往面临泛化能力不足，易于引发过拟合现象，或者预训练难以收敛。
-2. 推理挑战：MoE 模型拥有大参数量，但在推理过程中只激活其中一部分专家参数，这使得推理速度快于具有相同数量参数的稠密模型。然而，MoE 需要将所有参数加载到内存 HBM，因此对内存 HBM 需求高。
+如果 $|S_t|=k$，这个 token 只执行 $k$ 组专家矩阵。Batch 中其他 token 可能选中相同的专家，这时把它们排成一块输入矩阵，就能用同一份权重处理多行。
 
-例如，Mixtral 8x7B MoE，需要足够 HBM 来容纳 47B 参数。
+@fig-moe-dense（a）中，ReLU 把第一次矩阵乘的负值置零，第二次矩阵乘仍属于这个 FFN。图（b）中，Router 在专家 FFN 开始前就选出 $S_t$，灰色的 Expert 2 连第一次矩阵乘都没有执行。
 
-> 1.为什么总参数是 47B 而非 56B？
->
-> 在典型的 MoE 架构（如 Mixtral 8x7B）中，**只有前馈神经网络（FFN）层被设计为独立专家**，而模型的其余关键组件（如注意力机制、嵌入层、归一化层等）**采用共享参数设计**。这种"部分专家化"的结构带来了显著的参数效率，共享参数部分约占模型总参数的 15-20%。那么模型的总参数量就是共享参数加上专家数量乘以单个专家的 FFN 参数。
->
-> 2.如何进行共享呢？
->
-> 对每个 token，计算路径包含共享层和路由选出的两个 FFN 专家。共享层的参数只计一次。推理吞吐还取决于专家放置、批量、访存和通信。
+![Dense FFN 内部的 ReLU 与 Sparse MoE 的分支选择。](images/moe-dense-sparse.png){#fig-moe-dense width="100%"}
 
-## MoE 混合专家模型简史
+### 一次 MoE 前向怎样执行
 
-混合专家模型 (MoE) 的理念起源于 1991 年的论文 **[Adaptive Mixture of Local Experts](https://link.zhihu.com/?target=https%3A//www.cs.toronto.edu/~hinton/absps/jjnh91.pdf)**，出自 Geoffrey Hinton 和 Michael I. Jordan 两位大神之手。这个概念与集成学习方法相似，旨在为由多个单独网络组成的系统建立一个监管机制。
+分给同一个专家的 token 可以一起算，算完还得各回各的位置。先看一个只有三个候选专家的 Router。@fig-moe-route（a）从下往上画了 token A 的 Top-1 路径：A 对三个专家的 score 是 $(0.48,0.20,0.32)$，Top-1 选专家 1。如果保留 Switch 式的输出加权，结果是 $0.48F_1(x_A)$。图（b）再加入 token B，并把路由改成 Top-2。B 的 score 为 $(0.16,0.35,0.49)$，用 Top-2 和选中后归一化。A 的专家索引为 $(1,3)$，权重为 $(0.60,0.40)$。B 的索引按 score 排序为 $(3,2)$，权重为 $(7/12,5/12)$。
 
-在这种系统中，每个网络 (被称为“专家”) 处理训练样本的不同子集，专注于输入空间的特定区域。那么，如何选择哪个专家来处理特定的输入呢？这就是门控网络发挥作用的地方，它决定了分配给每个专家的权重。在训练过程中，这些专家和门控网络都同时接受训练，以优化它们的性能和决策能力。
+两个 token 共发出四条分配。专家 1 只拿到 A，专家 2 只拿到 B，专家 3 则把 A、B 堆成一个 $[2,d]$ 的输入矩阵。专家 3 虽然一次返回两行，汇合时仍分别写回原 token 位置，A 乘 $0.40$，B 乘 $7/12$。把同一位置的贡献加起来，最终输出仍是 $[2,d]$。
 
-![1749375628925](images/01MOEIntroducion_02.png)
+![用两个 token 表示 Top-1 与 Top-2。(a) 保留 Top-1 原始权重，(b) 展示 Top-2 专家输入 shape 与加权输出](images/moe-routing-flow.png){#fig-moe-route width="100%"}
 
-在 2010 至 2015 年间，两个独立的研究领域为混合专家模型 (MoE) 的后续发展做出了显著贡献:
+## Router 怎样选专家
 
-1. **组件专家**: 在传统的 MoE 设置中，整个系统由一个门控网络和多个专家组成。在支持向量机 (SVMs) 、高斯过程和其他方法的研究中，MoE 通常被视为整个模型的一部分。然而，**[Eigen、Ranzato 和 Ilya 的研究](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/1312.4314)** 探索了将 MoE 作为更深层网络的一个组件。这种方法允许将 MoE 嵌入到多层网络中的某一层，使得模型既大又高效。
-2. **条件计算**: 传统的神经网络通过每一层处理所有输入数据。在这一时期，Yoshua Bengio 等研究人员开始探索基于输入令牌动态激活或停用网络组件的方法。
+前面的例子直接给了 Router score。实际模型可以先给专家打分再选 Top-k，也可以按 token ID 查表。选好专家之后，Router 还可以为汇合单独计算权重。
 
-![1749375628925](images/01MOEIntroducion_03.png)
+### Router score 和混合权重
 
-这些研究的融合促进了在自然语言处理 (NLP) 领域对混合专家模型的探索。特别是在 2017 年，**[Shazeer 等人](https://link.zhihu.com/?target=https%3A//arxiv.org/abs/1701.06538)** (团队包括 Geoffrey Hinton 和 Jeff Dean，后者有时被戏称为 **[“谷歌的 Chuck Norris”](https://link.zhihu.com/?target=https%3A//www.informatika.bg/jeffdean)**) 将这一概念应用于 137B 的 LSTM (当时被广泛应用于 NLP 的架构，由 Schmidhuber 提出)。通过引入稀疏性，这项工作在保持极高规模的同时实现了快速的推理速度。这项工作主要集中在翻译领域，但面临着如高通信成本和训练不稳定性等多种挑战。
+学习式 Router 通常先计算 $z_t=W_rx_t$，其中 $W_r$ 的 shape 为 $[E,d]$。设 $s_{tj}=\phi(z_{tj})$ 为原始 affinity score。@fig-moe-router（a）先用加了 correction bias $b_j$ 的 score 排序，再取出选中专家的原始 score，归一化并乘缩放因子 $\rho$。
 
-| 模型 | 公开报告中的专家激活与参数 |
-| --- | --- |
-| [Mixtral 8×7B](https://mistral.ai/news/mixtral-of-experts/) | 每个 MoE 层有 8 个 FFN 专家，每 token 选择其中 2 个。Mistral AI 的发布说明给出 46.7B 总参数、12.9B 激活参数。 |
-| [DeepSeek-V2](https://arxiv.org/abs/2405.04434) | 236B 总参数、每 token 激活 21B。 |
-| [DeepSeek-V3](https://arxiv.org/abs/2412.19437) | 671B 总参数、每 token 激活 37B。 |
+$$
+S_t=\operatorname{TopK}(s_t+b,k),\qquad
+g_{tj}=\rho\frac{s_{tj}}{\sum_{i\in S_t}s_{ti}}\quad(j\in S_t).
+$$
 
-每 token 的激活参数量适合估算参与计算的权重规模。比较推理速度时，还要计入全部专家权重的驻留、实际批量以及路由引入的通信。
+前面的 Top-2 算例没有加 bias，缩放因子 $\rho=1$。Switch 的 Top-1 保留全体专家 softmax 中的选中概率，因此 A 的输出权重仍为 $0.48$。如果把唯一一个选中 score 重新归一化，权重恒为 1，任务损失就失去了一条经混合权重传给 Router 的梯度路径。
 
-## MoE 混合专家对训练的影响？
+原始 score 可用 softmax、sigmoid 或其他正值函数。Softmax 在整个专家轴上归一化，sigmoid 逐专家计算。DeepSeek-V4.1-Flash [[8]](#ref-8) 推理实现采用 $\sqrt{\operatorname{softplus}(z)}$，按校正后的 score 选 Top-6，再取未加 bias 的 score，归一化并缩放，一共有 384 个 routed experts 和 1 个 shared expert。
 
-### 什么是稀疏性？
+![Learned Top-k 与 Hash Routing](images/moe-router-comparison.png){#fig-moe-router width="100%"}
 
-稀疏性的概念采用了条件计算的思想。
+### Hash Routing 选择专家
 
-在传统的 稠密模型（Dense Model）属于全参数强制激活。对于**任意输入数据 x，模型的**全部参数 W 都必须参与计算，即所有神经元和权重矩阵都会被激活。
+如果专家编号由 token ID 决定，选择过程就可以变成查表。@fig-moe-router（b）中，同一个 ID $v$ 每次都送往 $h(v)$，所以选择阶段可以省去对全部专家打分和排序。专家实际处理的是当前 hidden state，输出仍会随上下文变化。模型也可以另算选中专家的混合权重。
 
-* 数学表达：$y = f_{\text{all}}(x, W_{\text{full}})$
-* 计算量固定：FLOPs（浮点运算次数）与模型参数量成正比，**无动态调整空间**。
+设词项 $v$ 在当前 Batch 出现 $n_v$ 次，专家 $j$ 的分配数为 $\sum_{v:h(v)=j}n_v$。即使分给各桶的词项数相近，一个高频词项仍可能占用某个桶的大部分负载。Roller 等人 [[9]](#ref-9) 比较了固定随机分桶与按训练词频平衡的映射。DeepSeek-V4 [[7]](#ref-7) 在前三个 MoE 层按 token ID 查表选专家，后续层继续用学习式路由。这样，前几层可以用稀疏专家替换 Dense FFN，专家选择不必比较所有候选 score。训练时，同一个 ID 也会持续送到同一组专家，不会因为 Router 更新而换组。后续层仍能根据上下文改变专家选择。
 
-MoE 稀疏模型（Sparse Model）属于条件化参数激活。通过**动态路由（Router）**，仅选择与当前输入 x **最相关的少数专家（Experts）** 参与计算，其余专家处于“休眠”状态。
+## 新专家结构和组织方式
 
-* 数学表达： $y = \sum_{i=1}^K g_i(x) \cdot f_{\text{expert}_i}(x)$
-  * $g_i(x)$：路由器对专家 $i$ 的激活权重（通常 Top-K 稀疏）
-  * $f_{\text{expert}_i}(x)$：第 $i$ 个专家的子网络计算
-* **计算量动态变化**：FLOPs 取决于激活的专家数量
+有了 Router，还可以改专家本身的组织方式。加一条每次都执行的 shared 路径，可以把共用的变换从 routed 路径里分出来。把专家拆细，可以在相近计算量下增加组合。LatentMoE 则动的是专家的输入宽度，借此减少跨设备传输。
 
-条件计算的概念 (即仅在每个样本的基础上激活网络的不同部分) 使得在不增加额外计算负担的情况下扩展模型规模成为可能。这一策略在每个 MoE 层中实现了数以千计甚至更多的专家的有效利用。然而这种稀疏性设置确实带来了一些挑战。例如，在混合专家模型 (MoE) 中，尽管较大的批量大小通常有利于提高性能，但当数据通过激活的专家时，实际的批量大小可能会减少。比如，假设我们的输入批量包含 10 个 token， 可能会有五个 token 被路由到同一个专家，而剩下的五个 token 分别被路由到不同的专家。这导致了批量大小的不均匀分配和资源利用效率不高的问题。
+### Routed Expert 与 Shared Expert
 
-### 解决稀疏性计算
+以 DeepSeekMoE [[10]](#ref-10) 为例，routed expert 处理 Router 选中的 token。Shared Expert 对每个 token 执行，可承担多个输入区域都需要的变换。共享分支在模型里只存一份权重，但每个 token 都要执行一次。若还想增加 routed 分支的组合，可以把单个专家做窄。
 
-那我们应该如何解决这个问题呢？一个可学习的门控网络 $g_i(x)$ 决定将输入的哪一部分发送给哪些专家 $f_{\text{expert}_i}(x)$。
+把 $E$ 个中间宽度为 $e$ 的 routed experts 拆成 $mE$ 个宽度为 $e/m$ 的专家，再把每 token 选择数从 $k$ 提到 $mk$。忽略 bias，采用两矩阵 FFN 时，总专家参数从 $E(2de)$ 变为 $mE(2de/m)$。每 token 执行的专家矩阵权重仍有 $k(2de)$ 个。可选组合由 $\binom{E}{k}$ 变为 $\binom{mE}{mk}$。例如从 4 选 2 变成 8 选 4，组合数从 6 增至 70。
 
-Google Shazeer 对 MoE 在翻译应用中，引入条件计算，在每个样本的基础上激活网络的不同部分。不增加额外计算情况下扩展 MoE 规模，每个 MoE 层中实现更多 Expert，提升专家利用率。
+DeepSeekMoE 将细粒度专家与共享专家放在同一结构中。比较时先对齐专家参数与计算，再算 Router 的 score 维度和每 token 的分配数。上述例子里，Router 要计算 score 的专家变多，每个 token 的路由条目也翻倍。@fig-moe-granularity 的（a）和（b）从 Top-2 切换到 Top-4，专家数翻倍。（c）把一个执行名额分给 shared expert，其余三个保留给 routed experts。
 
-![1749375628925](images/01MOEIntroducion_05.png)
+![从标准 Top-2 到细粒度专家和 shared expert。截取自 Dai 等人 ACL 2024 论文 Figure 1。](images/moe-expert-granularity-paper.png){#fig-moe-granularity width="100%"}
 
-### Token 负载均衡
+### LatentMoE 压缩 routed 路径
 
-在标准 MoE 训练中，门控网络（Router）倾向于**过度选择少数专家**，导致少数专家被高频激活（如 20% 的专家处理 80% 的样本），其参数快速优化，形成“强者愈强”的正反馈。冷门专家（Cold Experts）则因训练不足逐渐退化，甚至输出全零（参数未被有效更新）。这种现象使得模型容量浪费，实际性能接近稠密小模型，硬件利用率也不会很高。
+跨设备分发时，同一个 $d$ 维 hidden state 可能要发送多份。LatentMoE [[11]](#ref-11) 先把 routed 分支的输入投影到 $\ell$ 维，再 dispatch、执行专家和加权汇合，最后投影回 $d$ 维。@fig-moe-latent 两幅图的差别就在这两次投影。Router 和 shared expert 仍处理原始的 $d$ 维输入。
 
-通过损失函数（Auxiliary Loss）强制门控网络**均匀分配样本给所有专家，使每个专家在 batch 内的**总被选概率接近均匀，打破马太效应。
+![（a）标准 MoE。（b）LatentMoE。截取自 Elango 等人论文 Figure 1，CC BY 4.0。](images/moe-latent-paper.png){#fig-moe-latent width="100%"}
 
-```python
-def auxiliary_loss(gating_probs, lambda=0.01):
-    """
-    gating_probs: [batch_size, num_experts]
-    """
-    batch_size, num_experts = gating_probs.shape
-    importance = gating_probs.mean(dim=0)  # 计算每个专家的平均选择概率 [num_experts]
-    target = torch.ones_like(importance) / num_experts  # 均匀分布目标
-    loss = lambda * torch.sum((importance - target)**2)  # L2 惩罚
-    return loss
+固定 routed 专家数 $E$、Top-k 和中间宽度 $e$，采用无 bias 的两矩阵 FFN。原路径的专家权重池有 $2Ede$ 个元素，潜空间专家池有 $2E\ell e$ 个，再加两次投影的 $2d\ell$ 个权重。每次乘加计 2 FLOPs，两条 routed 路径的每 token 矩阵乘法开销分别为
 
-# 在总损失中加入辅助损失
-total_loss = task_loss + auxiliary_loss(gating_probs)
-```
+$$
+C_{\mathrm{standard}}=4kde,\qquad
+C_{\mathrm{latent}}=4k\ell e+4d\ell.
+$$
 
-通过引入辅助损失，MoE 模型能够更高效地利用全部专家容量，这也是 **DeepSeek-V3** 等先进模型实现低成本高性能的关键技术之一。
+例如 $d=e=4096$、$\ell=1024$、$k=4$ 时，前者约为 268.4 MFLOPs/token，后者约为 83.9 MFLOPs/token，其中两次投影占约 16.8 MFLOPs/token。潜空间也是 routed 分支的表示瓶颈，缩到多窄需要结合模型质量验证。
 
-### 专家如何学习？
+只压宽度、保持 $k$ 不变时，dispatch 和 combine 的逻辑 payload 都缩到原来的 $\ell/d$。从 4096 维压到 1024 维时，传输量变为四分之一。如果同时增加 $k$，每个 token 的发送份数也会增加。Nemotron 3.5 Super 用较窄的 routed 向量减少专家并行通信 [[12]](#ref-12)。
 
-那么 MOE 专家是如何学习的呢？ST-MoE 的研究者们发现，编码器中不同的专家倾向于专注于特定类型的 token 或浅层概念。例如，某些专家可能专门处理标点符号，而其他专家则专注于专有名词等。与此相反，解码器中的专家通常具有较低的专业化程度。
+## Expert Capacity 与负载均衡
 
-实际上，专家的学习过程是一个动态演化的自组织系统，其核心在于路由机制与专家能力之间持续的相互塑造。在模型训练初期，所有专家处于近乎均质的状态，随着训练进程的推进，微小的随机差异开始被放大。某个专家可能偶然对特定类型的 token（比如标点符号）处理效果略好，这个微小优势通过梯度回传使得路由网络逐渐倾向于将同类 token 更多地分配给该专家。这种正反馈循环导致专家开始形成专业化倾向。为了防止单一专家垄断某类 token 的处理，确保系统资源得到合理分配，所以引入负载均衡机制作为关键约束条件。
+假设一批 token 大多选中 Expert 3。它可能先填满预留 slots，其他专家却还空着。当前 Batch 得处理装不下的分配，训练还要让后续 Batch 少出现这种扎堆，否则少数专家会拿走大部分训练样本，其余专家很少收到任务梯度。
 
-![1749375628925](images/01MOEIntroducion_06.png)
+### Expert Capacity 限制专家输入
 
-如图展示了 ST-MoE-32B 模型中部分专家的 token 处理分布。从图中可以发现，在多语言训练场景下，预期中的语言专业化之所以没有出现，深层原因在于语言特征的表征方式。路由网络实际上是基于 token 的语言学特征（如词性、字符类型、句法角色）而非语言类别进行决策。
+Expert capacity 是一次路由中每个专家最多接收的分配数。以 Switch 的 Top-1 为例，路由组有 $T$ 个 token 和 $E$ 个专家，平均每个专家会接到 $T/E$ 个 token。实现用这个均值乘以 capacity factor，再按实现的取整规则给每个专家预留固定 slots。固定 shape 便于预分配分发缓冲并批量执行。如果某个专家收到的请求超过 slots，多出的分配就是 token overflow。提高 capacity factor 可以减少丢弃，但也会给冷门专家留下更多 padding。@fig-moe-capacity 左侧红色虚线标的是 overflow，右侧白色空槽是 padding [[5]](#ref-5)。
 
-不同语言中相似的语法结构（如英语和法语的名词变格、中文和日文的量词使用）会在嵌入空间形成相近的表征，导致专家自然地按照语言学功能而非语言种类形成专业化。例如，一个专门处理数字表达的专家会同时处理英语"123"、中文"一百二十三"和日语"一二三"，因为这些数字表征在嵌入空间中具有相似的拓扑结构。
+设 $S_t$ 是 token $t$ 的 Top-k 结果。施加 capacity 之前，专家 $j$ 收到的请求数为 $T_j=\sum_t\mathbf{1}[j\in S_t]$。对 $T$ 个 token 分配 $k$ 次，总请求数 $\sum_j T_j=Tk$，因此平均负载为 $Tk/E$。平均数只能告诉我们要处理多少分配，溢出要逐专家计算。
 
-编码器和解码器专家的行为差异源于它们所处的上下文环境不同。编码器专家主要处理局部上下文特征，可以专注于特定表层模式；而解码器专家需要参与序列生成任务，必须保持更强的灵活性来协调各种语言特征。这种差异本质上反映了编码的"分析"特性与解码的"合成"特性对专家提出的不同要求。
+沿用 @fig-moe-route（b）的专家索引，令微批包含三个 A 和一个 B。A 各选专家 1 和 3，B 选专家 3 和 2，因此 $T_1,T_2,T_3=(3,1,4)$。若每个专家有 3 个 slots，专家 2 空着 2 个 slots，专家 3 却还要拒绝 1 条分配。丢弃该分配后各专家执行 $(3,1,3)$ 条。对 Top-1，Switch 让被丢弃的 token 直接走残差路径。对 Top-k，丢弃一条分配可能只少掉一路专家输出。MegaBlocks [[6]](#ref-6) 的 dropless 执行保留所有 $(3,1,4)$ 条分配，专家的计算行数随负载变化，热点专家仍要多算一行。
 
-整个专家系统的学习过程呈现出典型的涌现特性——宏观的专业化模式并非预先设计，而是通过大量微观的 token 级路由决策自下而上形成的。这种自组织过程既受到模型架构的约束（如专家容量、路由维度），也受到优化目标的引导（如负载均衡损失、任务损失）。最终形成的专家分工体系实际上是模型在效率压力下（有限的计算资源）和效能需求间找到的平衡解。
+![两种 capacity factor 下的 token routing。截取自 Fedus 等人论文 Figure 3，CC BY 4.0。](images/moe-expert-capacity-paper.png){#fig-moe-capacity width="100%"}
 
-### 专家的数量对预训练有何影响？
+### 专家获取训练信号
 
-研究表明，增加专家数量能够提高混合专家模型（MoE）的样本处理效率和计算速度，但其性能增益随专家数量的增加呈现递减趋势，并在专家数量达到 256 或 512 时趋于饱和。此外，由于推理过程中需要加载所有专家模型，增加专家数量会线性增加显存需求，从而对硬件资源提出更高要求。
+专家收到的训练信号来自任务 loss，通常在 LM Head 上计算，再从后续层反传到当前 MoE 的输出。用 @fig-moe-route（b）来看，A 的梯度在 weighted combine 处分成两路，乘 $0.6$ 后进入 Expert 1，乘 $0.4$ 后进入 Expert 3。Expert 3 还接到 B 的梯度，因此本次更新会累加 A 和 B 两项。Expert 2 没有执行 A 的前向，自然也没有来自 A 的任务梯度。以此为例，设 $\theta_j$ 为专家 $j$ 的参数，$L$ 为任务损失。令 $S_t^{\mathrm{exec}}$ 表示 token $t$ 实际经过的 routed experts，则专家参数的梯度可写为
 
-### 稀疏 VS 稠密，如何选择?
+$$
+\nabla_{\theta_j}L
+=\sum_{t:j\in S_t^{\mathrm{exec}}}
+g_{tj}\left(\frac{\partial F_j(x_t)}{\partial\theta_j}\right)^\mathsf T
+\nabla_{y_t}L .
+$$
 
-在固定计算预算的预训练场景中，稀疏模型通常能够取得更好的性能表现。而对于显存资源有限且对吞吐量要求不高的应用场景，稠密模型往往是更合适的选择。需要注意的是，由于稀疏模型和稠密模型在架构设计和参数计算方式上存在本质差异，直接比较两者的参数量并不具备实际意义。
+长期集中分配会让一些专家频繁更新，另一些专家很少获得样本。专家是否形成可解释的分工，需要结合模型、层和输入分布观察。ST-MoE [[14]](#ref-14) 在特定 Encoder 层观察到部分专家偏向哨兵 token、标点或专名，Decoder 的分工弱得多。
 
-## 让 MoE 训练和推理起飞
+这里的梯度属于专家 FFN 参数。Router 仍可通过混合权重或额外的训练目标获得自己的梯度。一个专家在当前 Batch 收不到任务梯度，只说明它这一批没有参与对应的前向。
 
-早期的混合专家模型(MoE)就像一架设计精良却笨重不堪的初代飞机——理论上拥有强大的性能，在实际飞行中却屡屡受挫。问题根源在于其分支式的架构设计，这种设计在纸面上完美无缺，却忽视了现代计算硬件的实际特性。就像早期的飞机设计师尚未完全理解空气动力学原理一样，MoE 的开拓者们最初也未能充分考虑 GPU 的并行计算特性和分布式系统的通信瓶颈。
+### 辅助损失和 bias 调节
 
-### 初代 MoE 的"缺陷"
+**辅助损失**把负载均衡纳入训练目标。以 Switch 的 Top-1 为例，用施加 expert capacity 之前的选择结果定义 $f_j=T_j/T$，表示被分给专家 $j$ 的 token 比例。用 $P_j=T^{-1}\sum_t p_{tj}$ 表示专家 $j$ 在全体 token 上获得的平均 softmax 概率。令 $\alpha$ 为辅助损失系数，有
 
-第一代 MoE 模型面临的核心挑战可以比作飞机设计中的"重量与升力"矛盾。模型中的分支结构导致两个主要问题：
+$$
+L_{\mathrm{bal}}=\alpha E\sum_{j=1}^{E} f_jP_j.
+$$
 
-首先，GPU 作为现代深度学习的主力计算单元，其优势在于处理规整的、高度并行的计算任务。而 MoE 模型中动态路由带来的条件计算路径，就像在一条高速公路上设置无数个可变车道一样，使得 GPU 难以充分发挥其并行计算能力。每次前向传播时，不同的 token 可能被路由到不同的专家，这种不规则性导致计算资源的利用率大幅下降。
+当专家频繁被选中，继续把概率质量分给它会付出更大的损失。对上面的四个 token 改用 Top-1，$f=(0.75,0,0.25)$，$P=(0.40,0.2375,0.3625)$，得到 $L_{\mathrm{bal}}=1.171875\alpha$。计算 $P_j$ 时使用全体专家的原概率，因此未进入 Top-1 的专家也能通过 softmax 获得这项损失的梯度 [[5]](#ref-5)。
 
-其次，在分布式训练场景下，专家往往分布在不同的计算设备上。这就好比飞机的各个部件分散在不同的工厂生产，需要频繁运输组装。当数据需要在设备间传递时，网络带宽很快成为系统瓶颈。我们的实验数据显示，在某些配置下，通信开销可占总训练时间的 60%以上，这意味着计算设备大部分时间都在等待数据传输，而非实际进行计算。
+**Auxiliary-Loss-Free** [[15]](#ref-15) 把纠正方向放到下一批的 Router 决策里。沿 @fig-moe-bias 上排实线看 Batch $n$ 的前向：先用 $s+b^{(n)}$ 选 Top-k，确定哪些专家要算，再按选中编号取原始 score $s$ 并归一化。比如某个冷门专家靠正 bias 挤进 Top-k，它会多接到训练样本，但输出权重仍由这个 token 对它的原始 score 决定。在这一批中，任务 loss 沿选中的专家分支反传，优化器更新专家和 Router 的可训练权重。下排虚线另走负载反馈，按分配次数更新下一批的 bias：
 
-### 并行计算：MoE 的动力系统
+$$
+b_j^{(n+1)}=b_j^{(n)}+u\,\operatorname{sign}(\overline T-T_j).
+$$
 
-现代 MoE 模型的效率优化建立在四大并行计算范式的基础之上，它们如同飞机的四个发动机，共同推动模型性能的提升：
+同样用 $T_j=(3,1,4)$，$\overline T=8/3$，三个 bias 的调整量分别是 $(-u,+u,-u)$。新 bias 从 Batch $n+1$ 开始参与选择。$u$ 太小，专家长期偏冷时纠正得慢。$u$ 太大，几批之内可能把原先的冷门专家推成热点。DeepSeek-V4 [[7]](#ref-7) 还使用轻量的序列级辅助损失，抑制单个序列内部的极端偏斜。
 
-**数据并行**如同机群的编队飞行，每个计算节点都携带完整的模型副本（包括所有专家），但处理不同的数据批次。这种方式的优势在于实现简单，但当模型规模增大时，内存压力也随之剧增。
+![训练中一次前向和反向如何产生任务梯度，以及分配统计如何更新下一 Batch 的 expert bias。](images/moe-bias-feedback.png){#fig-moe-bias width="100%"}
 
-**模型并行**则像将飞机的不同部件分散到多个工厂生产，模型被分割到不同节点，每个节点处理完整的数据流。这种方法适合超大规模模型，但需要精细的流水线设计以避免计算资源的闲置。
+## MoE 稀疏激活的业务负载
 
-**混合并行**结合了前两者的优势，如同现代航空制造业的全球供应链，既在不同地区生产部件（模型并行），又在各地工厂内部实现完整装配线（数据并行）。这种模式下，不同节点可以同时处理不同批次的数据和模型的不同部分。
+假设单条请求要以 **50 tokens/s** 持续生成，平均每个输出 token 只有 20 ms。先算一层 MoE 执行和读权重各需要多少，再乘上 48 层。这样可以在选 HBM、DRAM 或其他介质之前，先算出专家部分的算力、带宽和容量门槛。
 
-![1749375628925](images/01MOEIntroducion_07.png)
+### 一层 MoE 权重和计算量
 
-**专家并行**是 MoE 特有的"矢量推力引擎"，专家被 strategically 分配到不同计算节点。在非 MoE 层，它的行为与数据并行无异；但当处理 MoE 层时，系统会根据路由决策将 token 精准投送到拥有对应专家的节点，就像空中交通管制系统引导飞机到指定跑道。这种设计的关键突破在于：
+LLMSys-500B-A40B [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 shared expert。沿 @fig-moe-llmsys 自下往上看，Router 用 sigmoid score 加 correction bias 选出 16 个专家。实线把 hidden state 送到选中节点，黄色虚线则把原始 score 归一化、乘 2.5 后得到的权重送到各个乘法节点。右侧 shared expert 直接接收输入，输出绕过乘法节点，和 routed 分支相加。图中只展开 16 路中的两条。
 
-* 动态路由与静态分配的结合，确保计算负载均衡
-* 专家本地化原则，将频繁交互的专家部署在相邻节点
-* 通信优化，通过智能缓冲减少节点间数据传输
+![LLMSys-500B-A40B 的单层 MoE。黑色实线传张量，黄色虚线传混合权重。](images/moe-llmsys-layer.png){#fig-moe-llmsys width="100%"}
 
-### 通信优化：突破音障的关键
+每个 SwiGLU 专家有两个 $6144\times2176$ 输入投影和一个 $2176\times6144$ 输出投影，共 $X=3\cdot6144\cdot2176=40{,}108{,}032$ 个矩阵权重。这个数同时决定权重容量和矩阵乘 FLOPs。
 
-在 MoE 模型的优化设计中，容量因子(Capacity Factor, CF)的调节可以提升模型性能，但同时也增加了机身重量（通信成本和显存需求）。这也意味着更高的通信成本和对保存激活值的显存的需求。
+- **判断能否放下。** BF16 下每个专家占 $2X=80.22$ MB。一层存满 257 个专家需要 $257\cdot2X=20.62$ GB，Router 与运行缓冲另计。
+- **估算每个 token 要算多少。** Top-16 加一个 shared expert，共执行 17 组 SwiGLU。一次乘加计 2 FLOPs，专家矩阵乘约为 $2\cdot17X=1.364$ GFLOPs/token。乘以本步处理的 token 数，就是这一层的专家计算量。
 
-容量因子作为 MoE 模型的核心调节旋钮，呈现出明显的收益递减特性：
+### Prefill 和 Decode 矩阵计算
 
-* **性能提升阶段**（CF=1.0-1.5）：适当增加容量因子显著降低 token 丢弃率
-* **边际效益阶段**（CF=1.5-2.0）：性能提升趋缓而资源消耗线性增长
-* **过载阶段**（CF>2.0）：资源浪费显著，通信延迟成为主要瓶颈
+Prefill 一次把 8192 个 prompt token 交给这层，Decode 则取 128 条活跃序列，每条在当前迭代提供一个 token。假定 Top-16 的分配在 256 个专家间均匀轮换，单个 routed expert 分别收到 512 行和 8 行。它的输入投影是 $[M,6144]\times[6144,2176]$，输出投影是 $[M,2176]\times[2176,6144]$，$M$ 就是它收到的行数。
 
-针对不同网络环境，推荐分级配置方案如下所示：
+以输出 tile 为 $64\times128$ 的教学 kernel 为例。输入投影的 2176 列刚好铺满 17 个列 tile。Prefill 的 512 行还能铺满 8 个行 tile，每次输入投影有 $8\times17=136$ 个完整输出 tile。Decode 的 8 行只有一个行 tile，行方向仅有 $8/64=12.5\%$ 有效。Grouped GEMM 可以把多个专家的小矩阵放进同一个 kernel，增加能同时调度的工作块。选较短的行 tile 则能减少单个专家的空算。要让同一份权重多服务几行，还得让更多 token 命中这个专家。例如按均匀轮换，要让 256 个专家各有 64 行，Decode Batch 得达到 $256\cdot64/16=1024$ 个 token。在线服务能否凑到这批量，要看还有多少排队时间可用 [[17]](#ref-17)。
 
-| 网络带宽    | 推荐 CF   | Top-k | 专家分布策略   |
-| ----------- | -------- | ----- | -------------- |
-| >400Gbps    | 1.5-2.0  | Top-2 | 跨节点专家共享 |
-| 200-400Gbps | 1.25-1.5 | Top-2 | 节点内专家分组 |
-| <200Gbps    | 1.0-1.25 | Top-1 | 单节点专家     |
+### 从 50 tokens/s 反推算力
 
-**专家-数据混合并行**可以更快的加速通信性能，将专家并行与数据并行有机结合。每个节点既包含部分专家，也处理部分数据批次。这种架构下：
+50 tokens/s 指**单请求**速率。没有推测解码时，每条活跃序列每步产出一个 token，因此整个模型要平均每秒完成 50 步。先算 Batch 1，再看 128 条并发请求各自保持同样速率会怎样。后一种情况每步产出 128 个 token，服务总吞吐是 $128\times50=6400$ tokens/s。
 
-* 对于非 MoE 层，所有节点像标准数据并行一样工作
-* 对于 MoE 层，系统首先在本地专家中寻找匹配，仅当必要时才进行跨节点通信
-* 通过预取和缓存机制，将通信延迟隐藏于计算过程中
+@fig-moe-batch 从每份专家权重出发，在图上分开算计算量、读带宽和容量。每个 token 在每层执行 17 个专家，一个专家的三次矩阵乘共 $2X$ FLOPs。48 层合计 $48\times17\times2X=65.46$ GFLOPs/token。于是单请求要有 $65.46\times50=3.27$ TFLOP/s **有效专家算力**。128 条请求同时达标，要处理 6400 tokens/s，专家部分至少要提供约 419 TFLOP/s。
 
-实验数据显示，这种混合策略可以将通信开销从传统方案的 60%降低到 15%以下，同时保持 95%以上的计算利用率。
+这笔账只覆盖 48 层 MoE 的专家矩阵乘。Attention、Router、通信和调度也在同一个生成步内。Prefill 则单独用首 token 时延倒推。例如 8192 个输入 token 经过 48 层专家共需 $8192\times65.46$ GFLOPs，约 536 TFLOPs。50 tokens/s 约束 Decode。若要为 Prefill 定算力，还需要首 token 时延目标。
 
-其次，为缓解高 CF 带来的显存压力，可以通过**梯度检查点专家选择**，**动态显存分配池**，**专家级混合精度**来进行优化解决。
+![从专家矩阵权重、活跃序列数和 50 tokens/s 推出 MoE 算力、读带宽与容量。](images/moe-batch-workload.png){#fig-moe-batch width="100%"}
 
-### MoE 模型的精简化革命
+### 从每步读多少权重反推带宽
 
-#### 模型蒸馏
+带宽看一整步涉及多少**不同**专家。若某层触达 $H$ 个 routed experts，加上一个 shared expert，并且每份权重每步读一次，这一层就读 $(H+1)\times80.22$ MB。将 48 层实际读量相加，再乘每秒 50 步，就得到所需有效读带宽。以下假定权重为 BF16、每层具有相同的覆盖数，不计跨步缓存命中。
 
-模型蒸馏在 MoE 架构中扮演着"精炼厂"的角色，能够将庞大稀疏模型的知识精华浓缩到紧凑的稠密模型中。通过将 MoE 模型蒸馏回其对应稠密模型，保留 30-40% 由稀疏性带来性能提升。预先蒸馏不仅加快预训练速度，还使得在推理中使用更小型模型。
+| Decode 负载 | 每步读多少专家权重，48 层合计 | 50 步/s 所需读带宽 |
+|---|---:|---:|
+| Batch 1，每层选 16 个 routed experts | $48\times17\times80.22$ MB，约 65.46 GB | 3.27 TB/s |
+| Batch 128，每层覆盖全部 routed experts | $48\times257\times80.22$ MB，约 989.55 GB | 49.48 TB/s |
 
-![1749375628925](images/01MOEIntroducion_08.png)
+为什么 Batch 128 要考虑全覆盖？如果每个 token 独立、均匀地选 16 个专家，某个专家在 128 行里一次也没被选中的概率是 $(1-16/256)^{128}$，所以期望触达 $256[1-(1-16/256)^{128}]\approx255.93$ 个 routed experts。实际路由可能集中。如果每层只触达 128 个 routed experts，加上 shared expert，每步读量约为 496.70 GB，50 步/s 需要约 24.83 TB/s。用了缓存时，只把需要从当前介质重新读取的权重算进去。
 
-利用 MoE 教师模型生成富含专家决策特征的增强训练数据，通过早期专家特征融合技术将稀疏路由模式编码为稠密表示，同时引入动态调整机制逐步提升蒸馏强度，形成渐进式的知识迁移课程。进入部署阶段后，系统自动根据业务需求智能选择推理路径——当任务需要最高精度时调用原始 MoE 模型，在常规场景下则启用蒸馏模型。
+算力和带宽都达标才有可能达到目标。以 Batch 128 全覆盖为例，$65.46$ GFLOPs/token 乘 128，除以每步的 $989.55$ GB，算术强度约为 **8.47 FLOPs/byte**。这里分母只算专家权重。若某个设备组能持续提供 200 TFLOP/s 和 3 TB/s，交点是 $200/3\approx66.7$ FLOPs/byte。8.47 低于交点，读权重更慢。直接拿 $989.55/3000$ 秒也能验算，一步光读权重就约 330 ms，已经超过 20 ms [[17]](#ref-17)。
 
-#### 任务级别路由
+### 容量和介质怎么选
 
-任务级路由机制代表了混合专家模型架构的重要演进方向，它通过将整个输入序列或特定任务直接路由到确定的专家子集，实现了模型结构的本质性简化。这种路由方式犹如为 MoE 系统装上了智能导航仪，不再对每个 token 进行细粒度决策，而是在更高语义层面做出路由选择。
+上面的读量可以随路由变化，但如果要接住任意专家分配，就得为 48 层全部专家留出容量。BF16 下共 $48\times257\times80.22$ MB，约 **989.55 GB**。这是专家矩阵容量，Attention、Router、KV Cache 等还需另外留空间。多卡分片能分担容量和读取负载，设备之间再按实际路由核算 token 传输。
 
-在具体实现上，任务级路由系统首先会对输入进行语义特征分析，通过轻量级分类器判断任务类型（如文本分类、序列生成、问答等），然后将整个任务实例分配给预配置的专家组合
-
-#### 专家网络聚合
-
-通过数学方法将多个专家模块的知识融合到紧凑的参数。合并各个专家权重，推理时减少所需参数数量。在不显著牺牲性能的情况下降低模型稀疏复杂度。相比传统 MoE 架构，这种集约化设计消除了稀疏计算带来的硬件适配挑战，使模型部署效率提升了一个数量级。专家聚合特别适用于需要严格满足延迟 SLA 的在线服务等场景。
+容量和目标读带宽先算清，再决定权重放在哪一层。若由 CPU 直接计算，就要看 DRAM 能持续送出多少字节。若由 GPU 计算而权重放在主机内存，就要同时看 DRAM 和主机到 GPU 链路，按更慢的一段估算。比如链路持续 50 GB/s，20 ms 只够传 **1 GB**，约 12 份 BF16 专家权重。Batch 1 每步就要用到 816 份专家权重，只能把绝大部分留在设备侧，或在进入这一步前预取。把专家放到容量更大的介质，解决的是能不能存，达到 50 tokens/s 还要看每一步能搬回来多少。
 
 ## 思考与小结
 
-幻方 DeepSeek V3 和 R1 模型能够实现极低的成本，主要得益于其创新的 DeepSeekMoE 架构和一系列工程优化。相同参数下，MOE 架构的天然优势，推理时候只执行部分参数。例如，V3 总参数量 671B 但激活仅 37B，大幅减少计算量。同时，FP8 混合精度训练、无辅助损失的负载均衡策略以及 MLA（多头隐式注意力）机制进一步降低了显存占用和计算开销**8**10。在训练阶段，DeepSeekMoE 通过优化通信重叠和专家并行，避免了传统 MoE 的跨节点瓶颈，这些都使得 DeepSeek V3 和 R1 模型能够实现极低的成本。因此，MOE 架构不仅提升了算力利用率，还通过稀疏激活特性降低了对训练和推理算力的需求，同时保持高性能。
+看一个 MoE 层，先问 Router 给每个 token 选了谁，再问这些选择叠到一个 Batch 里是什么分布。Top-k 告诉你一个 token 要算几份 FFN，按专家聚合以后才知道每份 FFN 能复用几次、谁会排队。比如参考模型的 Decode 一步只有 128 个 token，均匀路由仍接近扫遍所有 routed experts。单 token 只选 16 个专家，并不能保证这一步只搬 16 份权重。
+
+同一条路由在训练时也决定谁收到梯度。负载均衡要防的是少数专家长期拿走大部分训练样本，同时还要给不同输入留下分工空间。这也是为什么解读一个 MoE 配置时，除了专家总数和 Top-k，还要看它怎样选专家、怎样训练 Router。
 
 ## 本节视频
 
+视频从 token 选专家讲到路由负载，可以对照正文的 Top-1、Top-2 算例回看。
+
 <iframe src="https://player.bilibili.com/player.html?isOutside=true&aid=113959675893393&bvid=BV17PNtekE3Y&cid=28253028746&p=1&as_wide=1&high_quality=1&danmaku=0&t=30&autoplay=0" width="100%" height="500" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"> </iframe>
+
+## 参考与引用 {#moe-references}
+
+模型结构和训练规则以论文及官方实现为准。矩阵乘的分块与带宽估算可对照文末的 NVIDIA 指南。
+
+1. []{#ref-1}Jacobs, Jordan, Nowlan, Hinton. [Adaptive Mixtures of Local Experts](https://www2.bcs.rochester.edu/sites/robbie/jacobs.j.n.h.nc91.pdf). Neural Computation, 1991.
+2. []{#ref-2}Jordan, Jacobs. [Hierarchical Mixtures of Experts and the EM Algorithm](https://www.cs.toronto.edu/~fritz/absps/hme.pdf). IJCNN, 1993.
+3. []{#ref-3}Shazeer et al. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/html/1701.06538). ICLR, 2017.
+4. []{#ref-4}Lepikhin et al. [GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding](https://arxiv.org/pdf/2006.16668v1). 2020.
+5. []{#ref-5}Fedus, Zoph, Shazeer. [Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity](https://www.jmlr.org/papers/volume23/21-0998/21-0998.pdf). JMLR, 2022. Figure 2 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 截取。
+6. []{#ref-6}Gale et al. [MegaBlocks: Efficient Sparse Training with Mixture-of-Experts](https://arxiv.org/html/2211.15841). 2022.
+7. []{#ref-7}DeepSeek-AI. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/html/2606.19348). 2026.
+8. []{#ref-8}DeepSeek-AI. [DeepSeek-V4.1-Flash 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)、[模型配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)、[参考推理源码，修订 314113f](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py)。2026.
+9. []{#ref-9}Roller et al. [Hash Layers For Large Sparse Models](https://arxiv.org/html/2106.04426). 2021.
+10. []{#ref-10}Dai et al. [DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models](https://aclanthology.org/2024.acl-long.70/). ACL, 2024.
+11. []{#ref-11}Elango et al. [LatentMoE: Toward Optimal Accuracy per FLOP and Parameter in Mixture of Experts](https://arxiv.org/html/2601.18089). 2026. Figure 1 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 截取。
+12. []{#ref-12}NVIDIA. [Nemotron 3.5 Super and Lightning Technical Report](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf). 2026.
+13. []{#ref-13}DeepSeek-AI. [Expert Parallelism Load Balancer](https://github.com/deepseek-ai/EPLB).
+14. []{#ref-14}Zoph et al. [ST-MoE: Designing Stable and Transferable Sparse Expert Models](https://arxiv.org/html/2202.08906). 2022.
+15. []{#ref-15}Wang et al. [Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts](https://arxiv.org/html/2408.15664). 2024.
+16. []{#ref-16}[LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md)，§2–5。
+17. []{#ref-17}NVIDIA. [Matrix Multiplication Background User’s Guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)，§2–3。

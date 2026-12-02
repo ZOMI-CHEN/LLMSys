@@ -1,0 +1,70 @@
+<mxfile host="Electron">
+  <diagram name="moe-batch-workload" id="0">
+    <mxGraphModel dx="978" dy="693" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="3" parent="1" style="rounded=1;arcSize=12;fillColor=#dbe9f6;strokeColor=#507395;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="\(X=3\cdot6144\cdot2176\)&lt;br&gt;单个 SwiGLU 专家" vertex="1">
+          <mxGeometry height="51" width="280" x="23" y="61" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;arcSize=12;fillColor=#fff2cc;strokeColor=#a8892e;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="\(R=50\ \mathrm{steps/s},\ B=1\ \mathrm{or}\ 128\)&lt;br&gt;每步生成 B 个 token" vertex="1">
+          <mxGeometry height="51" width="282" x="348" y="61" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;arcSize=12;fillColor=#d4e9c9;strokeColor=#557d48;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="\(H=16\ \mathrm{or}\ 256\)&lt;br&gt;每层每步触达 routed experts" vertex="1">
+          <mxGeometry height="51" width="280" x="675" y="61" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#555;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="算力&lt;br&gt;\(48\cdot17\cdot2X\cdot BR\)" vertex="1">
+          <mxGeometry height="61" width="280" x="23" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;arcSize=12;fillColor=#f7dedc;strokeColor=#a4615c;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="3.27 / 419 TFLOP/s" vertex="1">
+          <mxGeometry height="45" width="280" x="23" y="329" as="geometry" />
+        </mxCell>
+        <mxCell id="8" edge="1" parent="1" source="6" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#26303b;" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#555;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="读带宽&lt;br&gt;\(48(H+1)\cdot2X\cdot R\)" vertex="1">
+          <mxGeometry height="61" width="280" x="349" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="rounded=1;arcSize=12;fillColor=#f7dedc;strokeColor=#a4615c;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="3.27 / 49.48 TB/s" vertex="1">
+          <mxGeometry height="45" width="280" x="349" y="329" as="geometry" />
+        </mxCell>
+        <mxCell id="11" edge="1" parent="1" source="9" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#26303b;" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="rounded=1;arcSize=12;fillColor=#fff;strokeColor=#555;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="容量 · BF16&lt;br&gt;\(48\cdot257\cdot2X\)" vertex="1">
+          <mxGeometry height="61" width="280" x="675" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="rounded=1;arcSize=12;fillColor=#f7dedc;strokeColor=#a4615c;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="989.55 GB" vertex="1">
+          <mxGeometry height="45" width="280" x="675" y="329" as="geometry" />
+        </mxCell>
+        <mxCell id="14" edge="1" parent="1" source="12" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#26303b;" target="13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="rounded=1;arcSize=12;fillColor=#fff2cc;strokeColor=#a8892e;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="X 与精度确定每份权重大小，B、R、H 确定每秒计算和读取次数" vertex="1">
+          <mxGeometry height="39" width="560" x="209" y="144" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" source="3" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.15;entryY=0;strokeColor=#26303b;edgeStyle=orthogonalEdgeStyle;" target="15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" edge="1" parent="1" source="4" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;entryX=0.5;entryY=0;strokeColor=#26303b;edgeStyle=orthogonalEdgeStyle;entryDx=0;entryDy=0;" target="15">
+          <mxGeometry relative="1" x="-0.0282" as="geometry" />
+        </mxCell>
+        <mxCell id="18" edge="1" parent="1" source="5" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.85;entryY=0;strokeColor=#26303b;edgeStyle=orthogonalEdgeStyle;" target="15">
+          <mxGeometry relative="1" x="0.0016" as="geometry" />
+        </mxCell>
+        <mxCell id="19" edge="1" parent="1" source="15" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.15;exitY=1;entryX=0.5;entryY=0;strokeColor=#26303b;edgeStyle=orthogonalEdgeStyle;" target="6">
+          <mxGeometry relative="1" x="-0.0018" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="15" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#26303b;edgeStyle=orthogonalEdgeStyle;" target="9">
+          <mxGeometry relative="1" x="0.0083" as="geometry" />
+        </mxCell>
+        <mxCell id="21" edge="1" parent="1" source="15" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=0.85;exitY=1;entryX=0.5;entryY=0;strokeColor=#26303b;edgeStyle=orthogonalEdgeStyle;" target="12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" style="text;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="两列速率依次对应 Batch 1 与 Batch 128，容量按可覆盖所有专家估算" vertex="1">
+          <mxGeometry height="29" width="830" x="77" y="394" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
