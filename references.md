@@ -224,7 +224,7 @@
 **推理基础与架构**
 
 - [14.1 大模型推理执行流程](03-Software/14-Inference/01-InferenceFlow/reference.md)
-- [14.2 GPU 推理架构](03-Software/14-Inference/02-GPUInference/reference.md)
+- [14.2 NVIDIA GPU 推理架构](03-Software/14-Inference/02-GPUInference/reference.md)
 - [14.3 存算 NPU 推理架构](03-Software/14-Inference/03-CIMInference/reference.md)
 
 **推理调度与存储**

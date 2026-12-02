@@ -215,7 +215,7 @@
 | **大纲** | **小结** | **链接** | **状态** |
 | --- | --- | --- | --- |
 | 推理基础与架构 | 14.1 大模型推理执行流程 | [正文](03-Software/14-Inference/01-InferenceFlow/main.md)&nbsp;·&nbsp;[参考](03-Software/14-Inference/01-InferenceFlow/reference.md)&nbsp;·&nbsp;[课件&nbsp;×2](03-Software/14-Inference/01-InferenceFlow/) | 有正文 |
-| 推理基础与架构 | 14.2 GPU 推理架构 | [正文](03-Software/14-Inference/02-GPUInference/main.md)&nbsp;·&nbsp;[参考](03-Software/14-Inference/02-GPUInference/reference.md)&nbsp;·&nbsp;[课件&nbsp;×3](03-Software/14-Inference/02-GPUInference/) | 有正文 |
+| 推理基础与架构 | 14.2 NVIDIA GPU 推理架构 | [正文](03-Software/14-Inference/02-GPUInference/main.md)&nbsp;·&nbsp;[参考](03-Software/14-Inference/02-GPUInference/reference.md)&nbsp;·&nbsp;[课件&nbsp;×3](03-Software/14-Inference/02-GPUInference/) | 有正文 |
 | 推理基础与架构 | 14.3 存算 NPU 推理架构 | [参考](03-Software/14-Inference/03-CIMInference/reference.md) | 有资料 |
 | 推理调度与存储 | 14.4 推理请求调度 | [正文](03-Software/14-Inference/04-EngineScheduling/main.md)&nbsp;·&nbsp;[参考](03-Software/14-Inference/04-EngineScheduling/reference.md) | 有正文 |
 | 推理调度与存储 | 14.5 KV Cache 管理 | [正文](03-Software/14-Inference/05-KVCache/main.md)&nbsp;·&nbsp;[参考](03-Software/14-Inference/05-KVCache/reference.md)&nbsp;·&nbsp;[课件&nbsp;×3](03-Software/14-Inference/05-KVCache/) | 有正文 |

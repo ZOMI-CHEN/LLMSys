@@ -318,7 +318,7 @@
 
 14.1 大模型推理执行流程（从输入请求到输出 Token；Prefill 与 Decode 的逐层执行、张量形状、KV 状态生成与更新；Logits Processing、Temperature、Top-k、Top-p、Structured Output 与流式输出；50B Dense、500B-A40 MoE 的大小 Batch 计算与访存分析；推理时延组成、资源消耗与成本瓶颈）
 
-14.2 GPU 推理架构（以 vLLM 为例解释动态推理：Scheduler、KV Cache Manager、Model Runner、Sampler；动态 batch、变长序列与执行元数据；单算子调度、动态 Kernel 分派与算子库；局部图编译、CUDA Graph 与 eager fallback；CPU 调度、Kernel 提交与 CPU/GPU 重叠；SGLang、DeepInfer 等 GPU 引擎的动态推理加速）
+14.2 NVIDIA GPU 推理架构（以 vLLM 为例解释动态推理：Scheduler、KV Cache Manager、Model Runner、Sampler；动态 batch、变长序列与执行元数据；单算子调度、动态 Kernel 分派与算子库；局部图编译、CUDA Graph 与 eager fallback；CPU 调度、Kernel 提交与 CPU/GPU 重叠；SGLang、DeepInfer 等 GPU 引擎的动态推理加速）
 
 14.3 存算 NPU 推理架构（静态图推理、Compiled Model、Device Runtime；模型加载、输入输出绑定、图规格选择、Dynamic Batch、Padding；权重驻留、存算阵列执行、KV Cache 管理、异构算子协同；小 Batch GEMV、大 Batch GEMM、阵列利用率、访存与能效优化；Host Runtime 与预编译图执行协同、推理调度）
 

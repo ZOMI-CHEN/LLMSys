@@ -1,34 +1,32 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 14.2 GPU 推理架构
+# 14.2 NVIDIA GPU 推理架构
 
 ::: {.source-credit}
 By ZOMI
 :::
 
-同一个聊天服务里，有人只问一个名字，有人想要一份完整的食谱。GPU 可以在同一轮处理这两个请求，也可以在短回答结束后立即换入新请求。原因在于，大模型的权重和算子依赖关系虽然固定，每次调用算子时，Runtime 仍然可以传入本轮的 token 数、序列位置和 KV 索引，选择适用的 kernel 并设置 grid。同一份权重因此可以服务于一轮轮成员和长度都在变化的动态 batch。
+在线生成的负载每轮都在变化。请求会陆续到达或结束，活跃序列的上下文长度也各不相同。推理引擎可以每轮重新组 batch，因为 NVIDIA GPU 的执行接口允许 Runtime 在算子调用时选择 kernel 和 grid，并为本轮传入 token 数、序列位置和 KV 索引。网络结构和权重保持固定，同一套前向就可以计算不同的请求组合。
 
-这种灵活性让短请求能提前返回，也让调度器能控制长 prompt 每轮占用的计算量。但每换一组请求，CPU 都要更新执行计划，GPU 要处理长短不齐的输入。要理解动态推理的收益和代价，可以先看一个请求从进入服务到生成首 token，究竟经过哪些模块。
+动态 batch 能让新请求及时进入执行，并增加 GPU 每轮可处理的工作。代价来自重新调度和打包、GPU 上长短不一的 kernel 任务，以及为复用固定规格的 CUDA Graph 所做的 padding。沿着请求从服务入口到 GPU 的路径，可以看到这些开销分别由哪一层承担。
 
 ## 大模型推理引擎架构
 
-在作者的第一张图里，以图像分类、检测为代表的 CV 小模型通常沿「格式转换与图优化 → IR / Schema → Runtime → 算子实现」部署。以一张图像为例，服务执行一次前向就能得到分类或检测结果，也可以把多张图像合在一个 batch 中执行。第二张图在这个计算栈之上增加了生成服务所需的职责。一次 prompt 会触发多轮前向，推理引擎必须跨轮次保留 KV、更新请求顺序、执行采样，并把生成结果流式返回客户端 [1, 2, 13]。
+图像分类这类 CV 推理通常在一次前向后返回结果。大模型在线生成需要把多轮前向组织成一个服务：每轮都要选请求、安排 token 和 KV 空间，再把采样结果交回请求管理。@fig-gpu-engine-stack 将这套架构画成客户端、CPU 侧推理引擎和 NVIDIA GPU 三部分，展示执行计划怎样下发、采样结果怎样返回 [1, 2, 13]。
 
-![NVIDIA GPU 上的大模型推理引擎。以作者《LLM 推理引擎与服务化》为改绘蓝本，沿用《传统推理引擎》的 Runtime、算子与硬件分层。](images/gpu-engine-stack.svg){#fig-gpu-engine-stack}
+![NVIDIA GPU 上的大模型在线推理架构。改绘自作者《LLM 推理引擎与服务化》，硬件部分依据 NVIDIA Hopper 架构简化绘制 [17]。NVIDIA 标志见 [22]。](images/gpu-engine-stack.svg){#fig-gpu-engine-stack}
 
-**服务入口与生成管理。** API Server 与 Tokenizer 负责收发请求和文本转换。请求调度、KV Cache 管理和采样共同维护每条序列的生命周期：调度器分配本轮的 token 预算，KV Cache 管理器维护 block table，采样模块按 temperature、top-p 等配置生成 token。部署时可以用容器封装服务，也可以由 Triton Inference Server 承载入口。推理引擎消费的是入口传来的请求与生成参数。
+先沿 @fig-gpu-engine-stack 上半部分的向下路径看。服务入口将 prompt 转成 token ID。请求调度器在队列和活跃请求之间分配 token 预算，并向右侧的 KV Cache 管理模块确认新增位置能写入哪些 block。两条线一起接到大模型执行器，分别传入本轮工作和读取历史需要的 KV 索引。图右侧的灰色虚线来自加载过程。大模型的网络结构、权重格式与 GPU 共同约束可用的 backend，例如低比特打包权重需要能解释其布局和缩放参数的 GEMM 实现 [14]。
 
-**加载时确定计算方式。** 以一层 QKV Projection 为例，部署时选用的权重格式决定了哪些实现可用。BF16 权重可以交给支持该布局的 GEMM 实现，例如 cuBLASLt；若权重以低比特格式打包，则需要能解释该布局及其缩放参数的实现。大模型结构和权重在许多请求之间复用，运行时仍可以根据本轮输入行数选择合适的 kernel [14]。
+再看图的下半部分。执行器按本轮计划打包输入，Runtime 沿 CUDA stream 提交 kernel，或重放已有的 CUDA Graph。右下角以 Hopper 为例画出 SM、共享 L2 和 HBM。满足 dtype、布局和实现条件的 GEMM 可使用 SM 中的 Tensor Core，Attention 通过本轮索引访问各请求的历史 KV，权重和 KV 数据可以经 L2 从 HBM 读入。CPU 侧的 block table 描述这些数据的位置，实际 K、V 数据留在 GPU 显存中 [12, 17]。
 
-**Runtime、算子与硬件。** Runtime 组织 Prefill 和 Decode 的前向执行，按需调用 GEMM、Attention 和逐元素算子，也可以重放已经捕获的 CUDA Graph。kernel 在 NVIDIA GPU 的 SM 上执行，权重、激活和实际的 K、V 数据位于 GPU 显存。调度策略可以进一步把 Prefill 和 Decode 部署到不同实例，本节以两者共享同一 GPU 执行路径为例。
+紫色箭头是回程。以 GPU 上完成采样的路径为例，推理引擎把 token ID 和就绪通知交给 CPU 侧的结果处理模块，由它判断停止条件、更新调度器，并将可见文本经服务入口流式返回。调度器据此保留继续生成的请求，回收已经完成的请求所占资源。
 
 ## 动态请求调度与执行
 
 ### 每轮如何推进请求
 
-服务入口将 prompt 转成 token ID，调度器从等待队列和生成中的请求里挑选本轮的工作。它给每条请求指定本轮推进的 token 数，KV Cache 管理器为新增位置预留写入空间。执行器把 token、位置和 block table 一起打包，于是长度不同的请求可以共用大模型权重，同时读取各自的历史。
-
-前向得到 logits 后，采样器选出新的 token。采样可以并入 GPU 执行器，由执行器把 token ID 和必要状态交给请求管理端。服务入口流式返回可见文本，调度器根据停止条件决定请求是继续 Decode，还是结束并释放持有的 KV 引用 [1, 2]。
+每轮先从就绪请求中选取 token。对于刚进入服务的请求，这些 token 来自 prompt。对于正在 Decode 的请求，通常来自上一轮采样。调度器除了控制本轮 token 数，还要为即将写入的 KV 留出空间。执行器据此打包输入，采样结果再推进每条请求的状态。达到停止条件后，调度器释放请求持有的 KV 引用，空出的预算可供其他请求使用 [1, 2]。
 
 ### 从 Prefill 到混合 batch
 
@@ -37,6 +35,8 @@ By ZOMI
 第 2 轮，A 和 B 各自把刚采样的 token 送回大模型，两个 Decode 位置共用一次前向。A 在名字后采样到 EOS，回答结束；B 在 “Mix” 后采样到 “ flour”，还要继续列出原料。就在这一轮运行期间，用户 C 提问 “Why is ice slippery?”，其 5 个输入 token 进入等待队列。
 
 第 3 轮，调度器让 B 继续 Decode，并把 C 的 Prefill 加进同一个 batch。B 只需输入上轮采样的 “ flour” 这 1 个 token，C 却要一次输入整条 prompt。两条请求合计占用 6 个位置，因此调度器需要同时检查 token 预算、KV 空间以及 Attention backend 对混合输入的支持。
+
+如 @fig-gpu-dynamic-batch 所示，上下两部分分别展示三轮时间线和两轮输入的变化。
 
 ![上半图展示三条请求的完整时间线，下半图对照第 2、3 轮实际提交的输入。](images/dynamic-batch-iterations.svg){#fig-gpu-dynamic-batch}
 
@@ -62,9 +62,13 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 先用一个简化的逐元素算子看 GPU 在哪里处理边界。假设 kernel 每个 block 处理 4 个元素，实际输入为 $N=6$。Runtime 启动 $\lceil N/4\rceil=2$ 个 block。block 编号为 $b$，block 内位置为 $u$，则元素编号 $i=4b+u$。第一个 block 处理 0–3，第二个 block 覆盖 4–7，其中只有 4 和 5 满足 $i<N$。对带边界判断的实现，后两个位置的读写会被屏蔽。下轮收到新的 $N$ 时，可以刷新 grid 大小和参数，继续使用相同的 kernel。若另有适用于对齐输入的向量化实现，dispatch 也可以在满足对齐等条件时选择它。block 大小取 4 只为示意，实际实现还需考虑访存粒度、寄存器、并行度等约束 [4]。
 
+@fig-gpu-kernel-dispatch 将 dispatch、launch 和 GPU 上的边界判断分开标出。
+
 ![从算子调用、kernel dispatch 到 grid 配置及边界判断](images/dynamic-kernel-dispatch.svg){#fig-gpu-kernel-dispatch}
 
 ### GPU 如何并行处理变长输入
+
+@fig-gpu-block-warp 展示了四个 block 分到两个 SM 的一种可能方式。
 
 ![一次 launch 的 grid 如何映射到 NVIDIA GPU 的 SM。箭头给出一种可能的分配。](images/gpu-block-warp.svg){#fig-gpu-block-warp}
 
@@ -90,6 +94,8 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 **局部图编译**显式选择图的边界。例如前后两段投影与逐元素算子由编译器优化，中间的 Attention 保留为一个由 Runtime 调用的算子。编译器可以在投影后的 bias 和 activation、或输出投影后的逐元素运算之间消除部分中间读写，具体融合取决于 backend。到了 Attention 的边界，Runtime 把 Q、序列边界和 KV 状态交给它，再把输出交给后一段。Attention 内部仍能按本轮元数据选择实现。这样可以独立复用前后段的编译产物。代价是跨边界的融合机会减少，中间张量可能要落到显存，Runtime 也多一次交接 [5]。
 
+如 @fig-gpu-piecewise-compile 所示，Attention 前后的切分把可编译算子分成两段。
+
 ![沿依赖链划分局部图。示例把需要独立调度的 Attention 留在两个编译段之间。](images/piecewise-graph-compilation.svg){#fig-gpu-piecewise-compile}
 
 运行时先检查两侧编译产物的适用条件，例如 dtype、layout 和 token 维的范围，再顺序执行前段、Attention 和后段。假设前段把 token 维记成符号 $T$，而且编译后的条件同时覆盖 $T=2$ 和 $T=6$，两轮就能使用同一份编译产物。Attention 仍分别读取两轮各自的请求边界。若某段只为 $T=2$ 做了专门优化，第 3 轮便要选另一份产物、重新编译，或使用通用路径，具体取决于推理引擎。整图也能支持符号 shape。区别在于局部图把需要重新选路径的范围限制在对应区域，同时缩小了编译器的优化视野 [5]。
@@ -100,15 +106,19 @@ Attention 还需要弄清楚每一行属于谁。执行器对每请求的输入 
 
 局部图编译改变的是**一段算子如何生成和执行**。CUDA Graph 缓存的是**一段 GPU 工作怎样提交**。一段已编译的子图可以由 Runtime 普通提交，也可以提前预热和 capture，之后用一次 graph launch 重放其中的多项 GPU 工作。常见 capture/replay 路径需要复用捕获时的缓冲区地址和兼容的执行规格，输入 token 和元数据可以写进这些固定缓冲区 [6]。
 
+如 @fig-gpu-graph-replay 所示，捕获一次后，每轮只刷新固定缓冲区里的数据并提交一次图。
+
 ![CUDA Graph 的捕获与重放。K₁、K₂、K₃ 是有先后依赖的三个 kernel。](images/cuda-graph-replay.svg){#fig-gpu-graph-replay}
 
 捕获时，Runtime 在 stream 上记录各项 GPU 工作及其依赖，再实例化可执行图。重放时，先把当轮数据写入捕获时约定的地址，保证写入对后续读取可见，再提交这张图。GPU 仍然要执行图中的每个 kernel，省下来的是 CPU 为同一串操作逐次发起 launch 的工作。
 
-例如推理引擎准备了一个容纳 8 个输入 token 的规格。它要重放第 3 轮的 6 行，前提是捕获段支持这种混合输入，并能正确处理另外 2 行的 padding。实际 token 利用率是 $6/8$，padding 是否造成额外工作取决于那两行经过哪些算子。规格过少，更多 batch 要用普通提交或承担较多 padding。规格过多则会增加捕获时间和缓冲区管理成本。推理引擎因此可以对固定形状的 Decode 路径做大段重放，对混合 batch 做分段重放，也可以直接提交。普通提交仍可以使用已经编译好的局部图。
+例如推理引擎准备了一个容纳 8 个输入 token 的规格。它要重放第 3 轮的 6 行，前提是捕获段支持这种混合输入，并能正确处理另外 2 行的 padding。有效输入位置占捕获规格的比例是 $6/8$，padding 是否造成额外工作取决于那两行经过哪些算子。规格过少，更多 batch 要用普通提交或承担较多 padding。规格过多则会增加捕获时间和缓冲区管理成本。推理引擎因此可以对固定形状的 Decode 路径做大段重放，对混合 batch 做分段重放，也可以直接提交。普通提交仍可以使用已经编译好的局部图。
 
 ### CPU 调度如何与前向重叠
 
 即使一次 GPU 前向用 CUDA Graph 提交，CPU 若必须等本轮输出才能整理下一轮，GPU 在两轮之间仍可能空闲。推理引擎可以先做独立于本轮结果的工作，例如接收新请求、计算候选 token 预算、处理上一轮已经就绪的输出。下一轮如果依赖本轮采样的 token，则仍要保证生产和消费的顺序。同一 CUDA Stream 可以通过执行顺序表达依赖，跨 Stream 可以用 Event 表达。需要根据停止条件决定是否继续的工作，也要等结果就绪。
+
+对照 @fig-gpu-overlap 的两行 GPU 时间线，可以看到 CPU 工作在串行路径上留下空档，在重叠路径上则与前向并行。
 
 ![串行执行与 CPU/GPU 重叠的示意时间线](images/cpu-gpu-overlap-timeline.svg){#fig-gpu-overlap}
 
@@ -122,25 +132,37 @@ $$
 
 ## 动态执行开销与优化
 
-### 动态 batch 的收益与代价
+### NVIDIA GPU 上的收益与代价
 
-让 C 在 A 退出后补入，既缩短 C 的排队时间，也让大模型的线性层一次处理更多行，共用同一批权重读取。但服务需要持续给正在生成的 B 返回 token。对 B 而言，第三轮的等待由整轮关键路径决定，其中既有 NVIDIA GPU 开始工作之前的空档，也有同轮新增的 GPU 工作。
+动态执行让请求在迭代边界进出 batch，减少新请求排队，也让推理引擎更容易用当前积累的 token 填满一次 GPU 前向。硬件上的收益主要落在投影层：同一权重 tile 供更多输入行复用，GEMM 也有更多 tile 可分给各个 SM。小 batch Decode 中，反复从显存读取权重的代价可能占主导；合并请求增加了每次读取对应的计算量，才更有机会用到 Tensor Core 的吞吐 [14, 15, 17]。
 
-**CPU 提交空档。** 每轮的请求集合与 KV 索引都可能变化，CPU 得生成新的执行计划和元数据。逐算子提交时，一轮前向还会发出许多 kernel launch。短 kernel 如果消耗了队列中已有工作，而下一项尚未提交，GPU 就会空闲。纯 Decode 每条请求通常只推进一个位置，更容易让固定的提交成本占据较大比例。CUDA Graph 可以合并提交，重叠调度则可以把整理下一轮输入的部分工作移出空档，两者可以同时使用 [6–8]。
+**提交成本。** 每轮 batch 的成员、序列长度和 KV 索引都可能变化。CPU 要生成元数据、安排输入缓冲区，再提交工作。如果 CUDA stream 中的短 kernel 执行完，而 CPU 还在准备后续工作，SM 会在两项任务之间空闲。CUDA Graph 可以缩短重复提交的路径，重叠调度则把输入准备和结果处理移出 GPU 的等待区间 [6–8]。
 
-**SM 并行度与显存流量。** token 少时，某些算子生成的 block 数量不足以铺开所有 SM；token 合并后，GEMM 通常有更多可并行的 tile，也有机会让更多输入行复用权重。Attention 的工作量还取决于历史长度。在前面的例子里，B 和 C 都有仅一行有效的 query tile，但 B 可能要读取很长的历史 KV，C 的最后一个 tile 只需访问自己较短的前缀。若 block 的任务大小差异明显，较短的任务完成后，剩余的长任务仍会占用部分 SM。用固定长度补齐能简化调度，却可能让部分算子多读、多写或多算。变长 kernel 用请求自己的边界限制访问，也要承担元数据读取和任务划分的成本 [3, 12, 15]。
+**访存与负载分布。** Decode Attention 的 query 数很少，每条序列要读的历史 KV 却可能相差很大。合批可以增加并行工作，但历史 KV 大多仍要按请求读取，无法像线性层权重一样在不同请求间自然复用。如果部分 block 先完成，剩余长任务仍要读 KV，GPU 就会出现只有部分 SM 在工作的尾段。按变长元数据分配 tile、按 KV 长度拆分工作，可以减少这类空闲，同时会引入索引读取、任务规划或结果归约。把变长输入补齐到固定规格更容易复用执行图，但可能增加本来无需执行的访存与计算 [3, 12, 15]。
 
-**Prefill 与 Decode 争用。** C 加入后可以更早生成首 token，但 B 仍要等同一轮前向结束。长 prompt 集中进入一轮时，Prefill 会增加投影行数和 Attention 工作量，可能推高 B 的 TPOT。GPU 已经在执行这些工作时，减少 CPU launch 并不能消除这段等待。此时要控制每轮放入多少 Prefill 工作，让 Decode 有机会按更稳定的节奏推进 [16]。
+**Prefill 与 Decode 的时间竞争。** Prefill 提供较多可并行的 token，Decode 则需要频繁返回结果。混合 batch 能让空余的 GPU 容量服务新 prompt，但一次塞入太多 Prefill 会拉长当前步的 GEMM 和 Attention。此时即使提交没有空档，Decode 还是要等 GPU 算完；优化要落在单轮工作量上 [16]。
 
-### 推理引擎如何取舍
+### 图重放与分块 Prefill
 
-**vLLM 用分段重放保留变长路径。** 在支持相应模式的配置中，规则的 Decode batch 可以整段重放。混合 batch 则可以重放 Attention 两侧兼容的分段，Attention 读取本轮元数据并单独执行。若形态合适但实际有 6 行，最小捕获规格有 8 行，图内的 GEMM 仍可能按 8 行执行。选择捕获规格时需要同时考虑 launch 节省、padding 和常驻缓冲区，命中图只是其中一个条件 [5, 7]。
+vLLM 用多种图重放路径适配不同 batch。规则的 Decode 可在 backend 支持时整段重放。对混合输入，可以重放图兼容的区域，把需要动态处理的 Attention 留在图外。这样同一个执行器既可以缩短常见 Decode 批的提交路径，又能支持成员和形状变化。捕获规格越密，padding 越少，同时也需要更多捕获时间与缓冲区管理 [5, 7]。
 
-**TensorRT-LLM 用分块 Prefill 控制单轮工作。** 假设本轮预算是 4 个输入 token，先给 B 留 1 个 Decode 位置，C 的 5 个 prompt token 便只能分成两轮处理。在这个简化例子里，第一轮是 B 的 1 个 Decode 加 C 的 3 个 Prefill，下一轮再处理 B 的 1 个 Decode 和 C 剩余的 2 个 Prefill。C 的第一段写入 KV 并保留到下一轮，第二段完成后才采样首 token。这样限制了 B 单轮等待的 Prefill 工作，C 则要跨轮完成 prompt。这是按 token 预算解释分块的教学示例，实际 chunk 大小还受 KV block 对齐等条件约束 [16]。
+TensorRT-LLM 的分块 Prefill 针对 GPU 已经忙碌的场景。如 @fig-gpu-chunked-prefill 所示，整段 Prefill 会把全部 prompt 工作集中到当前步。拆分后，每步只做 prompt 的一部分并写入 KV，后续块读取先前的 KV，直到末段完成才采样首 token。这样可以限制单步挤入的 Prefill，给 Decode 留出更稳定的推进机会，代价是长 prompt 可能要等更多轮才能返回首 token [16]。
 
-![一次处理与分块 Prefill 的对照。分块后 C 的 KV 跨轮保留，B 仍可逐轮 Decode。](images/chunked-prefill.svg){#fig-gpu-chunked-prefill}
+![整段与分块 Prefill。绿色表示本步 Decode，黄色表示本步处理的 prompt。](images/chunked-prefill.svg){#fig-gpu-chunked-prefill}
 
-SGLang 的重叠调度针对 CPU 空档，提交当前 batch 后再消费上一轮已经就绪的结果。DeepInfer 的公开实现同样交错调度与前向，并按 query 总数查找可覆盖的捕获规格。两者与前文的重叠时间线和图重放机制相对应 [8, 10, 11]。
+### 跨轮重叠减少 GPU 空档
+
+以 SGLang 的普通 Decode 重叠路径为例。第 $t+1$ 轮要用第 $t$ 轮采样得到的 token，但 CPU 在准备下一轮时，只需要知道到哪里取这个 token。SGLang 用一个 GPU 上的循环缓冲区保存采样结果。调度器为当前 batch 分配槽位，把槽位索引编码成负数，作为尚未取回的 token 占位符。非负值仍是可直接使用的 token ID [8, 18, 19]。
+
+GPU 在 forward stream 上先把采样结果写入槽位。下一轮前向在同一条 stream 上先检查输入 ID，遇到负值就从槽位读出实际 token，再执行大模型前向。CPU 同时维护结果队列：它可以先提交当前 batch，再处理上一批已经回传的结果，包括输出与停止判定。@fig-gpu-overlap 给出了这两条时间线。这里省去的是两轮前向之间等 CPU 回读 token 的往返，GPU 上仍按「采样 → 写槽位 → 取 token → 下一轮前向」执行。输出消费仍需等待拷贝完成，需要延后采样时也要遵守额外的数据依赖 [8, 18, 19]。
+
+### 准备变长输入与重放图
+
+DeepInfer 公开离线实现 [10] 的 worker 把当前轮前向、上一轮后处理、当前轮采样排成这个顺序。启用重叠模式后，worker 把当前轮的序列元数据、采样输出和结束 Event 一起留下，交给下一次调用处理。下一次调用可以先把新一轮前向提交给 GPU，再等待上一轮的采样 Event 并做 CPU 后处理。没有重叠时，worker 会在本轮等待采样完成并处理结果 [20]。
+
+连续两轮 batch 的请求集合和顺序可能不同。DeepInfer 先根据两轮重叠的请求构造位置映射，把本轮的请求对应到上一轮的 GPU 采样结果。有推测解码时，已接受的 token 数还会改变下一轮可见的 KV 长度，worker 据上轮的 GPU 结果修正序列元数据；部分路径在本轮采样前还须等修正结果可读。这个映射同时处理了两件事：哪些请求继承上轮 GPU 上的结果，这些请求下一轮应该用什么长度运行 Attention [20]。
+
+CUDA Graph 重放在执行器里完成。Decode 路径以本轮实际 query 总数 $Q$ 查找最小的覆盖规格 $Q_{\mathrm{cap}}$，再用占位序列补足差额。Graph runner 在捕获时分配最大规格的元数据和输出缓冲区，每种规格从中取对应视图。执行器把本轮元数据写到所选规格的输入缓冲区，重放已捕获的前向，并把输出交给独立的采样阶段。共享缓冲区减少了为每种规格重复分配的成本，但小 batch 仍可能为 padding 多执行工作。源码中，超过最大捕获规格会在查找时报错，因此进入重放前需要满足容量约束 [11, 20, 21]。
 
 ## 参考与引用
 
@@ -153,10 +175,16 @@ SGLang 的重叠调度针对 CPU 空档，提交当前 batch 后再消费上一�
 7. vLLM Project. CUDA Graphs. [设计文档](https://docs.vllm.ai/en/v0.11.2/design/cuda_graphs/)
 8. SGLang Project. Scheduler, v0.5.5. [源码](https://github.com/sgl-project/sglang/blob/v0.5.5/python/sglang/srt/managers/scheduler.py#L892-L941)
 9. NVIDIA. TensorRT-LLM PyTorch Backend Scheduler. [技术文档](https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/torch/scheduler.md)
-10. DeepSeek-AI. DeepInfer Inference Deployment Q&A. [技术说明](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)
+10. DeepSeek-AI. DeepInfer, Offline Inference. [项目说明](https://github.com/deepseek-ai/DeepInfer#offline-inference)
 11. DeepSeek-AI. DeepInfer CUDA Graph Runner. [源码](https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/cuda_graph_runner.py)
 12. NVIDIA. CUDA Programming Guide. [Programming Model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)
 13. vLLM Project. Architecture Overview. [设计文档](https://docs.vllm.ai/en/stable/design/arch_overview/)
 14. NVIDIA. cuBLAS Library User Guide, Introduction and cuBLASLt. [技术文档](https://docs.nvidia.com/cuda/cublas/)
 15. NVIDIA. CUDA C++ Best Practices Guide, Occupancy and Memory Optimizations. [技术文档](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html)
 16. NVIDIA. TensorRT-LLM Attention, In-flight Batching and Chunked Context. [技术文档](https://nvidia.github.io/TensorRT-LLM/features/attention.html)
+17. NVIDIA. NVIDIA Hopper Architecture In-Depth. [技术说明](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)
+18. SGLang Project. Scheduler generation path and GPU future slots, v0.5.5. [源码](https://github.com/sgl-project/sglang/blob/v0.5.5/python/sglang/srt/managers/scheduler.py#L1829-L1857)
+19. SGLang Project. GPU future-token buffer, v0.5.5. [源码](https://github.com/sgl-project/sglang/blob/v0.5.5/python/sglang/srt/managers/overlap_utils.py)
+20. DeepSeek-AI. DeepInfer Worker, model step and sequence-length correction. [源码](https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/worker.py)
+21. DeepSeek-AI. DeepInfer Model Runner, graph inputs and forward. [源码](https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/model_runner.py)
+22. NVIDIA Corporation. NVIDIA Logo. [矢量标志](https://commons.wikimedia.org/wiki/File:Nvidia_Logo.svg)

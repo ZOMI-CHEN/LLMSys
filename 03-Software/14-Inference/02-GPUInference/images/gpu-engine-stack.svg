@@ -1,62 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 664" role="img" aria-labelledby="title"><title id="title">NVIDIA GPU 大模型推理引擎的软件栈</title>
-<rect width="960" height="664" fill="white"/>
-<defs><marker id="tip" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 1 L7 4 L0 7" fill="#526976"/></marker></defs>
-<rect x="16" y="8" width="928" height="84" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
-<text x="31" y="57" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">客户端</text>
-<rect x="167.0" y="16" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="353.5" y="46.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">应用 / SDK</text>
-<text x="353.5" y="71.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">发送 prompt、采样参数</text>
-<rect x="549.0" y="16" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="735.5" y="46.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">流式响应</text>
-<text x="735.5" y="71.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">接收增量文本</text>
-<rect x="16" y="102" width="928" height="84" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
-<text x="31" y="151" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">服务入口</text>
-<rect x="167.0" y="110" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="353.5" y="140.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">API Server</text>
-<text x="353.5" y="165.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">接收请求、维护连接</text>
-<rect x="549.0" y="110" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="735.5" y="140.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Tokenizer</text>
-<text x="735.5" y="165.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">文本 ⇄ token ID</text>
-<rect x="16" y="196" width="928" height="84" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
-<text x="31" y="245" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">生成与调度</text>
-<rect x="167.0" y="204" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="289.8333333333333" y="234.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">请求调度</text>
-<text x="289.8333333333333" y="259.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">动态 batch · 分块 Prefill</text>
-<rect x="421.66666666666663" y="204" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="544.5" y="234.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">KV Cache 管理</text>
-<text x="544.5" y="259.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">容量预算 · block table</text>
-<rect x="676.3333333333333" y="204" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="799.1666666666666" y="234.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">输出采样</text>
-<text x="799.1666666666666" y="259.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">temperature · top-p</text>
-<rect x="16" y="290" width="928" height="84" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
-<text x="31" y="339" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Runtime</text>
-<rect x="167.0" y="298" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="353.5" y="328.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">大模型执行器</text>
-<text x="353.5" y="353.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">组织 Prefill / Decode 输入</text>
-<rect x="549.0" y="298" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="735.5" y="328.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">前向执行</text>
-<text x="735.5" y="353.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">eager · 编译子图 · 图重放</text>
-<rect x="16" y="384" width="928" height="84" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
-<text x="31" y="433" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">算子与实现</text>
-<rect x="167.0" y="392" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="289.8333333333333" y="422.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">GEMM</text>
-<text x="289.8333333333333" y="447.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">cuBLASLt · 量化 kernel</text>
-<rect x="421.66666666666663" y="392" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="544.5" y="422.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Attention</text>
-<text x="544.5" y="447.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">FlashInfer 等 backend</text>
-<rect x="676.3333333333333" y="392" width="245.66666666666666" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="799.1666666666666" y="422.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">逐元素 / 归约</text>
-<text x="799.1666666666666" y="447.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Activation · RMSNorm</text>
-<rect x="16" y="478" width="928" height="84" rx="7" fill="#fff0ce" stroke="#a5b9c3"/>
-<text x="31" y="527" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">NVIDIA GPU</text>
-<rect x="167.0" y="486" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="353.5" y="516.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">SM</text>
-<text x="353.5" y="541.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">warp 执行 · Tensor Core</text>
-<rect x="549.0" y="486" width="373.0" height="68" rx="7" fill="white" stroke="#a5b9c3"/>
-<text x="735.5" y="516.0" text-anchor="middle" font-size="21" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">GPU 显存</text>
-<text x="735.5" y="541.0" text-anchor="middle" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">权重 · 激活 · KV 数据</text>
-<rect x="16" y="581" width="928" height="68" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
-<text x="32" y="610" text-anchor="start" font-size="20" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">加载时</text>
-<text x="138" y="610" text-anchor="start" font-size="20" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">大模型配置与权重 → 选择网络实现、数值格式和兼容的算子 backend</text>
-<text x="138" y="636" text-anchor="start" font-size="17" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">每轮沿栈向下提交计算，采样结果向上更新请求并返回客户端。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 750" role="img" aria-labelledby="title"><title id="title">在线大模型推理引擎在 NVIDIA GPU 上的架构</title>
+<rect width="960" height="750" fill="white"/>
+<defs>
+<marker id="tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6"><path d="M0 0 L11 6 L0 12Z" fill="#364f63"/></marker>
+<marker id="return-tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6"><path d="M0 0 L11 6 L0 12Z" fill="#713888"/></marker>
+</defs>
+<rect x="18" y="101" width="924" height="381" rx="7" fill="#f4f8fb" stroke="#a5b9c3"/>
+<text x="36" y="132" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">CPU · 服务与推理引擎</text>
+<rect x="292" y="12" width="350" height="57" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="467.0" y="36.5" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">应用 / SDK</text>
+<text x="467.0" y="61.5" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">请求与流式文本</text>
+<rect x="292" y="148" width="350" height="57" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="467.0" y="172.5" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">服务入口</text>
+<text x="467.0" y="197.5" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">API Server · Tokenizer</text>
+<path d="M403 69 V145" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<path d="M530 146 V72" fill="none" stroke="#713888" stroke-width="2.7" marker-end="url(#return-tip)"/>
+<text x="312" y="91" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">prompt</text>
+<text x="544" y="91" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">增量文本</text>
+<rect x="44" y="264" width="275" height="63" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="181.5" y="291.5" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">请求调度器</text>
+<text x="181.5" y="316.5" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">活跃请求 · token 预算</text>
+<rect x="352" y="264" width="224" height="63" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="464.0" y="291.5" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">KV Cache 管理</text>
+<text x="464.0" y="316.5" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">分配 block · block table</text>
+<rect x="703" y="264" width="213" height="63" rx="7" fill="#f0e6f4" stroke="#a5b9c3"/>
+<text x="809.5" y="291.5" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">结果处理</text>
+<text x="809.5" y="316.5" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">停止判定 · 输出队列</text>
+<path d="M360 205 V230 H180 V260" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<path d="M322 286 H348" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<path d="M348 307 H323" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<path d="M807 262 V176 H646" fill="none" stroke="#713888" stroke-width="2.7" marker-end="url(#return-tip)"/>
+<path d="M804 329 V347 H208 V330" fill="none" stroke="#713888" stroke-width="2.7" marker-end="url(#return-tip)"/>
+<text x="588" y="343" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">更新请求</text>
+<rect x="44" y="388" width="525" height="72" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="306.5" y="420.0" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">大模型执行器 / Runtime</text>
+<text x="306.5" y="445.0" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Prefill / Decode · kernel dispatch · CUDA Graph</text>
+<rect x="619" y="388" width="297" height="72" rx="7" fill="#edf0f3" stroke="#a5b9c3"/>
+<text x="767.5" y="420.0" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">大模型加载</text>
+<text x="767.5" y="445.0" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">网络结构 · 权重格式 · backend</text>
+<path d="M149 328 V384" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<path d="M459 329 V384" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<text x="49" y="369" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">执行计划</text>
+<text x="474" y="373" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">KV 索引</text>
+<path d="M617 422 H573" fill="none" stroke="#364f63" stroke-width="2.7" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<rect x="18" y="528" width="924" height="174" rx="7" fill="#f8f8e9" stroke="#a5b9c3"/>
+<text x="36" y="558" text-anchor="start" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">NVIDIA GPU</text>
+<rect x="44" y="576" width="360" height="52" rx="7" fill="#fff0ce" stroke="#a5b9c3"/>
+<text x="224.0" y="598.0" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">计算 kernel</text>
+<text x="224.0" y="623.0" text-anchor="middle" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">GEMM · Attention · 采样</text>
+<path d="M191 461 V572" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<text x="205" y="513" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">CUDA stream 提交</text>
+<path d="M408 602 H432" fill="none" stroke="#364f63" stroke-width="2.7"  marker-end="url(#tip)"/>
+<rect x="436" y="562" width="480" height="120" rx="7" fill="#ffffff" stroke="#a5b9c3"/>
+<rect x="452" y="575" width="75" height="38" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="490" y="601" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">SM</text>
+<rect x="543" y="575" width="75" height="38" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="581" y="601" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">SM</text>
+<rect x="634" y="575" width="75" height="38" rx="7" fill="#ddf2eb" stroke="#a5b9c3"/>
+<text x="672" y="601" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">SM</text>
+<text x="747" y="600" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">Tensor Core</text>
+<rect x="452" y="620" width="432" height="19" rx="7" fill="#e5f0f7" stroke="#a5b9c3"/>
+<text x="668" y="635" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">共享 L2 Cache</text>
+<rect x="452" y="645" width="432" height="26" rx="7" fill="#fff0ce" stroke="#a5b9c3"/>
+<text x="668" y="665" text-anchor="middle" font-size="19" font-weight="600" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">HBM · 权重 / KV 数据 / 激活</text>
+<path d="M371 574 V497 H929 V285 H920" fill="none" stroke="#713888" stroke-width="2.7" marker-end="url(#return-tip)"/>
+<text x="728" y="518" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">采样 token / 就绪通知</text>
+<text x="34" y="731" text-anchor="start" font-size="19" font-weight="400" fill="#203748" font-family="PingFang SC, Microsoft YaHei, sans-serif">蓝灰：执行　紫色：结果回传　虚线：加载配置　硬件：Hopper 简图</text>
+<!-- NVIDIA logo © NVIDIA Corporation, Apache-2.0; source: https://commons.wikimedia.org/wiki/File:Nvidia_Logo.svg ; license: https://www.apache.org/licenses/LICENSE-2.0 -->
+<image x="273" y="533" width="50" height="40" href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gQ3JlYXRlZCB3aXRoIElua3NjYXBlIChodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy8pIC0tPgo8c3ZnCiAgIHhtbG5zOnN2Zz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgdmVyc2lvbj0iMS4wIgogICB3aWR0aD0iNDAwIgogICBoZWlnaHQ9IjMyMCIKICAgaWQ9InN2ZzIiPgogIDxkZWZzCiAgICAgaWQ9ImRlZnMyNCI+CjxjbGlwUGF0aAogICBpZD0iY2xpcHBhdGgxIj4gCTxwYXRoCiAgIGQ9Ik0gMCwzMzIgTCAwLDc5MiBMIDQ4MCw3OTIgTCA0ODAsMzMyIEwgMCwzMzIgeiAiCiAgIGlkPSJwYXRoOSIgLz4KCjwvY2xpcFBhdGg+CgoKIAoKCgoKCjwvZGVmcz4KICA8dGl0bGUKICAgICBpZD0idGl0bGU0Ij5nZW5lcmF0ZWQgYnkgcHN0b2VkaXQgdmVyc2lvbjozLjQ0IGZyb20gTlZCYWRnZV8yRC5lcHM8L3RpdGxlPgogIDxwYXRoCiAgICAgZD0iTSAzODQuMTk1NSwyODIuMTA5IEMgMzg0LjE5NTUsMjg1Ljg3OSAzODEuNDI2NSwyODguNDEgMzc4LjE0ODUsMjg4LjQxIEwgMzc4LjE0ODUsMjg4LjM4NyBDIDM3NC43Nzc1LDI4OC40MSAzNzIuMDU5NSwyODUuODc5IDM3Mi4wNTk1LDI4Mi4xMDkgQyAzNzIuMDU5NSwyNzguMzQgMzc0Ljc3NzUsMjc1LjgxNiAzNzguMTQ4NSwyNzUuODE2IEMgMzgxLjQyNjUsMjc1LjgxNiAzODQuMTk1NSwyNzguMzQgMzg0LjE5NTUsMjgyLjEwOSB6IE0gMzg2LjY0ODUsMjgyLjEwOSBDIDM4Ni42NDg1LDI3Ni45MzQgMzgyLjYyOTUsMjczLjkzIDM3OC4xNDg1LDI3My45MyBDIDM3My42Mzc1LDI3My45MyAzNjkuNjE3NSwyNzYuOTM0IDM2OS42MTc1LDI4Mi4xMDkgQyAzNjkuNjE3NSwyODcuMjgxIDM3My42Mzc1LDI5MC4yOTcgMzc4LjE0ODUsMjkwLjI5NyBDIDM4Mi42Mjk1LDI5MC4yOTcgMzg2LjY0ODUsMjg3LjI4MSAzODYuNjQ4NSwyODIuMTA5IE0gMzc2LjczODUsMjgyLjgwMSBMIDM3Ny42NDg1LDI4Mi44MDEgTCAzNzkuNzU4NSwyODYuNTA0IEwgMzgyLjA3NDUsMjg2LjUwNCBMIDM3OS43Mzg1LDI4Mi42NDUgQyAzODAuOTQ1NSwyODIuNTU5IDM4MS45Mzg1LDI4MS45ODQgMzgxLjkzODUsMjgwLjM1OSBDIDM4MS45Mzg1LDI3OC4zNCAzODAuNTQ3NSwyNzcuNjkxIDM3OC4xODg1LDI3Ny42OTEgTCAzNzQuNzc3NSwyNzcuNjkxIEwgMzc0Ljc3NzUsMjg2LjUwNCBMIDM3Ni43Mzg1LDI4Ni41MDQgTCAzNzYuNzM4NSwyODIuODAxIE0gMzc2LjczODUsMjgxLjMwOSBMIDM3Ni43Mzg1LDI3OS4xODcgTCAzNzguMTAyNSwyNzkuMTg3IEMgMzc4Ljg0NDUsMjc5LjE4NyAzNzkuODU1NSwyNzkuMjQ2IDM3OS44NTU1LDI4MC4xNTIgQyAzNzkuODU1NSwyODEuMTM3IDM3OS4zMzI1LDI4MS4zMDkgMzc4LjQ1NzUsMjgxLjMwOSBMIDM3Ni43Mzg1LDI4MS4zMDkiCiAgICAgc3R5bGU9ImZpbGw6YmxhY2s7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlLXdpZHRoOjA7c3Ryb2tlLWxpbmVjYXA6YnV0dDtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTAiCiAgICAgaWQ9InBhdGgxNyIgLz4KICA8cGF0aAogICAgIGQ9Ik0gMzI5LjQwNjUsMjM3LjAyNyBMIDM0MC4wMDQ1LDI2Ni4wMiBMIDMxOC40ODA1LDI2Ni4wMiBMIDMyOS40MDY1LDIzNy4wMjcgeiBNIDMxOC4wNTU1LDIyNS43MzggTCAyOTMuNjMzNSwyODcuNjE3IEwgMzEwLjg3OTUsMjg3LjYxNyBMIDMxNC43NDI1LDI3Ni42ODQgTCAzNDMuNjQ1NSwyNzYuNjg0IEwgMzQ3LjMwMTUsMjg3LjYxNyBMIDM2Ni4wMjM1LDI4Ny42MTcgTCAzNDEuNDE4NSwyMjUuNzMgTCAzMTguMDU1NSwyMjUuNzM4IHogTSAyNjkuMDIzNSwyODcuNjQxIEwgMjg2LjUyMDUsMjg3LjY0MSBMIDI4Ni41MjA1LDIyNS43MTkgTCAyNjkuMDIwNSwyMjUuNzE1IEwgMjY5LjAyMzUsMjg3LjY0MSB6IE0gMTQ3LjU1NTUsMjI1LjcxNSBMIDEzMi45NTc1LDI3NC43OTMgTCAxMTguOTczNSwyMjUuNzE5IEwgMTAwLjA5NDUsMjI1LjcxNSBMIDEyMC4wNjY1LDI4Ny42NDEgTCAxNDUuMjczNSwyODcuNjQxIEwgMTY1LjQwNjUsMjI1LjcxNSBMIDE0Ny41NTU1LDIyNS43MTUgeiBNIDIxOC4yODE1LDIzOS4xOTkgTCAyMjUuODAxNSwyMzkuMTk5IEMgMjM2LjcxMTUsMjM5LjE5OSAyNDMuNzY2NSwyNDQuMDk4IDI0My43NjY1LDI1Ni44MDkgQyAyNDMuNzY2NSwyNjkuNTIzIDIzNi43MTE1LDI3NC40MjIgMjI1LjgwMTUsMjc0LjQyMiBMIDIxOC4yODE1LDI3NC40MjIgTCAyMTguMjgxNSwyMzkuMTk5IHogTSAyMDAuOTMwNSwyMjUuNzE1IEwgMjAwLjkzMDUsMjg3LjY0MSBMIDIyOS4yOTc1LDI4Ny42NDEgQyAyNDQuNDEwNSwyODcuNjQxIDI0OS4zNDQ1LDI4NS4xMjkgMjU0LjY4MDUsMjc5LjQ5MiBDIDI1OC40NDk1LDI3NS41MzUgMjYwLjg4NzUsMjY2Ljg1MiAyNjAuODg3NSwyNTcuMzU5IEMgMjYwLjg4NzUsMjQ4LjY1MiAyNTguODI0NSwyNDAuODkxIDI1NS4yMjc1LDIzNi4wNTUgQyAyNDguNzQ2NSwyMjcuNDA2IDIzOS40MTA1LDIyNS43MTUgMjI1LjQ3NzUsMjI1LjcxNSBMIDIwMC45MzA1LDIyNS43MTUgeiBNIDM1LjE4OCwyMjUuNjI5IEwgMzUuMTg4LDI4Ny42NDEgTCA1Mi44MzI1LDI4Ny42NDEgTCA1Mi44MzI1LDI0MC41NTUgTCA2Ni41MDQ1LDI0MC41NTkgQyA3MS4wMzE1LDI0MC41NTkgNzQuMjU4NSwyNDEuNjg3IDc2LjQzODUsMjQ0LjAxNiBDIDc5LjIwMzUsMjQ2Ljk2MSA4MC4zMzI1LDI1MS43MTUgODAuMzMyNSwyNjAuNDEgTCA4MC4zMzI1LDI4Ny42NDEgTCA5Ny40MzA1LDI4Ny42NDEgTCA5Ny40MzA1LDI1My4zNzkgQyA5Ny40MzA1LDIyOC45MjYgODEuODQ0NSwyMjUuNjI5IDY2LjU5NDUsMjI1LjYyOSBMIDM1LjE4OCwyMjUuNjI5IHogTSAxNzIuNzcwNSwyMjUuNzE1IEwgMTcyLjc3NzUsMjg3LjY0MSBMIDE5MC4yNjY1LDI4Ny42NDEgTCAxOTAuMjY2NSwyMjUuNzE1IEwgMTcyLjc3MDUsMjI1LjcxNSB6ICIKICAgICBzdHlsZT0iZmlsbDpibGFjaztmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2Utd2lkdGg6MDtzdHJva2UtbGluZWNhcDpidXR0O3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMCIKICAgICBpZD0icGF0aDE5IiAvPgogIDxwYXRoCiAgICAgZD0iTSA4Mi4yMTE1LDEwMi40MTQgQyA4Mi4yMTE1LDEwMi40MTQgMTA0LjcxNTUsNjkuMjExIDE0OS42NDg1LDY1Ljc3NyBMIDE0OS42NDg1LDUzLjczIEMgOTkuODc5NSw1Ny43MjcgNTYuNzgxOCw5OS44NzkgNTYuNzgxOCw5OS44NzkgQyA1Ni43ODE4LDk5Ljg3OSA4MS4xOTE1LDE3MC40NDUgMTQ5LjY0ODUsMTc2LjkwNiBMIDE0OS42NDg1LDE2NC4xMDIgQyA5OS40MTA1LDE1Ny43ODEgODIuMjExNSwxMDIuNDE0IDgyLjIxMTUsMTAyLjQxNCB6IE0gMTQ5LjY0ODUsMTM4LjYzNyBMIDE0OS42NDg1LDE1MC4zNjMgQyAxMTEuNjgwNSwxNDMuNTk0IDEwMS4xNDE1LDEwNC4xMjUgMTAxLjE0MTUsMTA0LjEyNSBDIDEwMS4xNDE1LDEwNC4xMjUgMTE5LjM3MTUsODMuOTMgMTQ5LjY0ODUsODAuNjU2IEwgMTQ5LjY0ODUsOTMuNTIzIEMgMTQ5LjYyNTUsOTMuNTIzIDE0OS42MDk1LDkzLjUxNiAxNDkuNTkwNSw5My41MTYgQyAxMzMuNjk5NSw5MS42MDkgMTIxLjI4NTUsMTA2LjQ1MyAxMjEuMjg1NSwxMDYuNDUzIEMgMTIxLjI4NTUsMTA2LjQ1MyAxMjguMjQyNSwxMzEuNDQ1IDE0OS42NDg1LDEzOC42MzcgTSAxNDkuNjQ4NSwzMS41MTIgTCAxNDkuNjQ4NSw1My43MyBDIDE1MS4xMDk1LDUzLjYxNyAxNTIuNTcwNSw1My41MjMgMTU0LjAzOTUsNTMuNDczIEMgMjEwLjYyMTUsNTEuNTY2IDI0Ny40ODg1LDk5Ljg3OSAyNDcuNDg4NSw5OS44NzkgQyAyNDcuNDg4NSw5OS44NzkgMjA1LjE0NTUsMTUxLjM2NyAxNjEuMDMxNSwxNTEuMzY3IEMgMTU2Ljk4ODUsMTUxLjM2NyAxNTMuMjAzNSwxNTAuOTkyIDE0OS42NDg1LDE1MC4zNjMgTCAxNDkuNjQ4NSwxNjQuMTAyIEMgMTUyLjY4ODUsMTY0LjQ4OCAxNTUuODQwNSwxNjQuNzE1IDE1OS4xMjk1LDE2NC43MTUgQyAyMDAuMTgwNSwxNjQuNzE1IDIyOS44Njc1LDE0My43NSAyNTguNjEzNSwxMTguOTM3IEMgMjYzLjM3OTUsMTIyLjc1NCAyODIuODkxNSwxMzIuMDM5IDI4Ni45MDI1LDEzNi4xMDUgQyAyNTkuNTcwNSwxNTguOTg4IDE5NS44NzE1LDE3Ny40MzQgMTU5Ljc1ODUsMTc3LjQzNCBDIDE1Ni4yNzc1LDE3Ny40MzQgMTUyLjkzNDUsMTc3LjIyMyAxNDkuNjQ4NSwxNzYuOTA2IEwgMTQ5LjY0ODUsMTk2LjIxMSBMIDMwNS42ODA1LDE5Ni4yMTEgTCAzMDUuNjgwNSwzMS41MTIgTCAxNDkuNjQ4NSwzMS41MTIgeiBNIDE0OS42NDg1LDgwLjY1NiBMIDE0OS42NDg1LDY1Ljc3NyBDIDE1MS4wOTQ1LDY1LjY3NiAxNTIuNTUxNSw2NS41OTggMTU0LjAzOTUsNjUuNTUxIEMgMTk0LjcyNzUsNjQuMjczIDIyMS40MjI1LDEwMC41MTYgMjIxLjQyMjUsMTAwLjUxNiBDIDIyMS40MjI1LDEwMC41MTYgMTkyLjU5MDUsMTQwLjU1OSAxNjEuNjc2NSwxNDAuNTU5IEMgMTU3LjIyNzUsMTQwLjU1OSAxNTMuMjM4NSwxMzkuODQ0IDE0OS42NDg1LDEzOC42MzcgTCAxNDkuNjQ4NSw5My41MjMgQyAxNjUuNDg4NSw5NS40MzcgMTY4LjY3NjUsMTAyLjQzNCAxNzguMTk5NSwxMTguMzA5IEwgMTk5LjM3OTUsMTAwLjQ0OSBDIDE5OS4zNzk1LDEwMC40NDkgMTgzLjkxODUsODAuMTcyIDE1Ny44NTU1LDgwLjE3MiBDIDE1NS4wMjA1LDgwLjE3MiAxNTIuMzA5NSw4MC4zNzEgMTQ5LjY0ODUsODAuNjU2IgogICAgIHN0eWxlPSJmaWxsOiM3NGI3MWI7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlLXdpZHRoOjA7c3Ryb2tlLWxpbmVjYXA6YnV0dDtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTAiCiAgICAgaWQ9InBhdGgyMSIgLz4KPC9zdmc+Cg=="><title>NVIDIA 标志</title></image>
 </svg>

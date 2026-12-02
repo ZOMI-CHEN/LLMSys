@@ -14,4 +14,4 @@
 
 - [10.5 训练图编译与优化](../05-TrainingGraph/reference.md)
 - [10.8 动态图静态化](../08-GraphSpecialization/reference.md)
-- [14.2 GPU 推理架构](../../14-Inference/02-GPUInference/reference.md)
+- [14.2 NVIDIA GPU 推理架构](../../14-Inference/02-GPUInference/reference.md)

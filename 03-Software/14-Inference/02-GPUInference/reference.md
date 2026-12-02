@@ -1,10 +1,10 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 14.2 GPU 推理架构
+# 14.2 NVIDIA GPU 推理架构
 
 **本节范围**　NVIDIA GPU 上的大模型推理引擎架构、动态请求调度、变长算子执行、图优化和 CPU/GPU 重叠，以及动态执行的代价与对应优化。
 
-**示例切入点**　以三个聊天请求贯穿正文，从 A、B 的 Prefill 跟到 A 退出、B 继续、C 加入。沿用第三轮的 6 行输入解释变长 Attention、图重放规格和分块 Prefill。token 数为教学设定。
+**示例切入点**　以三个聊天请求贯穿正文，从 A、B 的 Prefill 跟到 A 退出、B 继续、C 加入。沿用第三轮的 6 行输入解释变长 Attention、图重放规格。token 数为教学设定。
 
 ## 正文大纲
 
@@ -31,7 +31,7 @@
 ### 5. 动态执行开销与优化
 
 - 从减小排队时间、提高权重复用出发，分析 CPU launch 空档、SM 并行度和变长 KV 读取、padding，以及同轮 Prefill 对 Decode 的影响。
-- 重点展开 vLLM 的分段重放与 TensorRT-LLM 的分块 Prefill，分别对应提交开销和单轮 GPU 工作量。SGLang 和 DeepInfer 用于简述重叠与规格匹配。
+- 重点展开 vLLM 的分段重放与 TensorRT-LLM 的分块 Prefill，分别对应提交开销和单轮 GPU 工作量。同时展开 SGLang 用 GPU 结果槽位解除 CPU 回读依赖、DeepInfer worker 跨轮交接、序列长度修正及 CUDA Graph 的输入准备与重放。开销分析以 NVIDIA GPU 的执行与访存路径为主线。
 
 ## 章节边界与配图
 
@@ -70,10 +70,14 @@
 - **原始论文** [SGLang: Efficient Execution of Structured Language Model Programs](<https://arxiv.org/html/2312.07104v2>) — 阅读 §3.1 中 RadixAttention 与 continuous batching 协作的说明。用它核对调度与共享前缀状态之间的关系，缓存结构留给 14.5。overlap scheduler 使用下列版本源码为据。
 - **开源源码** [SGLang v0.5.5: Scheduler](<https://raw.githubusercontent.com/sgl-project/sglang/v0.5.5/python/sglang/srt/managers/scheduler.py>) — 对照 `event_loop_normal()` 和 `event_loop_overlap()`。后者先提交当前 batch，将结果放入队列，再处理上一 batch 的结果，并处理需要延迟的采样。
 - **官方资料** [DeepSeek-AI DeepInfer](<https://github.com/deepseek-ai/DeepInfer>) — 阅读 Supported models、Required for a complete inference service 和 Offline inference，明确公开版本的部署边界。
-- **官方技术说明** [DeepInfer: Inference Deployment Q&A](<https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md>) — 阅读 Asynchronous scheduling。对照 CPU 的 schedule/post-process 和 GPU 的 forward/sample 在相邻步的安排，说明作者试图缩小的空闲时间。
 - **开源源码** [DeepInfer: CUDA Graph Runner](<https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/cuda_graph_runner.py>) — 阅读 `select()` 和 `replay()`。按 `total_q` 查找覆盖规格，超出捕获范围时该函数报错。该代码只支持对 graph runner 的局部行为作判断。
 
 ### GPU 开销与分块 Prefill 补充资料
 
 - **官方文档** [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html)。读 Occupancy 与访存章节，区分 SM 线程驻留、延迟隐藏和显存流量。
 - **官方文档** [TensorRT-LLM Attention](https://nvidia.github.io/TensorRT-LLM/features/attention.html)。读 In-flight Batching 和 Chunked Context，关注打包输入、分块调度与 KV block 对齐。
+
+- **官方资料** [NVIDIA Hopper Architecture In-Depth](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)。核对 SM、Tensor Core、L2 和 HBM，作为架构图 GPU 局部的绘制依据。
+- **开源源码** [SGLang Scheduler](https://github.com/sgl-project/sglang/blob/v0.5.5/python/sglang/srt/managers/scheduler.py#L1829-L1857)。核对 forward stream、GPU 结果槽位、回读与延后采样。
+- **开源源码** [SGLang FutureMap](https://github.com/sgl-project/sglang/blob/v0.5.5/python/sglang/srt/managers/overlap_utils.py)。核对负数占位、循环缓冲区索引及采样写回。
+- **开源源码** [DeepInfer Worker](https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/worker.py) 与 [Model Runner](https://github.com/deepseek-ai/DeepInfer/blob/main/deepinfer/worker/model_runner.py)。追踪前向、上步后处理、采样、序列位置映射和图输入准备。
