@@ -30,7 +30,7 @@
 
 2.4 Attention 架构演进（标准 Attention 与计算复杂度；KV 共享与压缩：MHA、MQA、GQA、MLA；稀疏访问与序列压缩：Sliding Window、Block Sparse、MoBA、NSA、DSA、CSA、HCA；KV Cache 与访存成本）
 
-2.5 Linear Attention 与混合架构（Linear Attention、Delta Rule、Gated DeltaNet、KDA、Gated Attention；Full/Linear Attention 混合、State Cache；Qwen3-Next、Kimi Linear）
+2.5 Linear Attention 与混合架构 (DONE)（Linear Attention、Delta Rule、Gated DeltaNet、KDA、Gated Attention；Full/Linear Attention 混合、State Cache；Qwen3-Next、Kimi Linear）
 
 2.6 MoE 专家与稀疏激活 (DONE)（专家架构：Shared Expert、Routed Expert、Fine-grained Expert、LatentMoE；路由机制：Top-k、Hash Routing、Auxiliary-Loss-Free；总参数、激活参数与负载均衡）
 

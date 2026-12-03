@@ -9,5 +9,5 @@
 ## 关联章节
 
 - [2.1 Transformer 基本原理](../01-TransformerBase/reference.md)
-- [2.5 Linear Attention 与混合架构](../05-LinearAttention/reference.md)
+- [2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md)
 - [2.10 新架构与预测式学习](../10-PredictiveArchitectures/reference.md)

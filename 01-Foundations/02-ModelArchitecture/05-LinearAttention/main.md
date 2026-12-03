@@ -1,341 +1,310 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.5 Linear Attention 与混合架构
+# 2.5 Linear Attention 与混合架构 (DONE)
 
 ::: {.source-credit}
-By ZOMI
+By：张嘉瑶，ZOMI
 :::
 
+当上下文从 4K 增长到 128K，甚至 1M token 时，大模型是否必须记住每一个历史 token，才能理解整个上下文？传统 Attention 通过保存历史 KV，在需要时重新检索历史信息。而 Linear Attention [[1]](#la-ref-kath) 尝试把历史信息压缩到一个固定维度的状态中，做法是读完一个 token 就更新状态，把以后要用的信息留在状态里。**这不仅是计算复杂度的优化，更是模型记忆机制的改变。**
 
+@fig-la-memory-roadmap 给出了这条路线。Full Attention 为每个历史位置保留独立的 KV。Linear Attention 把这些记录合进同一个矩阵，相似 key 的写入干扰 [[2]](#la-ref-fast) 会影响先前关联的读出。GLA [[3]](#la-ref-gla) 决定哪些旧信息该淡出，DeltaNet [[4]](#la-ref-delta) 按误差改写指定的关联，GDN [[5]](#la-ref-gdn) 和 KDA [[6]](#la-ref-kimi) 把遗忘和改写放在一起。混合架构留下一部分全局层，遇到要找原记录的任务时，仍有逐条检索的路径。
 
-> Author：张嘉瑶
+![从逐 token KV 到递推状态，再到混合检索](images/la-memory-roadmap.png){#fig-la-memory-roadmap width="60%"}
 
-## 引言：高效 Transformer 的兴起与挑战
+## 从 Attention 到状态记忆
 
-自注意力是 Transformer 的关键能力，但它要为“人人和人人都打招呼”付出代价：时间和显存随序列长度 L 呈平方增长，因为需要算一张 L×L 的分数矩阵。序列一长（长文、高分辨率、长时序），成本就压上来了，标准做法很难扩展到真实的长上下文场景。为把效率抬起来，大家开始找更聪明的路子：在尽量不丢效果的前提下，降低计算和内存占用。本文聚焦的三条代表性路线各有侧重——Linear Attention 从数学上“换顺序”把复杂度压到近似线性；Attention Free Transformer 用可递推/卷积式加权替代全配对的注意力；Longformer 则用窗口化加少量全局位做结构化稀疏。这三种思路分别对应公式重写、机制替代和模式优化，为“长上下文、低成本”的落地提供了可操作的选项。
+Full Attention 怎样查历史？以一份超长的部署手册为例，手册的开头先写着「端口是 8080」，后来修订为「端口改成 9090」。读到最后一句「现在应该用哪个端口？」时，Full Attention 让当前位置的 query 与可见位置的 key 逐个打分，再从对应的 value 里取出信息。两处配置都还在历史里，模型可以用措辞和位置给新版更高的分。@fig-la-explicit-retrieval 中顶部每条缓存记录都参与打分，「9090」只有在得分较高时，才会在读出中占更大权重。
 
+![Full Attention 读取保存在 KV Cache 中的记录。图中的两处端口只用于演示，实际 query 会访问全部可见位置。](images/la-explicit-retrieval.png){#fig-la-explicit-retrieval}
 
-##  Linear Attention 理论基础与数学解析
+生成时，先前 token 的 key 和 value 已经算过，模型把它们保存在 KV Cache 里。这样省了重复计算，但每处理一个新 token 仍要追加一组 KV，下一步还要扫描更长的历史。模型、精度和 batch 相同，上下文从 4K 到 128K，KV Cache 会线性增长 **32 倍**。Prefill 处理整段输入，第一个位置看 1 个位置，第二个看 2 个，合起来是 $N(N+1)/2$ 个配对，算量随长度平方增长。即使引入 GQA 结构可以减少每个 token 要存的 KV，Flash Attention 可以减少计算中间量的搬运。全局层的 query 依然要和整段可见历史配对。
 
-线性注意力可以把“算不动的 n²”重写成“基本线性的 n”，思路并不神秘：换一下矩阵乘法的次序，就能绕开显式的 N×N 注意力图，算力和显存压力都下来了。真正的难点在工程侧——因果掩码带来的前缀累加不利于并行、GPU I/O 也容易卡吞吐。Lightning Attention 等工作给出了不错的落地方案，而不少实战模型（如 Minimax-Text-01）干脆走“混搭”：该用线性注意力抢吞吐的地方就上，关键层保留 Softmax 注意力扛表达力，在效率和效果之间找平衡。换句话说，线性注意力不是银弹，但在超长序列和成本敏感场景里，它是个值得放进工具箱的可靠部件。
-**线性注意力公式推导与计算复杂度分析**
+怎样把历史融入状态记忆？如果每条记录对结果的贡献能够拆成「与当前查询有关的部分」和「历史自己就能累加的部分」，就可以先合并历史，再等 query 来读。这里用特征映射 $\phi$ 把原始 query 和 key 变成 $q_t=\phi(\tilde q_t)$、$k_i=\phi(\tilde k_i)$，用内积 $q_t^\top k_i$ 打分。Katharopoulos 等人 [[1]](#la-ref-kath) 采用 $\phi(x)=\operatorname{ELU}(x)+1$。换了打分函数，才有下面这种重排。结合律适用于这个核化算子，标准 Softmax Attention 另有自己的计算结果。
 
-线性注意力机制通过用一个非负的激活函数 ϕ 替代 softmax，并利用矩阵乘法的结合律来改变计算顺序。其公式可以表示为：
-$$ \phi(Q) (\phi(K)^T V) $$
-
-这里的关键在于改变运算的顺序：
-
-1. 首先计算 $ϕ(K)^{T}$ 和 $V$ 的乘积。$ϕ(K)^{T}$ 是 $d×n$ 矩阵，$V$ 是 $n×d$ 矩阵，它们的乘积结果是一个 $d×d$ 的小矩阵。这一步的计算量为 $nd^{2}$。然后将 $ϕ(Q)$（一个 $n×d$ 矩阵）与上一步得到的 $d×d$ 矩阵相乘。这一步的计算量为 $nd^{2}$。
-
-2. 由于 $d$ 通常远小于 $n$，因此整个计算的复杂度从 $O(n^2d)$ 降低到了 $O(nd^2)$ 。这一理论上的巨大飞跃，使得模型在处理超长序列时变得可行。
-
-<div align="center">
-  <img src="images/linear_attention.jpg" alt="img" />
-</div>
-
-
-然而，必须认识到，这种复杂度分析主要关注的是理论上的浮点运算（FLOPs）数量。在实际的 GPU 硬件上，性能不仅仅取决于运算次数，还受到内存访问模式、数据局部性以及缓存命中率等因素的严重影响。即使理论上运算量减少，如果计算过程需要频繁地在不同层级的 GPU 内存（如片上缓存和显存）之间移动数据，整体速度也可能受到严重制约。因此，理论上的复杂性优势并不一定会自动转化为实际的性能提升，这需要精心的工程设计来弥合理论与实践之间的鸿沟。
-
-
-
-**激活函数（如 $ϕ$ 函数）在其中的关键作用**
-
-线性注意力机制用激活函数 $ϕ$ 替代了 $softmax$, 将 $ϕ$ 设置为 $elu(⋅)$ 函数，而非常见的 $relu(⋅)$。
-
-这个选择乍看之下似乎是微不足道的，但它背后蕴含着对深度学习模型训练稳定性的深刻理解。$relu$ 函数在输入为负数时输出为零，这可能导致所谓的“神经元死亡”问题，即一旦某个神经元的输入变为负数，其梯度将永远为零，从而停止学习。在线性注意力的公式中，如果 $relu$ 导致 $ϕ(K)$ 矩阵的某一列或某几列全为零，那么对应的注意力机制将完全失效，无法从数据中提取信息。相比之下，$elu$ 函数在负数输入时会输出一个平滑、非零的值，从而始终保持非零梯度 。这个特性能够避免“神经元死亡”，保障模型的训练稳定性和有效性。这一选择表明，在构建高性能 LLM 时，最终的成功往往取决于一系列看似细小但至关重要的数学和工程决策，而非仅仅依赖于单一的宏大架构创新。
-
-
-
-### Linear Attention 从理论到实践
-
-
-**线性注意力在因果掩码和并行计算中的局限性**
-
-在自回归文本生成等任务中，模型需要应用因果掩码 $（Causal Masking）$，确保当前词元只能关注到它之前的词元，而不能“偷看”未来的词元。在传统注意力中，这通过在 $QK^{
-T}$ 矩阵上应用掩码来实现，这是一种高度并行的操作。
-
-然而，在线性注意力中，因果掩码的实现变得复杂。其计算过程需要引入累积求和 $（cumsum）$ 操作。
-
-$cumsum$ 本质上是一个顺序操作，每个元素的计算都依赖于前一个元素的结果，这与 GPU 擅长的并行计算模式相悖 。因此，尽管线性注意力在理论上大大减少了计算量，但这种串行化的计算需求使其在因果生成任务中的速度并不理想。
-
-
-
-**GPU 内存访问（I/O）对性能的影响分析**
-
-如前所述，理论上的复杂度降低并不等同于实际的速度提升。线性注意力机制虽然将计算量从 $n^2d$ 降低到 $nd^2$ ，但如果计算过程中生成的大量中间张量（尤其是 $ϕ(K)^TV）$ 无法完全存储在高速的片上缓存中，而必须频繁地在片上内存和较慢的显存之间进行数据传输，那么 I/O 瓶颈将成为新的性能制约因素 。这种数据移动的开销有时甚至会超过浮点运算本身的耗时，从而导致线性注意力的实际性能未达预期。
-
-针对上述两大挑战，Lightning Attention 模型系列提供了实用的工程解决方案。
-
-**Lightning Attention V1：I/O 问题的优化策略**
-
-Lightning Attention V1 旨在解决 GPU 内存访问问题 。值得注意的是，这个版本并没有完全采用线性注意力的公式，而是在训练阶段保留了传统的左乘法（Left-Multiplication）计算。然而，它借鉴了 FlashAttention 的思路，通过一种新的算法来优化 I/O 交互性，从而有效地减少了内存传输开销 。这表明，为了在实践中获得性能，研究者们采取了务实的态度，不拘泥于理论公式，而是优先解决实际的系统级瓶颈。
-
-<div align="center">
-  <img src="images/lighting_attention.jpg" alt="img" />
-</div>
-
-
-
-**Lightning Attention V2：突破因果掩码的瓶颈**
-
-Lightning Attention V2 则直接瞄准了 $cumsum$ 带来的因果掩码效率问题。该版本通过将序列划分为更小的块（block），并设计了专门的块内（intra-block）和块间（inter-block）计算方法。文章中详细推导了其公式，展示了如何在不依赖全局 Learn More
-$cumsum$ 的情况下，通过块级别的并行计算来有效地实现因果掩码。这种从理论架构创新到系统级工程优化的演进历程，是高性能计算领域的一个典型缩影。它揭示了一个深刻的道理：一个优雅的数学思想只有辅以强大且为之量身定制的工程实现，才能真正发挥其变革性潜力。
-
-<div align="center">
-  <img src="images/lighting_attention_2.jpg" alt="img" />
-</div>
-
-### Minimax-Text-01 模型架构深度解析
-
-Minimax-Text-01 模型是线性注意力成功应用的典范 。该模型没有采用纯粹的线性注意力，而是开创性地设计了一种混合注意力架构，将 Lightning Attention（线性注意力）与传统的 Softmax Attention 有机地结合在一起 。这种设计体现了一种务实的哲学：取长补短，而不是非此即彼。
-
-该模型总共包含 80 个层，其架构遵循一种特定的模式：每 7 个使用 Lightning Attention 的 transnormer 块之后，跟随一个使用 Softmax Attention 的 Transformer 块。
-
-<div align="center">
-  <img src="images/MiniMax-Text.jpg" alt="img" />
-</div>
-
-Minimax-Text-01 的混合架构并非简单的堆叠，而是一种战略性的分工。线性注意力凭借其卓越的效率，可以有效地处理长序列中的全局依赖关系，为模型提供“广阔的视野”，捕捉上下文的宏观轮廓。而 Softmax 注意力，尽管计算成本高昂，却拥有更强大的表达能力，能够捕捉细粒度的、微妙的局部模式和依赖关系。
-
-通过周期性地插入 Softmax 注意力层，模型能够利用其高分辨率的注意力机制来“精炼”由线性层提供的长程上下文。这种混合设计旨在结合两者的优点：线性注意力提供了处理大规模上下文所需的效率，而 Softmax 注意力则确保了模型在处理复杂、精细的语言任务时所需的表达能力。这暗示着，未来 LLM 的架构可能不会是单一注意力机制的天下，而会转向更智能、异构化的混合注意力设计，以在性能和效率之间实现更佳的平衡。
-
-Minimax-Text-01 模型的案例研究提供了重要的启示：在实践中，纯粹的线性注意力可能不足以实现最顶尖的性能。将高效的线性注意力与表达能力更强的传统 Softmax 注意力相结合的混合架构，为平衡效率和性能提供了一条有前景的道路 。这种设计理念可能代表了未来超大规模模型的主流发展方向。
-
-##  无注意力机制 Transformer（AFT）：连接范式的转变
-
-Attention Free Transformer (AFT) 代表了高效 Transformer 研究中的一个激进方向——完全抛弃注意力机制。AFT 的核心动机源于一个大胆的假设：也许我们并不需要复杂的注意力计算来实现有效的序列建模。相反，通过精心设计的位置偏置和可学习的特征交互机制，可能就足以捕获序列中的依赖关系。
-
-AFT 模型的中心创新在于其解决了二次方复杂度问题的优雅方案：它完全消除了点积自注意力机制。AFT 没有计算庞大的 $n \times n$ 注意力图，而是首先将键（Key）矩阵 $K$ 和值（Value）矩阵 $V$ 与一组可学习的位置偏置相结合，然后用查询（Query）矩阵 $Q$ 执行简单的元素级乘法。对于序列中位置 $t$ 的特定令牌，其输出是所有值 $V$ 的加权和，而权重则由键向量和可学习的位置偏置共同决定。
-
-### AFT 的核心计算
-
-AFT 用一种极其简单的加权平均机制替代了复杂的注意力计算。其核心操作可以表示为：
+先看加权和。原来是用同一个 $q_t$ 给每个历史 value 打分，再把结果相加。把同一个 $q_t$ 提出来，就可以先累加历史的外积。再单独记一份 key 的总和，让输出除以总分，避免重复写入就把输出幅度成倍放大：
 
 $$
-y_t = \sum_i w_{t,i} \odot x_i
+\sum_{i=1}^{t}(q_t^\top k_i)v_i
+=\left(\sum_{i=1}^{t}k_iv_i^\top\right)^\top q_t,
+\qquad
+S_t=\sum_{i=1}^{t}k_iv_i^\top,\quad z_t=\sum_{i=1}^{t}k_i .
 $$
 
-其中：
-- $x_i$ 是位置 $i$ 的输入特征
-- $w_{t,i}$ 是位置 $t$ 对位置 $i$ 的可学习权重
-- $\odot$ 表示逐元素乘法
-- $y_t$ 是位置 $t$ 的输出
-
-关键创新在于权重 $w_{t,i}$ 的设计，它由两部分组成：
-1. **全局可学习权重**：为每对位置学习一个固定的权重
-2. **位置偏置**：基于相对位置的预定义或可学习的偏置
-
-它允许模型“维持语境中任意两点之间的直接交互”，这是传统点积注意力的一大优势，而许多线性模型却失去了这一特性。通过学习这些偏置，AFT 成为了一个强大的替代方案，而不仅仅是一个简单的近似。
-
-<div align="center">
-  <img src="images/free_atten.jpg" alt="img" />
-</div>
-
-
-
-### 位置感知的特征融合
-
-AFT 通过以下方式实现位置感知：
+@fig-la-kernel 的下支路把当前 key 和 value 写进矩阵 $S_t$，上支路把当前 key 加进向量 $z_t$。两份状态从零开始，每步只加当前位置，所以不会读到未来。query 从矩阵读出加权和，再用自己与 $z_t$ 的内积归一化。
 
 $$
-w_{t,i} = \sigma(q_t \odot k_i + b_{t-i})
+S_t=S_{t-1}+k_tv_t^\top,\qquad
+z_t=z_{t-1}+k_t,\qquad
+o_t=\frac{S_t^\top q_t}{q_t^\top z_t}.
 $$
 
-其中：
+![因果 Linear Attention 的两份状态。下支路累加 key–value 外积，上支路累加 key 并提供归一化分母。](images/la-kernel.png){#fig-la-kernel}
 
-- $q_t$ 和 $k_i$ 类似于注意力机制中的查询和键，但使用方式更简单
-- $b_{t-i}$ 是基于相对位置 $(t-i)$ 的偏置项
-- $\sigma$ 是 sigmoid 激活函数，确保权重在 $[0, 1]$ 范围内
+每个 Head 只需保留一份 $d_k\times d_v$ 矩阵和一个 $d_k$ 维向量。 Head 维度固定后，读入第 128K 个 token 和读入第 4K 个 token 更新的是同样大小的状态。每步核心算量为 $O(d_kd_v)$，整段为 $O(Nd_kd_v)$。训练还要为反向保存或重算中间量。
 
-由此可见**Attention Free Transformer**并未完全消除注意力的概念；它只是用一种全新的机制取代了计算注意力权重的方式。这种命名很可能是一种修辞手法，旨在强调其与标准 Transformer 的根本性架构差异。然而这种区别又至关重要：AFT 是一种新形式的注意力，而不是注意力的缺失。它在不使用点积的情况下实现了注意力，从而巧妙地解决了计算瓶颈。
+再看两个端口。假设两次写入用的是同一个 key，两个 value 分别编码 8080 和 9090。累加只记两项的和，先写 8080 还是先写 9090，最后的 $S_t$ 和 $z_t$ 都一样。后续 query 即使知道要找端口，也无法单凭这两份状态判断哪个值更晚写入。
 
-### 计算和内存复杂度：协调矛盾的主张
+即使两个 key 不完全相同，只要方向相近，也容易在同一次查询中一起被读出。例如，「端口」和「端口范围」的 key 若相近，查询端口时就可能混入端口范围的 value。模型可以学习让两者更容易分辨，但这两条记录仍叠加在同一份状态中。
 
-**时间与内存的细微差别**
+## Linear Attention 记忆演进
 
-为什么说相互矛盾？因为论文指出核心操作的内存复杂度，如果计算以特定的、非矩阵方式进行，其内存复杂度确实是线性的。关键的考量是 AFT 机制重新排序了计算。它没有执行二次方成本的 $(QK^T)V$ 操作，而是执行 $Q \odot (\text{sum over } t' \text{ of } \exp(K + w) \odot V)$。在一个天真的 PyTorch 实现中，这个求和操作可能仍然涉及一个大的矩阵乘法，特别是在 $w$ 矩阵为 $T \times T$ 的情况下。AFT 的时间复杂度和 Transformer 的时间复杂度一致，都是 $O(T^2 d)$，因为涉及 $w$ 矩阵的操作仍然以二次方扩展。
+把端口改成 9090 时，我们希望这个 key 的读出更接近新值。按 Schlag 等人 [[2]](#la-ref-fast) 的解释，$S_t$ 相当于一份临时的权重矩阵（fast weights）。每来一个 token，它就可能被改写。模型平时学习到的参数则负责生成 key、value 和门控。下文用 $S_t^\top q_t$ 表示矩阵的读出，先看矩阵怎样更新。用 $k_1=k_2=1$ 表示同一个「端口」查询方向，$v_1=(1,0)^\top$ 表示 8080，$v_2=(0,1)^\top$ 表示 9090。这两个坐标是为了看清旧值与新值各剩多少。第一次写满，得到 $S_1=(1,0)$。如果第二次也直接累加，$S_2=(1,1)$，两次写入的权重相同。
 
-AFT 的效率并不在于其计算步骤的魔术式减少，而在于对操作进行了更节省内存和更易并行化的重新排序，这可能对硬件（尤其是在推理时）更为友好。线性内存的主张似乎对于前向传播是成立的，特别是如果求和是以增量或流式方式计算的话；但根据具体实现以及是否显式计算或存储完整的 $w$ 矩阵，二次方的时间复杂度可能仍然存在。
+一种方法是每次写入前先把旧状态乘一个保留比例。以端口为例，如果旧值保留 65%，新值按原样写入，第二步的状态就变成 $(0.65,1)$，读出更偏向 9090。同一段历史中的其他关联也可能被压低。
 
-### AFT 模型变体：机制的定制
+RetNet [[7]](#la-ref-retnet) 为不同 Head 分配不同的衰减尺度。对一个给定 Head ，写入时刻为 $i$ 的内容到 $t$ 时刻会乘上 $\gamma^{t-i}$。Gated Linear Attention（GLA）[[3]](#la-ref-gla) 的 key 侧门控让当前输入产生 $\alpha_t\in(0,1)^{d_k}$，按 key 方向调节旧状态。记 $D_t=\operatorname{diag}(\alpha_t)$，则
 
-**AFT-Local 局部约束与全局感知**
+$$
+S_t=D_t S_{t-1}+k_tv_t^\top.
+$$
 
-AFT-Local 变体通过将位置编码 $w$ 矩阵中特定窗口大小 $s$ 之外的值设置为零来修改 AFT-Full 模型。这使得 $w$ 矩阵实际上成为一个带状矩阵。但报告指出一个矛盾：虽然它约束了 $w$ 矩阵，但这种改变并不能减少计算负荷，因为零值仍然是完整计算的一部分。然而，原始论文声称它提供了更好的“参数和计算效率”并提高了性能。这表明，尽管理论复杂度可能没有改变，但由于数据局部性和稀疏性，在特定硬件上的实际性能可能有所提高。
+左乘 $D_t$ 会逐行缩放状态矩阵。同一行叠加的关联会一起衰减。要只改端口对应的值，可以先用端口的 key 读出旧值，再按误差写回。
 
-**AFT-Conv：利用卷积原理处理图像数据**
+如果端口的 key 已经读出了 8080，这次写入就沿该 key 的方向把旧预测往 9090 推。改多少由更新率决定。用同一组值，第二次的误差是 $(-1,1)$，更新率取 $0.35$，加回 $(-0.35,0.35)$，状态就变成 $(0.65,0.35)$。
 
-AFT-Conv 变体专为图像数据设计，利用了 CNN 中局部感知和参数共享的原理。它使用一维卷积核来实现位置编码，其中偏置 $w$ 仅依赖于相对位置 $t - t'$ 。这使得 $w$ 矩阵成为一个 Toeplitz 矩阵。AFT-Conv 采用类似于 CNN 多通道方法的多头注意力概念，并行化计算而不需头与头之间交互。
+当前 key 从旧状态读出的预测为 $\hat v_t=S_{t-1}^\top k_t$。用平方误差 $\tfrac12\|S^\top k_t-v_t\|^2$，在 $S=S_{t-1}$ 处取梯度，得到 $k_t(\hat v_t-v_t)^\top$。一步学习率为 $\beta_t$ 的更新就是 Delta Rule：
 
-**AFT-Simple：无位置偏置的情况**
+$$
+\begin{aligned}
+S_t
+&=S_{t-1}+\beta_t k_t(v_t-\hat v_t)^\top\\
+&=(I-\beta_t k_tk_t^\top)S_{t-1}+\beta_t k_tv_t^\top.
+\end{aligned}
+$$
 
-AFT-Simple 是一个简化版本，其中位置编码矩阵 $w$ 被设为零。这个变体被认为与线性注意力相似。通过比较 AFT-Full 和 AFT-Simple，可以凸显 $w$ 矩阵的核心作用。AFT-Simple 失去了全局连接性，因为令牌之间的交互被简化为一个元素级的全局池化操作。这表明位置偏置不仅仅是一个附加物；它是提供全局、长距离依赖的核心机制，而这正是 Transformer 的标志性特征。
-### AFT 的设计哲学与启示
+用同一个单位 key 查询，新读出为 $(1-\beta_t)\hat v_t+\beta_tv_t$。换成另一个 key $k^\prime$，读出的改变量随 $(k^\prime)^\top k_t$ 缩放，正交方向不受影响。用 $S_t=A_tS_{t-1}+B_t$ 分别表示旧状态的变换和当前写入。
 
-AFT 不是要“干掉注意力”，而是提醒我们：很多任务并不需要“全民互联”。把交互做得简单一点、稳一点、算得起一点，往往更接近工程答案。
+用 $S_t=A_tS_{t-1}+B_t$ 回看这个例子，累加保留全部旧状态，遗忘缩放旧状态，Delta Rule 只沿 key 方向减去旧预测。三种写入的数值在 @fig-la-repeat 的前三组。接下来把遗忘和纠错放进同一次更新。
 
-几条做事方法论：
-- 先画“依赖地图”：任务靠局部还是靠长程？若 80% 的价值在局部，就别为那 20% 的长程去交双倍的算力税。
-- 以部署为反推：当你需要移动端/大并发，AFT 的“无 KV cache + 小状态”是天然优势。
-- 组合而非对立：把 AFT 做底座打局部模式，关键层再插几层注意力/SSM，常常能拿到两头的好处。
-- 用“够用”做目标函数：确定业务的合格线和上线时延，把参数/窗口/核形当作拨杆，先满足 SLA，再追指标小数点。
+@fig-la-deltanet-paper 左边是一层 DeltaNet Transformer [[4]](#la-ref-delta)，右边展开 Delta Rule。沿底部输入向上，Q/K/V 经过投影、短卷积和 SiLU，Q/K 再做 L2 归一化。旁路生成写入率。Delta Rule 混合 token，SwiGLU 混合通道。
 
->一句话总结：AFT 更像“工具箱里的扳手”，不是所有螺丝都该用电钻去拧。选对工具，比把工具吹成“银弹”更重要。
+![DeltaNet Transformer 与 Delta Rule 模块。原图截取自 Yang 等人论文 Figure 2，CC0。](images/delta-net-paper-architecture.png){#fig-la-deltanet-paper width="72%"}
 
-## Longformer：长文档 Transformer 的稀疏注意力机制与工程优化
+## GDA 与 KDA 模型结构
 
-Longformer，即“长 Transformer”，正是为了解决上述二次复杂度瓶颈而提出的。Longformer 的核心目标在于设计一种全新的注意力机制，使得模型的计算复杂度能够随序列长度呈线性缩放，从而有效地处理数千甚至上万个 Token 的长文档，如法律文书、科研论文或长篇报告。  
+Gated DeltaNet（GDN）先按每 Head 的比例衰减旧状态，再做 Delta 更新。Kimi Delta Attention（KDA）把比例细化到每个 key 通道。两者都从**衰减后**的状态读旧值，按误差写回，query 再读新状态。
 
-Longformer 由 Allen Institute 于 2020 年推出，其关键创新在于引入了稀疏注意力（Sparse Attention）机制。该机制旨在作为标准自注意力机制的“即插即用”替代方案（drop-in replacement），这意味着它可以在现有 Transformer 架构的基础上轻松集成。  
+例如先保留旧关联的 65%，再改写保留下来的 35%，旧分量只剩 $0.65(1-0.35)=0.4225$。GDN 对一整个 Head 用同一个保留比例，KDA 可以让同一 Head 的两行分别保留 65% 和 25%。
 
-在长文本处理模型的生态位中，Longformer 被明确归类为稀疏注意力专家（Sparse Attention Specialist）。它与 Reformer（专注于内存优化）和 BigBird（另一种稀疏注意力模型）等构成了处理长文档的成熟替代方案。Longformer 的成功使得 Transformer 架构能够满足处理真实世界复杂文档的应用需求，其在 WikiHop 和 TriviaQA 等需要复杂长距离推理的长文档问答数据集上的优异表现，进一步巩固了其作为长文本模型里程碑的地位。
+令 $G_t=\alpha_t I$ 表示 GDN 的衰减，或令 $G_t=D_t$ 表示 KDA 的衰减。记 $P_t=I-\beta_t k_tk_t^\top$。先算衰减后的状态 $\bar S_t=G_tS_{t-1}$，再用当前 key 读出 $\hat v_t=\bar S_t^\top k_t$。把误差 $v_t-\hat v_t$ 沿 $k_t$ 写回，展开就能看出 $P_t$ 和 $G_t$ 的先后关系
 
+$$
+\begin{aligned}
+S_t &= \bar S_t+\beta_t k_t(v_t-\bar S_t^\top k_t)^\top\\
+    &= \bar S_t-\beta_t k_t k_t^\top\bar S_t+\beta_t k_tv_t^\top\\
+    &= (I-\beta_t k_tk_t^\top)G_t S_{t-1}+\beta_t k_tv_t^\top.
+\end{aligned}
+$$
 
-### 核心机制解析：稀疏注意力架构
+GDN 中 $G_t=\alpha_t I$，两项可以交换，得到 $\alpha_t P_t$。KDA 中 $G_t=D_t$，逐行缩放再沿 key 修正，通常只能按 $P_tD_t$ 的顺序做。$A_t$ 和 $B_t$ 分别为 $d_k\times d_k$ 和 $d_k\times d_v$。实际更新可拆成逐元素缩放、矩阵向量积和外积，无需显式构造稠密的 $A_t$。
 
-**从全自注意力到稀疏注意力的范式转变**
+| 算子 | 旧状态转移 $A_t$ | 当前写入 $B_t$ |
+|---|---|---|
+| 基础 Linear Attention | $I$ | $k_tv_t^\top$ |
+| GLA（key 侧衰减） | $D_t$ | $k_tv_t^\top$ |
+| DeltaNet | $P_t$ | $\beta_t k_tv_t^\top$ |
+| GDN | $\alpha_t P_t$ | $\beta_t k_tv_t^\top$ |
+| KDA | $P_tD_t$ | $\beta_t k_tv_t^\top$ |
 
-标准 Transformer 模型中的全自注意力要求计算完整的注意力矩阵 $A \in \mathbb{R}^{n \times n}$，其中 $A_{ij}$ 表示 Token $i$ 对 Token $j$ 的注意力权重。
+回到端口例子，@fig-la-repeat 的第四组把前两种改进叠起来：GDN 先把旧值从 1 压到 0.65，再擦掉其中的 35%，剩下 0.4225；新值从 0 写到 0.35。每组的左格和右格分别是旧值和新值的分量。
 
-在 Longformer 中，这一范式被彻底改变。Longformer 通过预设的“注意力模式”(attention pattern)来稀疏化这个完整的 $n \times n$ 矩阵，即只计算注意力矩阵中的一部分元素。这种方法显著减少了所需的计算资源和内存占用。
+![同一个 key 连写两次。四组矩阵分别显示累加、遗忘、误差更新和两者组合的结果。](images/la-repeat.png){#fig-la-repeat}
 
-**线性复杂度实现：从 $O(n^2)$ 到 $O(n \times w)$ 的理论推导**
+再取 $k_1=k_2=(1,1)^\top/\sqrt{2}$，使用相同的两个 value 和 $\beta_2$，给两个通道分别设保留率 $0.65$ 和 $0.25$。第一步的旧 value 列是 $k_1$。第二步先衰减，该列变为 $(0.65,0.25)^\top/\sqrt{2}$，此时读得的旧分量是 $0.45$。旧分量沿 key 方向扣掉 $0.35\times0.45$，新分量沿同一方向写入 $0.35$。@fig-la-gdn-kda-update 把旧值那一列逐步展开，图内数值均乘了 $\sqrt{2}$，便于对照。把两列放回矩阵，KDA 的第二步状态为
 
-Longformer 实现计算复杂度线性化的关键在于，它将每个 Token 的注意力范围限制在其邻近的一个固定大小的**窗口 w** 内。
+$$
+S_2=\frac{1}{\sqrt{2}}
+\begin{bmatrix}
+0.4925 & 0.35\\
+0.0925 & 0.35
+\end{bmatrix}.
+$$
 
-假设序列长度为 `n`，且窗口大小固定为 `w`。在 Longformer 的**滑动窗口注意力**机制中，每个 Token `i` 只需要计算其对周围 `w` 个 Token 的注意力。因此，总的计算复杂度可以被计算为：
+![同一个二维 key 下，GDN 与 KDA 如何衰减并修正旧值列。两者使用相同的 key 和更新率。](images/la-gdn-kda-update.png){#fig-la-gdn-kda-update}
 
-**Complexity = n (tokens) × w (attention width)**
+若把反过来的 $D_2P_2$ 用在旧状态上，旧 value 列会变成 $(0.4225,0.1625)^\top/\sqrt{2}$。沿当前 key 查询时两种旧分量的和相同，换一个查询方向即可区分。例如 $q=(1,0)^\top$ 会读取第一行。这里的顺序采用 KDA 原论文 [[6]](#la-ref-kimi) 式 (1) 及 §6.2 的递推定义。
 
-即复杂度为 $O(n \times w)$。由于 `w` 是一个远小于 `n` 的固定常数（例如，在实验中 `n` 可以达到 4096 或更高，而 `w` 可能固定在 512），因此计算复杂度近似于序列长度 `n` 的线性函数 $O(n)$。
+@fig-la-gdn-paper 右侧放大 GDN 论文 [[5]](#la-ref-gdn) 中的一层网络。先看汇入 Gated Delta Rule 的 Q、K、V、衰减和更新率，再沿最右侧线看输出门接在哪里。左侧的 H1、H2 展示了论文里的滑动窗口混合层。
 
-这种**线性缩放**的工程价值是巨大的。它使得模型能够处理长度可以扩展到 4096 个 Token 或更长的文本，而不会导致内存需求呈爆炸式增长。这降低了处理长文档所需的硬件成本和部署难度，使得长文本 NLP 技术在商业和学术应用中更具可行性。
+![Gated DeltaNet 的 H1、H2 混合结构与 token mixer。原图截取自 Yang 等人论文 Figure 1，CC BY 4.0。](images/gated-deltanet-paper-architecture.png){#fig-la-gdn-paper width="100%"}
 
+底部的短卷积让 Q、K、V 带上邻近 token 的信息，随后对 Q、K 做归一化。最右侧的输出门接在读出归一化之后、输出投影之前。它影响下一层收到什么，状态已经在前面的递推中更新。要对照 KDA 的对应模块，可以沿 Flash Linear Attention v0.4.0 的 KDA 层实现 [[8]](#la-ref-fla) 查看投影和输出门的位置。
 
-**稀疏矩阵实现的工程依赖性**
+把 $k_t$ 归一化到单位长度后，$P_t$ 在 key 方向上的系数是 $1-\beta_t$，正交方向的系数为 1。这样可以控制一次修正沿 key 方向抹掉多少旧内容。GDN 同一个 Head 里不同 key 通道共用保留率，KDA 可以压低一行、同时保留另一行的信息。两者都存 $d_k\times d_v$ 矩阵。光看递推核心，衰减、读旧值、外积写回、读输出的工作量都随 $d_kd_v$ 增长；KDA 增加的是生成和应用每通道的衰减值。加宽 key 或 value 能给关联更多表示空间，也会增加状态容量和每步读写。
 
-尽管稀疏注意力机制在理论上实现了 O(n) 的复杂度，但在实际的 GPU 硬件上高效执行这种不规则的稀疏矩阵操作并非易事。标准的硬件和深度学习框架通常针对稠密矩阵乘法进行了高度优化。
+**扩展阅读。** Gated DeltaNet-2 [[9]](#la-ref-gdn2) 将擦除和写入分开。在 KDA 中，标量 $\beta_t$ 同时决定擦掉多少旧值、写进多少新值。Gated DeltaNet-2 为 key 通道引入擦除门 $b_t$，为 value 通道引入写入门 $w_t$。衰减后用 $b_t\odot k_t$ 读旧值，用 $w_t\odot v_t$ 作为目标，差值仍沿 $k_t$ 写回。两门都退化为同一个标量时，更新回到 KDA。论文初版发表于 2026 年 5 月，此处采用 v2 的式 (8)–(10)。
 
-为了弥合理论效率与实际性能之间的差距，Longformer 的开发团队不得不转向底层工程优化。他们利用 Tensor Virtual Machine (TVM) 构建了定制的 CUDA kernel 。这种低级别的优化对于 Longformer 的商业和实际部署至关重要。TVM 确保了稀疏注意力操作的速度能够与传统的全自注意力操作“几乎一样快”，同时显著降低了显存占用 。这一事实强调了架构创新与底层硬件优化之间的共生关系：没有 TVM 提供的定制高性能内核，Longformer 的核心架构突破将无法转化为实用的高吞吐量系统。
+## 并行、递推与分块计算
 
-### Longformer 的三重注意力模式详解
+### 同一段输入的三种计算形式
 
-Longformer 通过协同组合三种稀疏注意力模式，在效率、局部上下文捕获和任务全局关联性之间取得了精妙的平衡。该设计旨在克服固定窗口注意力固有缺陷——即可能错失重要的长距离依赖——同时保持整体的线性计算复杂度 。
+@fig-la-compute-forms 用同一段六 token 序列对照三种形式。第一行把可见位置的配对放进一个矩阵。第二行每来一个 token 就更新一次状态。第三行采用分块计算 [[3]](#la-ref-gla)，把序列拆成三个块，块内并行，块间传递边界状态。训练和 Prefill 已知整段输入，可以按块组织矩阵运算。Decode 一步只有一个新 token，可以直接递推。
 
-<div align="center">
-  <img src="images/longformer.jpg" alt="img" />
-</div>
+![同一序列的并行、递推和分块形式。中、下两行的横向箭头传递状态。顶行公式展示分子，归一化见前文](images/la-compute-forms.png){#fig-la-compute-forms}
 
-**局部上下文构建：滑动窗口注意力 (Sliding Window Attention)**
+把整段的 query、key、value 按行堆成 $Q,K,V$。并行形式先算因果得分矩阵 $A=(QK^\top)\odot M$，再算分子 $AV$ 和每行分母 $A\mathbf1$。这里的 $M$ 只保留对角线和下三角，$\mathbf1$ 为全 1 向量。递推形式用前面两份状态逐步累加。对任意第 $i$ 行，两种形式都在相同的特征映射、相同的初始状态和因果范围下，累加前 $i$ 个位置的相同贡献并除以同一个分母。零初始状态时直接得到上面的矩阵形式。有限精度下，两种求和顺序仍可能产生舍入差异。
 
-滑动窗口注意力是 Longformer 稀疏机制的基础。其原理是为序列中的每个 Token 设定一个固定大小的窗口 $w$。每个 Token 仅在其窗口内的 $w$ 个邻近 Token 之间计算注意力。这一机制有效地建立了稳健的局部上下文表示。
+以图中的第二块为例，第三、第四个 token 都可以从第一块传来的状态读历史。第四个还要看第三个，这部分留在当前块里算。把一个块的 $C$ 个 query、key、value 按行堆成 $Q,K,V$。设入块状态为 $S_{\mathrm{in}}$，因果掩码 $M$ 在对角线及其以下为 1，其他位置为 0。每个块内位置读取两部分，分别是块之前的历史与当前块中已经可见的位置：
 
+$$
+Y=QS_{\mathrm{in}}+\bigl((QK^\top)\odot M\bigr)V,
+\qquad
+S_{\mathrm{out}}=S_{\mathrm{in}}+K^\top V .
+$$
 
-虽然单层滑动窗口的关注范围是局部的，但 Transformer 架构是由多层堆叠而成的。通过层层传递和累积，顶层 Token 的感受野可以扩大到 $l \times w$（假设每层的窗口大小 $w$ 固定）
-。这意味着即使是纯粹的局部注意力，只要层数足够多，也能够在更高的抽象层中隐式地捕获长距离依赖，但其效率和覆盖范围仍有局限。
+$Y$ 是分子。令 $\mathbf 1$ 为长度 $C$ 的全一列向量，分母是 $Qz_{\mathrm{in}}+((QK^\top)\odot M)\mathbf 1$。块末做 $z_{\mathrm{out}}=z_{\mathrm{in}}+K^\top \mathbf 1$，输出按行除以分母。在零初始状态、同一因果掩码及特征映射下，全序列可作为一个块计算，也可逐位置递推。浮点加法的顺序和中间量精度可能带来数值差异。
 
+@fig-la-gla-map 把 GLA [[3]](#la-ref-gla) 的因果依赖画成矩阵。白区由因果掩码排除，斜对角上的彩色区域在块内计算，灰色的跨块历史通过块首状态汇入。图中的二级分块和精度安排来自 GLA 的具体实现。
 
-**长距离依赖捕获：空洞滑动窗口 (Dilated Sliding Window)**
+![GLA 的块内配对、跨块依赖与因果掩码。原图取自 Yang 等人 GLA 论文的图 3，CC BY 4.0。](images/gla-paper-chunk-map.png){#fig-la-gla-map width="76%"}
 
-为了在不增加计算复杂度 $O(n \times w)$ 的情况下进一步扩大模型的感受野，Longformer 借鉴了卷积神经网络（CNN）中的**空洞卷积** 概念，引入了**空洞滑动窗口**。
+### Delta Rule 块内并行
 
-空洞滑动窗口通过在固定窗口中引入一个**缝隙因子 d (dilation factor)**，使得注意力窗口可以跳跃式地关注非相邻但距离较远的 Token。这种机制极大地增强了 Longformer 的长距离依赖捕获能力。通过空洞设计，顶层 Token 的感受野能够扩大到 $l \times d \times w$，从而更有效地聚合遥远的信号。
+还是同一个 key 连写两个 value。第二次写入前得知道第一次写进了什么，否则算不出误差。DeltaNet 论文采用的紧凑 WY 表示 [[4]](#la-ref-delta) 可以把这种先后关系放进一个块内的矩阵，用三角求解算出所需的修正，再用矩阵乘法生成输出。
 
-在**多头注意力机制 (Multi-head Attention)** 中，Longformer 采取了一种混合策略，以优化模型的整体表现：
--   一些注意力头被设置为传统的**无空洞模式 ($d=1$)**，专注于严格的局部上下文。
--   而另一些头则使用**空洞模式 ($d > 1$)**，专注于捕获较长的、跳跃式的上下文。
+DeltaNet 的写入量取决于之前的状态，无法直接把 $\beta_i k_iv_i^\top$ 求和来得到正确结果。块内先将 $S_i$ 写作
 
-这种混合策略通过在局部和长距离信息流之间进行权衡，提高了模型的整体表示能力。
+$$
+S_i=S_{\mathrm{in}}+\sum_{j=1}^{i} k_j e_j^\top,
+\qquad
+e_i=\beta_i(v_i-S_{i-1}^\top k_i).
+$$
 
+代入 $S_{i-1}$，每个 $e_i$ 只依赖块内先前行的误差及入块状态。将 $e_i^\top$ 堆叠为 $E\in\mathbb R^{C\times d_v}$，令 $B=\operatorname{diag}(\beta_1,\ldots,\beta_C)$，$L=\operatorname{tril}(BKK^\top,-1)$，则
 
-**任务导向的全局信息聚合：全局注意力 (Global Attention)**
+$$
+(I+L)E=B(V-KS_{\mathrm{in}}).
+$$
 
-对于诸如问答（QA）或文本分类这类任务，仅仅依靠局部注意力通过多层堆叠捕获全局信息是不够的。例如，在 QA 任务中，模型必须确保问题中的关键 Token 与文档中的所有潜在答案片段都进行充分的交互。
-因此，Longformer 引入了全局注意力（Global Attention），这是一种任务驱动的（task-motivated）机制。全局注意力作用于序列中预先选择的关键位置。在这些被选中的位置上，Token 会计算对整个序列 $n$ 个 Token 的全自注意力；同时，序列中的所有其他 Token 也必须计算对这些关键全局 Token 的注意力。
+$I+L$ 是单位下三角矩阵。用相同的左端分别求解两个右端，得到 $(I+L)W=BK$ 与 $(I+L)U=BV$，于是 $E=U-WS_{\mathrm{in}}$。代回可把出块状态和块内读出写成
 
-全局注意力所施加的位置取决于具体的下游任务：
-1. **分类任务**： 全局注意力通常施加于签上 。这确保了最终用于分类的向量聚合了整个长文档的全局信息。
-2. **问答（QA）任务**： 全局注意力施加于整个问句 (Query) 上，确保问题能够指导模型在文档中的搜索过程。
+$$
+\begin{aligned}
+S_{\mathrm{out}} &=(I-K^\top W)S_{\mathrm{in}}+K^\top U,\\
+Y &= QS_{\mathrm{in}}+\bigl((QK^\top)\odot M\bigr)E.
+\end{aligned}
+$$
 
-这种选择性的全局机制通过仅在少数关键 Tokens 上计算 $O(n^2)$ 复杂度，确保了关键信息流的完整性，同时保持了整体架构的线性复杂度。实践证明，这种方法比现有简单地进行文档“截断”或“分块”的做法更为简单和有效 。
+其中 $I-K^\top W=P_C\cdots P_1$ 是紧凑 WY 形式。$K^\top$ 的形状是 $d_k\times C$，$W$ 是 $C\times d_k$，所以对单位阵的修正秩至多为 $\min(C,d_k)$。这两个因子保留了更新顺序，交换 token 通常会改变变换。$W$、$U$ 可以先用本块的输入算好，上一块的状态只在组合时用到。这样就能用块内矩阵计算代替逐 token 把整份状态写回 HBM。
 
-### 训练与优化工程
+@fig-la-wy-two-writes 只画块内第二次写入的那一行。若 $S_{\mathrm{in}}=0$，第一次写满，第二次 $\beta_2=0.35$，则 $(I+L)$ 的左下角是 $0.35$。第二行从 $\beta_2v_2$ 减去 $0.35e_1$，得到 $e_2=(-0.35,0.35)^\top$，块末状态即 $(0.65,0.35)$。逐步递推和块内三角求解得到同一个结果。
 
+![用重复 key 跟踪两次 Delta 写入。连线显示第二行怎样使用第一行的误差。](images/la-wy-two-writes.png){#fig-la-wy-two-writes}
 
-Longformer 不只赢在稀疏注意力，训练路线和底层工程同样关键。团队先用阶段式训练稳住基本功：从较短序列和小窗口起步，逐阶段把序列与窗口翻倍、学习率减半，先学扎实的局部表征，再平稳放大上下文，长序列的重负被放在最后处理。预训练直接接在 RoBERTa 检查点上继续做 MLM，并把位置嵌入从 512 扩到 4096（按块复制初始化），既继承了短文本语义，又快速适配长文本。为解决稀疏算子在 GPU 上的低效，作者用 TVM 定制了 CUDA kernel，把窗口/全局位的稀疏模式编译成高效内核，实测速度逼近全注意力，显存却显著下降。整体看，这是“架构创新+课程式训练+编译器优化”的组合拳：先稳、再长、再提效，才把长文能力真正落到可用的吞吐与成本上。
+当状态每步还乘一个衰减门时，可以把块中从位置 $j$ 到 $i$ 的纯衰减写成 $D_iD_{i-1}\cdots D_{j+1}$。在 GDN [[5]](#la-ref-gdn) 中它是一个标量乘积，在 KDA [[6]](#la-ref-kimi) 中它对各通道分别连乘。展开状态后，三角系统中的历史 key 内积要先应用这段衰减，块首输入也带上到当前位置的累积衰减。例如对 $i>j$，原来的 $k_i^\top k_j$ 变为 $k_i^\top D_i\cdots D_{j+1} k_j$。GDN 的标量衰减可乘在整个 key 内积上。KDA 要先按通道给 key 乘权，再求内积，因此实现会把累积衰减吸收到分块矩阵的 key 因子里。
 
+@fig-la-flash-paper 对照了 FlashLinearAttention [[3]](#la-ref-gla) 的两条数据流。(a) 串行推进块间状态，把状态暂留在片上。(b) 先生成并写出块边界状态，(c) 再让各块并行读取各自的入块状态并计算输出。图中的颜色标明 HBM 读写和片上中间量。
 
-工程实现里面有很多可圈可点的地方，比如速度和 full self-attention 一样快，但是显存占用少了很多。
-<div align="center">
-  <img src="images/tvm.jpg" alt="img" />
-</div>
+![FlashLinearAttention 的片上串行推进与写出块边界后并行计算。原图截取自 Yang 等人论文 Figure 1，CC BY 4.0。](images/flash-linear-attention-paper-execution.png){#fig-la-flash-paper width="70%"}
 
-Longformer 的预训练结果显示，随着训练步数的增加（从两千步一直到六万五千步），模型的性能持续且稳定地提高 。这一趋势直接证明了 Longformer 的稀疏注意力机制能够有效利用更长的上下文信息来优化其语言表示能力。预训练的成功验证了 Longformer 的设计原则：即通过滑动窗口注意力，模型能够学习如何更好地聚合和利用长距离依赖。
+GPU 上，块内 $QK^\top$ 和与 $E$ 的乘积可以按矩阵形状分块，交给矩阵计算单元；下三角求解和状态交接仍然有依赖。块越小，块内配对越少，但状态交接越频繁。块越大，配对、三角求解和暂存量也随之增加。训练需要为反向保存或重算中间量，Prefill 为 Decode 留下块末状态即可。在 Transformers v4.57.1 的实现 [[10]](#la-ref-hf) 中，Qwen3-Next [[11]](#la-ref-qwen) 有缓存且本步输入为一个 token 时走融合递推，其余路径走 chunk。
 
-<div align="center">
-  <img src="images/longformer_pretrain.jpg" alt="img" />
-</div>
+## Hybrid 混合模型架构
 
+固定大小的状态可以保留历史关联，长距离复制和精确检索仍可能受关联干扰。混合模型在递推层之间插入全局层，让网络重新访问逐 token 的历史。按层混合时，每层维护自己的状态。按 Head 混合则要在一层内执行两套算子。
 
-尽管 Longformer 表现亮眼，固定窗口的稀疏注意力天生有边界：即便配合空洞与少量全局位，滑动窗口仍可能漏掉稀疏且跨段分布的关键依赖；而性能对窗口大小 w、空洞因子 d 等超参十分敏感，实务中常要在“看得远”和“跑得快”之间反复试探、按数据集做额外搜索。把它放回同代方法来看，Reformer 通过 LSH 改写匹配方式，主打内存友好；BigBird 用窗口+全局 token+随机块的混合稀疏并给出等价性理论担保。Longformer 的优势在于机制直观、与 RoBERTa 等权重兼容性好，迁移成本低。整体趋势也很清晰：单一的“纯局部”或“纯随机”都不够用，长上下文建模需要同时兼顾两点——邻近 token 的紧耦合以保持语义连贯，以及对少数关键 token 的全局直达以聚合任务信号。Longformer 以“三重注意力”给出了一条清晰路径，但未来空间仍在于更自适应的全局位选择、更稳健的超参策略，以及与硬件友好的实现协同。
+@fig-la-layer-layout 把四种方案放在同一组层号下。上两行是纯 Full 和纯 Linear。Qwen3-Next [[11]](#la-ref-qwen) 和 Kimi Linear [[6]](#la-ref-kimi) 每四层开放一次全局访问，递推算子和全局注意力各不相同。
 
-##  区分 Linear Attention、AFT 与 Longformer：通往效率的不同路径
+![纯 Full、纯 Linear、Qwen3-Next 与 Kimi Linear 的层序。前八层用于比较序列混合算子的位置。依据 Kimi Linear 论文与 Qwen 官方模型卡。](images/la-layer-layout.png){#fig-la-layer-layout}
 
-Linear Attention、AFT 和 Longformer 代表了解决标准 Transformer 效率瓶颈的三种截然不同的策略。理解它们的根本区别对于选择合适的模型至关重要。
+Qwen3-Next-80B-A3B 有 48 层。@fig-la-qwen-paper 右上支路是 Gated GQA，SDPA 的结果先乘 sigmoid 输出门 [[12]](#la-ref-gate)，再做投影。右下支路是 GDN，$\alpha,\beta$ 进入递推公式，另一条门控支路调节当前读出。左侧画出了两种层的残差、归一化和 MoE。
 
-- **Linear Attention**：其核心在于**修改注意力计算的数学公式本身**。通过使用核函数近似 Softmax 或利用矩阵乘法的结合律，Linear Attention 避免了显式构造和存储 N×N 的注意力矩阵，从而将计算复杂度降低到 O(N)。从原理上讲，注意力仍然是"稠密"的（即每个查询理论上可以与所有键交互），但这种交互是通过一种计算上更高效的方式实现的。
+![Qwen3-Next 的全局 Gated Attention、GDN 与 MoE 层。原图来自 Qwen 团队官方模型卡的 Model Overview。](images/qwen3-next-official-architecture.png){#fig-la-qwen-paper width="90%" style="background-color:white;"}
 
-- **AFT**：采用了最激进的方法，**完全抛弃注意力机制**。它使用简化的加权平均和位置偏置来实现序列建模，虽然牺牲了一定的表达能力，但获得了极致的计算效率。
+Kimi Linear 每三层 KDA 插入一层全局 MLA。@fig-la-kimi-paper 左侧的 $N\times$ 对应三层 KDA，右下角展开 KDA 的投影、短卷积和门控，右上角展开 MoE 的共享专家与路由专家。KDA 和 MLA 都负责 token 混合，随后由 MoE 混合通道。
 
-- **Longformer**：它**保留了标准自注意力的计算方式**（即缩放点积注意力），但将其**稀疏地应用于输入序列**。通过结合滑动窗口（局部）注意力、空洞滑动窗口注意力和任务驱动的全局注意力，Longformer 只计算一部分最重要的注意力分数，从而将整体复杂度降低到 O(N)。
+![Kimi Linear 的 KDA／全局 MLA 混合层与 MoE 支路。原图截取自 Kimi Team Figure 3，CC BY-NC-ND 4.0。](images/kimi-linear-paper-architecture.png){#fig-la-kimi-paper width="80%"}
 
-**表 1：Transformer 架构比较概览**
+Kimi Linear 的消融实验 [[6]](#la-ref-kimi) 用相同训练 FLOPs 预算和超参数比较了 16 层、16  Head 的配置。KDA 与 MLA 的比例取 $1:1$、$3:1$、$7:1$，验证困惑度分别为 5.66、5.65、5.70。这个实验里 $3:1$ 略优，换模型或任务仍需重测。
 
-| 特征 | 标准 Transformer | Linear Attention | AFT | Longformer |
-|------|------------------|------------------|-----|------------|
-| **注意力复杂度** | O(N²) | O(N) | O(N)（无注意力） | O(N) |
-| **内存占用（随序列长度）** | O(N²) | O(N) | O(N) | O(N) |
-| **核心效率机制** | 无（完全自注意力） | 核函数近似 Softmax，矩阵乘法结合律 | 位置偏置+加权平均 | 稀疏注意力模式 |
-| **主要优势** | 强大的上下文建模能力 | 极快的自回归推理速度，理论基础扎实 | 极致简单高效，硬件友好 | 有效处理极长文档，性能损失小 |
-| **主要局限性** | 无法处理长序列 | Softmax 近似可能导致性能下降 | 表达能力受限，长距离依赖建模弱 | 全局注意力配置依赖任务 |
-| **典型应用场景** | 机器翻译，文本摘要 | 极长序列的自回归语言建模 | 资源受限场景，实时推理 | 长文档分类、问答、摘要 |
+设计时先确定哪些任务必须找回远端原记录，再决定全局层的比例和位置。比例决定有多少层承担全量 KV 和二次配对，位置决定网络在哪些深度能访问原始历史。同样的 3:1 层数，均匀插入与只放在顶部，容量相同，信息可访问的层位不同，质量需要分别验证。按 Head 混合能在同一层分工，但单层要维护两套算子与状态。
 
-此表清晰地展示了这四种架构在关键特性上的差异。标准 Transformer 作为基准，其强大但昂贵的特性催生了对效率的追求。Linear Attention 通过数学上的革新实现了根本性的复杂度降低，尤其在生成任务上表现突出。AFT 则选择了完全不同的道路，牺牲部分性能换取极致效率。而 Longformer 通过一种更工程化的稀疏化方法，成功地将 Transformer 的能力扩展到了以往难以企及的长文档领域。
+## State Cache 与 KV Cache 区别
 
-### 置于高效 Transformer 的更广阔图景中
+### KV 追加与状态更新
 
+@fig-la-cache 依据 Transformers 的 Qwen3-Next 实现 [[10]](#la-ref-hf) 绘制。左侧是 Prefill 完成时留下的东西。全局层保留每个位置的 KV，GDN 留下前缀末端的状态矩阵和短卷积历史。看右侧生成一个 token 后的变化：KV 多一条，递推层的两份状态换成更新后的版本。
 
-Linear Attention、AFT 和 Longformer 只是高效 Transformer 的几种常见路线。放到更大的技术图景里看，还有不少可搭配的选项：
-- 稀疏注意力家族：BigBird 把窗口、全局 token 和随机块拼在一起，并给出不错的理论保证；Sparse Transformers 早期就探索了跨步/固定稀疏。
-- 基于哈希：Reformer 用 LSH 近似匹配，把复杂度降到 O(N log N)，并配合可逆层省显存。
-- 线性注意力变体：Performer 用随机特征（FAVOR+）重写核函数，Cosformer 换成余弦相似度，FNet 干脆用傅里叶变换替代注意力。
-- 实现层加速：FlashAttention 不改公式，靠 IO 感知和核融合把精确注意力跑快、跑省，常和稀疏/线性方案叠用。
-- 模型压缩：蒸馏、剪枝、量化是降低成本的“通用三件套”，不依赖特定架构。
-- RNN/SSM 路线：Mamba、RetNet、RWKV 等用状态空间或保留式结构，把时序建模做成线性复杂度，长序列上很有竞争力。
+![同一请求在全局层追加 KV，在递推层替换矩阵状态和卷积缓存。原创示意，依据公开实现。](images/la-cache.png){#fig-la-cache}
 
-没有放之四海而皆准的答案，更多是按任务、序列长度和硬件预算做组合：比如用 Linear Attention 抢生成吞吐，用 Longformer 盯长文段落结构，边缘侧引入 AFT 控成本；实现层再叠 FlashAttention 或量化，把吞吐和显存进一步压到位。未来的空间，很可能也在这些模块的“拼装术”上。
-### 高效序列建模的演进格局
+这个区别在回滚时尤其明显。假设推测解码写了四个候选 token，最后只接受前两个。全局层截断最后两条 KV 即可，GDN 得恢复到第二个 token 后的状态，可以用快照，也可以重算。vLLM v0.12.0 的 Qwen3-Next 实现 [[13]](#la-ref-vllm) 用接受的数量同时约束卷积和递推分支。前缀复用也是同理，需要找到正好停在前缀边界的两份状态。
 
-我们正以更精细的算力策略，破解“长序列”与“低成本”的双重约束。Linear Attention 通过数学重构将注意力复杂度由 n² 压至近似线性，但需关注核近似的精度与稳定性；AFT 采用可递推/卷积式加权替代全连接注意力，训练开销低、解码无需 KV cache，适合边缘与高并发场景，但复杂推理的上限受限；Longformer 以结构化稀疏（窗口+少量全局位）筛选关键依赖，长文档表现突出，但全局位配置依赖经验。当前挑战集中在效率-效果权衡、位置信息稳健编码与跨模态/跨任务泛化。面向未来，更可能的路径是混合架构（稀疏×线性×SSM/Mamba）、可学习稀疏与核形，以及软硬件协同（编译器/内核/显存管理），共同将“少算、算准、算稳”推向极致。落地选型建议：先梳理依赖结构（局部/长程）与 SLA（吞吐/时延/显存），以 Longformer 处理长文理解、以 Linear Attention 提升生成吞吐、以 AFT 控制边缘部署成本，并在关键层插入标准注意力兜底；避免“银弹”心态，按场景组合最合适的工具。
+张量也能看出这个区别。设 batch 为 $B$，已处理长度为 $N$，GQA 的 K 和 V 各为 $[B,h_{\mathrm{kv}},N,d]$。以本书参考模型 [[14]](#la-ref-spec) 的 GDN 布局为例，按 value  Head 保存的递推矩阵为 $[B,h_v,d_k,d_v]$。卷积另存一份 $[B,c,w]$ 的短历史，其中 $c$ 是合并后的 QKV 通道数，$w$ 是保留位置数。前者沿序列轴变长，后两者只随 batch 和固定配置变化。
+
+矩阵每一步都要读、衰减再写回。把它从 FP32 降到更低精度可以节省缓存和搬运，但每步舍入会随反复更新累积，仍要检验长序列的数值误差。
+
+### LLMSys-50B Dense 模型负载
+
+按全书 V1.2 规范 [[14]](#la-ref-spec) 的配置，64 层 Dense 模型由 48 层 GDN 和 16 层 Gated GQA 组成。GDN 每层有 64 个 $128\times128$ 的 FP32 矩阵，以及容量按 4 个位置计的 BF16 短卷积缓存，QKV 合并通道宽 12,288。Gated GQA 每层保留每个 token 的 4 组 BF16 K/V，每向量 256 元素。以 64 层同 Head 配置 Full GQA 作教学对照，记前缀长度为 $N$，单序列缓存字节数为
+
+$$
+\begin{aligned}
+C_{\mathrm{fixed}} &=48(64\cdot128^2\cdot4+12{,}288\cdot4\cdot2)=206{,}045{,}184,\\
+C_{\mathrm{hybrid}}(N)&=C_{\mathrm{fixed}}+65{,}536N,\\
+C_{\mathrm{full}}(N)&=262{,}144N .
+\end{aligned}
+$$
+
+以下为逻辑常驻量，$1\,\mathrm{GiB}=2^{30}$ 字节。权重、执行临时量、分页与多卡复制单列。
+
+| 单序列长度 | Hybrid（GiB） | 64 层 Full GQA（GiB） |
+|---|---:|---:|
+| 512 | 0.223 | 0.125 |
+| 1,048 | 0.256 | 0.256 |
+| 8,192 | 0.692 | 2.000 |
+| 32,768 | 2.192 | 8.000 |
+
+下面的模拟器直接用上面的公式。8K 时，Hybrid 的 0.692 GiB 由 0.1875 GiB 的矩阵状态、约 0.0044 GiB 的卷积缓存和 0.5000 GiB 的 KV 组成。切到 128K 可以比较增长斜率。放大短上下文，两条曲线在 $206{,}045{,}184/(262{,}144-65{,}536)=1{,}048$ token 相交。
+
+<iframe src="images/la-cache-simulator.html" title="混合 Attention 交互式缓存容量模拟" width="100%" height="780" style="display:block;border:0;" loading="lazy"></iframe>
+
+[独立打开缓存容量模拟器](images/la-cache-simulator.html)
+
+**短上下文可能更贵。** 单层 GDN 的固定状态约 4.09 MiB，而单层 GQA 缓存 512 token 只用 2 MiB。叠到整模，Hybrid 用到 0.223 GiB，高于 Full GQA 的 0.125 GiB。过了 1,048 token 才开始节省。Hybrid 的 16 个全局层仍写逐 token KV，每增长一个 token 就增加 64 KiB。整模缓存是「固定项 + 线性项」，长度翻倍时，全局层的 KV 仍然翻倍。
+
+**训练、Prefill、Decode 要分别算。** V1.2 规范 [[14]](#la-ref-spec) 给出的每层 Attention 参数量约为 177.0M（GDN）和 163.6M（Gated GQA）。48+16 层合计约 11.113B，64 层同配置 Full GQA 对照约 10.469B，均只统计 Attention 模块。训练取决于块内并行、反向要留多少激活和是否重算。Prefill 则有一个容易量化的差别。对全局层，因果打分与 value 聚合的前向核心算量是 $L_{\mathrm{full}}\cdot4h d\cdot N(N+1)/2$，其中 $h=32$、$d=256$，一次乘加计 2 FLOP。固定块长时，GDN 还要线性支付分块计算、投影和卷积成本。下表只列全局 Attention 的配对计算。
+
+| Prefill 长度 | 64 层 Full GQA | Hybrid 的 16 个全局层 |
+|---|---:|---:|
+| 8,192 | 70.38 TFLOP | 17.59 TFLOP |
+| 32,768 | 1,125.93 TFLOP | 281.48 TFLOP |
+| 131,072 | 18,014.54 TFLOP | 4,503.63 TFLOP |
+
+32K Decode 每步只处理一个新 token。16 个全局层的打分和聚合约为 17.18 GFLOP。GDN 的旧值预测、写回和读出三项约为 0.302 GFLOP，按 $48\times64\times6\times128^2$ 估算，衰减、卷积、归一化和投影另计。这些数字用于比较核心工作量，实际时延取决于 batch、硬件和实现。
+
+**固定容量仍要付读写账。** 同一步 Decode 中，全局层历史 KV 理想地各读一遍，单序列约读 2 GiB。若 48 层 GDN 的 FP32 矩阵状态各读写一次，单序列约搬 384 MiB，另计卷积和新增 KV。这是逻辑访问量。算子融合、分片、片上复用、重读和 batch 共同决定实际 HBM 流量。长上下文首先放大全局扫描，短上下文可能更受权重读取与固定状态搬运影响。单步并行处理 $B$ 条同长度序列时，状态驻留和上述逻辑访问量大致乘以 $B$，权重则可以跨 batch 复用。
+
+**混合比例也决定并发上限。** 若有 32 GiB 专供逻辑缓存，32K 时，64 层 Full GQA 对照可容纳 4 条等长序列，48+16 的 Hybrid 可容纳 14 条。将全局层减到 8 层、其余 56 层按同一 GDN 配置估算，单序列约 1.224 GiB，可容纳 26 条。这是只看容量的示例，质量仍需测量，实际并发还受权重、临时显存与带宽预算约束。
+
+第 2.4 节的 DSA 在保留逐 token 历史的同时，用索引筛选参与主 Attention 的条目。V1.2 规范 [[14]](#la-ref-spec) 中的 LLMSys-500B-A40B 是 **48 层 DSA**，上面的 **64 层 Hybrid** 属于 LLMSys-50B Dense。表格比较的是检索和存储机制，容量数字不能直接作为不同模型整机效率的排名。
+
+| 维度 | Full GQA | DSA | Hybrid Attention |
+|---|---|---|---|
+| 检索方式 | 全历史检索 | 稀疏历史检索 | 固定状态与显式检索结合 |
+| 历史状态 | 逐 token KV | 逐 token 潜空间 KV 与 indexer 缓存 | 递推矩阵、卷积历史与逐 token KV |
+| 主 Attention 访问 | 扫描全量可见历史 | 由 indexer 选 Top-k；索引评分也有开销 | 递推层读状态，全局层读逐 token 历史 |
+| 缓存随长度增长 | 线性 | 线性；Top-k 不截断常驻缓存 | 固定项 + 全局层的线性项 |
+| 精确找回远端记录 | 有逐条访问路径，仍依赖打分 | 依赖候选召回 | 保留全局层逐条访问，递推层只读聚合状态 |
+| 系统瓶颈 | 长序列 KV 扫描 | 索引评分与稀疏读取 | 状态读写、全局 KV 和两类算子的调度 |
+
+## 总结与思考
+
+端口从 8080 改成 9090，递推层可以更新当前值；要查回原文，全局层保留了逐条检索的路径。全局层越多，长上下文的 KV 缓存也越大。选混合比例时，可以在目标上下文长度下同时测两件事：旧记录还能找回多少，显存能容纳多少条并发请求。
 
 ## 参考与引用
 
-1. Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., ... & Polosukhin, I. (2017). Attention is all you need. Advances in neural information processing systems, 30.
-
-2. Katharopoulos, A., Vyas, A., Pappas, N., & Fleuret, F. (2020). Transformers are RNNs: Fast autoregressive transformers with linear attention. In International Conference on Machine Learning(pp. 5156-5165). PMLR.
-
-3. Beltagy, I., Peters, M. E., & Cohan, A. (2020). Longformer: The long-document transformer. arXiv preprint arXiv:2004.05150.
-
-4. Zaheer, M., Guruganesh, G., Dubey, K. A., Ainslie, J., Alberti, C., Ontanon, S., ... & Ahmed, A. (2020). Big bird: Transformers for longer sequences. Advances in Neural Information Processing Systems, 33, 17283-17297.
-
-5. Choromanski, K., Likhosherstov, V., Dohan, D., Song, X., Gane, A., Sarlos, T., ... & Weller, A. (2020). Rethinking attention with performers. arXiv preprint arXiv:2009.14794.
-
-6. Kitaev, N., Kaiser, Ł., & Levskaya, A. (2020). Reformer: The efficient transformer. arXiv preprint arXiv:2001.04451.
-
-7. Child, R., Gray, S., Radford, A., & Sutskever, I. (2019). Generating long sequences with sparse transformers. arXiv preprint arXiv:1904.10509.
-
-8. Dao, T., Fu, D., Ermon, S., Rudra, A., & Ré, C. (2022). FlashAttention: Fast and memory-efficient exact attention with IO-awareness. Advances in Neural Information Processing Systems, 35, 16344-16359.
-
-9. Gu, A., & Dao, T. (2023). Mamba: Linear-time sequence modeling with selective state spaces. arXiv preprint arXiv:2312.00752.
-
-10. Zhai, S., Talbott, W., Srivastava, N., Huang, C., Goh, H., Zhang, R., & Susskind, J. (2021). An attention free transformer. arXiv preprint arXiv:2105.14103.
+1. []{#la-ref-kath} [Katharopoulos et al., Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention](https://proceedings.mlr.press/v119/katharopoulos20a/katharopoulos20a.pdf)，ICML 2020。
+2. []{#la-ref-fast} [Schlag et al., Linear Transformers Are Secretly Fast Weight Programmers](https://proceedings.mlr.press/v139/schlag21a/schlag21a.pdf)，ICML 2021。
+3. []{#la-ref-gla} [Yang et al., Gated Linear Attention Transformers with Hardware-Efficient Training](https://arxiv.org/html/2312.06635)，ICML 2024。
+4. []{#la-ref-delta} [Yang et al., Parallelizing Linear Transformers with the Delta Rule over Sequence Length](https://arxiv.org/html/2406.06484)，NeurIPS 2024。
+5. []{#la-ref-gdn} [Yang et al., Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/html/2412.06464v3)，ICLR 2025。
+6. []{#la-ref-kimi} [Kimi Team, Kimi Linear: An Expressive, Efficient Attention Architecture](https://arxiv.org/html/2510.26692v2)，arXiv v2。
+7. []{#la-ref-retnet} [Sun et al., Retentive Network: A Successor to Transformer for Large Language Models](https://arxiv.org/pdf/2307.08621)。
+8. []{#la-ref-fla} [Flash Linear Attention v0.4.0，KDA 层实现](https://github.com/fla-org/flash-linear-attention/blob/v0.4.0/fla/layers/kda.py)。
+9. []{#la-ref-gdn2} [Hatamizadeh, Choi & Kautz, Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention](https://arxiv.org/html/2605.22791v2)，arXiv v2。
+10. []{#la-ref-hf} [Transformers v4.57.1，Qwen3-Next 实现](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/qwen3_next/modeling_qwen3_next.py)。
+11. []{#la-ref-qwen} [Qwen3-Next-80B-A3B-Thinking 官方模型卡](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking#model-overview)。
+12. []{#la-ref-gate} [Qiu et al., Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free](https://arxiv.org/html/2505.06708)。
+13. []{#la-ref-vllm} [vLLM v0.12.0，Qwen3-Next 实现](https://docs.vllm.ai/en/v0.12.0/api/vllm/model_executor/models/qwen3_next/)。
+14. []{#la-ref-spec} [LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md)。

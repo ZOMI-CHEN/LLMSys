@@ -212,6 +212,31 @@ def prepare():
     print(f"已准备 {len(outputs)} 节。", flush=True)
 
 
+class PreviewRequestHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        # Conditional requests can otherwise return a stale 304 after an edit.
+        if "If-Modified-Since" in self.headers:
+            del self.headers["If-Modified-Since"]
+        return super().send_head()
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+
+def sync_section_media(target):
+    section = Path(target)
+    if not re.fullmatch(r"0[1-3]-[^/]+/[^/]+/[^/]+/section\.qmd", section.as_posix()):
+        return
+    output = ROOT / "_book" / section.parent
+    if not (output / "section.html").is_file():
+        return
+    for name in ("images", "media"):
+        source = ROOT / section.parent / name
+        if source.is_dir():
+            shutil.copytree(source, output / name, dirs_exist_ok=True)
+
+
 def serve_preview():
     def stop_preview(signum, frame):
         raise KeyboardInterrupt
@@ -219,7 +244,7 @@ def serve_preview():
     if hasattr(signal, "SIGTSTP"):
         signal.signal(signal.SIGTSTP, stop_preview)
 
-    handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT / "_book"))
+    handler = partial(PreviewRequestHandler, directory=str(ROOT / "_book"))
     try:
         with ThreadingHTTPServer(("127.0.0.1", 4200), handler) as server:
             print("本地预览：http://127.0.0.1:4200/（Ctrl+C 或 Ctrl+Z 退出）", flush=True)
@@ -255,7 +280,12 @@ def main():
     prepare()
     sync_home()
     if args.command != "prepare":
-        return subprocess.call(["quarto", args.command, *args.quarto_args], cwd=ROOT)
+        result = subprocess.call(["quarto", args.command, *args.quarto_args], cwd=ROOT)
+        if result == 0 and args.command == "render" and args.quarto_args and not any(
+            arg.split("=", 1)[0] == "--output-dir" for arg in args.quarto_args
+        ):
+            sync_section_media(args.quarto_args[0])
+        return result
     return 0
 
 
