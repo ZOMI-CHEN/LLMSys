@@ -19,8 +19,8 @@
 
 - [2.1 Transformer 基本原理](01-Foundations/02-ModelArchitecture/01-TransformerBase/reference.md)
 - [2.2 Tokenization 与位置编码](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/reference.md)
-- [2.3 训练目标与预测机制](01-Foundations/02-ModelArchitecture/03-TrainingObjectives/reference.md)
-- [2.4 Attention 架构演进](01-Foundations/02-ModelArchitecture/04-AttentionVariants/reference.md)
+- [2.3 序列建模与生成范式](01-Foundations/02-ModelArchitecture/03-TrainingObjectives/reference.md)
+- [2.4 Attention 架构演进 (DONE)](01-Foundations/02-ModelArchitecture/04-AttentionVariants/reference.md)
 - [2.5 Linear Attention 与混合架构 (DONE)](01-Foundations/02-ModelArchitecture/05-LinearAttention/reference.md)
 - [2.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/02-ModelArchitecture/06-MoE/reference.md)
 - [2.7 残差连接与循环计算](01-Foundations/02-ModelArchitecture/07-ResidualLoops/reference.md)

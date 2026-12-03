@@ -64,7 +64,7 @@
 
 | 对应章节或已有材料 | 第 2.5 节的展开边界 |
 |---|---|
-| 2.1 Transformer 基本原理、2.2 位置编码、2.4 Attention 架构演进 | 复用标准因果注意力、位置编码、GQA、MLA、稀疏索引与 KV 压缩的定义；本节着重历史状态与算子的变化。 |
+| 2.1 Transformer 基本原理、2.2 位置编码、2.4 Attention 架构演进 (DONE) | 复用标准因果注意力、位置编码、GQA、MLA、稀疏索引与 KV 压缩的定义；本节着重历史状态与算子的变化。 |
 | 2.6 MoE、2.7 残差与循环计算、2.10 新架构与预测式学习 | 案例点出 MoE 所在位置；递推指跨 token 更新。RetNet 用于引入衰减，SSM、SSD、Mamba、RWKV 只衔接状态视角，独立推导留给对应章节。 |
 | 8.8、12.5、12.9 与 14.5/14.6/14.8/14.10 | 本节解释块内并行的代数结构、缓存状态依赖与回滚语义。分布式切分、kernel 实现、分页、复用策略、回滚机制、状态调度及系统实测由对应章节展开。 |
 | 现有正文中的 Lightning Attention、MiniMax-Text-01、AFT、Longformer | Lightning Attention 与 MiniMax-Text-01 可在分块或混合布局中简短承接；AFT 与 Longformer 移出本节主体，稀疏访问衔接 2.4。 |

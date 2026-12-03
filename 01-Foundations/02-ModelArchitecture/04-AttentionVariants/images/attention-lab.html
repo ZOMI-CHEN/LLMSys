@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention 架构仿真</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 16px/1.55 system-ui, -apple-system, "PingFang SC", sans-serif;
+  color: #182634;
+  --muted: #526475;
+  --line: #dbe4ec;
+  --blue: #27679c;
+  --green: #27735e;
+  --orange: #995924;
+  --purple: #65508a;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 950px; padding: 12px; background: #fff; }
+section { border: 1px solid var(--line); padding: clamp(14px, 3vw, 25px); margin-bottom: 16px; }
+h1 { margin: 0 0 3px; font-size: clamp(19px, 4vw, 25px); line-height: 1.25; }
+p { margin: 7px 0; }
+.sub, .note { color: var(--muted); font-size: .88rem; }
+.note { margin-top: 12px; }
+label { display: grid; gap: 5px; font-size: .9rem; font-weight: 650; }
+select { width: 100%; min-height: 38px; border: 1px solid #aab9c7; border-radius: 5px;
+  font: inherit; font-weight: 500; padding: 5px 8px; background: #fff; color: inherit; }
+select:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; margin: 15px 0; }
+.metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
+.metric { padding: 8px 10px; background: #f2f7fb; border-top: 2px solid var(--blue); }
+.metric strong { display: block; font-size: clamp(17px,4vw,25px); font-variant-numeric: tabular-nums; }
+.chart { margin: 12px 0; }
+.bar-row { margin: 7px 0; }
+.bar-label { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; }
+.track { height: 8px; background: #eaf0f6; border-radius: 5px; overflow: hidden; }
+.fill { background: var(--blue); height: 100%; }
+.fill.sparse { background: var(--green); }
+.fill.compress { background: var(--orange); }
+.diagram { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 12px; }
+.diagram h2 { margin: 0 0 5px; font-size: .95rem; }
+.path { display: grid; grid-template-columns: minmax(58px,.7fr) minmax(0,2.5fr); gap: 7px;
+  align-items: center; margin: 4px 0; font-size: .8rem; }
+.flow { background: #f2f7fb; padding: 4px 7px; overflow-wrap: anywhere; }
+.layer { color: var(--purple); font-weight: 700; }
+.pool { margin-top: 7px; }
+.pool-name { font-size: .64rem; font-weight: 650; color: var(--purple); }
+.entries { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 3px; }
+.entry { display: flex; gap: 2px; border: 1px solid var(--line); padding: 2px; min-height: 13px; }
+.entry.read { background: #e2f1eb; border-color: #79a994; }
+.channel { height: 8px; flex: 1; background: #87acd0; }
+.entry.read .channel { background: var(--green); }
+[hidden] { display: none !important; }
+@media (max-width: 460px) {
+  body { padding: 5px; }
+  section { padding: 12px; }
+  .controls, .metrics { gap: 8px; }
+  .diagram .path { grid-template-columns: 65px minmax(0,1fr); }
+}
+.topology {width:100%; max-width:640px; height:auto; display:block; margin:10px auto;}
+.diagram .sub, #load-shape { font-size: .704rem; }
+.topology text {font:10.4px system-ui,sans-serif; fill:#24384a;}
+body {display:flow-root;}
+</style>
+</head>
+<body>
+<noscript><p>请启用 JavaScript 使用仿真。默认结果和计算公式可在正文中查阅。</p></noscript>
+<main>
+<section id="heads" aria-labelledby="heads-title">
+  <h1 id="heads-title">KV Heads 怎样改变缓存容量</h1>
+  <p class="sub">64 层 · 64 Query Heads · Head Dimension 128 · FP8（1 byte/元素）</p>
+  <div class="controls">
+    <label>KV Heads
+      <select id="kv-heads">
+        <option value="1">1 · MQA</option><option value="4">4 · GQA</option><option value="8" selected>8 · GQA</option>
+        <option value="16">16 · GQA</option><option value="64">64 · MHA</option>
+      </select>
+    </label>
+    <label>可见长度
+      <select id="heads-length">
+        <option value="8192">8 Ki</option><option value="32768">32 Ki</option>
+        <option value="131072" selected>128 Ki</option><option value="1048576">1 Mi</option>
+      </select>
+    </label>
+    <label>Batch
+      <select id="heads-batch"><option value="1">1</option><option value="8">8</option><option value="32">32</option></select>
+    </label>
+  </div>
+  <div id="heads-metrics" class="metrics" aria-live="polite"></div>
+  <div id="heads-chart" class="chart"></div>
+  <div class="diagram">
+    <h2>64 个 Query Heads 的 KV 分组</h2>
+    <p id="head-groups-label" class="sub"></p>
+    <svg class="topology" id="head-groups" viewBox="0 0 360 147" role="img" aria-label="当前 Query 头到 KV 组的连接"></svg>
+  </div>
+  <p class="note">缓存为 B × S × 64 × 2 × KV Heads × 128 bytes。写入量按每序列每步计算。QK 和 AV 仍遍历全部 Query Heads。</p>
+</section>
+
+<section id="access" aria-labelledby="access-title">
+  <h1 id="access-title">一个 Decode Query 访问多少历史条目</h1>
+  <p class="sub">统一教学预算 · Top-k 2,048 · CSA 压缩率 4 · HCA 压缩率 128 · 局部窗口 128</p>
+  <div class="controls">
+    <label>可见长度（含当前 Token）
+      <select id="access-length">
+        <option value="64">64</option><option value="8192" selected>8 Ki</option>
+        <option value="32768">32 Ki</option><option value="131072">128 Ki</option><option value="1048576">1 Mi</option>
+      </select>
+    </label>
+  </div>
+  <div class="diagram">
+    <h2>主 Attention 读入的条目</h2>
+    <div id="access-chart" class="chart"></div>
+  </div>
+  <div class="diagram">
+    <h2>Top-k 前需要评分的候选</h2>
+    <div id="indexer-metrics" class="metrics" aria-live="polite"></div>
+  </div>
+  <div class="diagram">
+    <h2>原始历史、摘要和局部窗口的路径</h2>
+    <svg id="access-curve" class="topology" viewBox="0 0 360 197" role="img" aria-label="上下文长度与主访问条数的双对数曲线"></svg>
+    <div id="access-paths" aria-live="polite"></div>
+  </div>
+  <p class="note">压缩历史与局部窗口是两路表示，分别计数。条目数仅在执行宽度和 Query Heads 相同时等比换算到主 Attention 的 QK+AV FLOPs。评分、Top-k 和压缩器另计。</p>
+</section>
+
+<section id="combined" aria-labelledby="combined-title">
+  <h1 id="combined-title">四个架构变量怎样共同改变 KV</h1>
+  <p class="sub">标准 MHA 为 100%。四个变量可独立调整，每层保留各自的读取。</p>
+  <div class="controls">
+    <label>每条主 KV 宽度
+      <select id="feature"><option value="1">完整宽度</option><option value=".5">1/2</option><option value=".25" selected>1/4</option></select>
+    </label>
+    <label>序列压缩率
+      <select id="stride"><option value="1">1×</option><option value="4">4×</option><option value="8">8×</option><option value="16" selected>16×</option></select>
+    </label>
+    <label>摘要访问比例
+      <select id="fraction"><option value="1">全部</option><option value=".5" selected>1/2</option><option value=".25">1/4</option></select>
+    </label>
+    <label>独立主 KV 缓存池
+      <select id="layers"><option value="4">每层一个</option><option value="2">每两层一个</option><option value="1" selected>每四层一个</option></select>
+    </label>
+  </div>
+  <div id="combined-metrics" class="metrics" aria-live="polite"></div>
+  <div id="combined-chart" class="chart"></div>
+  <div class="diagram">
+    <h2>四层结构示意</h2>
+    <p id="combined-shape" class="sub" aria-live="polite"></p>
+    <svg id="layer-wiring" class="topology" viewBox="0 0 360 114" role="img" aria-label="缓存池和四层消费者之间的连接"></svg>
+    <div id="pools"></div>
+  </div>
+  <p class="note">容量乘独立池比例，逻辑读取乘访问比例。条目数和读取比例的公式采用连续近似，结构示意取整。局部窗口、Indexer、压缩器和具体硬件的流量不在本图口径内。</p>
+</section>
+<section id="load" aria-labelledby="load-title">
+  <h1 id="load-title">LLMSys 的主 Attention 与 Indexer 负载</h1>
+  <div class="controls">
+    <label>模型<select id="load-model"><option value="dense">50B Dense</option><option value="moe">500B-A40B</option></select></label>
+    <label>可见长度<select id="load-length"><option value="8192">8 Ki</option><option value="32768">32 Ki</option><option selected value="131072">128 Ki</option><option id="load-long-context" value="262144">256 Ki</option></select></label>
+    <label>Batch<select id="load-batch"><option value="1">1</option><option value="8">8</option><option value="32">32</option></select></label>
+  </div>
+  <svg class="topology" id="load-stack" viewBox="0 0 360 103" role="img" aria-label="模型各类层的数量"></svg>
+  <p id="load-shape" class="sub"></p>
+  <div id="load-metrics" class="metrics" aria-live="polite"></div>
+  <p class="note">BF16 理论账目。FLOPs 只计主 QK、AV 与 Indexer 点积。单步读取按逻辑字节数计算。</p>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const value = id => Number(byId(id).value);
+const number = new Intl.NumberFormat('zh-CN');
+const percent = ratio => (100 * ratio).toFixed(3) + '%';
+const requestedView = new URLSearchParams(window.location.search).get('view');
+if (['heads', 'access', 'combined', 'load'].includes(requestedView)) {
+  document.querySelectorAll('main > section').forEach(section => {
+    section.hidden = section.id !== requestedView;
+  });
+}
+
+function addElement(parent, tag, classes, label) {
+  const element = document.createElement(tag);
+  if (classes) element.className = classes;
+  if (label !== undefined) element.textContent = label;
+  parent.append(element);
+  return element;
+}
+
+function metrics(id, entries) {
+  const parent = byId(id);
+  parent.replaceChildren();
+  for (const [label, display] of entries) {
+    const metric = addElement(parent, 'div', 'metric', label);
+    addElement(metric, 'strong', '', display);
+  }
+}
+
+function bars(id, entries, maximum, format) {
+  const parent = byId(id);
+  parent.replaceChildren();
+  for (const [label, amount, color] of entries) {
+    const row = addElement(parent, 'div', 'bar-row');
+    const top = addElement(row, 'div', 'bar-label');
+    addElement(top, 'span', '', label);
+    addElement(top, 'strong', '', format(amount));
+    const track = addElement(row, 'div', 'track');
+    track.setAttribute('aria-hidden', 'true');
+    addElement(track, 'div', 'fill ' + (color || '')).style.width = (100 * amount / maximum) + '%';
+  }
+}
+
+function shape(svg, tag, attributes) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, val] of Object.entries(attributes)) node.setAttribute(key, val);
+  svg.append(node);
+  return node;
+}
+function label(svg, x, y, text) {
+  shape(svg, 'text', {x, y}).textContent = text;
+}
+
+function updateHeads() {
+  const heads = value('kv-heads');
+  const sequence = value('heads-length');
+  const batch = value('heads-batch');
+  const queryHeads = 64;
+  const sharing = queryHeads / heads;
+  const writePerToken = 64 * 2 * heads * 128;
+  const selected = batch * sequence * writePerToken / 2 ** 30;
+  const base = selected * sharing;
+  const gib = size => size.toFixed(2) + ' GiB';
+  metrics('heads-metrics', [
+    ['MHA 缓存', gib(base)], ['所选架构缓存', gib(selected)],
+    ['每序列每步写入', number.format(writePerToken / 1024) + ' KiB'],
+    ['比 MHA 节省', ((1 - 1 / sharing) * 100).toFixed(2) + '%'],
+  ]);
+  bars('heads-chart', [['MHA', base], ['所选架构', selected, 'sparse']], base, gib);
+  byId('head-groups-label').textContent = '上排为 64 个 Query Heads，下排为 ' + heads +
+    ' 个 KV Heads。每 ' + sharing + ' 条查询路径汇入同一缓存组。';
+  const svg = byId('head-groups');
+  svg.replaceChildren();
+  label(svg, 8, 16, 'Qₕ  ·  64 heads');
+  label(svg, 8, 134, 'KV    g(h) = ⌊h / ' + sharing + '⌋，h 从 0 计数');
+  const position = (index, total) => 8 + (index + 0.5) * 344 / total;
+  for (let h = 0; h < queryHeads; h++) {
+    const x = position(h, queryHeads);
+    const group = Math.floor(h / sharing);
+    const dest = position(group, heads);
+    const color = group % 2 ? '#66639e' : '#28745f';
+    shape(svg, 'path', {d: 'M '+x+' 33 C '+x+' 61 '+dest+' 74 '+dest+' 100', fill:'none', stroke:color, opacity:.64});
+    shape(svg, 'circle', {cx:x,cy:33,r:2.1,fill:color});
+  }
+  for (let g = 0; g < heads; g++)
+    shape(svg, 'circle', {cx:position(g,heads),cy:100,r:Math.min(7,150/heads),fill:'#275c82'});
+}
+
+function updateAccess() {
+  const visible = value('access-length');
+  const topK = 2048;
+  const local = Math.min(visible, 128);
+  const csaPool = Math.floor(visible / 4);
+  const hcaPool = Math.floor(visible / 128);
+  const dsaSelected = Math.min(visible, topK);
+  const csaSelected = Math.min(csaPool, topK);
+  bars('access-chart', [
+    ['Full', visible], ['DSA', dsaSelected, 'sparse'], ['CSA', csaSelected + local, 'compress'],
+    ['HCA', hcaPool + local, 'compress'], ['Sliding Window', local, 'sparse'],
+  ], Math.max(visible, csaSelected + local, hcaPool + local), amount => number.format(amount));
+  metrics('indexer-metrics', [['DSA · 原始 Token', number.format(visible)], ['CSA · 压缩条目', number.format(csaPool)]]);
+  // Track the two selected-history branches across the full range of the selector.
+  const svg = byId('access-curve');
+  svg.replaceChildren();
+  const x = t => 43 + 293 * (Math.log2(t) - 6) / 14;
+  const y = count => 150 - 7 * Math.log2(count);
+  for (const count of [64, 1024, 16384]) {
+    shape(svg, 'line', {x1:43,x2:336,y1:y(count),y2:y(count),stroke:'#d8e1e8'});
+    label(svg, 1, y(count) + 4, count === 64 ? '64' : count / 1024 + 'Ki');
+  }
+  for (const [t, name] of [[64,'64'],[8192,'8 Ki'],[1048576,'1 Mi']]) label(svg,x(t)-9,166,name);
+  label(svg, 7, 18, '主访问条数');
+  label(svg, 233, 188, '可见长度（token）');
+  for (const [name, color, budget] of [
+    ['DSA','#27679c', t => Math.min(t, topK)],
+    ['CSA','#965819', t => Math.min(Math.floor(t / 4), topK) + Math.min(t,128)],
+    ['HCA','#28745f', t => Math.floor(t / 128) + Math.min(t,128)]
+  ]) {
+    const points = Array.from({length:113}, (_, i) => {
+      const t = Math.round(2 ** (6+i/8));
+      return x(t) + ',' + y(budget(t));
+    });
+    shape(svg, 'polyline', {points:points.join(' '),stroke:color,fill:'none','stroke-width':2});
+    shape(svg, 'circle', {cx:x(visible),cy:y(budget(visible)),r:3.2,fill:color});
+    const keyX = {DSA:45,CSA:102,HCA:159}[name];
+    shape(svg, 'circle', {cx:keyX,cy:183,r:4,fill:color});
+    label(svg,keyX+7,187,name);
+  }
+  const paths = byId('access-paths');
+  paths.replaceChildren();
+  const fmt = n => number.format(n);
+  for (const [name, flow] of [
+    ['DSA', fmt(visible) + ' 原始 KV → 评分 → 读 ' + fmt(dsaSelected)],
+    ['CSA', fmt(csaPool) + ' 轻度摘要 → 评分 → 读 ' + fmt(csaSelected) + ' 摘要 + ' + fmt(local) + ' 局部 KV'],
+    ['HCA', fmt(hcaPool) + ' 高度摘要 → 全读摘要 + ' + fmt(local) + ' 局部 KV'],
+  ]) {
+    const row = addElement(paths, 'div', 'path');
+    addElement(row, 'strong', '', name);
+    addElement(row, 'div', 'flow', flow);
+  }
+}
+
+function updateCombined() {
+  const width = value('feature');
+  const stride = value('stride');
+  const fraction = value('fraction');
+  const pools = value('layers');
+  const capacity = width * pools / (4 * stride);
+  const logicalRead = width * fraction / stride;
+  metrics('combined-metrics', [['主 KV 容量比例', percent(capacity)], ['主 KV 逻辑读取比例', percent(logicalRead)]]);
+  bars('combined-chart', [
+    ['MHA 基线', 1], ['所选容量', capacity, 'compress'], ['所选读取量', logicalRead, 'sparse'],
+  ], 1, percent);
+
+  const channels = 4 * width;
+  const entries = 64 / stride;
+  const selected = entries * fraction;
+  const layersPerPool = 4 / pools;
+  byId('combined-shape').textContent = '每池 ' + entries + ' 条，每条 ' + channels +
+    ' 格特征。每层读取 ' + selected + ' 条（绿色）。';
+  const wiring = byId('layer-wiring');
+  wiring.replaceChildren();
+  const center = (i, n) => 360 * (i+.5) / n;
+  for (let i = 0; i < 4; i++) {
+    const from = center(Math.floor(i/layersPerPool), pools), to = center(i, 4);
+    shape(wiring,'path',{d:'M '+from+' 30 Q '+from+' 61 '+to+' 81',stroke:'#526987',fill:'none'});
+    shape(wiring,'circle',{cx:to,cy:81,r:5,fill:'#28745f'});
+    label(wiring,to-18,106,'layer '+(i+1));
+  }
+  for (let g=0; g<pools; g++) {
+    const cx = center(g,pools);
+    shape(wiring,'ellipse',{cx,cy:30,rx:15,ry:5,fill:'#bfcee9',stroke:'#526987'});
+    label(wiring,cx-17,16,'pool '+(g+1));
+  }
+  const list = byId('pools');
+  list.replaceChildren();
+  for (let pool = 0; pool < pools; pool += 1) {
+    const group = addElement(list, 'div', 'pool');
+    const first = pool * layersPerPool + 1;
+    const last = first + layersPerPool - 1;
+    const consumers = first === last ? 'L' + first : 'L' + first + ' 至 L' + last;
+    addElement(group, 'div', 'pool-name', 'pool ' + (pool + 1) + ' · L' + first + ' 写入 → ' + consumers + ' 读取');
+    const grid = addElement(group, 'div', 'entries');
+    grid.setAttribute('aria-hidden', 'true');
+    for (let entry = 0; entry < entries; entry += 1) {
+      const read = Math.floor((entry + 1) * fraction) > Math.floor(entry * fraction);
+      const row = addElement(grid, 'div', read ? 'entry read' : 'entry');
+      for (let channel = 0; channel < channels; channel += 1) addElement(row, 'span', 'channel');
+    }
+  }
+}
+
+function updateLoad() {
+  const moe = byId('load-model').value === 'moe';
+  const longContext = byId('load-long-context');
+  longContext.value = moe ? '1048576' : '262144';
+  longContext.textContent = moe ? '1 Mi' : '256 Ki';
+  const t = value('load-length');
+  const batch = value('load-batch');
+  const causal = t * (t + 1) / 2;
+  const k = Math.min(t, 2048);
+  const selected = k * t - k * (k - 1) / 2;
+  const mainPerPair = moe ? 48 * 40960 : 16 * 32768;
+  const indexPerPair = moe ? 12 * 8192 : 0;
+  const mainBytes = moe ? 48 * 576 * 2 : 16 * 4096;
+  const indexBytes = moe ? 12 * 128 * 2 : 0;
+  const prefill = batch * (mainPerPair * (moe ? selected : causal) + indexPerPair * causal);
+  const decode = batch * (mainPerPair * (moe ? k : t) + indexPerPair * t);
+  const cache = batch * t * (mainBytes + indexBytes);
+  const read = batch * (mainBytes * (moe ? k : t) + indexBytes * t);
+  metrics('load-metrics', [
+    ['Prefill 配对运算', (prefill / 1e12).toFixed(2) + ' TFLOPs'],
+    ['Decode 单步配对运算', (decode / 1e9).toFixed(2) + ' GFLOPs'],
+    [moe ? '主 KV 与 Indexer Key 容量' : 'GQA 主 KV 容量', (cache / 2**30).toFixed(2) + ' GiB'],
+    [moe ? '单步主 KV 与 Indexer Key 逻辑读取' : '单步 GQA 主 KV 逻辑读取', (read / 2**30).toFixed(2) + ' GiB']
+  ]);
+
+  const svg = byId('load-stack');
+  svg.replaceChildren();
+  const rows = moe
+    ? [[48, '主 DSA 层', '#27679c'], [12, '执行 Indexer 的层', '#965819']]
+    : [[16, 'Gated GQA 层', '#27679c'], [48, 'GDN 层（状态另计）', '#28745f']];
+  label(svg, 8, 14, '每个节点代表一层');
+  rows.forEach(([count, name, color], row) => {
+    const y = 37 + 43 * row;
+    label(svg, 8, y, count + ' × ' + name);
+    for (let i=0; i<count; i++) shape(svg, 'circle', {cx:10 + 7*i, cy:y+12, r:2.6, fill:color});
+  });
+  byId('load-shape').textContent = moe ? '主分支每层读取 min(t, 2,048) 条，Indexer 层各扫描 t 个候选。' :
+    '16 个 GQA 层各读 t 条。Prefill 逐行求和，Decode 只计算最后一行。';
+}
+
+for (const [panel, update] of [['heads', updateHeads], ['access', updateAccess], ['combined', updateCombined], ['load', updateLoad]]) {
+  const section = byId(panel);
+  if (!section.hidden) {
+    section.addEventListener('change', update);
+    update();
+  }
+}
+if (window.parent !== window) {
+  const reportHeight = () => window.parent.postMessage(
+    {type:'attention-lab-height', height:Math.ceil(document.body.getBoundingClientRect().height)}, '*');
+  new ResizeObserver(reportHeight).observe(document.body);
+  window.addEventListener('message', event => {
+    if (event.source === window.parent && event.data === 'measure-attention-lab') reportHeight();
+  });
+  reportHeight();
+}
+</script>
+</body>
+</html>
