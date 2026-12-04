@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.3 语言建模与生成范式
+# 2.3 模型生成范式 (DONE)
 
 ::: {.source-credit}
 By: 管弘毅, ZOMI
