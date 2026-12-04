@@ -1,0 +1,43 @@
+<mxfile host="Electron">
+  <diagram name="Transformer compute axes" id="0">
+    <mxGraphModel dx="958" dy="1079" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="top" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#1e3044;fontSize=16;fontSize=22;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Transformer 建模三个计算维度&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="360" x="180" y="-20" as="geometry" />
+        </mxCell>
+        <mxCell id="token" parent="1" style="html=1;rounded=1;roundedPerimeter=1;arcSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#213249;fontSize=14;fillColor=#e6effe;strokeColor=#366aba;fontStyle=0" value="&lt;b&gt;序列维度&lt;br&gt;&lt;/b&gt;&lt;span&gt;&lt;br&gt;&lt;/span&gt;&lt;div&gt;&lt;span&gt;Token Mixing&lt;/span&gt;&lt;br&gt;Attention 在可见位置间聚合&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="228" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="channel" parent="1" style="html=1;rounded=1;roundedPerimeter=1;arcSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#213249;fontSize=14;fillColor=#e2f2ed;strokeColor=#237b68;fontStyle=0" value="&lt;b&gt;特征维度&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;span&gt;Channel Mixing&lt;/span&gt;&lt;br&gt;FFN 逐位置变换特征&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="228" x="246" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="residual" parent="1" style="html=1;rounded=1;roundedPerimeter=1;arcSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#213249;fontSize=14;fillColor=#ede9f7;strokeColor=#7155a0;fontStyle=0" value="&lt;b&gt;网络深度&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;span&gt;Residual Stream&lt;/span&gt;&lt;br&gt;残差流承载逐层更新&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="228" x="492" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="out" parent="1" style="html=1;rounded=1;roundedPerimeter=1;arcSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#213249;fontSize=14;fillColor=#f3f6fa;strokeColor=#60758e;" value="&lt;b&gt;Transformer Block × L&lt;/b&gt;&lt;br&gt;沿深度堆叠，已知输入位置可在层内并行" vertex="1">
+          <mxGeometry height="68" width="380" x="170" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="intoken" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;" target="token">
+          <mxGeometry relative="1" x="-0.002" as="geometry" />
+        </mxCell>
+        <mxCell id="outtoken" edge="1" parent="1" source="token" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.22;entryY=0;sketch=1;curveFitting=1;jiggle=2;curved=1;curveGeometry=1;" target="out">
+          <mxGeometry relative="1" x="-0.0098" as="geometry" />
+        </mxCell>
+        <mxCell id="inchannel" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;" target="channel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="outchannel" edge="1" parent="1" source="channel" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;sketch=1;curveFitting=1;jiggle=2;curved=1;curveGeometry=1;" target="out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inresidual" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;" target="residual">
+          <mxGeometry relative="1" x="-0.002" as="geometry" />
+        </mxCell>
+        <mxCell id="outresidual" edge="1" parent="1" source="residual" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.78;entryY=0;sketch=1;curveFitting=1;jiggle=2;curved=1;curveGeometry=1;" target="out">
+          <mxGeometry relative="1" x="-0.0098" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

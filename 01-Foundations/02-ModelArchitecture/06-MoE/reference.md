@@ -48,7 +48,7 @@
 | 关联章节 | 本节交接点 | 对方章节展开内容 |
 |---|---|---|
 | [1.6 贯穿全文的参考模型](../../01-SystemOverview/06-ModelCases/reference.md) | 用冻结参数复算 MoE 层和专家分支 | 全模型规格和统一工作负载 |
-| [2.1 Transformer 基本原理](../01-TransformerBase/reference.md) | 从普通 FFN 接到专家 FFN | Transformer block 与 FFN 基础 |
+| [2.1 Transformer 基本原理 (DONE)](../01-TransformerBase/reference.md) | 从普通 FFN 接到专家 FFN | Transformer block 与 FFN 基础 |
 | [2.4 Attention 架构演进 (DONE)](../04-AttentionVariants/reference.md)、[2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) | 本节跟踪 token 到 FFN 专家的分配 | Attention 的序列访问、KV 或状态缓存 |
 | [2.7 残差连接与循环计算](../07-ResidualLoops/reference.md) | MoE 输出接回标准残差路径 | 残差拓扑、循环与动态深度 |
 | [6.9 大模型存算芯片架构](../../../02-Hardware/06-Chips/09-LLMCIM/reference.md)、[8.7 模型权重与专家分层存储](../../../02-Hardware/08-Storage/07-ExpertStorage/reference.md) | 交付专家总权重、激活量及Batch访问范围 | 芯片映射、权重驻留、分层与预取 |

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMSys Transformer 负载仿真</title>
+<style>
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:0; color:#182331; background:white; font:15px/1.55 system-ui,sans-serif }
+  main { border:1px solid #ccd5df; border-radius:10px; padding:clamp(12px,3vw,24px) }
+  h2 { font-size:1.2rem; margin:0 0 1rem }
+  fieldset { border:0; margin:0 0 1rem; padding:0; display:grid; gap:.75rem;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)) }
+  label { display:grid; gap:.25rem; font-weight:600 }
+  select { width:100%; font:inherit; background:white; color:inherit; padding:.4rem; border:1px solid #7c8ea0; border-radius:4px }
+  dl { display:grid; gap:.6rem 1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); margin:0 0 1rem }
+  dl div { border-top:2px solid #9eb6cf; padding-top:.45rem }
+  dt { font-size:.88rem }
+  dd { margin:0; font-size:1.12rem; font-weight:700; font-variant-numeric:tabular-nums }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+  td,th { text-align:left; border-bottom:1px solid #dde4eb; padding:.35rem .25rem }
+  td:last-child, th:last-child { text-align:right }
+  .note { font-size:.88rem; color:#425368 }
+</style>
+<main id="lab">
+  <h2>LLMSys Transformer 负载仿真</h2>
+  <fieldset aria-label="仿真配置">
+    <label>参考模型<select id="model"><option value="dense">LLMSys-50B Dense</option><option value="moe">LLMSys-500B-A40B</option></select></label>
+    <label>执行阶段<select id="stage"><option value="prefill">长文档 Prefill</option><option value="decode">云端 Decode</option></select></label>
+    <label id="length-label">输入长度<select id="length"><option value="8192">8,192</option><option value="32768">32,768</option><option value="131072">131,072</option></select></label>
+    <label>Batch 序列数<select id="batch"><option value="1">1</option></select></label>
+    <label id="dsa-choice" hidden>DSA 计算表示<select id="dsa-path"><option value="latent">吸收式 · latent 计算</option><option value="expanded">显式展开 K/V</option></select></label>
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    <dl>
+      <div><dt id="work-label">本批计入的运算</dt><dd id="work">—</dd></div>
+      <div><dt id="token-label">每输入 token</dt><dd id="per-token">—</dd></div>
+      <div><dt>全批逻辑持久状态</dt><dd id="state">—</dd></div>
+    </dl>
+    <p id="dsa-comparison" class="note" hidden></p>
+    <table>
+      <thead><tr><th scope="col">计算分项</th><th scope="col">TFLOPs</th></tr></thead>
+      <tbody id="compute"></tbody>
+    </table>
+    <table style="margin-top:.75rem">
+      <thead><tr><th scope="col">状态分项</th><th scope="col">GiB</th></tr></thead>
+      <tbody id="memory"></tbody>
+    </table>
+  </div>
+  <p class="note">按冻结 V1.2 的有效运算和逻辑容量计。包括卷积乘加。DSA 两种表示使用相同的索引与缓存，计数按所选计算路径。吸收式保留每 query 的两次映射，GDN 使用直接递推的两次状态矩阵向量乘。排序、归一化、常规逐元素操作、物理存储流量及内核临时空间另计。</p>
+</main>
+<script>
+"use strict";
+const width = 6144;
+const scenarios = {
+  prefill: {lengths: [8192, 32768, 131072], batches: [1]},
+  decode: {lengths: [8192, 32768], batches: [32, 128, 256]}
+};
+
+function workload(model, stage, length, batch, path = "latent") {
+  const prefill = stage === "prefill";
+  const dense = model === "dense";
+  const rows = batch * (prefill ? length : 1);
+  const pairs = batch * (prefill ? length * (length + 1) / 2 : length);
+  const selected = Math.min(length, 2048);
+  const sparsePairs = batch * (prefill
+    ? selected * (selected + 1) / 2 + (length - selected) * selected
+    : selected);
+  const gqaLayers = 16;
+  const gdnLayers = 48;
+  const dsaLayers = 48;
+  const indexLayers = 12;
+  const gqaWeights = width * (3 * 32 * 256 + 2 * 4 * 256);
+  const gdnWeights = width * (2 * 2048 + 3 * 8192 + 2 * 64);
+  const heads = 64, rank = 512, content = 128, rotary = 64, value = 128;
+  const dsaWeights = width * 2048 + 2048 * heads * (content + rotary)
+    + width * (rank + rotary) + heads * value * width;
+  const indexWeights = 2048 * 32 * 128 + width * 128 + width * 32;
+  const expandedRows = prefill ? rows : sparsePairs;
+  const mapFlops = 2 * heads * rank * (content + value) * dsaLayers;
+  const expandedCore = 2 * heads * (content + rotary + value) * dsaLayers * sparsePairs;
+  const latentCore = 2 * heads * (2 * rank + rotary) * dsaLayers * sparsePairs;
+  const dsaCompute = path === "expanded" ? [
+    ["主 Attention 核心 · 展开表示", expandedCore],
+    ["显式展开 K/V 投影", mapFlops * expandedRows],
+  ] : [
+    ["主 Attention 核心 · latent 表示", latentCore],
+    ["query 与聚合结果的两次映射", mapFlops * rows],
+  ];
+
+  const compute = dense ? [
+    ["Attention 与 GDN 线性投影", 2 * rows * (gqaLayers * gqaWeights + gdnLayers * gdnWeights)],
+    ["GQA Attention 核心", 4 * 32 * 256 * gqaLayers * pairs],
+    ["GDN 状态矩阵向量乘", 4 * 64 * 128 ** 2 * gdnLayers * rows],
+    ["GDN 因果卷积", 2 * 4 * 12288 * gdnLayers * rows],
+    ["SwiGLU 投影", 6 * width * 30720 * 64 * rows],
+  ] : [
+    ["DSA、Indexer 与 router 线性投影", 2 * rows * (dsaLayers * (dsaWeights + width * 256) + indexLayers * indexWeights)],
+    ...dsaCompute,
+    ["Indexer 候选评分", 2 * 32 * 128 * indexLayers * pairs],
+    ["活跃专家 SwiGLU 投影", 6 * width * 2176 * 17 * dsaLayers * rows],
+  ];
+  compute.push(["N-gram 融合投影", 2 * 2048 * width * rows]);
+  compute.push(["LM Head（每条序列一行）", 2 * batch * width * (dense ? 248320 : 131072)]);
+
+  const memory = dense ? [
+    ["GQA KV · BF16", batch * length * gqaLayers * 2 * 4 * 256 * 2],
+    ["GDN 递推状态 · FP32", batch * gdnLayers * 64 * 128 ** 2 * 4],
+    ["GDN 四位置卷积状态 · BF16", batch * gdnLayers * 12288 * 4 * 2],
+  ] : [
+    ["主 latent KV · BF16", batch * length * dsaLayers * (512 + 64) * 2],
+    ["Indexer Key · BF16", batch * length * indexLayers * 128 * 2],
+  ];
+  return {rows, compute, memory};
+}
+
+const get = (id) => document.getElementById(id);
+const total = (items) => items.reduce((sum, [, value]) => sum + value, 0);
+const format = (value) => value.toLocaleString("zh-Hans", {minimumFractionDigits: 2, maximumFractionDigits: 3});
+
+function configure(select, values) {
+  const selected = Number(select.value);
+  select.replaceChildren(...values.map((value) => new Option(value.toLocaleString("en-US"), value)));
+  if (values.includes(selected)) select.value = selected;
+}
+
+function table(target, items, unit) {
+  const rows = items.map(([label, value]) => {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = label;
+    const cell = document.createElement("td");
+    cell.textContent = format(value / unit);
+    row.append(name, cell);
+    return row;
+  });
+  target.replaceChildren(...rows);
+}
+
+function render() {
+  const stage = get("stage").value;
+  const decode = stage === "decode";
+  const length = +get("length").value;
+  const batch = +get("batch").value;
+  const model = get("model").value;
+  const path = get("dsa-path").value;
+  const isMoe = model === "moe";
+  get("dsa-choice").hidden = !isMoe;
+  const comparison = get("dsa-comparison");
+  comparison.hidden = !isMoe;
+  const {rows, compute, memory} = workload(model, stage, length, batch, path);
+  const flops = total(compute);
+  if (isMoe) {
+    const alternative = path === "latent" ? "expanded" : "latent";
+    const other = total(workload(model, stage, length, batch, alternative).compute);
+    const [latent, expanded] = path === "latent" ? [flops, other] : [other, flops];
+    comparison.textContent = "同一负载 · 吸收式 " + format(latent / 1e12)
+      + " TFLOPs · 显式展开 " + format(expanded / 1e12) + " TFLOPs · 逻辑状态相同";
+  }
+  get("work-label").textContent = decode ? "每步计入的运算" : "本批计入的运算";
+  get("token-label").textContent = decode ? "每输出 token" : "每输入 token";
+  get("work").textContent = format(flops / 1e12) + " TFLOPs";
+  get("per-token").textContent = format(flops / rows / 1e9) + " GFLOPs";
+  get("state").textContent = format(total(memory) / 2 ** 30) + " GiB";
+  table(get("compute"), compute, 1e12);
+  table(get("memory"), memory, 2 ** 30);
+}
+
+function chooseStage() {
+  const stage = get("stage").value;
+  const {lengths, batches} = scenarios[stage];
+  configure(get("length"), lengths);
+  configure(get("batch"), batches);
+  get("length-label").firstChild.nodeValue = stage === "decode" ? "可见上下文" : "输入长度";
+  render();
+}
+for (const id of ["model", "length", "batch", "dsa-path"]) get(id).addEventListener("change", render);
+get("stage").addEventListener("change", chooseStage);
+new ResizeObserver(() => {
+  if (window.parent !== window) window.parent.postMessage({
+    type: "transformer-lab-height", height: get("lab").getBoundingClientRect().height
+  }, "*");
+}).observe(get("lab"));
+chooseStage();
+</script>
+</html>

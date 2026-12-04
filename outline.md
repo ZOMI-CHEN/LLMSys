@@ -22,11 +22,11 @@
 
 ### 第 2 章　大模型算法架构
 
-2.1 Transformer 基本原理（Encoder/Decoder、Embedding、Self-Attention、FFN、Residual、RMSNorm、SwiGLU；数值稳定性：QK-Norm、QK-Clip；张量形状、参数量与计算复杂度）
+2.1 Transformer 基本原理 (DONE)（Encoder/Decoder、Embedding、Self-Attention、FFN、Residual、RMSNorm、SwiGLU；数值稳定性：QK-Norm、QK-Clip；张量形状、参数量与计算复杂度）
 
 2.2 Tokenization 与位置编码（分词算法：BPE、WordPiece、Unigram；分词框架：SentencePiece；位置编码：RoPE、ALiBi、YaRN、长上下文扩展）
 
-2.3 模型生成范式 (DONE)（Next-Token Prediction、Multi-Token Prediction、Masked Prediction、辅助预测与辅助损失；自回归与非自回归生成）
+2.3 大模型生成范式 (DONE)（Next-Token Prediction、Multi-Token Prediction、Masked Prediction、辅助预测与辅助损失；自回归与非自回归生成）
 
 2.4 Attention 架构演进 (DONE)（标准 Attention 与计算复杂度；KV 共享与压缩：MHA、MQA、GQA、MLA；稀疏访问与序列压缩：Sliding Window、Block Sparse、MoBA、NSA、DSA、CSA、HCA；KV Cache 与访存成本）
 

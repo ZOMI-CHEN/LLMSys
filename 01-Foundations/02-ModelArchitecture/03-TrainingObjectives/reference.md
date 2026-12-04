@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.3 模型生成范式 (DONE)
+# 2.3 大模型生成范式 (DONE)
 
 **核心命题**
 

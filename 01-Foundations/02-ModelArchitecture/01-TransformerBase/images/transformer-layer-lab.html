@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gated GQA 单层负载仿真</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152638;background:#fff;font:15px/1.55 system-ui,sans-serif}
+main{width:100%;padding:clamp(12px,3vw,23px);border:1px solid #c9d4df;border-radius:10px}
+[hidden]{display:none!important}
+h1{font-size:1.15rem;margin:0 0 .5rem}
+p,figure{margin:.7rem 0}
+small{font-size:.875rem;color:#435569}
+label{display:grid;gap:.2rem;font-weight:650}
+input,select,button{max-width:100%;font:inherit;color:inherit}
+input[type=number],select,button{border:1px solid #8093a8;border-radius:5px;padding:.35rem .55rem;background:white}
+input[type=range]{width:100%;accent-color:#245fba}
+.controls,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.7rem 1rem}
+.presets{display:flex;gap:.45rem;flex-wrap:wrap;margin:.55rem 0}
+button:hover{background:#edf4fd}
+.metrics{margin:.8rem 0}
+.metrics div{border-top:2px solid #b1c2d7;padding-top:.35rem}
+dt{font-size:.86rem}dd{margin:0;font-size:1.12rem;font-weight:700;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.9rem}
+.legend span::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.35em;border-radius:2px;background:var(--swatch)}
+svg{display:block;width:100%;height:auto;font-family:inherit}
+.bar{display:flex;overflow:hidden;height:15px;border-radius:5px;margin:.65rem 0}
+.bar span{background:var(--swatch)}
+.blue{--swatch:#2864bc}.green{--swatch:#157d68}
+</style>
+<main id="lab">
+<section id="prefill" hidden>
+<h1>单层 Prefill · Attention 与 FFN 的计算交叉点</h1>
+<div class="controls">
+<label>上下文长度 S（tokens）<input id="tokens" type="number" min="1024" max="1048576" step="1" value="65536"></label>
+<label>按对数调整长度<input id="sweep" type="range" min="10" max="20" step="0.001" value="16"></label>
+</div>
+<div class="presets" aria-label="常用长度与交叉点">
+<button type="button" data-length="8192">8K</button>
+<button type="button" data-length="65536">64K</button>
+<button type="button" data-length="69119">交叉点</button>
+<button type="button" data-length="131072">128K</button>
+</div>
+<figure>
+<div class="legend"><span class="blue">Attention 核心</span><span class="green">SwiGLU FFN</span></div>
+<svg id="chart" viewBox="0 0 520 238" role="img" aria-label="上下文长度按对数显示，两条计算占比曲线在 69,119 tokens 处相交"></svg>
+</figure>
+<dl class="metrics" aria-live="polite">
+<div><dt>Attention 核心</dt><dd id="p-attn"></dd></div>
+<div><dt>SwiGLU FFN</dt><dd id="p-ffn"></dd></div>
+</dl>
+<small>Batch=1。只计有效因果配对的 Attention 核心矩阵乘和 SwiGLU 三次投影。超过 262,144 tokens 的范围为数学外推。</small>
+</section>
+<section id="decode" hidden>
+<h1>单层 Decode · 并发、上下文与权重复用</h1>
+<div class="controls">
+<label>Batch 序列数<select id="batch"><option>1</option><option selected>32</option><option>128</option><option>256</option></select></label>
+<label>可见上下文 t（tokens）<select id="context"><option value="8192">8,192</option><option value="32768" selected>32,768</option><option value="131072">131,072</option></select></label>
+</div>
+<dl class="metrics" aria-live="polite">
+<div><dt>每步核心计算量</dt><dd id="d-step"></dd></div>
+<div><dt>每输出 token 的核心计算量</dt><dd id="d-token"></dd></div>
+<div><dt>理想 FFN 权重复用</dt><dd id="d-reuse"></dd></div>
+<div><dt>仅 FFN 权重口径的算术强度</dt><dd id="d-ai"></dd></div>
+<div><dt>本层全批 BF16 KV 逻辑容量</dt><dd id="d-kv"></dd></div>
+</dl>
+<div class="legend"><span class="blue" id="d-attn"></span><span class="green" id="d-ffn"></span></div>
+<div class="bar" aria-hidden="true"><span class="blue" id="bar-attn"></span><span class="green" id="bar-ffn"></span></div>
+<small>每个序列每步输出一个 token。假设三个 BF16 FFN 权重矩阵各从所讨论的存储层读取一次并由批内 token 共享。算术强度未计激活、KV 和其他算子读写。</small>
+</section>
+</main>
+<script>
+"use strict";
+const d = 6144, f = 30720, h = 32, a = 256, g = 4;
+const crossover = 3 * d * f / (h * a) - 1;
+const work = (stage, n, b) => {
+  const prefill = stage === "prefill";
+  const pairs = prefill ? n * (n + 1) / 2 : n;
+  const queries = prefill ? n : 1;
+  return { attention: 4 * b * h * a * pairs, ffn: 6 * b * queries * d * f };
+};
+const byId = (id) => document.getElementById(id);
+const format = (n, digits = 2) => n.toLocaleString("en-US", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+const percent = (fraction) => format(fraction * 100, 1) + "%";
+const set = (id, text) => { byId(id).textContent = text; };
+const stage = new URLSearchParams(location.search).get("stage") === "decode" ? "decode" : "prefill";
+byId(stage).hidden = false;
+
+function chart(length) {
+  const x = (n) => 50 + (Math.log2(n) - 10) * 43.5;
+  const y = (rate) => 190 - rate * 171;
+  const ratio = (n) => {
+    const {attention, ffn} = work("prefill", n, 1);
+    return attention / (attention + ffn);
+  };
+  const coords = (attention) => Array.from({length:121}, (_, k) => {
+    const n = 2 ** (10 + k / 12);
+    const q = ratio(n);
+    return x(n).toFixed(2) + "," + y(attention ? q : 1 - q).toFixed(2);
+  }).join(" ");
+  const grid = [0,.25,.5,.75,1].map((r) => '<line x1="50" x2="485" y1="'+y(r)+'" y2="'+y(r)+'" stroke="#cbd6e3"/><text x="44" y="'+(y(r)+4)+'" text-anchor="end">'+Math.round(r*100)+'%</text>').join("");
+  const ticks = [10,12,14,16,18,20].map((p) => '<text x="'+x(2**p)+'" y="209" text-anchor="middle">'+(p===20?"1M":2**(p-10)+"K")+'</text>').join("");
+  const cursor = x(length), crossing = x(crossover), r = ratio(length);
+  byId("chart").innerHTML = '<g font-size="13" fill="#435569">'+grid+ticks+'<text x="267" y="230" text-anchor="middle">序列长度 S（对数刻度）</text></g>'
+    +'<line x1="'+crossing+'" x2="'+crossing+'" y1="19" y2="190" stroke="#526880" stroke-dasharray="5 4"/>'
+    +'<polyline points="'+coords(true)+'" fill="none" stroke="#2864bc" stroke-width="3"/>'
+    +'<polyline points="'+coords(false)+'" fill="none" stroke="#157d68" stroke-width="3"/>'
+    +'<line x1="'+cursor+'" x2="'+cursor+'" y1="19" y2="190" stroke="#132b45" opacity=".55"/>'
+    +'<circle cx="'+cursor+'" cy="'+y(r)+'" r="5" fill="#2864bc" stroke="#fff"/>'
+    +'<circle cx="'+cursor+'" cy="'+y(1-r)+'" r="5" fill="#157d68" stroke="#fff"/>';
+}
+function renderPrefill(length) {
+  byId("tokens").value = length;
+  byId("sweep").value = Math.log2(length);
+  byId("sweep").setAttribute("aria-valuetext", format(length, 0) + " tokens");
+  const {attention, ffn} = work("prefill", length, 1);
+  const part = attention / (attention + ffn);
+  set("p-attn", format(attention / 1e12) + " TFLOPs · " + percent(part));
+  set("p-ffn", format(ffn / 1e12) + " TFLOPs · " + percent(1 - part));
+  chart(length);
+}
+function renderDecode() {
+  const b = +byId("batch").value, n = +byId("context").value;
+  const {attention, ffn} = work("decode", n, b);
+  const total = attention + ffn, part = attention / total;
+  const weightBytes = 2 * 3 * d * f;
+  set("d-step", format(total / 1e9) + " GFLOPs");
+  set("d-token", format(total / (b * 1e9)) + " GFLOPs");
+  set("d-reuse", format(b, 0) + "×");
+  set("d-ai", format(ffn / weightBytes, 0) + " FLOPs/byte");
+  set("d-kv", format(b * n * 2 * g * a * 2 / 2 ** 30, 3) + " GiB");
+  set("d-attn", "Attention 核心 " + percent(part));
+  set("d-ffn", "SwiGLU FFN " + percent(1 - part));
+  byId("bar-attn").style.width = part * 100 + "%";
+  byId("bar-ffn").style.width = (1 - part) * 100 + "%";
+}
+if (stage === "prefill") {
+  byId("sweep").addEventListener("input", event => renderPrefill(Math.round(2 ** +event.target.value)));
+  byId("tokens").addEventListener("change", event => {
+    const value = event.target.valueAsNumber;
+    renderPrefill(Number.isFinite(value) ? Math.max(1024, Math.min(1048576, Math.round(value))) : 65536);
+  });
+  for (const button of document.querySelectorAll("[data-length]")) {
+    button.addEventListener("click", () => renderPrefill(+button.dataset.length));
+  }
+  renderPrefill(65536);
+} else {
+  for (const id of ["batch", "context"]) byId(id).addEventListener("change", renderDecode);
+  renderDecode();
+}
+new ResizeObserver(() => {
+  if (window.parent !== window) window.parent.postMessage({
+    type: "transformer-lab-height", height: byId("lab").getBoundingClientRect().height
+  }, "*");
+}).observe(byId("lab"));
+</script>
+</html>
