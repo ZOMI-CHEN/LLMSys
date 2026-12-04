@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLMSys 固定原文的模型负载</title>
+<link rel="stylesheet" href="lab.css">
+<main>
+<h1>LLMSys 固定原文的模型负载</h1>
+<p class="note">参考模型 V1.2。改变同一内容的 token 数，观察每层注意力、全模型逻辑容量和条件查表。词表增量是模型内的敏感性变量。</p>
+<figure>
+<h2>原文证据如何落到不同 token 上</h2>
+<label>固定原文<select id="sample"></select></label>
+<p id="sampleText" class="sample-text"></p>
+<svg id="boundaries" role="img" aria-label="两个 tokenizer 按原文 UTF-8 字节坐标的切分路径"></svg>
+<figcaption>每个色块对应一个 token 的字节跨度。竖线标出同一原文证据的起始位置。此处复算短样本，下方用独立的长度参数做长文本负载敏感性分析。</figcaption>
+</figure>
+<div class="controls">
+<label>参考模型<select id="model"><option value="dense">50B Dense</option><option value="moe">500B-A40B</option></select></label>
+<label>原始长度<select id="length"></select></label>
+<label>Batch<select id="batch"><option>1</option><option>8</option></select></label>
+<label>token 减少比例<output id="savingValue" for="saving"></output><input id="saving" type="range" min="0" max="50" value="25"></label>
+<label>词表增幅<output id="vocabValue" for="vocab"></output><input id="vocab" type="range" min="0" max="60" value="0"></label>
+<label>LM Head 位置<select id="logits"><option value="last">最后位置</option><option value="all">全部位置</option></select></label>
+<label>N-gram 表精度<select id="precision"><option value="2">BF16</option><option value="1">FP8</option><option value="0.5">INT4</option></select></label>
+<label>热点命中率<output id="hitValue" for="hit"></output><input id="hit" type="range" min="0" max="100" value="0"></label>
+</div>
+<div class="panels">
+<figure><h2>同一原文占用的序列位置</h2><div id="tokens"></div>
+<div class="legend"><span style="--series:var(--blue)">最后一个 query 的直接可见条目</span><span style="--series:var(--red)">其余历史 token</span></div>
+<figcaption id="sequenceNote"></figcaption></figure>
+<figure><h2>全模型逻辑缓存 · GiB</h2><div id="capacity"></div>
+<div class="legend"><span style="--series:var(--blue)">随序列增长的缓存</span><span style="--series:var(--teal)">GDN 固定状态</span></div>
+<figcaption>按模型规范的精度和每序列容量。KV 分页、硬件副本、Host 表及其热点缓存另计。</figcaption></figure>
+</div>
+<figure>
+<h2>随输入长度变化的计数</h2>
+<svg id="growth" role="img" aria-label="从短序列到所选长度的工作量增长"></svg>
+<div id="growthLegend" class="legend"></div>
+<figcaption id="growthNote"></figcaption>
+</figure>
+<div class="panels">
+<figure><h2>词表增量与输出投影</h2><div id="headCost"></div><div id="vocabCost"></div>
+<figcaption>权重为 BF16 逻辑驻留，FLOPs 按实际 logits 位置数核算。</figcaption></figure>
+<figure><h2>N-gram 的有效供给路径</h2>
+<div class="flow">
+<div class="branch" style="--series:var(--red)">Host 供给 → 设备 <b id="hostBytes"></b></div>
+<div class="branch" style="--series:var(--teal)">设备热点缓存 → 融合 <b id="hotBytes"></b></div>
+<div class="branch" style="--series:var(--blue)">拼接 2048 维 → 投影 6144 维 <b id="projection"></b></div>
+</div><div id="traffic"></div>
+<figcaption>命中率为教学条件。两个路径总和为有效负载，物理 I/O 需再考虑访问放大。</figcaption></figure>
+</div>
+<dl class="readouts" id="stats" aria-live="polite"></dl>
+</main>
+<script id="sample-data" type="application/json">[{"label":"中文问答","input":"告警始于网关超时。重试后仍失败，检查上游服务和连接池。","bytes":81,"evidence":[12,69],"runs":{"cl100k_base":{"ends":[3,5,6,9,12,15,18,21,24,27,30,33,36,38,39,45,48,51,54,57,60,66,69,75,77,78,81],"evidence":[5,23]},"o200k_base":{"ends":[3,6,9,12,15,18,21,24,27,30,33,36,39,45,48,54,57,60,66,69,75,78,81],"evidence":[4,20]}}},{"label":"英文问答","input":"The gateway timed out after retries. Inspect the upstream connection pool.","bytes":74,"evidence":[4,58],"runs":{"cl100k_base":{"ends":[3,11,17,21,27,35,36,40,44,48,57,68,73,74],"evidence":[1,11]},"o200k_base":{"ends":[3,11,17,21,27,35,36,44,48,57,68,73,74],"evidence":[1,10]}}},{"label":"JSON 日志","input":"{\"service\":\"gateway\",\"error\":\"upstream_timeout\",\"retry\":3,\"status\":504}","bytes":71,"evidence":[12,59],"runs":{"cl100k_base":{"ends":[2,9,12,19,22,27,30,32,38,46,49,54,56,57,59,65,67,70,71],"evidence":[3,15]},"o200k_base":{"ends":[2,9,12,19,22,27,30,32,38,46,49,54,56,57,59,65,67,70,71],"evidence":[3,15]}}}]</script>
+<script src="lab.js"></script>
+<script>
+const length = byId("length"), modelSelect = byId("model");
+
+const samples = JSON.parse(byId("sample-data").textContent);
+const sampleSelect = byId("sample");
+sampleSelect.replaceChildren(...samples.map((s, i) => new Option(s.label, i)));
+
+function renderSample() {
+  const sample = samples[+sampleSelect.value];
+  byId("sampleText").textContent = sample.input;
+  const svg = byId("boundaries");
+  const chartWidth = Math.max(285, Math.min(520, svg.parentElement.clientWidth - 18));
+  svg.setAttribute("viewBox", "0 0 " + chartWidth + " 175");
+  svg.replaceChildren();
+  const left = 12, width = chartWidth - 24;
+  const map = byte => left + byte / sample.bytes * width;
+  const rows = Object.entries(sample.runs);
+  rows.forEach(([name, {ends, evidence}], i) => {
+    const y = 32 + i * 65;
+    const fill = i ? "#b6e2cc" : "#a3c6f4";
+    svg.append(svgEl("text", {x: left, y: y - 9, fill: ink, "font-size": 13},
+      name + " · " + ends.length + " token · 证据间距 " + (evidence[1] - evidence[0])));
+    ends.forEach((end, j) => {
+      const start = j ? ends[j - 1] : 0;
+      svg.append(svgEl("rect", {x: map(start), y, width: map(end) - map(start), height: 22,
+        fill: evidence.includes(j) ? amber : fill, stroke: "white"}));
+    });
+    sample.evidence.forEach(byte => svg.append(svgEl("line", {x1: map(byte), x2: map(byte),
+      y1: y - 4, y2: y + 25, stroke: ink, "stroke-dasharray": "3 2"})));
+  });
+  svg.append(svgEl("text", {x: left, y: 152, fill: muted, "font-size": 14}, "0"),
+    svgEl("text", {x: left + width, y: 152, fill: muted, "font-size": 14, "text-anchor": "end"},
+      sample.bytes + " 字节"));
+}
+
+function setLengths(initial = false) {
+  const previous = +length.value;
+  const model = models[modelSelect.value];
+  const values = [1024, 2048, 8192, 32768, 131072, model.limit];
+  length.replaceChildren(...values.map(s => new Option((s / KiB) + "K token", s)));
+  length.value = initial ? 32768 : values.includes(previous) ? previous : model.limit;
+}
+
+function legend(target, items) {
+  target.replaceChildren(...items.map(([name, color, dashed]) => {
+    const span = document.createElement("span");
+    span.style.setProperty("--series", color);
+    span.textContent = name;
+    if (dashed) span.className = "dash";
+    return span;
+  }));
+}
+
+function render() {
+  const model = models[modelSelect.value];
+  const S = +length.value, batch = +byId("batch").value, saving = +byId("saving").value;
+  const growth = +byId("vocab").value, precision = +byId("precision").value, hit = +byId("hit").value / 100;
+  const allLogits = byId("logits").value === "all", compressed = Math.max(1, Math.round(S * (1 - saving / 100)));
+  const vocab = Math.round(model.vocab * (1 + growth / 100));
+  byId("savingValue").textContent = saving + "%";
+  byId("vocabValue").textContent = growth + "%";
+  byId("hitValue").textContent = fmt(hit * 100) + "%";
+  const a = load(model, S, batch, model.vocab, allLogits, precision);
+  const b = load(model, compressed, batch, vocab, allLogits, precision);
+  const row = (name, ...segments) => ({name, segments: segments.map(([value, color]) => ({value, color}))});
+  bars(byId("tokens"), [row("基线", [a.visible, blue], [S - a.visible, red]),
+    row("压缩后", [b.visible, blue], [compressed - b.visible, red])], S, "token");
+  byId("sequenceNote").textContent = model.indexLayers
+    ? "DSA 选中的条目可分布在整个历史。蓝色仅代表数量，红色历史仍参与索引评分与缓存驻留。"
+    : "Dense 的 GQA 在可见前缀上打分。GDN 使用递归和卷积状态，容量见右侧。";
+  bars(byId("capacity"), [row("基线", [a.kv, blue], [a.fixed, teal]), row("压缩后", [b.kv, blue], [b.fixed, teal])], a.kv + a.fixed, "GiB");
+  bars(byId("headCost"), [row("LM Head · 基线", [a.logits / 1e9, blue]),
+    row("LM Head · 对照", [b.logits / 1e9, red])], Math.max(a.logits, b.logits) / 1e9, "GFLOP");
+  bars(byId("vocabCost"), [row("输入表 + LM Head · 基线", [a.vocabGiB, blue]),
+    row("输入表 + LM Head · 对照", [b.vocabGiB, red])], Math.max(a.vocabGiB, b.vocabGiB), "GiB");
+  byId("hostBytes").textContent = fmt((1 - hit) * b.ngramMiB) + " MiB";
+  byId("hotBytes").textContent = fmt(hit * b.ngramMiB) + " MiB";
+  byId("projection").textContent = fmt(b.ngramProjection / 1e9) + " GFLOP";
+  bars(byId("traffic"), [row("基线有效查表", [a.ngramMiB, blue]), row("对照有效查表", [b.ngramMiB * (1 - hit), red],
+    [b.ngramMiB * hit, teal])], a.ngramMiB, "MiB");
+  const descriptors = [
+    ["主注意力可见对数", blue, "", v => v.pairs],
+    ["随序列增长的缓存", teal, "7 4", v => v.kv],
+  ];
+  if (model.indexLayers) descriptors.push(["全历史索引评分条目", red, "2 4", v => v.index]);
+  const xs = Array.from({length: 81}, (_, i) => Math.round(S * i / 80));
+  if (model.indexLayers && S >= 2048) xs.push(2048);
+  xs.sort((x, y) => x - y);
+  const series = descriptors.map(([, color, dash, f]) => ({color, dash,
+    points: xs.map(x => [x, f(load(model, x, batch, vocab, allLogits, precision)) / f(a)])}));
+  legend(byId("growthLegend"), descriptors.map(([name, color, dash]) => [name, color, dash]));
+  chart(byId("growth"), series, {
+    xDomain: [0, S], yDomain: [0, 1], yTicks: [0, .25, .5, .75, 1],
+    xTicks: [0, .25, .5, .75, 1].map(x => x * S),
+    xFormat: v => fmt(v / KiB) + "K", yFormat: v => fmt(v * 100) + "%",
+    xTitle: "输入长度 S（token）", yTitle: "各系列相对原始长度的工作量或容量",
+    marker: model.indexLayers && S > 2048 ? {x: 2048, label: "Top-k 饱和"} : null,
+    cursor: {x: compressed, values: descriptors.map(([, color, , f]) => ({color, y: f(b) / f(a)}))},
+  });
+  byId("growthNote").textContent = (model.indexLayers
+    ? "主注意力从 2048 token 起每个新 query 最多增加 2048 个可见对；索引评分仍按全历史增长。"
+    : "GQA 的因果对数近似平方增长，KV 驻留线性增长。") + " 竖线对应压缩后长度。";
+  readouts(byId("stats"), [
+    ["注意力对数 · 每层 / 序列", fmt(b.pairs)],
+    ["全模型缓存降幅", fmt((1 - (b.kv + b.fixed) / (a.kv + a.fixed)) * 100) + "%"],
+    ["N-gram 表 · 理想驻留", fmt(80 * precision) + " GB"],
+    ["LM Head 变化", fmt((b.logits / a.logits - 1) * 100) + "%"],
+  ]);
+}
+
+modelSelect.addEventListener("input", () => { setLengths(); render(); });
+sampleSelect.addEventListener("input", renderSample);
+renderSample();
+document.querySelectorAll("input, select:not(#model):not(#sample)").forEach(el => el.addEventListener("input", render));
+setLengths(true);
+render();
+watchChartWidth(() => { renderSample(); render(); });
+</script>
+</html>

@@ -33,7 +33,7 @@ $X_\ell,U_\ell\in\mathbb R^{B\times S\times d}$，$W_{\mathrm{LM}}\in\mathbb R^{
 
 | 后续章节 | 从本节带走的问题 |
 | --- | --- |
-| 2.2 Tokenization 与位置编码 | 什么进入 $I$，位置机制怎样为表示或匹配提供顺序信息？ |
+| 2.2 Tokenization 与位置编码 (DONE) | 什么进入 $I$，位置机制怎样为表示或匹配提供顺序信息？ |
 | 2.3 序列建模与生成范式 | $Z$ 的哪些位置接受监督，预测与生成过程依赖哪些输出？ |
 | 2.4 Attention 架构演进 | GQA、MLA 和 DSA 如何改变 Token Mixing 的历史表示、可见范围和数据访问？ |
 | 2.5 Linear Attention 与混合架构 | 线性注意力与 GDN 如何改变 Token Mixing 的状态表示及执行路径？ |

@@ -24,7 +24,7 @@
 
 2.1 Transformer 基本原理 (DONE)（Encoder/Decoder、Embedding、Self-Attention、FFN、Residual、RMSNorm、SwiGLU；数值稳定性：QK-Norm、QK-Clip；张量形状、参数量与计算复杂度）
 
-2.2 Tokenization 与位置编码（分词算法：BPE、WordPiece、Unigram；分词框架：SentencePiece；位置编码：RoPE、ALiBi、YaRN、长上下文扩展）
+2.2 Tokenization 与位置编码 (DONE)（分词算法：BPE、WordPiece、Unigram；分词框架：SentencePiece；位置编码：RoPE、ALiBi、YaRN、长上下文扩展）
 
 2.3 大模型生成范式 (DONE)（Next-Token Prediction、Multi-Token Prediction、Masked Prediction、辅助预测与辅助损失；自回归与非自回归生成）
 

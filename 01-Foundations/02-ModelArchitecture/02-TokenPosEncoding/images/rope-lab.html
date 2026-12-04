@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoPE 频率与位置插值</title>
+<link rel="stylesheet" href="lab.css">
+<main>
+<h1>RoPE 频率与位置插值</h1>
+<p class="note">固定单位 Q/K，观察 64 维旋转空间中的一个频率对。假设原训练窗口 8K，以 YaRN 论文的转数过渡为例。</p>
+<div class="controls">
+<label>RoPE Base<select id="base"><option value="10000">10⁴ · 教学</option><option value="8000000" selected>8×10⁶ · MoE</option><option value="10000000">10⁷ · Dense</option></select></label>
+<label>频率索引 <output id="pairValue" for="pair">16</output><input id="pair" type="range" min="0" max="31" value="16"></label>
+<label>扩窗倍率<select id="scale"><option value="1">1×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="32">32×</option></select></label>
+<label>曲线范围<select id="range"><option value="wave">前两个原始波长</option><option value="window">扩展后的窗口</option><option value="local">前 64 token</option></select></label>
+<label>YaRN 分数幅度<select id="amplitude"><option value="off">仅频率变化</option><option value="on">加入温度缩放</option></select></label>
+</div>
+<figure>
+<h2>固定 Q/K 的未缩放点积</h2>
+<svg id="wave" role="img" aria-label="原始、PI 与 YaRN 点积曲线"></svg>
+<div class="legend"><span style="--series:var(--blue)">原始 RoPE</span><span class="dash" style="--series:var(--teal)">统一位置插值</span><span class="dash" style="--series:var(--red)">YaRN</span></div>
+<label>距离游标 <output id="distanceValue" for="distance"></output><input id="distance" type="range" min="0" max="1000" value="250" aria-label="距离游标，按范围比例移动"></label>
+<figcaption id="waveNote"></figcaption>
+</figure>
+<div class="panels">
+<figure><h2>32 个频率对的相对频率</h2><svg id="bands" role="img" aria-label="按频率索引比较三个方案"></svg><figcaption>竖线标出当前频率索引。PI 对各频率同倍率缩放，YaRN 过渡取决于训练窗口内的转数。</figcaption></figure>
+<figure><h2>游标位置的相位向量</h2><svg id="phase" role="img" aria-label="三种方法在单位圆上的相位向量"></svg><figcaption>从正横轴逆时针读取相位，横坐标是固定单位 Q/K 的余弦响应。温度只作用于分数曲线。</figcaption></figure>
+</div>
+<dl id="frequencyStats" class="readouts" aria-live="polite"></dl>
+</main>
+<script src="lab.js"></script>
+<script>
+function drawPhase(values) {
+  const svg = byId("phase");
+  const center = [180, 116], radius = 83;
+  svg.setAttribute("viewBox", "0 0 360 240");
+  svg.replaceChildren(
+    svgEl("circle", {cx: center[0], cy: center[1], r: radius, fill: "none", stroke: grid, "stroke-width": 2}),
+    svgEl("line", {x1: 72, x2: 288, y1: center[1], y2: center[1], stroke: muted}),
+    svgEl("line", {x1: center[0], x2: center[0], y1: 15, y2: 216, stroke: grid}),
+    svgEl("text", {x: 291, y: 120, fill: muted, "font-size": 14}, "cos φ"),
+  );
+  for (const [angle, color, dash] of values) {
+    const end = [center[0] + radius * Math.cos(angle), center[1] - radius * Math.sin(angle)];
+    svg.append(svgEl("line", {x1: center[0], y1: center[1], x2: end[0], y2: end[1], stroke: color,
+      "stroke-width": 3, "stroke-dasharray": dash}),
+      svgEl("circle", {cx: end[0], cy: end[1], r: 4, fill: color}));
+  }
+}
+
+function render() {
+  const base = +byId("base").value, k = +byId("pair").value, scale = +byId("scale").value;
+  const originalLength = 8192;
+  const omega = frequencies(base, k, scale, originalLength);
+  const wavelength = omega.map(w => 2 * Math.PI / w);
+  const domain = byId("range").value;
+  const end = domain === "window" ? originalLength * scale : domain === "local" ? 64 : 2 * wavelength[0];
+  const distance = end * +byId("distance").value / 1000;
+  const strength = byId("amplitude").value === "on" ? (1 + .1 * Math.log(scale)) ** 2 : 1;
+  const colors = [blue, teal, red], dash = ["", "7 4", "2 4"];
+  // At high frequencies the window view cannot resolve each oscillation on screen.
+  const limit = 45;
+  const series = omega.map((w, i) => {
+    const cycles = end / wavelength[i];
+    const gain = i === 2 ? strength : 1;
+    return {color: colors[i], dash: dash[i], points: cycles > limit ? [] :
+      Array.from({length: 721}, (_, n) => [n / 720 * end, gain * Math.cos(n / 720 * end * w)])};
+  });
+  const envelope = series.flatMap((s, i) => s.points.length ? [] : [-1, 1].map(sign => {
+    const y = sign * (i === 2 ? strength : 1);
+    return {color: s.color, dash: "2 5", points: [[0, y], [end, y]]};
+  }));
+  byId("pairValue").textContent = k;
+  byId("distanceValue").textContent = fmt(distance) + " token";
+  byId("waveNote").textContent = envelope.length
+    ? "高频曲线在此范围内只画振幅边界。切换到「前两个原始波长」可分辨周期。游标与相位向量始终使用精确相位。"
+    : "点线为 YaRN，虚线为统一插值。重合的曲线代表当前频率对采用相同映射。";
+  chart(byId("wave"), [...series, ...envelope], {
+    xDomain: [0, end], yDomain: [-strength, strength],
+    xTicks: [0, .25, .5, .75, 1].map(x => end * x), yTicks: [-strength, 0, strength],
+    xTitle: "位置差 Δ（token）", yTitle: "点积",
+    xFormat: d => d >= 1000 ? Number((d / 1000).toPrecision(3)) + "k" : Number(d.toPrecision(3)).toString(),
+    cursor: {x: distance, values: omega.map((w, i) => ({color: colors[i], y: (i === 2 ? strength : 1) * Math.cos(distance * w)}))},
+  });
+  const spectrum = [0, 1, 2].map(i => ({color: colors[i], dash: dash[i], points: Array.from({length: 32}, (_, j) => {
+    const w = frequencies(base, j, scale, originalLength);
+    return [j, w[i] / w[0]];
+  })}));
+  chart(byId("bands"), spectrum, {
+    xDomain: [0, 31], yDomain: [0, 1], xTicks: [0, 8, 16, 24, 31], yTicks: [0, .5, 1],
+    xTitle: "频率索引 k", yTitle: "ω′ / ω", width: 360, cursor: {x: k},
+  });
+  drawPhase(omega.map((w, i) => [distance * w, colors[i], dash[i]]));
+  readouts(byId("frequencyStats"), [
+    ["原始频率 · rad/token", omega[0].toExponential(3)], ["PI 频率 · rad/token", omega[1].toExponential(3)],
+    ["原始波长 · token", fmt(wavelength[0])], ["PI 波长 · token", fmt(wavelength[1])],
+    ["YaRN 温度乘数 · 点积", fmt(strength)],
+  ]);
+}
+document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", render));
+render();
+watchChartWidth(render);
+</script>
+</html>

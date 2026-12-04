@@ -35,7 +35,7 @@
 | **大纲** | **小结** | **链接** | **状态** |
 | --- | --- | --- | --- |
 |  | 2.1 Transformer 基本原理 (DONE) | [正文](01-Foundations/02-ModelArchitecture/01-TransformerBase/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/01-TransformerBase/reference.md)&nbsp;·&nbsp;[课件&nbsp;×2](01-Foundations/02-ModelArchitecture/01-TransformerBase/) | 有正文 |
-|  | 2.2 Tokenization 与位置编码 | [正文](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/reference.md)&nbsp;·&nbsp;[课件&nbsp;×2](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/) | 有正文 |
+|  | 2.2 Tokenization 与位置编码 (DONE) | [正文](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/reference.md)&nbsp;·&nbsp;[课件&nbsp;×2](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/) | 有正文 |
 |  | 2.3 大模型生成范式 (DONE) | [正文](01-Foundations/02-ModelArchitecture/03-TrainingObjectives/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/03-TrainingObjectives/reference.md) | 有正文 |
 |  | 2.4 Attention 架构演进 (DONE) | [正文](01-Foundations/02-ModelArchitecture/04-AttentionVariants/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/04-AttentionVariants/reference.md)&nbsp;·&nbsp;[课件&nbsp;×1](01-Foundations/02-ModelArchitecture/04-AttentionVariants/) | 有正文 |
 |  | 2.5 Linear Attention 与混合架构 (DONE) | [正文](01-Foundations/02-ModelArchitecture/05-LinearAttention/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/05-LinearAttention/reference.md)&nbsp;·&nbsp;[课件&nbsp;×1](01-Foundations/02-ModelArchitecture/05-LinearAttention/) | 有正文 |
