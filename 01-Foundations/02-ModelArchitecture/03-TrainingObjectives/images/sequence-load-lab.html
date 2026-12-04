@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLMSys 序列负载仿真</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: white; color: #18283a; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 78rem; margin: auto; padding: .8rem; }
+  h1 { font-size: 1.28rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1rem; margin: 0 0 .5rem; }
+  p { margin: .35rem 0 .65rem; color: #43566a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; }
+  label { display: block; font-weight: 550; }
+  select, input { display: block; width: 100%; margin-top: .25rem; padding: .32rem; background: #fff;
+    border: 1px solid #8799aa; border-radius: .3rem; color: #18283a; font: inherit; }
+  select:focus-visible, input:focus-visible { outline: 3px solid #2678b8; outline-offset: 2px; }
+  section { margin-top: .85rem; padding: .75rem; border: 1px solid #c7d4df; border-radius: .5rem; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .22rem .7rem; margin: 0; }
+  dt, dd { margin: 0; }
+  dd, output { font-variant-numeric: tabular-nums; }
+  .chart { list-style: none; padding: 0; margin: 0; }
+  .chart li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) 4.5rem; gap: .45rem; align-items: center; margin: .25rem 0; }
+  .track { height: .62rem; background: #eef3f7; border-radius: .4rem; }
+  .bar { display: block; height: 100%; background: #2678b8; border-radius: inherit; }
+
+  .diagram { margin: .65rem 0; background: #f5f8fb; border: 1px solid #c7d4df;
+    border-radius: .35rem; padding: .48rem; }
+  .diagram-caption { font-size: .84rem; margin: .15rem 0 .36rem; }
+  .lane { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: .32rem; }
+  .node { display: inline-flex; justify-content: center; align-items: center; min-width: 2rem;
+    padding: .23rem .38rem; border: 1px solid #829caf; border-radius: .24rem; background: #dcecf9;
+    text-align: center; font-size: .84rem; color: #18283a; }
+  .node.aux { background: #fbe9d3; border-color: #b68149; }
+  .node.out { background: #dff0e7; border-color: #679783; }
+  .node.muted { background: #edf0f3; }
+  .vertical { text-align: center; color: black; line-height: 1.2; }
+  .branch-grid { display: grid; gap: .25rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .branch-grid > div { display: grid; gap: .12rem; }
+  .block-demo { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; justify-content: center; }
+  .block-demo > span.node { max-width: 100%; overflow-wrap: anywhere; }
+</style>
+<main id="lab">
+  <h1>语言建模与生成范式仿真</h1>
+  <p>参考模型沿用 LLMSys V1.2。序列长度固定为 8,192，预测模块、接受概率与轮耗时采用教学设定。</p>
+  <section>
+    <h2>A. 预测目标与监督密度</h2>
+    <div class="grid">
+      
+      <label>观察哪种训练路径
+        <select id="objective"><option value="ntp">NTP</option><option value="mtp" selected>Parallel MTP</option><option value="mlm">MLM</option></select>
+      </label>
+      <label>MTP 总预测跨度 K（含 NTP）
+        <select id="span"><option>1</option><option>2</option><option selected>4</option><option>8</option></select>
+      </label>
+      <label>MLM 监督选位比例 <output id="mask-readout" for="mask"></output>
+        <input id="mask" type="range" min="0" max="100" step="1" value="15">
+      </label>
+    </div>
+    <div class="diagram" id="objective-structure" aria-label="当前训练目标的 Backbone 与预测分支"></div>
+    <ul class="chart" id="supervision" aria-label="每序列有效监督对"></ul>
+    <p id="density" aria-live="polite"></p>
+  </section>
+  <section>
+    <h2>B. 词表、预测头与训练成本</h2>
+    <div class="grid">
+      <label>参考模型
+        <select id="model"><option value="dense">LLMSys-50B Dense</option><option value="moe">LLMSys-500B-A40B</option></select>
+      </label>
+      <label>第二偏移词表头
+        <select id="sharing"><option value="shared">复用主 LM Head</option><option value="independent">独立词表头</option></select>
+      </label>
+    </div>
+    <div class="diagram" id="model-structure" aria-label="当前参考模型的 Backbone 与词表头结构"></div>
+    <dl aria-live="polite">
+      <dt>主 LM Head BF16 权重</dt><dd id="head-size"></dd>
+      <dt>第二偏移新增参数</dt><dd id="parameters"></dd>
+      <dt>第二偏移训练矩阵乘</dt><dd id="flops"></dd>
+      <dt>第二偏移 BF16 logits 完整物化</dt><dd id="memory"></dd>
+    </dl>
+  </section>
+  <section>
+    <h2>C. 生成轮次与理论盈亏平衡</h2>
+    <div class="grid">
+      <label>每个生成块的大小
+        <select id="block"><option>1</option><option>2</option><option selected>4</option><option>8</option></select>
+      </label>
+      <label>块内评分轮次
+        <select id="refine"><option selected>1</option><option>2</option><option>3</option><option>4</option></select>
+      </label>
+    </div>
+    <div class="diagram" id="block-structure" aria-label="前两个生成块的顺序与块内评分路径"></div>
+    <dl aria-live="polite">
+      <dt>输出预算</dt><dd>128 Token</dd>
+      <dt>逐 Token 顺序轮次</dt><dd>128</dd>
+      <dt>块级顺序评分轮次</dt><dd id="rounds"></dd>
+      <dt>块级累计评分位置</dt><dd id="positions"></dd>
+    </dl>
+    <hr>
+    <div class="grid">
+      <label>草稿长度 K
+        <select id="draft"><option>1</option><option>2</option><option>4</option><option selected>8</option></select>
+      </label>
+      <label>每位的条件接受率 <output id="p-readout" for="acceptance"></output>
+        <input id="acceptance" type="range" min="0" max="100" step="1" value="73">
+      </label>
+      <label>整轮耗时比 <output id="c-readout" for="cost"></output>
+        <input id="cost" type="range" min="1" max="8" step="0.05" value="1.3">
+      </label>
+    </div>
+    <div class="diagram" id="draft-structure" aria-label="草稿位置与连续前缀接受概率"></div>
+    <dl aria-live="polite">
+      <dt>期望每轮提交 Token</dt><dd id="commit"></dd>
+      <dt>理论吞吐倍率</dt><dd id="speed"></dd>
+      <dt>盈亏平衡的整轮耗时比</dt><dd id="threshold"></dd>
+    </dl>
+    <p>草稿收益按稳态估算，每轮含一个校正或奖励 Token，忽略 EOS 和有限输出预算。上方 128 Token 只用于轮次对照。</p>
+  </section>
+</main>
+<script>
+  const sequence = 8192;
+  const budget = 128;
+  const models = {
+    dense: { width: 6144, vocab: 248320, layout: ['GDN', 'GDN', 'GDN', 'Gated GQA'], repeats: 16 },
+    moe: { width: 6144, vocab: 131072, layout: ['DSA + MoE', 'DSA + MoE', 'DSA + MoE', 'DSA + MoE'], repeats: 12 }
+  };
+  const byId = (id) => document.getElementById(id);
+  const num = (id) => Number(byId(id).value);
+  const set = (id, text) => { byId(id).textContent = text; };
+  const format = (value, digits = 0) => value.toLocaleString('en-US', {
+    minimumFractionDigits: digits, maximumFractionDigits: digits
+  });
+  function labelsForSpan(length, span) {
+    const effective = Math.min(length, span);
+    return effective * length - effective * (effective + 1) / 2;
+  }
+  function commitsPerRound(drafts, acceptance) {
+    let survival = 1;
+    let commits = 1;
+    for (let step = 0; step < drafts; step++) {
+      survival *= acceptance;
+      commits += survival;
+    }
+    return commits;
+  }
+  function showSupervision(entries) {
+    const max = Math.max(...entries.map((entry) => entry[1]));
+    const items = entries.map(([name, number]) => {
+      const row = document.createElement('li');
+      const label = document.createElement('span');
+      label.textContent = name;
+      const track = document.createElement('span');
+      track.className = 'track';
+      track.setAttribute('aria-hidden', 'true');
+      const bar = document.createElement('span');
+      bar.className = 'bar';
+      bar.style.width = (100 * number / max) + '%';
+      track.append(bar);
+      const out = document.createElement('output');
+      out.textContent = format(number);
+      row.append(label, track, out);
+      return row;
+    });
+    byId('supervision').replaceChildren(...items);
+  }
+  function element(tag, text, style) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (style) node.className = style;
+    return node;
+  }
+  const box = (text, tone = '') => element('span', text, 'node ' + tone);
+  const caption = (text) => element('p', text, 'diagram-caption');
+  const arrow = () => element('div', '↓', 'vertical');
+  function lane(...nodes) {
+    const row = element('div', '', 'lane');
+    row.append(...nodes);
+    return row;
+  }
+  function showObjective(mode, span, mask) {
+    const plot = byId('objective-structure');
+    const masked = mode === 'mlm';
+    const count = Math.round(8 * mask / 100);
+    const order = [1, 4, 2, 6, 0, 3, 5, 7];
+    const selected = order.slice(0, count);
+    const input = [...'ABCDEFGH'].map((token, index) =>
+      box(masked && selected.includes(index) ? '[MASK]' : token,
+          masked && selected.includes(index) ? 'muted' : ''));
+    const targets = masked
+      ? selected.slice().sort((a,b) => a - b).map((index) => box('目标 ' + 'ABCDEFGH'[index], 'out'))
+      : Array.from({length:mode === 'mtp' ? span : 1}, (_,i) => box('Head +' + (i + 1), i === 0 ? 'out' : 'aux'));
+    plot.replaceChildren(caption(masked ? '8 个位置的 masking 示意' : '已知前缀与可用的预测 head'),
+      lane(...input), arrow(), lane(box(masked ? 'Bidirectional Backbone' : 'Causal Backbone')),
+      arrow(), lane(...(targets.length ? targets : [box('示意中没有监督位置','muted')])));
+  }
+  function showModel(model, independent, rows) {
+    const { width, vocab, layout, repeats } = model;
+    const plot = byId('model-structure');
+    const inputs = element('div', '', 'branch-grid');
+    const base = element('div');
+    base.append(box('主分支 · 偏移 +1','out'), arrow());
+    const auxiliary = element('div');
+    auxiliary.append(box('辅助线性层 · 偏移 +2','aux'), arrow());
+    inputs.append(base, auxiliary);
+    const head = 'LM Head ' + format(width) + ' × ' + format(vocab);
+    if (independent) {
+      base.append(box('主 ' + head,'out'), arrow(), box('下一 Token logits','out'));
+      auxiliary.append(box('独立 ' + head,'aux'), arrow(),
+        box('第二偏移 logits ' + format(rows) + ' × ' + format(vocab),'aux'));
+    }
+    const sharedOutputs = independent ? [] : [lane(box('共享 ' + head,'out')), arrow(),
+      lane(box('下一 Token logits','out'),box('第二偏移 logits ' + format(rows) + ' × ' + format(vocab),'aux'))];
+    const qualifier = repeats === 16 ? '每层使用 Dense FFN' : '每组由首层计算 Indexer，其余层复用索引';
+    plot.replaceChildren(caption('一组 Backbone 层 × ' + repeats + ' · ' + qualifier),
+      lane(...layout.map((name) => box(name))), arrow(),
+      lane(box('Backbone hidden state · d = ' + format(width))),
+      arrow(), inputs, ...sharedOutputs);
+  }
+  function showGeneration(block, rounds, drafts, acceptance) {
+    const groups = element('div', '', 'block-demo');
+    for (let group = 0; group < 2; group++) {
+      if (group) groups.append(element('span','→'));
+      const begin = group * block + 1;
+      const positions = block === 1 ? '位置 ' + begin : '位置 ' + begin + '–' + (begin + block - 1);
+      groups.append(box(positions + ' · 评分 ' + rounds + ' 轮','out'));
+    }
+    groups.append(element('span','→ …'));
+    byId('block-structure').replaceChildren(caption('块内并行评分，提交一个块后才能推进到下一块'),groups);
+    const positions = Array.from({length:drafts}, (_,j) => box(
+      '+' + (j + 1) + ' · ' + format(100 * acceptance ** (j + 1),1) + '%','aux'));
+    byId('draft-structure').replaceChildren(caption('草稿槽位与前缀接受概率'),
+      lane(box('Drafter'),element('span','→'),box('Target Model'),element('span','→'),box('提交前缀 + 1','out')),
+      lane(...positions));
+  }
+  function render() {
+    const ntp = sequence - 1;
+    const mtp = labelsForSpan(sequence, num('span'));
+    const mlm = Math.round(sequence * num('mask') / 100);
+    showSupervision([['NTP',ntp],['MTP',mtp],['MLM',mlm]]);
+    showObjective(byId('objective').value, num('span'), num('mask'));
+    set('mask-readout', num('mask') + '%');
+    set('density', 'MTP / NTP 监督对数量 ' + format(mtp / ntp, 3) + '×，柱长表示监督对数量。');
+    const model = models[byId('model').value];
+    const { width, vocab } = model;
+    const independent = byId('sharing').value === 'independent';
+    const rows = sequence - 2;
+    showModel(model, independent, rows);
+    set('head-size', format(2 * width * vocab / 2 ** 30, 3) + ' GiB');
+    set('parameters', format(width * (width + (independent ? vocab : 0)) / 1e6, 2) + 'M');
+    set('flops', format(6 * rows * width * (width + vocab) / 1e12, 2) + ' TFLOPs');
+    set('memory', format(2 * rows * vocab / 2 ** 30, 3) + ' GiB');
+    set('rounds', format(Math.ceil(budget / num('block')) * num('refine')));
+    set('positions', format(budget * num('refine')));
+    const acceptance = num('acceptance') / 100;
+    showGeneration(num('block'), num('refine'), num('draft'), acceptance);
+    const commits = commitsPerRound(num('draft'), acceptance);
+    set('p-readout', num('acceptance') + '%');
+    set('c-readout', format(num('cost'), 2) + '×');
+    set('commit', format(commits, 3));
+    set('speed', format(commits / num('cost'), 2) + '×');
+    set('threshold', format(commits, 3) + '×');
+  }
+  function sendHeight() {
+    if (window.parent !== window) window.parent.postMessage({
+      type: 'llmsys-sequence-height', height: Math.ceil(byId('lab').getBoundingClientRect().height)
+    }, '*');
+  }
+  byId('lab').addEventListener('input', render);
+  byId('lab').addEventListener('change', render);
+  new ResizeObserver(sendHeight).observe(byId('lab'));
+  window.addEventListener('message', (event) => {
+    if (event.source === window.parent && event.data === 'llmsys-sequence-measure') sendHeight();
+  });
+  render();
+</script>
+</html>

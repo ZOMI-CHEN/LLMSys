@@ -346,7 +346,7 @@ for (const frame of labs) {
 
 ## 总结与思考
 
-Attention 架构优化的核心，是用更低的代价保留模型仍需查阅的历史信息。GQA 和 MLA 改变每个位置存什么，SWA、MoBA 和 DSA 决定当前 Query 读哪些位置，CSA 和 HCA 改变远处历史能以多细的粒度被检索，CLA、YOCO 和 IndexShare 则让不同层复用 KV 或检索结果。每种选择都改变了成本的落点：更窄的 KV 可以省下缓存和访存，MLA 的 latent 运算却可能增加每对 Query–Key 的计算量。稀疏访问能显著减少主 Attention 的配对，Indexer 仍可能扫描整段历史。
+缩小 KV 宽度能节省缓存容量和读取量，但 MLA 吸收投影后，每次 Query 与 Key 配对的计算量可能增加。限制访问范围能减少主 Attention 的计算，动态选址仍可能扫描整个前缀。把多个 Token 聚合成一个摘要能缩小历史库，但能否找回远处的细节，取决于摘要保留了什么。跨层共享能减少缓存副本或 Indexer 调用，各层仍需用自己的 Query 计算 Attention。这些取舍在 Prefill 和 Decode 中各有侧重。
 
 ## 参考与引用
 

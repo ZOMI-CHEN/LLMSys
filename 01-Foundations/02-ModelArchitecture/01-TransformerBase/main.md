@@ -6,12 +6,6 @@
 By ZOMI
 :::
 
-
-
-
-
-解读 by: [lwh]
-
 深度学习的浪潮中，**Transformer** 是改变自然语言处理（NLP）乃至整个人工智能领域格局的关键技术。从最初的 RNN、LSTM，到如今的 GPT、LLaMA、Qwen 等大型语言模型（LLM），Transformer 架构已经成为一切智能系统的核心。本文将系统介绍 Transformer 的发展逻辑、核心结构以及其在 BERT 与 GPT 中的演化，并讨论其在大模型生态中的重要影响。
 
 
