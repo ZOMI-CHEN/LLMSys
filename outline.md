@@ -34,7 +34,7 @@
 
 2.6 MoE 专家与稀疏激活 (DONE)（专家架构：Shared Expert、Routed Expert、Fine-grained Expert、LatentMoE；路由机制：Top-k、Hash Routing、Auxiliary-Loss-Free；总参数、激活参数与负载均衡）
 
-2.7 残差连接与循环计算（残差演进：Hyper-Connections、mHC、Attention Residuals；循环计算：Loop Transformer、Recurrent Depth、Adaptive Computation；参数共享与动态深度）
+2.7 残差连接与循环 Transformer (DONE)（残差演进：Hyper-Connections、mHC、Attention Residuals；循环计算：Loop Transformer、Recurrent Depth、Adaptive Computation；参数共享与动态深度）
 
 2.8 扩散语言模型（Masked Diffusion、Block Diffusion、Iterative Refinement；并行去噪、非自回归生成；LLaDA、Mercury、Seed Diffusion）
 

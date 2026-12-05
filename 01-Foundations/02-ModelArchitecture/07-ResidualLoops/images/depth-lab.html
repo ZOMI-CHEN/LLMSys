@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>残差与循环深度仿真</title>
+<style>
+:root{font:16px/1.5 Helvetica,Arial,sans-serif;color:#19232d;color-scheme:light}
+*{box-sizing:border-box}
+body{background:white;margin:0;padding:0 .18rem .3rem}
+section{padding:1rem 0;border-top:1px solid #d9e0e5}
+h1,h2{margin:0 0 .5rem;line-height:1.25}h1{font-size:1.4rem}h2{font-size:1.18rem}
+p{margin:.4rem 0}.controls{display:flex;gap:.5rem .85rem;flex-wrap:wrap;margin:.75rem 0}
+label{font-size:.91rem;display:grid;gap:.2rem}
+select{max-width:100%;font:inherit;color:inherit;border:1px solid #aab7c3;border-radius:.25rem;padding:.32rem;background:white}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:.5rem 0;font-size:.88rem}
+td,th{text-align:right;padding:.32rem .22rem;border-bottom:1px solid #dfe5ea;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}.note{color:#455867;font-size:.88rem}
+svg{display:block;width:100%;height:auto;max-height:18rem}
+.plot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem}
+.lattice{display:grid;gap:.3rem;margin:.5rem 0}.lattice div{display:grid;grid-template-columns:1.7rem repeat(8,minmax(0,1fr));gap:.22rem;align-items:center;text-align:center;font-size:.8rem}
+.lattice span{min-height:1.25rem;border-radius:.16rem;background:#f0f2f4}.lattice .run{background:#a8d6bb;color:#15372a}
+
+section{margin-top:1.15rem;padding:.95rem;border:1px solid #dce5ec;border-radius:.65rem}
+body>h1,body>p,body>.controls{margin-left:.12rem}
+h2{color:#142d46}.plot{align-items:start}
+.chart{padding:.65rem;border:1px solid #dce5ec;border-radius:.48rem;background:#fbfdff;margin:.65rem 0}
+.chart h3{font-size:.96rem;margin:0 0 .36rem}
+.legend{display:flex;gap:.45rem 1rem;flex-wrap:wrap;margin:.35rem 0;font-size:.82rem;color:#455867}
+.legend span:before{content:"";display:inline-block;width:.65rem;height:.65rem;margin-right:.35rem;border-radius:.13rem;background:var(--swatch)}
+.probe{display:grid;grid-template-columns:minmax(7rem,1fr) 2fr;align-items:center;gap:.5rem}
+.probe input{width:100%;margin:0;accent-color:#23579b}.probe output{font-variant-numeric:tabular-nums;color:#233b52}
+#historyChart,#roundChart{cursor:crosshair;touch-action:pan-y}
+.structure{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem;margin:.8rem 0}
+.structure h3{font-size:.92rem;margin:0 0 .22rem}
+.layerrow{display:grid;grid-template-columns:3.15rem repeat(4,minmax(0,1fr));gap:.2rem;margin:.24rem 0;font-size:.73rem;text-align:center;align-items:center}
+.layerrow span{padding:.32rem .07rem;border-radius:.22rem;background:#deebf8;color:#183d61}.layerrow .gqa{background:#e1f1e6;color:#155037}.layerrow .indexer{background:#f7e9c3;color:#5d4700}
+.layerrow .quiet{opacity:.64}.structure .active{outline:2px solid #245abd;outline-offset:1px;border-radius:.24rem}
+fieldset.round-choice{display:flex;gap:.35rem;flex-wrap:wrap;border:none;padding:0;margin:.25rem 0}
+.round-choice legend{font-size:.83rem;color:#455867}
+.round-choice button{font:inherit;font-size:.85rem;border:1px solid #aab7c3;background:white;color:#223d58;border-radius:.3rem;padding:.2rem .55rem;cursor:pointer}
+.round-choice button[aria-pressed=true]{background:#e1edff;border-color:#245abd;color:#143e7d}
+.pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.4rem;margin:.7rem 0}
+.pills p{margin:0;padding:.4rem .55rem;border-radius:.32rem;background:#edf3f8;font-size:.82rem}
+.pills b{display:block;font-size:1.04rem;color:#123b65}
+@media(max-width:420px){section{padding:.6rem}.chart{padding:.3rem}.probe{grid-template-columns:1fr}.layerrow{font-size:.67rem}}
+</style>
+</head>
+<body>
+<h1>残差与循环深度仿真</h1>
+<p class="note">LLMSys V1.2 教学算例。上下文长度包含本步可见位置，权重 B 为十亿参数，GiB 为二进制容量。</p>
+<div class="controls">
+<label>基准模型<select id="model"><option value="dense">LLMSys-50B Dense</option><option value="moe">LLMSys-500B-A40B</option></select></label>
+<label>上下文<select id="length"><option value="8192">8K</option><option value="32768" selected>32K</option></select></label>
+</div>
+<section aria-labelledby="a">
+<h2 id="a">A. Prefill 残差历史</h2>
+<div class="controls">
+<label>流数<select id="streams"><option>2</option><option selected>4</option><option>8</option></select></label>
+<label>子层每块<select id="blockSize"><option>2</option><option selected>8</option><option>16</option><option>32</option></select></label>
+</div>
+<div id="aOut"></div>
+</section>
+<section aria-labelledby="b">
+<h2 id="b">B. Decode 权重、计算与状态</h2>
+<div class="controls">
+<label>控制变量<select id="mode"><option value="fixed-depth">固定执行深度</option><option value="fixed-weights">固定唯一权重</option></select></label>
+<label>核心轮数<select id="rounds"><option>1</option><option selected>2</option><option>4</option></select></label>
+<label>活跃序列<select id="batch"><option>32</option><option>128</option><option>256</option></select></label>
+<label>教学窗口<select id="window"><option>128</option><option selected>512</option><option>2048</option></select></label>
+</div>
+<div id="bOut"></div>
+</section>
+<section aria-labelledby="c">
+<h2 id="c">C. 同均值的不同轮次分布</h2>
+<div class="controls"><label>循环轮数分布<select id="distribution"><option value="tail">长尾 · 2, 2, 3, 3, 4, 4, 6, 8</option><option value="flat">集中 · 4, 4, 4, 4, 4, 4, 4, 4</option></select></label></div>
+<div id="cOut"></div>
+</section>
+<script src="depth-lab-model.js"></script>
+<script>
+const controls = Array.from(document.querySelectorAll("select"));
+const read = (id) => document.getElementById(id).value;
+const show = (id, html) => document.getElementById(id).innerHTML = html;
+const fmt = (n, digits = 3) => n.toFixed(digits);
+function table(headers, rows) {
+  return '<table><thead><tr>' + headers.map((v) => '<th scope="col">'+v+'</th>').join("") +
+    '</tr></thead><tbody>' + rows.map(([label, ...values]) =>
+      '<tr><th scope="row">'+label+'</th>'+values.map((v) => '<td>'+v+'</td>').join('')+'</tr>'
+    ).join('')+'</tbody></table>';
+}
+let depthProbe = 1;
+function lineChart(result) {
+  const count = result.positions;
+  const x = (j) => 40 + (j - 1)/(count-1)*290;
+  const y = (v) => 139-v/count*110;
+  const line = (data, color) => '<polyline points="'+data.map((v,i)=>x(i+1)+','+y(v)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.4"/>';
+  const ticks = [0, 0.25, .5, .75, 1].map(f => {
+    const a = y(f*count);
+    return '<path d="M40 '+a+'H330" stroke="#dce5ee"/><text x="35" y="'+(a+3)+'" text-anchor="end">'+Math.round(f*count)+'</text>';
+  }).join("");
+  return '<svg id="historyChart" viewBox="0 0 355 171" role="img" aria-label="每个残差位置读取的候选数" font-family="Helvetica,Arial" font-size="11">'+
+    ticks+line(result.full,"#245abd")+line(result.block,"#087447")+
+    '<path id="historyGuide" d="" stroke="#62778a" stroke-dasharray="3 3"/><circle id="fullMark" r="4" fill="#245abd"/><circle id="blockMark" r="4" fill="#087447"/>'+
+    '<text x="40" y="154">1</text><text x="330" y="154" text-anchor="end">'+count+'</text><text x="180" y="168" text-anchor="middle">残差位置</text></svg>';
+}
+function setProbe(result, selected) {
+  depthProbe = Math.max(1,Math.min(result.positions,selected));
+  const x = 40 + (depthProbe - 1)/(result.positions-1)*290;
+  const full = result.full[depthProbe-1];
+  const block = result.block[depthProbe-1];
+  document.getElementById("historyGuide").setAttribute("d","M"+x+" 29V139");
+  for(const [id,value] of [["fullMark",full],["blockMark",block]]) {
+    const mark = document.getElementById(id);
+    mark.setAttribute("cx",x);
+    mark.setAttribute("cy",139-value/result.positions*110);
+  }
+  document.getElementById("historySlider").value=depthProbe;
+  document.getElementById("historyValue").textContent="第 "+depthProbe+" 个位置 · Full "+full+" 项 / Block "+block+" 项";
+}
+function historyMap(result) {
+  const points = 32;
+  const size = 3.3;
+  const panels = [[result.full, "Full", "#245ABD"], [result.block, "Block", "#087447"]];
+  const tiles = panels.map(([history, name, color], panel) => {
+    const left = 48 + 166 * panel;
+    const rows = Array.from({length:points}, (_, row) => {
+      const count = history[Math.floor(row * (history.length - 1) / (points - 1))];
+      const width = count / history.length * points * size;
+      return '<rect x="'+left+'" y="'+(31 + row*size)+'" width="'+width+'" height="2.7" fill="'+color+'"/>';
+    }).join("");
+    return '<text x="'+(left+53)+'" y="21" text-anchor="middle">'+name+'</text>'+
+      '<rect x="'+left+'" y="31" width="'+points*size+'" height="'+points*size+'" fill="#f0f3f7"/>'+rows;
+  }).join("");
+  return '<svg viewBox="0 0 355 168" role="img" aria-label="深度与候选读取热图。每行是抽样深度，色带表示读取的候选索引。" font-family="Helvetica,Arial" font-size="11">'+
+    tiles+'<text x="42" y="41" text-anchor="end">浅</text><text x="42" y="136" text-anchor="end">深</text><text x="185" y="157" text-anchor="middle">候选索引 · 两图同尺度</text></svg>';
+}
+function roundPlot(model, length, batch, fixedDepth, windowSize, rounds) {
+  const samples=[1,2,4].map(r=>loop(model,length,batch,r,fixedDepth,windowSize));
+  const series=[
+    ["主干参数","#245abd",q=>q.params/q.baseParams],
+    ["每 token 算量","#966000",q=>q.ops/q.baseOps],
+    ["每序列状态","#087447",q=>q.perSequence/q.baselineGiB],
+  ];
+  if(model==="moe") series.push(["混合 KV 状态","#98465e",q=>q.hybrid.shared/q.baselineGiB]);
+  const maximum=Math.max(1,...series.flatMap(([, ,value])=>samples.map(value)));
+  const top=Math.ceil(maximum*2)/2;
+  const x=i=>54+133*i, y=v=>130-v/top*106;
+  const rules=Array.from({length:5},(_,i)=>top*i/4).map(t=>
+    '<path d="M54 '+y(t)+'H320" stroke="#dce5ee"/><text x="50" y="'+(y(t)+3)+'" text-anchor="end">'+Math.round(t*100)+'%</text>'
+  ).join("");
+  const plotted=series.map(([,color,value],seriesIndex)=>{
+    const points=samples.map((q,i)=>[x(i),y(value(q))]);
+    return '<polyline points="'+points.map(p=>p.join(",")).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="2.5"'+(seriesIndex===2?' stroke-dasharray="6 4"':"")+'/>'+
+      points.map(([a,b],i)=>'<circle cx="'+a+'" cy="'+b+'" r="'+([1,2,4][i]===rounds?5:3)+'" fill="'+color+'" stroke="white"><title>'+[1,2,4][i]+' 轮 · '+fmt(value(samples[i])*100,1)+'%</title></circle>').join("");
+  }).join("");
+  return '<div class="chart"><h3>循环轮数与成本 · 基准 = 100%</h3><div class="legend">'+series.map(([label,color])=>'<span style="--swatch:'+color+'">'+label+'</span>').join("")+'</div>'+
+    '<svg id="roundChart" viewBox="0 0 355 157" role="img" aria-label="一轮、两轮和四轮的参数、计算与状态曲线" font-family="Helvetica,Arial" font-size="11">'+rules+plotted+
+    [1,2,4].map((r,i)=>'<text x="'+x(i)+'" y="149" text-anchor="middle">'+r+' 轮</text>').join("")+'</svg><p class="note">横轴按倍增轮数排列。逻辑状态用虚线，便于辨认近似重合的曲线。</p>'+
+    '<fieldset class="round-choice"><legend>选择曲线读数与执行位置</legend>'+[1,2,4].map(r=>'<button type="button" data-round="'+r+'" aria-pressed="'+(rounds===r)+'">'+r+' 轮</button>').join("")+'</fieldset></div>';
+}
+function layerSketch(model, result, rounds) {
+  const dense=model==="dense";
+  const labels=dense?["GDN","GDN","GDN","GQA"]:["DSA+索引","DSA","DSA","DSA"];
+  const row=(rowLabel,extra="")=>'<div class="layerrow '+extra+'"><b>'+rowLabel+'</b>'+
+    labels.map((label,i)=>'<span class="'+(dense&&i===3?"gqa":!dense&&i===0?"indexer":"")+'">'+label+'</span>').join("")+'</div>';
+  return '<div class="structure"><div><h3>唯一权重 · '+result.uniqueLayers/4+' 组</h3>'+row("组内排列")+
+    '<p class="note">同构组由四个执行位置组成。每轮复用这些权重。</p></div>'+
+    '<div><h3>逻辑执行 · '+result.executedLayers+' 层</h3>'+
+    Array.from({length:rounds},(_,i)=>row("第 "+(i+1)+" 轮",i+1===rounds?"active":"")) .reverse().join("")+
+    '<p class="note">从下向上执行。每行代表完整核心的一轮，格子展示其中一组的四个位置。</p></div></div>';
+}
+function render() {
+  const model = read("model");
+  const s = Number(read("length"));
+  const rounds = Number(read("rounds"));
+  const batch = Number(read("batch"));
+  const r = residual(model, s, Number(read("streams")), Number(read("blockSize")));
+  const b = loop(model, s, batch, rounds, read("mode")==="fixed-depth", Number(read("window")));
+  show("aOut", '<div class="chart"><h3>读取的候选数</h3><div class="legend"><span style="--swatch:#245abd">Full AttnRes</span><span style="--swatch:#087447">Block AttnRes</span></div>'+lineChart(r)+
+    '<div class="probe"><label>深度游标<input type="range" id="historySlider" min="1" max="'+r.positions+'" value="'+depthProbe+'"></label><output id="historyValue" for="historySlider"></output></div></div>'+
+    '<div class="plot">'+table(["方法","驻留 GiB","读 GiB"],
+    ["Standard","HC / mHC","Full AttnRes","Block AttnRes"].map((name,i)=>[name,fmt(r.capacity[i]),fmt(r.reads[i])]))+
+    historyMap(r)+'</div><p class="note">Batch 1。多流读量只计朴素 A/M 混合读取，聚合历史按每次查询的候选向量计。</p>');
+  const slider=document.getElementById("historySlider");
+  slider.addEventListener("input",()=>setProbe(r,Number(slider.value)));
+  const history=document.getElementById("historyChart");
+  const follow=event=>{
+    const matrix=history.getScreenCTM();
+    if(!matrix)return;
+    const cursor=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+    setProbe(r,1+Math.round((cursor.x-40)/290*(r.positions-1)));
+  };
+  history.addEventListener("pointermove",event=>{if(event.pointerType==="mouse") follow(event);});
+  history.addEventListener("click",follow);
+  setProbe(r,depthProbe);
+  const rows = [
+    ["独立层 / 执行层", b.baselineLayers+" / "+b.baselineLayers,b.uniqueLayers+" / "+b.executedLayers],
+    ["主干参数 B",fmt(b.baseParams/1e9),fmt(b.params/1e9)],
+    ["工作量 TFLOP / token",fmt(b.baseOps/1e12,4),fmt(b.ops/1e12,4)],
+    ["每序列状态 GiB",fmt(b.baselineGiB),fmt(b.perSequence)],
+    ["全 Batch 状态 GiB",fmt(batch*b.baselineGiB),fmt(b.batchState)],
+  ];
+  let detail = '<p class="note">状态分项（GiB / 序列） '+Object.entries(b.states).map(([k,value])=>({gqa:"GQA KV",recurrent:"GDN 递归",conv:"GDN 卷积",dsa:"DSA 主 KV",index:"Indexer key"}[k])+" "+fmt(value)).join("，")+'。</p>';
+  if (b.hybrid) detail += '<p class="note">独立 DSA 教学布局。逐轮状态 '+fmt(b.hybrid.full)+' GiB，首轮全历史加本轮窗口 '+fmt(b.hybrid.shared)+' GiB。复用首轮 Indexer 省下 '+fmt(b.hybrid.savedIndexOps/1e9,2)+' GFLOP / token 的估算投影与评分。</p>';
+  show("bOut", '<div class="pills"><p>独立主干参数<b>'+fmt(b.params/1e9)+' B</b></p><p>每 token 算量<b>'+fmt(b.ops/1e12,4)+' TFLOP</b></p><p>每序列逻辑状态<b>'+fmt(b.perSequence)+' GiB</b></p></div>'+
+    layerSketch(model,b,rounds)+roundPlot(model,s,batch,read("mode")==="fixed-depth",Number(read("window")),rounds)+
+    table(["计量项","基准","循环变体"],rows)+detail);
+  const chooseRound=(round,keepFocus)=>{
+    document.getElementById("rounds").value=round;
+    render();
+    if(keepFocus) document.querySelector('[data-round="'+round+'"]').focus({preventScroll:true});
+  };
+  document.querySelectorAll("[data-round]").forEach(button=>button.addEventListener("click",()=>chooseRound(button.dataset.round,true)));
+  const roundChart=document.getElementById("roundChart");
+  roundChart.addEventListener("click",event=>{
+    const matrix=roundChart.getScreenCTM();
+    if(!matrix)return;
+    const x=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()).x;
+    const index=Math.max(0,Math.min(2,Math.round((x-54)/133)));
+    chooseRound(String([1,2,4][index]),false);
+  });
+  const depths = read("distribution")==="tail" ? [2,2,3,3,4,4,6,8] : Array(8).fill(4);
+  const d = dynamic(depths);
+  const legend = '<div><strong>轮</strong>'+Array.from({length:8},(_,i)=>'<strong>'+(i+1)+'</strong>').join("")+'</div>';
+  const grid = depths.map((depth,i)=>'<div><strong>'+(i+1)+'</strong>'+Array.from({length:8},(_,j)=>
+    '<span class="'+(j<depth?"run":"")+'" aria-label="'+(j<depth?"执行":"空槽")+'">'+(j<depth?"●":"·")+'</span>').join("")+'</div>').join("");
+  show("cOut", '<p>均值 <strong>'+d.mean+'</strong> 轮，最长 <strong>'+d.longest+'</strong> 轮。有效 <strong>'+d.used+
+    '</strong> 次，锁步空槽 <strong>'+d.empty+'</strong>，槽位利用率 <strong>'+fmt(100*d.fill,0)+'%</strong>。</p>'+
+    '<div class="lattice" role="img" aria-label="八条请求的轮次活动图">'+legend+grid+'</div>'+
+    '<p class="note">每轮活跃请求 '+d.active.join("、")+'。紧凑执行需要调整活动集合 '+d.reorders+' 次。</p>');
+  reportHeight();
+}
+function reportHeight() {
+  if (window.parent !== window) window.parent.postMessage({depthLabHeight: document.body.scrollHeight + 6}, "*");
+}
+controls.forEach((select) => select.addEventListener("change",render));
+new ResizeObserver(reportHeight).observe(document.body);
+render();
+</script>
+</body>
+</html>

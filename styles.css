@@ -646,3 +646,55 @@ footer.footer { display: none; }
 #quarto-document-content figure > figcaption {
   text-align: center;
 }
+
+.llmsys-video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+  margin-block: .8rem 1.2rem;
+}
+
+.llmsys-video-card {
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: .45rem;
+  background: var(--llmsys-active);
+}
+
+.llmsys-video-card :is(iframe, button, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+}
+
+.llmsys-video-card button {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+}
+.llmsys-video-card button:focus-visible { outline-offset: -3px; }
+.llmsys-video-card img { object-fit: cover; }
+.llmsys-video-card .bi {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  padding: .35em .5em;
+  background: #112521db;
+  color: white;
+  font-size: 1.45rem;
+}
+
+section.level2:has(> .llmsys-video-grid) { container-type: inline-size; }
+
+@container (max-width: 47rem) {
+  .llmsys-video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (max-width: 29rem) {
+  .llmsys-video-grid { grid-template-columns: minmax(0, 1fr); }
+}

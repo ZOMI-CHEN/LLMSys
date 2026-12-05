@@ -98,6 +98,8 @@ def kv_bytes(tokens: int, heads: int, width: int, bytes_per_value: int) -> int:
 
 普通代码块会高亮并带复制按钮。项目默认关闭构建时执行代码，所以 GitHub Actions 构建不依赖 Jupyter、CUDA 或训练环境。大视频适合托管在视频平台，页面中放嵌入或观看链接。 [Quarto 视频](https://quarto.org/docs/authoring/videos.html) · [Quarto 交叉引用](https://quarto.org/docs/authoring/cross-references.html)
 
+在 `## 本节视频` 下连续插入视频 `<iframe>`，页面会按正文可用宽度自动排成三列、两列或单列。可以给 iframe 写 `title` 和 `data-poster="封面图片地址"`，默认显示封面，点击后加载播放器。省略封面时直接使用平台播放器的预览画面。B 站嵌入默认关闭自动播放。
+
 ## 4. 提交到 GitHub
 
 目标仓库为 [ZOMI-CHEN/LLMSys](https://github.com/ZOMI-CHEN/LLMSys)。先检查远程是否已有分支。

@@ -23,7 +23,7 @@
 - [2.4 Attention 架构演进 (DONE)](01-Foundations/02-ModelArchitecture/04-AttentionVariants/reference.md)
 - [2.5 Linear Attention 与混合架构 (DONE)](01-Foundations/02-ModelArchitecture/05-LinearAttention/reference.md)
 - [2.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/02-ModelArchitecture/06-MoE/reference.md)
-- [2.7 残差连接与循环计算](01-Foundations/02-ModelArchitecture/07-ResidualLoops/reference.md)
+- [2.7 残差连接与循环 Transformer (DONE)](01-Foundations/02-ModelArchitecture/07-ResidualLoops/reference.md)
 - [2.8 扩散语言模型](01-Foundations/02-ModelArchitecture/08-DiffusionLM/reference.md)
 - [2.9 多模态大模型](01-Foundations/02-ModelArchitecture/09-Multimodal/reference.md)
 - [2.10 新架构与预测式学习](01-Foundations/02-ModelArchitecture/10-PredictiveArchitectures/reference.md)

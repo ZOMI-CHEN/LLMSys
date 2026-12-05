@@ -40,7 +40,7 @@
 |  | 2.4 Attention 架构演进 (DONE) | [正文](01-Foundations/02-ModelArchitecture/04-AttentionVariants/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/04-AttentionVariants/reference.md)&nbsp;·&nbsp;[课件&nbsp;×1](01-Foundations/02-ModelArchitecture/04-AttentionVariants/) | 有正文 |
 |  | 2.5 Linear Attention 与混合架构 (DONE) | [正文](01-Foundations/02-ModelArchitecture/05-LinearAttention/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/05-LinearAttention/reference.md)&nbsp;·&nbsp;[课件&nbsp;×1](01-Foundations/02-ModelArchitecture/05-LinearAttention/) | 有正文 |
 |  | 2.6 MoE 专家与稀疏激活 (DONE) | [正文](01-Foundations/02-ModelArchitecture/06-MoE/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/06-MoE/reference.md)&nbsp;·&nbsp;[课件&nbsp;×3](01-Foundations/02-ModelArchitecture/06-MoE/) | 有正文 |
-|  | 2.7 残差连接与循环计算 | [参考](01-Foundations/02-ModelArchitecture/07-ResidualLoops/reference.md) | 待补 |
+|  | 2.7 残差连接与循环 Transformer (DONE) | [正文](01-Foundations/02-ModelArchitecture/07-ResidualLoops/main.md) · [参考](01-Foundations/02-ModelArchitecture/07-ResidualLoops/reference.md) | 待补 |
 |  | 2.8 扩散语言模型 | [参考](01-Foundations/02-ModelArchitecture/08-DiffusionLM/reference.md) | 有资料 |
 |  | 2.9 多模态大模型 | [正文](01-Foundations/02-ModelArchitecture/09-Multimodal/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/09-Multimodal/reference.md)&nbsp;·&nbsp;[课件&nbsp;×1](01-Foundations/02-ModelArchitecture/09-Multimodal/) | 有正文 |
 |  | 2.10 新架构与预测式学习 | [正文](01-Foundations/02-ModelArchitecture/10-PredictiveArchitectures/main.md)&nbsp;·&nbsp;[参考](01-Foundations/02-ModelArchitecture/10-PredictiveArchitectures/reference.md)&nbsp;·&nbsp;[课件&nbsp;×2](01-Foundations/02-ModelArchitecture/10-PredictiveArchitectures/) | 有正文 |

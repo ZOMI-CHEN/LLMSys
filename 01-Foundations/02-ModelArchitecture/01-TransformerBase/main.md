@@ -339,7 +339,11 @@ Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示�
 
 ## 本节视频
 
-<iframe src="https://player.bilibili.com/player.html?isOutside=true&aid=1801208097&bvid=BV1rt421476q&cid=1455010750&p=1&as_wide=1&high_quality=1&danmaku=0&t=30&autoplay=0" width="100%" height="500" scrolling="no" border="0" frameborder="true" framespacing="0" allowfullscreen="true"> </iframe>
+<iframe title="Transformer 结构" data-poster="https://i2.hdslb.com/bfs/archive/60c82a97d44628a8bcfc6103dbe8af3906153480.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=1801208097&bvid=BV1rt421476q&cid=1455010750&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+
+<iframe title="Tokenizer 核心算法" data-poster="https://i0.hdslb.com/bfs/archive/a6de2d4e15b43e5cfda5e095f424d58e8e155278.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=114625194497651&bvid=BV16pTJz9EV4&cid=30319903448&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+
+<iframe title="Transformer 结构" data-poster="https://i2.hdslb.com/bfs/archive/60c82a97d44628a8bcfc6103dbe8af3906153480.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=1801208097&bvid=BV1rt421476q&cid=1455010750&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 
 ## 参考与引用
 

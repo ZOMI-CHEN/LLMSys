@@ -1,6 +1,56 @@
 const llmsysSearchIndex = new URL("../search.json", document.currentScript.src);
 
 document.addEventListener("DOMContentLoaded", () => {
+  for (const section of document.querySelectorAll("#quarto-document-content section.level2")) {
+    const heading = section.querySelector(":scope > h2");
+    if (!heading || heading.textContent.replace(/^\s*[\d.]+\s+/, "").trim() !== "本节视频") continue;
+    for (const frame of section.querySelectorAll(":scope > iframe, :scope > p > iframe")) {
+      const player = new URL(frame.getAttribute("src"), document.baseURI);
+      if (!["http:", "https:"].includes(player.protocol) || player.origin === location.origin) continue;
+      const block = frame.parentElement.matches("p") && frame.parentElement.children.length === 1
+        ? frame.parentElement : frame;
+      const previous = block.previousElementSibling;
+      const grid = previous?.classList.contains("llmsys-video-grid") ? previous : document.createElement("div");
+      if (!grid.isConnected) {
+        grid.className = "llmsys-video-grid";
+        block.before(grid);
+      }
+      const card = document.createElement("div");
+      card.className = "llmsys-video-card";
+      grid.append(card);
+      const label = frame.title || `本节视频 ${grid.children.length}`;
+      frame.title = label;
+      frame.loading = "lazy";
+      if (player.hostname === "player.bilibili.com") player.searchParams.set("autoplay", "0");
+      const poster = frame.dataset.poster;
+      if (poster) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", `播放 ${label}`);
+        const cover = document.createElement("img");
+        cover.src = poster;
+        cover.alt = "";
+        cover.loading = "lazy";
+        const play = document.createElement("span");
+        play.className = "bi bi-play-fill";
+        play.setAttribute("aria-hidden", "true");
+        button.append(cover, play);
+        card.append(button);
+        button.addEventListener("click", () => {
+          player.searchParams.set("autoplay", "1");
+          frame.src = player.href;
+          frame.loading = "eager";
+          button.replaceWith(frame);
+          frame.focus();
+        }, { once: true });
+      } else {
+        frame.src = player.href;
+        card.append(frame);
+      }
+      if (block !== frame || poster) block.remove();
+    }
+  }
+
   const sidebar = document.querySelector("#quarto-sidebar");
   const title = document.querySelector("#title-block-header");
   const navbar = document.querySelector("#quarto-header .navbar-container");
