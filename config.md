@@ -21,7 +21,7 @@ python3 scripts/book.py preview
 
 浏览地址为 http://127.0.0.1:4200/。服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。
 
-编辑一个小节时，优先在保存后运行下方的单页构建命令，再刷新预览。只有 `main.md` 一级标题带 `(DONE)` 的小节才发布正文。`prepare` 只同步到 `section.qmd`。Quarto 实时预览监听生成的构建输入，在预览已经启动后修改正文时，需要再次执行 `prepare` 才会把改动传给它。需要在启动实时预览时就强制构建，可运行：
+编辑一个小节时，优先在保存后运行下方的单页构建命令，再刷新预览。小节有 `main.md` 就显示正文，否则显示 `reference.md`。`prepare` 只同步到 `section.qmd`。Quarto 实时预览监听生成的构建输入，在预览已经启动后修改正文时，需要再次执行 `prepare` 才会把改动传给它。需要在启动实时预览时就强制构建，可运行：
 
 ```bash
 python3 scripts/book.py prepare
@@ -57,7 +57,7 @@ python3 scripts/book.py render 03-Software/14-Inference/02-GPUInference/section.
 └── 02-normalization.pptx
 ```
 
-- 正文标题带 `(DONE)` 时发布 `main.md`；其余小节展示 `reference.md` 和课程资源。README 的课程目录和状态在构建准备时自动同步。两种情况共用同一条 `section.html` 地址。
+- 页面优先读取 `main.md`，没有正文文件时读取 `reference.md`。`(DONE)` 用于标记完成状态。README 的课程目录和状态在构建准备时自动同步。两种情况共用同一条 `section.html` 地址。
 - 每个小节内，正文的 `##`、`###` 和 `####` 独立编号，例如 `1`、`1.1`、`1.1.1`。右侧目录使用相同编号，首页标题不编号。若个别标题需要跳过编号，可在标题末尾加 `{.unnumbered}`。
 - 正文使用 Markdown 文本。页面标题和编号来自 `references.md` 的索引，正文可以直接从段落或 `##` 开始。可选的开篇一级标题会被页面标题替代，即使前面有版权注释。构建脚本会把节内 Markdown 的版权注释放到首行，并规范已有的作者署名块。全书元数据写在 `_quarto.yml`。
 - 将课件 `.ppt`、`.pptx` 放到节根目录。右栏显示完整文件名，文末自动生成 **Materials** 下载表。**Date** 取自 PPTX 文档属性中的最后修改日期，缺失时显示 `—`。用 `01-`、`02-` 前缀调整顺序。要手工编辑文末表格或填写已确认的发布日期，在节目录创建 `downloads.md`，按 Title、Type、Date、Materials 四列填写。

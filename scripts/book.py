@@ -239,7 +239,7 @@ def prepare():
         reference = ROOT / path
         main = reference.with_name("main.md")
         done = article_done(main)
-        source = main if done else reference
+        source = main if main.is_file() else reference
         title = re.sub(r"\s+\(DONE\)$", "", title)
         if done:
             title += " (DONE)"
@@ -253,10 +253,6 @@ def prepare():
         )
         if source == reference:
             content = reading_references(content)
-            if main.is_file():
-                videos = course_videos(main.read_text(encoding="utf-8-sig"))
-                if videos:
-                    content = content.rstrip() + "\n\n" + videos + "\n"
         target = ROOT / page
         if target.exists() and GENERATED not in target.read_text(encoding="utf-8").splitlines()[:5]:
             raise SystemExit(f"已有手工创建的页面：{page}")
