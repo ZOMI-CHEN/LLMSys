@@ -12,7 +12,7 @@
 
 ## 关联章节
 
-- [1.5 评价指标与性能建模](../../../01-Foundations/01-SystemOverview/05-PerformanceModel/reference.md)
+- [1.5 评价指标与性能建模](../../../01-Foundations/01-Overview/05-PerformanceModel/reference.md)
 - [9.8 集群硬件压测](../08-HardwareBenchmarks/reference.md)
 - [12.12 大规模预训练实践](../../../03-Software/12-PreTraining/12-TrainingCases/reference.md)
 - [14.1 大模型推理执行流程](../../../03-Software/14-Inference/01-InferenceFlow/reference.md)

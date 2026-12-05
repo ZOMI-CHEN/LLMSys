@@ -8,7 +8,7 @@
 
 ## 关联章节
 
-- [1.6 贯穿全文的参考模型](../../../01-Foundations/01-SystemOverview/06-ModelCases/reference.md)
+- [1.6 贯穿全文的参考模型](../../../01-Foundations/01-Overview/06-ModelCases/reference.md)
 - [8.1 存储墙与分层架构](../01-StorageModel/reference.md)
 - [8.6 Checkpoint 存储与加载](../06-Checkpoints/reference.md)
 - [8.7 模型权重与专家分层存储](../07-ExpertStorage/reference.md)

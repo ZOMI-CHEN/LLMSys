@@ -258,7 +258,9 @@ summary:focus-visible {
   padding-inline-start: .14rem;
 }
 
-.reference-kind {
+.reference-kind,
+#quarto-document-content li > span[id^="ref-"] + strong,
+#quarto-document-content li > p > span[id^="ref-"] + strong {
   display: inline-block;
   margin-inline-end: .28rem;
   padding: 0 .36rem;

@@ -8,26 +8,26 @@
 
 ### 第01章 大模型系统概述
 
-- [1.1 大模型发展与计算范式](01-Foundations/01-SystemOverview/01-SystemEvolution/reference.md)
-- [1.2 Scaling Law 与扩展范式](01-Foundations/01-SystemOverview/02-ScalingLaws/reference.md)
-- [1.3 大模型系统架构](01-Foundations/01-SystemOverview/03-SystemArchitecture/reference.md)
-- [1.4 大模型执行范式](01-Foundations/01-SystemOverview/04-ExecutionParadigms/reference.md)
-- [1.5 评价指标与性能建模](01-Foundations/01-SystemOverview/05-PerformanceModel/reference.md)
-- [1.6 贯穿全文的参考模型](01-Foundations/01-SystemOverview/06-ModelCases/reference.md)
+- [1.1 大模型发展与计算范式](01-Foundations/01-Overview/01-SystemEvolution/reference.md)
+- [1.2 Scaling Law 与扩展范式](01-Foundations/01-Overview/02-ScalingLaws/reference.md)
+- [1.3 大模型系统架构](01-Foundations/01-Overview/03-SystemArchitecture/reference.md)
+- [1.4 大模型执行范式](01-Foundations/01-Overview/04-ExecutionParadigms/reference.md)
+- [1.5 评价指标与性能建模](01-Foundations/01-Overview/05-PerformanceModel/reference.md)
+- [1.6 贯穿全文的参考模型](01-Foundations/01-Overview/06-ModelCases/reference.md)
 
 ### 第02章 大模型算法架构
 
-- [2.1 Transformer 基本原理 (DONE)](01-Foundations/02-ModelArchitecture/01-TransformerBase/reference.md)
-- [2.2 Tokenization 与位置编码 (DONE)](01-Foundations/02-ModelArchitecture/02-TokenPosEncoding/reference.md)
-- [2.3 大模型生成范式 (DONE)](01-Foundations/02-ModelArchitecture/03-TrainingObjectives/reference.md)
-- [2.4 Attention 架构演进 (DONE)](01-Foundations/02-ModelArchitecture/04-AttentionVariants/reference.md)
-- [2.5 Linear Attention 与混合架构 (DONE)](01-Foundations/02-ModelArchitecture/05-LinearAttention/reference.md)
-- [2.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/02-ModelArchitecture/06-MoE/reference.md)
-- [2.7 残差连接与循环 Transformer (DONE)](01-Foundations/02-ModelArchitecture/07-ResidualLoops/reference.md)
-- [2.8 扩散模型与生成架构 (DONE)](01-Foundations/02-ModelArchitecture/08-DiffusionLM/reference.md)
-- [2.9 多模态大模型](01-Foundations/02-ModelArchitecture/09-Multimodal/reference.md)
-- [2.10 新架构与预测式学习](01-Foundations/02-ModelArchitecture/10-PredictiveArchitectures/reference.md)
-- [2.11 世界模型与具身智能](01-Foundations/02-ModelArchitecture/11-WorldModels/reference.md)
+- [2.1 Transformer 基本原理 (DONE)](01-Foundations/02-Models/01-Transformer/reference.md)
+- [2.2 Tokenization 与位置编码 (DONE)](01-Foundations/02-Models/02-Token&Embedding/reference.md)
+- [2.3 大模型生成范式 (DONE)](01-Foundations/02-Models/03-Train&Infer/reference.md)
+- [2.4 Attention 架构演进 (DONE)](01-Foundations/02-Models/04-AttentionVariants/reference.md)
+- [2.5 Linear Attention 与混合架构 (DONE)](01-Foundations/02-Models/05-LinearAttention/reference.md)
+- [2.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/02-Models/06-MoE/reference.md)
+- [2.7 残差连接与循环 Transformer (DONE)](01-Foundations/02-Models/07-Residual&Loops/reference.md)
+- [2.8 扩散模型与生成架构 (DONE)](01-Foundations/02-Models/08-Diffusion/reference.md)
+- [2.9 多模态大模型](01-Foundations/02-Models/09-Multimodal/reference.md)
+- [2.10 新架构与预测式学习](01-Foundations/02-Models/10-Predictive/reference.md)
+- [2.11 世界模型与具身智能](01-Foundations/02-Models/11-WorldModels/reference.md)
 
 ### 第03章 后训练与微调算法
 
@@ -53,12 +53,12 @@
 
 ### 第05章 数据工程与模型评估
 
-- [5.1 数据流水线与质量控制](01-Foundations/05-DataEvaluation/01-DataPipeline/reference.md)
-- [5.2 数据配比与训练喂入](01-Foundations/05-DataEvaluation/02-DataMix/reference.md)
-- [5.3 数据蒸馏](01-Foundations/05-DataEvaluation/03-DataDistillation/reference.md)
-- [5.4 后训练数据与自我对话](01-Foundations/05-DataEvaluation/04-PostTrainData/reference.md)
-- [5.5 多模态数据工程](01-Foundations/05-DataEvaluation/05-MultimodalData/reference.md)
-- [5.6 模型评测](01-Foundations/05-DataEvaluation/06-ModelEval/reference.md)
+- [5.1 数据流水线与质量控制](01-Foundations/05-Data/01-DataPipeline/reference.md)
+- [5.2 数据配比与训练喂入](01-Foundations/05-Data/02-DataMix/reference.md)
+- [5.3 数据蒸馏](01-Foundations/05-Data/03-DataDistillation/reference.md)
+- [5.4 后训练数据与自我对话](01-Foundations/05-Data/04-PostTrainData/reference.md)
+- [5.5 多模态数据工程](01-Foundations/05-Data/05-MultimodalData/reference.md)
+- [5.6 模型评测](01-Foundations/05-Data/06-ModelEval/reference.md)
 
 ## 第二篇 计算硬件
 

@@ -56,4 +56,4 @@
 ## 关联章节
 
 - [4.4 记忆与经验学习](../04-AgentMemory/reference.md)
-- [5.4 后训练数据与自我对话](../../05-DataEvaluation/04-PostTrainData/reference.md)
+- [5.4 后训练数据与自我对话](../../05-Data/04-PostTrainData/reference.md)

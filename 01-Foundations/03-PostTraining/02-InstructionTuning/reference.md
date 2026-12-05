@@ -14,5 +14,5 @@
 
 - [3.1 后训练与学习范式](../01-PostTrainingFlow/reference.md)
 - [3.3 参数微调](../03-PEFT/reference.md)
-- [5.4 后训练数据与自我对话](../../05-DataEvaluation/04-PostTrainData/reference.md)
+- [5.4 后训练数据与自我对话](../../05-Data/04-PostTrainData/reference.md)
 - [13.1 后训练系统架构](../../../03-Software/13-RLSystems/01-RLFlow/reference.md)

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生成模型资源仿真</title>
+<style>
+:root{color-scheme:light dark;--line:#a5adba;--bar:#37759c}
+body{margin:0 auto;padding:12px 13px;font:15px/1.55 system-ui,sans-serif;max-width:900px}
+*{box-sizing:border-box} h1{font-size:1.16rem;margin:0 0 9px} h2{font-size:1rem;margin:10px 0 5px}
+fieldset{border:1px solid var(--line);margin:0;padding:8px 12px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:7px 12px}
+label{display:grid;align-content:start;font-size:.89rem;gap:2px}
+input,select{font:inherit;width:100%;min-width:0;max-width:100%}
+output{display:block} p{margin:7px 0} dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px 12px}
+dl>div{border-top:1px solid var(--line);padding-top:5px} dt{font-size:.86rem} dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+figure{margin:10px 0} figcaption{font-size:.86rem;margin-bottom:4px}
+.bar-row{display:grid;grid-template-columns:90px minmax(40px,1fr) 6.1em;align-items:center;gap:6px;margin:3px 0;font-size:.84rem}
+meter{width:100%;accent-color:var(--bar)}
+@media(max-width:440px){.controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:6px 8px}}
+.small{font-size:.83rem}
+</style>
+<body>
+<h1>生成模型资源仿真</h1>
+<section aria-labelledby="token-title"><h2 id="token-title">视频 Token 规模</h2>
+<fieldset><legend>24 FPS · 时间 Patch 1 · 空间 Patch 2 × 2</legend><div class="controls">
+<label>分辨率<select id="tokenSize"><option value="854x480">480p</option><option value="1280x720" selected>720p</option><option value="1920x1080">1080p</option></select></label>
+<label>视频时长（秒）<input id="tokenDuration" type="number" min="1" max="60" value="5"></label>
+<label>空间单维压缩<select id="tokenStride"><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option></select></label>
+<label>时间压缩<select id="tokenTemporal"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select></label>
+<label>去噪 NFE<input id="tokenNfe" type="number" min="1" max="80" value="30"></label>
+</div></fieldset>
+<output aria-live="polite"><dl id="tokenStats"></dl>
+<figure><figcaption>与典型 LLM 上下文长度对照</figcaption><div id="tokenBars"></div></figure>
+<p class="small">时间轴均匀压缩并按上界补齐。以下资源仿真另按因果 VAE 的首帧规则计数。</p></output>
+</section>
+<h2>计算、带宽与显存</h2>
+<fieldset><legend>主干负载与资源预算</legend><div class="controls">
+<label>生成路径<select id="scenario">
+<option value="image">图像 · 全 Attention</option>
+<option value="offline">视频 · 全时空</option>
+<option value="factor">视频 · 时空分解</option>
+<option value="window">视频 · 局部窗口</option>
+<option value="stream">视频 · 因果分块</option>
+<option value="av">音视频 · 双流联合</option>
+<option value="avseq">音视频 · 分阶段配音</option>
+<option value="ar">语言 · 因果 AR</option>
+<option value="text">语言 · 块扩散</option>
+</select></label>
+<label>宽 × 高<select id="size"><option value="512x512">512 × 512</option><option value="1024x1024" selected>1024 × 1024</option><option value="2048x2048">2048 × 2048</option><option value="854x480">854 × 480</option><option value="1280x720">1280 × 720</option><option value="1920x1080">1920 × 1080</option></select></label>
+<label>视频时长<select id="duration"><option value="2">2 秒</option><option value="5">5 秒</option><option value="10">10 秒</option><option value="30">30 秒</option></select></label>
+<label>VAE 空间倍率<select id="stride"><option value="8" selected>8</option><option value="16">16</option><option value="32">32</option></select></label>
+<label>图像空间 Patch<select id="patch"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label>
+<label>视频块（潜帧）<select id="chunk"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></label>
+<label>视频历史（潜帧）<select id="history"><option value="0">0</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select></label>
+<label>语言块（Token）<select id="textBlock"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option><option value="64">64</option></select></label>
+<label>请求 Batch<input id="batch" type="number" min="1" max="8" value="1"></label>
+<label>去噪 NFE<input id="nfe" type="number" min="1" max="80" value="20"></label>
+<label>CFG 分支数<select id="cfg"><option value="1">1</option><option value="2" selected>2</option></select></label>
+<label>主干时间预算（秒）<input id="budget" type="number" min=".01" max="120" step="any" value="2"></label>
+<label>可用算力（TFLOP/s）<input id="power" type="number" min="1" max="1000000" value="400"></label>
+<label>可用带宽（GB/s）<input id="bandwidth" type="number" min="1" max="1000000" value="1200"></label>
+<label>可用显存（GiB）<input id="memory" type="number" min="1" max="1024" value="8"></label>
+</div></fieldset>
+<output id="results" aria-live="polite">
+<p id="scope"></p>
+<dl id="stats"></dl>
+<figure><figcaption>相对可用资源的需求</figcaption><div id="bars"></div></figure>
+<p id="bound"></p><p class="small" id="detail"></p>
+</output>
+<script id="core">
+'use strict';
+const L = 24, d = 1536, bytes = 2, da = 768, audioRate = 25, vocab = 32768;
+const spatial = (w,h,stride=8) => Math.ceil(w/(2*stride))*Math.ceil(h/(2*stride));
+function tokenScale({w,h,seconds,stride,temporal,nfe}) {
+  const frames = 24*seconds, T = Math.ceil(frames/temporal), S = spatial(w,h,stride);
+  const N = T*S;
+  return {frames,T,S,N,visits:N*nfe,pairs:N**2};
+}
+const windowLength=(extent,block)=>{
+  const full=Math.floor(extent/block), tail=extent%block;
+  return full*block**2+tail**2;
+};
+const state = (batch, branches, width, n) => 2*batch*branches*L*n*width*bytes;
+const weights = width => 12*L*width*width*bytes;
+const work = (batch, g, width, n, pairs) => batch*g*L*(24*n*width*width+4*width*pairs);
+const textVocab = d*vocab*bytes;
+const config = {
+  image:   {size:'1024x1024', nfe:20, cfg:2, budget:2},
+  offline: {size:'1280x720', nfe:20, cfg:2, budget:30},
+  factor:  {size:'1280x720', nfe:20, cfg:2, budget:30},
+  window:  {size:'1280x720', nfe:20, cfg:2, budget:30},
+  stream:  {size:'1280x720', nfe:4, cfg:1, budget:0.28},
+  av:      {size:'1280x720', nfe:20, cfg:2, budget:30},
+  avseq:   {size:'1280x720', nfe:20, cfg:2, budget:30},
+  ar:      {size:'1024x1024', nfe:1, cfg:1, budget:8},
+  text:    {size:'1024x1024', nfe:4, cfg:1, budget:8}
+};
+function calculate({scenario,w,h,seconds,batch,nfe,cfg,budget,power,bandwidth,memory,stride=8,patch=2,chunk=2,historyFrames=4,textBlock=16}) {
+  const S = spatial(w,h,stride), frames = seconds*24, T = 1+Math.ceil((frames-1)/4);
+  let n = S, pairs = n*n, scores = 0, a = 0, rounds = nfe, W = weights(d), C = 0;
+  let F, D, V, scope, detail, stageBounds;
+  if (scenario === 'image') {
+    n = Math.ceil(w/(stride*patch))*Math.ceil(h/(stride*patch));
+    pairs = n*n;
+  }
+  if (scenario === 'ar' || scenario === 'text') {
+    const ar = scenario === 'ar', block = ar ? 1 : textBlock, steps = ar ? 1 : nfe;
+    const prompt = 8192, output = 512;
+    rounds = 0; F = 0; D = 0; W += textVocab;
+    let calls = 0;
+    for (let written=0; written<output; written+=block) {
+      const hist = prompt+written;
+      const passes = ar ? 1 : steps+1;
+      const visible = ar ? hist+1 : block*(hist+block);
+      F += passes*work(batch,1,d,block,visible)+2*batch*block*d*vocab*steps;
+      D += passes*(weights(d)+state(batch,1,d,block)+state(batch,1,d,hist))
+        +steps*textVocab+state(batch,1,d,block);
+      calls += passes;
+    }
+    rounds = calls; n = block; scores = block;
+    C = state(batch,1,d,prompt+output);
+    V = W+C+batch*(8*n*d+n*vocab)*bytes;
+    scope = '8192 输入 Token → 512 输出 Token · ' +(ar ? 'AR 稳态近似' : '每块去噪后另做定稿前向');
+    detail = '已具备 Prompt KV。AR 以连续单 Token 槽近似，首 Token 可由 Prefill 提供，实际调用可少一个。块扩散按活动块内双向可见、每轮全块词表评分计算；定稿前向跳过词表。';
+  } else if (scenario === 'stream') {
+    n = chunk*S;
+    const history = historyFrames*S;
+    pairs = n*(history+n);
+    const commit = 1;
+    rounds = nfe+commit;
+    const cached = state(batch,1,d,history);
+    F = work(batch,cfg*nfe+commit,d,n,pairs);
+    // The explicit byte model assumes each condition branch reads prefix KV once.
+    D = rounds*W+state(batch,cfg*nfe+commit,d,n)
+      +(cfg*nfe+commit)*cached+state(batch,1,d,n);
+    C = state(batch,1,d,history+n);
+    V = W+C+batch*cfg*8*n*d*bytes;
+    scope = '稳态单块 · '+(chunk*4)+' 帧 · 活动 '+n.toLocaleString()+' Token · 历史 '+history.toLocaleString()+' Token';
+    detail = '教学执行路径在定稿后另做一次前向写 KV。单条件分支时历史状态可跨轮复用。';
+  } else if (scenario === 'avseq') {
+    n = T*S; pairs = n*n; a = Math.ceil(seconds*audioRate);
+    const videoWeight = weights(d);
+    const audioWeight = weights(da) + L*2*da*(d+da)*bytes;
+    W = videoWeight+audioWeight;
+    const vWork = nfe*work(batch,cfg,d,n,pairs);
+    const aWork = nfe*(work(batch,cfg,da,a,a*a)
+      +batch*cfg*L*(4*da*(n*d+a*da)+4*n*a*da));
+    const vTraffic = nfe*(videoWeight+state(batch,cfg,d,n));
+    const aTraffic = nfe*(audioWeight+2*state(batch,cfg,da,a)+state(batch,cfg,d,n)/2);
+    F = vWork+aWork; D = vTraffic+aTraffic; rounds = 2*nfe;
+    const frozen = batch*n*d*bytes;
+    V = W+Math.max(batch*cfg*8*n*d*bytes, frozen+batch*cfg*8*a*da*bytes);
+    stageBounds = [[vWork,vTraffic],[aWork,aTraffic]];
+    scope = frames+' 帧请求 · '+n.toLocaleString()+' 个视频 Token · '+a+' 个音频 Token';
+    detail = '先生成视频，再用冻结的视频特征为音频单向提供条件。每次音频前向重新投影其 K/V，两个阶段串行，权重均驻留。';
+  } else {
+    if (scenario !== 'image') { n = T*S; pairs = n*n; }
+    if (scenario === 'factor') pairs = (T*S*S+S*T*T)/2;
+    if (scenario === 'window') {
+      pairs = windowLength(T,2)*windowLength(Math.ceil(h/(2*stride)),8)
+        *windowLength(Math.ceil(w/(2*stride)),8);
+    }
+    let f = work(batch,cfg,d,n,pairs);
+    let activationTraffic = state(batch,cfg,d,n);
+    let scratch = batch*cfg*8*n*d*bytes;
+    if (scenario === 'av') {
+      a = Math.ceil(seconds*audioRate);
+      const crossWeights = L*4*da*(d+da)*bytes;
+      W += weights(da)+crossWeights;
+      f += work(batch,cfg,da,a,a*a)
+        +batch*cfg*L*(8*da*(n*d+a*da)+8*n*a*da);
+      activationTraffic += state(batch,cfg,da,a);
+      activationTraffic += state(batch,cfg,d,n)+state(batch,cfg,da,a);
+      scratch += batch*cfg*8*a*da*bytes;
+    }
+    F = nfe*f;
+    D = nfe*(W+activationTraffic);
+    V = W+scratch;
+    scope = scenario==='image' ? '图像 · '+n.toLocaleString()+' 个视觉 Token'
+      : frames+' 帧请求 · '+T+' 个潜时间位置 · '+n.toLocaleString()+' 个视频 Token'+(a ? ' · '+a+' 个音频 Token':'');
+    detail = scenario==='factor' ? '空间头与时间头各占一半宽度，保持 QKV 与输出投影尺寸。'
+      : scenario==='window' ? '窗口为 2 × 8 × 8 个时空 Token。边缘按实际位置数计算，窗口间无直接连接。'
+      : scenario==='av' ? '双流各做自注意力，并相互做一次 Cross Attention。音频按 25 Token/s 的教学参数计。'
+      : '全局评分按有效网格计，融合 Attention 不为全评分矩阵预留显存。';
+  }
+  const phaseTime = ([flops,traffic])=>Math.max(flops/(power*1e12),traffic/(bandwidth*1e9));
+  const secondsLower = (stageBounds||[[F,D]]).reduce((total,phase)=>total+phaseTime(phase),0);
+  return {n,a,pairs,rounds,scores,F,D,V,W,C,scope,detail,secondsLower,
+    compute:F/(budget*1e12),band:D/(budget*1e9),capacity:V/2**30,
+    feasible:secondsLower<=budget && V<=memory*2**30};
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['scenario','size','duration','stride','patch','chunk','history','textBlock','batch','nfe','cfg','budget','power','bandwidth','memory'];
+const limits={batch:[1,8],nfe:[1,80],budget:[.01,120],power:[1,1000000],bandwidth:[1,1000000],memory:[1,1024]};
+function read(id) {
+  const v=Number($(id).value), [lo,hi]=limits[id];
+  const clamped=Math.min(hi,Math.max(lo,Number.isFinite(v) && $(id).value!=='' ? v : lo));
+  return id==='batch'||id==='nfe' ? Math.floor(clamped) : clamped;
+}
+const format=(v,k=2)=>v.toLocaleString('zh-CN',{maximumFractionDigits:k});
+function render() {
+  const scenario=$('scenario').value;
+  const [w,h]=$('size').value.split('x').map(Number);
+  const o=Object.fromEntries(Object.keys(limits).map(id=>[id,read(id)]));
+  const result=calculate({...o,scenario,w,h,seconds:Number($('duration').value),cfg:Number($('cfg').value),stride:Number($('stride').value),patch:Number($('patch').value),
+    chunk:Number($('chunk').value),historyFrames:Number($('history').value),textBlock:Number($('textBlock').value)});
+  $('scope').textContent=result.scope;
+  const entries=[['主干工作量',format(result.F/1e12)+' TFLOP'],['HBM 情景读写',format(result.D/1e9)+' GB'],
+    ['所需有效算力',format(result.compute)+' TFLOP/s'],['所需有效带宽',format(result.band)+' GB/s'],
+    ['峰值驻留估算',format(result.capacity)+' GiB'],['前向次数',format(result.rounds,0)]];
+  $('stats').replaceChildren(...entries.map(([name,value])=>{
+    const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=name; dd.textContent=value; div.append(dt,dd); return div;
+  }));
+  const ratios=[['算力',result.compute/o.power],['带宽',result.band/o.bandwidth],['容量',result.capacity/o.memory]];
+  const scale=Math.max(1,...ratios.map(([,v])=>v));
+  $('bars').replaceChildren(...ratios.map(([name,v])=>{
+    const row=document.createElement('div'), l=document.createElement('span'), m=document.createElement('meter'), value=document.createElement('span');
+    row.className='bar-row'; l.textContent=name; value.textContent=format(v,1)+'×';
+    m.min=0; m.max=scale; m.low=0; m.high=1; m.optimum=0; m.value=v; m.setAttribute('aria-label',name+'需求占比');
+    row.append(l,m,value); return row;
+  }));
+  const load=ratios.reduce((x,y)=>y[1]>x[1]?y:x);
+  $('bound').textContent='主干重叠下界 '+format(result.secondsLower,3)+' 秒。占用比最高的是'+load[0]+'。'
+    +(result.feasible?'三项需求均在给定预算以内。':'至少一项需求超出给定预算。');
+  $('detail').textContent=result.detail+' 仅估主干。HBM 情景假定每次前向读一次权重，并读写各层边界；省略内部溢写及软件额外开销。';
+  const lang=scenario==='ar'||scenario==='text';
+  $('size').disabled=lang;
+  $('duration').disabled=lang||scenario==='image'||scenario==='stream';
+  $('cfg').disabled=lang||scenario==='stream';
+  $('nfe').disabled=scenario==='ar';
+  $('stride').disabled=lang;
+  $('patch').disabled=scenario!=='image';
+  $('chunk').disabled=$('history').disabled=scenario!=='stream';
+  $('textBlock').disabled=scenario!=='text';
+}
+$('scenario').addEventListener('change',()=>{for(const [id,v] of Object.entries(config[$('scenario').value]))$(id).value=v;if($('scenario').value==='stream') $('budget').value=(Number($('chunk').value)*4/24*0.84).toFixed(2);render();});
+for(const id of ids.filter(x=>x!=='scenario')) {
+  $(id).addEventListener('input', ()=>{
+    if(id==='chunk' && $('scenario').value==='stream') $('budget').value=(Number($('chunk').value)*4/24*0.84).toFixed(2);
+    render();
+  });
+  if (limits[id]) $(id).addEventListener('change',()=>{$(id).value=read(id);render();});
+}
+function showTokenScale() {
+  const [w,h]=$('tokenSize').value.split('x').map(Number);
+  const readInt=(id,max)=>Math.max(1,Math.min(max,Math.floor(Number($(id).value)||1)));
+  const x=tokenScale({w,h,seconds:readInt('tokenDuration',60),stride:Number($('tokenStride').value),
+    temporal:Number($('tokenTemporal').value),nfe:readInt('tokenNfe',80)});
+  const entries=[['原始视频帧',x.frames],['每次 DiT 输入 Token 数',x.N],['潜空间时间位置',x.T],
+    ['每个时间位置的空间 Token',x.S],['累计 Token 处理位置数',x.visits],['单层全局 Attention 交互对数/次',x.pairs]];
+  $('tokenStats').replaceChildren(...entries.map(([name,val])=>{
+    const div=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+    dt.textContent=name; dd.textContent=format(val,0);
+    div.append(dt,dd); return div;
+  }));
+  const points=[['LLM 8K',8192],['LLM 32K',32768],['LLM 128K',131072],['Video DiT',x.N]];
+  $('tokenBars').replaceChildren(...points.map(([name,val])=>{
+    const row=document.createElement('div'), label=document.createElement('span');
+    const meter=document.createElement('meter'), value=document.createElement('span');
+    row.className='bar-row'; label.textContent=name; meter.setAttribute('aria-label',name);
+    meter.max=Math.max(131072,x.N); meter.value=val; value.textContent=format(val,0);
+    row.append(label,meter,value); return row;
+  }));
+}
+for (const id of ['tokenSize','tokenDuration','tokenStride','tokenTemporal','tokenNfe']) $(id).addEventListener('input',showTokenScale);
+showTokenScale();
+render();
+</script>
+</body></html>

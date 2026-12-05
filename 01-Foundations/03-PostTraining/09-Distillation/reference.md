@@ -30,5 +30,5 @@
 
 ## 关联章节
 
-- [5.3 数据蒸馏](../../05-DataEvaluation/03-DataDistillation/reference.md)
+- [5.3 数据蒸馏](../../05-Data/03-DataDistillation/reference.md)
 - [13.8 知识蒸馏系统](../../../03-Software/13-RLSystems/08-DistillationSystems/reference.md)

@@ -127,25 +127,80 @@ def downloads_for(directory, decks):
     )
 
 
+def article_done(main):
+    return main.is_file() and bool(re.search(
+        r"^#[ \t]+[^\n]+\(DONE\)[ \t]*$", main.read_text(encoding="utf-8-sig"), re.M
+    ))
+
+
+def course_videos(content):
+    match = re.search(r"^## 本节视频[ \t]*\n(?:.(?!^## ))*", content, re.M | re.S)
+    return match[0].rstrip() if match and "<iframe" in match[0] else ""
+
+
+def course_directory(catalog, site):
+    summaries = (
+        "系统概述、模型架构、后训练、Agent、数据与评估",
+        "AI 芯片、互联网络、存储与集群",
+        "编译器、集合通信、训练、推理与 Agentic Infra",
+    )
+    overview = [
+        "## 🎬 课程内容大纲", "",
+        "| 序列 | 教程内容 | 简介 | 地址 |",
+        "| --- | --- | --- | --- |",
+    ]
+    details = ["## 课程细节"]
+    for index, part in enumerate(re.split(r"(?m)(?=^## )", catalog)[1:]):
+        part_title = part.splitlines()[0][3:]
+        first = Path(INDEX_ENTRY.search(part)[2]).with_name("section.html")
+        overview.append(f"| {index + 1:02d} | 🏁 [{part_title}](#课程细节-{index + 1}) | "
+                        f"{summaries[index]} | [在线阅读]({site}{quote(first.as_posix())}) |")
+        details.extend(["", f'<a id="课程细节-{index + 1}"></a>', "", f"### {part_title}"])
+        for chapter in re.split(r"(?m)(?=^### )", part)[1:]:
+            title = chapter.splitlines()[0][4:]
+            first = Path(INDEX_ENTRY.search(chapter)[2]).with_name("section.html")
+            details.extend(["", f"#### [{title}]({site}{quote(first.as_posix())})", "",
+                            "| **大纲** | **小结** | **链接** | **状态** |",
+                            "| --- | --- | --- | --- |"])
+            group = ""
+            for line in chapter.splitlines():
+                group_label = re.fullmatch(r"\*\*(.+)\*\*", line)
+                if group_label:
+                    group = group_label[1]
+                entry = INDEX_ENTRY.fullmatch(line)
+                if not entry:
+                    continue
+                label, path = entry.groups()
+                reference = ROOT / path
+                main = reference.with_name("main.md")
+                done = article_done(main)
+                url = site + quote(Path(path).with_name("section.html").as_posix())
+                links = [f"[{'正文' if done else '参考'}]({url})"]
+                if decks_for(reference.parent):
+                    links.append(f"[课件]({url}#section-slide-downloads)")
+                if main.is_file() and course_videos(main.read_text(encoding="utf-8-sig")):
+                    links.append(f"[视频]({url}#本节视频)")
+                joined = "&nbsp;·&nbsp;".join(links)
+                label = re.sub(r"\s+\(DONE\)$", "", label)
+                details.append(f"| {group} | {label} | {joined} | {'✅' if done else '⭕'} |")
+    return "\n".join(overview + ["", "✅ 正文已完成　⭕ 参考资料或课程可阅读", ""] + details)
+
+
 def sync_home():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    content = re.sub(r"^# LLMSys · 大模型系统\n+", "", readme, count=1, flags=re.M)
+    source = ROOT / "README.md"
+    readme = source.read_text(encoding="utf-8")
     config = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
-    repo = re.search(r"^  repo-url: (\S+)", config, re.M)[1]
-    branch = re.search(r"^  repo-branch: (\S+)", config, re.M)[1]
-    source_url = f"{repo}/blob/{branch}/"
-
-    def website_link(match):
-        path = match[1]
-        if path.endswith("/main.md"):
-            path = str(Path(path).with_name("section.qmd"))
-        elif path.endswith("/") and (ROOT / path / "reference.md").is_file():
-            path += "section.qmd#section-slide-downloads"
-        else:
-            path = source_url + quote(path)
-        return f"]({path})"
-
-    content = re.sub(r"\]\(((?:0[1-3]-[^)]+|outline\.md|LICENSE-AIInfra))\)", website_link, content)
+    site = re.search(r"^  site-url: (\S+)", config, re.M)[1].rstrip("/") + "/"
+    catalog = (ROOT / "references.md").read_text(encoding="utf-8")
+    directory = course_directory(catalog, site)
+    updated = re.sub(
+        r"(?<=<!-- course-directory:start -->\n).*?(?=<!-- course-directory:end -->)",
+        lambda _: directory + "\n", readme, flags=re.S,
+    )
+    if updated != readme:
+        source.write_text(updated, encoding="utf-8")
+    content = re.sub(r"^# LLMSys · 大模型系统\n+", "", updated, count=1, flags=re.M)
+    content = re.sub(r"\]\(" + re.escape(site) + r"(?=[^#)])", "](", content)
     content = re.sub(
         r"(^\| \*\*大纲\*\* [^\n]*\n(?:^\|[^\n]*\n)+)",
         r"::: {.llmsys-home-outline}\n\n\1\n:::\n",
@@ -183,7 +238,11 @@ def prepare():
     for (title, path), page in zip(entries, pages):
         reference = ROOT / path
         main = reference.with_name("main.md")
-        source = main if main.is_file() else reference
+        done = article_done(main)
+        source = main if done else reference
+        title = re.sub(r"\s+\(DONE\)$", "", title)
+        if done:
+            title += " (DONE)"
         reference_content = normalize_article(reference)
         content = normalize_article(main) if source == main else reference_content
         if content.startswith("---\n"):
@@ -194,6 +253,10 @@ def prepare():
         )
         if source == reference:
             content = reading_references(content)
+            if main.is_file():
+                videos = course_videos(main.read_text(encoding="utf-8-sig"))
+                if videos:
+                    content = content.rstrip() + "\n\n" + videos + "\n"
         target = ROOT / page
         if target.exists() and GENERATED not in target.read_text(encoding="utf-8").splitlines()[:5]:
             raise SystemExit(f"已有手工创建的页面：{page}")
