@@ -36,7 +36,7 @@
 
 2.7 残差连接与循环 Transformer (DONE)（残差演进：Hyper-Connections、mHC、Attention Residuals；循环计算：Loop Transformer、Recurrent Depth、Adaptive Computation；参数共享与动态深度）
 
-2.8 扩散语言模型（Masked Diffusion、Block Diffusion、Iterative Refinement；并行去噪、非自回归生成；LLaDA、Mercury、Seed Diffusion）
+2.8 扩散模型与生成架构 (DONE)（扩散模型基本原理：DDPM、DDIM、Score Matching、SDE；潜空间扩散与图像生成：VAE、U-Net、Latent Diffusion、Stable Diffusion、CFG；从 ViT 到 Diffusion Transformer：Patch Embedding、DiT、AdaLN-Zero、MMDiT、MoE DiT；流匹配与生成加速：Flow Matching、Rectified Flow、ODE Solver、Consistency Models、DMD、MeanFlow；视频生成与时空建模：Video VAE、Video DiT、时空 Attention、因果与流式生成、音视频联合生成，Sora、HunyuanVideo、Wan2.x、LTX-2；离散扩散与语言生成：D3PM、MaskGIT、MDLM、LLaDA、Block Diffusion；生成架构的计算开销与仿真：时空 Token、模型调用、FLOPs、显存与访存）
 
 2.9 多模态大模型（多模态理解：CLIP、ViT、Q-Former、VLM；统一建模：Multimodal Tokenizer、Native Multimodal Modeling；多模态生成：DiT、Flow Matching；Omni、Speech-to-Speech）
 

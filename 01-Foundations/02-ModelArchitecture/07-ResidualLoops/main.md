@@ -356,35 +356,35 @@ Block AttnRes 将逐子层历史压成块摘要，代价是丢掉块内区分。
 
 ## 参考与引用
 
-1. []{#ref-1} K. He, X. Zhang, S. Ren, and J. Sun, “[Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385),” *Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)*, 2016
-2. []{#ref-2} R. Xiong et al., “[On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html),” *Proc. Int. Conf. Machine Learning (ICML)*, PMLR 119, 2020
-3. []{#ref-3} H. Wang et al., “[DeepNet: Scaling Transformers to 1,000 Layers](https://arxiv.org/html/2203.00555),” arXiv:2203.00555, 2022
-4. []{#ref-4} K. Wang et al., “[DepthBench: Measuring How Residual Connections Enable More Computational Depth](https://arxiv.org/abs/2609.32534),” arXiv:2609.32534, 2026
-5. []{#ref-5} D. Zhu et al., “[Hyper-Connections](https://arxiv.org/html/2409.19606v3),” *Int. Conf. Learning Representations (ICLR)*, 2025
-6. []{#ref-6} Z. Xie et al., “[mHC: Manifold-Constrained Hyper-Connections](https://arxiv.org/html/2512.24880v2),” arXiv:2512.24880v2, 2026
-7. []{#ref-7} Y. Yang and J. Gao, “[mHC-lite: You Don’t Need 20 Sinkhorn-Knopp Iterations](https://arxiv.org/html/2601.05732),” arXiv:2601.05732, 2026
-8. []{#ref-8} W. Zhou, Y. Gu, G. Iacovides, and D. Mandic, “[KromHC: Manifold-Constrained Hyper-Connections with Kronecker-Product Residual Matrices](https://proceedings.mlr.press/v306/zhou26k.html),” *Proc. Int. Conf. Machine Learning (ICML)*, PMLR 306, pp. 164897–164910, 2026
-9. []{#ref-9} DeepSeek-AI, “[DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/html/2606.19348),” Technical report, arXiv:2606.19348, 2026 · [V4-Flash 推理源码](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/inference/model.py)
-10. []{#ref-10} M. Pagliardini et al., “[DenseFormer: Enhancing Information Flow in Transformers via Depth Weighted Averaging](https://arxiv.org/html/2402.02622),” *Advances in Neural Information Processing Systems*, vol. 37, 2024
-11. []{#ref-11} M. Heddes et al., “[DeepCrossAttention: Supercharging Transformer Residual Connections](https://proceedings.mlr.press/v267/heddes25a.html),” *Proc. Int. Conf. Machine Learning (ICML)*, PMLR 267, pp. 22881–22903, 2025
-12. []{#ref-12} K. Axiotis and T. Fu, “[Supercharging transformer residual connections](https://research.google/blog/supercharging-transformer-residual-connections/),” Google Research, Nov. 23, 2026
-13. []{#ref-13} Kimi Team, “[Attention Residuals](https://arxiv.org/pdf/2603.15031),” Technical report, arXiv:2603.15031, 2026 · [作者公开版 PDF](https://yzhang.site/assets/pubs/techreport/2026/attnres.pdf) · [参考伪代码](https://github.com/MoonshotAI/Attention-Residuals)
-14. []{#ref-14} B. Zeng et al., “[Depth-Attention: Cross-Layer Value Mixing for Language Models](https://aclanthology.org/2026.emnlp-main.2085/),” *Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)*, pp. 47493–47514, 2026
-15. []{#ref-15} M. Dehghani et al., “[Universal Transformers](https://arxiv.org/html/1807.03819),” *Int. Conf. Learning Representations (ICLR)*, 2019
-16. []{#ref-16} Z. Lan et al., “[ALBERT: A Lite BERT for Self-supervised Learning of Language Representations](https://arxiv.org/abs/1909.11942),” *Int. Conf. Learning Representations (ICLR)*, 2020
-17. []{#ref-17} S. Bae et al., “[Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA](https://arxiv.org/abs/2410.20672),” arXiv:2410.20672, 2024
-18. []{#ref-18} L. Yang, K. Lee, R. Nowak, and D. Papailiopoulos, “[Looped Transformers Are Better at Learning Learning Algorithms](https://proceedings.iclr.cc/paper_files/paper/2024/hash/b8402301e7f06bdc97a31bfaa653dc32-Abstract-Conference.html),” *Int. Conf. Learning Representations (ICLR)*, 2024
-19. []{#ref-19} N. Saunshi et al., “[Reasoning with Latent Thoughts: On the Power of Looped Transformers](https://proceedings.iclr.cc/paper_files/paper/2025/hash/2676109d49d1eb26d6bc584a8f556305-Abstract-Conference.html),” *Int. Conf. Learning Representations (ICLR)*, 2025
-20. []{#ref-20} J. Geiping et al., “[Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach](https://arxiv.org/abs/2502.05171v2),” arXiv:2502.05171v2, 2025 · [Huginn-0125](https://huggingface.co/tomg-group-umd/huginn-0125)
-21. []{#ref-21} R.-J. Zhu et al., “[Scaling Latent Reasoning via Looped Language Models](https://arxiv.org/html/2510.25741v4),” arXiv:2510.25741v4, 2025 · [Ouro 技术导读](https://ouro-llm.github.io/)
-22. []{#ref-22} H. Prairie, Z. Novack, T. Berg-Kirkpatrick, and D. Y. Fu, “[Parcae: Scaling Laws for Stable Looped Language Models](https://arxiv.org/html/2604.12946),” arXiv:2604.12946, 2026
-23. []{#ref-23} K. Schwethelm, D. Rueckert, and G. Kaissis, “[How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models](https://arxiv.org/abs/2604.21106),” arXiv:2604.21106, 2026
-24. []{#ref-24} Z.ai, “[GLM-5.4: Toward Generalized Coding with Our First Loop Transformer](https://z.ai/blog/glm-5.4),” Technical article, Nov. 23, 2026
-25. []{#ref-25} Mistral AI, “[GLM 5.4 is now available on Mistral Cloud](https://mistral.ai/news/glm-5-4/),” Product announcement, Dec. 2, 2026
-26. []{#ref-26} A. Graves, “[Adaptive Computation Time for Recurrent Neural Networks](https://arxiv.org/pdf/1603.08983),” arXiv:1603.08983, 2016
-27. []{#ref-27} T. Schuster et al., “[Confident Adaptive Language Modeling](https://arxiv.org/pdf/2207.07061),” *Advances in Neural Information Processing Systems*, vol. 35, 2022
-28. []{#ref-28} D. Raposo et al., “[Mixture-of-Depths: Dynamically allocating compute in transformer-based language models](https://arxiv.org/html/2404.02258),” arXiv:2404.02258, 2024
-29. []{#ref-29} S. Bae et al., “[Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation](https://arxiv.org/html/2507.10524v3),” *Advances in Neural Information Processing Systems*, vol. 38, 2025
-30. []{#ref-30} G. Monea et al., “[The Surprising Effectiveness of Shared Memory in Looped Transformers](https://arxiv.org/abs/2610.02383),” arXiv:2610.02383, 2026
-31. []{#ref-31} B. Wu et al., “[Parallel Loop Transformer for Efficient Test-Time Computation Scaling](https://arxiv.org/html/2510.24824),” arXiv:2510.24824, 2025
-32. []{#ref-32} LLMSys, “[参考模型与计算规范 V1.2](../../../model-spec.md),” Book specification, v1.2
+1. []{#ref-1}**原始论文** [K. He, X. Zhang, S. Ren, and J. Sun. Deep Residual Learning for Image Recognition. *Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)*, 2016.](<https://arxiv.org/abs/1512.03385>)
+2. []{#ref-2}**原始论文** [R. Xiong et al. On Layer Normalization in the Transformer Architecture. *Proc. Int. Conf. Machine Learning (ICML)*, PMLR 119, 2020.](<https://proceedings.mlr.press/v119/xiong20b.html>)
+3. []{#ref-3}**原始论文** [H. Wang et al. DeepNet: Scaling Transformers to 1,000 Layers. arXiv:2203.00555, 2022.](<https://arxiv.org/html/2203.00555>)
+4. []{#ref-4}**原始论文** [K. Wang et al. DepthBench: Measuring How Residual Connections Enable More Computational Depth. arXiv:2609.32534, 2026.](<https://arxiv.org/abs/2609.32534>)
+5. []{#ref-5}**原始论文** [D. Zhu et al. Hyper-Connections. *Int. Conf. Learning Representations (ICLR)*, 2025.](<https://arxiv.org/html/2409.19606v3>)
+6. []{#ref-6}**原始论文** [Z. Xie et al. mHC: Manifold-Constrained Hyper-Connections. arXiv:2512.24880v2, 2026.](<https://arxiv.org/html/2512.24880v2>)
+7. []{#ref-7}**原始论文** [Y. Yang and J. Gao. mHC-lite: You Don’t Need 20 Sinkhorn-Knopp Iterations. arXiv:2601.05732, 2026.](<https://arxiv.org/html/2601.05732>)
+8. []{#ref-8}**原始论文** [W. Zhou, Y. Gu, G. Iacovides, and D. Mandic. KromHC: Manifold-Constrained Hyper-Connections with Kronecker-Product Residual Matrices. *Proc. Int. Conf. Machine Learning (ICML)*, PMLR 306, pp. 164897–164910, 2026.](<https://proceedings.mlr.press/v306/zhou26k.html>)
+9. []{#ref-9}**技术报告** [DeepSeek-AI. DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence. Technical report, arXiv:2606.19348, 2026.](<https://arxiv.org/html/2606.19348>) · [V4-Flash 推理源码](<https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/inference/model.py>)
+10. []{#ref-10}**原始论文** [M. Pagliardini et al. DenseFormer: Enhancing Information Flow in Transformers via Depth Weighted Averaging. *Advances in Neural Information Processing Systems*, vol. 37, 2024.](<https://arxiv.org/html/2402.02622>)
+11. []{#ref-11}**原始论文** [M. Heddes et al. DeepCrossAttention: Supercharging Transformer Residual Connections. *Proc. Int. Conf. Machine Learning (ICML)*, PMLR 267, pp. 22881–22903, 2025.](<https://proceedings.mlr.press/v267/heddes25a.html>)
+12. []{#ref-12}**技术文章** [K. Axiotis and T. Fu. Supercharging transformer residual connections. Google Research, Nov. 23, 2026.](<https://research.google/blog/supercharging-transformer-residual-connections/>)
+13. []{#ref-13}**技术报告** [Kimi Team. Attention Residuals. Technical report, arXiv:2603.15031, 2026.](<https://arxiv.org/pdf/2603.15031>) · [作者公开版 PDF](<https://yzhang.site/assets/pubs/techreport/2026/attnres.pdf>) · [参考伪代码](<https://github.com/MoonshotAI/Attention-Residuals>)
+14. []{#ref-14}**原始论文** [B. Zeng et al. Depth-Attention: Cross-Layer Value Mixing for Language Models. *Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)*, pp. 47493–47514, 2026.](<https://aclanthology.org/2026.emnlp-main.2085/>)
+15. []{#ref-15}**原始论文** [M. Dehghani et al. Universal Transformers. *Int. Conf. Learning Representations (ICLR)*, 2019.](<https://arxiv.org/html/1807.03819>)
+16. []{#ref-16}**原始论文** [Z. Lan et al. ALBERT: A Lite BERT for Self-supervised Learning of Language Representations. *Int. Conf. Learning Representations (ICLR)*, 2020.](<https://arxiv.org/abs/1909.11942>)
+17. []{#ref-17}**原始论文** [S. Bae et al. Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA. arXiv:2410.20672, 2024.](<https://arxiv.org/abs/2410.20672>)
+18. []{#ref-18}**原始论文** [L. Yang, K. Lee, R. Nowak, and D. Papailiopoulos. Looped Transformers Are Better at Learning Learning Algorithms. *Int. Conf. Learning Representations (ICLR)*, 2024.](<https://proceedings.iclr.cc/paper_files/paper/2024/hash/b8402301e7f06bdc97a31bfaa653dc32-Abstract-Conference.html>)
+19. []{#ref-19}**原始论文** [N. Saunshi et al. Reasoning with Latent Thoughts: On the Power of Looped Transformers. *Int. Conf. Learning Representations (ICLR)*, 2025.](<https://proceedings.iclr.cc/paper_files/paper/2025/hash/2676109d49d1eb26d6bc584a8f556305-Abstract-Conference.html>)
+20. []{#ref-20}**原始论文** [J. Geiping et al. Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach. arXiv:2502.05171v2, 2025.](<https://arxiv.org/abs/2502.05171v2>) · [Huginn-0125](<https://huggingface.co/tomg-group-umd/huginn-0125>)
+21. []{#ref-21}**原始论文** [R.-J. Zhu et al. Scaling Latent Reasoning via Looped Language Models. arXiv:2510.25741v4, 2025.](<https://arxiv.org/html/2510.25741v4>) · [Ouro 技术导读](<https://ouro-llm.github.io/>)
+22. []{#ref-22}**原始论文** [H. Prairie, Z. Novack, T. Berg-Kirkpatrick, and D. Y. Fu. Parcae: Scaling Laws for Stable Looped Language Models. arXiv:2604.12946, 2026.](<https://arxiv.org/html/2604.12946>)
+23. []{#ref-23}**原始论文** [K. Schwethelm, D. Rueckert, and G. Kaissis. How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models. arXiv:2604.21106, 2026.](<https://arxiv.org/abs/2604.21106>)
+24. []{#ref-24}**技术文章** [Z.ai. GLM-5.4: Toward Generalized Coding with Our First Loop Transformer. Technical article, Nov. 23, 2026.](<https://z.ai/blog/glm-5.4>)
+25. []{#ref-25}**产品公告** [Mistral AI. GLM 5.4 is now available on Mistral Cloud. Product announcement, Dec. 2, 2026.](<https://mistral.ai/news/glm-5-4/>)
+26. []{#ref-26}**原始论文** [A. Graves. Adaptive Computation Time for Recurrent Neural Networks. arXiv:1603.08983, 2016.](<https://arxiv.org/pdf/1603.08983>)
+27. []{#ref-27}**原始论文** [T. Schuster et al. Confident Adaptive Language Modeling. *Advances in Neural Information Processing Systems*, vol. 35, 2022.](<https://arxiv.org/pdf/2207.07061>)
+28. []{#ref-28}**原始论文** [D. Raposo et al. Mixture-of-Depths: Dynamically allocating compute in transformer-based language models. arXiv:2404.02258, 2024.](<https://arxiv.org/html/2404.02258>)
+29. []{#ref-29}**原始论文** [S. Bae et al. Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation. *Advances in Neural Information Processing Systems*, vol. 38, 2025.](<https://arxiv.org/html/2507.10524v3>)
+30. []{#ref-30}**原始论文** [G. Monea et al. The Surprising Effectiveness of Shared Memory in Looped Transformers. arXiv:2610.02383, 2026.](<https://arxiv.org/abs/2610.02383>)
+31. []{#ref-31}**原始论文** [B. Wu et al. Parallel Loop Transformer for Efficient Test-Time Computation Scaling. arXiv:2510.24824, 2025.](<https://arxiv.org/html/2510.24824>)
+32. []{#ref-32}**项目规范** [LLMSys. 参考模型与计算规范 V1.2. Book specification, v1.2.](<../../../model-spec.md>)

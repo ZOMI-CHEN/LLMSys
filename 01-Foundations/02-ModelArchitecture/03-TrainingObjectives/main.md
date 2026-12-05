@@ -361,33 +361,33 @@ $q_j$ 是本轮接受至少 $j$ 个草稿的概率，$c_K$ 是草稿、验证和
 
 以下资料对应文中的概率推导、训练目标、采样机制和工程算例。
 
-1. []{#ref-1} Jurafsky, D. & Martin, J. H. *Speech and Language Processing*, 2026-08-19 草稿。[第 3 章](https://web.stanford.edu/~jurafsky/slp3/3.pdf)、[第 7 章](https://web.stanford.edu/~jurafsky/slp3/7.pdf)。
-2. []{#ref-2} Hugging Face. Transformers v4.57.1，[modeling_llama.py](https://raw.githubusercontent.com/huggingface/transformers/v4.57.1/src/transformers/models/llama/modeling_llama.py)、[loss_utils.py](https://raw.githubusercontent.com/huggingface/transformers/v4.57.1/src/transformers/loss/loss_utils.py)。
-3. []{#ref-3} PyTorch 2.15. [CrossEntropyLoss](https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html)。
-4. []{#ref-4} He, T. et al. [Exposure Bias versus Self-Recovery: Are Distortions Really Incremental for Autoregressive Text Generation?](https://aclanthology.org/2021.emnlp-main.415/), EMNLP 2021。
-5. []{#ref-5} Gloeckle, F. et al. [Better & Faster Large Language Models via Multi-token Prediction](https://arxiv.org/html/2404.19737v1), ICML 2024。
-6. []{#ref-6} DeepSeek-AI. [DeepSeek-V3 Technical Report](https://arxiv.org/html/2412.19437v2#S2.SS2), arXiv v2。
-7. []{#ref-7} Aynetdinov, A. & Akbik, A. [Pre-Training Curriculum for Multi-Token Prediction in Language Models](https://aclanthology.org/2025.acl-long.1243/), ACL 2025。
-8. []{#ref-8} Mahajan, D. et al. [Beyond Multi-Token Prediction: Pretraining LLMs with Future Summaries](https://arxiv.org/html/2510.14751)。
-9. []{#ref-9} Zuhri, Z. M. K., Fuadi, E. H. & Aji, A. F. [Predicting the Order of Upcoming Tokens Improves Language Modeling](https://proceedings.mlr.press/v306/zuhri26a.html), ICML 2026。
-10. []{#ref-10} Noci, L. et al. [Thinking into the Future: Latent Lookahead Training for Transformers](https://arxiv.org/html/2603.20219v1), 2026。
-11. []{#ref-11} Devlin, J. et al. [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://aclanthology.org/N19-1423/), NAACL 2019。
-12. []{#ref-12} Raffel, C. et al. [Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer](https://www.jmlr.org/papers/v21/20-074.html), JMLR 2020。
-13. []{#ref-13} Bavarian, M. et al. [Efficient Training of Language Models to Fill in the Middle](https://arxiv.org/html/2207.14255)。
-14. []{#ref-14} Tay, Y. et al. [UL2: Unifying Language Learning Paradigms](https://arxiv.org/html/2205.05131)。
-15. []{#ref-15} Ghazvininejad, M. et al. [Mask-Predict: Parallel Decoding of Conditional Masked Language Models](https://aclanthology.org/D19-1633/), EMNLP-IJCNLP 2019。
-16. []{#ref-16} Sahoo, S. S. et al. [Simple and Effective Masked Diffusion Language Models](https://arxiv.org/html/2406.07524), NeurIPS 2024。
-17. []{#ref-17} Hugging Face. [Generation](https://huggingface.co/docs/transformers/v4.57.1/en/main_classes/text_generation), Transformers v4.57.1。
-18. []{#ref-18} Gu, J. et al. [Non-Autoregressive Neural Machine Translation](https://arxiv.org/html/1711.02281), ICLR 2018。
-19. []{#ref-19} Wang, C., Zhang, J. & Chen, H. [Semi-Autoregressive Neural Machine Translation](https://aclanthology.org/D18-1044/), EMNLP 2018。
-20. []{#ref-20} Nie, S. et al. [Large Language Diffusion Models](https://arxiv.org/html/2502.09992v3), 2025。
-21. []{#ref-21} Arriola, M. et al. [Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models](https://arxiv.org/html/2503.09573)。
-22. []{#ref-22} Liu, Y. et al. [Sequential Diffusion Language Models](https://arxiv.org/html/2509.24007v1), arXiv v1。
-23. []{#ref-23} InclusionAI et al. [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/html/2602.08676v3), 2026。
-24. []{#ref-24} Leviathan, Y., Kalman, M. & Matias, Y. [Fast Inference from Transformers via Speculative Decoding](https://proceedings.mlr.press/v202/leviathan23a/leviathan23a.pdf), ICML 2023。
-25. []{#ref-25} Sahoo, S. S. et al. [Unlocking Lossless Speedups in LLMs via Discrete Diffusion](https://arxiv.org/abs/2609.04010), 2026。
-26. []{#ref-26} LLMSys. [参考模型与计算规范 V1.2](../../../model-spec.md)。
-27. []{#ref-27} Wijmans, E. et al. [Cut Your Losses in Large-Vocabulary Language Models](https://arxiv.org/html/2411.09009v2#S4), ICLR 2025。
+1. []{#ref-1}**教材** [Jurafsky, D. & Martin, J. H. *Speech and Language Processing*, 2026-08-19 草稿。 第 3 章.](<https://web.stanford.edu/~jurafsky/slp3/3.pdf>) · [第 7 章](<https://web.stanford.edu/~jurafsky/slp3/7.pdf>)。
+2. []{#ref-2}**源码** [Hugging Face. Transformers v4.57.1. modeling_llama.py.](<https://raw.githubusercontent.com/huggingface/transformers/v4.57.1/src/transformers/models/llama/modeling_llama.py>) · [loss_utils.py](<https://raw.githubusercontent.com/huggingface/transformers/v4.57.1/src/transformers/loss/loss_utils.py>)。
+3. []{#ref-3}**官方文档** [PyTorch 2.15. CrossEntropyLoss.](<https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html>)
+4. []{#ref-4}**原始论文** [He, T. et al. Exposure Bias versus Self-Recovery: Are Distortions Really Incremental for Autoregressive Text Generation?. EMNLP 2021.](<https://aclanthology.org/2021.emnlp-main.415/>)
+5. []{#ref-5}**原始论文** [Gloeckle, F. et al. Better & Faster Large Language Models via Multi-token Prediction. ICML 2024.](<https://arxiv.org/html/2404.19737v1>)
+6. []{#ref-6}**技术报告** [DeepSeek-AI. DeepSeek-V3 Technical Report. arXiv v2. arXiv:2412.19437v2.](<https://arxiv.org/html/2412.19437v2#S2.SS2>)
+7. []{#ref-7}**原始论文** [Aynetdinov, A. & Akbik, A. Pre-Training Curriculum for Multi-Token Prediction in Language Models. ACL 2025.](<https://aclanthology.org/2025.acl-long.1243/>)
+8. []{#ref-8}**原始论文** [Mahajan, D. et al. Beyond Multi-Token Prediction: Pretraining LLMs with Future Summaries. arXiv:2510.14751.](<https://arxiv.org/html/2510.14751>)
+9. []{#ref-9}**原始论文** [Zuhri, Z. M. K., Fuadi, E. H. & Aji, A. F. Predicting the Order of Upcoming Tokens Improves Language Modeling. ICML 2026.](<https://proceedings.mlr.press/v306/zuhri26a.html>)
+10. []{#ref-10}**原始论文** [Noci, L. et al. Thinking into the Future: Latent Lookahead Training for Transformers. 2026.](<https://arxiv.org/html/2603.20219v1>)
+11. []{#ref-11}**原始论文** [Devlin, J. et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL 2019.](<https://aclanthology.org/N19-1423/>)
+12. []{#ref-12}**原始论文** [Raffel, C. et al. Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. JMLR 2020.](<https://www.jmlr.org/papers/v21/20-074.html>)
+13. []{#ref-13}**原始论文** [Bavarian, M. et al. Efficient Training of Language Models to Fill in the Middle. arXiv:2207.14255.](<https://arxiv.org/html/2207.14255>)
+14. []{#ref-14}**原始论文** [Tay, Y. et al. UL2: Unifying Language Learning Paradigms. arXiv:2205.05131.](<https://arxiv.org/html/2205.05131>)
+15. []{#ref-15}**原始论文** [Ghazvininejad, M. et al. Mask-Predict: Parallel Decoding of Conditional Masked Language Models. EMNLP-IJCNLP 2019.](<https://aclanthology.org/D19-1633/>)
+16. []{#ref-16}**原始论文** [Sahoo, S. S. et al. Simple and Effective Masked Diffusion Language Models. NeurIPS 2024.](<https://arxiv.org/html/2406.07524>)
+17. []{#ref-17}**官方文档** [Hugging Face. Generation. Transformers v4.57.1.](<https://huggingface.co/docs/transformers/v4.57.1/en/main_classes/text_generation>)
+18. []{#ref-18}**原始论文** [Gu, J. et al. Non-Autoregressive Neural Machine Translation. ICLR 2018.](<https://arxiv.org/html/1711.02281>)
+19. []{#ref-19}**原始论文** [Wang, C., Zhang, J. & Chen, H. Semi-Autoregressive Neural Machine Translation. EMNLP 2018.](<https://aclanthology.org/D18-1044/>)
+20. []{#ref-20}**原始论文** [Nie, S. et al. Large Language Diffusion Models. 2025.](<https://arxiv.org/html/2502.09992v3>)
+21. []{#ref-21}**原始论文** [Arriola, M. et al. Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models. arXiv:2503.09573.](<https://arxiv.org/html/2503.09573>)
+22. []{#ref-22}**原始论文** [Liu, Y. et al. Sequential Diffusion Language Models. arXiv v1. arXiv:2509.24007v1.](<https://arxiv.org/html/2509.24007v1>)
+23. []{#ref-23}**原始论文** [InclusionAI et al. LLaDA2.1: Speeding Up Text Diffusion via Token Editing. 2026.](<https://arxiv.org/html/2602.08676v3>)
+24. []{#ref-24}**原始论文** [Leviathan, Y., Kalman, M. & Matias, Y. Fast Inference from Transformers via Speculative Decoding. ICML 2023.](<https://proceedings.mlr.press/v202/leviathan23a/leviathan23a.pdf>)
+25. []{#ref-25}**原始论文** [Sahoo, S. S. et al. Unlocking Lossless Speedups in LLMs via Discrete Diffusion. 2026.](<https://arxiv.org/abs/2609.04010>)
+26. []{#ref-26}**项目规范** [LLMSys. 参考模型与计算规范 V1.2.](<../../../model-spec.md>)
+27. []{#ref-27}**原始论文** [Wijmans, E. et al. Cut Your Losses in Large-Vocabulary Language Models. ICLR 2025.](<https://arxiv.org/html/2411.09009v2#S4>)
 
 <details>
 <summary>论文配图授权</summary>

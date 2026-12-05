@@ -233,20 +233,20 @@ Prefill 一次把 8192 个 prompt token 交给这层，Decode 则取 128 条活�
 
 模型结构和训练规则以论文及官方实现为准。矩阵乘的分块与带宽估算可对照文末的 NVIDIA 指南。
 
-1. []{#ref-1}Jacobs, Jordan, Nowlan, Hinton. [Adaptive Mixtures of Local Experts](https://www2.bcs.rochester.edu/sites/robbie/jacobs.j.n.h.nc91.pdf). Neural Computation, 1991.
-2. []{#ref-2}Jordan, Jacobs. [Hierarchical Mixtures of Experts and the EM Algorithm](https://www.cs.toronto.edu/~fritz/absps/hme.pdf). IJCNN, 1993.
-3. []{#ref-3}Shazeer et al. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/html/1701.06538). ICLR, 2017.
-4. []{#ref-4}Lepikhin et al. [GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding](https://arxiv.org/pdf/2006.16668v1). 2020.
-5. []{#ref-5}Fedus, Zoph, Shazeer. [Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity](https://www.jmlr.org/papers/volume23/21-0998/21-0998.pdf). JMLR, 2022. Figure 2 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 截取。
-6. []{#ref-6}Gale et al. [MegaBlocks: Efficient Sparse Training with Mixture-of-Experts](https://arxiv.org/html/2211.15841). 2022.
-7. []{#ref-7}DeepSeek-AI. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/html/2606.19348). 2026.
-8. []{#ref-8}DeepSeek-AI. [DeepSeek-V4.1-Flash 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)、[模型配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json)、[参考推理源码，修订 314113f](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py)。2026.
-9. []{#ref-9}Roller et al. [Hash Layers For Large Sparse Models](https://arxiv.org/html/2106.04426). 2021.
-10. []{#ref-10}Dai et al. [DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models](https://aclanthology.org/2024.acl-long.70/). ACL, 2024.
-11. []{#ref-11}Elango et al. [LatentMoE: Toward Optimal Accuracy per FLOP and Parameter in Mixture of Experts](https://arxiv.org/html/2601.18089). 2026. Figure 1 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 截取。
-12. []{#ref-12}NVIDIA. [Nemotron 3.5 Super and Lightning Technical Report](https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf). 2026.
-13. []{#ref-13}DeepSeek-AI. [Expert Parallelism Load Balancer](https://github.com/deepseek-ai/EPLB).
-14. []{#ref-14}Zoph et al. [ST-MoE: Designing Stable and Transferable Sparse Expert Models](https://arxiv.org/html/2202.08906). 2022.
-15. []{#ref-15}Wang et al. [Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts](https://arxiv.org/html/2408.15664). 2024.
-16. []{#ref-16}[LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md)，§2–5。
-17. []{#ref-17}NVIDIA. [Matrix Multiplication Background User’s Guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html)，§2–3。
+1. []{#ref-1}**原始论文** [Jacobs, Jordan, Nowlan, Hinton. Adaptive Mixtures of Local Experts. Neural Computation, 1991.](<https://www2.bcs.rochester.edu/sites/robbie/jacobs.j.n.h.nc91.pdf>)
+2. []{#ref-2}**原始论文** [Jordan, Jacobs. Hierarchical Mixtures of Experts and the EM Algorithm. IJCNN, 1993.](<https://www.cs.toronto.edu/~fritz/absps/hme.pdf>)
+3. []{#ref-3}**原始论文** [Shazeer et al. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR, 2017.](<https://arxiv.org/html/1701.06538>)
+4. []{#ref-4}**原始论文** [Lepikhin et al. GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. 2020.](<https://arxiv.org/pdf/2006.16668v1>)
+5. []{#ref-5}**原始论文** [Fedus, Zoph, Shazeer. Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. JMLR, 2022.](<https://www.jmlr.org/papers/volume23/21-0998/21-0998.pdf>) · Figure 2 按 [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>) 截取。
+6. []{#ref-6}**原始论文** [Gale et al. MegaBlocks: Efficient Sparse Training with Mixture-of-Experts. 2022.](<https://arxiv.org/html/2211.15841>)
+7. []{#ref-7}**技术报告** [DeepSeek-AI. DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence. 2026.](<https://arxiv.org/html/2606.19348>)
+8. []{#ref-8}**模型卡** [DeepSeek-AI. DeepSeek-V4.1-Flash 模型卡.](<https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash>) · [模型配置](<https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json>)、[参考推理源码，修订 314113f](<https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py>)。2026.
+9. []{#ref-9}**原始论文** [Roller et al. Hash Layers For Large Sparse Models. 2021.](<https://arxiv.org/html/2106.04426>)
+10. []{#ref-10}**原始论文** [Dai et al. DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models. ACL, 2024.](<https://aclanthology.org/2024.acl-long.70/>)
+11. []{#ref-11}**原始论文** [Elango et al. LatentMoE: Toward Optimal Accuracy per FLOP and Parameter in Mixture of Experts. 2026.](<https://arxiv.org/html/2601.18089>) · Figure 1 按 [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>) 截取。
+12. []{#ref-12}**技术报告** [NVIDIA. Nemotron 3.5 Super and Lightning Technical Report. 2026.](<https://research.nvidia.com/labs/nemotron/files/NVIDIA-Nemotron-3.5-Super-and-Lightning-Technical-Report.pdf>)
+13. []{#ref-13}**开源项目** [DeepSeek-AI. Expert Parallelism Load Balancer.](<https://github.com/deepseek-ai/EPLB>)
+14. []{#ref-14}**原始论文** [Zoph et al. ST-MoE: Designing Stable and Transferable Sparse Expert Models. 2022.](<https://arxiv.org/html/2202.08906>)
+15. []{#ref-15}**原始论文** [Wang et al. Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts. 2024.](<https://arxiv.org/html/2408.15664>)
+16. []{#ref-16}**项目规范** [LLMSys 参考模型与计算规范 V1.2.](<../../../model-spec.md>) · §2–5。
+17. []{#ref-17}**官方文档** [NVIDIA. Matrix Multiplication Background User’s Guide.](<https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html>) · §2–3。

@@ -39,7 +39,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="12" parent="1" style="rounded=1;roundedPerimeter=1;arcSize=10;html=1;whiteSpace=wrap;strokeColor=#252A30;strokeWidth=1.5;fillColor=#CDEEB5;fontFamily=Helvetica;fontColor=#17212B;fontSize=12;" value="\(X_l\in\mathbb R^{n\times d}\)" vertex="1">
+        <mxCell id="12" parent="1" style="rounded=1;roundedPerimeter=1;arcSize=10;html=1;whiteSpace=wrap;strokeColor=#666666;strokeWidth=1.5;fillColor=#f5f5f5;fontFamily=Helvetica;fontColor=#333333;fontSize=12;" value="\(X_l\in\mathbb R^{n\times d}\)" vertex="1">
           <mxGeometry height="30" width="135" x="380" y="284" as="geometry" />
         </mxCell>
         <mxCell id="13" parent="1" style="rounded=1;roundedPerimeter=1;arcSize=10;html=1;whiteSpace=wrap;strokeColor=#252A30;strokeWidth=1.5;fillColor=#FFF6B0;fontFamily=Helvetica;fontColor=#17212B;fontSize=12;" value="Pre Mapping" vertex="1">
@@ -57,7 +57,7 @@
         <mxCell id="17" parent="1" style="rounded=1;roundedPerimeter=1;arcSize=10;html=1;whiteSpace=wrap;strokeColor=#252A30;strokeWidth=1.5;fillColor=#FFF6B0;fontFamily=Helvetica;fontColor=#17212B;fontSize=12;" value="+" vertex="1">
           <mxGeometry height="27" width="31" x="427" y="88" as="geometry" />
         </mxCell>
-        <mxCell id="18" parent="1" style="rounded=1;roundedPerimeter=1;arcSize=10;html=1;whiteSpace=wrap;strokeColor=#252A30;strokeWidth=1.5;fillColor=#CDEEB5;fontFamily=Helvetica;fontColor=#17212B;fontSize=12;" value="\(X_{l+1}\)" vertex="1">
+        <mxCell id="18" parent="1" style="rounded=1;roundedPerimeter=1;arcSize=10;html=1;whiteSpace=wrap;strokeColor=#666666;strokeWidth=1.5;fillColor=#f5f5f5;fontFamily=Helvetica;fontColor=#333333;fontSize=12;" value="\(X_{l+1}\)" vertex="1">
           <mxGeometry height="30" width="135" x="380" y="43" as="geometry" />
         </mxCell>
         <mxCell id="19" edge="1" parent="1" source="12" style="curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;endArrow=block;endSize=8;endFill=1;strokeColor=#15191E;strokeWidth=1;html=1;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=0;entryX=0.5;entryY=1;edgeStyle=orthogonalEdgeStyle;" target="13" value="">
