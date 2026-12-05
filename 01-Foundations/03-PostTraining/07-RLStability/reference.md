@@ -2,13 +2,523 @@
 
 # 3.7 RL 稳定性与探索
 
-**大纲范围**　训练稳定性：Entropy Collapse、Length Bias；奖励失效：Reward Hacking、Reward Sparsity；探索与采样：Entropy Regularization、Dynamic Sampling、Curriculum Learning
+这一节不应该继续介绍新的 RL 算法，也不应该写成传统强化学习中的 Exploration vs. Exploitation 教材，而应该围绕一个核心问题展开：
 
-本节待撰写，独立参考资料待补。
+**为什么大模型强化学习训练容易失稳，如何识别、解释和缓解这种失稳，以及这些问题对大模型训练系统提出了什么要求？**
+
+探索（Exploration）是影响训练稳定性与能力增长的重要因素，但不是本节唯一的核心。策略分布退化、奖励失效、采样效率、训练与推理分布不一致、长轨迹信用分配等问题，同样值得关注。
+
+从《大模型系统》面向 2028 年的定位来看，相比某一种具体的 RL 算法，这些问题可能具有更长的技术生命周期。算法会不断迭代，但大规模强化学习中的采样、反馈、分布变化与系统一致性问题不会轻易消失。
+
+当前大纲的主要问题不是知识点错误，而是缺少组织这些知识点的技术主线。
+
+Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynamic Sampling 是解决手段，Curriculum Learning 是数据与训练策略。它们目前被放在同一个层次上，容易导致正文变成知识点罗列，并且与刚刚确定的 3.5、3.6 出现重复。
+
+我建议采用统一的写作逻辑：
+
+**训练现象 → 失稳机理 → 可观测指标 → 缓解方法 → 系统要求。**
+
+例如，同一个 Importance Sampling 技术，在不同章节中的写法应该完全不同：
+
+- 3.5：推导 Importance Sampling 的数学原理。
+- 3.6：解释如何利用 Importance Sampling 改进策略优化算法。
+- 3.7：解释为什么训练与推理的概率分布不一致会导致梯度偏差和训练失稳。
+
+传统的监督学习和大模型强化学习有一个非常重要的区别：强化学习中的模型不仅是被优化的对象，同时还参与生成下一阶段的训练数据。
+
+因此，一次策略更新不仅影响模型参数，也会影响下一轮采样的数据分布、奖励分布、序列长度及计算负载。
+
+图 3.7-1：强化学习反馈闭环及其主要失稳来源
+
+本节应该区分四种不同含义的稳定性：
+
+| 稳定性     | 典型失效现象                         | 直接影响             |
+| ------- | ------------------------------ | ---------------- |
+| 优化稳定性   | 梯度爆炸、KL 突变、Reward Collapse     | 模型无法稳定收敛         |
+| 策略稳定性   | Entropy Collapse、Mode Collapse | 探索与生成多样性下降       |
+| 学习信号有效性 | Reward Hacking、Reward Sparsity | 模型优化了错误目标或缺乏有效梯度 |
+| 执行一致性   | 训练推理不一致、权重过期、MoE 路由偏移          | 实际更新偏离理论算法       |
+
+尤其是最后一种，我认为应该成为《大模型系统》区别于一般强化学习教材的重要内容。
+
+2026 年的相关研究已经进一步关注 Training–Inference Mismatch。即使 Rollout 与 Training 使用相同版本的模型权重，不同计算内核、数值精度以及 MoE 路由决策也可能造成概率偏差，进而影响 RL 训练。Google 的 Zero-TIM 工作及 MoE 的 Rollout Routing Replay 研究，都体现了算法稳定性与系统实现之间的紧密联系。
+
+[image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
+
+Proceedings of Machine Learning Research+3
+
+
+
+# **四、3.7 强化学习训练稳定性：完整 PLAN**
+
+## **3.7 章节定义**
+
+**推荐标题：强化学习训练稳定性（RL Training Stability）**
+
+**大纲范围：** RL 反馈闭环与失稳机理；策略熵坍塌与探索退化；奖励失效与有效学习信号；长度偏差与长轨迹优化稳定性；训练推理一致性、策略滞后及 MoE 路由稳定性；训练监控与系统约束。
+
+**贯穿模型：** LLMSys-50B Dense、LLMSys-500B-A40 MoE，并在相关问题中延伸至多模态自回归模型、Diffusion / Flow Matching 模型。
+
+**写作原则：** 以问题为主线，以代表性论文作为证据，不再完整推导 PPO、GRPO、DAPO、GSPO 等算法。
+
+建议正文控制为以下五个小节，不需要像 3.5 和 3.6 那样展开过多内容。
+
+## **3.7.1 RL 训练失稳机理**
+
+作为本节的开篇，首先解释为什么 RL 后训练比一般 SFT 更容易出现学习过程失稳。
+
+重点内容：
+
+- SFT 的相对固定数据分布与 RL 的动态采样分布。
+- Policy、Rollout、Reward、Advantage、Policy Update 之间的反馈关系。
+- 梯度异常、奖励突降、KL Divergence 突变和能力退化。
+- 学习率、梯度裁剪、更新幅度、数据分布变化对训练稳定性的影响。
+- 数值稳定、优化稳定与模型能力稳定之间的区别。
+
+这里不再推导基础强化学习公式，而是从整个训练反馈闭环出发，解释误差如何被后续训练反复放大。
+
+建议贯穿这样一个认知：
+
+\\[ \theta_k \rightarrow \mathcal D_k \rightarrow R_k \rightarrow \hat A_k \rightarrow \theta\_{k+1} \\]
+
+模型参数决定采样数据，采样数据决定奖励与优势估计，优势估计又决定模型下一次更新。
+
+只要其中一个环节持续出现系统性偏差，就可能形成负面的反馈循环。
+
+## **3.7.2 策略熵坍塌与探索**
+
+这一部分保留原有大纲中关于 Exploration 的内容，但重点放在大模型的生成分布与能力增长上，而非传统 RL 的 ε-Greedy 等探索方法。
+
+核心知识点包括 Entropy Collapse、Mode Collapse、Entropy Regularization、探索与利用、Pass\@1 与 Pass\@K，以及采样温度对探索空间的影响。
+
+自回归大模型的 Token-level Policy Entropy 可以写为：
+
+\\[ H_t=-\sum\_{v\in\mathcal V} p\_\theta(v|s_t)\log p\_\theta(v|s_t) \\]
+
+需要特别强调：**策略熵降低本身不是坏事。**
+
+模型学会正确答案后，概率分布趋于集中，是正常的学习过程。但如果模型过早丧失探索能力，不能发现新的正确推理路径，训练便可能提前进入平台期。
+
+持续有效探索
+
+过早熵坍塌
+
+图 3.7-2：策略熵与能力增长的可能关系。概念示意图，非论文实测数据。
+
+代表性研究建议选择：
+
+- The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models：解释策略熵下降与探索能力饱和的关系。
+- DAPO：以 Clip-Higher 为例，解释如何缓解部分低概率探索 Token 的更新受限问题。
+
+不再重复 DAPO 完整公式。熵下降和能力饱和之间的关系应作为具有实验支持的现象来讨论，而不是所有模型都遵循的普遍定律。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arXiv
+
+
+
+**系统切入点：** 如何在有限 Rollout 预算下，提高有效探索比例，而不是简单增加采样数量。
+
+## **3.7.3 奖励失效与有效学习信号**
+
+这部分解决的是：为什么系统消耗了大量算力进行强化学习，却不一定产生有效的能力提升？
+
+重点讨论四个问题。
+
+| 问题                      | 本质           | 典型表现             |
+| ----------------------- | ------------ | ---------------- |
+| Reward Hacking          | 奖励目标与真实目标不一致 | Reward 上升，实际质量下降 |
+| Reward Sparsity         | 有效反馈不足       | 大量轨迹无法获得有区分度的奖励  |
+| Reward Overoptimization | 过度优化代理奖励     | 泛化能力或真实偏好表现退化    |
+| Advantage Degeneration  | 组内学习信号退化     | 全对或全错的采样组缺乏相对优势  |
+
+需要建立一个统一认知：**生成了训练数据，不代表产生了有效学习信号。**
+
+以采用组内相对优势的 GRPO 为例，如果一个 Prompt 的所有 Rollout 得到相同奖励，其奖励驱动的相对优势将为零。即使仍然需要执行前向计算或其他正则项，这一组样本也没有提供有区分度的相对奖励信号。
+
+### **有效 Rollout 组比例仿真**
+
+假设二值奖励、组内样本独立、单次回答正确率固定。
+
+单次回答正确率
+
+## **50%**
+
+0%
+
+50%
+
+100%
+
+每组 Rollout 数量 G
+
+481632
+
+有区分度的组
+
+# **99.2%**
+
+全对组
+
+# **0.4%**
+
+全错组
+
+# **0.4%**
+
+获得 1,024 个有区分度的组，期望生成轨迹数
+
+## **8,257**
+
+这一现象可以用非常简单的数学表达式来解释：
+
+\\[ P\_{\mathrm{valid}}=1-p^G-(1-p)^G \\]
+
+其中 \\(p\\) 是单次采样的正确率，\\(G\\) 是采样组大小。
+
+这就自然引出了 Dynamic Sampling、Difficulty-aware Sampling 和 Curriculum Learning。
+
+这里不再讲解这些方法的完整算法，而是重点分析它们如何在奖励质量、数据分布与计算预算之间进行权衡。
+
+**系统切入点：** Rollout Throughput 并不是越高越好，还需要考虑有效样本率、有效奖励密度以及获得有效学习信号所消耗的算力。
+
+## **3.7.4 长轨迹与生成长度稳定性**
+
+这一小节不能遗漏。随着 Reasoning RL、Agentic RL 和多模态强化学习的发展，生成序列与交互轨迹越来越复杂，训练稳定性也不再只是单次回答的优化问题。
+
+核心知识点：
+
+- Length Bias 与 Length Explosion。
+- Token-level 与 Sequence-level Loss 的归一化差异。
+- 长序列的奖励传播与 Credit Assignment。
+- EOS、最大生成长度与截断奖励。
+- 长轨迹下 Importance Weight 的累积偏差。
+
+这里必须区分三个概念：
+
+| 现象               | 是否一定有问题            |
+| ---------------- | ------------------ |
+| 推理长度增加           | 不一定，可能产生有效的推理过程    |
+| Length Bias      | 存在非预期的长度相关优化倾向     |
+| Length Explosion | 长度失控，计算成本增加且质量收益不足 |
+
+对于 Agentic RL，还需要考虑环境交互步数、工具调用失败、多步奖励的延迟反馈，以及轨迹截断对学习目标的影响。
+
+**系统切入点：** 生成长度的变化会直接影响 Rollout 计算量、显存占用、批处理负载均衡与训练吞吐。算法上的长度失控，最终会演变成系统层面的长尾问题。
+
+具体长轨迹并行训练、负载均衡与调度机制留给 13.7。
+
+## **3.7.5 训练推理一致性与系统稳定性**
+
+这是我建议新增且重点撰写的内容，也是最能够凸显《大模型系统》特色的部分。
+
+随着大模型参数规模不断增大，Rollout 与 Training 通常由不同的计算阶段甚至不同的计算集群完成。
+
+即使数学上的 RL 算法没有问题，工程实现也可能改变实际参与学习的数据分布。
+
+图 3.7-3：Rollout 与 Training 之间的三类策略不一致
+
+建议明确讲清楚以下三个层次。
+
+**第一层：策略版本不一致（Policy Staleness）**
+
+异步训练过程中，Rollout 可能由较旧的权重生成，而 Policy Update 已经使用更新后的权重。
+
+需要讨论 On-policy、Off-policy、Policy Lag、Importance Sampling Correction 的关系，但不重复算法推导。
+
+**第二层：数值与计算不一致（Training–Inference Mismatch）**
+
+即使两个引擎使用相同权重，也可能因为不同的计算路径产生不同的 Token Log Probability。
+
+包括：
+
+- BF16、FP8、低精度 Rollout。
+- 不同的算子融合与归约顺序。
+- Attention Kernel 与并行切分方式。
+- Sampling Temperature、Top-P 等采样策略与行为概率记录的一致性。
+
+这里可以用一个非常简洁的公式建立认知。对于同一模型版本、同一个 Token：
+
+\\[ \delta_t= \log\pi\_{\mathrm{train}}(a_t|s_t) - \log\pi\_{\mathrm{rollout}}(a_t|s_t) \\]
+
+当 \\(\delta_t\neq0\\) 时，训练侧重算的概率与 Rollout 侧记录的行为概率存在差异。对于长序列，若直接构造序列级概率比，则会涉及这些 Log Probability 差异的累积。
+
+**第三层：MoE 路由不一致（Routing Mismatch）**
+
+对于 LLMSys-500B-A40 MoE，还需要考虑 Dense 模型没有的额外问题：
+
+- Router 对数值扰动的敏感性。
+- Top-K Expert Selection 的离散变化。
+- Rollout 与 Training 使用的 Expert 路径不一致。
+- 专家负载变化及路由偏移。
+
+2026 年 ICML 的 Rollout Routing Replay（R3）研究，就是非常适合本节引用的代表性工作。它通过记录 Rollout 的路由信息并在训练阶段重放，缓解两侧路由不一致带来的稳定性问题。
+
+[image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
+
+Proceedings of Machine Learning Research
+
+
+
+这里重点不是介绍如何实现 Routing Replay，而是解释为什么大规模 MoE 的 RL 训练需要额外的路由信息管理。
+
+## **五、Dense、MoE、多模态与 Diffusion 如何融入**
+
+我不建议单独增加四个小节，分别介绍四类模型的 RL 稳定性。这样会使 3.7 过于庞大，也会破坏前面建立的问题主线。
+
+更合适的方式是：**以共性问题为主线，以不同模型架构的特殊性作为延伸。**
+
+| 稳定性问题  | Dense LLM       | MoE LLM         | 多模态模型       | Diffusion / Flow |
+| ------ | --------------- | --------------- | ----------- | ---------------- |
+| 探索退化   | Token 分布退化      | Token 分布退化      | 跨模态生成退化     | 生成样本多样性下降        |
+| 奖励失效   | 推理正确性           | 推理正确性           | 跨模态理解与一致性   | 美学、语义及视觉质量       |
+| 长轨迹问题  | Reasoning Token | Reasoning Token | Token 与交互轨迹 | 多步去噪轨迹           |
+| 训练推理偏差 | 数值与算子           | 数值、算子与路由        | 编码、预处理与生成路径 | Scheduler 与去噪路径  |
+| 特殊系统要求 | 概率一致性           | Expert 路由一致性    | 多模态输入一致性    | 随机过程与轨迹一致性       |
+
+### **多模态 RL 的特殊问题**
+
+重点融入 3.7.3 和 3.7.4。
+
+例如，视觉语言模型可能在数学推理、视觉定位、空间理解等多个维度同时获得奖励。不同奖励之间可能存在冲突，单一 Reward 上升并不代表整体多模态能力提升。
+
+还需要注意视觉输入、视频帧采样、图像分辨率和预处理方式的一致性。这些问题最终都会对训练系统的数据管理提出要求。
+
+### **Diffusion / Flow RL 的特殊问题**
+
+重点融入 3.7.2 和 3.7.5。
+
+自回归模型：Token 生成轨迹
+
+Diffusion / Flow 模型：去噪生成轨迹
+
+图 3.7-4：不同生成架构的 RL 采样轨迹示意
+
+Diffusion / Flow Matching 的探索并不完全等同于 Token-level Exploration。对于确定性 ODE 生成过程，如何引入适当的随机性，以及如何定义轨迹的概率和奖励，是其特有的问题。
+
+例如 Flow-GRPO 通过 ODE-to-SDE 转换实现在线 RL 探索，同时研究如何降低去噪采样的计算开销。
+
+[image](https://www.google.com/s2/favicons?domain=https://proceedings.neurips.cc\&sz=32)
+
+proceedings.neurips.cc
+
+
+
+这里不需要重新讲解 Flow-GRPO 算法，而应该强调：
+
+不同模型架构具有不同的生成过程，但是 RL 训练都需要解决探索、反馈、概率一致性与计算成本之间的平衡。
+
+## **六、贯穿模型与系统量化分析**
+
+按照《大模型系统》已经确定的贯穿模型规范，本节继续采用：
+
+- LLMSys-50B Dense。
+- LLMSys-500B-A40 MoE。
+
+不过，3.7 不需要再大规模计算模型参数、训练 FLOPs 和显存开销。我建议只保留三个有针对性的量化案例。
+
+### **案例一：有效学习信号与 Rollout 成本**
+
+假设两类模型均采用：
+
+| 参数         | 设置           |
+| ---------- | ------------ |
+| Prompt 数量  | 1,024        |
+| Group Size | 16           |
+| 平均生成长度     | 4,096 Tokens |
+| 总生成轨迹      | 16,384       |
+| 总生成 Token  | 67,108,864   |
+
+对不同任务正确率进行数学仿真：
+
+| 单次正确率 | 有区分度的组占比 | 对应有效组内生成 Token |
+| ----- | -------- | -------------- |
+| 1%    | 14.85%   | 997 万          |
+| 10%   | 81.47%   | 5,467 万        |
+| 50%   | 99.997%  | 6,711 万        |
+| 90%   | 81.47%   | 5,467 万        |
+| 99%   | 14.85%   | 997 万          |
+
+以上为独立采样、固定正确率和固定序列长度假设下的数学期望，并非真实模型实测结果。有效组内的 Token 也不意味着每个 Token 都产生有价值的梯度。
+
+0%25%50%75%100%0%1%5%10%20%30%40%50%60%70%80%90%95%99%100%
+
+引出一个比单纯 Rollout TPS 更有意义的辅助系统指标：
+
+\\[ \text{Valid Group Throughput} =\frac{N\_{\mathrm{valid\ groups}}}{T} \\]
+
+这不是行业统一指标，而是本书建议采用的教学分析指标。
+
+最终应关注的是单位 GPU 时间内获得多少有效学习信号，以及这些信号能够带来多少真实能力增长。
+
+### **案例二：长序列概率偏差**
+
+假设同版本模型的 Rollout 与 Training 之间，每个 Token 都存在同方向的微小 Log Probability 偏差 \\(\delta\\)。
+
+序列级概率比为：
+
+\\[ \rho\_{\mathrm{seq}} =\exp\left(\sum\_{t=1}^{L}\delta_t\right) \\]
+
+当假设每个 Token 的偏差均为 0.0001 时：
+
+| 序列长度 | 累积 Log Ratio | 序列概率比  |
+| ---- | ------------ | ------ |
+| 1K   | 0.1024       | 1.108  |
+| 4K   | 0.4096       | 1.506  |
+| 16K  | 1.6384       | 5.147  |
+| 32K  | 3.2768       | 26.491 |
+
+081624321K2K4K8K16K32K
+
+注意，这里假设误差同方向累积，属于用于解释风险的简化案例，并不意味着真实训练中一定会出现指数级的同方向误差累积。
+
+该案例主要解释：为什么长序列强化学习对于训练推理一致性、Importance Sampling 和概率估计提出了更严格的要求。
+
+### **案例三：MoE 路由一致性与存储成本**
+
+对于 LLMSys-500B-A40 MoE，如果训练系统需要记录每个 Token 在各 MoE 层选择的 Expert ID，则会产生额外的轨迹元数据。
+
+\\[ M\_{\mathrm{route}}= N\_{\mathrm{token}}\times L\_{\mathrm{MoE}}\times K\_{\mathrm{expert}}\times B\_{\mathrm{id}} \\]
+
+其中：
+
+| 符号                         | 含义                        |
+| -------------------------- | ------------------------- |
+| \\(N\_{\mathrm{token}}\\)  | Rollout 中需要记录路由的 Token 数量 |
+| \\(L\_{\mathrm{MoE}}\\)    | MoE 层数                    |
+| \\(K\_{\mathrm{expert}}\\) | 每个 Token 选择的专家数量          |
+| \\(B\_{\mathrm{id}}\\)     | Expert ID 的存储字节数          |
+
+假设采用 64 个 MoE 层、Top-8 路由和 2 Byte Expert ID，仅作为教学仿真：
+
+每 Token 路由元数据
+
+# **1 KiB**
+
+每条 4K Token 轨迹
+
+# **4 MiB**
+
+16,384 条轨迹
+
+# **64 GiB**
+
+Dense 路由元数据
+
+# **0**
+
+这里只计算未压缩的 Expert ID，不包含路由权重、Prompt Token、索引以及其他元数据。实际撰写时应替换为 LLMSys-500B-A40 已确认的模型配置，而不是直接将上述假设作为正式模型参数。
+
+这个案例就能够非常自然地将 MoE 算法稳定性引向第 13 章中的数据存储、通信和 Routing Replay 系统实现。
+
+## **七、最终引出的 RL 系统设计要求**
+
+我认为这里是整个 3.7 最重要的收尾。
+
+不要在最后简单总结 Entropy Collapse、Reward Hacking 等知识点，而应该形成一张算法问题与系统设计要求的映射表。
+
+| 算法问题                        | 监控指标                                 | 对系统提出的要求              |
+| --------------------------- | ------------------------------------ | --------------------- |
+| Entropy Collapse            | Policy Entropy、Pass\@K               | 支持多样化采样与探索控制          |
+| Reward Hacking              | Reward 与独立评测差异                       | 独立验证、奖励审计             |
+| Reward Sparsity             | 有效组比例、奖励方差                           | 动态采样与数据筛选             |
+| Length Explosion            | P50/P95/P99 生成长度                     | 动态批处理、长尾调度            |
+| Policy Staleness            | 权重版本差、策略 KL                          | 权重同步与版本管理             |
+| Training–Inference Mismatch | Log Probability Gap、Importance Ratio | 数值一致性与概率校正            |
+| MoE Routing Mismatch        | Expert 路由重合率                         | 路由记录与重放               |
+| 梯度与更新失稳                     | Gradient Norm、Clip Fraction          | 训练监控、Checkpoint 与异常恢复 |
+
+还可以进一步引入 Importance Sampling 的有效样本量（Effective Sample Size）作为诊断指标：
+
+\\[ \mathrm{ESS}= \frac{(\sum_i w_i)^2}{\sum_i w_i^2} \\]
+
+它反映重要性权重是否过度集中，但不能单独证明梯度估计正确或训练稳定。
+
+这里不需要详细介绍系统解决方案。只需要建立认知：
+
+**RL 训练系统的目标不仅是提高 GPU 利用率和 Rollout 吞吐，还要在提高吞吐的同时，保证学习信号的有效性与策略优化的正确性。**
+
+这句话可以作为 3.7 的结尾，并自然引向第 13 章大模型强化学习系统。
+
+## **八、Reference.md 核心参考资料规划**
+
+本节没有必要追求论文数量。我建议控制在 8～10 篇核心论文与技术报告，将不同研究融入对应的问题中。
+
+| 年份   | 核心参考资料                                                                                                                                                         | 对应小节                   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 2022 | [Scaling Laws for Neural Language Model Reward Overoptimization](https://arxiv.org/abs/2210.10760?utm_source=chatgpt.com)                                      | 奖励过度优化                 |
+| 2025 | [DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com)                                     | 探索、采样、长度偏差             |
+| 2025 | [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783?utm_source=chatgpt.com)                                         | 优势估计与长度偏差              |
+| 2025 | [The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](https://arxiv.org/abs/2505.22617?utm_source=chatgpt.com)                       | 熵坍塌                    |
+| 2025 | [Flow-GRPO](https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com)                                                                                           | Diffusion / Flow 探索    |
+| 2025 | [Stabilizing Reinforcement Learning with LLMs: Formulation and Practices](https://arxiv.org/abs/2512.01374?utm_source=chatgpt.com)                             | RL 稳定性与概率校正            |
+| 2026 | [Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers](https://proceedings.mlr.press/v306/ma26aw.html?utm_source=chatgpt.com)     | MoE 路由一致性              |
+| 2026 | [Diagnosing Training Inference Mismatch in LLM Reinforcement Learning](https://arxiv.org/abs/2605.14220?utm_source=chatgpt.com)                                | 数值偏差与失稳诊断              |
+| 2026 | [Rethinking Training-Inference Mismatch in LLM Reinforcement Learning](https://arxiv.org/abs/2609.32444?utm_source=chatgpt.com)                                | Importance Sampling 校正 |
+| 2026 | [Google Zero-TIM](https://developers.googleblog.com/en/unlocking-stable-on-policy-rl-on-tpu-with-bitwise-zero-traininference-mismatch/?utm_source=chatgpt.com) | 系统执行一致性                |
+
+其中 2026 年关于训练推理不一致的研究，我认为特别值得关注。近期研究已经开始进一步区分数值偏差与策略滞后，以及相应校正方法的适用条件。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arXiv+2
+
+
+
+上述资料属于 PLAN 阶段的候选参考文献，尚未完成逐篇全文、实验条件及图表的核对，不建议直接视为已经审核通过的 reference.md。
+
+## **九、建议最终锁定的目录**
+
+# 3.7 强化学习训练稳定性
+
+**大纲范围**　RL 反馈闭环与训练失稳；策略熵坍塌与探索退化；奖励失效、奖励稀疏与有效学习信号；生成长度偏差与长轨迹信用分配；训练推理一致性、策略滞后与 MoE 路由稳定性。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为例，分析固定 Rollout 预算下的有效学习信号、长序列概率偏差及 MoE 路由元数据成本，并将共性稳定性问题延伸至多模态大模型与 Diffusion / Flow Matching 模型。
+
+## RL 训练失稳机理
+
+- RL 动态数据分布与反馈闭环
+- 优化稳定性、策略稳定性与学习信号有效性
+- 梯度异常、奖励坍塌及模型能力退化
+
+## 策略熵坍塌与探索
+
+- Policy Entropy、Entropy Collapse、Mode Collapse
+- 探索与利用、生成多样性及 Pass\@K
+- Entropy Regularization 与探索控制
+- Diffusion / Flow Matching 的随机探索
+
+## 奖励失效与有效学习信号
+
+- Reward Hacking、Reward Overoptimization
+- Reward Sparsity 与 Advantage Degeneration
+- Dynamic Sampling、Difficulty-aware Sampling 与 Curriculum Learning
+- 多模态奖励冲突与独立能力验证
+- 有效采样比例与 Rollout 计算成本
+
+## 长轨迹与生成长度稳定性
+
+- Length Bias 与 Length Explosion
+- Token-level 与 Sequence-level 优化偏差
+- 长轨迹信用分配、截断与奖励传播
+- Reasoning RL、Agentic RL 与多步生成轨迹
+
+## 训练推理一致性与系统稳定性
+
+- Policy Staleness 与 Off-policy Mismatch
+- Training–Inference Mismatch
+- 数值精度、算子实现与概率一致性
+- MoE Routing Mismatch 与 Routing Replay
+- Importance Sampling Correction 与 Effective Sample Size
+- RL 稳定性监控及系统设计约束
 
 ## 关联章节
 
-- [3.4 奖励建模与偏好优化](../04-PreferenceOpt/reference.md)
-- [3.6 大模型 RL 算法](../06-LLMRL/reference.md)
-- [13.5 同步与异步强化学习](../../../03-Software/13-RLSystems/05-AsyncRL/reference.md)
-- [13.7 RL 训练与长轨迹优化](../../../03-Software/13-RLSystems/07-LongTrajectoryTraining/reference.md)
+- 3.4 奖励建模与偏好优化
+- 3.5 强化学习基础
+- 3.6 大模型 RL 算法
+- 13.5 同步与异步强化学习
+- 13.7 RL 训练与长轨迹优化
+
+3.7 不必成为第三章中篇幅最大的章节，但应该成为第三章中**系统思维最强的章节之一**。这是它独立存在的真正价值。

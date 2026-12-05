@@ -138,7 +138,22 @@ def course_videos(content):
     return match[0].rstrip() if match and "<iframe" in match[0] else ""
 
 
-def course_directory(catalog, site):
+def course_topics(readme):
+    topics = {}
+    for line in readme.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if len(cells) != 5:
+            continue
+        if re.fullmatch(r"\d{2}", cells[0]):
+            topics[cells[0]] = cells[3]
+        elif match := re.match(r"(\d+\.\d+) ", cells[1]):
+            topics[match[1]] = cells[2]
+    return topics
+
+
+def course_directory(catalog, site, topics):
     summaries = (
         "系统概述、模型架构、后训练、Agent、数据与评估",
         "AI 芯片、互联网络、存储与集群",
@@ -146,22 +161,24 @@ def course_directory(catalog, site):
     )
     overview = [
         "## 🎬 课程内容大纲", "",
-        "| 序列 | 教程内容 | 简介 | 地址 |",
-        "| --- | --- | --- | --- |",
+        "| 序列 | 教程内容 | 简介 | 技术主线 | 地址 |",
+        "| --- | --- | --- | --- | --- |",
     ]
     details = ["## 课程细节"]
     for index, part in enumerate(re.split(r"(?m)(?=^## )", catalog)[1:]):
         part_title = part.splitlines()[0][3:]
         first = Path(INDEX_ENTRY.search(part)[2]).with_name("section.html")
-        overview.append(f"| {index + 1:02d} | 🏁 [{part_title}](#课程细节-{index + 1}) | "
-                        f"{summaries[index]} | [在线阅读]({site}{quote(first.as_posix())}) |")
+        part_number = f"{index + 1:02d}"
+        overview.append(f"| {part_number} | 🏁 [{part_title}](#课程细节-{index + 1}) | "
+                        f"{summaries[index]} | {topics.get(part_number, '')} | "
+                        f"[在线阅读]({site}{quote(first.as_posix())}) |")
         details.extend(["", f'<a id="课程细节-{index + 1}"></a>', "", f"### {part_title}"])
         for chapter in re.split(r"(?m)(?=^### )", part)[1:]:
             title = chapter.splitlines()[0][4:]
             first = Path(INDEX_ENTRY.search(chapter)[2]).with_name("section.html")
             details.extend(["", f"#### [{title}]({site}{quote(first.as_posix())})", "",
-                            "| **大纲** | **小结** | **链接** | **状态** |",
-                            "| --- | --- | --- | --- |"])
+                            "| **大纲** | **小结** | **技术主线** | **链接** | **状态** |",
+                            "| --- | --- | --- | --- | --- |"])
             group = ""
             for line in chapter.splitlines():
                 group_label = re.fullmatch(r"\*\*(.+)\*\*", line)
@@ -182,7 +199,8 @@ def course_directory(catalog, site):
                     links.append(f"[视频]({url}#本节视频)")
                 joined = "&nbsp;·&nbsp;".join(links)
                 label = re.sub(r"\s+\(DONE\)$", "", label)
-                details.append(f"| {group} | {label} | {joined} | {'✅' if done else '⭕'} |")
+                topic = topics.get(label.split()[0], "")
+                details.append(f"| {group} | {label} | {topic} | {joined} | {'✅' if done else '⭕'} |")
     return "\n".join(overview + ["", "✅ 正文已完成　⭕ 参考资料或课程可阅读", ""] + details)
 
 
@@ -192,7 +210,7 @@ def sync_home():
     config = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
     site = re.search(r"^  site-url: (\S+)", config, re.M)[1].rstrip("/") + "/"
     catalog = (ROOT / "references.md").read_text(encoding="utf-8")
-    directory = course_directory(catalog, site)
+    directory = course_directory(catalog, site, course_topics(readme))
     updated = re.sub(
         r"(?<=<!-- course-directory:start -->\n).*?(?=<!-- course-directory:end -->)",
         lambda _: directory + "\n", readme, flags=re.S,
