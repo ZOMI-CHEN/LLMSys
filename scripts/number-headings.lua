@@ -8,6 +8,28 @@ function Pandoc(doc)
   local counts = {0, 0, 0}
 
   return doc:walk({
+    OrderedList = function(list)
+      for _, item in ipairs(list.content) do
+        local first = item[1]
+        if first and (first.t == "Plain" or first.t == "Para") then
+          local inlines = first.content
+          local anchor = inlines[1]
+          if anchor and anchor.t == "Span" and anchor.identifier:match("^ref%-") then
+            local index = inlines[2] and inlines[2].t == "Space" and 3 or 2
+            if inlines[index] and inlines[index].t == "Strong" then
+              inlines[index] = pandoc.Span(inlines[index].content, pandoc.Attr("", {"reference-kind"}))
+            end
+            for _, inline in ipairs(inlines) do
+              if inline.t == "Link" then
+                inline.classes:insert("reference-title")
+                break
+              end
+            end
+          end
+        end
+      end
+      return list
+    end,
     Header = function(heading)
       local depth = heading.level - 1
       if depth < 1 or depth > 3 or heading.classes:includes("unnumbered") then

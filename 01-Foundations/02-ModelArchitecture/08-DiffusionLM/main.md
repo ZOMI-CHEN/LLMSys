@@ -179,4 +179,111 @@ $$
 
 模型估计该位置的干净类别，采样器决定本轮揭开哪些位置。MaskGIT [[34]](#ref-34) 在图像码本上用置信度控制多位置迭代，逐步缩小重新遮盖的集合。MDLM [[35]](#ref-35) 对吸收态转移施加仍未遮盖的 Token 继续保留、干净预测不输出掩码等约束，将连续时间目标化简为按噪声时刻加权的掩码交叉熵。LLaDA [[36]](#ref-36) 用固定 Prompt 和被掩码的响应训练语言去噪器，并可按置信度选择优先解掩码的位置。LLaDA2.1 [[37]](#ref-37) 再加入对已填位置的直接编辑，用单独阈值控制填入和纠错。这些策略改变的是写回规则，因此要连同训练目标说明。
 
-以八个响应位置为例，第一轮先揭开第 3、7 位，第二轮再揭开第 1、2、4 位。此时连续可用的前缀长度最多为 4，且只有当采样器承诺定稿这 4 位时，才能对外提交。如果整段使用双向 Attention，固定 Prompt 的深层表示也可能随响应改变。Block Diffusion [[38]](#ref-38) 把联合概率分解为各块在已完成前缀下的条件概率，块内用多轮去噪。在块因果布局下，前缀不依赖活动块，定稿后才写入的 K/V 可供后续块精确复用。每轮的主干位置数、投影到词表的位置数、实际更新位置数和可提交数一般不同。连续视频块积分潜变量，离散语言块评分词表，两者都要沿这条提交路径单独计轮次和工作量。
+以八个响应位置为例，第一轮先揭开第 3、7 位，第二轮再揭开第 1、2、4 位。此时连续可用的前缀长度最多为 4，且只有当采样器承诺定稿这 4 位时，才能对外提交。如果整段使用双向 Attention，固定 Prompt 的深层表示也可能随响应改变。Block Diffusion [[38]](#ref-38) 把联合概率分解为各块在已完成前缀下的条件概率，块内用多轮去噪，标准采样在当前块定稿后才初始化下一块。在块因果布局下，前缀不依赖活动块，定稿后才写入的 K/V 可供后续块精确复用。每轮的主干位置数、投影到词表的位置数、实际更新位置数和可提交数一般不同。连续视频块积分潜变量，离散语言块评分词表，两者都要沿这条提交路径单独计轮次和工作量。
+
+![八个响应位置的乱序更新与连续提交。用全响应迭代展示评分、写回和提交的区别。前四位的定稿是示意的输出事件。](images/masked-positions.png){#fig-masked-positions fig-alt="第一轮只填第 3、7 位，第二轮增加第 1、2、4 位，第一块定稿后才交付前四位"}
+
+## 生成架构的计算开销与仿真
+
+### 从状态和可见性计算工作量
+
+沿用上文的网格，设活动位置数为 $N$、各头加权后的可见 query-key 对数为 $P$、隐藏宽度为 $d$。一个简化 DiT Block 取相同宽度的 Q/K/V/O 和扩张倍数 4 的两层 FFN。以一次 MAC 计 2 FLOPs，四个注意力线性映射用 $8Nd^2$，FFN 用 $16Nd^2$，QK 评分与加权 V 大约用 $4dP$。$L$ 层的主干每分支计算量为
+
+$$
+F_{\mathrm{eval}} = L(24Nd^2+4dP),\qquad
+N=\left\lceil\frac{T_z}{p_t}\right\rceil
+  \left\lceil\frac{H_z}{p_h}\right\rceil
+  \left\lceil\frac{W_z}{p_w}\right\rceil.
+$$
+
+同一序列的所有头有相同可见性时，$P$ 就是每个头的对数。分解式仿真把一半头宽给帧内 Attention，另一半给时间 Attention，因此 $P=(T_pS^2+ST_p^2)/2$，且四个线性投影保持同样宽度。因果分块用 $P=N(N+H)$，其中 $H$ 是缓存的历史位置数。每次网络评估按实际分支和 Batch 累加，词表投影加 $2N_{\mathrm{score}}dV$ FLOPs，其中 $N_{\mathrm{score}}$ 为真正打分的位置数，$V$ 为词表大小。音视频双流各自使用这一主干公式。若两次跨流 Attention 都用宽度 $d_a$，每层每分支另加 $8d_a(N_vd+N_ad_a)$ 的投影与 $8d_aN_vN_a$ 的双向评分和加权。主干公式省略归一化、激活函数、软最大、输入输出投影、文本编码器、VAE、采样器标量操作及上采样。各自的计量窗口要和端到端交付时间对齐。
+
+仿真取 $L=24$、$d=1536$、BF16。按 $12Ld^2$ 计模型矩阵参数，权重约 1.36 GB。使用全宽 K/V，缓存 $H$ 个位置时单序列驻留为 $2LHd b$ 字节，其中 $b=2$。注意力的 $P$ 能决定部分工作量，显存却不必保存 $P$ 个评分。FlashAttention [[39]](#ref-39) 的分块和在线归一化可以避免在 HBM 物化整个评分矩阵。此处作显式流量情景假设：每次前向从 HBM 读一次权重，每层按活动张量读入和写回各一次，每分支每层读一次所需历史 KV，定稿时写入一次新 KV。音视频跨流层另计一次两流边界读写。峰值驻留估算用常驻权重、缓存以及按每分支 $8Nd b$ 预留的活动工作区，语言加词表缓冲。缓存命中、临时缓冲复用和算子内部溢写会改变实际流量，显存分配器保留峰值也可高于 Tensor 峰值。可分别用 Nsight Compute 的 DRAM 和 Roofline 指标 [[40]](#ref-40) 以及 PyTorch 的分配、保留峰值统计 [[41]](#ref-41) 校准。
+
+### 从交付预算反推算力、带宽和容量
+
+若阶段可用时间为 $\Delta t$，完成 $F$ FLOPs 和估计的 $D$ 字节 HBM 搬运，要求的有效算力与带宽分别为 $F/\Delta t$ 和 $D/\Delta t$。在算力 $C$ 与带宽 $B_w$ 可重叠的上限情形下，模型给出的阶段时延下界是 $\max(F/C,D/B_w)$。串行的编解码和不可重叠的传输要加到关键路径。容量由同时驻留的权重、KV 和工作区取峰值，独立于时限。若采用主机卸载，还须按对应时间窗口反推主机内存与互联带宽，多卡时分别报告全局和每卡容量。输出存储按码率乘以保留时长和并发流数计算。例如 100 路、每路 8 Mbit/s、各保留 60 秒的编码后视频约占 6 GB，持续写入约 100 MB/s，音频码率和封装另计。这是落盘场景参数，与模型显存容量独立。
+
+下面结果由交互算例的默认配置逐项计算，Batch 为 1。图像用 1024²、20 次评估、2 个 CFG 分支，主干预算 2 秒。离线的两种视频和联合音视频都用 720p、24 fps、2 秒输出、20 次评估、2 个分支，主干预算 30 秒。分阶段配音对照保持相同的音视频形状，串行执行两组各 20 次评估，音频去噪以冻结的视频特征为单向条件。流式视频以两个潜时间位置为一块，历史窗口四个潜时间位置，稳态每块交付 8 帧。示例从 $1/3$ 秒的交付周期中给主干 0.28 秒，其余约 53 ms 留给解码和交付。块内使用四次去噪和一次定稿前向，单分支。音视频例将音频简化为每秒 25 个 Token、宽度 768，采用双向跨流层。语言对照沿用 8192 输入、512 输出的单次请求，使用相同宽度的教学主干和 32,768 词表。两者都从已有 Prompt KV 开始，解码阶段预算 8 秒，采用单分支。AR 以 512 个稳态位置近似，块扩散每 16 个位置用四轮去噪及一次定稿前向。定稿前向不投影词表。
+
+| 路径 | 主干 FLOPs | HBM 情景读写 | 有效算力需求 | 有效带宽需求 | 估计峰值驻留 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 图像，全 Attention | 321.6 TFLOP | 51.3 GB | 160.8 TFLOP/s | 25.7 GB/s | 1.45 GiB |
+| 离线视频，全时空 | 15,462.5 TFLOP | 303.2 GB | 515.4 TFLOP/s | 10.1 GB/s | 3.41 GiB |
+| 离线视频，时空分解 | 3,042.6 TFLOP | 303.2 GB | 101.4 TFLOP/s | 10.1 GB/s | 3.41 GiB |
+| 流式视频，每稳态块 | 163.6 TFLOP | 23.8 GB | 584.2 TFLOP/s | 84.9 GB/s | 4.40 GiB |
+| 离线联合音视频 | 15,901.2 TFLOP | 593.1 GB | 530.0 TFLOP/s | 19.8 GB/s | 4.04 GiB |
+| 视频生成后配音 | 15,682.2 TFLOP | 451.7 GB | 522.7 TFLOP/s | 15.1 GB/s | 3.88 GiB |
+| 语言，AR | 1.39 TFLOP | 1,385.2 GB | 0.17 TFLOP/s | 173.2 GB/s | 2.55 GiB |
+| 语言，块扩散 | 6.88 TFLOP | 429.9 GB | 0.86 TFLOP/s | 53.7 GB/s | 2.56 GiB |
+
+离线视频用分解式 Attention 后，当前情景的主干 FLOPs 约降至 $1/5$，因为两者共享投影和活动张量字节假设，表中的边界流量相同。真实算子内部流量和两种布局的生成质量要分别校准。在示例设备有效算力 400 TFLOP/s、带宽 1200 GB/s、显存 8 GiB 的假设下，全时空视频主干下界约 38.7 秒，超过 30 秒预算。分解式下界约 7.6 秒，在主干预算内。这一变化来自减少 $P$。当帧内 Token 仍很密集或新引入的投影、重排很重时，节省量会变化。
+
+流式视频每块的工作量远小于整段，却有更短的交付期限。它的算力需求高于两种离线方案，额外的历史 KV 也把峰值驻留推高。在 400 TFLOP/s 下，0.28 秒只允许 112 TFLOP。本例每次前向约 32.7 TFLOP，最多容纳三次，其中一次是定稿，于是只余两次去噪。若质量要求四轮，可以改活动块宽度、历史窗口、网格或可见性，再重新计帧交付节奏与条件质量。增加离线设备利用率的批处理不一定能缓解单流的实时期限。
+
+联合音视频的两路更新共享同一采样循环，每轮要更新两条流。分阶段管线共执行 40 次前向，但后 20 次只更新音频，并读取冻结的视频特征，所以本例计算和 HBM 情景读写都较少。分阶段路径的时延下界按两个阶段分别取计算与搬运的最大时间后求和。相比双向耦合，单向条件的视觉部分已固定，同步质量需要另做评估。
+
+语言块扩散的词表投影与活跃窗口重算使主干 FLOPs 约为 AR 的五倍，读写在此情景下降到约 31%。因为权重和完整前缀的访问从 512 次下降到 160 次，在假设设备上主干下界由约 1.15 秒降到 0.36 秒。若 AR 的并发批能充分摊薄权重访问，或者块扩散为维持质量需要更多轮次，差距会缩小甚至翻转。真实比较还要记录应用收到连续已定稿文本的时刻，尤其是首块和块间空档。
+
+在算例中切换 2 秒和 5 秒视频，保持 720p 时潜时间位置分别为 13 和 31。全时空的 $P$ 增至约 5.69 倍，投影相关工作只增至约 2.38 倍。再对比缩减评估次数，便能将空间与时间可见性的收益与少步模型的收益区分开。这里的算力、带宽和驻留均为指定情景的工程估算。Sora 等未披露完整配置的模型，以及少步与多步的质量等价性，需要独立证据。
+
+[在独立页面打开生成模型资源仿真](images/generation-lab.html)。
+
+<iframe id="generation-resource-lab" src="images/generation-lab.html" title="生成模型算力、带宽与存储交互式仿真" width="100%" height="560" style="display:block;border:0" loading="lazy"></iframe>
+<script>
+window.addEventListener('message', function (e) {
+  const frame = document.getElementById('generation-resource-lab');
+  if (frame && e.origin === location.origin && e.source === frame.contentWindow
+      && e.data?.kind === 'llmsys-generation-height' && Number.isFinite(e.data.height)) {
+    frame.height = Math.max(200, Math.min(1600, e.data.height));
+  }
+});
+</script>
+
+## 总结与思考
+
+扩散与流匹配让生成器在一个表示上反复执行受条件控制的状态更新。VAE 压缩和 Patch 化降低每次看到的位置数，求解器和少步训练改变同一内容需评估多少次，因果分块则把部分计算变成可复用状态并改变交付时刻。在算例里，时空分解显著降低了离线视频的计算量，而流式视频即使每块工作量更小，仍可能因短期限需要更高的有效算力。做生成架构选型时，先由业务确定交付粒度和时限，再沿执行路径计算实际前向、可见对数和状态驻留，才能判断该缩小网格、减少评估、降低可见性，还是改变存储与调度。
+
+## 参考与引用
+
+1. []{#ref-1} Ho, Jain, Abbeel. [Denoising Diffusion Probabilistic Models](https://arxiv.org/html/2006.11239). NeurIPS 2020.
+2. []{#ref-2} Song et al. [Score-Based Generative Modeling through Stochastic Differential Equations](https://arxiv.org/html/2011.13456). ICLR 2021.
+3. []{#ref-3} Song, Meng, Ermon. [Denoising Diffusion Implicit Models](https://arxiv.org/html/2010.02502). ICLR 2021.
+4. []{#ref-4} Rombach et al. [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/html/2112.10752). CVPR 2022.
+5. []{#ref-5} Ho, Salimans. [Classifier-Free Diffusion Guidance](https://arxiv.org/html/2207.12598). 2022.
+6. []{#ref-6} Hugging Face. [Stable Diffusion Text-to-Image Pipeline, Diffusers v0.35.1](https://github.com/huggingface/diffusers/blob/v0.35.1/src/diffusers/pipelines/stable_diffusion/pipeline_stable_diffusion.py).
+7. []{#ref-7} Dosovitskiy et al. [An Image Is Worth 16×16 Words](https://arxiv.org/html/2010.11929). ICLR 2021.
+8. []{#ref-8} Peebles, Xie. [Scalable Diffusion Models with Transformers](https://arxiv.org/html/2212.09748). ICCV 2023.
+9. []{#ref-9} Peebles, Xie. [DiT Official Implementation](https://github.com/facebookresearch/DiT/blob/main/models.py).
+10. []{#ref-10} Esser et al. [Scaling Rectified Flow Transformers for High-Resolution Image Synthesis](https://arxiv.org/html/2403.03206#S4). ICML 2024.
+11. []{#ref-11} Hugging Face. [FLUX Transformer, Diffusers v0.35.1](https://github.com/huggingface/diffusers/blob/v0.35.1/src/diffusers/models/transformers/transformer_flux.py).
+12. []{#ref-12} Fei et al. [Scaling Diffusion Transformers to 16 Billion Parameters](https://arxiv.org/html/2407.11633). 2024.
+13. []{#ref-13} Lipman et al. [Flow Matching for Generative Modeling](https://arxiv.org/html/2210.02747). ICLR 2023.
+14. []{#ref-14} Liu, Gong, Liu. [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/html/2209.03003). ICLR 2023.
+15. []{#ref-15} Holderrieth, Erives. [An Introduction to Flow Matching and Diffusion Models](https://arxiv.org/html/2506.02070). MIT 6.S184 讲义.
+16. []{#ref-16} Song et al. [Consistency Models](https://arxiv.org/html/2303.01469). ICML 2023.
+17. []{#ref-17} Yin et al. [One-step Diffusion with Distribution Matching Distillation](https://arxiv.org/html/2311.18828). CVPR 2024.
+18. []{#ref-18} Geng et al. [Mean Flows for One-step Generative Modeling](https://arxiv.org/html/2505.13447). 2025.
+19. []{#ref-19} OpenAI. [Video Generation Models as World Simulators](https://openai.com/index/video-generation-models-as-world-simulators/). 2024.
+20. []{#ref-20} Kong et al. [HunyuanVideo: A Systematic Framework for Large Video Generative Models](https://arxiv.org/html/2412.03603#S4). 2024.
+21. []{#ref-21} Wan Team. [Wan: Open and Advanced Large-Scale Video Generative Models](https://arxiv.org/html/2503.20314#S4). 2025.
+22. []{#ref-22} Wan Team. [Wan2.2 官方仓库](https://github.com/Wan-Video/Wan2.2) · [T2V 采样代码](https://github.com/Wan-Video/Wan2.2/blob/main/wan/text2video.py).
+23. []{#ref-23} Ho et al. [Video Diffusion Models](https://arxiv.org/html/2204.03458#S3). NeurIPS 2022.
+24. []{#ref-24} Wang et al. [MotionCtrl: A Unified and Flexible Motion Controller for Video Generation](https://arxiv.org/html/2312.03641). 2024.
+25. []{#ref-25} Chen et al. [Diffusion Forcing: Next-token Prediction Meets Full-Sequence Diffusion](https://arxiv.org/html/2407.01392). NeurIPS 2024.
+26. []{#ref-26} Yin et al. [From Slow Bidirectional to Fast Autoregressive Video Diffusion Models](https://arxiv.org/html/2412.07772#S4). CVPR 2025.
+27. []{#ref-27} Huang et al. [Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion](https://arxiv.org/html/2506.08009). NeurIPS 2025.
+28. []{#ref-28} Liu et al. [Rolling Forcing: Autoregressive Long Video Diffusion in Real Time](https://arxiv.org/html/2509.25161). ICLR 2026.
+29. []{#ref-29} Zhu et al. [Causal Forcing: Autoregressive Diffusion Distillation Done Right for High-Quality Real-Time Interactive Video Generation](https://arxiv.org/abs/2602.02214). ICML 2026.
+30. []{#ref-30} Liu et al. [Few-Step Streaming Video Generation via Condition Shifting](https://arxiv.org/html/2611.14033). 2026 预印本.
+31. []{#ref-31} Lightricks. [LTX-2: Efficient Joint Audio-Visual Foundation Model](https://arxiv.org/html/2601.03233) · [LTX-2 官方实现](https://github.com/Lightricks/LTX-2/blob/main/packages/ltx-core/README.md).
+32. []{#ref-32} Lightricks. [LTX-2.3 模型卡](https://huggingface.co/Lightricks/LTX-2.3).
+33. []{#ref-33} Austin et al. [Structured Denoising Diffusion Models in Discrete State-Spaces](https://arxiv.org/html/2107.03006). NeurIPS 2021.
+34. []{#ref-34} Chang et al. [MaskGIT: Masked Generative Image Transformer](https://arxiv.org/html/2202.04200). CVPR 2022.
+35. []{#ref-35} Sahoo et al. [Simple and Effective Masked Diffusion Language Models](https://arxiv.org/html/2406.07524). NeurIPS 2024.
+36. []{#ref-36} Nie et al. [Large Language Diffusion Models](https://arxiv.org/html/2502.09992). 2025.
+37. []{#ref-37} Bie et al. [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/html/2602.08676v3). 2026.
+38. []{#ref-38} Arriola et al. [Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models](https://arxiv.org/html/2503.09573). ICLR 2025.
+39. []{#ref-39} Dao et al. [FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/html/2205.14135). NeurIPS 2022.
+40. []{#ref-40} NVIDIA. [Nsight Compute Profiling Guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline).
+41. []{#ref-41} PyTorch. [CUDA memory statistics, v2.8.0](https://github.com/pytorch/pytorch/blob/v2.8.0/torch/cuda/memory.py).
