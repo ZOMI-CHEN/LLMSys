@@ -2,713 +2,454 @@
 
 # 2.8 扩散模型与生成架构
 
-<style>
-.llmsys-diffusion-table { max-width: 100%; overflow-x: auto; }
-</style>
+从一张全是噪声的网格出发，生成模型要连续回答几个计算问题：下一步该改动哪些值，网格里保存的是像素还是潜变量，每个位置可以读取哪些其他位置。如果输出是一段视频，还要决定一帧生成时能看见多远的未来；如果输出是文本，状态就变成一串尚未填满的离散 Token。
 
-扩散模型的基本问题是如何从噪声生成有结构的内容。@fig-generation-roadmap 从这一问题出发，依次追踪状态表示、去噪主干和生成路径，再把它们带到长视频、流式交付与离散语言。图中的箭头表示讲解顺序与技术联系。
+沿 @fig-generation-roadmap 的主线从上往下读。DDPM 与 Score-based Model 先回答怎样从噪声生成数据。Latent Diffusion 接着把反复更新的对象移到压缩潜空间。ViT 从侧边接入 DiT，因为它提供了切分和处理 Patch 的方法。接下来，Flow Matching 改写的是训练目标和采样轨迹。图中两个绿色分支对应视频的时空建模与少步生成，底部另列离散扩散的技术方向。
 
-![扩散模型与生成架构的知识组织路线。原图由作者提供。](images/generation-roadmap.png){#fig-generation-roadmap width=80% .lightbox}
+这些选择可以组合。Stable Diffusion 可以在 VAE 潜空间使用 U-Net 与噪声预测，Wan2.1 可以在视频潜空间使用 DiT 与速度预测。压缩方式决定状态怎么表示，主干决定信息怎么交换，预测目标和求解器决定当前状态怎样变成下一状态。
 
-::: {.llmsys-diffusion-table}
-
-| 技术问题              | 对应技术                                     |
-| ----------------- | ---------------------------------------- |
-| 如何从随机噪声恢复真实数据？    | DDPM、Score Matching                      |
-| 如何降低高维数据的生成成本？    | VAE、Latent Diffusion                     |
-| 如何扩大生成模型的参数与建模能力？ | ViT、DiT、MMDiT、MoE DiT                    |
-| 如何减少生成过程的迭代次数？    | Flow Matching、ODE Solver、Distillation    |
-| 如何处理不同模态及长序列生成？   | Video DiT、Causal Diffusion、Diffusion LLM |
-
-:::
-
-生成一张 $1024\times1024$ 图像时，模型可以先处理 $128\times128$ 的潜变量网格，再把每 $2\times2$ 个格点打成一个 Token。去噪器因此只接收 4096 个视觉 Token。但如果采样需要 20 次网络评估，同一张网格仍要经过主干 20 次。生成视频时，网格再多一个时间轴。模型也可以每次只去噪一段视频，让已完成的片段进入历史缓存，并提前交给播放器。
-
-在每次更新中，生成架构决定四件事：当前状态用什么表示，网络预测什么，这次能看见哪些位置，更新结果何时能交付。空间压缩缩小了状态，少步模型减少了更新次数，因果布局改变了跨段依赖。三者对应不同的算力、带宽和状态容量。理解生成过程，就能解释为什么减少去噪步未必能按比例缩短端到端时延，以及为什么缓存只在特定可见性下成立。
+![沿作者示意图重绘的技术路线。箭头表示章节的阅读顺序，ViT 从侧边接入 DiT，离散扩散在底部单列。](images/generation-roadmap.png){#fig-generation-roadmap .lightbox width=86%}
 
 ## 扩散模型基本原理
 
-**核心问题：如何让神经网络学习一个从随机噪声逐渐恢复真实数据的过程？**
+### 一张图片怎样消失，又怎样形成
 
-### 从加噪样本推到反向更新
+从 @fig-ddpm-progressive 中随便选一行，例如第五行的青蛙。从左往右看，先出现成片的绿色和背景，后来才逐渐形成腿部轮廓。每行追踪一次独立的无条件生成，横向各列是模型在反向采样的不同时间点对干净图像给出的估计 $\hat x_0$。此时采样器手上还保有噪声等级为 $t$ 的状态 $x_t$，它根据模型输出计算下一状态，再继续采样。图里逐渐清晰的是对终点的估计，正因为状态还在反复变化，模型才来得及修正早先模糊的轮廓。
 
-DDPM [[1]](#ref-1) 把生成问题变成一系列逐渐加噪的小转移。训练时有干净数据 $x_0$，可以构造任意噪声等级下的输入。推理时从高噪声状态开始，模型估计下一次反向转移。用 $t=1,\ldots,T$ 标记噪声等级，定义 $\beta_t\in(0,1)$、$\alpha_t=1-\beta_t$、$\bar\alpha_t=\prod_{j=1}^t\alpha_j$。一步和多步边缘分别为
+![DDPM 在 CIFAR-10 上的实际渐进生成。各行是独立样本，横向为反向采样过程中记录的干净图像估计。Ho、Jain 与 Abbeel，NeurIPS 2020，arXiv v2 图 6 原图。](images/ddpm-paper-fig6.jpg){#fig-ddpm-progressive width=82% .lightbox}
+
+原图出自 [DDPM §4.3，图 6](https://arxiv.org/html/2006.11239v2#S4.F6)。
+
+DDPM [[1]](#ref-1) 从人为构造的破坏过程学习怎样恢复结构。把一张真实图像逐渐混入高斯噪声，先还能看出轮廓，噪声足够大时就难以看出是哪张图。训练时程序同时知道干净图像和抽到的噪声，因此能够给一张带噪图像制作监督。在采样时，固定一个噪声等级下会有许多张图像产生相似的带噪状态，模型用训练中学到的结构估计反向转移。
+
+### 训练样本、监督目标和反向一步
+
+训练和采样共享一个估计噪声的网络。训练端从样本分布抽一张干净图像，从时间步表抽一个 $t$，再抽一份高斯噪声。将图像和噪声按该时刻的系数混合，模型读取混合结果，程序把事先记录的那份噪声用作监督。生成端只有当前的带噪状态与时间步，需要先用模型估计噪声，再由采样器写回下一状态。这个差异对应原论文的 [算法 1 和算法 2](https://arxiv.org/html/2006.11239v2#S3.SS2)。
+
+用 $x_0$ 表示干净图像，$x_t$ 是等级 $t$ 的带噪图像，$t$ 越大噪声越强。第 $t$ 步用 $\beta_t$ 控制注入噪声的方差。记 $\alpha_t=1-\beta_t$、$\bar\alpha_t=\prod_{j=1}^t\alpha_j$。一次加噪和从干净图像直接加噪的分布分别为
 
 $$
 \begin{aligned}
 q(x_t\mid x_{t-1}) &= \mathcal N(\sqrt{\alpha_t}x_{t-1},\beta_t I),\\
 q(x_t\mid x_0) &= \mathcal N(\sqrt{\bar\alpha_t}x_0,(1-\bar\alpha_t)I).
 \end{aligned}
-$$
+$$ {#eq-ddpm-forward}
 
-第二行可以直接从方差递推得到。若上一步方差为 $1-\bar\alpha_{t-1}$，乘上 $\sqrt{\alpha_t}$ 后再加入独立噪声，方差变为 $\alpha_t(1-\bar\alpha_{t-1})+\beta_t=1-\bar\alpha_t$。因此训练可一次构造任意时刻的带噪样本。
-
-$$
-x_t=\sqrt{\bar\alpha_t}x_0+ \sqrt{1-\bar\alpha_t}\epsilon
-$$
+@eq-ddpm-forward 的第二行来自独立高斯噪声的方差相加。若上一步累积噪声方差是 $1-\bar\alpha_{t-1}$，新方差就是 $\alpha_t(1-\bar\alpha_{t-1})+\beta_t=1-\bar\alpha_t$。沿链的信号系数同时乘成 $\sqrt{\bar\alpha_t}$。因此程序可跳过中间加噪步，直接生成训练输入
 
 $$
-\epsilon\sim\mathcal N(0,I)
+x_t=a_tx_0+b_t\epsilon,\qquad
+a_t=\sqrt{\bar\alpha_t},\quad b_t=\sqrt{1-\bar\alpha_t},\quad
+\epsilon\sim\mathcal N(0,I).
 $$
 
-噪声调度通过 $\bar\alpha_t/(1-\bar\alpha_t)$ 决定每个等级的信噪比。只要终点信号足够弱，就可以用标准高斯近似采样的初态。
+以图像中的一个归一化分量为例，取 $x_0=0.6,\epsilon=-0.8$ 和 $(a_t,b_t)=(0.8,0.6)$。两个分支分别是 $0.48$ 和 $-0.48$，所以模型输入 $x_t=0$。如果模型输出 $\hat\epsilon=-0.7$，这个分量的平方误差是 $0.01$，换算出的干净值 $\hat x_0=(x_t-b_t\hat\epsilon)/a_t=0.525$。噪声预测和直接预测干净图像由这个变换相连，训练时直接回归哪一个变量会改变不同噪声等级上的误差权重。噪声调度决定信噪比 $a_t^2/b_t^2$。选择整条 $\beta_t$ 序列，既要让终点残余信号足够小，以标准高斯近似初始采样，也要给中间等级留出足够的可恢复结构。DDPM 的经典配置让单步方差从小到大线性变化，累积信号系数则由连乘得到。训练一次随机选一个 $t$，是对所有噪声等级训练目标的抽样估计。
 
-@fig-diffusion-path 把训练和生成放在同一条时间轴上。训练端可以跳到某个 $t$，因为知道 $x_0$。反向链每一轮必须先拿到当前状态的估计，才有下一轮的输入。
-
-![DDPM 的正向边缘、反向更新和单轮训练。底部画出干净数据与噪声的两路乘加，以及预测噪声参与损失的路径。逆向箭头概括多轮转移。](images/diffusion-path.png){#fig-diffusion-path fig-alt="干净样本到噪声的正向路径，以及从噪声逐步重建的反向路径"}
-
-给定 $x_0$ 时，$q(x_{t-1}\mid x_t,x_0)$ 正比于 $q(x_t\mid x_{t-1})q(x_{t-1}\mid x_0)$。两个高斯因子相乘，精度相加，交叉项给出均值。把 $x_0=(x_t-\sqrt{1-\bar\alpha_t}\epsilon)/\sqrt{\bar\alpha_t}$ 代回，可得
+采样还需要回答“从现在的 $x_t$ 往前一级，应该得到怎样的 $x_{t-1}$”。训练时知道 $x_0$，因此可以先构造一个理想的反向一步作为目标。$q(x_{t-1}\mid x_0)$ 描述前一级可能在什么范围，$q(x_t\mid x_{t-1})$ 衡量这些候选生成当前观察值的可能性。把两项乘起来并归一化，两个高斯因子精度相加，得到后验方差和均值
 
 $$
 \begin{aligned}
 \tilde\beta_t &= \frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\beta_t,\\
-\tilde\mu_t(x_t,x_0)&=
-\frac{1}{\sqrt{\alpha_t}}
-\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon\right).
+\tilde\mu_t(x_t,x_0)&=\frac{1}{\sqrt{\alpha_t}}
+\left(x_t-\frac{\beta_t}{b_t}\epsilon\right).
 \end{aligned}
+$$ {#eq-ddpm-posterior}
+
+将 @eq-ddpm-posterior 用于采样时，网络构造的反向分布 $p_\theta(x_{t-1}\mid x_t)$ 用预测 $\epsilon_\theta$ 替代均值式中的真实噪声。若模型方差固定为 $\sigma_t^2 I$，真后验和预测高斯之间的 KL 中，依赖预测均值的部分是 $\|\tilde\mu_t-\mu_\theta\|^2/(2\sigma_t^2)$。代入两条均值表达，误差正比于噪声预测的平方误差，系数是 $\beta_t^2/[2\sigma_t^2\alpha_t(1-\bar\alpha_t)]$。DDPM 的简化目标去掉这项时刻权重，得到
+
+$$
+\mathcal L_\epsilon=\mathbb E_{x_0,t,\epsilon}
+\left[\|\epsilon-\epsilon_\theta(x_t,t)\|^2\right].
 $$
 
-推理时把未知的 $\epsilon$ 换成 $\epsilon_\theta(x_t,t,c)$，其中 $c$ 是可选条件。对固定反向方差 $\sigma_t^2 I$，中间反向步的高斯 KL 中，与均值预测有关的项是均值平方误差除以 $2\sigma_t^2$。换成噪声参数化后，系数是 $\beta_t^2/[2\sigma_t^2\alpha_t(1-\bar\alpha_t)]$。DDPM 的简化目标去掉这项随时间变化的权重，因而改变了各噪声等级的相对贡献。无条件模型的训练目标写为
+再看数值例子。若 $\bar\alpha_{t-1}=0.8$、$\alpha_t=0.8$，就有 $\bar\alpha_t=0.64$ 和 $\beta_t=0.2$。同一个输入 $x_t=0$，用预测噪声 $-0.7$ 得到反向均值约 $0.261$。采样器在这个均值上加一次由方差控制的随机扰动，形成 $x_{t-1}$；最后一步可以取均值。中间每步得到的 $\hat x_0$ 是对最终图像的当前估计，实际传给下一轮的是噪声等级降低后的 $x_{t-1}$。这正是可以直接构造训练输入、却需要重复执行推理的原因。
+
+把上例的 $\hat x_0=0.525$ 和采样均值 $0.261$ 放在一起看。前者回答“最终图像的这个分量可能是多少”，对应 @fig-ddpm-progressive 每格显示的内容；后者是只走到相邻噪声等级后，$x_{t-1}$ 的条件均值。下一次网络评估从 $x_{t-1}$ 继续。这样即使当前对终点的估计还很粗糙，也可以在更低噪声下再估一次。
+
+### 改变采样路径
+
+扩散的反向更新也可以改用不同的数值路径。DDIM [[2]](#ref-2) 仍可使用噪声预测网络。得到 $\hat x_0=(x_t-b_t\hat\epsilon)/a_t$ 后，可选定靠近数据端的时刻 $s<t$，用 $\hat x_0$ 和预测噪声重新构造那个等级的状态。
 
 $$
-\mathcal L_\epsilon= \mathbb E_{x_0,t,\epsilon} \left[ \|\epsilon-\epsilon_\theta(x_t,t)\|^2 \right]
+x_s=a_s\hat x_0+
+\sqrt{b_s^2-\sigma_{t\to s}^2}\,\hat\epsilon+
+\sigma_{t\to s}\xi,\qquad \xi\sim\mathcal N(0,I).
 $$
 
-采样则在每轮用预测均值加上相应方差的随机量，标准算法的最后一步取均值。
+如果 $\sigma_{t\to s}=0$，给定初始噪声后的 DDIM 更新是确定的。DDPM 的原始采样器按相邻等级更新，DDIM 可以选更稀疏的时间子序列。跨得更远可减少调用，但中间缺少重新估计噪声的机会，误差也可能放大。训练噪声等级数、实际采样步数和网络评估次数由此成为不同的量。
 
-### 从噪声预测到 Score 与连续时间
-
-设 $a_t=\sqrt{\bar\alpha_t}$、$b_t=\sqrt{1-\bar\alpha_t}$。给定 $x_0$ 时，高斯核对 $x_t$ 的对数梯度为 $-(x_t-a_tx_0)/b_t^2=-\epsilon/b_t$。对边缘密度 $q_t(x_t)=\int q(x_t\mid x_0)q(x_0)\,dx_0$ 求导并除以 $q_t(x_t)$，得到
+连续时间下，用 Score 描述概率密度在当前位置的变化方向。固定 $x_0$ 时，高斯核的对数梯度为 $-\epsilon/b_t$。对 $q_t(x_t)=\int q(x_t\mid x_0)q(x_0)\,dx_0$ 求导，再除以 $q_t(x_t)$，积分权重归一化为 $q(x_0\mid x_t)$，所以
 
 $$
 \nabla_{x_t}\log q_t(x_t)=-\frac{\mathbb E[\epsilon\mid x_t]}{b_t}.
-$$
+$$ {#eq-noise-score}
 
-平方损失的最优预测是条件期望，所以噪声模型除以 $-b_t$ 就给出边缘 Score 的估计。条件生成时使用 $\mathbb E[\epsilon\mid x_t,c]$。同一组 $(a_t,b_t)$ 下，也可以预测干净数据或旋转后的目标 $v_t=a_t\epsilon-b_tx_0$。由 $a_t^2+b_t^2=1$ 得 $x_0=a_tx_t-b_tv_t$ 和 $\epsilon=b_tx_t+a_tv_t$。这些表达可代数互换，直接对不同变量做未加权回归仍会改变各时间点在目标中的相对权重。
+平方损失下的最优噪声预测正是此处的条件平均。令 $p_t$ 表示同一扩散在连续时间的边缘密度，$s_t=\nabla_x\log p_t$。设正向漂移为 $f(x,t)$，扩散系数为 $g(t)$，正向过程写成 $\mathrm dx=f(x,t)\mathrm dt+g(t)\mathrm dW_t$。反向 SDE [[3]](#ref-3) 沿递减时间使用漂移 $f-g^2\nabla_x\log p_t$，并保留随机增量。Fokker–Planck 中的扩散项也可写成 $-\nabla\cdot(-\tfrac12 g^2 p_t\nabla\log p_t)$，与原漂移合并后得到 probability-flow ODE 的速度 $f-\tfrac12g^2\nabla_x\log p_t$。在精确 Score 和相同起点边缘等条件下，两者有相同的单时刻边缘分布。在 @fig-score-sde-paper 右半部，红色轨迹保留随机扰动，浅色轨迹按 probability-flow ODE 确定性地移动。左侧和右侧各画出了边缘密度，比较的是群体在同一时刻的分布；单条 ODE 轨迹无需追随某条 SDE 轨迹。EDM [[4]](#ref-4) 进一步把噪声调度、预处理、损失权重和采样器作为可以分别试验的选择。
 
-::: {.llmsys-diffusion-table}
+![正向 SDE 将数据分布扰动到先验，反向 SDE 与 probability-flow ODE 从先验生成样本。Song 等，ICLR 2021，arXiv v2 图 2 原图。](images/score-sde-paper-fig2.png){#fig-score-sde-paper .lightbox}
 
-| 预测目标             | 网络输出              |
-| ---------------- | ----------------- |
-| Noise Prediction | 噪声 $\epsilon$ |
-| Data Prediction  | 干净样本 $x_0$    |
-| Score Prediction | 概率密度的对数梯度         |
-| v-Prediction     | 数据与噪声的特定线性组合      |
-| Flow Velocity    | 生成路径上的速度场         |
-
-:::
-
-特别注意 v-Prediction 与 Flow Matching 的速度目标并不天然等价，需要结合具体路径与参数化说明。
-
-连续时间下，Score SDE [[2]](#ref-2) 写正向过程 $dx=f(x,t)\,dt+g(t)\,dW_t$。当扩散系数只依赖时间时，反向 SDE 的漂移为 $f-g^2\nabla_x\log p_t$，沿递减的 $t$ 积分。对应的 probability-flow ODE 漂移为 $f-\tfrac12g^2\nabla_x\log p_t$。从 Fokker–Planck 方程看，扩散项 $\tfrac12g^2\Delta p_t$ 可重写成 $-\nabla\cdot(-\tfrac12g^2p_t\nabla\log p_t)$，于是成为 ODE 连续性方程中的一部分。在精确 Score、相同端点分布与适用的正则性条件下，两条路径具有相同的单时刻边缘分布。随机轨迹与确定性轨迹的联合分布可以不同。
-
-对照 @fig-score-sde-author 的两端。正向 SDE 把同一数据分布逐步扰动为先验。沿下方箭头反读噪声到数据，蓝框标出了反向漂移新增的 Score 项。中间图像展示各噪声等级下逐渐丢失的可辨认结构。上文的 probability-flow ODE 对应另一条确定性采样路径。
-
-![Score SDE 的正向扰动与反向生成。Yang Song 技术博客原图，与作者 Apache-2.0 开源仓库中的 schematic.jpg 字节一致。](images/score-sde-author-schematic.jpg){#fig-score-sde-author .lightbox}
-
-原图见 [Yang Song 技术文章](https://yang-song.net/blog/2021/score/#score-based-generative-modeling-with-sdes) 和[作者仓库](https://github.com/yang-song/score_sde/blob/main/assets/schematic.jpg)。[Apache-2.0 许可](https://github.com/yang-song/score_sde/blob/main/LICENSE)。
-
-DDIM [[3]](#ref-3) 让同一类噪声模型沿选定的时间子序列更新。设从 $t$ 跳到 $s<t$，先估计 $\hat x_0=(x_t-b_t\hat\epsilon)/a_t$，再计算
-
-$$
-x_s=a_s\hat x_0+\sqrt{b_s^2-\sigma_{t\to s}^2}\,\hat\epsilon+\sigma_{t\to s}\xi,
-\qquad \xi\sim\mathcal N(0,I).
-$$
-
-$\sigma_{t\to s}=0$ 时，给定初始噪声，后续路径确定。时间点变少可以减少网络评估，模型误差也会在更大的更新跨度上传播。训练时的噪声等级数、推理时间网格上的更新次数、实际模型评估次数（NFE）应分别记录。后文的求解器、CFG 和蒸馏分别会改变这些量之间的关系。
-
-EDM [[4]](#ref-4) 把噪声分布、网络预处理、损失权重和采样器组织为可以分别研究的设计选择。工程比较需要一起记录这些配置，以免把调度或参数化的收益归给网络主干。
+图源见 [Score SDE 图 2](https://arxiv.org/html/2011.13456v2#S3.F2)。
 
 ## 潜空间扩散与图像生成
 
-**核心问题：为什么不直接在原始图像的像素空间执行扩散？**
+如果每次更新都在原始像素上执行，去噪器需要反复处理完整图像。Latent Diffusion [[5]](#ref-5) 在图像与去噪器之间放入编解码器，把生成器反复更新的状态换成更小的图像表示。
 
-DDPM 建立了从噪声恢复数据的方法。图像分辨率上升后，每一轮都要更新更多位置，多个去噪步会放大计算量。Latent Diffusion 先改变每轮更新的状态表示。
+### 一张 512 × 512 图像的三条入口
 
-### 压缩的是状态网格
-
-Latent Diffusion [[5]](#ref-5) 在图像和去噪主干之间加入感知压缩。VAE 编码器 $E$ 把训练图像映射为潜变量 $z_0=E(x)$，去噪过程在 $z_t$ 上学习，解码器 $D$ 把生成的潜变量映回像素。文生图从潜空间噪声初始化。图生图可以先编码源图，再从一个中间噪声等级出发。起点越接近高噪声端，模型可以重画的内容越多，保留原图结构的约束也越弱。
-
-从 512×512 RGB 图像开始：
+以经典 Stable Diffusion 的形状为例。$512\times512$ RGB 图像有 786,432 个标量，VAE 将它编码成 $64\times64\times4$ 的潜变量，共 16,384 个标量，为原来的 $1/48$。这两个网格的数据排列分别记作
 
 $$
-x\in\mathbb R^{512\times512\times3}
+x\in\mathbb R^{512\times512\times3},\qquad z\in\mathbb R^{64\times64\times4}.
 $$
 
-经过 VAE 编码：
+模型代码常用通道在前的 $[B,4,64,64]$。编码器估计潜空间后验的均值与方差，常写作 $q_\phi(z\mid x)=\mathcal N(\mu_\phi(x),\operatorname{diag}(\sigma_\phi^2(x)))$。可用 $z=\mu_\phi(x)+\sigma_\phi(x)\odot\eta$、$\eta\sim\mathcal N(0,I)$ 抽取潜变量，再由解码器恢复图像。VAE 的重建目标使潜变量保存可还原的结构，KL 正则约束潜空间分布。这里编码器的随机性和稍后扩散调度加入的噪声对应两个操作。每个潜空间向量编码一片邻域里的结构，解码器通过学习恢复像素。压缩过强时细粒度纹理可能已经在编码中丢失，增加采样轮次只能让模型重新估计它们。表示自编码器 [[6]](#ref-6) 则探索用预训练视觉编码器保留更丰富的特征，同时学习能从这些特征恢复像素的解码器。$1/48$ 是状态元素数之比，去噪网络的宽度、尺度和层数还要另外计算。
+
+沿 @fig-stable-path 底部三条路径读。训练时，编码器从真实图片得到 $z_0$，程序选一个时刻加噪，用记录的噪声监督去噪器。图生图也编码输入图片，但加噪等级决定保留多少原图结构。纯文生图时只有文本和噪声种子，程序直接在目标潜网格上抽取 $z_T$。三条入口都对齐到同一种潜张量形状。交给采样器的预测与潜变量同形，Scheduler 用它写回下一状态。到达末端后，VAE Decoder 一次恢复出 $512\times512$ RGB；训练去噪器时损失可直接在潜空间计算。
+
+![同一个 Stable Diffusion 去噪器的三种入口，以及纯文生图的完整采样、条件注入和解码路径。训练损失从噪声预测处分出。](images/stable-diffusion-path.png){#fig-stable-path}
+
+### U-Net 怎样结合粗结构、细节和文本
+
+U-Net 的下采样路径先在 $64\times64$ 做局部计算，再压到 $32\times32$、$16\times16$ 等较粗网格。粗层的一个位置能够汇集更广的图像区域，适合协调物体布局。上采样路径回到较高分辨率时，把早先在相同尺度保存的特征拼回来，保住边界和局部信息。ResBlock 在每个尺度内改变特征而保留残差，并可以接收时间嵌入。@fig-latent-path 从底部的 $z_t$ 往上读。左侧蓝线跨过瓶颈，在右侧两个拼接点接入上采样流。顶部输出预测噪声，交给 @fig-stable-path 里的 Scheduler。
+
+![一次潜空间 U-Net 前向。由下至上经过下采样、瓶颈、上采样，同尺度的特征在蓝线终点拼接。依据 LDM 的主干结构绘制。](images/latent-path.png){#fig-latent-path width=80%}
+
+把某尺度的空间特征展平为 $X\in\mathbb R^{M\times d_x}$，$M$ 是该层网格位置数。文本编码器将提示词编码成 $C\in\mathbb R^{L_c\times d_c}$。以“红杯子放在蓝桌子上”为例，一处正在形成杯沿的空间位置用自身行向量投影出的 $Q$ 查询文本，从文本投影的 $K,V$ 取得语义线索。Cross Attention 计算 $\mathrm{softmax}(QK^\top/\sqrt{d_h})V$，输出仍有 $M$ 个位置，写回图像特征。@fig-ldm-compvis 中右侧条件编码器向中间多个尺度送入条件。这也解释了为什么同一份文本可以用于不同分辨率的特征。
+
+![像素空间、潜空间和多尺度条件注入。Rombach 等，CVPR 2022，arXiv v2 图 3，从论文矢量原图裁切白边并导出。](images/ldm-compvis-architecture.png){#fig-ldm-compvis .lightbox}
+
+图源见 [Latent Diffusion 论文图 3](https://arxiv.org/html/2112.10752v2#S3.F3) 和 [CompVis 官方项目中的同图](https://github.com/CompVis/latent-diffusion/blob/main/assets/modelfigure.png)。
+
+Classifier-Free Guidance [[7]](#ref-7) 再让同一个去噪器针对同一个 $z_t$ 各跑一个带文本、一个空条件的预测。训练时偶尔丢弃文本以学到空条件分支。采样时把两个预测相减，得到当前状态下文本条件引入的校正量，再调节这项校正的大小
 
 $$
-z\in\mathbb R^{64\times64\times4}
+\hat\epsilon=\epsilon_{\mathrm{uncond}}
++w(\epsilon_{\mathrm{cond}}-\epsilon_{\mathrm{uncond}}).
 $$
 
-原始空间有 786,432 个元素，潜空间只有 16,384 个元素，元素数量减少到原来的 1/48。
-
-但这不代表实际计算量必然降低 48 倍，因为 U-Net 或 DiT 的隐藏维度、网络层数和 Attention 结构也会影响计算成本。
-
-::: {.llmsys-diffusion-table}
-
-| 组件           | 主要职责              |
-| ------------ | ----------------- |
-| VAE          | 像素空间和潜空间之间的转换     |
-| U-Net        | 学习不同尺度下的噪声或其他去噪目标 |
-| Text Encoder | 提供生成条件与语义约束       |
-
-:::
-
-以空间压缩率 8 的教学配置为例，$1024^2$ 像素变为 $128^2$ 潜格点，空间位置减少到 $1/64$，通道数另外计。VAE 解码仍要恢复整个像素网格。若细小文字或纹理在压缩时已丢失，延长采样链只能依据条件重新生成这些细节。早期 Stable Diffusion 的 U-Net 在潜网格上做多尺度处理。下采样扩大感受野，跳连将同尺度特征送给上采样侧，文本条件在含 Transformer 的块内影响去噪。对于 U-Net，每个尺度的算子和特征尺寸要分别核算。
-
-Representation Autoencoder [[6]](#ref-6) 可以用预训练视觉表征编码器和学习到的解码器建立另一种潜空间。比较这类表示时，也要核算潜变量通道、生成头宽度与解码质量。
-
-### 条件如何进入去噪器
-
-把某层空间特征展为 $X\in\mathbb R^{M\times d_x}$，文本编码为 $C\in\mathbb R^{L_c\times d_c}$。Cross Attention 把 $X$ 投影成 $Q$，把 $C$ 投影成 $K,V$，用 $\mathrm{softmax}(QK^\top/\sqrt{d_h})V$ 将文本信息写回 $M$ 个视觉位置。视觉查询随去噪状态变化。若该层的文本输入和投影矩阵固定，文本侧 K/V 可预投影，但是否实际复用取决于实现。论文的 [Latent Diffusion 图 3](https://arxiv.org/html/2112.10752v2#S3.F3) 展示 U-Net 的多尺度跳连与条件注入。沿 @fig-latent-path 从底部的带噪潜变量往上读。左侧下采样在不同空间尺度产生特征，右侧上采样把同尺度的跳连特征拼回；图中蓝线终止于拼接节点。调度器收到顶部的噪声预测后推进潜变量，再调用同一组网络层。
-
-@fig-ldm-compvis 先给出整个管线。左侧的编码和解码跨越像素空间与潜空间，右侧条件编码器给绿色区域中不同尺度的注意力块提供 K/V。再回到@fig-latent-path，可以沿一轮 U-Net 前向看清匹配尺度的跳连拼接。
-
-![像素、潜空间和条件编码的完整数据流。Rombach 等，Latent Diffusion 图 3，取自 CompVis 官方仓库的原图。](images/ldm-compvis-architecture.png){#fig-ldm-compvis .lightbox}
-
-图源见 [CompVis 原图文件](https://github.com/CompVis/latent-diffusion/blob/main/assets/modelfigure.png)。Copyright (c) 2022 Machine Vision and Learning Group, LMU Munich。[MIT 许可原文](https://github.com/CompVis/latent-diffusion/blob/main/LICENSE)。
-
-![潜空间 U-Net 的单次去噪评估。画出的三个尺度用于解释下采样、跳连拼接以及条件特征进入主干的关系，实际完整网络含更多层。](images/latent-path.png){#fig-latent-path width=80% fig-alt="带噪潜变量自下向上通过 U-Net，跳连在匹配尺度与上采样特征拼接，文本键值进入条件注意力"}
-
-Classifier-Free Guidance [[7]](#ref-7) 在训练中用一定概率丢弃条件，让同一个网络支持条件与空条件。以常用框架尺度 $w$ 表示，推理组合为
-
-$$
-\hat\epsilon= \epsilon_{\text{uncond}}+ w(\epsilon_{\text{cond}}-\epsilon_{\text{uncond}})
-$$
-
-$w=1$ 回到条件预测。提高 $w$ 能强化提示词相关方向，也可能牺牲多样性或引入过度强化的颜色与边缘。
-
-Diffusers 的 Stable Diffusion 实现 [[8]](#ref-8) 可把同一潜变量复制到批维两侧，分别接空条件和文本条件，再把一次 U-Net 调用的输出拆回两份。若原 Batch 为 $B$，主干此时处理的是 $2B$ 的工作量。权重可在同一次执行中复用，峰值工作区与计算需按扩大后的 Batch 估计。CFG 强度、分支数和调用数因此需要分开记录。
+$w=1$ 使用带条件预测。增大 $w$ 会放大文本方向，同时可能过度强化某些纹理和颜色。Diffusers 的实现 [[8]](#ref-8) 常把两份相同的潜变量沿批维拼起来，前向后再将两份结果拆开。在网络层看来仍有两路不同的条件输入。下一节把 U-Net 换成 Transformer，首先要解决的是把同一个 $64\times64$ 潜网格送进序列计算。
 
 ## 从 ViT 到 Diffusion Transformer
 
-**核心问题：如何将视觉生成转化为大规模 Transformer 的 Token 计算？**
+### Vision Transformer（ViT）
 
-潜空间把图像压成较小的网格，下一步是给网格上的远距离位置建立直接的信息通路。ViT 先在图像识别中验证了 Patch Token 和 Transformer 的组合，DiT 将这一主干用于预测带噪潜变量的更新。
+Transformer 每次读取一行向量。图像的像素相邻关系原本在二维网格里，因此第一步要明确哪些像素属于同一行、这些行按什么顺序排。ViT [[9]](#ref-9) 把多个像素组织成一个小块来提供这一接口。
 
-### 从视觉网格到 Token 序列
-
-ViT [[9]](#ref-9) 把一块 $p\times p$ 的图像映射成一个向量。设输入为 $H_z\times W_z\times C_z$，使用步长等于核大小的 Patch 投影，补齐后的序列长度为 $N=\lceil H_z/p\rceil\lceil W_z/p\rceil$，每个 Patch 的输入有 $p^2C_z$ 个元素，经线性层进入宽度 $d$。当位置表来自训练分辨率，ViT 可以把其二维网格插值到更大的网格。行列坐标只有在展平规则和位置编码一致时才有意义。
-
-给定图像或潜空间特征：
+取单张 $224\times224\times3$ RGB 图像，用不重叠的 $16\times16$ Patch。高度和宽度都分成 14 份，因此有 196 块。取左上角 Patch 时，把它的 256 个像素各自的 3 个通道按固定顺序排成 768 个数。对每个 Patch 都使用同一个权重 $W_{\rm patch}\in\mathbb R^{768\times768}$。乘完得到的一行是对应局部区域的 768 维向量，称为一个视觉 Token。本例输入展平宽度恰好等于隐藏宽度，换成其他模型，两者可以不同。
 
 $$
-z\in\mathbb R^{H\times W\times C}
+[224,224,3]\longrightarrow [196,16,16,3]
+\longrightarrow [196,768]_{\rm flat}
+\xrightarrow{\;\cdot W_{\rm patch}\;}[196,768]_{\rm embed}.
+$$ {#eq-vit-patch}
+
+一般地，在两个空间轴上可整除时，$N=(H/p)(W/p)$。不能整除的边界由实现裁切、填充或预先调整分辨率。步长等于核大小的卷积可以完成等价的 Patch 投影。把 196 行送进 Encoder 前，再加入一个可学习的 CLS Token，形成 $[197,768]$。位置嵌入告诉 Encoder 哪一行原来在哪个网格位置，例如同一行最右 Patch 和下一行最左 Patch 虽然在展平后相邻，在原图上却可能相隔很远。Self Attention 让某块里的局部特征可读取其他 Patch 的特征。最终分类头只读更新过的 CLS 行。
+
+读 @fig-vit-paper 的左半，从底部的建筑照片找编号为 1 的 Patch。它先被展平，同其他 Patch 共用一个线性投影，再加上位置 1 的嵌入。编号为 0 的位置来自独立的可学习分类向量，左下角的星号标出了它。进入右半的 Encoder 后，Self Attention 让位置 0 聚合其他图像位置的信息。顶端的分类头只取更新后的第 0 行。原图画了 9 个 Patch 来说明顺序，本节的 $224\times224$ 算例按同样规则得到 196 个 Patch、197 行输入。
+
+![ViT 的图像切分、Patch 投影与分类读出，右侧为 Encoder 层。Dosovitskiy 等，ICLR 2021，arXiv v2 图 1 原图。](images/vit-paper-fig1.png){#fig-vit-paper .lightbox}
+
+图源见 [ViT 图 1 与 §3.1](https://arxiv.org/html/2010.11929v2#S3.F1)。
+
+### Diffusion Transformer（DiT）
+
+回到上节 $[1,4,64,64]$ 的带噪潜变量。原来的 U-Net 与 DiT [[10]](#ref-10) 都要给采样器提供同一网格上的预测，因此替换主干后，整个扩散目标和采样接口仍可以沿用。Transformer 能替换 U-Net 的原因是：Patch 化后每个空间区域已经有独立的状态行，Self Attention 在一次更新里就能用其他区域的状态；顶部再把每一行恢复成原位置的局部预测。
+
+这里设 $p=2$。每个 Patch 有 $2\times2\times4=16$ 个分量，网格共有 $32\times32=1024$ 个位置。用 DiT 的 Patch 权重把每行从 16 映射到 $d$，加上二维位置嵌入。时间和条件控制这些行如何更新。最后预测头对每一行输出 16 个数，再按照原 Patch 顺序摆回网格。原始 DiT 的实现 [[11]](#ref-11) 中存在同时预测方差的配置；这里追踪的是只预测与输入同形目标的路径。
+
+$$
+[1,4,64,64]\longrightarrow[1,1024,16]\longrightarrow[1,1024,d]
+\xrightarrow{\text{Transformer}}[1,1024,d]
+\longrightarrow[1,1024,16]\longrightarrow[1,4,64,64].
 $$
 
-采用大小为 $p\times p$ 的 Patch，则 Token 数为：
+现在把 @fig-dit-paper 左半与 ViT 原图并排思考。DiT 底部接收的是带噪潜张量，时间步 $t$ 和类别 $y$ 走独立的 Embed 分支，全部视觉 Patch 逐层通过 DiT Blocks。顶部的 Linear and Reshape 为每个 Patch 生成预测，再恢复到潜网格。原图使用 $32\times32\times4$ 的输入潜张量，且同时画出噪声和方差相关的两个预测头。本节的 $64\times64$ 示例沿同一条路径，只取同形的噪声预测来追踪形状。ViT 的分类头最终只消费一行，DiT 的采样器则需要所有位置的结果才能更新整张网格。原版 DiT 使用二维 sin-cos 位置嵌入保留 Patch 的行列坐标。
 
-$$
-N=\frac{H}{p}\frac{W}{p}
-$$
+![DiT 主干与采用 AdaLN-Zero 的 DiT Block。Peebles 与 Xie，ICCV 2023，截自 arXiv v2 图 3 左侧两个面板。](images/dit-paper-fig3-adaln.png){#fig-dit-paper .lightbox width=88%}
 
-每个 Patch 通过线性映射变成 $d$ 维隐藏表示。
+图源及许可见 [DiT 图 3 完整原图](https://arxiv.org/html/2212.09748v2#S1.F3) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-这里假设 $H,W$ 能整除 $p$。带填充的一般情况用上一段的向上取整公式。
-
-沿 @fig-vit-d2l 从底部读取一张 $96\times96$ 图像。步长 16 的卷积得到 $6\times6$ 个 Patch Token，展平后再加入分类 Token 和位置嵌入。顶部只读取分类位置的输出。原始 ViT 的数据流可与 [Dosovitskiy 等，图 1](https://arxiv.org/html/2010.11929v2#S3.F1) 并读。业界的另一种原始讲解是 [Google Research 的 ViT 技术文章](https://research.google/blog/transformers-for-image-recognition-at-scale/)。
-
-![ViT 的 Patch 投影、位置嵌入、Encoder 堆叠和分类头。Zhang 等《Dive into Deep Learning》图 11.5.1，教材原图转 PNG，CC BY-SA 4.0。](images/vit-d2l-fig-11-5-1.png){#fig-vit-d2l .lightbox width=65%}
-
-图与许可见 [D2L §11.5.2](https://d2l.ai/chapter_transformers/vision-transformer.html#the-vision-transformer-architecture) 及 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
-
-DiT [[10]](#ref-10) 把这一操作搬到带噪潜变量上。上例以 $p=2$ 得到 $64\times64$ 的视觉 Token 网格。加位置编码后，每个 Block 在 $[B,N,d]$ 上更新全部 Token，输出头把每个 Token 投影成相应 Patch 的预测，按原网格还原为潜变量形状。原论文的 DiT 实现 [[11]](#ref-11) 用二维 sin-cos 位置编码，并在有学习方差的配置中让输出通道涵盖预测与方差相关分量。Patch 变大可以显著缩小序列，但模型必须在单个向量内表达更大范围的局部结构。
-
-固定空间网格时，把 Patch 边长从 2 加到 4，会把有效位置从 4096 降为 1024。固定 $d$ 下，主干投影和 FFN 的位置相关部分约变为原来的 $1/4$，全局 Attention 的 query-key 对数变为原来的 $1/16$。输入输出 Patch 投影的每位置宽度同时增大，且画质要重新评估，不能从主干 FLOPs 比例推断等质收益。
-
-在 @fig-dit-patches 里固定潜变量网格，逐列比较 $p=2,4,8$。图中的 Transformer 权重规模近似相同，参与计算的 Token 数与 GFLOPs 随 Patch 大小变动。上节 ViT 的分类读出只关心分类位置，DiT 的每个视觉位置都参与潜变量更新。
+同一主干可以换不同 Patch 切分。对照 @fig-dit-patches ，同一个潜网格如果每维用两倍宽的 Patch，位置数约变为四分之一。原图对比了这些配置的前向计算量。
 
 ![固定潜空间尺寸和 DiT-XL 主干时，Patch 大小改变序列长度和一次前向的计算量。Peebles 与 Xie，arXiv v2 图 4，原图转 PNG。](images/dit-paper-fig4.png){#fig-dit-patches .lightbox width=72%}
 
-图与许可见 [DiT 图 4](https://arxiv.org/html/2212.09748v2#S3.F4) 及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+图源与许可见 [DiT 图 4](https://arxiv.org/html/2212.09748v2#S3.F4) 和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-先看 @fig-dit-paper 左栏的主干。从底部输入潜变量和类别、时间条件，经 Patchify 和堆叠的 DiT Block 后，由顶部的投影层还原到预测网格。右栏保留同一论文对四类条件 Block 的完整对照。
+### 条件调制与 AdaLN-Zero
 
-![DiT 主干及条件注入的四种 Block。Peebles 与 Xie，arXiv v2 图 3，原图转为 PNG。](images/dit-paper-fig3.png){#fig-dit-paper .lightbox}
+同一条视觉序列在高噪声时须优先形成粗结构，在低噪声时主要微调细节。沿 @fig-dit-paper 右半从 Input Tokens 往上读。底部的 Conditioning 经 MLP 分成两组参数。第一组 $\gamma_1,\beta_1$ 在 LayerNorm 之后缩放、平移特征，再交给 Self Attention；$\alpha_1$ 则乘在 Attention 的输出上。左侧旁路把输入直接送到第一个加法节点。上半部对前馈网络重复同一机制，使用独立的 $\gamma_2,\beta_2,\alpha_2$。下文用 $s,b,g$ 分别表示图中的缩放、平移和残差门。
 
-原图与许可见 [论文原图](https://arxiv.org/html/2212.09748v2#S1.F3) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
-
-### 条件对残差和模态交互的影响
-
-AdaLN-Zero 把时间和条件投影为多组平移、缩放与残差门。以 Attention 子层为例，令 $c$ 表示条件向量，有
+LayerNorm 将每个 Token 的特征归一化。普通的可学习仿射参数在推理时对不同条件共享；AdaLN 的平移与缩放由 $c$ 生成。若某一通道归一化后的值为 $0.5$，当前缩放增量为 $0.2$、平移为 $-0.1$，进入 Attention 的是 $1.2\times0.5-0.1=0.5$。另一个通道可得到完全不同的变化。Gate 位于 Attention 之后，决定这一路的结果有多少写回原输入。用逐通道乘法 $\odot$ 表示
 
 $$
-u=(1+s(c))\odot\mathrm{LN}(X)+b(c),\qquad
-X'=X+g(c)\odot\mathrm{Attn}(u).
+\begin{aligned}
+\operatorname{AdaLN}(X,c)&=(1+s(c))\odot\operatorname{LN}(X)+b(c),\\
+X'&=X+g(c)\odot\operatorname{Attn}(\operatorname{AdaLN}(X,c)).
+\end{aligned}
 $$
 
-将条件缩放和平移分别记作 $\gamma(c)$ 与 $\beta(c)$ 时，同一个变换写成
+FFN 子层接收 $X'$，再用另一组缩放、平移和残差门。AdaLN-Zero 将产生这六组向量的最后线性层初始化为零，所以两个残差增量初始为零，整个 Block 从恒等映射开始训练。模型训练后，变动的时间条件会改变两路增量，原输入仍可沿残差传播。
 
-$$
-\operatorname{AdaLN}(h,c)= (1+\gamma(c))\operatorname{LN}(h)+\beta(c)
-$$
+### MMDiT 与多流生成架构
 
-FFN 子层再用另一组参数调制 $X'$。原版将生成六组向量的末层初始化为零，使残差门从零开始，Block 初始行为为恒等。训练后，时间和条件既能改变注意力计算的输入分布，也能改变写回残差流的更新量。@fig-dit-conditions 左侧对应这条路径。若文本是多 Token 序列，只把它汇聚到一个向量会压缩词级信息，Cross Attention 或多流联合 Attention 可以保留这些位置。
+把类别或文本摘要压进一个向量时，调制器能改变全局计算方式，但每个视觉位置缺少直接查询具体词语的接口。LDM 的 Cross Attention 补上了这个接口：视觉查询文本键值，更新写回视觉序列，预先编码好的文本继续作为条件。Stable Diffusion 3 的 MMDiT [[12]](#ref-12) 让两个序列都能读对方的状态，使当前图像特征也能反馈到下一层的文本表示。
 
-去噪器在图像上通常用双向 Attention，因为同一噪声等级下所有 Patch 都已存在于输入中。当前 Patch 可以从其左右、上下的带噪位置获取证据。语言模型的下一 Token 训练则需要用因果掩码限制未来位置。
+跟踪 @fig-mmdit-joint 中两条分别投影的序列。让视觉端采用上一例的 1024 行，文本端假设有 77 行。两边用各自的参数生成 Q、K、V，先把视觉和文本的 Q 排成 1101 行，再对 K、V 做同样的拼接。联合 Attention 有 1101 个查询位置。第 5 个视觉查询可以读到 77 个文本位置；第 3 个文本查询也可以读到 1024 个图像位置。输出按原顺序切回 1024 行和 77 行，再用各自的输出投影、残差门和 FFN 写回。下一层拿到的文本向量因此也包含上一层读取过的视觉信息。注意这一过程更新的是内部条件表示，模型仍只用最终视觉头预测潜变量。
 
-MMDiT [[12]](#ref-12) 为文本和图像各自保留投影与调制参数，把两组查询、键和值沿序列维拼接后做联合 Attention，再拆分输出回各自模态。设两组长度为 $N_c,N_v$，联合评分覆盖 $(N_c+N_v)^2$ 对，其中两个跨模态方向共有 $2N_cN_v$ 对。文本流的深层状态可以从当前视觉状态读信息，跨去噪轮精确复用整条文本流需要满足更强的独立性条件。[Stable Diffusion 3 的论文图 2(b)](https://arxiv.org/html/2403.03206v1#S4.F2.sf2) 给出单个 MMDiT Block 的实际布线，图中央汇合两路 Q、K、V，Attention 后恢复各自的投影、残差门和 FFN。FLUX 的公开实现 [[13]](#ref-13) 先执行双流 Block，随后进入处理拼接序列的单流 Block。后者进一步共享计算路径。检查双流或单流实现时，序列可见性、QKV 投影是否共用、FFN 是否分流要分别看。
+![MMDiT 的双路投影与联合 Attention。输入分别产生 Q、K、V，联合评分后按模态拆回输出。依据 MMDiT 图 2(b) 绘制。](images/mmdit-joint.png){#fig-mmdit-joint width=65%}
 
-![AdaLN-Zero 的调制和残差门，以及 MMDiT 的跨模态 Attention。依据 DiT 图 3 和 MMDiT 的架构说明独立绘制。](images/dit-conditions.png){#fig-dit-conditions fig-alt="两个面板均从底部输入向上计算，左侧用条件调制及残差写回，右侧用两路投影和联合注意力"}
+![从全局调制、单向文本条件到双向联合注意力。网格的行表示查询，列表示可读键；不同颜色区分视觉和文本序列。](images/conditioning-visibility.png){#fig-conditioning-visibility}
 
-DiT-MoE [[14]](#ref-14) 则把一部分稠密 FFN 换成多个专家。Router 读取每个视觉 Token 的特征，选择一组路由专家，将相应输出按权重汇合。共享专家可以处理各位置共同需要的变换。若有 $E$ 个等宽路由专家、每 Token 选择 $k$ 个，路由 FFN 的理论 Token-专家对数由 $NE$ 降到 $Nk$，共享专家和 Router 另计。小批量或专家集中时，实际权重读取、分组效率和设备间搬运可能限制收益。这个机制的路由粒度是 Token。后面 Wan2.2 的高低噪声专家则按整轮时间位置选主干，可以用相同的容量、激活和搬运口径分析。
+在 @fig-conditioning-visibility 中先找视觉行到文本列的区域，再找文本行到视觉列的区域。Cross Attention 只有前一个跨模态方向，Joint Attention 两个方向都执行。与自绘图并读的研究架构见 [Stable Diffusion 3，图 2(b)](https://arxiv.org/html/2403.03206v1#S4.F2.sf2)。FLUX 的公开实现 [[13]](#ref-13) 先用双流 Block 保留模态专用的投影与更新方式，同时让两路交流；之后用拼接序列进入单流 Block，在共享子层中继续融合。判断“双流”要看权重和写回哪些行，判断“联合”要看 Attention 能读取哪些行。
 
-::: {.llmsys-diffusion-table}
-
-| 技术      | 解决的问题                |
-| ------- | -------------------- |
-| ViT     | 视觉信息 Token 化         |
-| DiT     | 去噪主干的 Transformer 化  |
-| MMDiT   | 多模态条件与视觉 Token 的联合建模 |
-| MoE DiT | 参数容量与生成阶段的专业化        |
-
-:::
+DiT-MoE [[14]](#ref-14) 可以在 FFN 位置按 Token 选专家。同一轮里的两个视觉位置可交给不同的 FFN。Wan2.2 的高、低噪声主干采取另一种粒度，根据当前去噪时刻在模型之间切换。前者改变一轮内部怎样分派张量，后者改变这一轮执行哪套主干。第 5 节会把这个区别放回视频的生成路径。
 
 ## 流匹配与生成加速
 
-**核心问题：能不能重新设计从噪声到数据的生成路径，降低模型学习难度和推理迭代次数？**
+### 从噪声预测到速度场
 
-DiT 改变一次网络评估内部如何交换信息。Flow Matching 和少步生成改变跨评估的状态更新规则，因此需要同时记录每轮 FLOPs 和实际网络评估次数。
+想象一团平面上的点，要把它们移动到环形区域。速度场回答的是：一个点此时经过这里，应当朝哪里走，多快？@fig-flow-transport 上部直接给点指定终点，再画出三个时刻的位置。实际训练时，端点样本提供监督；采样时程序只抽初始点，每走一步都要用新位置查询速度。
 
-### 学速度场，再积分
+![二维点群的端点插值及两条条件路径交汇的示意。](images/flow-transport.png){#fig-flow-transport}
 
-Flow Matching [[15]](#ref-15) 直接学习从噪声分布向数据分布演化的速度场。以噪声到数据的线性插值为教学案例，这里以 $t=0$ 为噪声、$t=1$ 为数据，与前文 DDPM 的噪声等级方向相反。
+图的下部有两对等权端点，从 $(-1,0)$ 到 $(1,0)$，以及从 $(0,-1)$ 到 $(0,1)$。两条直线在 $t=1/2$ 都经过原点。这时同一个输入对应 $(2,0)$ 和 $(0,2)$ 两份监督，均方误差下应预测 $(1,1)$。周围位置的条件权重会变，沿平均速度积分出来的轨迹也可以弯曲。
 
-$$
-x_t=(1-t)x_{\text{noise}}+tx_{\text{data}}
-$$
+![噪声、Score 与速度预测的对象。三个面板分别展示构造训练输入、局部密度梯度与状态切线。](images/flow-targets.png){#fig-flow-targets}
 
-对应的条件路径速度为：
+看 @fig-flow-targets ，噪声预测量对应混合式中的 $\epsilon$。Score 是对当前状态坐标求导的 $\nabla_x\log p_t(x)$。若 $x_t=a_t x_0+b_t\epsilon$，最优噪声回归与 Score 满足 $s_t(x)=-\mathbb E[\epsilon\mid x_t=x]/b_t$。要用 Score 生成，还须结合反向 SDE 或 probability-flow ODE 的漂移。一般可微插值的条件速度是 $\dot a_t x_0+\dot b_t\epsilon$。常见扩散参数化 $v_t=a_t\epsilon-b_t x_0$ 在 $a_t^2+b_t^2=1$ 时给出 $x_0=a_t x_t-b_t v_t$、$\epsilon=b_t x_t+a_t v_t$。它用于在两种预测量间转换，沿路径的导数还取决于时间调度。
 
-$$
-u_t=x_{\text{data}}-x_{\text{noise}}
-$$
+### 条件路径与边缘速度场
 
-训练目标：
+令 $t=0$ 为噪声、$t=1$ 为数据。Flow Matching [[15]](#ref-15) 的一种简单构造是抽取噪声 $\epsilon$ 和数据 $x$，再抽中间时刻。一对端点给出当前状态和目标速度。
 
 $$
-\mathcal L_{\text{FM}}= \mathbb E\left[ \|v_\theta(x_t,t,c)-u_t\|^2 \right]
+z_t=(1-t)\epsilon+tx,\qquad u_t=x-\epsilon,\qquad
+\mathcal L_\mathrm{FM}=\mathbb E\|v_\theta(z_t,t,c)-u_t\|^2.
+$$ {#eq-flow-training}
+
+$c$ 是可选的条件。平方损失的最优回归为 $v^*(z,t,c)=\mathbb E[u_t\mid z_t=z,c]$。固定条件，设边缘密度为 $p_t$。沿路径对任意光滑紧支撑的测试函数 $\phi$ 求导，并把速度换成条件平均，有
+
+$$
+\frac{\mathrm d}{\mathrm dt}\mathbb E[\phi(z_t)]
+=\mathbb E[\nabla\phi(z_t)\cdot u_t]
+=\mathbb E[\nabla\phi(z_t)\cdot v^*(z_t,t)].
 $$
 
-推理时，通过求解常微分方程得到生成结果：
+将右侧写成积分并分部积分，得到 $\partial_t p_t=-\nabla\cdot(p_tv^*)$。在 ODE 适定等条件下，从初始分布积分 $\mathrm dz_t/\mathrm dt=v^*(z_t,t)$ 会得到目标边缘分布。Stochastic Interpolants [[16]](#ref-16) 还可在条件路径加入随机项。SiT [[17]](#ref-17) 用相同 Transformer 比较路径、预测目标和求解器。
+
+### Rectified Flow 与数值积分
+
+Rectified Flow [[18]](#ref-18) 用端点连线训练。Reflow 从噪声点出发，用已学的流积分到生成端点，再用这两点重新组成监督。这样的配对有机会减少局部速度冲突，使积分轨迹更直。DDIM 和它都可用确定性更新。DDIM 复用扩散模型的噪声预测来跨时刻，Reflow 则通过训练改变速度场。
+
+把 @fig-flow-transport 的两条条件路径放回 @fig-flow-steps 的坐标轴。紫色虚线是两条训练路径，横向、纵向端点给出 $(2,0)$ 和 $(0,2)$ 两个监督。在 $t=1/2$ 的交点 $O=(0,0)$ 等权取平均，得到 $k_1=(1,1)$。这个计算只确定了交点的速度。为了把采样的计算接着做下去，图中指定教学速度场 $v(x,y)=(1,1+x)$，它在 $O$ 处恰好给出同一根箭头。
+
+从 $t=1/2$ 到 $t=1$，取一次更新的步长 $h=1/2$。沿蓝线用起点的箭头走，Euler 到达试探点 $E$。Heun 从 $E$ 再查一次速度（橙色箭头），随后用两次速度的平均值从原点重走一步：
 
 $$
-\frac{\mathrm dx_t}{\mathrm dt}=v_\theta(x_t,t,c)
+\begin{aligned}
+E &= O+h\,k_1=(0.5,0.5),\\
+k_2 &= v(E)=(1,1.5),\\
+H &= O+\tfrac{h}{2}(k_1+k_2)=(0.5,0.625).
+\end{aligned}
 $$
 
-下文也用 $z_\tau$ 表示同一路径上的状态，并以 $\epsilon$ 和 $x$ 表示噪声与数据端点。
+图中的绿色曲线给出这个教学场的解析轨迹。因为 $\mathrm dx/\mathrm dt=1$，有 $\mathrm dy/\mathrm dx=1+x$，所以 $y=x+x^2/2$。该场中的竖直速度沿时间线性增加，因此 Heun 的落点 $H$ 恰好等于解析终点。一般学习到的速度场仍存在离散误差。两种算法各更新一次状态，分别消耗一次和两次场评估（NFE）。若用 CFG 实现一次场评估，还要计算条件和空条件分支。MIT 讲义 [[19]](#ref-19) 给出这些更新的构造。DPM-Solver [[20]](#ref-20) 则利用扩散 ODE 的半线性结构，有些多步形式可以复用历史预测。
 
-同一个 $z_\tau$ 可能来自多组端点。网络在该位置以平方损失回归 $x-\epsilon$，最优解是条件均值 $v^*(z,\tau)=\mathbb E[x-\epsilon\mid z_\tau=z]$。对任意测试函数 $\phi$，沿路径求导得到 $\frac{d}{d\tau}\mathbb E[\phi(z_\tau)]=\mathbb E[\nabla\phi(z_\tau)\cdot v^*(z_\tau,\tau)]$。经分部积分可得 $\partial_\tau p_\tau=-\nabla\cdot(p_\tau v^*)$。在满足 ODE 适定性等条件时，积分该边缘速度场即可把噪声分布推进到目标分布。Flow Matching 还允许其他条件路径。线性构造是用于说明机制的一种选择。
+![同一坐标中的条件训练路径、Euler 试探点、Heun 落点和解析轨迹。两条条件直线确定交点处的平均速度，周围速度由图中的教学场指定。](images/flow-steps.png){#fig-flow-steps .lightbox}
 
-Rectified Flow [[16]](#ref-16) 用直线路径监督，并可通过 reflow 重新组成端点对。先用已学习的流把噪声积分到生成端点，再用这些对应端点训练下一轮，有机会得到更直的实际轨迹。条件训练的单对端点即使用直线连接，许多路径的交叠也会令边缘速度场的积分曲线弯曲。这个差异决定了粗步积分会偏离多少。
+看 @fig-sit-nfe 的横轴。同一 SiT-B 检查点下，少量评估时 ODE 的 FID 较低，增加评估次数后，图上有 SDE 采样器取得更低的 FID。比较求解器时，应同时记录评估次数和对应的输出质量。
 
-::: {.llmsys-diffusion-table}
+![SiT-B 的 ODE 与 SDE 比较，横轴为 NFE，纵轴为 FID-10K。Ma 等，arXiv v2 图 5，论文原图。](images/sit-paper-fig5.png){#fig-sit-nfe width=68% .lightbox}
 
-| 技术             | 主要含义              |
-| -------------- | ----------------- |
-| Score Matching | 学习概率密度的梯度         |
-| Flow Matching  | 学习概率分布演化的速度场      |
-| Rectified Flow | 通过特定路径及训练策略改善输运轨迹 |
+图源见 [SiT 图 5](https://arxiv.org/html/2401.08740v2#S3.F5) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-:::
+### 用新目标学习少步与单步生成
 
-三者存在数学关联，并非完全独立、互斥的生成范式。
+Euler 和 Heun 都在采样时查询瞬时速度。若希望减少查询，可以改变学生学习的对象。Progressive Distillation [[21]](#ref-21) 先让教师连续采样两步，再反求一个使学生一步到达同一位置的训练目标。反复蒸馏可以继续减少步数。其余几种方法分别约束同轨端点、生成分布和区间位移。沿用 @fig-flow-steps 的轨迹 $y=x+x^2/2$，在起点 $O=(0,0)$ 与终点 $H=(1/2,5/8)$ 之间取中点时刻的状态 $M=(1/4,9/32)$。@fig-few-step 的上栏和下栏都用这三个点。中栏单独把终点高度化成一维概率分布，用它解释分布监督。
 
-Stochastic Interpolants [[17]](#ref-17) 在端点之间构造含可控随机项的插值，可用输运方程或带扩散项的方程描述其边缘变化。SiT [[18]](#ref-18) 在同一 Transformer 架构上比较插值路径、预测目标与求解器，因此适合用来观察架构固定时生成路径的影响。
+![少步生成的三个预测与监督对象。上栏的两次训练预测共享终点 H，中栏比较学生与目标在同一噪声等级下的 Score，下栏用一次平均速度预测推进 O 到 H。依据 Consistency Models、DMD2、MeanFlow 绘制。](images/few-step-objectives.png){#fig-few-step .lightbox}
 
-### 少步来自求解器或新的学习目标
+**Consistency Models [[22]](#ref-22)** 学习从轨迹上的当前位置直接输出低噪声端点。看 @fig-few-step 上栏，在前文从噪声端向数据端递增的时钟 $\tau$ 下，$O$ 和 $M$ 分别位于 $\tau=1/2$ 与 $3/4$，两次预测的目标都是 $H$。实际做一致性蒸馏时，教师求解器构造较近的同轨点，在线网络从噪声较强的点预测，目标网络从下一点给出同一端点的参考预测，后者在该次梯度更新中固定。低噪声边界必须满足恒等映射，本例对应 $f_\theta(H,1)=H$，用来确定共同输出锚在哪儿。原论文也给出独立训练方法。推理只给模型起点及其时刻，本例一次调用 $f_\theta(O,1/2)$ 就直接预测 $H$；多步版本还可从当前端点估计重新加噪再细化。[Consistency Models §3–5](https://arxiv.org/html/2303.01469#S3)
 
-固定 $v_\theta$ 时，Euler 用 $z_{\tau+h}=z_\tau+h v_\theta(z_\tau,\tau)$。Heun 先用 Euler 预测 $\tilde z$，再对起点速度和 $(\tilde z,\tau+h)$ 的速度取平均。MIT 讲义 [[19]](#ref-19) 的这组更新说明，两个求解器即使步数相同，NFE 也可能不同。若每次场评估还用两路 CFG，同一时间步的分支计算要继续累加。
+**DMD 与 DMD2** 用一批样本形成的分布指导学生。看 @fig-few-step 中栏，两种 Score 在同一噪声等级、同一个查询值处计算。取一维教学例子，让学生和目标在加噪后的高度分布分别是 $\mathcal N(1/2,1)$ 与 $\mathcal N(5/8,1)$。对单位方差的高斯，$s(y)=\partial_y\log p(y)=\mu-y$。在 $y=1/2$，学生 Score 为 $0$，目标 Score 为 $1/8$。方向差为正，产生把学生输出往更高处推的训练信号。一般会在一批加噪学生样本上计算该差，并沿加噪和生成器路径传回参数；这里的 $1/8$ 是教学例子的 Score 差。
 
-必须区分采样步数与 NFE（Number of Function Evaluations）。例如采用二阶求解器时，一个采样步可能包含多次神经网络前向调用。
+DMD [[23]](#ref-23) 以预训练目标扩散模型和随学生更新的 Score 模型给出分布匹配梯度，初版还用配对回归稳定训练。DMD2 [[24]](#ref-24) 去掉配对回归，相对于生成器更频繁地更新学生分布的 Score 估计器，并加入在真实数据上训练的判别信号。训练少步生成器时，它还用学生自身的早期输出构造后续步输入，让这些步在训练中遇到推理时会出现的状态。部署时从噪声运行学生的生成步骤。训练中的两个 Score 估计器及判别器留在训练侧。[DMD2 §4.1–4.4](https://arxiv.org/html/2405.14867v2#S4)
 
-DPM-Solver [[20]](#ref-20) 利用 diffusion ODE 的半线性结构，解析处理线性项，再近似积分含神经网络的项。单步高阶法可能在一次更新内多次评估网络，多步法可以复用历史预测。比较时应同时报告更新公式、阶数、NFE 和实际的误差或生成质量。
+**MeanFlow [[25]](#ref-25)** 学习从指定的当前时刻到指定目标时刻需要积累的平均速度。为和论文方向对齐，令 $t=1-\tau$，此时噪声方向的时间标号更大。设 $0\le r<t$，$z_t$ 为当前状态，$v$ 为这个时钟下的瞬时速度。定义 $u(z_t,r,t)=(t-r)^{-1}\int_r^t v(z_\xi,\xi)\,\mathrm d\xi$。固定 $r$，沿轨迹对 $(t-r)u$ 微分，得到
 
-::: {.llmsys-diffusion-table}
+$$
+u+(t-r)\left(\partial_tu+(\nabla_z u)v\right)=v(z_t,t).
+$$ {#eq-meanflow}
 
-| 技术                               | 时间   | 核心思想              |
-| -------------------------------- | ---- | ----------------- |
-| Progressive Distillation         | 2022 | 将多个教师采样步压缩为较少的学生步 |
-| Consistency Models               | 2023 | 学习同一生成轨迹上的一致映射    |
-| DMD / DMD2                       | 2024 | 通过分布匹配训练少步生成模型    |
-| MeanFlow                         | 2025 | 学习时间区间内的平均速度      |
-| Transition Matching Distillation | 2026 | 学习少步概率转移，面向快速视频生成 |
+训练时把瞬时速度和由 $(v,0,1)$ 指定的方向导数组合起来，给平均速度构造回归目标。该方向导数用 Jacobian 与向量的乘积（JVP）计算。原论文用样本对的条件速度提供监督，并停止回归目标的梯度。推理时只调用平均速度网络，然后计算 $z_r=z_t-(t-r)u_\theta(z_t,r,t)$。完整的单步采样以高斯噪声为 $z_1$，取 $(r,t)=(0,1)$。[MeanFlow §4.1 与算法 1–2](https://arxiv.org/html/2505.13447#S4.SS1)
 
-:::
+看 @fig-few-step 下栏。沿前例的生成方向，$O$ 到 $H$ 的位移是 $(1/2,5/8)$。按 MeanFlow 的时钟，$t=1/2$ 对应 $O$，$r=0$ 对应 $H$，定义式里的积分按 $H$ 到 $O$ 的方向累计。于是这个区间的理想网络输出与一次采样更新为
 
-Progressive Distillation [[21]](#ref-21) 先让教师做两个确定性采样更新，再求出让学生一次走到同一位置的训练目标。可以重复减半步数。DMD2 [[22]](#ref-22) 则去掉原 DMD 的配对回归项，用双时间尺度更新和 GAN 损失稳定分布匹配，并让训练中的生成器面对实际推理所产生的输入。
+$$
+u(O,0,1/2)=\frac{O-H}{1/2}=\left(-1,-\frac54\right),\qquad
+z_0=O-\frac12\left(-1,-\frac54\right)=H.
+$$
 
-@fig-sit-nfe 将模型固定为同一个 SiT-B 检查点，改用 ODE 或不同扩散系数的 SDE 采样。横轴按网络评估次数计，纵轴为 FID-10K。在较少评估次数时，图中的 ODE 质量较好；允许更多次评估后，若干 SDE 曲线达到更低的 FID。这是该实验的结果，说明求解器应在相同 NFE 和质量目标下比较。
-
-![同一 SiT-B 检查点的 ODE、SDE 采样器对照。Ma 等，SiT arXiv v2 图 5，论文原图转 PNG。](images/sit-paper-fig5.png){#fig-sit-nfe width=68% .lightbox}
-
-图与许可见 [SiT 图 5](https://arxiv.org/html/2401.08740v2#S3.F5) 及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
-
-少步模型可以直接学习跨越更长时间的变换。Consistency Models [[23]](#ref-23) 让同一 probability-flow ODE 轨迹上不同噪声位置映射到同一个低噪声端点。训练时用相邻轨迹点建立一致约束，再以低噪声边界附近的恒等映射固定目标。蒸馏版本用教师构造相邻点，独立训练版本使用另一条目标估计路径。推理可一步映射，也可通过重新加噪继续细化。
-
-DMD [[24]](#ref-24) 让学生输出的分布贴近目标分布。对学生生成结果再加噪，在共同噪声等级下估计目标分布和学生分布的 Score。两者的差提供调整生成器的方向，学生分布侧的估计随生成器更新。原论文还加入配对回归帮助稳定训练。这使少步成本转移到训练，服务端再按实际生成器次数核算。
-
-MeanFlow [[25]](#ref-25) 学的是区间位移除以时长。对沿轨迹到达的 $z_t$，定义 $u(z_t,r,t)=(t-r)^{-1}\int_r^t v(z_\tau,\tau)\,d\tau$。固定 $r$ 沿轨迹对 $(t-r)u$ 求导得到 $u+(t-r)\,du/dt=v(z_t,t)$，且 $du/dt=\partial_t u+(\nabla_z u)v$。这个恒等式给出含 JVP 的训练目标。推理可用 $z_r=z_t-(t-r)u(z_t,r,t)$ 跨越一段区间，方向随所用时间约定变化。@fig-flow-steps 对照逐点评估和区间更新的对象。单步结果需要连同引导、分辨率与质量门槛比较。
-
-2026 年 CVPR 的 Transition Matching Distillation 则将少步概率转移建模用于视频生成，是少步生成向更复杂时空数据扩展的代表案例。Transition Matching Distillation [[26]](#ref-26) 用主干构造特征，再让较轻的 Flow Head 建模大步转移内的随机分布，并用分布蒸馏改善少步输出。主干 NFE 和内层 Flow Head NFE 要分别统计。
-
-![逐点评估速度与直接预测区间位移。依据 Flow Matching、MIT 6.S184 与 MeanFlow 的定义绘制。](images/flow-steps.png){#fig-flow-steps fig-alt="Euler 从当前点更新，Heun 增加一次终点速度评估，区间模型直接预测两个时间点间的位移"}
+作为对照，前文的 Heun 在同一区间查询两次瞬时速度，也算出了 $H$。这里一次调用能给出相同终点，依赖网络已经学到全区间的平均速度。真实模型的误差还取决于平均速度预测及步长选择。视频上的 Transition Matching Distillation [[26]](#ref-26) 则使用轻量 Flow Head 近似少步的随机转移。进入视频场景后，每个生成步还要决定让哪些时空位置一起更新。
 
 ## 视频生成与时空建模
 
-**核心问题：如何将二维图像生成扩展为具有时间连续性、运动规律和长期一致性的视频生成？**
+### Video VAE 与时空 Token 化
 
-时间轴让每轮更多位置需要共同更新。视频 VAE 降低活跃 Token 数，时空 Attention 决定这些 Token 能看见哪些邻居，少步生成和因果化则共同约束每段何时可以交付。
+一张图只需要画出火车的位置。一段视频还要决定几帧之间它移动多远、尾部如何被遮挡。视频模型把单帧潜网格扩成有时间坐标的一叠网格。Sora 的公开说明 [[27]](#ref-27) 用时空 Patch 表示不同形状和时长的内容。CogVideoX [[28]](#ref-28) 展示了时空压缩与视频 Transformer 的具体实现。
 
-### 从视频帧到时空网格
-
-视频首先放大的是状态。把每帧单独编码可以压缩空间，却会把帧间冗余留给去噪主干。Video VAE 在像素序列上做时空压缩，再以较低的空间分辨率和时间分辨率表示运动。因果编解码器中，当前时刻的输出仅依赖该时刻和过去的输入。因果卷积因而可以把短的历史特征留到下一段，减少分段编解码的重算。训练或生成时允许去噪器读取多少前后文，由另一个 Attention 布局决定。
-
-视频输入为：
+Video VAE 的三维卷积核同时覆盖相邻像素和相邻帧，因此一个潜位置可以表示几帧共享的外观和局部变化。下采样决定多久保留一个时间位置，因果填充只允许用当前位置之前的卷积输入。分段解码时，把卷积所需的历史特征传到下一段，能在片段边界延续相同的时间依赖。用 $T$ 表示原始帧数，$C$ 表示像素通道，两个网格及其进入主干的关系为
 
 $$
 x\in\mathbb R^{T\times H\times W\times C}
+\xrightarrow{\;\mathrm{VAE}\;}
+z\in\mathbb R^{T_z\times H_z\times W_z\times C_z}
+\xrightarrow{\;\mathrm{Patchify}\;}
+X\in\mathbb R^{(FS)\times d}.
 $$
 
-经过 Video VAE 压缩，得到时空潜变量：
+其中 $F$ 是时空 Patch 的时间位置数，$S$ 是每个时间位置的空间 Patch 数。若采用时间 Patch 为 2，每个 Token 还会同时含两个潜时间位置，但生成和解码仍须根据该模型的因果边界处理首帧。Wan2.1 的卷积缓存可从技术报告的 [图 5](https://arxiv.org/html/2503.20314v2#S4.F5) 查到。从 @fig-video-grid 底部读两秒、720p、24 fps 的例子。请求有 48 帧，帧大小为 $720\times1280$。采用 Wan2.1 风格的因果 VAE，首帧单独编码，之后每 4 帧对应一个潜时间位置，空间每维除以 8。补到 49 帧以对齐 $1+4k$，解码后裁回请求长度，潜张量 $[T_z,H_z,W_z,C_z]=[13,90,160,16]$。取 $1\times2\times2$ 的 Patch，每块展开为 64 个标量，经投影后网格为 $13\times45\times80$，即 $46\,800$ 个 Token。VAE 的时间算子只读取当前及过去的输入和边界状态。后续去噪器是否可看未来，由它自己的 Attention 决定。
 
-$$
-z\in\mathbb R^{T'\times H'\times W'\times C_z}
-$$
-
-进一步使用时空 Patch Embedding，将三维潜空间转换成 Transformer Token 序列。
-
-3D Convolution 的核同时覆盖相邻帧与空间邻域。采用时间因果填充时，右端不取未来帧，可为在线编码留下明确的缓存边界。时间 Patch 与空间 Patch 的步长分别决定时间更新粒度与每帧的 Token 密度。
-
-Sora 的技术报告 [[27]](#ref-27) 将压缩视频切成时空 Patch，把不同尺寸和时长表示为不同形状的网格。单帧图像是时间轴长度为一的特例。HunyuanVideo [[28]](#ref-28) 给出更完整的执行链：Causal 3D VAE 构造潜变量，3D Patch 投影得到视频 Token，文本与视频先进入各自的流，再拼接送入单流 Block。其 3D RoPE 把每个头的 Q、K 通道划为时间、高度、宽度三组，对三个坐标分别施加旋转。因此相同的展平索引差在行尾、跨帧或同一行上的含义由对应坐标区分。
-
-Wan2.1 的报告 [[29]](#ref-29) 给出了可复算的首帧边界。对满足 $F=1+4m$ 的帧序列，第一帧只压缩空间，后续每四帧形成一个潜时间位置。其空间压缩为 8，潜变量通道数为 16，主干 Patch 为 $(1,2,2)$。[Wan 技术报告图 5](https://arxiv.org/html/2503.20314v2#S4.F5) 展示因果 VAE 的分层压缩与缓存，[图 9](https://arxiv.org/html/2503.20314v2#S4.F9) 可对照视频主干中的时空自注意力、文本 Cross Attention 与时间条件。以 $720\times1280$、49 帧为例，潜网格是 $13\times90\times160$，Patch 网格成为 $13\times45\times80$，合计 46,800 个视觉 Token。若请求 48 帧，仿真先补到 49 帧，解码后再裁回 48 帧。对照框图 @fig-video-grid，帧数向上补齐和第一帧的处理发生在时间轴，两次空间缩放发生在另外两个轴。
-
-![首帧边界、VAE 压缩与时空 Patch 形成的张量形状。依据 Wan 技术报告图 5、图 9 独立绘制。](images/video-grid.png){#fig-video-grid width=67% fig-alt="48 帧请求补齐为 49 帧，经 VAE 和时空 Patch 提取后得到 46800 个 Token"}
-
-从 @fig-wan-official 的虚线区域可以看到，Wan-Encoder 和 Wan-Decoder 划出像素与潜空间的边界，视频 DiT 在其中执行去噪。UMT5 提供文本条件，时间步进入每轮更新。图中左侧画出了有输入视频可编码的路径，纯文生视频可从噪声潜变量开始。
-
-![Wan2.1 的编解码器、文本条件和视频去噪主干。Wan 团队官方发布图。](images/wan2-1-official-architecture.jpg){#fig-wan-official .lightbox}
-
-图与许可见 [Wan2.1 原图](https://github.com/Wan-Video/Wan2.1/blob/main/assets/video_dit_arch.jpg) 及[仓库 Apache-2.0 许可](https://github.com/Wan-Video/Wan2.1/blob/main/LICENSE.txt)。
-
-Wan2.2 的一些配置 [[30]](#ref-30) 在高噪声与低噪声阶段加载或选用不同的专家主干。T2V 采样在每轮根据当前时间步与边界决定用哪个模型。此时同一轮的全部视觉 Token 通过同一个专家，高噪声段承担早期结构形成，低噪声段承担后续细化。两套权重同时驻留时，显存要为两套模型留空间。若分阶段将权重换入设备，切换处要留出搬运和预取预算。Wan2.2 的其他配置可采用不同 VAE 或单个主干，容量估算必须标出检查点。
+![视频经过首帧对齐、VAE 与 Patch 化的形状。依据 Wan 技术报告绘制。](images/video-grid.png){#fig-video-grid width=70%}
 
 ### Video DiT 与时空 Attention
 
-图像 DiT 只需要处理二维空间关系，而 Video DiT 还需要处理时间方向上的运动与连续性。
+时空 Token 展平后还可用 $(t,h,w)$ 找回三维坐标。3D RoPE 将每个头的 Q、K 通道分组，分别按 $t,h,w$ 旋转。对某轴的一对查询和键做内积时，旋转后的贡献只与两者在该轴的相对位移有关。例如同一车厢跨帧移动与同帧相邻车厢的关系沿不同轴变化。位置编码表达这些坐标关系，Attention 掩码决定能否直接交换信息。
 
-::: {.llmsys-diffusion-table}
+![同一查询的四种可见范围。行是时间，列是每帧的空间 Patch，金格为查询，蓝格及查询自身为可读键。](images/video-visibility.png){#fig-video-visibility}
 
-| Attention | 可见范围 |
-| --- | --- |
-| Spatial Attention | 同一帧内部的空间交互 |
-| Temporal Attention | 相同空间位置的跨帧交互 |
-| Full 3D Attention | 全局时空联合交互 |
-| Causal Attention | 仅访问当前及历史时空块 |
-
-:::
-
-设视频潜空间的时间 Token 数为 $F$，每个时间位置具有 $S$ 个空间 Token。
-
-完整时空 Attention 的复杂度量级为：
+看 @fig-video-visibility 中第二个时刻的第二个空间 Patch。空间 Attention 读同一行四格，时间 Attention 读同列三格，全时空可读全部十二格，块因果读当前与历史两行八格。推广到 $F$ 个潜时间位置、每帧 $S=H_pW_p$ 个空间位置。每帧有 $S$ 个查询各读 $S$ 个键，故帧内合计 $FS^2$ 对。固定空间坐标跨时间共 $SF^2$ 对。全时空是 $(FS)^2$ 对。按每个时间位置成块的因果 Attention，其第 $i$ 个时间块读到 $i$ 块，合计 $\tfrac{F(F+1)}2 S^2$ 对。把每种布局的对数乘上注意力宽度 $d$，得到评分和加权求和的主要计算阶数。例如全时空与先空间、再时间的两阶段分解分别为
 
 $$
-O(F^2S^2d)
-$$
+O(F^2S^2d),\qquad O(FS^2d+SF^2d).
+$$ {#eq-video-attention}
 
-分离式空间和时间 Attention 的复杂度量级为：
+用图上的 $F=3,S=4$ 检算，空间有 $3\times4^2=48$ 对，时间有 $4\times3^2=36$ 对，全时空则有 $12^2=144$ 对。这里只计查询与键的配对，投影、残差和 FFN 另计。
 
-$$
-O(FS^2d+SF^2d)
-$$
-
-这里用 $F$ 表示潜空间时间位置数。以下以 $T_p$ 表示同一个量，以区别于输入帧数。
-
-设压缩并 Patch 化后的时间长度为 $T_p$，每个时刻有 $S=H_pW_p$ 个位置。全时空 Attention 的逻辑 query-key 对数为 $(T_pS)^2$。分解式 Attention [[31]](#ref-31) 可先让同帧的 $S$ 个位置相互交流，再让同一空间坐标上的 $T_p$ 个位置跨帧传播。如果两次都用全头宽，对数之和为 $T_pS^2+ST_p^2$，两次投影和中间状态另计。如果在同一个 Block 里把头宽分给两种可见性，投影量可保持一致，每类对数以相应的头宽加权。分解后，一次空间混合加一次时间混合可以传播远程信息，但其组合依赖与单次联合评分不同。局部窗口进一步限制每个查询的范围，需要靠重叠窗口、全局层或跨层传播保留长距离对应。FlashAttention 等实现会影响存储和 I/O，逻辑对数仍由可见范围决定。
+空间混合后接时间混合，可将同帧信息跨时刻传播。两次混合在各自的可见范围内归一化，计算路径与一次联合评分有区别。Video Diffusion Models [[29]](#ref-29) 给出这类分解的例子。局部窗口还能限制一个查询的范围，再通过窗口交叠或全局层建立远距离联系。
 
 ### 视频条件生成与控制
 
-::: {.llmsys-diffusion-table}
+给定“红色火车向右驶出站台”，纯文本入口将文本特征送入 Attention，视频状态从噪声开始。若还给第一张图，可用 VAE 编码参考帧，与视频潜变量和位置掩码一起投影。首尾帧任务再提供列车离开后的画面，中间噪声位置由模型补全。编辑已有视频时也可提供视频潜变量和要重绘的范围。
 
-| 生成任务           | 模型输入条件     | 关键问题       |
-| -------------- | ---------- | ---------- |
-| T2V            | 文本         | 语义、动作与场景生成 |
-| I2V            | 图像与文本      | 主体一致性与运动生成 |
-| V2V            | 视频与编辑条件    | 内容保持与时序编辑  |
-| FLF2V          | 首帧与尾帧      | 中间运动路径生成   |
-| Camera Control | 相机轨迹       | 视角与空间几何一致性 |
-| Motion Control | 姿态、轨迹、运动信息 | 可控运动生成     |
-| A2V            | 音频与其他条件    | 音画同步与动作生成  |
+![纯文本、首帧、首尾帧及轨迹条件的注入位置，绿色表示有参考的时间位置。](images/video-conditions.png){#fig-video-conditions}
 
-:::
+沿 @fig-video-conditions 的额外控制分支读。跟拍需要各时刻的相机姿态以改变全局视点，列车沿给定路线走则需要指定车头的局部轨迹。MotionCtrl [[30]](#ref-30) 分开表示两者。ControlNet [[31]](#ref-31) 展示了另一类注入，将结构条件编码为逐层添加的主干残差。参考拼接、条件 Attention 和附加残差可以同时出现在一条管线中。
 
-文字控制通常通过 Cross Attention 或联合文本流进入主干。图生视频还可以把编码后的首帧与噪声潜变量、位置掩码或参考条件一起送入去噪器。这样首帧提供布局和外观，文本补充动作与语义。MotionCtrl [[32]](#ref-32) 把相机路径和物体轨迹作为不同来源的条件，分别描述全局视角变换与局部运动。相机姿态能约束镜头的时序关系，物体轨迹能指明局部位移，两条路径还需保留模型补全遮挡与生成新内容的空间。估算这些控制方式的成本时，先确定它们增加了主干序列长度、额外编码器，还是每个 Block 内的小投影。
+### 因果与流式视频生成
 
-输入拼接把参考潜变量或掩码占用的位置交给主干。Cross Attention 用独立的条件键值，Joint Attention 还允许条件流随生成状态更新。首尾帧约束用参考位置固定两个边界，高噪声中间区域负责形成过渡。ControlNet [[33]](#ref-33) 一类做法用额外分支编码结构信号，再将残差写入主干。添加分支、扩大条件长度和扩大主干序列的开销可以分别核算。
+整段双向去噪时，开头可读到结尾。整个片段可以反复共同修正，后面的状态没定稿时，前面也可能变化。流式生成把时间切成块，活动块只读定稿前缀和当前块。沿 @fig-video-stream 下半部分，当前块完成后先交给因果解码器，再启动下一块。
 
-### 从整段去噪到因果交付
+![整段与因果分块视频的更新和交付顺序。依据 CausVid 与 Self Forcing 绘制。](images/video-stream.png){#fig-video-stream}
 
-整段双向去噪时，早期帧可读取后续帧。这样一整段能共同调整镜头和遮挡，但后续仍在更新时，前面的内容也会受到影响。因果分块允许活动块读取已定稿的前缀和块内位置，使定稿的前缀不再受到未来状态影响。一块完成后写入历史 KV，因果解码器可按边界把已完成的视频片段交给播放器。@fig-video-stream 的上半部分跟踪整段每轮重算的范围，下半部分跟踪活动块从噪声到写入历史再到提交的顺序。前缀仍稳定、模型与位置编码兼容时，历史 KV 可以精确复用。活动块内任一位置变化都会传播给其他位置，它们的状态通常还要随轮刷新。
+用一段列车视频的相邻三块 $A,B,C$ 来看训练时 $B$ 能读到什么。@fig-forcing-timeline 上半部分每行都以 $B$ 为查询：
 
-![整段生成与块因果视频生成的执行时序。依据 CausVid 和 Self Forcing 的执行路径绘制。](images/video-stream.png){#fig-video-stream fig-alt="整段视频各轮去噪后统一交付，因果视频逐块去噪并将完成的块写入历史和交付"}
+- **双向教师**可同时读取带噪的 $A,B,C$。如果 $C$ 中车头已经出画，教师的 $B$ 可以用这个信息判断列车移出了多远。
+- **Diffusion Forcing** [[32]](#ref-32) 允许每块独立选择噪声等级。图中用数据加噪得到的 $A$ 提供过去的条件，$B$ 读取 $A$ 与块内状态，因果掩码挡住 $C$。CausVid [[33]](#ref-33) 对学生采用这条条件路径。它先用双向教师生成的 ODE 轨迹对初始化学生，再让双向教师在分布蒸馏中提供监督。教师能读到未来，因果学生始终只按自身掩码计算。
+- **Self Forcing** [[34]](#ref-34) 把数据加噪得到的 $A$ 换成学生在训练中先采样出的 $\hat A$。如果 $\hat A$ 中列车提早进入画面，接下来生成 $B$ 的网络会面对这个实际前缀，并被训练去延续它。其整段分布损失作用在这样逐块生成的片段上。
 
-::: {.llmsys-diffusion-table}
+![同一组 A、B、C 的训练可见性与流式推理时序。上图比较计算 B 时的历史来源和未来遮蔽，下图使用两步去噪的串行教学设定标出 K/V 写入、解码和交付。](images/forcing-timeline.png){#fig-forcing-timeline .lightbox}
 
-| 技术                | 时间        | 核心价值                       |
-| ----------------- | --------- | -------------------------- |
-| Diffusion Forcing | 2024      | 不同序列位置采用不同噪声等级             |
-| CausVid           | 2024—2025 | 将双向视频生成模型转换为少步因果生成器        |
-| Self Forcing      | 2025      | 在训练中使用模型自身生成的历史，缓解训练与推理不一致 |
-| Causal Forcing    | 2026      | 改善实时交互式视频生成的因果蒸馏           |
-| Direct Forcing    | 2026.10   | 探索单阶段少步自回归视频生成训练           |
-| Semantic Forcing  | 2026.11   | 将高层语义演化与因果视频渲染结合           |
+顺着图的下半部分走一遍推理，计时从提示词已编码、开始处理 $A$ 算起：
 
-:::
+1. **$A$，0–170 ms。** 活动块从噪声出发。两次去噪各用 60 ms，$120$ ms 得到定稿潜变量 $\hat A$。随后花 20 ms 计算并写入它在定稿状态下的 K/V。因果 VAE 另用 30 ms 解码后，播放器在 $170$ ms 收到首块。采样结束、历史写入和首块交付是三个不同事件。
+2. **$B$，170–340 ms。** 每次去噪都读取同一份 $\hat A$ 的历史 K/V，同时重新计算活动块 $B$ 的状态。两次更新后才把 $\hat B$ 写入历史并解码。尚未开始的 $C$ 无权改写 $A$ 或 $B$。
+3. **$C$，340–510 ms。** 这次同时读 $\hat A,\hat B$ 的 K/V。若滚动窗口只能容纳一个历史块，开始处理 $C$ 时只能读 $\hat B$。窗口大小直接约束可用的长程信息。
 
-Diffusion Forcing [[34]](#ref-34) 给各时间位置独立分配噪声等级，让因果模型接触较干净的历史和较高噪声的新位置。生成时可以呈现不同时间位置不同噪声程度的对角进度。CausVid [[35]](#ref-35) 从多步双向教师构造 ODE 解对用于初始化，再用分布匹配蒸馏训练少步因果学生。这样可以把离线教师的生成质量迁移到可分块执行的学生。若教师利用了学生生成当前块时看不到的未来帧，直接做点对点映射会引入条件不一致。
+这些数字用于区分事件和观察执行顺序。两次去噪是教学设定，缓存写入和解码在这里串行排队。按 24 fps，稳态块若各交付 8 帧，播放器平均每 $8/24\approx333$ ms 需要一块。首块交付耗时则从本次请求的开始计，实际系统还要计提示词编码和可见的传输延迟。
 
-Self Forcing [[36]](#ref-36) 在训练中也让模型先生成一段并将自己的输出送回历史，让后续块看到推理时会遇到的前缀误差。推理的滚动 KV 缓存保留最近窗口并逐步驱逐旧块。新块读到训练中更熟悉的历史分布，有限窗口却会逐渐丢失远期约束。Rolling Forcing [[37]](#ref-37) 在滑动窗口中联合去噪活动位置，并用保留初始帧 KV 的 attention sink 作为长程锚点。Causal Forcing [[38]](#ref-38) 则把因果性提前到 ODE 蒸馏的教师，从而让同一条件下的帧级噪声和目标对更符合学生的依赖关系。近期条件偏移研究 [[39]](#ref-39) 探索在一个网络内兼顾生成与生成分布的速度估计，主要改变蒸馏的训练状态和资源组织。这里以公开实验为证据，流式性能仍按具体管线分别测量。
+回到 @fig-causvid-paper ，上层是教师 ODE 轨迹对上的初始化，下层是使用双向教师的分布蒸馏。这两条路径发生在训练中。实际推理可对照各论文的算法 2，定稿后的块才沿时间方向进入缓存。[CausVid 算法 1–2](https://arxiv.org/html/2412.07772v4#S4.SS2) · [Self Forcing 算法 1–2 与 §3.4](https://arxiv.org/html/2506.08009v1#S3.SS2)
 
-Direct Forcing [[40]](#ref-40) 和 Semantic Forcing [[41]](#ref-41) 分别于 2026 年 10 月 22 日和 11 月 30 日首次公开，适合作为因果生成的近期扩展。Direct Forcing 用表示空间监督在单阶段训练少步自回归生成器。Semantic Forcing 将高层语义演化与因果渲染拆成两条相互作用的路径，用语义状态帮助组织长程视频记忆。这些方案的质量与时延以各自报告的实验条件为准。
+![CausVid 的 ODE 初始化和因果学生蒸馏。Yin 等，arXiv v4 图 6，论文原图。](images/causvid-paper-fig6.png){#fig-causvid-paper .lightbox}
 
-看 @fig-causvid-paper 的上下两部分如何分工。上方用双向教师的 ODE 解初始化因果学生，下方用 DMD 更新学生生成的分布。图里的四步对应学生生成阶段，两条教师路径对应训练。
+图源见 [CausVid 图 6](https://arxiv.org/html/2412.07772v4#S4.F6) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-![CausVid 的学生初始化与因果蒸馏。Yin 等，arXiv v4 图 6，作者原图。](images/causvid-paper-fig6.png){#fig-causvid-paper .lightbox}
+Causal Forcing [[35]](#ref-35) 将因果性提前到蒸馏教师，Rolling Forcing [[36]](#ref-36) 用滑动窗口和起始帧锚点延长生成。条件偏移 [[37]](#ref-37)、表示空间监督 [[38]](#ref-38) 与语义状态 [[39]](#ref-39) 分别调整训练分布、少步监督和长程约束。
 
-原图与许可见 [图 6](https://arxiv.org/html/2412.07772v4#S4.F6) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+### 音视频联合生成
 
-播放器的约束取决于真实交付多少帧。24 fps 下，一个稳态块若交付 8 帧，每 $8/24=0.333$ 秒至少要生成并解码一块。若第一块包含独立首帧和后续四帧，同样两个潜时间位置只会产出 5 帧，首块预算应由产品交互要求单列。由此可以分别检查生成 Attention 的因果性、VAE 的分段输出能力以及播放器拿到完整块的时刻。
+若车轮在某几帧压过铁轨接缝，声音尖峰应出现在对应时刻。视频潜变量有空间网格，音频潜变量的每个位置可能覆盖另一段时长。看 @fig-av-time 的下部，把不同长度的 Token 放到同一物理时间轴上，再沿箭头看视频查询怎样读取音频键，音频查询怎样读取视频键。时间对齐提供参考，跨流 Attention 的可见范围由具体模型决定。
 
-### 音视频需共同表示时间
+![不同采样间隔的音频、视觉潜变量在同一时间轴上的位置及双向查询。依据 LTX-2 绘制。](images/av-time.png){#fig-av-time}
 
-视频潜变量是三维网格，音频潜变量通常是一维时间序列。两种 Token 的时间间隔和特征宽度可以不同。LTX-2 [[42]](#ref-42) 给视频和音频各自的编码器、去噪流和解码器，通过双向跨模态 Attention 将两条流耦合。视觉运动可以为音频事件提供时间线索，音频事件也可反向约束视觉变化。时间 RoPE 用于跨模态匹配，条件调制将时间步信息送入两条流。若视频和音频 Token 数为 $N_v,N_a$，两个方向各有 $N_vN_a$ 个逻辑可见对，另计两条流自己的 Attention、投影和 FFN。图像运动和音频相互影响的收益需要和增加的跨流前向开销一起评估。
+LTX-2 [[40]](#ref-40) 给音频和视频各自的 VAE、去噪流和解码器。沿 @fig-ltx2-paper 中文本连接器追踪提示词到两条流，双向 A–V Cross Attention 位于重复 Block 内。若视频有 $N_v$ 个位置、音频有 $N_a$ 个位置，两个方向各有 $N_vN_a$ 对。先生成视频再配音时，画面在第二阶段固定；联合采样则在同一轮更新两种状态。LTX-2.3 [[41]](#ref-41)、MiniMax-H3 [[42]](#ref-42) 和 Kandinsky 6.0 Video [[43]](#ref-43) 提供相关公开实现或模型说明。
 
-沿 @fig-ltx2-paper 中的音频、文本和视频三条输入路径分别追踪。文本特征经不同连接器进入两条去噪流，双向 A–V Cross Attention 位于重复 Block 内。虚线是训练损失路径。
+![LTX-2 的文本连接器、双潜空间和双向跨流 Block。HaCohen 等，arXiv v1 图 1，论文原图。](images/ltx2-paper-fig1.png){#fig-ltx2-paper .lightbox}
 
-![LTX-2 的音视频潜变量与非对称双流。HaCohen 等，arXiv v1 图 1，作者原图。](images/ltx2-paper-fig1.png){#fig-ltx2-paper .lightbox}
+图源见 [LTX-2 图 1](https://arxiv.org/html/2601.03233v1#S1.F1) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-原图与许可见 [图 1](https://arxiv.org/html/2601.03233v1#S1.F1) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+### 现代视频生成模型架构
 
-先生成视频再配音时，音频只读取已经给定的画面，两个阶段可采用各自的采样计划。联合生成则在同一更新过程中协调两条时间轴。流式音视频还需要等相应视频帧、音频区间和解码缓冲都齐备，才能交付同步片段。LTX-2.3 [[43]](#ref-43) 可作为同系列版本入口。引用吞吐或显存时，应明确采样管线、两阶段细化和上采样是否计入。
+沿 @fig-wan-official 跑一次 Wan2.1 [[44]](#ref-44) 的文生视频。提示词经 UMT5 编码器成为上下文，目标帧数和分辨率决定噪声潜张量形状。主干切成时空 Patch，在时空 Attention 中混合网格信息，在 Cross Attention 中读文本。顶部预测恢复为潜张量形状，交给采样器按预测速度更新。同一潜变量循环更新到末端后，VAE Decoder 才恢复连续帧。可对照报告 [图 9](https://arxiv.org/html/2503.20314v2#S4.F9) 查看单个 Block 内的时空注意力、文本注意力及归一化调制。这里同时用到了潜空间压缩、DiT 和流积分。
 
-MiniMax-H3 [[44]](#ref-44) 和 Kandinsky 6.0 Video [[45]](#ref-45) 也是音视频联合生成案例。H3 的发布资料提供视频与音频 VAE、首尾帧和参考条件检查点。Kandinsky 提供同步生成与蒸馏版检查点。用于横向对照时，应区分原始生成、上采样以及音画解码的阶段。
+![Wan2.1 的文本条件、视频 DiT 和因果 VAE。Wan 团队官方发布原图。](images/wan2-1-official-architecture.jpg){#fig-wan-official .lightbox}
 
-### 代表视频生成模型对照
+把两秒 720p 的算例放进这张图。一个 Block 的输入是 $46\,800$ 行视频向量。时空 Self Attention 为每个位置组合可见视频的上下文，接下来的文本 Cross Attention 用这 $46\,800$ 行查询 UMT5 的文本键和值，输出仍按视频位置写回。顶层把每行投影成 $1\times2\times2\times16=64$ 个值，并按原来的坐标摆回 $[13,90,160,16]$ 的预测速度网格。采样器在潜空间把这张速度网格应用到当前状态；例如一阶更新将步长乘上对应位置的速度并加回。下一轮看到的是更新后的整张网格，终点潜变量才被解码。这样可以同时解释图中 Patch 头的输出形状和 VAE Decoder 为何只出现在采样循环之后。
 
-::: {.llmsys-diffusion-table}
+图源见 [Wan2.1 官方架构图](https://github.com/Wan-Video/Wan2.1/blob/main/assets/video_dit_arch.jpg) 与 [Apache-2.0](https://github.com/Wan-Video/Wan2.1/blob/main/LICENSE.txt)。
 
-| 代表模型                      | 主要技术价值                  | 正文定位 |
-| ------------------------- | ----------------------- | ---- |
-| Stable Video Diffusion    | 早期潜空间视频扩散               | 历史过渡 |
-| Sora                      | 时空 Patch 与大规模 Video DiT | 核心案例 |
-| CogVideoX                 | 视频 Transformer 与时空压缩    | 补充案例 |
-| HunyuanVideo              | 图像、视频与文本的联合建模           | 核心案例 |
-| Wan2.1                    | 开放的视频生成基础架构             | 核心案例 |
-| Wan2.2                    | 噪声阶段专家、时空压缩             | 核心案例 |
-| Self Forcing              | 因果视频生成与训练机制             | 核心案例 |
-| LTX-2                     | 音视频联合生成                 | 核心案例 |
-| MiniMax-H3                | Flow Matching 与音视频潜空间   | 最新扩展 |
-| Kandinsky 6.0 Video       | 音视频联合生成与少步蒸馏            | 最新扩展 |
-| Sora 2、Veo、Kling、Seedance | 大规模商业视频生成               | 产业观察 |
-
-:::
-
-Stable Video Diffusion [[46]](#ref-46) 与 CogVideoX [[47]](#ref-47) 分别用于观察从潜空间视频扩散到时空压缩加视频 Transformer 的架构变化。商业模型行用于说明应用方向，参数与训练机制以公开披露为准。
+Wan2.2 的 A14B 管线 [[45]](#ref-45) 根据噪声时间步选择专家。高噪声专家主要更新布局，低噪声专家更多负责细节。同一轮各位置共享所选专家；Token 级 MoE 则按位置选专家。HunyuanVideo [[46]](#ref-46) 用双流、单流组织视觉和文本，Stable Video Diffusion [[47]](#ref-47) 展示了潜扩散 U-Net 路径。若把 Wan 的整段更新与 Self Forcing 对照，后者每块重新从噪声开始，接入既有历史，完成少数去噪更新后写入新历史。两条路径的关键区别发生在活动边界和训练时所见的历史，时空潜表示仍然可以相似。
 
 ## 离散扩散与语言生成
 
-**核心问题：连续空间中的扩散生成机制，如何迁移到离散的语言 Token 空间？**
+### 离散扩散与掩码学习
 
-语言扩散将状态从实数潜变量扩展到类别。它保留反复更新与分块提交的组织思路，重新定义了怎样扰动输入和怎样恢复可交付的状态。
-
-::: {.llmsys-diffusion-table}
-
-| 维度   | 图像与视频扩散                | 语言扩散           |
-| ---- | ---------------------- | -------------- |
-| 数据空间 | 连续潜变量                  | 离散 Token       |
-| 初始状态 | 通常为高斯噪声                | 通常为 MASK 或离散噪声 |
-| 学习目标 | Noise、Score、Velocity 等 | Token 概率分布     |
-| 输出层  | 连续向量预测                 | LM Head        |
-| 反向过程 | 数值积分或随机采样              | 离散状态转移与采样      |
-
-:::
-
-D3PM [[48]](#ref-48) 用类别转移矩阵替代高斯加噪。令 $x_t$ 是 one-hot 行向量，前向一步是 $q(x_t\mid x_{t-1})=\mathrm{Cat}(x_{t-1}Q_t)$，累计转移为 $\bar Q_t=Q_1\cdots Q_t$。若选用吸收态 $m$，未遮盖位置可以原样保留，或以概率 $\beta_t$ 进入 $m$，进入后保持。令 $a_t=\prod_{j\le t}(1-\beta_j)$。给定该位置在 $t$ 已被遮盖，且 $s<t$，由事件嵌套得
+类别 Token 无法像像素那样缩放后相加。可以随机遮住部分词，让模型利用保留的词猜出空格。原始句子提供监督，推理则由模型评价候选类别。D3PM [[48]](#ref-48) 用类别转移矩阵 $Q_t$ 来指定扰动。若 $x_t$ 是 one-hot 行向量，则 $q(x_t\mid x_{t-1})=\mathrm{Cat}(x_{t-1}Q_t)$，累计转移 $\bar Q_t=Q_1\cdots Q_t$。掩码是吸收态 $m$，进入后保持。设 $a_t=\prod_{j\le t}(1-\beta_j)$ 为存活概率，其中 $\beta_j$ 是尚未被遮住的位置在该步进入吸收态的概率。若 $t$ 时已遮盖，较早的 $s$ 时仍有原词，意味着首次遮盖发生在 $(s,t]$。因此
 
 $$
-\Pr(x_s=x_0\mid x_t=m,x_0)=\frac{a_s-a_t}{1-a_t}.
+\Pr(x_s=x_0\mid x_t=m,x_0)=\frac{a_s-a_t}{1-a_t},\qquad s<t.
 $$
 
-模型估计该位置的干净类别，采样器决定本轮揭开哪些位置。MaskGIT [[49]](#ref-49) 在图像码本上用置信度控制多位置迭代，逐步缩小重新遮盖的集合。MDLM [[50]](#ref-50) 对吸收态转移施加仍未遮盖的 Token 继续保留、干净预测不输出掩码等约束，将连续时间目标化简为按噪声时刻加权的掩码交叉熵。LLaDA [[51]](#ref-51) 用固定 Prompt 和被掩码的响应训练语言去噪器，并可按置信度选择优先解掩码的位置。LLaDA2.1 [[52]](#ref-52) 再加入对已填位置的直接编辑，用单独阈值控制填入和纠错。这些策略改变的是写回规则，因此要连同训练目标说明。
+模型估计干净类别，采样器决定揭开哪些位置。MDLM [[49]](#ref-49) 用已知位置保留、干净预测排除掩码等约束，将目标化为按噪声时刻加权的掩码交叉熵。MaskGIT [[50]](#ref-50) 在视觉码本上先并行预测，再保留高置信度位置，其余位置留到下一轮。
 
-以八个响应位置为例，第一轮先揭开第 3、7 位，第二轮再揭开第 1、2、4 位。此时连续可用的前缀长度最多为 4，且只有当采样器承诺定稿这 4 位时，才能对外提交。如果整段使用双向 Attention，固定 Prompt 的深层表示也可能随响应改变。Block Diffusion [[53]](#ref-53) 把联合概率分解为各块在已完成前缀下的条件概率，块内用多轮去噪，标准采样在当前块定稿后才初始化下一块。在块因果布局下，前缀不依赖活动块，定稿后才写入的 K/V 可供后续块精确复用。每轮的主干位置数、投影到词表的位置数、实际更新位置数和可提交数一般不同。连续视频块积分潜变量，离散语言块评分词表，两者都要沿这条提交路径单独计轮次和工作量。
+### 扩散语言模型
 
-![八个响应位置的乱序更新与连续提交。用全响应迭代展示评分、写回和提交的区别。前四位的定稿是示意的输出事件。](images/masked-positions.png){#fig-masked-positions fig-alt="第一轮只填第 3、7 位，第二轮增加第 1、2、4 位，第一块定稿后才交付前四位"}
+用八个教学位置 “The cat sat on the blue floor .” 演示。分词细节随 tokenizer 而变。在提示词之后，LLaDA [[51]](#ref-51) 一类模型可从八个掩码起步。第一轮先写第 3 位 sat 和第 7 位 floor，第二轮写入 The、cat 和 on。看 @fig-masked-positions ，此时连成四词前缀。是否提交取决于采样器是否承诺这些位置定稿。若第 7 位原先猜成 door，允许编辑的 LLaDA2.1 [[52]](#ref-52) 可以在新上下文到达后改成 floor。只解掩码的采样器通常保持早先写入的词。Dream [[53]](#ref-53) 是另一种掩码语言扩散实现。
 
-对照 @fig-block-diffusion-paper 的三条轨迹，可以直接看到逐位置追加、整幅画布迭代和块间因果依赖。横向排列的是序列位置。看 @fig-masked-positions 每一行变黄的格子，它们是这一轮新揭开的状态；绿色区域才是可以连续交付的前缀。
+![八个位置的分轮写回与连续提交。A 至 H 对应正文八词示例。](images/masked-positions.png){#fig-masked-positions}
 
-![自回归、整段扩散与块扩散的采样轨迹。Arriola 等，Block Diffusion 图 1，沿用第 2.3 节收录的论文原图。](../03-Train&Infer/images/block-diffusion-paper.png){#fig-block-diffusion-paper .lightbox}
+### 块扩散与混合生成
 
-原图与许可见 [图 1](https://arxiv.org/html/2503.09573#S1.F1) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+自回归按 $\prod_i p_\theta(x_i\mid c,x_{<i})$ 逐词推进。Block Diffusion [[54]](#ref-54) 改为 $\prod_b p_\theta(x^{(b)}\mid c,x^{(<b)})$，每个块的条件分布再经多轮去噪生成。比如先在前四空并行猜词，定稿 “The cat sat on” 后才初始化下一块。看 @fig-block-diffusion-paper 的三条采样轨迹，活动区域分别是新位置、整句和当前块。块掩码若令历史表示独立于活动块，定稿后可缓存历史 K/V。双向整段的深层状态可能随活动响应变化，即使提示词字符串固定，也要检查依赖方向。
 
-::: {.llmsys-diffusion-table}
+![自回归、整段扩散、块扩散的采样轨迹。Arriola 等，Block Diffusion 图 1，沿用第 2.3 节收录的论文原图。](../03-Train&Infer/images/block-diffusion-paper.png){#fig-block-diffusion-paper .lightbox}
 
-| 技术阶段     | 核心技术                                                           |
-| -------- | -------------------------------------------------------------- |
-| 离散扩散     | D3PM、MaskGIT                                                   |
-| 掩码扩散语言模型 | MDLM、LLaDA、Dream                                               |
-| 块扩散与混合生成 | Block Diffusion、LLaDA2.x、Seed Diffusion、Mercury、DiffusionGemma |
+图源见 [Block Diffusion 图 1](https://arxiv.org/html/2503.09573#S1.F1) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-:::
-
-MaskGIT 把离散视觉 Token 的并行生成和后来的掩码语言扩散联系起来。不过 MaskGIT 本身更适合描述为迭代掩码生成方法，不能简单等同于完整的离散扩散概率模型。
-
-Dream [[54]](#ref-54) 与原版 LLaDA 是掩码语言模型的并行路线。Seed Diffusion [[55]](#ref-55) 和 Mercury [[56]](#ref-56) 提供块级生成与商用扩散的对照。DiffusionGemma [[57]](#ref-57) 将前缀编码与活动块去噪拆开，后者通过交叉 Attention 读取前缀缓存。2026 年的新技术还包括 iLLaDA，以及 LLaDA2.0-Uni 对多模态理解与生成统一建模的探索。iLLaDA [[58]](#ref-58) 可与 LLaDA2.0-Uni [[59]](#ref-59) 一并作为语言扩散的扩展入口。
+DiffusionGemma [[55]](#ref-55) 将前缀编码与活动块去噪拆开，活动块经交叉 Attention 读取前缀。Seed Diffusion [[56]](#ref-56) 和 Mercury [[57]](#ref-57) 给出产业实例。LLaDA2.x、iLLaDA [[58]](#ref-58) 与 LLaDA2.0-Uni [[59]](#ref-59) 还探索迭代编辑及共享生成状态。计算时要区分参加主干运算的位置、需要投影到词表的位置和可提交位置。
 
 ## 生成架构的计算开销与仿真
 
-### 仿真 A：图像与视频 Token 的计算规模
+### 从网格规模算到一次前向
 
-建立统一的时空 Token 数公式：
+上文两秒视频的 $46\,800$ 个 Token 每轮都要进入离线去噪器。保持 720p、24 fps，按同样的因果边界把视频延长到五秒，潜时间位置从 13 增到 31，共 $111\,600$ 个 Token。全时空 Attention 的可见对数增长约 5.69 倍，线性投影的计算只增长约 2.38 倍。交互页的「视频 Token 规模」另有一组均匀时间压缩配置，120 帧对应 30 个潜时间位置、$108\,000$ 个 Token。两组的差值来自首帧处理和补齐规则。
 
-$$
-N= \frac{T'}{p_t} \frac{H'}{p_h} \frac{W'}{p_w}
-$$
-
-其中，$T',H',W'$ 为压缩后的潜空间尺寸，$p_t,p_h,p_w$ 为时空 Patch 尺寸，实际实现还需要考虑边界填充与首帧的特殊处理。
-
-采用以下教学配置：720p、24 FPS、5 秒，VAE 空间单维压缩率 8、时间压缩率 4，空间 Patch 为 $2\times2$，时间 Patch 为 1，NFE 为 30。此处时间轴按均匀压缩计算。读数与使用因果 VAE 首帧规则的后续算例单列。
-
-::: {.llmsys-diffusion-table}
-
-| 指标 | 教学默认值 |
-| --- | ---: |
-| 原始视频帧 | 120 |
-| 每次 DiT 输入 Token 数 | 108,000 |
-| 潜空间时间位置 | 30 |
-| 每个时间位置的空间 Token | 3,600 |
-| 累计 Token 处理位置数 | 3,240,000 |
-| 单层全局 Attention 交互对数/次 | 11.66 B |
-
-:::
-
-::: {.llmsys-diffusion-table}
-
-| 与典型 LLM 上下文长度对照 | Token 数 |
-| --- | ---: |
-| LLM 8K | 8,192 |
-| LLM 32K | 32,768 |
-| LLM 128K | 131,072 |
-| Video DiT | 108,000 |
-
-:::
-
-假设整段视频每次均参与去噪。以上读数只计视觉位置，CFG、文本条件、特殊 Token、VAE 边界规则及不同模型隐藏维度另行计算。交互页的「视频 Token 规模」可复现这组读数。
-
-### 仿真 B：不同视频生成架构的计算成本
-
-假设同一个 Video DiT 主干，固定模型参数、隐藏维度、生成时长与分辨率，改变 Attention 模式、NFE 和视频生成方式。
-
-重点扫描：
-
-::: {.llmsys-diffusion-table}
-
-| 实验变量      | 建议取值                          |
-| --------- | ----------------------------- |
-| 视频分辨率     | 480p、720p、1080p               |
-| 视频时长      | 5s、10s、30s                    |
-| 空间压缩率     | 8、16、32                       |
-| NFE       | 1、4、8、20、40                   |
-| Attention | Full、Factorized、Window、Causal |
-| 生成方式      | Global、Chunk-based、Streaming  |
-
-:::
-
-首先建立单次 DiT 前向的近似 FLOPs 模型。对于标准 MHA 和普通两层 FFN，可采用：
+用 $N$ 表示一次评估中的活动位置数，$P$ 表示按头宽归一加权的可见对数。一次乘加计两个 FLOPs。宽度为 $d$ 的 Q/K/V/O 映射用 $8Nd^2$，两次 Attention 矩阵乘用 $4dP$，普通两层 FFN 用 $4Ndd_\mathrm{ff}$。故 $L$ 层主干的一次分支评估约为
 
 $$
-C_{\text{DiT}}\approx L\left( 8Nd^2+4N^2d+4Ndd_{\text{ff}} \right)
-$$
-
-这里按照一次乘加为两个 FLOPs 计算，不包含条件投影、AdaLN、VAE、文本编码器等附加成本。
-
-进一步得到整个生成过程的工作量：
-
-$$
-C_{\text{total}}\approx \sum_{s=1}^{\text{NFE}}C_{\text{DiT}}^{(s)} +C_{\text{VAE}}+C_{\text{cond}}
-$$
-
-需要重点比较减少 Token 数、减少 NFE、减少 Attention 交互范围这三种优化方式，究竟分别降低了多少计算量。
-
-同时引入生成实时因子：
-
-$$
-\text{RTF}= \frac{\text{生成耗时}}{\text{视频时长}}
-$$
-
-沿用上文的网格，设活动位置数为 $N$、各头加权后的可见 query-key 对数为 $P$、隐藏宽度为 $d$。一个简化 DiT Block 取相同宽度的 Q/K/V/O 和扩张倍数 4 的两层 FFN。以一次 MAC 计 2 FLOPs，四个注意力线性映射用 $8Nd^2$，FFN 用 $16Nd^2$，QK 评分与加权 V 大约用 $4dP$。$L$ 层的主干每分支计算量为
-
-$$
-F_{\mathrm{eval}} = L(24Nd^2+4dP),\qquad
+C_\mathrm{eval}=L(8Nd^2+4dP+4Ndd_\mathrm{ff}),\qquad
 N=\left\lceil\frac{T_z}{p_t}\right\rceil
-  \left\lceil\frac{H_z}{p_h}\right\rceil
-  \left\lceil\frac{W_z}{p_w}\right\rceil.
-$$
+\left\lceil\frac{H_z}{p_h}\right\rceil
+\left\lceil\frac{W_z}{p_w}\right\rceil .
+$$ {#eq-generation-work}
 
-同一序列的所有头有相同可见性时，$P$ 就是每个头的对数。分解式仿真把一半头宽给帧内 Attention，另一半给时间 Attention，因此 $P=(T_pS^2+ST_p^2)/2$，且四个线性投影保持同样宽度。因果分块用 $P=N(N+H)$，其中 $H$ 是缓存的历史位置数。每次网络评估按实际分支和 Batch 累加，词表投影加 $2N_{\mathrm{score}}dV$ FLOPs，其中 $N_{\mathrm{score}}$ 为真正打分的位置数，$V$ 为词表大小。音视频双流各自使用这一主干公式。若两次跨流 Attention 都用宽度 $d_a$，每层每分支另加 $8d_a(N_vd+N_ad_a)$ 的投影与 $8d_aN_vN_a$ 的双向评分和加权。主干公式省略归一化、激活函数、软最大、输入输出投影、文本编码器、VAE、采样器标量操作及上采样。各自的计量窗口要和端到端交付时间对齐。
+以下在 @eq-generation-work 中取 $d_\mathrm{ff}=4d$。全时空时 $P=N^2$。时空分解将一半头宽给空间、另一半给时间，故 $P=(FS^2+SF^2)/2$。以活动块读取 $H$ 个历史位置为例，因果块的 $P=N(N+H)$。若第 $j$ 个互不重叠窗口有 $N_j$ 个位置，则用 $\sum_jN_j^2$。词表投影另加 $2N_\mathrm{score}dV$，其中 $N_\mathrm{score}$ 是实际投影到 $V$ 类的位置数。音视频双流各自用同一公式。设视频宽度 $d$、音频和两次跨流 Attention 的宽度均为 $d_a$，每层每分支另计双向投影 $8d_a(N_vd+N_ad_a)$ 和双向评分、加权 $8d_aN_vN_a$。
 
-仿真取 $L=24$、$d=1536$、BF16。按 $12Ld^2$ 计模型矩阵参数，权重约 1.36 GB。使用全宽 K/V，缓存 $H$ 个位置时单序列驻留为 $2LHd b$ 字节，其中 $b=2$。注意力的 $P$ 能决定部分工作量，显存却不必保存 $P$ 个评分。FlashAttention [[60]](#ref-60) 的分块和在线归一化可以避免在 HBM 物化整个评分矩阵。此处作显式流量情景假设：每次前向从 HBM 读一次权重，每层按活动张量读入和写回各一次，每分支每层读一次所需历史 KV，定稿时写入一次新 KV。音视频跨流层另计一次两流边界读写。峰值驻留估算用常驻权重、缓存以及按每分支 $8Nd b$ 预留的活动工作区，语言加词表缓冲。缓存命中、临时缓冲复用和算子内部溢写会改变实际流量，显存分配器保留峰值也可高于 Tensor 峰值。可分别用 Nsight Compute 的 DRAM 和 Roofline 指标 [[61]](#ref-61) 以及 PyTorch 的分配、保留峰值统计 [[62]](#ref-62) 校准。
+主干总量按实际前向和分支相加，另计文本编码、VAE、采样器操作及可能的上采样。这些公式忽略了归一化、激活和 Softmax 等项。下图固定 $L=24$、$d=1536$、720p 两秒、2 个 CFG 分支。左侧在 20 次评估时比较两种可见性，右侧保持网格和分支数，改变评估次数。
 
-### 从交付预算反推算力、带宽和容量
+![两秒 720p 教学视频的 Attention 理论 FLOPs 和 NFE 敏感性。配置来自本节交互仿真。](images/video-cost-comparison.png){#fig-video-cost}
 
-若阶段可用时间为 $\Delta t$，完成 $F$ FLOPs 和估计的 $D$ 字节 HBM 搬运，要求的有效算力与带宽分别为 $F/\Delta t$ 和 $D/\Delta t$。在算力 $C$ 与带宽 $B_w$ 可重叠的上限情形下，模型给出的阶段时延下界是 $\max(F/C,D/B_w)$。串行的编解码和不可重叠的传输要加到关键路径。容量由同时驻留的权重、KV 和工作区取峰值，独立于时限。若采用主机卸载，还须按对应时间窗口反推主机内存与互联带宽，多卡时分别报告全局和每卡容量。输出存储按码率乘以保留时长和并发流数计算。例如 100 路、每路 8 Mbit/s、各保留 60 秒的编码后视频约占 6 GB，持续写入约 100 MB/s，音频码率和封装另计。这是落盘场景参数，与模型显存容量独立。
+在 @fig-video-cost 左侧，全时空为 15,462.5 TFLOP，头宽各半的时空分解为 3,042.6 TFLOP，主干计算减少约 80.3%。两条曲线都随 NFE 线性增长，斜率差来自可见对数。在本情景中两种布局沿用相同权重和边界张量流量假设。真实算子会有不同的内部读写和重排成本，能达到的质量需要用同一任务评估。
 
-下面结果由交互算例的默认配置逐项计算，Batch 为 1。图像用 1024²、20 次评估、2 个 CFG 分支，主干预算 2 秒。离线的两种视频和联合音视频都用 720p、24 fps、2 秒输出、20 次评估、2 个分支，主干预算 30 秒。分阶段配音对照保持相同的音视频形状，串行执行两组各 20 次评估，音频去噪以冻结的视频特征为单向条件。流式视频以两个潜时间位置为一块，历史窗口四个潜时间位置，稳态每块交付 8 帧。示例从 $1/3$ 秒的交付周期中给主干 0.28 秒，其余约 53 ms 留给解码和交付。块内使用四次去噪和一次定稿前向，单分支。音视频例将音频简化为每秒 25 个 Token、宽度 768，采用双向跨流层。语言对照沿用 8192 输入、512 输出的单次请求，使用相同宽度的教学主干和 32,768 词表。两者都从已有 Prompt KV 开始，解码阶段预算 8 秒，采用单分支。AR 以 512 个稳态位置近似，块扩散每 16 个位置用四轮去噪及一次定稿前向。定稿前向不投影词表。
+### 根据交付期限反推算力、带宽和存储
 
-::: {.llmsys-diffusion-table}
+BF16 下教学主干按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全宽 K/V 的单序列历史用 $2LHdb$ 字节（$b=2$），工作区再按每分支 $8Ndb$ 预留，语言路径还计词表缓冲。注意力评分的逻辑数量影响计算，FlashAttention [[60]](#ref-60) 一类算法可避免在 HBM 保存完整评分。据此估算流量时假设每次前向读一次权重，每层读取活动输入并写出结果，各分支读取所需的历史 KV，定稿时写入一次新 KV。跨流层另计两流的边界张量。实际流量、显存峰值可分别用 Nsight Compute [[61]](#ref-61) 和 PyTorch 内存统计 [[62]](#ref-62) 校准。
 
-| 路径 | 主干 FLOPs | HBM 情景读写 | 有效算力需求 | 有效带宽需求 | 估计峰值驻留 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 图像，全 Attention | 321.6 TFLOP | 51.3 GB | 160.8 TFLOP/s | 25.7 GB/s | 1.45 GiB |
-| 离线视频，全时空 | 15,462.5 TFLOP | 303.2 GB | 515.4 TFLOP/s | 10.1 GB/s | 3.41 GiB |
-| 离线视频，时空分解 | 3,042.6 TFLOP | 303.2 GB | 101.4 TFLOP/s | 10.1 GB/s | 3.41 GiB |
-| 流式视频，每稳态块 | 163.6 TFLOP | 23.8 GB | 584.2 TFLOP/s | 84.9 GB/s | 4.40 GiB |
-| 离线联合音视频 | 15,901.2 TFLOP | 593.1 GB | 530.0 TFLOP/s | 19.8 GB/s | 4.04 GiB |
-| 视频生成后配音 | 15,682.2 TFLOP | 451.7 GB | 522.7 TFLOP/s | 15.1 GB/s | 3.88 GiB |
-| 语言，AR | 1.39 TFLOP | 1,385.2 GB | 0.17 TFLOP/s | 173.2 GB/s | 2.55 GiB |
-| 语言，块扩散 | 6.88 TFLOP | 429.9 GB | 0.86 TFLOP/s | 53.7 GB/s | 2.56 GiB |
+时限 $\Delta t$、计算量 $C$ 和 HBM 流量 $D$ 给出有效算力门槛 $C/\Delta t$ 和带宽门槛 $D/\Delta t$。若设备的有效算力 $C_\mathrm{dev}$ 与有效带宽 $B_\mathrm{dev}$ 可完全重叠，阶段时延下界为 $\max(C/C_\mathrm{dev},D/B_\mathrm{dev})$。不能重叠的编解码和传输在关键路径上相加。显存按权重、缓存和工作区的同时驻留取峰值。输出存储另按码率和保留期计算，例如 100 路各 8 Mbit/s、保留 60 秒，需约 6 GB 输出容量和 100 MB/s 持续写入，音频与封装另计。
 
-:::
+@fig-video-cost 中的两个离线视频方案都给主干 30 秒，在 400 TFLOP/s 的教学设备上，计算时延下界分别约 38.7 秒和 7.6 秒。流式视频的活动块用两个潜时间位置，历史窗口四个位置。稳态交付 8 帧，预留 53 ms 解码后主干只剩 0.28 秒。四次去噪加一次定稿共 163.6 TFLOP，需约 584.2 TFLOP/s、84.9 GB/s，峰值约 4.40 GiB。同一设备在这段时间只容纳三次前向，其中一次留给定稿。吞吐维度可看实时因子 $\mathrm{RTF}=\text{生成耗时}/\text{视频时长}$。流式服务还需单看首块与块间期限。
 
-离线视频用分解式 Attention 后，当前情景的主干 FLOPs 约降至 $1/5$，因为两者共享投影和活动张量字节假设，表中的边界流量相同。真实算子内部流量和两种布局的生成质量要分别校准。在示例设备有效算力 400 TFLOP/s、带宽 1200 GB/s、显存 8 GiB 的假设下，全时空视频主干下界约 38.7 秒，超过 30 秒预算。分解式下界约 7.6 秒，在主干预算内。这一变化来自减少 $P$。当帧内 Token 仍很密集或新引入的投影、重排很重时，节省量会变化。
-
-流式视频每块的工作量远小于整段，却有更短的交付期限。它的算力需求高于两种离线方案，额外的历史 KV 也把峰值驻留推高。在 400 TFLOP/s 下，0.28 秒只允许 112 TFLOP。本例每次前向约 32.7 TFLOP，最多容纳三次，其中一次是定稿，于是只余两次去噪。若质量要求四轮，可以改活动块宽度、历史窗口、网格或可见性，再重新计帧交付节奏与条件质量。增加离线设备利用率的批处理不一定能缓解单流的实时期限。
-
-联合音视频的两路更新共享同一采样循环，每轮要更新两条流。分阶段管线共执行 40 次前向，但后 20 次只更新音频，并读取冻结的视频特征，所以本例计算和 HBM 情景读写都较少。分阶段路径的时延下界按两个阶段分别取计算与搬运的最大时间后求和。相比双向耦合，单向条件的视觉部分已固定，同步质量需要另做评估。
-
-局部窗口使用 $2\times8\times8$ 个时空 Token 的非重叠窗口，边缘按实际格点数计。若第 $j$ 个窗口有 $N_j$ 个位置，逻辑对数为 $\sum_j N_j^2$。保持同一 Token 网格和 NFE 切换时空分解与局部窗口，可观察删减全局交互后，多少开销仍留在线性投影和 FFN。
-
-### 仿真 C：连续生成与离散生成对照
-
-::: {.llmsys-diffusion-table}
-
-| 生成方式                 | 每轮处理位置     | 主要计算特征      |
-| -------------------- | ---------- | ----------- |
-| AR LLM               | 单个新 Token  | 历史 KV 复用    |
-| Masked Diffusion LLM | 全部或多个响应位置  | 多位置并行、反复计算  |
-| Block Diffusion LLM  | 活动 Token 块 | 前缀复用、块内去噪   |
-| Global Video DiT     | 全部时空 Token | 全局多步去噪      |
-| Causal Video DiT     | 活动时空块      | 历史条件复用、分块生成 |
-
-:::
-
-LLMSys-50B Dense 可以作为语言生成的成本锚点。视频仿真沿用本节单列的教学 Video DiT 参数。
-
-语言块扩散的词表投影与活跃窗口重算使主干 FLOPs 约为 AR 的五倍，读写在此情景下降到约 31%。因为权重和完整前缀的访问从 512 次下降到 160 次，在假设设备上主干下界由约 1.15 秒降到 0.36 秒。若 AR 的并发批能充分摊薄权重访问，或者块扩散为维持质量需要更多轮次，差距会缩小甚至翻转。真实比较还要记录应用收到连续已定稿文本的时刻，尤其是首块和块间空档。
-
-在算例中切换 2 秒和 5 秒视频，保持 720p 时潜时间位置分别为 13 和 31。全时空的 $P$ 增至约 5.69 倍，投影相关工作只增至约 2.38 倍。再对比缩减评估次数，便能将空间与时间可见性的收益与少步模型的收益区分开。这里的算力、带宽和驻留均为指定情景的工程估算。Sora 等未披露完整配置的模型，以及少步与多步的质量等价性，需要独立证据。
+连续视频每轮对潜变量做投影和积分，语言模型还要对词表评分。交互案例中，语言 AR 与块扩散共享 8192 个缓存提示词位置并输出 512 个 Token。块扩散每 16 位四轮去噪加一次定稿，增加计算量（1.39 到 6.88 TFLOP），同时减少该访存假设下的 HBM 读写（1385.2 到 429.9 GB）。这是因权重和前缀被访问的次数从 512 降到 160。并发摊薄权重访问后，相对收益可能变化。联合音视频与先生成视频再配音也可在交互页比较，注意两者更新的活跃流和质量约束不同。所有读数都是理论计算或指定硬件情景估算，需用等质量实验和硬件测量才能确定实际加速。
 
 [在独立页面打开生成模型资源仿真](images/generation-lab.html)。
 
@@ -738,13 +479,13 @@ LLMSys-50B Dense 可以作为语言生成的成本锚点。视频仿真沿用本
 
 ## 总结与思考
 
-扩散与流匹配让生成器在一个表示上反复执行受条件控制的状态更新。VAE 压缩和 Patch 化降低每次看到的位置数，求解器和少步训练改变同一内容需评估多少次，因果分块则把部分计算变成可复用状态并改变交付时刻。在算例里，时空分解显著降低了离线视频的计算量，而流式视频即使每块工作量更小，仍可能因短期限需要更高的有效算力。做生成架构选型时，先由业务确定交付粒度和时限，再沿执行路径计算实际前向、可见对数和状态驻留，才能判断该缩小网格、减少评估、降低可见性，还是改变存储与调度。
+从 DDPM 的一次去噪到 Video DiT 的整段迭代，判断算法可以从三个问题入手：网络的输入状态是什么，输出如何改变下一状态，哪些位置在当前轮可相互读取。ViT 到 DiT 改变了输出的粒度，Flow Matching 改变了状态更新所需的预测量，因果和块扩散改变了活动状态的边界。试着把两秒的视频改成五秒，分别预测潜网格、注意力配对数和 NFE 的变化，再用交互算例检验这三者怎样影响算力、带宽和容量。
 
 ## 参考与引用
 
 1. []{#ref-1} Ho, Jain, Abbeel. [Denoising Diffusion Probabilistic Models](https://arxiv.org/html/2006.11239). NeurIPS 2020.
-2. []{#ref-2} Song et al. [Score-Based Generative Modeling through Stochastic Differential Equations](https://arxiv.org/html/2011.13456). ICLR 2021.
-3. []{#ref-3} Song, Meng, Ermon. [Denoising Diffusion Implicit Models](https://arxiv.org/html/2010.02502). ICLR 2021.
+2. []{#ref-2} Song, Meng, Ermon. [Denoising Diffusion Implicit Models](https://arxiv.org/html/2010.02502). ICLR 2021.
+3. []{#ref-3} Song et al. [Score-Based Generative Modeling through Stochastic Differential Equations](https://arxiv.org/html/2011.13456). ICLR 2021.
 4. []{#ref-4} Karras et al. [Elucidating the Design Space of Diffusion-Based Generative Models](https://arxiv.org/abs/2206.00364).
 5. []{#ref-5} Rombach et al. [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/html/2112.10752). CVPR 2022.
 6. []{#ref-6} [Diffusion Transformers with Representation Autoencoders](https://arxiv.org/abs/2510.11690).
@@ -757,48 +498,48 @@ LLMSys-50B Dense 可以作为语言生成的成本锚点。视频仿真沿用本
 13. []{#ref-13} Hugging Face. [FLUX Transformer, Diffusers v0.35.1](https://github.com/huggingface/diffusers/blob/v0.35.1/src/diffusers/models/transformers/transformer_flux.py).
 14. []{#ref-14} Fei et al. [Scaling Diffusion Transformers to 16 Billion Parameters](https://arxiv.org/html/2407.11633). 2024.
 15. []{#ref-15} Lipman et al. [Flow Matching for Generative Modeling](https://arxiv.org/html/2210.02747). ICLR 2023.
-16. []{#ref-16} Liu, Gong, Liu. [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/html/2209.03003). ICLR 2023.
-17. []{#ref-17} Albergo et al. [Stochastic Interpolants: A Unifying Framework for Flows and Diffusions](https://arxiv.org/abs/2303.08797).
-18. []{#ref-18} [SiT: Exploring Flow and Diffusion-based Generative Models with Scalable Interpolant Transformers](https://arxiv.org/abs/2401.08740).
+16. []{#ref-16} Albergo et al. [Stochastic Interpolants: A Unifying Framework for Flows and Diffusions](https://arxiv.org/abs/2303.08797).
+17. []{#ref-17} [SiT: Exploring Flow and Diffusion-based Generative Models with Scalable Interpolant Transformers](https://arxiv.org/abs/2401.08740).
+18. []{#ref-18} Liu, Gong, Liu. [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/html/2209.03003). ICLR 2023.
 19. []{#ref-19} Holderrieth, Erives. [An Introduction to Flow Matching and Diffusion Models](https://arxiv.org/html/2506.02070). MIT 6.S184 讲义.
 20. []{#ref-20} [Lu et al. DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps](https://arxiv.org/abs/2206.00927).
 21. []{#ref-21} [Salimans, Ho. Progressive Distillation for Fast Sampling of Diffusion Models](https://arxiv.org/abs/2202.00512).
-22. []{#ref-22} [Yin et al. Improved Distribution Matching Distillation for Fast Image Synthesis](https://arxiv.org/abs/2405.14867).
-23. []{#ref-23} Song et al. [Consistency Models](https://arxiv.org/html/2303.01469). ICML 2023.
-24. []{#ref-24} Yin et al. [One-step Diffusion with Distribution Matching Distillation](https://arxiv.org/html/2311.18828). CVPR 2024.
+22. []{#ref-22} Song et al. [Consistency Models](https://arxiv.org/html/2303.01469). ICML 2023.
+23. []{#ref-23} Yin et al. [One-step Diffusion with Distribution Matching Distillation](https://arxiv.org/html/2311.18828). CVPR 2024.
+24. []{#ref-24} [Yin et al. Improved Distribution Matching Distillation for Fast Image Synthesis](https://arxiv.org/abs/2405.14867).
 25. []{#ref-25} Geng et al. [Mean Flows for One-step Generative Modeling](https://arxiv.org/html/2505.13447). 2025.
 26. []{#ref-26} [Transition Matching Distillation for Fast Video Generation](https://arxiv.org/abs/2601.09881).
 27. []{#ref-27} OpenAI. [Video Generation Models as World Simulators](https://openai.com/index/video-generation-models-as-world-simulators/). 2024.
-28. []{#ref-28} Kong et al. [HunyuanVideo: A Systematic Framework for Large Video Generative Models](https://arxiv.org/html/2412.03603#S4). 2024.
-29. []{#ref-29} Wan Team. [Wan: Open and Advanced Large-Scale Video Generative Models](https://arxiv.org/html/2503.20314#S4). 2025.
-30. []{#ref-30} Wan Team. [Wan2.2 官方仓库](https://github.com/Wan-Video/Wan2.2) · [T2V 采样代码](https://github.com/Wan-Video/Wan2.2/blob/main/wan/text2video.py).
-31. []{#ref-31} Ho et al. [Video Diffusion Models](https://arxiv.org/html/2204.03458#S3). NeurIPS 2022.
-32. []{#ref-32} Wang et al. [MotionCtrl: A Unified and Flexible Motion Controller for Video Generation](https://arxiv.org/html/2312.03641). 2024.
-33. []{#ref-33} [Zhang et al. Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543).
-34. []{#ref-34} Chen et al. [Diffusion Forcing: Next-token Prediction Meets Full-Sequence Diffusion](https://arxiv.org/html/2407.01392). NeurIPS 2024.
-35. []{#ref-35} Yin et al. [From Slow Bidirectional to Fast Autoregressive Video Diffusion Models](https://arxiv.org/html/2412.07772#S4). CVPR 2025.
-36. []{#ref-36} Huang et al. [Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion](https://arxiv.org/html/2506.08009). NeurIPS 2025.
-37. []{#ref-37} Liu et al. [Rolling Forcing: Autoregressive Long Video Diffusion in Real Time](https://arxiv.org/html/2509.25161). ICLR 2026.
-38. []{#ref-38} Zhu et al. [Causal Forcing: Autoregressive Diffusion Distillation Done Right for High-Quality Real-Time Interactive Video Generation](https://arxiv.org/abs/2602.02214). ICML 2026.
-39. []{#ref-39} Liu et al. [Few-Step Streaming Video Generation via Condition Shifting](https://arxiv.org/html/2611.14033). 2026 预印本.
-40. []{#ref-40} [Direct Forcing: Single-Stage Training with Representation-Space Supervision for Few-Step Autoregressive Video Generation](https://arxiv.org/abs/2610.30861).
-41. []{#ref-41} [Semantic Forcing: Unfolding Semantic Evolution for Streaming Interactive Video Generation](https://arxiv.org/abs/2611.41909).
-42. []{#ref-42} Lightricks. [LTX-2: Efficient Joint Audio-Visual Foundation Model](https://arxiv.org/html/2601.03233) · [LTX-2 官方实现](https://github.com/Lightricks/LTX-2/blob/main/packages/ltx-core/README.md).
-43. []{#ref-43} Lightricks. [LTX-2.3 模型卡](https://huggingface.co/Lightricks/LTX-2.3).
-44. []{#ref-44} [MiniMax. MiniMax-H3 官方模型说明](https://huggingface.co/MiniMaxAI/MiniMax-H3).
-45. []{#ref-45} [Kandinsky Lab. Kandinsky 6.0 Video 官方实现](https://github.com/kandinskylab/kandinsky-6).
-46. []{#ref-46} [Blattmann et al. Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets](https://arxiv.org/abs/2311.15127).
-47. []{#ref-47} [Yang et al. CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer](https://arxiv.org/abs/2408.06072).
+28. []{#ref-28} [Yang et al. CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer](https://arxiv.org/abs/2408.06072).
+29. []{#ref-29} Ho et al. [Video Diffusion Models](https://arxiv.org/html/2204.03458#S3). NeurIPS 2022.
+30. []{#ref-30} Wang et al. [MotionCtrl: A Unified and Flexible Motion Controller for Video Generation](https://arxiv.org/html/2312.03641). 2024.
+31. []{#ref-31} [Zhang et al. Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543).
+32. []{#ref-32} Chen et al. [Diffusion Forcing: Next-token Prediction Meets Full-Sequence Diffusion](https://arxiv.org/html/2407.01392). NeurIPS 2024.
+33. []{#ref-33} Yin et al. [From Slow Bidirectional to Fast Autoregressive Video Diffusion Models](https://arxiv.org/html/2412.07772#S4). CVPR 2025.
+34. []{#ref-34} Huang et al. [Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion](https://arxiv.org/html/2506.08009). NeurIPS 2025.
+35. []{#ref-35} Zhu et al. [Causal Forcing: Autoregressive Diffusion Distillation Done Right for High-Quality Real-Time Interactive Video Generation](https://arxiv.org/abs/2602.02214). ICML 2026.
+36. []{#ref-36} Liu et al. [Rolling Forcing: Autoregressive Long Video Diffusion in Real Time](https://arxiv.org/html/2509.25161). ICLR 2026.
+37. []{#ref-37} Liu et al. [Few-Step Streaming Video Generation via Condition Shifting](https://arxiv.org/html/2611.14033). 2026 预印本.
+38. []{#ref-38} [Direct Forcing: Single-Stage Training with Representation-Space Supervision for Few-Step Autoregressive Video Generation](https://arxiv.org/abs/2610.30861).
+39. []{#ref-39} [Semantic Forcing: Unfolding Semantic Evolution for Streaming Interactive Video Generation](https://arxiv.org/abs/2611.41909).
+40. []{#ref-40} Lightricks. [LTX-2: Efficient Joint Audio-Visual Foundation Model](https://arxiv.org/html/2601.03233) · [LTX-2 官方实现](https://github.com/Lightricks/LTX-2/blob/main/packages/ltx-core/README.md).
+41. []{#ref-41} Lightricks. [LTX-2.3 模型卡](https://huggingface.co/Lightricks/LTX-2.3).
+42. []{#ref-42} [MiniMax. MiniMax-H3 官方模型说明](https://huggingface.co/MiniMaxAI/MiniMax-H3).
+43. []{#ref-43} [Kandinsky Lab. Kandinsky 6.0 Video 官方实现](https://github.com/kandinskylab/kandinsky-6).
+44. []{#ref-44} Wan Team. [Wan: Open and Advanced Large-Scale Video Generative Models](https://arxiv.org/html/2503.20314#S4). 2025.
+45. []{#ref-45} Wan Team. [Wan2.2 官方仓库](https://github.com/Wan-Video/Wan2.2) · [T2V 采样代码](https://github.com/Wan-Video/Wan2.2/blob/main/wan/text2video.py).
+46. []{#ref-46} Kong et al. [HunyuanVideo: A Systematic Framework for Large Video Generative Models](https://arxiv.org/html/2412.03603#S4). 2024.
+47. []{#ref-47} [Blattmann et al. Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets](https://arxiv.org/abs/2311.15127).
 48. []{#ref-48} Austin et al. [Structured Denoising Diffusion Models in Discrete State-Spaces](https://arxiv.org/html/2107.03006). NeurIPS 2021.
-49. []{#ref-49} Chang et al. [MaskGIT: Masked Generative Image Transformer](https://arxiv.org/html/2202.04200). CVPR 2022.
-50. []{#ref-50} Sahoo et al. [Simple and Effective Masked Diffusion Language Models](https://arxiv.org/html/2406.07524). NeurIPS 2024.
+49. []{#ref-49} Sahoo et al. [Simple and Effective Masked Diffusion Language Models](https://arxiv.org/html/2406.07524). NeurIPS 2024.
+50. []{#ref-50} Chang et al. [MaskGIT: Masked Generative Image Transformer](https://arxiv.org/html/2202.04200). CVPR 2022.
 51. []{#ref-51} Nie et al. [Large Language Diffusion Models](https://arxiv.org/html/2502.09992). 2025.
 52. []{#ref-52} Bie et al. [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/html/2602.08676v3). 2026.
-53. []{#ref-53} Arriola et al. [Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models](https://arxiv.org/html/2503.09573). ICLR 2025.
-54. []{#ref-54} [Dream 7B: Diffusion Large Language Models](https://arxiv.org/abs/2508.15487).
-55. []{#ref-55} [ByteDance Seed. Seed Diffusion Preview](https://seed.bytedance.com/en/seed_diffusion).
-56. []{#ref-56} [Inception. Introducing Mercury 2](https://www.inceptionlabs.ai/blog/introducing-mercury-2).
-57. []{#ref-57} [Google. DiffusionGemma Technical Report](https://arxiv.org/abs/2608.00146).
+53. []{#ref-53} [Dream 7B: Diffusion Large Language Models](https://arxiv.org/abs/2508.15487).
+54. []{#ref-54} Arriola et al. [Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models](https://arxiv.org/html/2503.09573). ICLR 2025.
+55. []{#ref-55} [Google. DiffusionGemma Technical Report](https://arxiv.org/abs/2608.00146).
+56. []{#ref-56} [ByteDance Seed. Seed Diffusion Preview](https://seed.bytedance.com/en/seed_diffusion).
+57. []{#ref-57} [Inception. Introducing Mercury 2](https://www.inceptionlabs.ai/blog/introducing-mercury-2).
 58. []{#ref-58} [Improved Large Language Diffusion Models](https://arxiv.org/abs/2606.25331).
 59. []{#ref-59} [LLaDA2.0-Uni: Unifying Multimodal Understanding and Generation with Diffusion Large Language Model](https://arxiv.org/abs/2604.20796).
 60. []{#ref-60} Dao et al. [FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/html/2205.14135). NeurIPS 2022.

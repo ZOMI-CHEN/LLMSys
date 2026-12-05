@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 3.2 指令微调
+# 3.2 监督微调与指令学习
 
 **大纲范围**　监督学习目标、Instruction Tuning、Conversation Modeling、Loss Masking；指令遵循、多轮对话与工具调用学习
 
@@ -13,6 +13,6 @@
 ## 关联章节
 
 - [3.1 后训练与学习范式](../01-PostTrainingFlow/reference.md)
-- [3.3 参数微调](../03-PEFT/reference.md)
+- [3.3 参数高效微调](../03-PEFT/reference.md)
 - [5.4 后训练数据与自我对话](../../05-Data/04-PostTrainData/reference.md)
 - [13.1 后训练系统架构](../../../03-Software/13-RLSystems/01-RLFlow/reference.md)

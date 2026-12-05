@@ -40,7 +40,7 @@
 
 2.9 多模态大模型（多模态理解：CLIP、ViT、Q-Former、VLM；统一建模：Multimodal Tokenizer、Native Multimodal Modeling；多模态生成：DiT、Flow Matching；Omni、Speech-to-Speech）
 
-2.10 新架构与预测式学习（状态空间：SSM、SSD、Mamba；递归状态：RWKV、RetNet；预测式表征学习：JEPA、V-JEPA、Latent Prediction；状态压缩、并行递归与潜空间建模）
+2.10 超越传统 Transformer（状态空间：SSM、SSD、Mamba；递归状态：RWKV、RetNet；预测式表征学习：JEPA、V-JEPA、Latent Prediction；状态压缩、并行递归与潜空间建模）
 
 2.11 世界模型与具身智能（世界模型：状态表征、World Dynamics、Action-conditioned Prediction；VLA：动作表示、Action Expert、Action Chunking；World-Action Model：预测式规划、动作生成与闭环决策）
 
@@ -48,9 +48,9 @@
 
 3.1 后训练与学习范式（预训练与后训练的学习目标；监督学习、偏好学习、强化学习与知识蒸馏；SFT、RLHF、RLVR、Reasoning RL、Agentic RL；监督信号、采样分布、能力迁移与能力提升）
 
-3.2 指令微调（监督学习目标、Instruction Tuning、Conversation Modeling、Loss Masking；指令遵循、多轮对话与工具调用学习）
+3.2 监督微调与指令学习（监督学习目标、Instruction Tuning、Conversation Modeling、Loss Masking；指令遵循、多轮对话与工具调用学习）
 
-3.3 参数微调（全参数微调：Full Fine-Tuning；参数高效微调：PEFT、Adapter；低秩适配：LoRA、QLoRA、DoRA；参数效率与显存开销）
+3.3 参数高效微调（全参数微调：Full Fine-Tuning；参数高效微调：PEFT、Adapter；低秩适配：LoRA、QLoRA、DoRA；参数效率与显存开销）
 
 3.4 奖励建模与偏好优化（偏好建模：Bradley–Terry、Reward Model；反馈机制：RLHF、RLAIF、Outcome/Process Reward；直接偏好优化：DPO、IPO、SimPO）
 

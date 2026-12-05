@@ -107,6 +107,6 @@
 
 - [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md)
 - [2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md)
-- [2.10 新架构与预测式学习](../10-Predictive/reference.md)
+- [2.10 超越传统 Transformer](../10-Predictive/reference.md)
 
 2.4、2.5 与 2.10 分别承担序列上的 Attention 机制、跨 token 状态更新及相关递归架构；本节聚焦网络深度轴。2.3 的输出 token 生成、2.8 的去噪迭代和第 15 章的 Agent 调用循环各有自己的迭代对象，本节只用来划清术语边界。

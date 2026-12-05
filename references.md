@@ -26,14 +26,14 @@
 - [2.7 残差连接与循环 Transformer (DONE)](01-Foundations/02-Models/07-Residual&Loops/reference.md)
 - [2.8 扩散模型与生成架构 (DONE)](01-Foundations/02-Models/08-Diffusion/reference.md)
 - [2.9 多模态大模型](01-Foundations/02-Models/09-Multimodal/reference.md)
-- [2.10 新架构与预测式学习](01-Foundations/02-Models/10-Predictive/reference.md)
+- [2.10 超越传统 Transformer](01-Foundations/02-Models/10-Predictive/reference.md)
 - [2.11 世界模型与具身智能](01-Foundations/02-Models/11-WorldModels/reference.md)
 
 ### 第03章 后训练与微调算法
 
 - [3.1 后训练与学习范式](01-Foundations/03-PostTraining/01-PostTrainingFlow/reference.md)
-- [3.2 指令微调](01-Foundations/03-PostTraining/02-InstructionTuning/reference.md)
-- [3.3 参数微调](01-Foundations/03-PostTraining/03-PEFT/reference.md)
+- [3.2 监督微调与指令学习](01-Foundations/03-PostTraining/02-InstructionTuning/reference.md)
+- [3.3 参数高效微调](01-Foundations/03-PostTraining/03-PEFT/reference.md)
 - [3.4 奖励建模与偏好优化](01-Foundations/03-PostTraining/04-PreferenceOpt/reference.md)
 - [3.5 强化学习基础](01-Foundations/03-PostTraining/05-RLFoundations/reference.md)
 - [3.6 大模型 RL 算法](01-Foundations/03-PostTraining/06-LLMRL/reference.md)

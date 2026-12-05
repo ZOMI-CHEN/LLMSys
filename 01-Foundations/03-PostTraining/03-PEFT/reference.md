@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 3.3 参数微调
+# 3.3 参数高效微调
 
 **大纲范围**　全参数微调：Full Fine-Tuning；参数高效微调：PEFT、Adapter；低秩适配：LoRA、QLoRA、DoRA；参数效率与显存开销
 

@@ -55,7 +55,7 @@
 |  | 2.7 残差连接与循环 Transformer | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/07-Residual%26Loops/section.html) | ✅ |
 |  | 2.8 扩散模型与生成架构 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/08-Diffusion/section.html) | ⭕ |
 |  | 2.9 多模态大模型 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/09-Multimodal/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/09-Multimodal/section.html#section-slide-downloads) | ⭕ |
-|  | 2.10 新架构与预测式学习 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/10-Predictive/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/10-Predictive/section.html#section-slide-downloads) | ⭕ |
+|  | 2.10 超越传统 Transformer | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/10-Predictive/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/10-Predictive/section.html#section-slide-downloads) | ⭕ |
 |  | 2.11 世界模型与具身智能 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/11-WorldModels/section.html) | ⭕ |
 
 #### [第03章 后训练与微调算法](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/01-PostTrainingFlow/section.html)
@@ -63,8 +63,8 @@
 | **大纲** | **小结** | **链接** | **状态** |
 | --- | --- | --- | --- |
 |  | 3.1 后训练与学习范式 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/01-PostTrainingFlow/section.html) | ⭕ |
-|  | 3.2 指令微调 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/02-InstructionTuning/section.html) | ⭕ |
-|  | 3.3 参数微调 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/03-PEFT/section.html#section-slide-downloads) | ⭕ |
+|  | 3.2 监督微调与指令学习 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/02-InstructionTuning/section.html) | ⭕ |
+|  | 3.3 参数高效微调 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/03-PEFT/section.html#section-slide-downloads) | ⭕ |
 |  | 3.4 奖励建模与偏好优化 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/04-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/04-PreferenceOpt/section.html#section-slide-downloads) | ⭕ |
 |  | 3.5 强化学习基础 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/05-RLFoundations/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/05-RLFoundations/section.html#section-slide-downloads) | ⭕ |
 |  | 3.6 大模型 RL 算法 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/06-LLMRL/section.html) | ⭕ |
