@@ -2,7 +2,7 @@
 
 # 4.6 RSI 自我进化
 
-## **一、章节定位与核心技术问题**
+## 章节定位与核心技术问题
 
 第四章前面的内容主要回答 Agent 如何执行任务，而 4.6 应该进一步回答：**Agent 如何改变自身，以及如何改进产生这些改变的机制。**
 
@@ -19,34 +19,36 @@
 
 图 4.6-1：从反馈改进到递归自我改进的技术知识体系。进化稳定性与独立验证贯穿所有层次。
 
+![从反馈改进到递归自我改进的技术知识体系。进化稳定性与独立验证贯穿所有层次](images/ScreenShot_2026-12-06_092725_686@2x.png)
+
 本节最重要的技术主线是：
 
 **优化算法的演进、优化对象的扩展，以及改进机制自身的变化。**
 
-## **二、推荐的正文结构**
+## 推荐的正文结构
 
 建议采用六个二级标题。相比上一版五节结构，将模型与系统联合进化重新独立出来，使几条重要研究路线都有足够的讲解空间。
 
-| 正文小节                 | 核心知识                       | 建议篇幅 |
-| -------------------- | -------------------------- | ---- |
-| 自我进化的基本原理            | 统一数学表示与反馈闭环                | 10%  |
-| 反思优化与进化搜索            | GEPA、FunSearch、AlphaEvolve | 20%  |
-| Agent 结构与 Harness 进化 | ADAS、AFlow、Meta-Harness    | 20%  |
-| 递归自我改进 RSI           | DGM、Hyperagents、自修改与元优化    | 25%  |
-| 模型与系统联合进化            | SEAL、Self-Play、RSI-Env     | 10%  |
-| 进化稳定性与系统仿真           | RRSI、泛化、资源成本               | 15%  |
+| 正文小节                 | 核心知识 |
+| -------------------- | -------------------------- |
+| 自我进化的基本原理            | 统一数学表示与反馈闭环 |
+| 反思优化与进化搜索            | GEPA、FunSearch、AlphaEvolve |
+| Agent 结构与 Harness 进化 | ADAS、AFlow、Meta-Harness |
+| 递归自我改进 RSI           | DGM、Hyperagents、自修改与元优化 |
+| 模型与系统联合进化            | SEAL、Self-Play、RSI-Env |
+| 进化稳定性与系统仿真           | RRSI、泛化、资源成本 |
 
 其中第四小节是全文的核心，第二、第三小节负责建立理解 RSI 所必需的算法基础。
 
 仿真可以穿插在各个算法小节中，不必全部集中在最后。
 
-## **三、第一节：自我进化的基本原理**
+## 自我进化的基本原理
 
 **核心问题：自我进化与普通的模型学习、Agent 反思有什么区别？**
 
 这一部分不需要过长，主要建立后续算法共享的数学基础。
 
-### **3.1 自我改进的不同形式**
+### 自我改进的不同形式
 
 建议用 Self-Refine、Reflexion 和 Self-Rewarding 三篇经典论文快速建立认知。
 
@@ -67,7 +69,11 @@
 
 通过这个简单例子即可完成概念区分，不需要再设计一个贯穿全文的案例。
 
-### **3.2 建立统一数学表示**
+![固定配置下修订同一任务与跨任务保存系统改进的区别](images/ScreenShot_2026-12-06_090033_464@2x.png)
+
+### 建立统一数学表示
+
+![固定优化器、递归元优化与模型–Harness 联合演进的变量变化](images/ScreenShot_2026-12-06_090303_509@2x.png)
 
 建议将 Agent 系统表示为：
 
@@ -94,19 +100,19 @@
 
 这里的数学表达是 LLMSys 的统一教学抽象，不是特定论文的原始公式。递归关系也不意味着每次更新必然成功。
 
-### **3.3 统一的进化计算闭环**
+### 统一的进化计算闭环
 
 图 4.6-2：自我进化的通用计算闭环。不同论文主要在候选表示、搜索机制、评价方法和变化对象上存在区别。
 
+![自我进化的通用计算闭环。不同论文主要在候选表示、搜索机制、评价方法和变化对象上存在区别](images/ScreenShot_2026-12-06_092708_953@2x.png)
+
 这一计算闭环可以贯穿后续算法分析。它有利于读者从统一视角理解不同研究，而不是把每篇论文看成完全独立的知识点。
 
-## **四、第二节：反思优化与进化搜索**
+## 反思优化与进化搜索
 
 **核心问题：如何在自然语言、程序代码等离散空间中进行优化？**
 
 这是 RSI 的算法基础。建议重点讲解 GEPA 和 AlphaEvolve，TextGrad 与 FunSearch 作为前置研究。
-
-### **4.1 从梯度优化到语义优化**
 
 传统神经网络采用连续参数优化：
 
@@ -122,8 +128,6 @@
 
 建议简要介绍 TextGrad 中的自然语言反馈思想，再进入 GEPA 的反思式进化算法。
 
-### **4.2 GEPA：反思式语义进化**
-
 核心论文：[GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/abs/2507.19457?utm_source=chatgpt.com)，2025 年发布，ICLR 2026。
 
 GEPA 的主要技术贡献，是将执行轨迹的自然语言分析与进化搜索结合起来，并利用不同候选在任务实例上的互补表现组织后续搜索。
@@ -132,9 +136,9 @@ GEPA 的主要技术贡献，是将执行轨迹的自然语言分析与进化搜
 
 ICLR 会议录+1
 
-
-
 图 4.6-3：GEPA 核心算法流程的教学简化图。
+
+![GEPA 核心算法流程的教学简化图](images/ScreenShot_2026-12-06_092657_383@2x.png)
 
 正文重点讲清楚以下机制：
 
@@ -163,13 +167,13 @@ P1、P2 和 P3 的平均分相同，但具有不同的任务表现。P4 则被�
 
 这样的例子就足够说明为什么进化搜索需要保留具有不同优势的候选，而不只是选出一个平均分最高的版本。
 
-### **4.3 AlphaEvolve：大模型驱动的程序进化**
-
 核心研究：[AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/?utm_source=chatgpt.com)，2025 年。
 
 建议从 FunSearch 简要过渡到 AlphaEvolve，重点介绍大模型如何成为程序候选的生成器，而外部评价系统如何判断这些候选是否真正有效。
 
 图 4.6-5：AlphaEvolve 类程序进化搜索的简化计算架构。
+
+![AlphaEvolve 类程序进化搜索的简化计算架构](images/ScreenShot_2026-12-06_092642_277@2x.png)
 
 重点讲解 Population、Mutation、Recombination、Fitness Function、Selection 和 Diversity Preservation。
 
@@ -189,7 +193,7 @@ P1、P2 和 P3 的平均分相同，但具有不同的任务表现。P4 则被�
 
 需要明确，AlphaEvolve 优化外部程序的成功，不等同于证明其具备 RSI。它提供的是递归自我改进所依赖的一类重要搜索技术。
 
-## **五、第三节：Agent 结构与 Harness 进化**
+## Agent 结构与 Harness 进化
 
 **核心问题：当优化对象从 Prompt 扩展到整个 Agent 执行结构时，算法和计算系统会发生什么变化？**
 
@@ -197,7 +201,7 @@ P1、P2 和 P3 的平均分相同，但具有不同的任务表现。P4 则被�
 
 三篇论文分别对应自动化 Agent 设计、计算图搜索和完整 Harness 优化。
 
-### **5.1 Agent 的计算结构表示**
+### Agent 的计算结构表示
 
 首先建立统一的 Agent Workflow 表示：
 
@@ -217,7 +221,7 @@ Agent 结构优化可以表示为：
 
 这里使用统一的教材公式，方便后续分析，而不是要求所有论文都采用相同的目标函数。
 
-### **5.2 ADAS 与 AFlow：自动化 Agent 设计**
+### ADAS 与 AFlow：自动化 Agent 设计
 
 [ADAS: Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435?utm_source=chatgpt.com) 可以作为自动化 Agent 设计的引入。
 
@@ -226,8 +230,6 @@ Agent 结构优化可以表示为：
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv+1
-
-
 
 建议详细讲解 AFlow 的以下算法机制：
 
@@ -244,11 +246,13 @@ arXiv+1
 
 图 4.6-6：Agent 结构搜索空间示意。不同拓扑具有不同的计算成本，任务质量仍需实际评价。
 
+![Agent 结构搜索空间示意。不同拓扑具有不同的计算成本，任务质量仍需实际评价](images/ScreenShot_2026-12-06_092628_271@2x.png)
+
 这个例子可以直观地说明：AFlow 搜索的不是当前任务的推理路径，而是能够被未来任务复用的执行结构。
 
 这也是它与 4.2 中 Tree of Thoughts、MCTS 任务规划等技术的区别。
 
-### **5.3 Meta-Harness：完整执行系统的优化**
+### Meta-Harness：完整执行系统的优化
 
 核心论文：[Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052?utm_source=chatgpt.com)，2026 年。
 
@@ -259,8 +263,6 @@ Meta-Harness 将 Harness 代码作为搜索对象，利用历史候选、评价�
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv+1
-
-
 
 建议建立以下技术对照。
 
@@ -274,15 +276,15 @@ arXiv+1
 
 图 4.6-7：Harness 作为整体优化对象的教学架构。
 
+![Harness 作为整体优化对象的教学架构](images/ScreenShot_2026-12-06_092617_623@2x.png)
+
 这一部分要重点解释软件系统如何成为优化空间，而不是重复介绍 Memory、Skill、Tool Calling 各自的工作原理。
 
-## **六、第四节：递归自我改进 RSI**
-
-**这是整篇文章最重要的一节，建议给予最大的篇幅。**
+## 递归自我改进 RSI
 
 前面的研究已经建立了离散搜索、程序进化和 Agent 结构优化的算法基础。接下来需要解释的是，当被优化的对象包括负责改进的 Agent 本身时，算法机制会发生什么变化。
 
-### **6.1 从 Gödel Machine 到经验驱动的自修改**
+### 从 Gödel Machine 到经验驱动的自修改
 
 首先简要介绍 Schmidhuber 的 Gödel Machine。
 
@@ -298,9 +300,7 @@ arXiv+1
 | 历史版本 | 非核心机制         | Archive              |
 | 技术局限 | 证明复杂度         | 评估可靠性与泛化             |
 
-这里用较少篇幅完成理论背景即可。
-
-### **6.2 Darwin Gödel Machine**
+### Darwin Gödel Machine
 
 核心论文：[Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954?utm_source=chatgpt.com)，2025 年。
 
@@ -309,8 +309,6 @@ DGM 的核心贡献，是将进化搜索的对象转移到 Agent 自身代码，
 [image](https://www.google.com/s2/favicons?domain=https://sakana.ai\&sz=32)
 
 sakana.ai+1
-
-
 
 建议重点讲清楚以下三个算法机制：
 
@@ -321,6 +319,8 @@ sakana.ai+1
 **第三，Empirical Evaluation。** 通过实际任务评价候选版本，但需要区分搜索集表现和独立测试集表现。
 
 图 4.6-8：历史版本谱系与线性优化的区别，非原论文实际实验谱系。
+
+![历史版本谱系与线性优化的区别，非原论文实际实验谱系](images/ScreenShot_2026-12-06_092604_857@2x.png)
 
 **简单例子：为什么需要保留历史版本？**
 
@@ -338,7 +338,7 @@ sakana.ai+1
 
 DGM 原论文中的实际实验结果应单独展示：
 
-### **Darwin Gödel Machine 论文结果**
+### Darwin Gödel Machine 论文结果
 
 原论文报告的编程基准表现
 
@@ -354,7 +354,7 @@ DGM 原论文中的实际实验结果应单独展示：
 
 sakana.ai+1
 
-### **6.3 Hyperagents：递归元层改进**
+### Hyperagents：递归元层改进
 
 核心论文：[Hyperagents](https://arxiv.org/abs/2603.19461?utm_source=chatgpt.com)，2026 年 3 月 19 日发布，2026 年 11 月 1 日更新。
 
@@ -366,9 +366,9 @@ Hyperagents 将 Task Agent 和负责产生改进的 Meta-Agent 集成到同一�
 
 Research - AI at Meta+1
 
-
-
 图 4.6-10：DGM 与 Hyperagents 的关键技术区别。此图突出元层可修改表示，并非完整论文架构。
+
+![DGM 与 Hyperagents 的关键技术区别。此图突出元层可修改表示，并非完整论文架构](images/ScreenShot_2026-12-06_092550_064@2x.png)
 
 正文一定要讲清楚两个能力指标：
 
@@ -382,6 +382,8 @@ Research - AI at Meta+1
 
 其中 \\(H_B\\) 是在预算 \\(B\\) 下产生的系统版本。
 
+![任务层得分与固定预算下的元层改进能力](images/ScreenShot_2026-12-06_085849_303@2x.png)
+
 通过这两个指标，读者就可以理解：
 
 一个 Agent 在数学、编程任务上得分很高，并不代表它一定擅长改进 Agent 系统。
@@ -390,7 +392,9 @@ Research - AI at Meta+1
 
 建议正文深入阅读 Hyperagents 的 Methodology、DGM-H 的结构设计、Meta-Level Modification 和消融实验，而不是只介绍 Task Agent 与 Meta-Agent 两个概念。
 
-### **6.4 2026 年 RSI 的进一步研究**
+### 2026 年 RSI 的进一步研究
+
+![从文本反思、结构搜索到 Agent 自修改和联合进化的研究时间线](images/ScreenShot_2026-12-06_090317_394@2x.png)
 
 除了 DGM 和 Hyperagents，可以选择性补充以下研究，但不需要每篇都进行完整推导。
 
@@ -407,25 +411,21 @@ Research - AI at Meta+1
 
 arXiv
 
-
-
 另外，2026 年 11 月 29 日发布的 [How Far Can a Robot Agent Recursively Improve Its Own Harness?](https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com)，将相关研究延伸至冻结语言模型下的机器人 Harness 改进。这比纯 Coding Agent 的研究更适合体现《大模型系统》的广泛定位。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv
 
-
-
 建议以 Hyperagents 为核心，其他论文作为技术方向的延伸，不要把这一部分再次写成论文列表。
 
-## **七、第五节：模型与系统联合进化**
+## 模型与系统联合进化
 
 **核心问题：如果基础模型权重和 Agent Harness 都能够发生变化，两者之间如何形成反馈关系？**
 
 这一部分负责建立第三章与第四章之间的连接。
 
-### **7.1 SEAL：模型自适应与双层优化**
+### SEAL：模型自适应与双层优化
 
 核心论文：[Self-Adapting Language Models](https://arxiv.org/abs/2506.10943?utm_source=chatgpt.com)，NeurIPS 2025。
 
@@ -435,9 +435,9 @@ SEAL 的技术特点是，模型生成自身适配所需要的数据及更新指
 
 arXiv+1
 
-
-
 图 4.6-11：SEAL 的内层模型适配与外层 Self-Edit 学习。
+
+![SEAL 的内层模型适配与外层 Self-Edit 学习](images/ScreenShot_2026-12-06_092533_067@2x.png)
 
 建议采用双层优化的数学表达：
 
@@ -451,7 +451,7 @@ arXiv+1
 
 这里不需要重新推导 SFT、PPO、GRPO 或知识蒸馏，只需要讲清楚内外层优化关系。
 
-### **7.2 RSI-Env：模型与 Harness 联合演进**
+### RSI-Env：模型与 Harness 联合演进
 
 核心论文：[RSI-Env: An Open-Ended Environment for Recursive Self-Improvement of Agents](https://arxiv.org/abs/2611.01736?utm_source=chatgpt.com)，2026 年 11 月。
 
@@ -461,9 +461,9 @@ RSI-Env 提供持续性的研究环境，支持模型训练、Harness 修改及�
 
 arXiv
 
-
-
 图 4.6-12：模型与 Harness 联合演进的教学概念图。交叉连接表示潜在的相互影响，并不预设收益。
+
+![模型与 Harness 联合演进的教学概念图。交叉连接表示潜在的相互影响，并不预设收益](images/ScreenShot_2026-12-06_092519_798@2x.png)
 
 这一部分重点分析三种对照：
 
@@ -479,9 +479,7 @@ RSI-Env 报告，在其 Open-General Self 实验设置中，GPQA Diamond 准确�
 
 arXiv
 
-
-
-### **RSI-Env 论文实验结果**
+### RSI-Env 论文实验结果
 
 初始版本
 
@@ -497,11 +495,9 @@ arXiv
 
 arXiv
 
-
-
 这些内容能够把 RSI 与后续的大模型训练系统、推理引擎及 Agentic Infrastructure 联系起来。
 
-### **7.3 扩展到多模态与世界模型**
+### 扩展到多模态与世界模型
 
 不需要单独设置一个多模态 RSI 大节，但可以在这里用一张表说明相关算法的适用范围。
 
@@ -517,13 +513,13 @@ arXiv
 
 需要严格区分已经发表的 RSI 实验与潜在应用方向。例如，机器人 Harness 已经出现相关研究，但不能由此推断 Diffusion、视频生成或世界模型已经实现成熟的递归自我改进。
 
-## **八、第六节：进化稳定性与系统仿真**
+## 进化稳定性与系统仿真
 
 **核心问题：为什么自我进化可能失效，如何评价其真实收益和系统开销？**
 
 我建议以 2026 年的 RRSI 作为这一节的核心论文。
 
-### **8.1 RRSI：递归改进的正则化**
+### RRSI：递归改进的正则化
 
 核心论文：[Regularized Recursive Self-Improvement of Agent Harnesses](https://arxiv.org/abs/2609.24972?utm_source=chatgpt.com)，2026 年 9 月 21 日。
 
@@ -532,8 +528,6 @@ RRSI 将正则化思想引入 Harness 的进化候选生成和选择过程，重
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv+1
-
-
 
 建议用传统机器学习的正则化进行类比：
 
@@ -552,7 +546,7 @@ RRSI 正文应该深入解释其具体约束机制、候选评价、评估泄漏
 
 尤其值得关注的是，优化目标不应该只有任务成功率，还需要分析 Token 成本、结构复杂度和未知任务上的表现。
 
-### **8.2 评价与验证机制**
+### 评价与验证机制
 
 建议建立统一的实验协议。
 
@@ -567,7 +561,9 @@ RRSI 正文应该深入解释其具体约束机制、候选评价、评估泄漏
 
 这一点也是评价 RSI 研究是否真正取得能力增长的重要依据。
 
-# **九、可调仿真与可视化设计**
+![模型、Runtime、研究优化与独立评估控制的参考分层](images/ScreenShot_2026-12-06_090126_314@2x.png)
+
+## 可调仿真与可视化设计
 
 这是本次 PLAN 中需要正式锁定的写作规范。
 
@@ -575,7 +571,7 @@ RRSI 正文应该深入解释其具体约束机制、候选评价、评估泄漏
 
 我建议最终采用四组核心仿真，分别对应进化搜索、Agent 结构变化、评估可靠性和大模型系统成本。
 
-## **仿真一：离散进化搜索与局部最优**
+### 仿真一：离散进化搜索与局部最优
 
 对应 GEPA、AlphaEvolve 和 Archive-Based Evolution 的基础知识。
 
@@ -587,7 +583,7 @@ RRSI 正文应该深入解释其具体约束机制、候选评价、评估泄漏
 
 下面的交互实验根据实际搜索规则计算结果，而不是预设曲线。
 
-### **可调进化搜索仿真**
+#### 可调进化搜索仿真
 
 离散目标函数 x∈[0,100] · 每种算法使用相同评价次数
 
@@ -611,25 +607,25 @@ Archive 分区数
 
 更换随机种子
 
-#### **目标函数与搜索结果**
+#### 目标函数与搜索结果
 
-#### **最优目标值随评价预算的变化**
+#### 最优目标值随评价预算的变化
 
 贪心搜索
 
-# **0.7500**
+**0.7500**
 
 x = 25
 
 随机搜索
 
-# **0.9949**
+**0.9949**
 
 x = 79
 
 进化搜索
 
-# **0.7500**
+**0.7500**
 
 x = 25
 
@@ -637,7 +633,7 @@ x = 25
 
 它研究的是真实的搜索机制，但不是 GEPA、AlphaEvolve 或 DGM 的完整算法复现。
 
-## **仿真二：Agent 结构变化与计算开销**
+### 仿真二：Agent 结构变化与计算开销
 
 对应 AFlow 和 Meta-Harness。
 
@@ -647,7 +643,7 @@ x = 25
 
 再根据计算图拓扑和并行资源数量计算整个 Agent Workflow 的执行开销。
 
-### **Agent Workflow 执行成本仿真**
+#### Agent Workflow 执行成本仿真
 
 输入 Token
 
@@ -673,7 +669,7 @@ Decode 速率（Token/s）
 
 2
 
-#### **计算结构与并行执行时序**
+#### 计算结构与并行执行时序
 
 | 执行结构 | 调用次数 | 总 Token | 延迟     |
 | ---- | ---- | ------- | ------ |
@@ -693,7 +689,7 @@ Decode 速率（Token/s）
 
 注意，该仿真只能计算系统开销，不能证明某种 Agent 结构的实际任务能力更强。
 
-## **仿真三：评估噪声与虚假能力增长**
+### 仿真三：评估噪声与虚假能力增长
 
 对应 DGM、Hyperagents 和 RRSI 的评价可靠性问题。
 
@@ -707,7 +703,7 @@ Decode 速率（Token/s）
 
 这是一个可以直接计算的统计问题，不需要构造虚假的 Agent 性能数据。
 
-### **进化搜索中的评价选择偏差**
+#### 进化搜索中的评价选择偏差
 
 理论期望计算 · 所有候选真实能力完全相同
 
@@ -725,15 +721,15 @@ Decode 速率（Token/s）
 
 真实能力
 
-# **60%**
+**60%**
 
 最高观测分数期望
 
-# **78.3%**
+**78.3%**
 
 虚高分数
 
-# **+18.3**
+**+18.3**
 
 百分点
 
@@ -745,7 +741,7 @@ Decode 速率（Token/s）
 
 正式正文应该说明模型的假设：各候选评价独立、真实成功率相同。真实进化候选具有相关性，因此不能直接将这个理论数值当作某篇 RSI 论文的误差估计。
 
-## **仿真四：RSI 系统计算成本与资源需求**
+### 仿真四：RSI 系统计算成本与资源需求
 
 这一组仿真正式引入全书贯穿模型：
 
@@ -771,7 +767,7 @@ Decode 速率（Token/s）
 - \\(N_t\\)：每个候选的评价任务数。
 - \\(L\\)：每个评价任务处理的总 Token。
 
-### **LLMSys 进化评价计算量**
+#### LLMSys 进化评价计算量
 
 冻结模型权重 · 简化前向矩阵乘法 FLOPs 模型
 
@@ -793,11 +789,11 @@ Decode 速率（Token/s）
 
 累计任务执行次数
 
-# **8,000**
+**8,000**
 
 累计处理 Token
 
-# **32.77 M**
+**32.77 M**
 
 LLMSys-50B Dense
 
@@ -820,7 +816,7 @@ LLMSys-500B-A40 MoE
 
 实际 GPU 时间和延迟不能仅由激活参数量推断，需要进一步考虑硬件利用率、Attention、MoE 通信、显存带宽和推理调度。
 
-# **十、与第三章及第四章其他内容的边界**
+## 与第三章及第四章其他内容的边界
 
 这部分必须在 PLAN 阶段锁定，否则正文很容易出现大面积重复。
 
@@ -850,7 +846,7 @@ LLMSys-500B-A40 MoE
 
 两者存在交叉，但各自的技术重点不同。
 
-# **十一、核心论文与 Reference 规划**
+## 核心论文与 Reference 规划
 
 建议将参考资料分为三个优先级：核心算法、最新研究扩展、前置技术。
 
@@ -879,13 +875,11 @@ LLMSys-500B-A40 MoE
 
 不建议继续无限增加论文数量。现在的核心资料已经足够支撑一篇扎实的技术文章。
 
-# **十三、最终推荐 PLAN V5.0**
+## 最终推荐 PLAN V5.0
 
 下面这份可以直接作为后续 `reference.md` 的章节规划基础。
 
 \<!--Copyright © ZOMI 适用于[License]\([https://github.com/ZOMI-CHEN/LLMSys)版权许可--](https://github.com/ZOMI-CHEN/LLMSys\)版权许可--)>
-
-# 4.6 RSI 自我进化
 
 **大纲范围**　自我改进与自我进化；自然语言反馈与反思式优化：TextGrad、GEPA；程序进化搜索：FunSearch、AlphaEvolve；Agent 结构进化：ADAS、AFlow、Meta-Harness；递归自我改进：Darwin Gödel Machine、Hyperagents、RSIFlow；模型与系统联合进化：SEAL、RSI-Env；进化稳定性：RRSI、独立评价、泛化能力与计算成本。
 
@@ -893,7 +887,7 @@ LLMSys-500B-A40 MoE
 
 **贯穿模型写作切入点**　采用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，分析候选生成、Rollout、评价执行、系统结构变化和权重适配的计算资源需求。算法原理采用简单独立案例，不强制使用贯穿模型，不预设模型能力或进化收益。
 
-## 自我进化的基本原理
+### 自我进化的基本原理
 
 - Self-Refine、Reflexion、Self-Rewarding 与自我进化的区别。
 - 任务内改进与跨任务系统进化。
@@ -901,7 +895,7 @@ LLMSys-500B-A40 MoE
 - 候选生成、执行反馈、评价选择与版本继承。
 - 普通系统优化、递归改进与模型—系统联合进化。
 
-## 反思优化与进化搜索
+### 反思优化与进化搜索
 
 - 梯度优化与离散空间优化。
 - TextGrad 与自然语言反馈。
@@ -912,7 +906,7 @@ LLMSys-500B-A40 MoE
 - 简单案例：Prompt 评价向量、Pareto 前沿与算子参数搜索。
 - 可调仿真：随机搜索、贪心搜索与多样性进化搜索的对照。
 
-## Agent 结构与 Harness 进化
+### Agent 结构与 Harness 进化
 
 - Agent Workflow 的计算图、代码与组件表示。
 - ADAS 的自动化 Agent 设计。
@@ -922,7 +916,7 @@ LLMSys-500B-A40 MoE
 - 简单案例：串行生成、反馈修订及并行聚合的结构变化。
 - 可调仿真：计算图拓扑、执行时序、模型调用次数及 Token 成本。
 
-## 递归自我改进 RSI
+### 递归自我改进 RSI
 
 - Gödel Machine 与经验驱动的自修改机制。
 - Darwin Gödel Machine 的自修改研究、Archive 与版本谱系。
@@ -935,7 +929,7 @@ LLMSys-500B-A40 MoE
 - 具身智能中的 Harness 改进研究。
 - 有限递归改进、跨任务迁移和通用能力增长的证据边界。
 
-## 模型与系统联合进化
+### 模型与系统联合进化
 
 - 模型权重与 Harness 的相互影响。
 - SEAL 的 Self-Edit、内层模型适配与外层优化。
@@ -945,7 +939,7 @@ LLMSys-500B-A40 MoE
 - 多模态、Diffusion、视频、语音与世界模型的相关研究方向。
 - 模型权重更新算法引用第三章，不重复后训练内容。
 
-## 进化稳定性与系统仿真
+### 进化稳定性与系统仿真
 
 - 评价噪声、进化过拟合与复杂度增长。
 - RRSI 的候选生成与选择正则化。
@@ -956,7 +950,7 @@ LLMSys-500B-A40 MoE
 - 独立验证、受控执行、预算限制与版本可靠性。
 - 能力收益、泛化能力与系统成本的关系。
 
-## 关联章节
+### 关联章节
 
 - 第三章：后训练、强化学习、持续学习与模型权重更新。
 - 4.2 Planng 与 Decision：单任务搜索与决策。
@@ -965,7 +959,7 @@ LLMSys-500B-A40 MoE
 - 4.5 Multi Agent：多智能体执行与协作机制。
 - [5.3 合成与蒸馏](../../05-Data/03-DataDistillation/reference.md)：数据生成与训练数据生产。
 
-## 仿真与可视化要求
+### 仿真与可视化要求
 
 - 所有性能曲线必须来自原论文数据、实际实验、数学模型或可执行算法。
 - 不允许预先指定能力增长曲线和算法性能排名。

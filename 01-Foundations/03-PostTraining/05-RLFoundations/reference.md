@@ -2,7 +2,7 @@
 
 # 3.5 强化学习基础
 
-## **一、章节定位与核心目标**
+## 章节定位与核心目标
 
 **3.5 的核心不是介绍强化学习算法，而是建立面向基础大模型的统一强化学习数学体系，以经典 PPO 串联完整的学习过程，为 3.6 大模型 RL 算法提供理论基础。**
 
@@ -20,9 +20,7 @@
 
 3.5 不追逐算法数量，而是建立一套在未来数年仍然有效的基础知识体系。
 
-## **二、完整目录大纲**
-
-## **3.5 强化学习基础**
+## 完整目录大纲
 
 **1. 强化学习与决策建模**
 
@@ -44,17 +42,19 @@ On-policy、Off-policy、Behavior Policy、Importance Sampling、KL Divergence�
 
 PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型状态驻留、训练稳定性。
 
-### **知识体系与逻辑主线**
+### 知识体系与逻辑主线
 
 图 3.5-1 强化学习基础的知识递进关系
 
-## **三、正文详细 PLAN**
+![强化学习基础的知识递进关系](images/ScreenShot_2026-12-05_225652_123@2x.png)
 
-### **1. 强化学习与决策建模**
+## 正文详细 PLAN
+
+### 强化学习与决策建模
 
 **核心技术问题：基础大模型的生成过程，为什么能够被描述为强化学习问题？**
 
-#### **1.1 写作切入点**
+#### 写作切入点
 
 建议从预训练、SFT 与强化学习的区别切入，而不是从传统强化学习的游戏案例切入。
 
@@ -62,11 +62,13 @@ PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型�
 
 图 3.5-2 监督学习与在线强化学习的学习闭环
 
+![监督学习与在线强化学习的学习闭环](images/ScreenShot_2026-12-05_225720_726@2x.png)
+
 这里需要建立一个基本认知：强化学习的特殊性不仅在于 Loss 的变化，还在于训练数据的生成分布会随着策略更新而变化。
 
 同时说明 Offline RL 并不要求训练时在线交互，避免将在线采样描述为所有强化学习方法的必要条件。
 
-#### **1.2 核心知识点**
+#### 核心知识点
 
 首先建立马尔可夫决策过程（Markov Decision Process，MDP）：
 
@@ -101,7 +103,7 @@ PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型�
 
 这里需要严格区分 Reward 与 Return，以及即时奖励、过程奖励和结果奖励。
 
-#### **1.3 基础大模型的统一决策建模**
+#### 基础大模型的统一决策建模
 
 这是本小节区别于传统强化学习教材的重要内容。
 
@@ -117,6 +119,8 @@ PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型�
 
 图 3.5-3 不同基础大模型的决策空间与轨迹建模
 
+![不同基础大模型的决策空间与轨迹建模](images/ScreenShot_2026-12-05_225738_433@2x.png)
+
 需要特别说明三个技术边界：
 
 - Dense 与 MoE 的 Token 策略数学形式相同，MoE 专家路由通常是模型内部的计算机制，并不是外部环境中的独立动作。
@@ -127,13 +131,13 @@ PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型�
 
 \*\*不展开内容：\*\*MoE Routing Replay、DDPO、Flow-GRPO、Agentic RL 算法。这些全部留给后续章节。
 
-### **2. 策略梯度与信用分配**
+### 策略梯度与信用分配
 
 **核心技术问题：奖励函数不可微时，为什么仍然能够利用奖励更新模型参数？**
 
 这是整篇文章最重要的数学推导部分。
 
-#### **2.1 从策略概率到优化目标**
+#### 从策略概率到优化目标
 
 对于自回归基础大模型：
 
@@ -149,7 +153,7 @@ PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型�
 
 其中 \\(R(\tau)\\) 在这里表示完整轨迹的累计奖励。
 
-#### **2.2 Policy Gradient 数学推导**
+#### Policy Gradient 数学推导
 
 不能直接给出 REINFORCE 公式，需要完整推导 Log-Derivative Trick。
 
@@ -167,8 +171,6 @@ PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型�
 
 Spinning Up documentation+1
 
-
-
 需要让读者理解：
 
 - 奖励函数不必可微。
@@ -176,7 +178,7 @@ Spinning Up documentation+1
 - 模型需要能够计算所采样动作的策略概率及其梯度。
 - 通过 Monte Carlo 采样，可以近似估计期望策略梯度。
 
-#### **2.3 REINFORCE 与 Monte Carlo 估计**
+#### REINFORCE 与 Monte Carlo 估计
 
 从理论期望过渡到实际采样计算：
 
@@ -186,11 +188,13 @@ Spinning Up documentation+1
 
 这里完整介绍经典 REINFORCE，但不展开面向大模型改进的 REINFORCE++、RLOO 等算法。
 
-#### **2.4 Reward-to-Go 与信用分配**
+#### Reward-to-Go 与信用分配
 
 当模型生成数千个 Token 后才获得最终奖励时，如何判断哪些行为对最终奖励产生了贡献？
 
 图 3.5-4 即时奖励、终止奖励与 Reward-to-Go（示例中 γ=1）
+
+![即时奖励、终止奖励与 Reward-to-Go（示例中 γ=1）](images/ScreenShot_2026-12-05_225753_599@2x.png)
 
 定义：
 
@@ -211,15 +215,13 @@ Spinning Up documentation+1
 
 \*\*本小节结尾：\*\*REINFORCE 已经能够优化策略，但是直接使用采样回报会产生较大的梯度估计方差，因此需要进一步引入价值函数与优势估计。
 
-### **3. 价值函数与优势估计**
+### 价值函数与优势估计
 
 **核心技术问题：如何判断一个动作比当前策略的平均表现好多少，并改善策略梯度估计？**
 
 这部分建议按照以下顺序展开：
 
 Value Function → Bellman Equation → MC / TD → Baseline → Advantage → Actor-Critic → GAE。
-
-#### **3.1 状态价值与动作价值**
 
 建立三个基础函数。
 
@@ -235,13 +237,13 @@ Value Function → Bellman Equation → MC / TD → Baseline → Advantage → A
 
 \\[ A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s) \\]
 
-### **价值函数与优势函数的直观关系**
+#### 价值函数与优势函数的直观关系
 
 图 3.5-5 假设三个动作等概率采样时的 Value、Q 与 Advantage
 
-这里要让读者理解，奖励高不等于优势一定为正，奖励低也不等于优势一定为负。优势描述的是相对于当前策略预期的表现。
+![假设三个动作等概率采样时的 Value、Q 与 Advantage](images/ScreenShot_2026-12-05_225805_869@2x.png)
 
-#### **3.2 Bellman Equation 与价值估计**
+这里要让读者理解，奖励高不等于优势一定为正，奖励低也不等于优势一定为负。优势描述的是相对于当前策略预期的表现。
 
 介绍 Bellman Expectation Equation：
 
@@ -258,7 +260,7 @@ Value Function → Bellman Equation → MC / TD → Baseline → Advantage → A
 
 不需要展开 Q-Learning、DQN 等完整算法，只需要解释 Bellman Equation 对价值估计的基础作用。
 
-#### **3.3 Baseline 与方差降低**
+![学习式价值基线与采样式基线](images/ScreenShot_2026-12-05_225817_078@2x.png)
 
 从 REINFORCE 的数学公式出发，说明在适当条件下减去与当前动作无关的 Baseline，不会改变期望策略梯度。
 
@@ -274,15 +276,11 @@ Value Function → Bellman Equation → MC / TD → Baseline → Advantage → A
 
 Spinning Up documentation+1
 
-
-
 这里可以引出两条技术路线：
 
 这是 3.5 与 3.6 最重要的衔接点之一。
 
 3.5 讲清楚 Baseline 的数学条件，3.6 再分析不同采样基线的构造方式、偏差及计算成本。
-
-#### **3.4 Actor-Critic**
 
 讲清楚两个模型角色及其优化目标：
 
@@ -298,8 +296,6 @@ Critic 目标：
 
 需要解释 Actor 和 Critic 可以共享模型 Backbone，也可以采用独立模型，并非必须驻留两个完全相同规模的大模型。
 
-#### **3.5 GAE（Generalized Advantage Estimation）**
-
 首先定义 TD Residual：
 
 \\[ \delta_t= r_t+\gamma V\_\phi(s\_{t+1})-V\_\phi(s_t) \\]
@@ -314,25 +310,13 @@ GAE 的重点是通过组合不同步长的优势估计，在偏差与方差之�
 
 arXiv
 
-
-
 建议正文设计一个可复现的数值仿真实验。
 
-### **GAE 数值仿真实验**
+#### GAE 数值仿真实验
+
+![五步轨迹的 TD 误差与 GAE 仿真](images/ScreenShot_2026-12-05_225828_878@2x.png)
 
 假设模型生成 5 个 Token，最后获得奖励 1，终止状态价值为 0。
-
-折扣因子 γ
-
-0.99
-
-GAE 参数 λ
-
-0.95
-
-TD(0)
-
-MC 端点
 
 | Token | Reward | Value | TD Error | GAE   |
 | ----- | ------ | ----- | -------- | ----- |
@@ -342,37 +326,17 @@ MC 端点
 | 4     | 0.0    | 0.55  | 0.143    | 0.425 |
 | 5     | 1.0    | 0.70  | 0.300    | 0.300 |
 
-Token 1
-
-0.571
-
-Token 2
-
-0.558
-
-Token 3
-
-0.544
-
-Token 4
-
-0.425
-
-Token 5
-
-0.300
-
-λ=0 时仅使用单步 TD Residual；λ=1 时，在完整终止轨迹条件下退化为 Monte Carlo Return 减去状态价值。该单条轨迹示例只展示估计值变化，不能用来测量统计方差。恢复默认参数
+λ=0 时仅使用单步 TD Residual；λ=1 时，在完整终止轨迹条件下退化为 Monte Carlo Return 减去状态价值。该单条轨迹示例只展示估计值变化，不能用来测量统计方差。
 
 \*\*本小节结尾：\*\*优势估计解决了策略梯度的学习信号问题，但还没有解决策略更新之后采样数据分布发生变化的问题。
 
-### **4. 采样分布与策略约束**
+### 采样分布与策略约束
 
 **核心技术问题：如何利用历史采样数据更新当前策略，并降低策略发生过度变化的风险？**
 
 这一部分虽然属于经典强化学习基础，却与现代大模型强化学习的训练稳定性高度相关。
 
-#### **4.1 On-policy 与 Off-policy**
+#### On-policy 与 Off-policy
 
 先建立采样分布的基本概念。
 
@@ -386,6 +350,8 @@ Token 5
 
 图 3.5-6 强化学习中的四种策略角色
 
+![强化学习中的四种策略角色](images/ScreenShot_2026-12-05_225840_005@2x.png)
+
 需要强调：
 
 - Behavior Policy 是实际采样策略。
@@ -397,7 +363,7 @@ Token 5
 
 这为 3.6 的异步 RL、训练推理不一致、MoE 路由问题建立了统一的数学入口。
 
-#### **4.2 Importance Sampling**
+#### Importance Sampling
 
 从不同分布下期望值的转换推导重要性采样：
 
@@ -419,29 +385,9 @@ Token 5
 
 建议加入长序列重要性权重的数学仿真。
 
-### **长序列概率比累积仿真**
+#### 长序列概率比累积仿真
 
-假设每一步概率比均为 ρ
-
-1.0010
-
-轨迹长度 T
-
-128
-
-1K
-
-4K
-
-32K
-
-单步概率比
-
-# **1.0010**
-
-完整轨迹概率比
-
-# **59.9765**
+![固定单步概率比在长轨迹上的累积](images/ScreenShot_2026-12-05_225852_000@2x.png)
 
 这是各步概率比恒定的数学示例，并非真实模型的概率分布。用于解释长轨迹下直接连乘概率比可能产生的数值问题。
 
@@ -449,7 +395,7 @@ Token 5
 
 但是 GSPO 等具体算法留给 3.6。
 
-#### **4.3 KL Divergence 与策略正则化**
+#### KL Divergence 与策略正则化
 
 定义离散概率分布的 KL 散度：
 
@@ -470,7 +416,7 @@ Token 5
 
 两者不能混为一谈。
 
-#### **4.4 Entropy 与探索**
+#### Entropy 与探索
 
 定义策略熵：
 
@@ -485,7 +431,7 @@ Token 5
 
 为后续 Reasoning RL 中的 Entropy Collapse、探索能力下降等现象建立基础认知。
 
-#### **4.5 Trust Region**
+#### Trust Region
 
 简述 TRPO 的基本优化思想：
 
@@ -501,17 +447,15 @@ Token 5
 
 Spinning Up documentation+1
 
-
-
 \*\*本小节结尾：\*\*策略梯度提供优化方向，优势估计改善学习信号，重要性采样和策略约束控制更新过程。这些组件最终在 PPO 中形成一个完整的强化学习算法。
 
-### **5. PPO 与强化学习计算流程**
+### PPO 与强化学习计算流程
 
 **核心技术问题：如何将前面所有强化学习基础知识组织成一个完整、可运行的训练闭环？**
 
 PPO 是本节的综合案例，而不是现代大模型 RL 算法的起点与终点。
 
-#### **5.1 从 TRPO 到 PPO**
+#### 从 TRPO 到 PPO
 
 首先介绍未裁剪的策略代理目标：
 
@@ -537,25 +481,19 @@ PPO Clipping 的作用是消除某些方向上过度改变动作概率的优化�
 
 Spinning Up documentation+1
 
+#### PPO 正优势与负优势裁剪仿真
 
+![正优势下 PPO 裁剪与未裁剪目标](images/ScreenShot_2026-12-05_225907_236@2x.png)
 
-### **PPO 正优势与负优势裁剪仿真**
-
-正优势 A=+1负优势 A=−1
-
-裁剪参数 ε
-
-0.20
-
-PPO-Clip 目标
-
-未裁剪目标
+仿真支持正优势 A=+1 和负优势 A=−1 两种条件，截图展示正优势。
 
 正优势：当概率比超过 1.20 时，进一步增加该动作概率不再提高对应的裁剪代理目标。
 
-#### **5.2 PPO 完整学习闭环**
+#### PPO 完整学习闭环
 
 图 3.5-7 PPO 端到端强化学习计算流程
+
+![PPO 端到端强化学习计算流程](images/ScreenShot_2026-12-05_225917_050@2x.png)
 
 建议给出一个简洁的算法伪代码，帮助读者建立完整的执行顺序。
 
@@ -567,11 +505,13 @@ initialize actor_policyinitialize criticfor iteration in range(num_iterations): 
 
 本节伪代码不涉及具体训练框架。
 
-#### **5.3 从经典 PPO 到基础大模型 PPO**
+#### 从经典 PPO 到基础大模型 PPO
 
 这里保留原稿中的四模型架构，但应明确它是典型 RLHF-PPO 的实现，而不是 PPO 算法本身的必要条件。
 
 图 3.5-8 典型 RLHF-PPO 的四模型逻辑角色
+
+![典型 RLHF-PPO 的四模型逻辑角色](images/ScreenShot_2026-12-05_225931_421@2x.png)
 
 | 模型角色            | 作用           | 参数状态 |
 | --------------- | ------------ | ---- |
@@ -584,7 +524,7 @@ initialize actor_policyinitialize criticfor iteration in range(num_iterations): 
 
 这里不展开 PPO 与 GRPO 的四模型、三模型、双模型等不同实现对比，留给 3.6。
 
-#### **5.4 强化学习基础计算分析**
+#### 强化学习基础计算分析
 
 按照全书统一的贯穿模型规范，采用：
 
@@ -636,33 +576,11 @@ initialize actor_policyinitialize criticfor iteration in range(num_iterations): 
 
 \\[ C\_{\rm actor}\approx 6P\_{\rm active}N\_{\rm train} \\]
 
-### **强化学习基础计算量仿真**
+#### 强化学习基础计算量仿真
+
+![Rollout Decode 与 Actor 更新计算量仿真](images/ScreenShot_2026-12-05_225945_829@2x.png)
 
 固定 Prompt 长度为 1,024 Token，调整采样规模和策略更新次数。
-
-Prompt 数量
-
-128
-
-每个 Prompt 采样数量
-
-4
-
-生成长度
-
-4,096
-
-重复更新次数
-
-1
-
-Rollout Token
-
-# **2.10 M**
-
-Actor Training Token
-
-# **2.62 M**
 
 | 累计 PFLOPs      | 50B Dense | 500B-A40 |
 | -------------- | --------- | -------- |
@@ -682,7 +600,7 @@ Actor Training Token
 
 至于 PPO、GRPO、GSPO 等算法之间的具体资源开销对比，在 3.6 进一步计算。
 
-#### **5.5 强化学习基础稳定性指标**
+#### 强化学习基础稳定性指标
 
 最后简述几个通用指标，为 3.6 建立共同的评估口径。
 
@@ -699,11 +617,11 @@ Actor Training Token
 
 不必在本节展开 Reward Hacking、训练推理不一致、异步采样、MoE Router Drift 等具体问题的解决方法。
 
-## **四、统一贯穿案例设计**
+## 统一贯穿案例设计
 
 我建议本节不要每个小节都使用不同的独立案例，而是采用一个小型强化学习生成案例和两种系统规模模型贯穿全文。
 
-### **案例 A：基础大模型生成一条推理序列**
+### 案例 A：基础大模型生成一条推理序列
 
 使用一个生成 5 个 Token、最终获得奖励的简化任务作为统一数学案例。
 
@@ -727,7 +645,7 @@ Actor Training Token
 
 统一设置终止状态价值为 0、\\(\gamma=0.99\\)、\\(\lambda=0.95\\)、\\(\epsilon=0.2\\)。
 
-### **贯穿案例：从 Rollout 到 PPO Loss**
+### 贯穿案例：从 Rollout 到 PPO Loss
 
 使用同一组假设数据，完整计算 TD、GAE、Probability Ratio 和 PPO 代理目标。
 
@@ -741,17 +659,17 @@ Actor Training Token
 
 平均 PPO 代理目标
 
-# **0.5095**
+**0.5095**
 
 Actor Loss
 
-# **-0.5095**
+**-0.5095**
 
 不使用优势归一化、KL 惩罚和熵正则化。示例仅用于说明数学计算，不代表实际模型训练结果。仅有被采样动作的概率不能计算完整分布的精确 KL 或 Entropy，正式仿真应另外提供完整动作分布。
 
 这个贯穿案例比每个小节单独使用一个数学例子更有教材价值。
 
-### **案例 B：LLMSys-50B Dense 与 LLMSys-500B-A40 MoE**
+### 案例 B：LLMSys-50B Dense 与 LLMSys-500B-A40 MoE
 
 用于将上述小型数学案例扩展至真实基础大模型的计算规模，主要分析：
 
@@ -763,11 +681,11 @@ Actor Loss
 
 多模态与 Diffusion 则作为统一数学框架的扩展案例，不在本节强行建立新的模型参数规范。
 
-## **五、Reference 完整规划**
+## Reference 完整规划
 
 本节 Reference 不需要追求最新论文数量，应该以经典教材、原始论文、大学课程和工程教程为主。
 
-### **5.1 Reference 组织方式**
+### Reference 组织方式
 
 | 对应小节      | 核心参考资料                                                                                                                                                                      | 阅读重点                               |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -787,16 +705,13 @@ Actor Loss
 | 全文        | [Nathan Lambert: Reinforcement Learning from Human Feedback](https://rlhfbook.com/?utm_source=chatgpt.com)                                                                  | 经典 RL 与基础大模型的联系                    |
 | 扩展阅读      | [Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com)                                                            | Diffusion 决策建模                     |
 
-
 不需要在 3.5 中单独增加最新技术趋势小节，也不需要在文章结尾集中罗列近几年的强化学习论文。
 
 3.5 只需要把长期有效的强化学习基础讲透。
 
-## **八、可直接使用的最终 PLAN**
+## 可直接使用的最终 PLAN
 
 以下是建议放入 3.5 文章目录、用于后续 Reference 和 Main 撰写的精简版 PLAN。
-
-# 3.5 强化学习基础
 
 **章节定位**　建立面向基础大模型的统一强化学习数学认知，以决策过程、策略梯度、信用分配、价值函数、优势估计、采样分布及策略约束为主线，最终通过经典 PPO 形成完整的强化学习计算闭环，为 3.6 大模型 RL 算法提供理论基础。
 
@@ -806,19 +721,19 @@ Actor Loss
 
 **贯穿模型写作切入点**　采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为系统计算贯穿模型，同时将多模态、Diffusion、Flow Matching、Agent 纳入统一的决策与轨迹建模。使用固定的五步生成轨迹贯穿 Reward、Return、Policy Gradient、Value、GAE、Importance Ratio 与 PPO Loss 的数学计算。
 
-## 强化学习与决策建模
+### 强化学习与决策建模
 
 从预训练、SFT 与在线强化学习的区别切入，介绍策略驱动的数据生成和学习闭环。建立 MDP、POMDP、State、Observation、Action、Policy、Transition、Reward、Return、Trajectory、Episode 等基本概念，定义轨迹概率与期望累计奖励优化目标。
 
 统一分析 Dense、MoE、多模态、Diffusion、Flow Matching 和 Agent 的状态空间、动作空间、策略概率与轨迹空间。区分离散动作与连续动作、确定性生成与随机生成、完整环境状态与局部观测。
 
-## 策略梯度与信用分配
+### 策略梯度与信用分配
 
 从期望累计奖励目标出发，利用 Log-Derivative Trick 完整推导 Policy Gradient 与 REINFORCE，解释不可微奖励和环境反馈如何通过策略概率实现参数更新。
 
 介绍 Monte Carlo 采样估计、Reward-to-Go、稀疏奖励、延迟奖励、Outcome Reward、Process Reward 与 Credit Assignment。结合生成序列和去噪轨迹理解统一的策略梯度数学形式。
 
-## 价值函数与优势估计
+### 价值函数与优势估计
 
 建立 State Value、Action Value、Advantage Function 与 Bellman Equation，介绍 Monte Carlo、TD Learning、Bootstrap、n-step TD 及偏差方差权衡。
 
@@ -826,7 +741,7 @@ Actor Loss
 
 通过固定生成轨迹开展优势估计仿真。简述可学习 Baseline 与基于采样的 Baseline 两条技术路线，为 3.6 的 RLOO、GRPO 等算法建立理论基础。
 
-## 采样分布与策略约束
+### 采样分布与策略约束
 
 介绍 On-policy、Off-policy 与 Offline RL，区分 Current Policy、Old Policy、Behavior Policy、Reference Policy。
 
@@ -834,7 +749,7 @@ Actor Loss
 
 介绍 KL Divergence、KL Penalty、KL Constraint、Entropy、Exploration 与 Trust Region，区分单轮策略更新约束与长期参考策略约束。简述 TRPO 的基本思想，为 PPO 及现代大模型 RL 算法建立数学基础。
 
-## PPO 与强化学习计算流程
+### PPO 与强化学习计算流程
 
 从策略梯度代理目标出发，介绍 PPO-Penalty、PPO-Clip 的数学原理，分析正负优势下的裁剪行为及其局限性。
 
@@ -855,4 +770,4 @@ Actor Loss
 剩余的风险主要有三个：
 
 - 数学推导较多，正式 Main 需要避免变成传统强化学习教材的公式堆砌。
-- 第五小节需要控制篇幅，不能因为系统计算分析再次侵入 3.6。
+- 第五小节的系统计算分析应与 3.6 的算法和资源开销对比保持边界。

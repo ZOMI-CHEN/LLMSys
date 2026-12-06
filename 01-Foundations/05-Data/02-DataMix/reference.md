@@ -18,11 +18,15 @@
 
 这也是我认为新版 5.2 与传统训练数据介绍最本质的区别。
 
-## **二、建立端到端的数据与训练流程**
+## 建立端到端的数据与训练流程
+
+![跨阶段数据配比、动态调度与训练喂入](images/main.png)
 
 建议全文开篇就提供一张全局架构图，将 5.1 的数据管道、第三章的学习范式以及本节的训练数据组织完整串起来。
 
 图 5.2-1：数据管道、训练数据与模型训练生命周期的统一技术框架。这里以推理与 Agent 大模型为主干，不代表所有模型必须依次执行全部训练阶段；Diffusion 和世界模型可采用不同的学习目标及训练分支。
+
+![数据管道、训练数据与训练生命周期](images/ScreenShot_2026-12-06_121521_886@2x.png)
 
 这张图应该成为整篇文章的总纲。
 
@@ -30,67 +34,31 @@
 
 因此，训练数据不仅是一个 Dataset，也可能是一个不断运行的 Data Generation System。
 
-## **三、推荐最终章节结构**
+## 推荐最终章节结构
 
 这次不再按照单纯的数据类别组织，而是按照训练生命周期组织，最后将各阶段共用的数据工程技术进行统一。
 
-| 小节 | 推荐标题       | 核心问题                     | 篇幅  |
-| -- | ---------- | ------------------------ | --- |
-| 01 | 训练数据生命周期   | 数据如何贯穿模型能力形成过程           | 8%  |
-| 02 | 预训练数据      | 如何建立基础知识与多模态能力           | 13% |
-| 03 | 中间训练数据     | 如何为长上下文、推理和 Agent 能力建立先验 | 10% |
-| 04 | 监督微调与冷启动数据 | 如何建立模型初始行为和 RL 起点        | 14% |
-| 05 | 强化学习与交互数据  | 如何在训练过程中动态产生学习信号         | 20% |
-| 06 | 数据回流与蒸馏    | 如何将 RL 获得的能力沉淀为新的训练数据    | 10% |
-| 07 | 数据配比与动态调度  | 不同数据在不同阶段应该学习多少          | 12% |
-| 08 | 数据采样与批构造   | 如何高效地将数据转化为训练张量          | 8%  |
-| 09 | 训练数据建模与仿真  | 数据规模、学习信号和系统成本如何量化       | 5%  |
-
-#### **正文篇幅分配**
-
-训练数据生命周期
-
-8%
-
-预训练数据
-
-13%
-
-中间训练数据
-
-10%
-
-监督微调与冷启动数据
-
-14%
-
-强化学习与交互数据
-
-20%
-
-数据回流与蒸馏
-
-10%
-
-数据配比与动态调度
-
-12%
-
-数据采样与批构造
-
-8%
-
-训练数据建模与仿真
-
-5%
+| 小节 | 推荐标题       | 核心问题 |
+| -- | ---------- | ------------------------ |
+| 01 | 训练数据生命周期   | 数据如何贯穿模型能力形成过程 |
+| 02 | 预训练数据      | 如何建立基础知识与多模态能力 |
+| 03 | 中间训练数据     | 如何为长上下文、推理和 Agent 能力建立先验 |
+| 04 | 监督微调与冷启动数据 | 如何建立模型初始行为和 RL 起点 |
+| 05 | 强化学习与交互数据  | 如何在训练过程中动态产生学习信号 |
+| 06 | 数据回流与蒸馏    | 如何将 RL 获得的能力沉淀为新的训练数据 |
+| 07 | 数据配比与动态调度  | 不同数据在不同阶段应该学习多少 |
+| 08 | 数据采样与批构造   | 如何高效地将数据转化为训练张量 |
+| 09 | 训练数据建模与仿真  | 数据规模、学习信号和系统成本如何量化 |
 
 我刻意增加了 Mid-training、Cold-start Data、RL Data、Data Recycling 四个技术重点。
 
 这四个环节正是原稿和前两版规划没有完整串起来的地方，也是近几年大模型训练数据技术演进的重要方向。
 
-## **四、各小节详细写作规划**
+## 训练数据生命周期
 
-### **01 训练数据生命周期**
+![训练数据在大模型系统中的位置](images/ScreenShot_2026-12-06_121008_881@2x.png)
+
+![不同训练数据的监督信息](images/ScreenShot_2026-12-06_121257_190@2x.png)
 
 **写作目标：建立全文统一的技术认知，解释数据管道的输出如何成为模型训练的输入。**
 
@@ -109,6 +77,8 @@
 但是，这份数据还不能直接等同于训练数据。不同训练阶段需要对它进行不同的组织。
 
 图 5.2-2：以代码仓库为例，展示一份数据资产在整个训练生命周期中的转换。
+
+![同一代码仓库数据在各训练阶段的转换](images/ScreenShot_2026-12-06_121534_148@2x.png)
 
 这就是建议全文采用的贯穿案例之一。
 
@@ -142,7 +112,7 @@
 
 这是全文最重要的基础认知之一。
 
-### **02 预训练数据**
+## 预训练数据
 
 **写作目标：解释如何从 5.1 的海量数据资产中，组织出能够建立模型基础能力的数据。**
 
@@ -150,11 +120,13 @@
 
 建议按照学习目标与数据结构展开。
 
-#### **2.1 文本、代码与科学数据**
+### 文本、代码与科学数据
 
 重点介绍三种不同粒度的数据组织形式。
 
 图 5.2-3：不同预训练数据组织粒度及其上下文结构。
+
+![文档级、仓库级和交错多模态组织](images/ScreenShot_2026-12-06_121543_918@2x.png)
 
 这里要讲清楚，数据的组织粒度会影响模型能够学习到什么。
 
@@ -165,6 +137,9 @@
 - Document Boundary 与 EOS。
 - Repository-level Data。
 - Fill-in-the-Middle（FIM）数据。
+
+![从代码三段到 FIM 训练序列](images/ScreenShot_2026-12-06_121551_667@2x.png)
+
 - 数学公式、LaTeX、科学文献的数据表示。
 - 长文档内部结构与跨文档上下文。
 
@@ -194,7 +169,9 @@ Middle
 
 无需引入新的原始代码，通过改变序列构造方式，就可以建立代码中间补全的学习目标。
 
-#### **2.2 多模态与生成模型数据**
+### 多模态与生成模型数据
+
+![三种多模态数据组织方式](images/ScreenShot_2026-12-06_121123_800@2x.png)
 
 这一部分不要单独罗列视觉数据集，而应该重点讲解数据如何与不同学习目标对应。
 
@@ -231,9 +208,11 @@ Middle
 
 图 5.2-4：生成模型的数据资产与真正参与训练的样本并不完全相同。
 
+![Diffusion 原始数据到训练样本的转换](images/ScreenShot_2026-12-06_121600_611@2x.png)
+
 类似地，世界模型的数据也需要区分观察序列、动作序列、未来状态以及训练过程中动态选择的预测区间。
 
-#### **2.3 预训练数据规模与预算**
+### 预训练数据规模与预算
 
 原稿给出的模型 Token 数量可以作为历史背景，但是这一小节不能只说模型训练使用了多少万亿 Token。
 
@@ -247,7 +226,7 @@ Middle
 
 由此自然引出第七小节的数据配比、Data Scaling 和数据重复问题。
 
-### **03 中间训练数据 Mid-training**
+## 中间训练数据 Mid-training
 
 **这是我建议新增的重点小节，也是原稿中最明显的技术缺失之一。**
 
@@ -269,7 +248,7 @@ Pre-training → SFT → RL。
 
 三者可以重叠，但不能直接等同。
 
-#### **3.1 为什么需要 Mid-training？**
+### 为什么需要 Mid-training？
 
 例如，预训练模型虽然已经学习了大量 Python、C++ 代码，但这些代码可能主要以单文件或短文档形式出现。
 
@@ -284,7 +263,9 @@ Pre-training → SFT → RL。
 
 图 5.2-5：Mid-training 可以作为预训练数据分布与 Agent RL 任务分布之间的桥梁。
 
-#### **3.2 中间训练数据的主要类型**
+![从预训练经 Mid-training 到 Agent RL](images/ScreenShot_2026-12-06_121610_345@2x.png)
+
+### 中间训练数据的主要类型
 
 | 数据类型                        | 构造方式           | 后续能力       |
 | --------------------------- | -------------- | ---------- |
@@ -296,7 +277,7 @@ Pre-training → SFT → RL。
 | Multimodal Data             | 交错模态、视频时序、视觉定位 | 多模态理解      |
 | High-quality Annealing Data | 经筛选的高信息密度数据    | 训练后期能力优化   |
 
-#### **3.3 最新技术案例**
+### 最新技术案例
 
 建议重点参考以下工作，而不是仅使用早期的 Llama 3 和 Chinchilla。
 
@@ -318,13 +299,11 @@ Pre-training → SFT → RL。
 
   arXiv
 
-
-
 这一小节需要回答的不是“什么是中间训练”，而是：
 
 **如何在进入后训练之前，通过改变数据分布，为模型建立更适合后续学习的能力起点。**
 
-### **04 监督微调与冷启动数据**
+## 监督微调与冷启动数据
 
 这一节要重点区分普通 SFT Data 与 RL Cold-start Data。
 
@@ -338,7 +317,9 @@ Pre-training → SFT → RL。
 | 质量关注 | 正确性、帮助性、覆盖度          | 正确性、可执行性、初始成功率          |
 | 后续阶段 | 对齐、部署或继续训练           | Reasoning RL、Agentic RL |
 
-#### **4.1 通用 SFT 数据**
+### 通用 SFT 数据
+
+![Assistant-only Loss Mask](images/ScreenShot_2026-12-06_121134_386@2x.png)
 
 保留原 5.4 中的单轮、多轮对话数据，并补充多模态指令数据、工具调用数据。
 
@@ -367,7 +348,9 @@ input_ids      = [101, 201, 202, 203, 301, 302, 102]labels         = [-100,-100,
 
 这里重点讲 Loss Mask，而不是仅展示对话 JSON。
 
-#### **4.2 Reasoning Cold-start Data**
+### Reasoning Cold-start Data
+
+![推理轨迹的多候选生成与验证](images/ScreenShot_2026-12-06_121143_525@2x.png)
 
 为什么不直接使用普通问答数据进行 RL？
 
@@ -387,17 +370,17 @@ input_ids      = [101, 201, 202, 203, 301, 302, 102]labels         = [-100,-100,
 
 图 5.2-6：冷启动数据的来源、筛选与训练过程。
 
+![冷启动数据的来源、筛选与训练](images/ScreenShot_2026-12-06_121621_567@2x.png)
+
 这里特别需要说明：Cold-start Data 的价值不仅在于增加模型知识，更在于改变初始策略的输出分布，使部分任务能够获得有效奖励。
 
 不过，冷启动并非 RL 的必要条件。DeepSeek-R1-Zero 已经证明，在特定任务和奖励设置下，可以直接从 Base Model 进行 RL；冷启动的作用和最佳数据量需要通过实验判断。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv+1
 
+### Agent Cold-start Data
 
-
-#### **4.3 Agent Cold-start Data**
+![Agent 轨迹的动作、反馈与修复](images/ScreenShot_2026-12-06_121154_276@2x.png)
 
 相比数学推理数据，Agent 冷启动还需要让模型理解：
 
@@ -413,15 +396,9 @@ arXiv+1
 
 这部分可以结合 Kimi K2、Kimi K2.5 的 Agentic Training 技术展开。Kimi K2 已经公开介绍了大规模 Agent 数据合成和联合强化学习流程。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv+1
 
-
-
-### **05 强化学习与交互数据**
-
-**这是整篇文章最核心的技术小节，建议占全文至少 20% 的篇幅。**
+## 强化学习与交互数据
 
 原稿只介绍了 SFT Data 和 Preference Data，这是不够的。
 
@@ -434,7 +411,7 @@ arXiv+1
 | Reward Data     | 验证器或环境执行后  | 提供学习反馈             |
 | Experience Data | 数据整合之后     | 供 Policy Update 使用 |
 
-#### **5.1 RL Task Data：从问答样本变成任务**
+### RL Task Data：从问答样本变成任务
 
 普通 SFT 需要标准的输入和输出，而 RLVR 可以只提供问题、标准结果与验证方法。
 
@@ -475,11 +452,13 @@ arXiv+1
 
 一个错误的测试用例、存在漏洞的规则或者不可靠的 Reward Model，都可能导致训练信号失真。
 
-#### **5.2 Rollout Data：模型生成的训练数据**
+### Rollout Data：模型生成的训练数据
 
 以 GRPO 为例，假设从任务池中采样一个问题，当前策略模型生成四条候选回答。
 
 图 5.2-7：RL 数据并非固定数据集，而是当前策略、任务采样和奖励机制共同产生的训练经验。
+
+![RL Task 到 Rollout 与 Experience Batch](images/ScreenShot_2026-12-06_121632_649@2x.png)
 
 真正进入 Policy Update 的数据可能包含：
 
@@ -501,7 +480,7 @@ arXiv+1
 
 这里可以让读者看到，RL 训练数据相比 SFT 数据增加了哪些信息，以及这些信息为什么不能全部在训练前准备好。
 
-#### **5.3 Reward Data 与 Preference Data**
+### Reward Data 与 Preference Data
 
 原稿中偏好数据的内容应保留，但需要放到完整的 RL 数据体系中。
 
@@ -522,7 +501,7 @@ arXiv+1
 
 DPO 可以直接使用偏好对进行离线优化，而在线 RL 可以使用规则验证器，不必依赖独立的 Reward Model。
 
-#### **5.4 RL 数据难度与动态采样**
+### RL 数据难度与动态采样
 
 这是原始稿完全没有涉及、但非常值得增加的技术。
 
@@ -534,7 +513,7 @@ DPO 可以直接使用偏好对进行离线优化，而在线 RL 可以使用规
 
 \\[ P\_{\rm informative}=1-p^G-(1-p)^G \\]
 
-## **RL 任务难度与有效 Rollout Group 仿真**
+#### RL 任务难度与有效 Rollout Group 仿真
 
 每个任务的 Rollout 数量 G
 
@@ -546,15 +525,15 @@ DPO 可以直接使用偏好对进行离线优化，而在线 RL 可以使用规
 
 全正确
 
-## **0.39%**
+**0.39%**
 
 全错误
 
-## **0.39%**
+**0.39%**
 
 有奖励差异
 
-# **99.22%**
+**99.22%**
 
 G = 2
 
@@ -581,11 +560,13 @@ G = 32
 
 这部分的技术价值非常高。它把 Data Mixing 从预训练的领域权重问题，扩展到了后训练的模型能力与任务难度匹配问题。
 
-#### **5.5 Agentic RL 与环境数据**
+### Agentic RL 与环境数据
 
 对于 Agent RL，数据不再只是 Prompt 和 Response，而是一个具有状态变化的任务环境。
 
 图 5.2-8：Agent 的训练数据由多轮模型生成和环境执行共同构成。
+
+![代码修复 Agent 的完整 Episode](images/ScreenShot_2026-12-06_121645_812@2x.png)
 
 这里尤其需要增加一个技术点：**Agent Environment 本身也是一种训练数据基础设施。**
 
@@ -605,7 +586,7 @@ G = 32
 
 这就是大模型训练数据从 Dataset 向 Task Environment 演进的过程。
 
-#### **5.6 异步 RL 与数据时效性**
+### 异步 RL 与数据时效性
 
 这一部分建议作为面向 2026—2028 年的技术重点。
 
@@ -621,6 +602,8 @@ G = 32
 
 图 5.2-9：异步生成环境中，不同版本策略产生的训练数据可能同时存在。
 
+![异步 RL 中的多策略版本与数据时效性](images/ScreenShot_2026-12-06_121656_085@2x.png)
+
 在数据层需要记录和管理：
 
 - Policy Version。
@@ -632,15 +615,13 @@ G = 32
 
 GLM-5 等工作已经将异步 Agent RL 作为重要的训练技术。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv
-
-
 
 本节只需要从数据的生命周期、数据版本和数据有效性解释这些问题，异步 RL 算法和分布式系统的实现可以留给第三章及后续训练系统章节。
 
-### **06 数据回流与蒸馏**
+## 数据回流与蒸馏
+
+![合成数据生成、验证与能力反馈](images/ScreenShot_2026-12-06_121205_236@2x.png)
 
 这一小节是把整个后训练过程串起来的关键。
 
@@ -648,21 +629,19 @@ arXiv
 
 因此，这里应该讲解模型训练过程中数据如何发生转换和回流。
 
-#### **6.1 DeepSeek-R1：完整的后训练数据生命周期**
+### DeepSeek-R1：完整的后训练数据生命周期
 
 我建议将 DeepSeek-R1 作为本篇最核心的真实案例，贯穿第 4、5、6 小节，而不是在文章中零散引用。
 
 DeepSeek-R1 的 2025 年原始技术报告明确给出了四阶段后训练流程。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv
 
-
-
-## **DeepSeek-R1 后训练数据流**
+#### DeepSeek-R1 后训练数据流
 
 图 5.2-10：根据 DeepSeek-R1 原始技术报告第 2.3、2.4 节重绘的数据与模型训练关系。特别注意 Stage 3 重新从 Base Model 进行 SFT，以及蒸馏使用前面构造的数据。
+
+![DeepSeek-R1 后训练数据流](images/ScreenShot_2026-12-06_121706_893@2x.png)
 
 从训练数据的角度，这个案例有六个非常值得讲解的问题。
 
@@ -679,7 +658,7 @@ arXiv
 
 特别是 RL 不仅仅是在消费数据，也在创造数据。经过 RL 优化的模型能够成为下一阶段的数据生产者。
 
-#### **6.2 Qwen3：Thinking 与 Non-thinking 数据融合**
+### Qwen3：Thinking 与 Non-thinking 数据融合
 
 DeepSeek-R1 只是其中一种训练配方。
 
@@ -711,11 +690,7 @@ Qwen3 的技术报告则展示了另一种数据组织方式：
 
 Qwen3 还针对较小模型研究了从强模型进行能力蒸馏，并讨论 On-policy Distillation。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv
-
-
 
 这里应该重点解释一个数据设计问题：如果模型所有训练样本都包含长链推理，那么它可能在简单任务上也生成大量不必要的推理 Token。
 
@@ -730,21 +705,19 @@ arXiv
 
 重点是根据任务复杂程度选择适合的监督数据，而不是认为所有回答都必须有更长的 CoT。
 
-#### **6.3 Specialist Distillation 与能力整合**
+### Specialist Distillation 与能力整合
 
 这是近几年比较重要的训练技术路线。
 
 DeepSeek-V3.2 的公开技术报告展示了专家模型蒸馏、大规模 Agent 任务合成和混合强化学习的训练思路。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv
-
-
 
 可以用这个历史技术案例说明，不同能力的数据不一定全部由同一个 Teacher 产生。
 
 图 5.2-11：专家模型能力通过数据进行整合的通用技术框架，并非对某一个具体模型全部训练步骤的复刻。
+
+![专家模型数据融合与通用模型训练](images/ScreenShot_2026-12-06_121717_438@2x.png)
 
 这部分可以与全书的两个贯穿模型建立联系：
 
@@ -754,7 +727,7 @@ arXiv
 
 这里仅作为假设性教学实验，不代表已经验证 500B-A40 一定适合作为所有任务的教师。
 
-#### **6.4 Offline Distillation 与 On-policy Distillation**
+### Offline Distillation 与 On-policy Distillation
 
 两者的数据生产方式存在重要区别。
 
@@ -770,7 +743,9 @@ arXiv
 
 这个小节结束之后，读者应该真正理解 SFT、RL、Distillation 不是完全割裂的训练方式，而是能够通过数据生产与回流连接在一起。
 
-### **07 数据配比与动态调度**
+## 数据配比与动态调度
+
+![静态配比、损失驱动、预测驱动与动态配比](images/ScreenShot_2026-12-06_121050_272@2x.png)
 
 前面六个小节按照训练生命周期讲解了不同阶段的数据来源、构造及学习信号。从这里开始，需要将这些阶段背后的共性技术进行统一。
 
@@ -787,7 +762,7 @@ arXiv
 
 这四个层次共同决定模型在训练过程中实际看到的数据分布。
 
-#### **7.1 静态数据配比**
+### 静态数据配比
 
 设训练数据池包含 \\(K\\) 个数据域，每个域的唯一数据量为 \\(D_i\\)，采样权重为 \\(w_i\\)，总训练预算为 \\(T\\)。
 
@@ -812,13 +787,15 @@ arXiv
 
 正文重点讲清楚数据配比、唯一数据规模、重复曝光和计算预算之间的关系。
 
-#### **7.2 数据配比优化算法**
+### 数据配比优化算法
 
 建议完整介绍以下技术演进。
 
 基础方法
 
 **Domain Mixing / Temperature Sampling**
+
+![Temperature Sampling 仿真截图](images/ScreenShot_2026-12-06_121313_522@2x.png)
 
 人工设定数据权重，对低资源领域进行上采样。
 
@@ -834,6 +811,8 @@ arXiv
 
 使用小模型实验建立数据配比与模型性能之间的预测关系。
 
+![DoReMi 用超额损失更新权重，RegMix 用代理实验拟合配比与损失的关系](images/ScreenShot_2026-12-06_121322_148@2x.png)
+
 2026
 
 **RegMix-D**
@@ -848,11 +827,7 @@ arXiv
 
 DoReMi、RegMix 和 RegMix-D 都有公开研究可供参考。特别是 2026 年的 RegMix-D，将静态的数据配比预测进一步扩展到了动态训练轨迹，但其公开实验规模仍然有限，不能直接将结果外推到数百 B 参数模型。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv+2
-
-
 
 这里建议给出两套完整伪代码：
 
@@ -860,9 +835,15 @@ arXiv+2
 
 不要只介绍论文结论。
 
-#### **7.3 跨训练阶段的数据配比变化**
+### 跨训练阶段的数据配比变化
 
-### **不同训练阶段的数据分布变化示意**
+下面先用三个训练阶段说明同一组数据域的采样权重如何变化。比例为教学示例。
+
+![预训练、中间训练和 Annealing 的示例采样权重](images/ScreenShot_2026-12-06_121113_174@2x.png)
+
+#### 不同训练阶段的数据分布变化示意
+
+![训练阶段的数据分布变化示意](images/ScreenShot_2026-12-06_121730_570@2x.png)
 
 通用语料与指令
 
@@ -882,7 +863,7 @@ Agent 与交互
 
 不过需要强调，Annealing 主要描述训练后期的调度策略，Curriculum 强调学习顺序，Adaptive Sampling 强调根据训练反馈调整采样概率。三者可以联合使用，但不能混为一谈。
 
-#### **7.4 多模态数据配比**
+### 多模态数据配比
 
 多模态训练还存在一个额外的问题：不同模态的数据数量无法直接比较。
 
@@ -905,33 +886,33 @@ Agent 与交互
 
 2026 年的 Qwen3.5-Omni 技术报告适合作为原生全模态模型的研究案例，特别是音频、视频和文本之间的训练组织与时间对齐。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
 arXiv
 
-
-
-### **08 数据采样与批构造**
+## 数据采样与批构造
 
 这一小节保留原 5.2 reference 中的重要内容，但必须与前面的训练流程建立联系。
 
 不同训练阶段进入模型之前，都存在数据加载、采样、序列组织和批构造过程，但实际实现并不相同。
 
-#### **8.1 不同训练阶段的 DataLoader**
+### 不同训练阶段的 DataLoader
 
 图 5.2-12：不同学习阶段的数据消费路径。
+
+![预训练、SFT、Online RL 与 Diffusion 的数据消费路径](images/ScreenShot_2026-12-06_121742_411@2x.png)
 
 这里建议重点讲解 Megatron-LM 的实际实现。
 
 Megatron Core 的 GPTDataset 通过 Document Index、Sample Index、Shuffle Index 三种索引管理大规模训练数据，值得用真实代码解释从文档到训练样本的映射过程。
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.nvidia.com\&sz=32)
+![Megatron 三类索引与 Token Stream](images/ScreenShot_2026-12-06_121335_548@2x.png)
 
 Megatron Core+1
 
+### Sequence Packing 与 Loss Mask
 
+![固定 Padding 与 Sequence Packing 的对照示意](images/ScreenShot_2026-12-06_121349_375@2x.png)
 
-#### **8.2 Sequence Packing 与 Loss Mask**
+![Sequence Packing 仿真截图](images/ScreenShot_2026-12-06_121437_067@2x.png)
 
 这部分保留上一版的六条变长序列案例。
 
@@ -952,13 +933,19 @@ Megatron Core+1
 - Agent 工具返回、环境观测和历史上下文如何进行 Mask。
 - FlashAttention VarLen 如何减少无效填充计算。
 
+![普通因果掩码允许后段访问前段，块对角因果掩码隔离不同样本](images/ScreenShot_2026-12-06_121400_593@2x.png)
+
 特别是 Agent 训练数据。
 
 图 5.2-13：一种 Agent 轨迹的 Token Mask 组织方式，具体监督范围取决于训练目标。
 
+![Agent 轨迹的 Token Mask](images/ScreenShot_2026-12-06_121759_078@2x.png)
+
 这个例子能够连接第三章的 Agentic RL、第二章的模型计算机制和后续训练系统。
 
-#### **8.3 Token Budget 与 Cost-aware Batch**
+### Token Budget 与 Cost-aware Batch
+
+![样本数相同的两个 Batch 的 Token 预算](images/ScreenShot_2026-12-06_121416_467@2x.png)
 
 建议进一步解释为什么大模型训练越来越重视 Token-based Batch，而不只是传统的 Sample-based Batch。
 
@@ -978,19 +965,19 @@ Megatron Core+1
 
 **为什么相同的 Batch Size 不代表相同的训练负载，相同的 Token 数也不一定代表相同的计算成本。**
 
-### **09 训练数据建模与仿真**
+## 训练数据建模与仿真
 
 建议这一节不要过于分散，最终聚焦四组仿真实验。
 
 继续采用全书统一的 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 模型，并使用同一组数据假设贯穿预训练、中间训练、SFT 和 RL。
 
-#### **实验一：预训练与中间训练的数据预算**
+### 实验一：预训练与中间训练的数据预算
 
 仿真不同领域配比、数据规模及重复曝光次数。
 
 输出指标包括 Data Exposure、实际训练 Token 数、训练阶段预算和近似计算量。
 
-#### **实验二：SFT 与 Agent 数据的有效监督比例**
+### 实验二：SFT 与 Agent 数据的有效监督比例
 
 对于一条包含系统指令、用户问题、推理过程、工具调用和环境返回的 Agent 轨迹：
 
@@ -1014,11 +1001,11 @@ Megatron Core+1
 
 这也是 Agent 后训练系统需要优化数据组织、长上下文和算子效率的原因之一。
 
-#### **实验三：RL 数据规模、任务难度与生成成本**
+### 实验三：RL 数据规模、任务难度与生成成本
 
 这个实验应该作为整篇文章最核心的仿真。
 
-## **RL 训练数据与 Rollout 成本仿真**
+#### RL 训练数据与 Rollout 成本仿真
 
 LLMSys 教学实验 · 单轮任务采样
 
@@ -1048,27 +1035,27 @@ RL Task 数量
 
 生成轨迹数
 
-# **160,000**
+**160,000**
 
 生成 Token 数
 
-# **0.655B**
+**0.655B**
 
 逻辑输入 Token 数
 
-## **0.164B**
+**0.164B**
 
 具有奖励差异的任务组
 
-## **97.2%**
+**97.2%**
 
 预计验证通过的轨迹
 
-## **32,000**
+**32,000**
 
 理想生成时间
 
-## **18.20 小时**
+**18.20 小时**
 
 假设每条轨迹平均长度相同、奖励为二值且独立采样。逻辑输入 Token 未扣除 Prefix Sharing；生成时间不包括 Prefill、环境执行、奖励计算和参数更新。失败轨迹不等于无效训练数据。
 
@@ -1078,7 +1065,7 @@ RL Task 数量
 
 这就是系统优化需要面对的实际问题。
 
-#### **实验四：端到端训练数据账本**
+### 实验四：端到端训练数据账本
 
 建议为两个贯穿模型建立统一的 Training Data Ledger，记录各训练阶段的数据消费量及计算预算。
 
@@ -1099,13 +1086,15 @@ RL Task 数量
 
 对于 Dense 和 MoE，可以进一步估算相同训练 Token 下的参数相关计算量，但需要考虑 Attention、Router、Embedding、专家通信及实际硬件利用率等差异，不能仅使用总参数量进行比较。
 
-## **五、补充多模态、Diffusion、语音与世界模型的完整训练路线**
+## 补充多模态、Diffusion、语音与世界模型的完整训练路线
 
 虽然前面九个小节已经包含了不同模态的数据，但我认为正式写作时还需要增加一张横向对比图。
 
 不能将所有模型都强行套入 LLM 的 Pre-training → Cold-start → RL → Distillation 流程。
 
-### **不同大模型的训练数据生命周期**
+### 不同大模型的训练数据生命周期
+
+![不同类型模型的训练数据生命周期](images/ScreenShot_2026-12-06_121816_457@2x.png)
 
 **语言与推理模型**
 
@@ -1134,21 +1123,13 @@ RL Task 数量
 
 其中 **Olmo 3 特别值得增加**。Ai2 不仅发布模型，还公开了各训练阶段的数据、训练配置和 Model Flow。其 Dolmino 中间训练数据包含数学、科学、代码、指令遵循、阅读理解及推理轨迹，非常适合用来解释实际模型如何从预训练过渡到后训练。
 
-[image](https://www.google.com/s2/favicons?domain=https://allenai.org\&sz=32)
-
 allenai.org+1
-
-
 
 Cosmos 3 则可以作为世界模型的独立技术案例，其公开资料明确涉及语言、图像、视频、音频和动作的联合处理与生成。
 
-[image](https://www.google.com/s2/favicons?domain=https://nvidianews.nvidia.com\&sz=32)
-
 NVIDIA Newsroom
 
-
-
-## **六、核心 Reference 规划**
+## 核心 Reference 规划
 
 我建议参考资料不再按照数据集分类搜集，而是按照训练阶段和对应技术问题搜集。
 
@@ -1181,11 +1162,9 @@ NVIDIA Newsroom
 
 这样不会导致正文变成模型技术报告的简单罗列。
 
-## **七、最终推荐 PLAN V3.0**
+## 写作提纲速览
 
 下面是完整的章节规划，可以作为下一步编写 `reference.md` 的基础。
-
-# 5.2 训练数据
 
 **大纲范围**　端到端训练数据生命周期；预训练文本、多模态、生成模型与世界模型数据；中间训练与能力强化数据；监督微调、推理与 Agent 冷启动数据；强化学习任务、Rollout、Reward、Experience、Preference 与交互环境；拒绝采样、数据回流、专家蒸馏与 On-policy Distillation；数据配比、动态调度、采样、序列组织与批构造；训练数据规模、监督效率及系统成本仿真。
 
@@ -1193,7 +1172,7 @@ NVIDIA Newsroom
 
 **贯穿模型写作切入点**　使用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 建立统一训练数据账本，跟踪 Pre-training、Mid-training、Cold-start SFT、Reasoning RL、Mixed SFT、Agentic RL 和 Distillation 各阶段的数据规模、Token 预算、监督信号、Rollout 数量及计算成本。使用代码仓库任务和机器人视频任务作为贯穿数据实例，结合多模态、Diffusion、语音生成和世界模型的不同学习目标展开。
 
-## 训练数据生命周期
+### 训练数据生命周期
 
 - 5.1 数据 Pipeline 输出与训练数据输入。
 - 数据资产、训练样本、学习目标与监督信号。
@@ -1202,7 +1181,7 @@ NVIDIA Newsroom
 - 端到端训练阶段与数据流转关系。
 - 不同模型架构的训练数据生命周期。
 
-## 预训练数据
+### 预训练数据
 
 - 通用文本、代码、数学、科学与多语言数据。
 - Document-level、Repository-level、FIM 数据。
@@ -1213,7 +1192,7 @@ NVIDIA Newsroom
 - 唯一数据规模、实际训练 Token 与计算预算。
 - FineWeb、Dolma、DataComp-LM 等技术案例。
 
-## 中间训练数据
+### 中间训练数据
 
 - Pre-training、Continued Pre-training、Mid-training 与 Annealing 的关系。
 - 长上下文、完整代码仓库与跨文档依赖。
@@ -1223,7 +1202,7 @@ NVIDIA Newsroom
 - 训练分布迁移、能力保持与后训练准备。
 - Olmo 3、GLM-5、Agentic Mid-training 等技术案例。
 
-## 监督微调与冷启动数据
+### 监督微调与冷启动数据
 
 - Instruction-Response、单轮与多轮 Conversation Data。
 - Chat Template、Input IDs、Labels、Loss Mask。
@@ -1234,7 +1213,7 @@ NVIDIA Newsroom
 - 多模态指令、图像视频编辑与语音对话数据。
 - 冷启动数据与 RL 初始策略、任务成功率的关系。
 
-## 强化学习与交互数据
+### 强化学习与交互数据
 
 - RL Task Data、Rollout Data、Reward Data 与 Experience Data。
 - RLHF、Preference Pair、Reward Model Dataset。
@@ -1247,7 +1226,7 @@ NVIDIA Newsroom
 - 多模态 RL、生成模型偏好与环境反馈数据。
 - 异步 RL、Policy Version、Behavior Logprob 与数据时效性。
 
-## 数据回流与蒸馏
+### 数据回流与蒸馏
 
 - DeepSeek-R1 的完整四阶段后训练数据流。
 - RL Rollout 转化为静态 SFT 数据。
@@ -1258,7 +1237,7 @@ NVIDIA Newsroom
 - Offline Distillation 与 On-policy Distillation 的数据差异。
 - 数据回流、版本管理与训练阶段间的数据复用。
 
-## 数据配比与动态调度
+### 数据配比与动态调度
 
 - Domain Mixing、Modality Mixing、Task Mixing 与 Difficulty Mixing。
 - Sampling Weight、Temperature Sampling 与 Data Repetition。
@@ -1269,7 +1248,7 @@ NVIDIA Newsroom
 - RL 任务难度与奖励差异驱动的数据选择。
 - 多模态 Sample、Token、Compute 与 Task Ratio。
 
-## 数据采样与批构造
+### 数据采样与批构造
 
 - Sampling、Shuffle、Sharding 与分布式数据访问。
 - Document Index、Sample Index、Shuffle Index。
@@ -1281,7 +1260,7 @@ NVIDIA Newsroom
 - RL Experience Batch、变长 Rollout 与计算负载均衡。
 - Megatron-LM、Hugging Face TRL 的工程实现。
 
-## 训练数据建模与仿真
+### 训练数据建模与仿真
 
 - LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 的统一训练数据账本。
 - 预训练、中间训练数据配比与重复曝光仿真。
@@ -1300,7 +1279,7 @@ NVIDIA Newsroom
 
 第三章负责 SFT、DPO、GRPO、Reasoning RL、Agentic RL、蒸馏等具体学习算法及数学推导。后续训练系统章节负责分布式训练、Rollout Infrastructure、环境调度与计算优化。
 
-## **十、我认为这一节最终应该带给读者的认知**
+## 本节学习目标
 
 第一代：以数据集为中心
 

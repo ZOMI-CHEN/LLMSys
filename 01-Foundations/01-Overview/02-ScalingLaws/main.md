@@ -1,18 +1,10 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.2 Scaling Law 与扩展范式
-
-本节先建立预训练中参数、数据和算力的关系，再讨论在推理阶段怎样把计算分配给生成、采样和验证。后训练、Agentic 与多 Agent 扩展所需的补充材料见本节参考资料。
-
-## Scaling Law 的发展与整体演进
+# 1.2 Scaling Law
 
 ::: {.source-credit}
-By ZOMI
+By: 侯宇博, ZOMI
 :::
-
-
-
-> Author by：侯宇博
 
 本节将以 OpenAI 的 [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) 这篇论文为主，探讨 Transformer 在大语言模型中损失值 Loss 对模型架构、模型大小、算力资源以及用于训练过程的数据这些因素的依赖关系。结尾将会辅以其他研究成果，介绍影响 LLM 预训练效果的重要因素。
 

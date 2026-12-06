@@ -4,8 +4,7 @@
 
 **当大模型从生成一个正确的答案，演进到通过多轮环境交互完成一个复杂任务时，强化学习的学习对象、奖励机制、优化目标和系统负载发生了什么根本变化？**
 
-
-## **二、3.8 在第三章中的定位**
+## 在第三章中的定位
 
 首先必须把前面几节的边界锁定。否则第三章会出现大量强化学习算法的重复介绍。
 
@@ -25,11 +24,13 @@
 
 3.8 不应该展开讲异步调度器如何实现，而应该解释为什么 Agentic RL 的算法特性迫使训练系统采用新的架构。
 
-## **三、整篇文章的核心技术演进主线**
+## 整篇文章的核心技术演进主线
 
 我建议不要按照论文发展的时间顺序来组织，而是按照**学习对象的变化**来展开。
 
 图 3.8-1：从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系。
+
+![从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系](images/ScreenShot_2026-12-06_000609_616@2x.png)
 
 这里有一个必须讲清楚的区别：
 
@@ -39,13 +40,15 @@
 
 真正发生变化的不是生成长度，而是环境状态参与了后续决策过程。
 
-#### **Reasoning RL：单轮生成**
+### Reasoning RL：单轮生成
 
-#### **Agentic RL：多轮闭环交互**
+### Agentic RL：多轮闭环交互
 
 图 3.8-2：单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别。
 
-# **四、3.8 完整章节 PLAN**
+![单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别](images/ScreenShot_2026-12-06_000644_098@2x.png)
+
+## 完整章节 PLAN
 
 建议保留原来的章节名称，不需要改成更复杂的标题。
 
@@ -53,18 +56,18 @@
 
 正文按照六个二级小节展开。
 
-| 正文小节             | 核心内容                                     | 建议篇幅 |
-| ---------------- | ---------------------------------------- | ---- |
-| Agentic RL 与环境交互 | POMDP、Action、Observation、Harness         | 15%  |
-| 多轮采样与轨迹表示        | Multi-turn Rollout、Trajectory、Loss Mask  | 20%  |
-| 环境奖励与长程信用分配      | Environment Reward、Credit Assignment     | 25%  |
-| 长轨迹策略优化          | Trajectory/Turn/Token-level Optimization | 15%  |
-| 自博弈与环境扩展         | Self-Play、Curriculum、Environment Scaling | 15%  |
-| 长轨迹学习的系统分析       | 计算、存储、等待、异步策略误差                          | 10%  |
+| 正文小节             | 核心内容 |
+| ---------------- | ---------------------------------------- |
+| Agentic RL 与环境交互 | POMDP、Action、Observation、Harness |
+| 多轮采样与轨迹表示        | Multi-turn Rollout、Trajectory、Loss Mask |
+| 环境奖励与长程信用分配      | Environment Reward、Credit Assignment |
+| 长轨迹策略优化          | Trajectory/Turn/Token-level Optimization |
+| 自博弈与环境扩展         | Self-Play、Curriculum、Environment Scaling |
+| 长轨迹学习的系统分析       | 计算、存储、等待、异步策略误差 |
 
-## **1. Agentic RL 与环境交互**
+### Agentic RL 与环境交互
 
-### **核心问题**
+#### 核心问题
 
 为什么传统的大模型 RL 训练范式无法充分解决真实环境中的复杂任务？
 
@@ -74,7 +77,7 @@
 
 这个过程中，不是所有信息都来自模型自身生成，环境会不断提供新的信息。
 
-### **重点知识**
+#### 重点知识
 
 引入 POMDP（Partially Observable Markov Decision Process，部分可观测马尔可夫决策过程）。
 
@@ -100,11 +103,13 @@
 
 这里不需要重复推导 MDP、Bellman Equation，这些内容属于 3.5。重点是将数学定义映射到真实的 Agent。
 
-### **补充一个重要概念：Agent Harness**
+#### 补充一个重要概念：Agent Harness
 
 我建议把 Harness 加入本节，但不单独展开成 Agent 架构教程。
 
 图 3.8-3：Policy、Harness 与 Environment 的逻辑关系。
+
+![Policy、Harness 与 Environment 的逻辑关系](images/ScreenShot_2026-12-06_000659_357@2x.png)
 
 这里需要让读者理解，Agent 的能力不完全等于模型参数中学到的能力。Harness 提供的工具、记忆、上下文组织和执行控制，也会改变策略能够获得的观测以及可执行的动作。
 
@@ -112,9 +117,9 @@
 
 这是一个非常值得写进系统教材的知识点。
 
-## **2. 多轮采样与轨迹表示**
+### 多轮采样与轨迹表示
 
-### **核心问题**
+#### 核心问题
 
 当 Rollout 不再只是一个 Response，而是包含多轮模型调用与环境交互时，RL 训练数据应该如何表示？
 
@@ -125,6 +130,8 @@
 环境观测
 
 图 3.8-4：Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作。
+
+![Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作](images/ScreenShot_2026-12-06_000709_687@2x.png)
 
 对于一条完整的轨迹：
 
@@ -140,7 +147,7 @@
 
 这是后续 Turn-level 与 Token-level 优化建立联系的数学基础。
 
-### **轨迹数据表示与 Loss Mask**
+#### 轨迹数据表示与 Loss Mask
 
 这是原大纲缺失、但我认为必须补充的内容。
 
@@ -164,11 +171,9 @@ AReaL 的 Agentic RL 文档也特别指出，高层 Agent 框架往往只暴露�
 
 AReaL Documentation+1
 
-
-
 因此，**Agentic RL 的数据结构不应该被简单理解为一条超长的 Token Sequence。**
 
-### **本节需要覆盖的模型类型**
+#### 本节需要覆盖的模型类型
 
 | 模型类型                   | Action 的表现形式      | Environment |
 | ---------------------- | ----------------- | ----------- |
@@ -182,11 +187,9 @@ Dense 和 MoE 主要改变计算与系统成本，而不是 POMDP 的基本定�
 
 Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把自回归 Token-level GRPO 公式套用到扩散生成过程。这里建立统一认知即可，具体的扩散模型 RL 算法留在 3.6。
 
-## **3. 环境奖励与长程信用分配**
+### 环境奖励与长程信用分配
 
-**这是整篇 3.8 最重要的小节，建议占据约四分之一的篇幅。**
-
-### **核心问题**
+#### 核心问题
 
 一个 Agent 经过 20 轮交互最终成功完成任务，如何判断其中哪些动作真正促进了任务完成，哪些动作是无效探索，哪些动作实际上阻碍了任务？
 
@@ -196,7 +199,9 @@ Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把
 
 图 3.8-5：稀疏终局奖励与长程信用分配问题。
 
-### **需要讲解的四种奖励与信用分配机制**
+![稀疏终局奖励与长程信用分配问题](images/ScreenShot_2026-12-06_000724_290@2x.png)
+
+#### 需要讲解的四种奖励与信用分配机制
 
 | 方法                             | 核心思想                    | 局限性              |
 | ------------------------------ | ----------------------- | ---------------- |
@@ -217,7 +222,7 @@ Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把
 
 通过不同粒度的 Advantage，建立从任务成功到局部策略更新的联系。
 
-### **建议重点引入的代表性工作**
+#### 建议重点引入的代表性工作
 
 不需要堆积大量新算法。我建议主讲以下三条技术路线：
 
@@ -233,27 +238,23 @@ GiGPO 在完整轨迹的相对优势之外，进一步利用相同或可匹配�
 
 personal.ntu.edu.sg+1
 
-
-
 2026 年的研究也在进一步探索多时间尺度的环境反馈、Turn-level Clipping 和更稳定的多轮探索。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv+2
 
-
-
 这说明从 Sequence-level RL 向更细粒度的 Agentic RL 优化演进，已经成为一个值得长期关注的方向。但不意味着某一种信用分配算法已经成为统一标准。
 
-## **4. 长轨迹策略优化**
+### 长轨迹策略优化
 
-### **核心问题**
+#### 核心问题
 
 在获得不同粒度的 Advantage 后，应该如何优化 Agent 的策略？
 
 3.6 已经介绍了 PPO、GRPO、GSPO、DAPO 等算法，因此这里不需要重新推导，而是重点讨论这些算法在长轨迹场景中的适用性与局限性。
 
-### **三种优化粒度**
+#### 三种优化粒度
 
 **Trajectory-level Optimization**
 
@@ -268,6 +269,8 @@ arXiv+2
 对模型生成的 Token 分配细粒度优化信号
 
 图 3.8-6：不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage。
+
+![不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage](images/ScreenShot_2026-12-06_000737_309@2x.png)
 
 需要讲清楚两个容易混淆的问题：
 
@@ -301,7 +304,7 @@ arXiv+2
 
 最终让读者理解：**Agentic RL 不仅要学习如何完成任务，也可以学习如何以合理的计算成本完成任务。**
 
-### **代表性算法选择**
+#### 代表性算法选择
 
 - RAGEN / StarPO：轨迹级策略优化与多轮 Agent 训练行为。
 - GiGPO：轨迹级与步骤级联合优势估计。
@@ -314,9 +317,7 @@ RAGEN 在 2025 年提出 StarPO 框架，并专门研究多轮强化学习中的
 
 arXiv+1
 
-
-
-## **5. 自博弈与环境扩展**
+### 自博弈与环境扩展
 
 我建议将原来的 Self-Play 小节进行较大幅度的扩展。
 
@@ -324,7 +325,7 @@ arXiv+1
 
 传统的大模型预训练通过扩大语料、模型参数和计算量提升能力，而 Agentic RL 还可以通过扩大可交互环境、任务分布和有效经验提升学习能力。
 
-### **从 Data Scaling 到 Environment Scaling**
+#### 从 Data Scaling 到 Environment Scaling
 
 | 扩展维度                | 扩展对象           |
 | ------------------- | -------------- |
@@ -338,7 +339,9 @@ arXiv+1
 
 图 3.8-7：环境扩展与自演进学习闭环。
 
-### **建议覆盖的四类技术**
+![环境扩展与自演进学习闭环](images/ScreenShot_2026-12-06_000749_621@2x.png)
+
+#### 建议覆盖的四类技术
 
 | 技术                    | 核心思想                | 重要程度 |
 | --------------------- | ------------------- | ---- |
@@ -349,7 +352,7 @@ arXiv+1
 
 其中 Self-Play 可以从传统的对抗式自博弈，扩展到 Proposer-Solver、Teacher-Student 等机制。
 
-### **建议纳入的新研究**
+#### 建议纳入的新研究
 
 **Absolute Zero（2025）**：通过模型自主提出任务和求解任务，利用代码执行环境进行验证，构建自博弈强化学习闭环。它属于自生成任务的 RLVR 范式，不一定都是长程 Agentic RL，但非常适合用来解释任务扩展。
 
@@ -357,15 +360,11 @@ arXiv+1
 
 arXiv+1
 
-
-
 **Agent0（2025—2026）**：将自演进学习进一步扩展到工具集成推理，其相关研究还覆盖视觉语言模型。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv+1
-
-
 
 这些研究比单独介绍早期 Adversarial Language Game 更符合 LLMSys 面向未来的定位。
 
@@ -377,7 +376,7 @@ arXiv+1
 
 这样也能够自然衔接 3.7 中的奖励失效与探索问题。
 
-## **6. 长轨迹学习的系统分析**
+### 长轨迹学习的系统分析
 
 这一节不宜过长，但必须写得有计算、有量化分析，而不是简单罗列系统挑战。
 
@@ -388,7 +387,7 @@ arXiv+1
 
 在相同的 Agent 环境与交互任务下，建立统一的计算案例。
 
-### **6.1 多轮轨迹的 Token 成本**
+#### 多轮轨迹的 Token 成本
 
 假设一个 Coding Agent：
 
@@ -431,7 +430,7 @@ arXiv+1
 
 这恰好是 LLMSys 与普通 Agentic RL 教程应该拉开差距的地方。
 
-### **6.2 Dense 与 MoE 的计算成本**
+#### Dense 与 MoE 的计算成本
 
 采用简化的参数矩阵计算量估算：
 
@@ -454,7 +453,7 @@ arXiv+1
 
 **MoE 的激活计算量可能较低，但总参数存储、专家通信、训练与推理权重同步成本可能显著增加。**
 
-### **6.3 环境等待与异步策略更新**
+#### 环境等待与异步策略更新
 
 单条轨迹的执行时间可以表示为：
 
@@ -464,7 +463,7 @@ arXiv+1
 
 如果大量 Agent 并发执行，环境等待、轨迹长度差异和任务执行速度差异，将导致同步 Rollout 的长尾问题。
 
-#### **同步 Rollout 与异步 Rollout 示意**
+#### 同步 Rollout 与异步 Rollout 示意
 
 轨迹执行
 
@@ -473,6 +472,8 @@ arXiv+1
 策略更新
 
 图 3.8-8：轨迹长尾、同步等待与异步训练的关系。非实测性能数据。
+
+![轨迹长尾、同步等待与异步训练的关系。非实测性能数据](images/ScreenShot_2026-12-06_000804_741@2x.png)
 
 但异步执行又会产生新的算法问题，即 Policy Staleness。
 
@@ -490,79 +491,23 @@ AReaL 的研究就是通过异步生成与训练解耦，并结合 Staleness Con
 
 arXiv+1
 
-
-
 至于具体的异步队列、权重更新、轨迹切分和资源调度，则交给第 13 章、第 15 章。
 
-# **五、贯穿模型的统一交互仿真**
+## 贯穿模型的统一交互仿真
 
 建议 3.8 整篇文章始终使用同一个 Coding Agent 案例，而不是每个小节都重新构造案例。
 
 下面是这个案例可采用的简化交互仿真，用于理解交互轮数、环境等待与采样规模之间的关系。
 
-### **Agentic RL 长轨迹成本仿真**
+### Agentic RL 长轨迹成本仿真
 
-50B Dense500B-A40 MoE
+![20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](images/ScreenShot_2026-12-06_000815_834@2x.png)
 
-环境交互轮数
-
-20 轮
-
-每轮生成 Token
-
-512
-
-每轮环境返回 Token
-
-1,024
-
-每轮环境等待
-
-2 秒
-
-Rollout Group Size
-
-16
-
-单轨迹生成 Token
-
-# **10,240**
-
-最终上下文 Token
-
-# **32,768**
-
-单轨迹环境等待
-
-# **40 s**
-
-全组生成 Token
-
-# **163,840**
-
-单轨迹生成计算量
-
-# **1.024 PFLOP**
-
-全组生成计算量
-
-# **16.384 PFLOP**
-
-**累计 Prefill Token 处理量**
-
-无前缀缓存复用
-
-332,800
-
-理想前缀缓存复用
-
-21,504
-
-理论累计 Prefill Token 处理量差异：15.48 倍。不等价于实际推理加速比。恢复默认仿真配置
+理论累计 Prefill Token 处理量差异：15.48 倍。不等价于实际推理加速比。
 
 建议将以上仿真逻辑在正式正文中转化为 Python 示例，让读者能够自行修改轨迹长度、环境返回长度、并发数量和模型配置。
 
-# **六、建议补充的 reference.md**
+## 建议补充的 reference.md
 
 现有参考资料不需要全部推翻，但需要按新结构重新组织。
 
@@ -587,11 +532,9 @@ P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主�
 
 特别是 2026 年的新研究，建议在正式生成 reference.md 时进一步核实论文版本、实验条件与技术细节，不宜仅依据摘要将其确定为教材的核心算法。
 
-# **七、最终建议锁定的 PLAN**
+## 最终建议锁定的 PLAN
 
 下面是可以直接用于后续 LLMSys Writing 流程的精简版本。
-
-# 3.8 Agentic RL 与长轨迹学习
 
 **大纲范围**　交互式强化学习：POMDP、Policy、Agent Harness、Environment；多轮采样：Multi-turn Rollout、Trajectory Representation、Action Masking；长程信用分配：Environment Reward、Hierarchical Credit Assignment；长轨迹优化：Trajectory-level、Turn-level、Token-level Optimization、Budget-aware RL；能力扩展：Self-Play、Self-Curriculum、Environment Scaling；系统约束：Context Growth、Environment Latency、Policy Staleness。
 
@@ -599,21 +542,21 @@ P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主�
 
 **贯穿模型写作切入点**　使用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，在统一的 Coding Agent 环境下构建多轮交互轨迹，分析模型生成 Token、环境观测 Token、上下文增长、信用分配、Prefill 复用、环境等待与异步策略版本偏差。补充 VLM、Diffusion Policy 与 VLA 的动作表示差异。
 
-## Agentic RL 与环境交互
+### Agentic RL 与环境交互
 
 - 从 Reasoning RL 到 Agentic RL
 - POMDP 与交互历史
 - Policy、Harness、Environment
 - 语言、多模态与连续动作策略
 
-## 多轮采样与轨迹表示
+### 多轮采样与轨迹表示
 
 - Multi-turn Rollout
 - Token、Action、Turn、Trajectory
 - 轨迹数据结构与 Action Masking
 - Context Growth、Termination、Policy Version
 
-## 环境奖励与长程信用分配
+### 环境奖励与长程信用分配
 
 - Environment Reward 与 Outcome Reward
 - Process Reward 与奖励稀疏性
@@ -621,14 +564,14 @@ P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主�
 - Hierarchical Credit Assignment
 - GiGPO、Agent Lightning
 
-## 长轨迹策略优化
+### 长轨迹策略优化
 
 - Trajectory-level、Turn-level、Token-level Optimization
 - RAGEN 与 StarPO
 - 长度归一化与交互轮数偏差
 - Budget-aware RL 与 Termination Learning
 
-## 自博弈与环境扩展
+### 自博弈与环境扩展
 
 - Self-Play 与 Proposer-Solver
 - Self-Curriculum 与任务难度
@@ -636,7 +579,7 @@ P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主�
 - Absolute Zero、Agent0
 - 多智能体学习与环境泛化
 
-## 长轨迹学习的系统分析
+### 长轨迹学习的系统分析
 
 - 多轮轨迹计算量与 Token 成本
 - Dense 与 MoE 的计算和存储差异
@@ -644,11 +587,11 @@ P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主�
 - Environment Latency 与 Rollout 长尾
 - Async Rollout 与 Policy Staleness
 
-## 本节小结
+### 本节小结
 
 从答案级优化到环境交互式策略学习，Agentic RL 将强化学习的对象扩展到跨轮次、跨动作和跨环境的任务轨迹。长程信用分配、环境扩展与计算成本约束共同决定 Agent 的学习效率，并推动训练、推理和环境执行系统的协同演进。
 
-## 关联章节
+### 关联章节
 
 - 3.5 强化学习基础
 - 3.6 大模型 RL 算法
@@ -656,7 +599,7 @@ P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主�
 - 13.7 RL 训练与长轨迹优化
 - 15.8 Agentic RL 系统
 
-# **八、最终评审**
+## 最终评审
 
 从长期来看，我认为 3.8 最值得写好的不是某一个新的 RL 算法，而是以下三个具有持续价值的基础认知：
 

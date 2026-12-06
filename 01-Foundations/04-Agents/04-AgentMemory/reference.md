@@ -22,15 +22,19 @@
 
 图 4.4-1：从上下文压缩到自适应记忆与经验学习的技术演进。各机制可以并存，并非严格替代关系。
 
+![从上下文压缩到自适应记忆与经验学习的技术演进。各机制可以并存，并非严格替代关系](images/ScreenShot_2026-12-06_093146_299@2x.png)
+
 这条演进主线既能够覆盖传统 Memory 的基本知识，又能够自然引入 A-MEM、ACE、ReasoningBank、Memory-R1、Mem-α、MemSkill 等近年来的技术发展。
 
-## **二、与其他章节的知识边界**
+## 与其他章节的知识边界
 
-### **2.1 与第三章：后训练与模型学习**
+### 与第三章：后训练与模型学习
 
 第三章和 4.4 都会涉及学习、反馈、经验迁移和能力提升，但两者的学习对象不同。
 
 图 4.4-2：参数学习与非参数经验学习的区别
+
+![参数学习与非参数经验学习的区别](images/ScreenShot_2026-12-06_093203_192@2x.png)
 
 第三章重点讨论：
 
@@ -44,7 +48,9 @@
 
 需要特别说明，Memory Manager 本身可以通过强化学习训练，因此两者并非完全割裂。但是 4.4 主要解释训练后的 Memory Manager 如何工作、如何选择操作，以及如何改变记忆状态，不再展开 PPO、GRPO、RLVR、Credit Assignment 等第三章的算法原理。
 
-### **2.2 与第四章及后续系统章节**
+### 与第四章及后续系统章节
+
+![上下文构建、任务执行和长期经验更新的关系](images/ScreenShot_2026-12-06_080544_638@2x.png)
 
 | 关联内容             | 4.4 应该讲什么                 | 不应该重复什么                         |
 | ---------------- | ------------------------- | ------------------------------- |
@@ -61,18 +67,18 @@
 
 本节真正应该重点研究的是 Memory 的语义和行为变化，而不是 Agent Runtime 的持久化机制。
 
-## **三、建议采用的整体章节结构**
+## 建议采用的整体章节结构
 
 建议最终安排六个正文小节。
 
-| 正文小节        | 核心技术问题                 | 建议篇幅 |
-| ----------- | ---------------------- | ---- |
-| 记忆架构与运行机制   | Memory 如何进入 Agent 计算闭环 | 15%  |
-| 记忆构造与动态管理   | Memory 如何增删改查、关联与演进    | 25%  |
-| 经验反思与推理学习   | 如何从历史轨迹提炼行动策略          | 20%  |
-| 技能抽象与经验迁移   | 如何将经验转化为可执行能力          | 15%  |
-| 自适应记忆与持续演进  | 如何学习记忆管理策略本身           | 15%  |
-| 记忆系统仿真与性能分析 | 如何评价记忆收益和系统成本          | 10%  |
+| 正文小节        | 核心技术问题 |
+| ----------- | ---------------------- |
+| 记忆架构与运行机制   | Memory 如何进入 Agent 计算闭环 |
+| 记忆构造与动态管理   | Memory 如何增删改查、关联与演进 |
+| 经验反思与推理学习   | 如何从历史轨迹提炼行动策略 |
+| 技能抽象与经验迁移   | 如何将经验转化为可执行能力 |
+| 自适应记忆与持续演进  | 如何学习记忆管理策略本身 |
+| 记忆系统仿真与性能分析 | 如何评价记忆收益和系统成本 |
 
 这里有一个写作上的关键要求：**每个小节至少完整拆解一个真实系统或论文的实现机制，不能仅仅介绍技术概念和罗列论文。**
 
@@ -82,19 +88,19 @@
 
 数学分析、代码和可视化应该融入各个小节，而不是全部堆积到最后的仿真部分。
 
-## **四、正文小节一：记忆架构与运行机制**
-
-### **4.1 写作目标**
+## 记忆架构与运行机制
 
 从读者容易理解的 Context Compression 出发，逐步解释为什么 Agent 需要独立的 Memory Runtime，以及这个 Runtime 到底是如何实现的。
 
-不建议一开始就花大量篇幅介绍人类的记忆分类和认知科学，而是先讲一个真实的大模型系统问题。
+建议先讲一个真实的大模型系统问题。
 
-### **4.2 从上下文压缩到长期记忆**
+![无持久记忆与有长期记忆的 Agent 的跨任务对照](images/ScreenShot_2026-12-06_080614_983@2x.png)
 
 建议按照五种架构逐步展开。
 
 图 4.4-3：五种记忆使用架构的变化，重点展示模型输入和外部状态如何逐渐解耦。
+
+![五种记忆使用架构的变化，重点展示模型输入和外部状态如何逐渐解耦](images/ScreenShot_2026-12-06_093217_313@2x.png)
 
 | 架构                  | 如何实现            | 主要局限         |
 | ------------------- | --------------- | ------------ |
@@ -108,9 +114,9 @@
 
 同时，压缩后的历史只是原始信息的一种近似表示，不意味着模型原生 Context Window 变长，而是系统能够有效处理更长的累计交互历史。
 
-### **4.3 建立统一的 Memory Runtime**
-
 图 4.4-4：Agent Memory Runtime 参考架构。模型执行、记忆控制和记忆存储彼此解耦。
+
+![Agent Memory Runtime 参考架构。模型执行、记忆控制和记忆存储彼此解耦](images/ScreenShot_2026-12-06_093238_746@2x.png)
 
 建议明确划分五个模块：
 
@@ -123,8 +129,6 @@
 | Memory Retriever  | 选择对当前任务有帮助的历史记忆   |
 
 Memory Manager 与 Memory Controller 在简单系统中可以是同一个模块，但在学习式记忆系统中可以进一步拆分。
-
-### **4.4 统一数学表达**
 
 对于第 \\(t\\) 个任务的第 \\(k\\) 个执行步骤：
 
@@ -152,9 +156,9 @@ Memory Manager 与 Memory Controller 在简单系统中可以是同一个模块�
 
 例如，Mem0 重点是 \\(\mathcal U\\)，A-MEM 同时涉及记忆结构和 \\(\mathcal U\\)，ReasoningBank 重点是从 \\(\tau\\) 与 \\(r\\) 提炼经验，而 Memory-R1 和 MemSkill 则重点研究 \\(\mu\_\phi\\)。
 
-### **4.5 记忆类型与数据结构**
+![工作记忆与情景、语义、程序记忆的关系](images/ScreenShot_2026-12-06_080625_537@2x.png)
 
-Working、Episodic、Semantic、Procedural Memory 仍然应该介绍，但压缩篇幅，重点讲各自的数据表示形式。
+Working、Episodic、Semantic、Procedural Memory 重点介绍各自的数据表示形式。
 
 | 记忆类型       | 具体数据结构                   | 例子          |
 | ---------- | ------------------------ | ----------- |
@@ -167,15 +171,13 @@ Checkpoint 作为 Working Memory 和 Task State 的持久化机制，在这里�
 
 **核心参考资料：** MemGPT、Generative Agents、Anthropic Context Engineering、Letta 的可编辑记忆机制。
 
-## **五、正文小节二：记忆构造与动态管理**
+## 记忆构造与动态管理
 
-### **5.1 写作目标**
-
-这是整篇文章的第一个核心技术小节，应该投入最多篇幅。
+### 写作目标
 
 重点不是介绍 Agent 有一个 Memory Store，而是让读者能够看懂、甚至实现一个 Memory Manager。
 
-### **5.2 Memory Item 的实际数据结构**
+### Memory Item 的实际数据结构
 
 建议先定义一个贯穿全文的 Memory Item。
 
@@ -217,7 +219,9 @@ relations:
 
 没有这些属性，后续很难实现高质量的更新、冲突处理和经验迁移。
 
-### **5.3 Memory 的核心操作**
+### Memory 的核心操作
+
+![写入、巩固、遗忘、检索和更新组成的记忆生命周期](images/ScreenShot_2026-12-06_080732_191@2x.png)
 
 | 操作          | 记忆状态变化           | 代表性技术          |
 | ----------- | ---------------- | -------------- |
@@ -242,7 +246,7 @@ def apply_operation(memory, operation):    op = operation["type"]    mid = opera
 
 这就是后面 Memory-R1、Mem-α、MemSkill 所研究的问题。
 
-### **5.4 真实案例一：Mem0——事实提取与冲突更新**
+### 真实案例一：Mem0——事实提取与冲突更新
 
 重点介绍 Mem0 的信息提取、相关记忆检索、记忆操作判断和外部存储流程。
 
@@ -260,7 +264,9 @@ def apply_operation(memory, operation):    op = operation["type"]    mid = opera
 
 例如 T2 中“新服务使用 Go”，并不意味着旧服务已经不再使用 Python。Memory Manager 必须理解信息的适用范围。
 
-### **5.5 真实案例二：A-MEM——动态关联与记忆结构演进**
+### 真实案例二：A-MEM——动态关联与记忆结构演进
+
+![线性历史、层次化摘要与动态图记忆的结构对照](images/ScreenShot_2026-12-06_080742_681@2x.png)
 
 [A-MEM](https://arxiv.org/abs/2502.12110?utm_source=chatgpt.com) 的核心技术不只是向量检索，而是允许新记忆的加入触发已有记忆的关联及属性更新。
 
@@ -270,11 +276,13 @@ Note Construction → Neighbor Retrieval → Link Generation → Memory Evolutio
 
 图 4.4-5：新记忆 M6 加入后，旧记忆 M2、M3 的属性发生改变，同时增加新的记忆关联。根据 A-MEM 思想重新绘制的教学示意。
 
+![新记忆 M6 加入后，旧记忆 M2、M3 的属性发生改变，同时增加新的记忆关联。根据 A-MEM 思想重新绘制的教学示意](images/ScreenShot_2026-12-06_093300_084@2x.png)
+
 这一节可以直接分析节点的 Keywords、Tags、Contextual Description、Embedding 和 Links 如何随新记忆发生变化。
 
 建议增加一个小规模 Python 图结构实验，使用 NetworkX 将 Memory Store 中的节点与边动态可视化。
 
-### **5.6 真实案例三：Zep / Graphiti——时序记忆与事实失效**
+### 真实案例三：Zep / Graphiti——时序记忆与事实失效
 
 [Zep / Graphiti](https://github.com/getzep/graphiti?utm_source=chatgpt.com) 适合讲解新旧事实冲突的问题。
 
@@ -282,11 +290,13 @@ Note Construction → Neighbor Retrieval → Link Generation → Memory Evolutio
 
 图 4.4-6：时序记忆保留历史有效区间，临时测试事件不会自动覆盖当前生产环境事实。
 
+![时序记忆保留历史有效区间，临时测试事件不会自动覆盖当前生产环境事实](images/ScreenShot_2026-12-06_093310_789@2x.png)
+
 重点介绍 `valid_at`、`invalid_at`、`created_at` 等时间属性，以及为什么事实失效不等于物理删除。
 
 这一部分能够解决实际 Agent 中非常常见的问题：同一条知识在不同时间可能具有不同的正确答案。
 
-### **5.7 新增案例：Memora——如何兼顾记忆抽象与原始细节**
+### 新增案例：Memora——如何兼顾记忆抽象与原始细节
 
 这次重新核对最新研究时，我发现微软在 ICML 2026 发表的 **Memora: A Harmonic Memory Representation Balancing Abstraction and Specificity** 也非常值得加入。
 
@@ -295,8 +305,6 @@ Note Construction → Neighbor Retrieval → Link Generation → Memory Evolutio
 [image](https://www.google.com/s2/favicons?domain=https://www.microsoft.com\&sz=32)
 
 Microsoft Research
-
-
 
 建议将它与 Context Compression 对比：
 
@@ -310,9 +318,9 @@ Microsoft Research
 
 另外，需要注意微软的 Memora 记忆系统与 2026 年同名的 Memora 长期记忆 Benchmark 是不同研究，正文中应该使用完整论文标题避免混淆。
 
-## **六、正文小节三：经验反思与推理学习**
+## 经验反思与推理学习
 
-### **6.1 写作目标**
+### 写作目标
 
 前面解决的是如何正确记住信息，这一节开始解决：
 
@@ -322,11 +330,13 @@ Microsoft Research
 
 这里不需要讲完整的强化学习训练流程，重点是如何在模型参数不变的情况下进行运行时经验学习。
 
-### **6.2 从执行轨迹到经验记忆**
+### 从执行轨迹到经验记忆
 
 建议使用软件部署 Agent 作为贯穿案例。
 
 图 4.4-7：通过成功与失败轨迹构造候选经验。候选经验还需要验证，不能仅凭轨迹相关性推断因果关系。
+
+![通过成功与失败轨迹构造候选经验。候选经验还需要验证，不能仅凭轨迹相关性推断因果关系](images/ScreenShot_2026-12-06_093322_134@2x.png)
 
 定义统一轨迹：
 
@@ -351,15 +361,19 @@ Microsoft Research
 
 四者不能混为一谈。
 
-### **6.3 Reflexion 与 ExpeL：经验学习的基本机制**
+### Reflexion 与 ExpeL：经验学习的基本机制
+
+![成功与失败轨迹经评价反思后转为可复用经验](images/ScreenShot_2026-12-06_080751_679@2x.png)
 
 [Reflexion](https://arxiv.org/abs/2303.11366?utm_source=chatgpt.com) 重点讲语言反馈如何进入 Episodic Memory，并改善后续尝试。
 
 [ExpeL](https://arxiv.org/abs/2308.10144?utm_source=chatgpt.com) 则重点讲跨任务经验提取，尤其是如何从成功与失败案例中归纳可迁移的规则。
 
-这两篇作为技术基础，建议合计控制在本小节 20%—25% 的篇幅。
+这两篇作为技术基础。
 
-### **6.4 ReasoningBank：成功与失败经验的构造**
+### ReasoningBank：成功与失败经验的构造
+
+![ReasoningBank 从成功与失败轨迹构建推理记忆](images/ScreenShot_2026-12-06_093335_330@2x.png)
 
 [ReasoningBank](https://arxiv.org/abs/2509.25140?utm_source=chatgpt.com) 应该作为本小节的重点案例。
 
@@ -411,7 +425,7 @@ content: >
 
 需要注意，更多探索轨迹并不必然产生更好的记忆，关键仍然是反馈质量、轨迹评价和经验筛选。
 
-### **6.5 ACE：从整体重写到增量记忆更新**
+### ACE：从整体重写到增量记忆更新
 
 [Agentic Context Engineering](https://arxiv.org/abs/2510.04618?utm_source=chatgpt.com) 应当重点讲三个技术问题：
 
@@ -421,6 +435,8 @@ content: >
 
 图 4.4-8：整体重写可能丢失有效信息；增量更新以记忆条目为单位维护原有内容。教学示意，并不表示增量更新一定只增不减。
 
+![整体重写可能丢失有效信息；增量更新以记忆条目为单位维护原有内容。教学示意，并不表示增量更新一定只增不减](images/ScreenShot_2026-12-06_093345_940@2x.png)
+
 重点介绍 Generator、Reflector、Curator 三个角色，以及增量 Delta 的生成、合并和维护过程。
 
 在这个部分可以加入一个非常有价值的仿真实验：
@@ -429,7 +445,7 @@ content: >
 
 相比单纯分析输入 Token，这个实验更加贴近 Memory 的核心问题。
 
-### **6.6 Dynamic Cheatsheet：经验可以是代码和算法**
+### Dynamic Cheatsheet：经验可以是代码和算法
 
 [Dynamic Cheatsheet](https://github.com/suzgunmirac/dynamic-cheatsheet?utm_source=chatgpt.com) 作为本小节最后一个案例。
 
@@ -444,9 +460,9 @@ content: >
 
 通过这个案例自然过渡到下一节的 Procedural Memory 与 Skill Learning。
 
-## **七、正文小节四：技能抽象与经验迁移**
+## 技能抽象与经验迁移
 
-### **7.1 写作目标**
+### 写作目标
 
 这一节要解决的是：Agent 如何从“知道应该怎么做”，进一步变成“能够复用一套经过验证的操作能力”。
 
@@ -462,9 +478,11 @@ content: >
 
 这一部分应该重点关注 Procedural Memory 如何形成，而不是再次介绍 Skill 的定义和调用协议。
 
-### **7.2 从多次执行轨迹中抽象技能**
+### 从多次执行轨迹中抽象技能
 
 图 4.4-9：多条任务轨迹经过抽象与验证，形成可复用的 Procedural Memory。
+
+![多条任务轨迹经过抽象与验证，形成可复用的 Procedural Memory](images/ScreenShot_2026-12-06_093359_737@2x.png)
 
 统一定义技能：
 
@@ -478,7 +496,7 @@ content: >
 
 这样就能够从数学、数据结构和执行机制三个维度解释 Skill Memory。
 
-### **7.3 Voyager：从环境交互中构建可执行技能**
+### Voyager：从环境交互中构建可执行技能
 
 [Voyager](https://arxiv.org/abs/2305.16291?utm_source=chatgpt.com) 虽然是 2023 年的研究，但仍然值得保留，因为它提供了非常直观的技能学习机制。
 
@@ -494,17 +512,17 @@ Agent 在 Minecraft 环境中不断探索，从简单任务逐步扩展到更复
 
 图 4.4-10：基础技能可以被检索和组合，支持更复杂的任务。根据 Voyager 技能组合思想构造的示意图，不是原论文的技能依赖图。
 
+![基础技能可以被检索和组合，支持更复杂的任务。根据 Voyager 技能组合思想构造的示意图，不是原论文的技能依赖图](images/ScreenShot_2026-12-06_093411_354@2x.png)
+
 同时引入 [Agent Workflow Memory](https://arxiv.org/abs/2409.07429?utm_source=chatgpt.com)，将技能抽象从具身环境拓展到通用 Web Agent 与工作流执行。
 
-### **7.4 Zep Agent Skills：生产环境中的经验技能化**
+### Zep Agent Skills：生产环境中的经验技能化
 
 2026 年 11 月 1 日发布的预印本 [Learning by Doing: Autonomously Compiling and Curating Agent Skills from Verified Traces](https://arxiv.org/abs/2611.01386?utm_source=chatgpt.com)，是目前非常适合本书的工程案例。其对应产品于 11 月 5 日发布，重点是将经过验证的 Agent 执行轨迹转化为可维护的技能。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv+1
-
-
 
 建议详细拆解五个阶段。
 
@@ -572,11 +590,13 @@ status: active
 
 图 4.4-12：技能库的新增、更新、版本演进与退休过程。
 
+![技能库的新增、更新、版本演进与退休过程](images/ScreenShot_2026-12-06_093429_424@2x.png)
+
 需要明确，这种 Teacher-Executor 技能复用不等于第三章的知识蒸馏。前者主要通过外部程序性记忆传递能力，后者通常通过训练改变学生模型参数。
 
-## **八、正文小节五：自适应记忆与持续演进**
+## 自适应记忆与持续演进
 
-### **8.1 写作目标**
+### 写作目标
 
 这是本节最前沿的部分，也是区别于普通 Agent Memory 教程的关键。
 
@@ -594,15 +614,15 @@ status: active
 
 图 4.4-13：从人工设计记忆规则，到学习记忆控制策略，再到记忆管理技能的持续演进。
 
-### **8.2 Memory-R1：学习记忆操作策略**
+![从人工设计记忆规则，到学习记忆控制策略，再到记忆管理技能的持续演进](images/ScreenShot_2026-12-06_093438_285@2x.png)
+
+### Memory-R1：学习记忆操作策略
 
 [Memory-R1](https://arxiv.org/abs/2508.19828?utm_source=chatgpt.com) 将记忆管理和记忆使用划分为 Memory Manager 与 Answer Agent 两个部分，通过结果反馈学习 ADD、UPDATE、DELETE、NOOP 等结构化操作。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv
-
-
 
 这里重点介绍它的状态、动作和反馈机制，而不是重新讲强化学习算法。
 
@@ -634,7 +654,7 @@ D. NOOP
 
 这个例子非常适合说明为什么 Memory Management 本质上也是一个决策问题。
 
-### **8.3 Mem-α：学习如何构造高质量记忆**
+### Mem-α：学习如何构造高质量记忆
 
 [Mem-α](https://arxiv.org/abs/2509.25911?utm_source=chatgpt.com) 进一步通过下游问答结果评价 Memory Construction，让模型学习如何处理连续输入、提取信息及更新不同类型的记忆。
 
@@ -644,8 +664,6 @@ D. NOOP
 
 arXiv
 
-
-
 建议重点分析优化目标：
 
 \\[ \max\_\phi \mathbb E\left[ Q\_{\mathrm{task}}(M_T) -\lambda C\_{\mathrm{memory}} \right] \\]
@@ -654,7 +672,7 @@ arXiv
 
 核心问题是：不能仅根据摘要是否简洁评价 Memory 的好坏，而应该根据最终任务能否正确使用记忆来评价它。
 
-### **8.4 MemSkill：记忆管理技能本身的演进**
+### MemSkill：记忆管理技能本身的演进
 
 [MemSkill](https://arxiv.org/abs/2602.02474?utm_source=chatgpt.com) 于 2026 年 2 月发布，其研究对象进一步从固定记忆操作转向可学习、可演进的记忆管理技能。
 
@@ -662,9 +680,9 @@ arXiv
 
 arXiv
 
-
-
 图 4.4-14：MemSkill 的 Controller、Executor、Designer 与技能库演进机制。
+
+![MemSkill 的 Controller、Executor、Designer 与技能库演进机制](images/ScreenShot_2026-12-06_093450_234@2x.png)
 
 需要重点区分两种学习对象：
 
@@ -692,7 +710,9 @@ operations:
 
 这里真正值得强调的是，Agent 不仅积累任务经验，还可以积累如何管理任务经验的方法。
 
-### **8.5 多模态记忆：以 M3-Agent 为核心案例**
+### 多模态记忆：以 M3-Agent 为核心案例
+
+![文本、视觉和行动经验的通用多模态记忆表示](images/ScreenShot_2026-12-06_080813_510@2x.png)
 
 这次我建议补充一篇此前规划中缺少的重要论文：
 
@@ -704,11 +724,11 @@ M3-Agent 在线处理视频与音频流，构造 Episodic Memory 和 Semantic Me
 
 m3-agent.github.io+2
 
-
-
 这篇论文对于《大模型系统》非常重要，因为它将 Agent Memory 从纯文本历史拓展到了连续环境观测。
 
 图 4.4-15：多模态 Agent 从连续的视频与音频观测中构建事件记忆和语义记忆。
+
+![多模态 Agent 从连续的视频与音频观测中构建事件记忆和语义记忆](images/ScreenShot_2026-12-06_093501_108@2x.png)
 
 建议进一步扩展到以下应用，但不需要逐个展开成独立论文介绍。
 
@@ -726,11 +746,9 @@ m3-agent.github.io+2
 
 arXiv
 
+## 记忆系统仿真与性能分析
 
-
-## **九、正文小节六：记忆系统仿真与性能分析**
-
-### **9.1 仿真的整体设计**
+### 仿真的整体设计
 
 这次建议不再将仿真局限于 Memory Token、存储空间和检索延迟。
 
@@ -748,7 +766,7 @@ arXiv
 
 不能直接编造一条不断上升的成功率曲线来证明 Memory 的有效性。
 
-### **9.2 仿真实验一：Context Compression 与 Memory 架构**
+### 仿真实验一：Context Compression 与 Memory 架构
 
 **核心问题：** 如何在有限上下文窗口中处理持续增长的历史信息？
 
@@ -759,7 +777,9 @@ arXiv
 - Recursive Summary；
 - Hierarchical Memory。
 
-### **Memory 输入开销仿真**
+#### Memory 输入开销仿真
+
+![四种记忆架构的输入 Token 开销随历史任务数量变化](images/ScreenShot_2026-12-06_080823_705@2x.png)
 
 每轮新增历史 Token
 
@@ -783,13 +803,13 @@ Hierarchical Memory
 
 完整历史输入
 
-# **204,800**
+**204,800**
 
 Token
 
 层次化记忆输入
 
-# **8,192**
+**8,192**
 
 Token · 减少 96.0%
 
@@ -797,7 +817,7 @@ Token · 减少 96.0%
 
 同时增加累计 Prefill Token、外部记忆容量和摘要计算开销曲线，避免只展示单次模型输入。
 
-### **9.3 仿真实验二：Memory Mutation 与动态结构变化**
+### 仿真实验二：Memory Mutation 与动态结构变化
 
 **核心问题：** Agent 如何真正修改 Memory？
 
@@ -805,7 +825,7 @@ Token · 减少 96.0%
 
 下面是一个可以用于正文的交互式结构演示。
 
-### **Memory Mutation Simulator**
+#### Memory Mutation Simulator
 
 事件处理进度
 
@@ -831,15 +851,15 @@ ACTIVE
 
 有效记忆
 
-# **2**
+**2**
 
 失效记忆
 
-# **0**
+**0**
 
 总条目
 
-# **2**
+**2**
 
 上一事件下一事件
 
@@ -858,7 +878,7 @@ ACTIVE
 
 这一组实验应该作为全文最重要的可视化实验之一。
 
-### **9.4 仿真实验三：记忆更新与 Context Collapse**
+### 仿真实验三：记忆更新与 Context Collapse
 
 **核心问题：** 多次摘要和记忆重写后，原始知识是否逐渐丢失？
 
@@ -868,7 +888,7 @@ ACTIVE
 
 \\[ R(n)=p^n \\]
 
-### **重复记忆重写的信息保留率**
+#### 重复记忆重写的信息保留率
 
 单次重写保留率
 
@@ -880,19 +900,19 @@ ACTIVE
 
 重写 10 次后
 
-## **81.7%**
+**81.7%**
 
 期望保留率
 
 重写 50 次后
 
-## **36.4%**
+**36.4%**
 
 期望保留率
 
 重写 100 次后
 
-## **13.3%**
+**13.3%**
 
 期望保留率
 
@@ -902,7 +922,7 @@ ACTIVE
 
 随后可以使用真实模型对同一组事实进行重复摘要和增量更新，检验数学模型与真实行为之间的差异。
 
-### **9.5 仿真实验四：经验学习与技能复用**
+### 仿真实验四：经验学习与技能复用
 
 **核心问题：** 在固定基础模型权重时，Agent 能否通过历史经验减少重复探索？
 
@@ -927,7 +947,7 @@ ACTIVE
 
 绘制的核心曲线包括累计任务数量与成功率、平均执行步骤、重复错误次数、技能复用率和单位任务 Token 消耗。
 
-### **经验学习曲线的预期形态**
+#### 经验学习曲线的预期形态
 
 假设性实验设计示意，非实测数据
 
@@ -941,7 +961,7 @@ No MemoryRaw TrajectoryReasoning MemorySkill Library
 
 真实仿真应通过明确的状态转移规则或实际模型执行产生结果。
 
-### **9.6 仿真实验五：环境变化与负向经验迁移**
+### 仿真实验五：环境变化与负向经验迁移
 
 这是我认为不能缺少的一组实验。
 
@@ -954,7 +974,7 @@ No MemoryRaw TrajectoryReasoning MemorySkill Library
 
 观察不同 Memory Manager 如何识别、修正和淘汰旧经验。
 
-### **任务环境变化后的记忆适应过程**
+#### 任务环境变化后的记忆适应过程
 
 假设性趋势示意
 
@@ -978,9 +998,7 @@ No MemoryRaw TrajectoryReasoning MemorySkill Library
 
 arXiv
 
-
-
-### **9.7 仿真实验六：记忆收益与系统成本**
+### 仿真实验六：记忆收益与系统成本
 
 最后回到《大模型系统》的统一计算视角。
 
@@ -994,9 +1012,11 @@ arXiv
 
 最终评价指标采用单位成功任务成本：
 
+![任务成功率与归一化成本的教学 Pareto 图](images/ScreenShot_2026-12-06_080921_491@2x.png)
+
 \\[ C\_{\mathrm{success}}= \frac{\sum\_{i=1}^{N}C_i} {\sum\_{i=1}^{N}\mathbb 1[\mathrm{success}\_i]} \\]
 
-### **不同 Memory 架构的任务成本分解**
+#### 不同 Memory 架构的任务成本分解
 
 归一化成本示意，非真实模型性能
 
@@ -1054,7 +1074,7 @@ Decode
 
 Memory 可能降低未来任务的成本，却增加当前任务或后台处理的成本。因此应同时绘制累计成本曲线和 Memory 投资回收点。
 
-### **记忆学习的成本回收点**
+#### 记忆学习的成本回收点
 
 教学模型：构建初始记忆需要 200 单位成本；普通任务成本为 10，记忆增强任务成本为 6。
 
@@ -1066,9 +1086,9 @@ Memory 可能降低未来任务的成本，却增加当前任务或后台处理�
 
 这个成本回收模型很适合体现 Agent Memory 在持续运行场景中的系统价值。
 
-## **十、贯穿模型与贯穿案例设计**
+## 贯穿模型与贯穿案例设计
 
-### **10.1 LLMSys 贯穿模型**
+### LLMSys 贯穿模型
 
 沿用全书统一的 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE。
 
@@ -1084,6 +1104,8 @@ Memory 可能降低未来任务的成本，却增加当前任务或后台处理�
 | 任务环境              | 相同           | 相同              |
 
 建议进一步比较三种 Memory Manager 部署方式。
+
+![主模型、独立 Memory Manager 与分层 Controller 的架构对照](images/ScreenShot_2026-12-06_093529_344@2x.png)
 
 **架构 A：主模型管理记忆**
 
@@ -1131,7 +1153,7 @@ Shared Memory Store
 
 不过，50B Dense 和 500B-A40 MoE 是全书的教学贯穿模型。当前并没有可直接用于这些实验的真实模型权重，因此可以计算分析理论成本，但不能声称已经获得对应的实际任务成功率或端到端延迟。
 
-### **10.2 贯穿任务案例**
+### 贯穿任务案例
 
 建议使用一个主案例和一个多模态扩展案例，而不是每介绍一种论文就更换一种业务场景。
 
@@ -1153,7 +1175,7 @@ Shared Memory Store
 
 这样能够保证整篇文章具有连续的技术逻辑。
 
-## **十一、参考文献与技术资料规划**
+## 参考文献与技术资料规划
 
 建议 reference.md 围绕六个正文小节分别组织，不再简单堆积 Memory 相关论文。
 
@@ -1192,7 +1214,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 其余研究根据正文需要补充，不必每篇论文都占据独立段落。
 
-## **十二、图片与可视化规划**
+## 图片与可视化规划
 
 建议最终形成约 20 张核心图片，分散到正文各小节。
 
@@ -1223,11 +1245,9 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 所有定量仿真图建议通过 Python 生成。动态记忆结构使用 NetworkX，统计曲线使用 Matplotlib，必要时使用 Graphviz 生成技能依赖结构。仿真脚本、输入事件和结果数据均应可复现。
 
-## **十三、最终建议锁定的 PLAN**
+## 最终建议锁定的 PLAN
 
 下面这份可以直接作为 4.4 的新版 PLAN，后续据此组织 reference.md、main.md 和 images。
-
-# 4.4 Memory 与 Experience
 
 **大纲范围**　Agent Memory 架构、记忆表示与运行机制；Memory Construction、Write、Retrieve、Update、Link、Invalidate、Consolidate、Forget；历史轨迹评价、经验反思、Reasoning Memory、增量经验更新；Procedural Memory、技能抽象、技能验证与经验迁移；学习式 Memory Manager、Adaptive Memory、Memory Skill Evolution；多模态长期记忆、记忆一致性与系统成本分析。
 
@@ -1237,7 +1257,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **贯穿模型写作切入点**　基于 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，保持基础模型权重固定，构建独立 Memory Runtime。比较主模型管理记忆、轻量 Memory Manager 与分层 Memory Controller 等架构。以软件部署 Agent 为主案例、多模态视频编辑 Agent 为扩展案例，展示记忆的构造、增删改查、动态关联、经验反思、技能抽象、版本演进和环境适应。分析 Memory Token、记忆质量、重复推理、工具调用、存储读写、计算开销与单位成功任务成本。
 
-## 记忆架构与运行机制
+### 记忆架构与运行机制
 
 - 从 Full Context、Context Compression 到 Persistent Memory
 - Stateless Model 与 Stateful Agent
@@ -1250,7 +1270,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **写作重点**　通过真实数据流、模型调用和记忆状态说明 Agent Memory 如何运行，避免以人类记忆分类作为主要叙事结构。
 
-## 记忆构造与动态管理
+### 记忆构造与动态管理
 
 - Memory Item 的数据结构、来源、证据与适用范围
 - 选择性记忆写入与事实提取
@@ -1264,7 +1284,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **写作重点**　完整展示记忆条目如何新增、修改、关联、合并、失效和淘汰。给出真实系统接口、简化实现代码和 Memory Graph 动态结构变化。
 
-## 经验反思与推理学习
+### 经验反思与推理学习
 
 - Execution Trace 与 Outcome Evaluation
 - Reflection-based Learning
@@ -1279,7 +1299,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **写作重点**　从具体执行轨迹出发，展示原始历史如何形成可复用的行动策略，以及这些策略如何改变后续推理过程。
 
-## 技能抽象与经验迁移
+### 技能抽象与经验迁移
 
 - Episodic-to-Procedural Memory
 - Skill Abstraction 与参数化技能
@@ -1292,7 +1312,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **写作重点**　分析经验如何转化为可验证、可执行、可维护的能力，不重复工具调用协议和 Skill 文件规范。
 
-## 自适应记忆与持续演进
+### 自适应记忆与持续演进
 
 - Rule-based Memory Manager
 - Learned Memory Controller
@@ -1307,7 +1327,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **写作重点**　介绍记忆系统如何从固定规则演进到学习式控制器，以及记忆管理技能本身如何持续变化。强化学习训练算法引用第三章，不重复展开。
 
-## 记忆系统仿真与性能分析
+### 记忆系统仿真与性能分析
 
 - Agent Memory Simulator 与统一事件序列
 - 历史增长、Context Compression 与 Memory Token 成本
@@ -1322,7 +1342,7 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 **仿真要求**　提供可执行的 Python 仿真脚本、可复现的输入数据和计算过程。除统计表格外，重点输出记忆图结构快照、状态转移图、技能库演进图、信息保留曲线、经验学习曲线、环境变化曲线和系统成本曲线。数学仿真、合成任务实验和真实模型实验必须明确区分，不得用假设性成功率证明真实模型能力。
 
-## 关联章节
+### 关联章节
 
 - 第三章：后训练、Agentic RL 与持续学习
 - 第四章：Agent 计算范式、任务规划、上下文工程、工具与技能、多 Agent 系统

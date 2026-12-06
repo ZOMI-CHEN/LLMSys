@@ -10,13 +10,13 @@
 
 1.1 大模型发展与计算范式（模型架构演进：Transformer、MoE、多模态、Loop Transformer；学习与推理范式：Pretraining、Post-training、Reasoning Model；应用演进：Agent、Physical AI、RSI）
 
-1.2 Scaling Law 与扩展范式（Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能）
+1.2 Scaling Law（Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能）
 
 1.3 大模型系统架构（硬件体系：芯片、存储、互联、服务器、超节点与集群；软件体系：编译器、算子库、集合通信、运行时、训练框架、推理引擎；软硬件分层与协同）
 
 1.4 大模型计算范式（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
 
-1.5 评价指标与性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
+1.5 大模型性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
 
 1.6 参考大模型（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
 

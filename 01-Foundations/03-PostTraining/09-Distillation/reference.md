@@ -4,7 +4,7 @@
 
 **从输出分布模仿，到生成行为学习，再到推理轨迹、复杂能力迁移与模型自我改进。**
 
-## **二、这一节真正需要回答的核心问题**
+## 这一节真正需要回答的核心问题
 
 我建议不要再按照传统的知识蒸馏算法分类来组织，而是围绕五个问题逐步展开：
 
@@ -16,23 +16,23 @@
 
 这五个问题比单纯介绍 MiniLLM、GKD 等算法更有价值，也更适合作为能够持续使用到 2028 年的教材内容。
 
-### **大模型知识蒸馏的技术演进**
+### 大模型知识蒸馏的技术演进
+
+![分布、行为、轨迹、多教师融合与自蒸馏](images/ScreenShot_2026-12-06_001026_513@2x.png)
 
 这是建议采用的教学逻辑，不代表后出现的蒸馏方式一定能够替代前面的方式。
 
-## **三、重点增加：为什么通过对话就可以实现知识蒸馏？**
+## 重点增加：为什么通过对话就可以实现知识蒸馏？
 
 这是我认为本节最有吸引力的新增内容，甚至可以作为整篇文章的开场。
 
-### **3.1 行业热点背后的技术原理**
+### 行业热点背后的技术原理
 
 2026 年 2 月 23 日，Anthropic 发布报告，指称 DeepSeek、Moonshot 和 MiniMax 通过大规模 API 交互获取 Claude 的输出，用于模型能力蒸馏。该公司称相关交互超过 1600 万次。2026 年 9 月，Anthropic 又发布了相关后续报告。
 
 [image](https://www.google.com/s2/favicons?domain=https://www.anthropic.com\&sz=32)
 
 Anthropic+2
-
-
 
 这里必须区分三个层面：
 
@@ -42,7 +42,7 @@ Anthropic+2
 
 教材可以引用行业事件引出技术问题，但不应将企业指控直接当作已经独立证实的模型训练事实。
 
-### **3.2 对话为什么能够承载模型知识？**
+### 对话为什么能够承载模型知识？
 
 假设我们完全无法获得教师模型的参数、Attention、Hidden State 和 Logits，只能够获得它输出的文本。
 
@@ -68,11 +68,13 @@ Anthropic+2
 
 **这就是黑盒知识蒸馏（Black-box Distillation）的数学基础。**
 
-### **白盒蒸馏与黑盒蒸馏**
+### 白盒蒸馏与黑盒蒸馏
+
+![白盒概率分布监督和黑盒输出序列监督](images/ScreenShot_2026-12-06_001108_399@2x.png)
 
 黑盒蒸馏不要求获得教师模型的内部参数；白盒蒸馏通常能够提供更丰富的学习信号。
 
-### **3.3 通过对话能够蒸馏什么能力？**
+### 通过对话能够蒸馏什么能力？
 
 | 能力类型     | 可观察的教师输出       | 能力迁移特点     |
 | -------- | -------------- | ---------- |
@@ -91,13 +93,11 @@ Anthropic+2
 
 这里还可以保留原稿中的 DeepSeek-R1-Distill 作为公开、可研究的案例，与未经授权的商业模型蒸馏争议区分开来。
 
-## **四、3.9 正式写作 PLAN**
+## 正式写作 PLAN
 
 建议正文采用六个核心小节，前四节解决大模型蒸馏的通用原理与现代学习范式，第五节扩展到不同基础模型架构，第六节建立大模型系统认知。
 
-### **01. 知识蒸馏的基本原理与学习信号**
-
-**建议篇幅：15%**
+### 知识蒸馏的基本原理与学习信号
 
 本节建立统一的数学认知，解释蒸馏究竟在学习什么，而不是展开传统神经网络蒸馏的发展历史。
 
@@ -124,6 +124,8 @@ Anthropic+2
 \\[ \mathcal L= \alpha\mathcal L\_{\mathrm{SFT}} +(1-\alpha)\mathcal L\_{\mathrm{KD}} \\]
 
 这里需要重点解释 Forward KL 和 Reverse KL 的区别。
+
+![Forward KL 的模式覆盖与 Reverse KL 的模式选择示意](images/ScreenShot_2026-12-06_001125_292@2x.png)
 
 **Forward KL**
 
@@ -153,9 +155,7 @@ Mode Seeking
 
 这里不要再大量展示 MiniLLM 的实验表格，主要保留其数学贡献，为后续 On-Policy Distillation 做铺垫。
 
-### **02. 黑盒蒸馏与推理能力迁移**
-
-**建议篇幅：20%**
+### 黑盒蒸馏与推理能力迁移
 
 这是本节新增的重点，也是与当前产业热点结合最紧密的部分。
 
@@ -175,7 +175,9 @@ Mode Seeking
 - 模型能力提取（Model Extraction）与授权边界。
 - 教师错误传播、数据污染和能力迁移上限。
 
-### **基于教师输出的能力迁移流程**
+#### 基于教师输出的能力迁移流程
+
+![教师输出回答、推理或工具轨迹，验证后供学生训练](images/ScreenShot_2026-12-06_001136_138@2x.png)
 
 这里需要明确，黑盒蒸馏并没有创造一种完全不同于 SFT 的优化算子。
 
@@ -199,19 +201,13 @@ Mode Seeking
 
 Google Research+1
 
-
-
 **案例二：DeepSeek-R1-Distill。** 保留原稿中的公开蒸馏案例，包括约 80 万条经过整理的样本，以及通过 SFT 将推理能力迁移到不同规模的 Dense 模型。原稿已经具备这部分素材。
 
 粘贴的文本 (1)(20261205-153117).txt
 
-
-
 这里需要避免把生成的推理文本等同于真实的内部思维过程，也不能把部分基准测试上的超越解释为学生全面超越教师。
 
-### **03. On-Policy Distillation 与分布偏移**
-
-**建议篇幅：25%，全文最重要的算法部分。**
+### On-Policy Distillation 与分布偏移
 
 为什么现代大模型蒸馏逐渐从传统的离线数据学习，走向 On-Policy Distillation？
 
@@ -221,7 +217,9 @@ Google Research+1
 
 一旦学生生成了与教师不同的 Token，就可能进入训练期间从未学习过的状态。
 
-### **Off-Policy 与 On-Policy Distillation**
+#### Off-Policy 与 On-Policy Distillation
+
+![教师生成的固定轨迹与学生生成前缀上的教师监督](images/ScreenShot_2026-12-06_001148_176@2x.png)
 
 建议围绕以下三个概念展开：Exposure Bias、Distribution Shift、On-Policy Learning。
 
@@ -245,7 +243,7 @@ GKD 则可以通过不同的采样比例与散度目标，统一描述多种蒸�
 
 这比把每一种蒸馏算法孤立介绍更加合理。
 
-#### **建议重点解释的技术**
+#### 建议重点解释的技术
 
 | 技术                        | 核心贡献              | 写作优先级 |
 | ------------------------- | ----------------- | ----- |
@@ -262,15 +260,11 @@ Google DeepMind 的 GKD 工作已经明确研究了学生自生成轨迹下的�
 
 Google DeepMind+1
 
-
-
 主要参考资料：
 
 [On-Policy Distillation of Language Models](https://arxiv.org/abs/2306.13649?utm_source=chatgpt.com)、[Thinking Machines Lab: On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/?utm_source=chatgpt.com)、[NeMo RL: On-Policy Distillation](https://docs.nvidia.com/nemo/rl/latest/about/algorithms/on-policy-distillation.html?utm_source=chatgpt.com)。
 
-### **04. 多教师蒸馏与模型自我改进**
-
-**建议篇幅：20%**
+### 多教师蒸馏与模型自我改进
 
 这是我认为 2026—2028 年最值得增加的技术部分。
 
@@ -278,7 +272,9 @@ Google DeepMind+1
 
 教师不一定比学生参数更多，也不一定是同一个模型，更不一定需要独立的外部教师。
 
-#### **Multi-Teacher On-Policy Distillation（MOPD）**
+#### Multi-Teacher On-Policy Distillation（MOPD）
+
+![数学、代码、Agent 和视觉教师经任务路由监督同一学生](images/ScreenShot_2026-12-06_001201_074@2x.png)
 
 一个通用基础模型可以从不同的专业教师中获取能力。
 
@@ -304,15 +300,15 @@ Google DeepMind+1
 
   Nemotron
 
-
-
 这说明现代知识蒸馏不只是将大模型变小，也在成为通用基础模型整合专业能力的方法。
 
-#### **On-Policy Self-Distillation（OPSD）**
+#### On-Policy Self-Distillation（OPSD）
 
 进一步的问题是：能否不依赖另一个更强的模型？
 
 可以让同一个模型分别扮演 Teacher 和 Student，但给予 Teacher 更多的信息。
+
+![共享基础模型的教师通过额外信息监督学生](images/ScreenShot_2026-12-06_001211_225@2x.png)
 
 例如教师能够访问正确答案、参考解法、示范轨迹或环境反馈，而学生只能访问原始问题。
 
@@ -357,21 +353,19 @@ Google DeepMind+1
 
   arXiv
 
-
-
 这里还有一个非常重要的认知：**自蒸馏不意味着模型可以凭空创造正确知识。**
 
 额外信息、任务反馈、已有上下文学习能力和轨迹筛选，都可能是自我改进的关键来源。否则，自蒸馏也可能放大错误、降低多样性或者造成能力退化。
 
-### **05. 跨架构与多模态能力迁移**
-
-**建议篇幅：10%**
+### 跨架构与多模态能力迁移
 
 考虑到《大模型系统》覆盖的不只是传统 Dense LLM，因此这一部分必须保留。
 
 但不需要针对每种架构再独立建立一套复杂的算法体系，主要解释不同模型之间能够对齐什么知识。
 
-### **不同基础模型的知识迁移路径**
+#### 不同基础模型的知识迁移路径
+
+![MoE、语言模型、VLM 与 Diffusion 的跨架构迁移路径](images/ScreenShot_2026-12-06_001221_481@2x.png)
 
 | 模型类型                 | 蒸馏重点       | 系统收益        |
 | -------------------- | ---------- | ----------- |
@@ -385,7 +379,7 @@ Google DeepMind+1
 
 其中有两个需要特别补充的知识点。
 
-#### **Cross-Tokenizer Distillation**
+#### Cross-Tokenizer Distillation
 
 我认为这是你当前大纲里一个比较重要的遗漏。
 
@@ -405,11 +399,11 @@ NeurIPS 2025 的 Universal Cross-Tokenizer Distillation 和 NVIDIA NeMo RL 的�
 
 proceedings.neurips.cc+1
 
-
-
 参考：[Universal Logit Distillation Loss](https://arxiv.org/abs/2402.12030?utm_source=chatgpt.com)。
 
-#### **Diffusion 与 Flow Matching 蒸馏**
+#### Diffusion 与 Flow Matching 蒸馏
+
+![将多步教师的生成轨迹或分布迁移到少步学生](images/ScreenShot_2026-12-06_001232_444@2x.png)
 
 Diffusion 蒸馏与 LLM 蒸馏的共同点是教师指导学生学习，但其优化对象不同。
 
@@ -428,9 +422,7 @@ Diffusion 蒸馏与 LLM 蒸馏的共同点是教师指导学生学习，但其�
 
 这部分只需要介绍蒸馏原理，不要展开完整的 Diffusion 推理加速系统，后者放到对应的推理引擎章节。
 
-### **06. 知识蒸馏的计算、存储与系统代价**
-
-**建议篇幅：10%**
+### 知识蒸馏的计算、存储与系统代价
 
 这是体现《大模型系统》与其他大模型算法教材区别的部分。
 
@@ -440,7 +432,9 @@ Diffusion 蒸馏与 LLM 蒸馏的共同点是教师指导学生学习，但其�
 
 沿用全书统一的两个贯穿模型，LLMSys-50B Dense 和 LLMSys-500B-A40 MoE。
 
-#### **三种蒸馏的数据路径**
+#### 三种蒸馏的数据路径
+
+![离线序列、离线 Logit 和在线学生采样的蒸馏路径](images/ScreenShot_2026-12-06_001245_527@2x.png)
 
 A. 离线序列蒸馏
 
@@ -474,7 +468,7 @@ Policy Update
 
 每轮迭代需要新的学生轨迹和对应教师信号。
 
-#### **贯穿案例一：Logits 的存储成本**
+#### 贯穿案例一：Logits 的存储成本
 
 假设教师模型词表大小为 128K，每个 Logit 采用 BF16。
 
@@ -490,35 +484,15 @@ Policy Update
 
 如果使用 Top-K Logits，只保存 Token ID 和对应分数，存储量可以显著下降，但也会损失完整的分布信息。
 
-### **蒸馏数据存储成本计算器**
+#### 蒸馏数据存储成本计算器
 
-监督 Token 数（亿）
-
-教师词表大小128K
-
-稀疏 Logits 保留数量
-
-**Top-64**
-
-完整 Logits（BF16）
-
-# **256 TB**
-
-Top-K Logits + ID
-
-# **384 GB**
-
-仅保存序列 Token ID
-
-# **4 GB**
-
-Top-K 相对于完整 Logits 的理论存储压缩比：**666.7 倍**
+![完整 Logits、Top-K Logits 和序列 Token ID 的存储成本](images/ScreenShot_2026-12-06_001257_563@2x.png)
 
 假设 Logit 为 2 Bytes、Token ID 为 4 Bytes，采用十进制存储单位，不包含索引、元数据、额外归一化信息和文件格式开销。
 
 这才是有系统特色的知识蒸馏分析：同样的教师能力，不同的学习信号，会带来数量级完全不同的数据存储需求。
 
-#### **贯穿案例二：Dense 与 MoE 的教师前向成本**
+#### 贯穿案例二：Dense 与 MoE 的教师前向成本
 
 以 BF16 权重为例，仅考虑模型权重容量和线性层主导的粗略前向计算：
 
@@ -538,7 +512,7 @@ Top-K 相对于完整 Logits 的理论存储压缩比：**666.7 倍**
 
 尤其对于 MoE，不能因为激活参数量较少，就直接断言其 Teacher Serving 的实际成本一定低于 Dense 模型。
 
-#### **贯穿案例三：蒸馏与 RL 的成本比较**
+#### 贯穿案例三：蒸馏与 RL 的成本比较
 
 | 维度     | Offline KD | On-Policy KD  | RLVR          |
 | ------ | ---------- | ------------- | ------------- |
@@ -553,7 +527,7 @@ Top-K 相对于完整 Logits 的理论存储压缩比：**666.7 倍**
 
 本节只建立算法与系统成本模型，不提前展开具体的分布式实现。
 
-## **五、蒸馏与第三章其他章节的边界**
+## 蒸馏与第三章其他章节的边界
 
 这一点需要提前锁定，否则第三章很容易出现大量内容重复。
 
@@ -578,9 +552,7 @@ Top-K 相对于完整 Logits 的理论存储压缩比：**666.7 倍**
 
 RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或分布，两者可以互补。SDPO 等现代方法则进一步探索如何将环境反馈转化成自蒸馏信号。
 
-## **七、最终 PLAN 锁定建议**
-
-# 3.9 知识蒸馏与能力迁移
+## 最终 PLAN 锁定建议
 
 **章节定位**
 
@@ -600,7 +572,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 
 系统认知：Teacher Serving、Student Rollout、Logit Storage、Teacher Routing、蒸馏与强化学习的计算及数据成本。
 
-## 知识蒸馏的基本原理与学习信号
+### 知识蒸馏的基本原理与学习信号
 
 - 模型压缩、能力迁移与自我改进
 - 白盒、灰盒与黑盒知识蒸馏
@@ -608,7 +580,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 - Soft Target、Temperature、Forward KL、Reverse KL
 - Token-level 与 Sequence-level Distillation
 
-## 黑盒蒸馏与推理能力迁移
+### 黑盒蒸馏与推理能力迁移
 
 - 基于模型输出的知识迁移原理
 - Response、Instruction 与 Reasoning Distillation
@@ -617,7 +589,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 - DeepSeek-R1-Distill 等公开案例
 - 模型能力提取、知识迁移边界与授权问题
 
-## On-Policy Distillation 与分布偏移
+### On-Policy Distillation 与分布偏移
 
 - 自回归生成中的 Exposure Bias
 - 教师轨迹与学生轨迹的分布差异
@@ -626,7 +598,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 - Off-Policy、On-Policy 与 Hybrid Distillation
 - 在线轨迹学习与强化学习的关系
 
-## 多教师蒸馏与模型自我改进
+### 多教师蒸馏与模型自我改进
 
 - Multi-Teacher Distillation
 - Multi-Teacher On-Policy Distillation（MOPD）
@@ -636,7 +608,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 - Privileged Information、SDFT 与 SDPO
 - 自蒸馏、持续学习与能力退化
 
-## 跨架构与多模态能力迁移
+### 跨架构与多模态能力迁移
 
 - Dense 与 MoE 模型之间的蒸馏
 - Transformer 与混合架构的能力迁移
@@ -645,7 +617,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 - Diffusion 与 Flow Matching 蒸馏
 - 生成轨迹压缩与少步生成
 
-## 知识蒸馏的计算、存储与系统代价
+### 知识蒸馏的计算、存储与系统代价
 
 - Teacher Serving 与 Student Rollout
 - 完整 Logits、稀疏 Logits 与序列数据
