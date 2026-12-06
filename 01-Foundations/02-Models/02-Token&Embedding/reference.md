@@ -2,17 +2,21 @@
 
 # 2.2 Tokenization 与位置编码 (DONE)
 
-**阶段**　正文修订 · 六节结构与资料映射
+## 目录大纲
+
+**大纲范围**　覆盖分词、Tokenization 技术演进、Embedding 与 N-gram、RoPE 和长上下文位置扩展。
+
+**贯穿模型写作切入点**　沿用同一业务内容，比较两种 LLMSys 参考模型中的序列长度、查表负载、位置处理和有效上下文。
+
+**阶段**　六节结构已确认。REFERENCE 资料与阅读定位待作者确认。
 
 **依据**　工作区根目录 [最新版大纲](../../../outline.md) 第 2.2 节与 [参考模型规范 V1.2（已锁定）](../../../model-spec.md)。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
 
-## 范围与技术主线
+**核心命题**
 
 Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内容的 token 数。位置机制为这条序列提供顺序和距离信息。同一段原文里的两处内容，切分后的位置间隔可能变化，进而改变 RoPE 相位或 ALiBi 偏置。序列长度还决定注意力工作量、缓存容量和一个窗口能装下多少业务内容。扩窗需要分别检查位置机制的泛化、任务对远距离信息的利用，以及系统可承载的负载。
 
 按「文本如何切分 → 如何缩短主干序列 → token 如何得到表示和局部记忆 → 位置如何进入注意力 → 如何扩窗 → 如何映射到业务负载」展开。分词算法复用同一玩具语料，位置方法复用同一对 query/key。两条路径在 $S$（序列长度）、$V$（词表行数）和证据的 token 位置差上汇合。
-
-## 正文结构与知识点
 
 正文主体设六个二级小节。篇末另设「总结与思考」「参考与引用」「本节视频」。总结回扣同一业务内容的序列长度、查表负载和有效上下文。
 
@@ -105,57 +109,94 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 - 第 2.4、2.5 节承担稀疏、压缩、线性和混合注意力结构，第 14.5、14.10 节承担缓存管理及长上下文运行机制。本节引用必要的计算与容量口径。
 - 多模态 Tokenizer 与时空位置编码归第 2.9 节。语料数据工程归第 5 章。动态分块讲到局部路径、主干与边界形成机制。Engram 讲到检索和融合，N-gram 资源估算按冻结规范计量。
 
-## 已核实资料与阅读重点
+## REFERENCE 资料与阅读定位
 
-按当前六个小节排列。论文支持机制、公式和指定实验口径。源码依据所列版本作静态核对。技术文章用于组织讲解。图号用于定位机制和比较条件。正文使用的论文图在图注中标有图号及许可。
+- **原始论文** [锁定模型规范](../../../model-spec.md) — ，Engram 的门控、卷积和论文性能用于机制对照。
 
-### 1. Token 与分词算法
+- **技术资料** [The Unicode Standard 17.0.0，Chapter 3](<https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/>) — · RFC 3629: UTF-8 — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独解码。
 
-- **规范** [The Unicode Standard 17.0.0，Chapter 3](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/) · [RFC 3629: UTF-8](https://datatracker.ietf.org/doc/html/rfc3629#section-3) — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独解码。
-- **大学教材** [Jurafsky & Martin, Speech and Language Processing，Chapter 2: Words and Tokens](https://web.stanford.edu/~jurafsky/slp3/2.pdf) — 读 2026-08-19 稿的 §§2.1–2.4，区分词与子词，隔开 Unicode 表示和子词编码两个层次。§2.4 的手算可用于本节分词流程，比较训练词表和编码新输入两个过程。
+- **技术资料** [RFC 3629: UTF-8](<https://datatracker.ietf.org/doc/html/rfc3629#section-3>) — — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独解码。
 
-- **原始论文** [Sennrich et al., Neural Machine Translation of Rare Words with Subword Units](https://aclanthology.org/P16-1162.pdf) — §3.2 与 Algorithm 1，核对以字符和词尾记号初始化、按词频加权计数和逐轮合并。推理按已学的合并次序处理新输入。区分论文的字符级子词改造与下述现代字节级实现。
-- **开源源码** [OpenAI tiktoken 0.8.0：编码定义](https://github.com/openai/tiktoken/blob/0.8.0/tiktoken_ext/openai_public.py) · [Python API](https://github.com/openai/tiktoken/blob/0.8.0/tiktoken/core.py) · [Rust 编码内核](https://github.com/openai/tiktoken/blob/0.8.0/src/lib.rs) — 从 cl100k_base、o200k_base 的 pat_str、mergeable_ranks、special_tokens 和预期 SHA-256 走到 _encode_ordinary_native、_byte_pair_merge。先以正则提取片段，再取 UTF-8 字节。整段已有 rank 时走直接查找，其余走合并；以 decode_single_token_bytes 提取可拼接的片段。分别核对允许的控制标记、普通文本和两种编码实际声明的 FIM ID。
-- **论文、开源源码** [Song et al., Fast WordPiece Tokenization](https://aclanthology.org/2021.emnlp-main.160.pdf) · [Google BERT: tokenization.py](https://github.com/google-research/bert/blob/master/tokenization.py#L278) — 读论文 §§2–3，并追踪 WordpieceTokenizer.tokenize 的续接前缀、最长匹配及失败时整词转为 [UNK] 的分支。证据覆盖已给词表时的编码。早期 WordPiece 词表学习可用下列 Kudo 论文 §2 的脚注作为似然准则线索，BERT 原训练器的候选打分与 tie-break 仍缺少可复核实现。
-- **原始论文** [Kudo, Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates](https://aclanthology.org/P18-1007.pdf) — §3 式（6）–（8）先定义片段概率乘积，再比较最优切分的 Viterbi 与词表训练的边际似然、EM 和候选剪枝；§4 的采样作为确定性编码之外的扩展。
-- **原始论文、开源源码** [Kudo & Richardson, SentencePiece](https://aclanthology.org/D18-2012.pdf) · [SentencePiece v0.2.0 模型定义](https://github.com/google/sentencepiece/blob/v0.2.0/src/sentencepiece_model.proto) · [处理器](https://github.com/google/sentencepiece/blob/v0.2.0/src/sentencepiece_processor.cc) — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
-- **官方文档** [Transformers v4.57.1: Chat templates](https://huggingface.co/docs/transformers/v4.57.1/en/chat_templating) — 看 apply_chat_template 的 tokenize 分支与 add_special_tokens 说明，避免重复添加 BOS/EOS。统计模板和角色标记占用，并在正文示例标出编码版本。
+- **大学教材** [Jurafsky & Martin, Speech and Language Processing，Chapter 2: Words and Tokens](<https://web.stanford.edu/~jurafsky/slp3/2.pdf>) — — 读 2026-08-19 稿的 §§2.1–2.4，区分词与子词，隔开 Unicode 表示和子词编码两个层次。§2.4 的手算可用于本节分词流程，比较训练词表和编码新输入两个过程。
 
-### 2. Tokenization 技术演进
+- **原始论文** [Sennrich et al., Neural Machine Translation of Rare Words with Subword Units](<https://aclanthology.org/P16-1162.pdf>) — — §3.2 与 Algorithm 1，核对以字符和词尾记号初始化、按词频加权计数和逐轮合并。推理按已学的合并次序处理新输入。区分论文的字符级子词改造与下述现代字节级实现。
 
-- **原始论文** [Liu et al., SuperBPE: Space Travel for Language Models](https://arxiv.org/html/2503.13423) — §2.2 复核从保留空白边界切到允许跨界合并的训练转折点。图 1–2 与表 2 分别用于对照 bytes/token、转折点和实验控制。记录论文的训练语料、固定词表与以字节匹配上下文的设置，再讨论本文中英文及代码负载。
-- **原始论文** [Rana et al., MUTANT: A Recipe for Multilingual Tokenizer Design](https://aclanthology.org/2026.acl-long.2146.pdf) — §§3–4 考察语言分布、预切分、跨词学习和逐语言报告方式。以其中 tokenizer 内在指标和等训练算力的外部比较为参考；论文的 Indic 结果限定于其语料、模型与实验设置。
-- **原始论文** [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](https://arxiv.org/html/2412.09871) — §§2–3 与图 2，追踪下一字节熵确定边界、局部字节编码器、patch 级全局主干、局部字节解码器。看 §7 的分块消融，区分字节级步数、patch 数与局部熵模型开销。
-- **原始论文** [H-Net: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling](https://arxiv.org/html/2507.07955) — §2.2、式（4）、图 1 与推理小节。追踪相邻表示的余弦路由、边界触发的降采样和去分块平滑。从 BLT 的熵规则过渡到 H-Net 的端到端边界学习，区分何时调用主干与何时仍执行局部网络。
+- **开源源码** [OpenAI tiktoken 0.8.0：编码定义](<https://github.com/openai/tiktoken/blob/0.8.0/tiktoken_ext/openai_public.py>) — · Python API · Rust 编码内核 — 从 cl100k_base、o200k_base 的 pat_str、mergeable_ranks、special_tokens 和预期 SHA-256 走到 _encode_ordinary_native、_byte_pair_merge。先以正则提取片段，再取 UTF-8 字节。整段已有 rank 时走直接查找，其余走合并；以 decode_single_token_bytes 提取可拼接的片段。分别核对允许的控制标记、普通文本和两种编码实际声明的 FIM ID。
 
-### 3. Embedding 与 N-gram
+- **开源源码** [Python API](<https://github.com/openai/tiktoken/blob/0.8.0/tiktoken/core.py>) — · Rust 编码内核 — 从 cl100k_base、o200k_base 的 pat_str、mergeable_ranks、special_tokens 和预期 SHA-256 走到 _encode_ordinary_native、_byte_pair_merge。先以正则提取片段，再取 UTF-8 字节。整段已有 rank 时走直接查找，其余走合并；以 decode_single_token_bytes 提取可拼接的片段。分别核对允许的控制标记、普通文本和两种编码实际声明的 FIM ID。
 
-- **开源源码、原始论文** [PyTorch v2.9.0: Embedding](https://github.com/pytorch/pytorch/blob/v2.9.0/torch/nn/modules/sparse.py#L14) · [Press & Wolf, Using the Output Embedding to Improve Language Models](https://arxiv.org/abs/1608.05859) — 核对输入 ID 张量追加 embedding_dim 的查表形状，再对照输出词表投影与输入输出权重共享。两套 LLMSys 参考模型的输入表和 LM Head 各有 $Vd$ 个参数。
-- **原始论文** [Cheng et al., Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](https://arxiv.org/html/2601.07372) — §§2.1–2.5、图 1 和式（1）–（2）。追踪规范化 ID、因果后缀、多头哈希、查表拼接、隐藏状态门控及轻量卷积；§6.4 的卸载比较需同时读取表放置、搬运路径和测量条件。第 2 小节的 BLT §3.2.1 也使用哈希后缀，可作不同融合位置的对照。LLMSys 的表形状、sentinel、融合位置与成本采用 [锁定模型规范](../../../model-spec.md)，Engram 的门控、卷积和论文性能用于机制对照。
+- **开源源码** [Rust 编码内核](<https://github.com/openai/tiktoken/blob/0.8.0/src/lib.rs>) — — 从 cl100k_base、o200k_base 的 pat_str、mergeable_ranks、special_tokens 和预期 SHA-256 走到 _encode_ordinary_native、_byte_pair_merge。先以正则提取片段，再取 UTF-8 字节。整段已有 rank 时走直接查找，其余走合并；以 decode_single_token_bytes 提取可拼接的片段。分别核对允许的控制标记、普通文本和两种编码实际声明的 FIM ID。
 
-### 4. 位置编码与 RoPE
+- **原始论文** [Song et al., Fast WordPiece Tokenization](<https://aclanthology.org/2021.emnlp-main.160.pdf>) — · Google BERT: tokenization.py — 读论文 §§2–3，并追踪 WordpieceTokenizer.tokenize 的续接前缀、最长匹配及失败时整词转为 [UNK] 的分支。证据覆盖已给词表时的编码。早期 WordPiece 词表学习可用下列 Kudo 论文 §2 的脚注作为似然准则线索，BERT 原训练器的候选打分与 tie-break 仍缺少可复核实现。
 
-- **原始论文** [Vaswani et al., Attention Is All You Need](https://arxiv.org/html/1706.03762) — §3.2.3 用于区分因果可见性与显式位置注入。§3.5 核对加到输入嵌入的正弦/余弦及频谱。表 3 行（E）限定在论文任务与配置中对照可学习绝对位置。
-- **原始论文、开源源码** [Shaw et al., Self-Attention with Relative Position Representations](https://aclanthology.org/N18-2074.pdf) · [Transformers v4.57.1: T5Attention](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/t5/modeling_t5.py#L365) — 前者 §3 和图 1 用于裁剪相对距离与向量化的相对表示；后者 _relative_position_bucket 与 compute_bias 用于双向/因果分桶、近距精细分桶和远距对数分桶，以及逐头标量偏置。绘制统一对照时保留两种注入对象的区别。
-- **原始论文** [Press et al., Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation](https://arxiv.org/html/2108.12409) — §3 核对因果可见区的逐头斜率和 logits 相加顺序。读 §4 的训练与评测长度及困惑度对照，按原实验边界叙述泛化。机制示意可从同一小 logits 矩阵开始，复算不同距离和斜率对 softmax 的影响。
+- **开源源码** [Google BERT: tokenization.py](<https://github.com/google-research/bert/blob/master/tokenization.py#L278>) — — 读论文 §§2–3，并追踪 WordpieceTokenizer.tokenize 的续接前缀、最长匹配及失败时整词转为 [UNK] 的分支。证据覆盖已给词表时的编码。早期 WordPiece 词表学习可用下列 Kudo 论文 §2 的脚注作为似然准则线索，BERT 原训练器的候选打分与 tie-break 仍缺少可复核实现。
 
-- **原始论文** [Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/html/2104.09864) — §§3.2、3.4.1–3.4.2、图 1 和式（16）核对二维旋转、块对角矩阵与逐元素实现。固定频率时 $R_i^\top R_j=R_{j-i}$；因此旋转项按相对位置变化。§3.4.3 的频段聚合分析有独立条件，固定 Q/K 的单一内积可以振荡。
-- **开源源码** [Transformers v4.57.1: LlamaAttention](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama/modeling_llama.py) · [RoPE utilities 实现](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_rope_utils.py) — 从 position_ids 和 inverse frequency 到 cos/sin、apply_rotary_pos_emb、past_key_values.update。该 Llama 路径中已旋转的 K 和 V 进入缓存，cache_position 用于缓存布局。按 partial_rotary_factor 与 head_dim 核定旋转宽度，区分源码的半维配对约定和论文的相邻配对表达。
-- **官方技术说明、开源源码** [Meta: The Llama 4 herd](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) · [Transformers v4.57.1: Llama 4 配置](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama4/configuration_llama4.py) · [Attention 实现](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama4/modeling_llama4.py) — 核对 no_rope_layers 的布尔含义、use_rope 分支、chunked/full 层布局和 NoPE 分支可选的温度调节。Partial RoPE 切换同层的旋转维度，Hybrid RoPE 涉及跨层布局。对照时标清 mask 与温度等伴随变量。
-- **技术文章** [You could have designed state of the art positional encoding](https://huggingface.co/blog/designing-positional-encoding) — 阅读 Positional encoding in context、Rotary Positional Encoding 两段，用于组织从点积需求到二维旋转的讲解。公式与可泛化条件依据 RoFormer 和对应实现。
+- **原始论文** [Kudo, Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates](<https://aclanthology.org/P18-1007.pdf>) — — §3 式（6）–（8）先定义片段概率乘积，再比较最优切分的 Viterbi 与词表训练的边际似然、EM 和候选剪枝；§4 的采样作为确定性编码之外的扩展。
 
-### 5. 长上下文与位置扩展
+- **原始论文** [Kudo、Richardson，SentencePiece: A Simple and Language Independent Subword Tokenizer and Detokenizer for Neural Text Processing（EMNLP 2018）](<https://aclanthology.org/D18-2012.pdf#page=2>) — §2.2 Lossless Tokenization 及相邻示例。定位原始字符串、空白符处理和可逆分词的说明，核对框架功能与 BPE/Unigram 的算法分工。
 
-- **原始论文** [Chen et al., Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/html/2306.15595) — 图 1、方法与实验设置。以扩展倍率 $s$ 将 $p$ 映射为 $p/s$，同一频带的局部相位差相应变为原来的 $1/s$。论文长窗结果对应特定模型与扩窗微调条件。
-- **原始论文、源码** [Peng et al., YaRN: Efficient Context Window Extension of Large Language Models，v3](https://arxiv.org/html/2309.00071v3) — §§3.1–3.4，顺序读 base 重标定、by-parts 频率过渡、YaRN 的注意力温度和 Dynamic NTK。与上节版本化 RoPE 源码中的 _compute_dynamic_ntk_parameters、_compute_yarn_parameters 和 _compute_llama3_parameters 对读，核对插值/外推的 ramp 方向、attention_factor 作用位置与原始窗口字段。对照固定 Q/K 的结果时，把频率变化和幅度变化分开；若解码中频率改变，已旋转的历史 K 需要一致的处理策略。
-- **原始论文** [Ding et al., LongRoPE](https://arxiv.org/html/2402.13753) · [LongRoPE2](https://arxiv.org/html/2502.20082) — 前者 §§2–3、图 2 和表 4，核对逐频率因子、保留起始位置及逐步扩窗。后者算法 1–2 和图 4，核对 needle 驱动的困惑度搜索、关键频段与长短窗口混合训练。正文保留算法和训练条件，服务上限、论文标称窗口与任务得分分别交代。
-- **原始论文** [Zhang et al., Found in the Middle: How Language Models Use Long Contexts Better via Plug-and-Play Positional Encoding](https://proceedings.neurips.cc/paper_files/paper/2024/file/6ffdbbe354893979367f93e2121e37dd-Paper-Conference.pdf) — Ms-PoE §§3.2–3.3、图 2、式（2）。逐头比率在 Prefill 分配，Decode 保持固定。用它说明 head-wise scale 与按频带缩放的区别，结合 §4 的证据位置对照解读上下文利用能力。
-- **原始论文、官方文档** [Hsieh et al., RULER](https://arxiv.org/html/2404.06654) · [vLLM: Context Extension](https://docs.vllm.ai/en/latest/features/context_extension/) — RULER §3、表 3 对照检索、追踪和聚合条件，记录任务集、长度网格与选定阈值。vLLM Usage/Key Parameters 区分 rope_parameters、原始训练窗口和 max-model-len 服务限制。部署命令提供接收窗口配置证据，任务质量与资源上限分别验证。
+- **开源源码** [SentencePiece v0.2.0 模型定义](<https://github.com/google/sentencepiece/blob/v0.2.0/src/sentencepiece_model.proto>) — · 处理器 — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
 
-### 6. LLMSys 模型负载分析
+- **开源源码** [处理器](<https://github.com/google/sentencepiece/blob/v0.2.0/src/sentencepiece_processor.cc>) — — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
 
-- **锁定规范** [LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md) — §§2–5 作为两模型结构、精度、上下文扫点和业务负载的唯一计算基线。对照 A 的 tokenizer 版本、词表哈希、特殊标记与字节片段用第 1 小节的 tiktoken 实现复核；相同内容下逐样本统计原始字节、$S$ 和证据位置。跨 tokenizer 的输出作为参考模型负载估算的输入。
-- **位置对照证据**　复用第 4–5 小节的 RoFormer、PI、YaRN 和版本化源码。固定 $L_0$、Q/K、mask 和 token 序列，对照 $\Delta\omega_k$ 与 logits，单独切换 YaRN 尺度因子。长度与证据偏移用 RULER 的设计作参照。参考模型的 256K/1M 是设计目标，$L_0$ 用独立的教学假设。
-- **计数口径核对**　独立输入表和输出投影共 $2Vd$ 个参数，LM Head 前向对 $m$ 个位置计 $2mVd$ FLOPs。Dense 的 16 层 GQA KV 合计每序列每 token 64 KiB（BF16），GDN 固定状态单列；MoE 的 $2[48(512+64)+12(128)]$ B 为每 token 57 KiB。DSA 使用 $k=\min(S,2048)$ 时，单层主注意力可见对数为 $k(k+1)/2+(S-k)k$，12 个执行索引的层另计全历史评分。
-- **N-gram 核对**　每模型 $4\times39{,}062{,}500\times512=80$B 个表元素。BF16/FP8/INT4 的理想表占用分别为 160/80/40 GB，每 token 有效查表为 4096/2048/1024 B，融合投影为 $2\times2048\times6144=25{,}165{,}824$ FLOPs/token。驻留、有效访问与物理传输需分项统计。Engram 的预取和卸载实验复用第 3 小节来源，并单列论文测试条件。
-- **验证边界**　以上为公式及源码静态核对。正文阶段的仿真仍采用已确认的两组控制变量与 N-gram 专项；正文以三组 768 行合成工单复算两套词表，分别报告压缩率，并将中文工单映射到 Dense GQA 对数与 KV 容量。真实业务样本上的压缩分布、实际内存流量、服务性能与任务准确率需要对应实验。
+- **官方文档** [Transformers v4.57.1: Chat templates](<https://huggingface.co/docs/transformers/v4.57.1/en/chat_templating>) — — 看 apply_chat_template 的 tokenize 分支与 add_special_tokens 说明，避免重复添加 BOS/EOS。统计模板和角色标记占用，并在正文示例标出编码版本。
+
+- **原始论文** [Liu et al., SuperBPE: Space Travel for Language Models](<https://arxiv.org/html/2503.13423>) — — §2.2 复核从保留空白边界切到允许跨界合并的训练转折点。图 1–2 与表 2 分别用于对照 bytes/token、转折点和实验控制。记录论文的训练语料、固定词表与以字节匹配上下文的设置，再讨论本文中英文及代码负载。
+
+- **原始论文** [Rana et al., MUTANT: A Recipe for Multilingual Tokenizer Design](<https://aclanthology.org/2026.acl-long.2146.pdf>) — — §§3–4 考察语言分布、预切分、跨词学习和逐语言报告方式。以其中 tokenizer 内在指标和等训练算力的外部比较为参考；论文的 Indic 结果限定于其语料、模型与实验设置。
+
+- **原始论文** [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](<https://arxiv.org/html/2412.09871>) — — §§2–3 与图 2，追踪下一字节熵确定边界、局部字节编码器、patch 级全局主干、局部字节解码器。看 §7 的分块消融，区分字节级步数、patch 数与局部熵模型开销。
+
+- **原始论文** [H-Net: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling](<https://arxiv.org/html/2507.07955>) — — §2.2、式（4）、图 1 与推理小节。追踪相邻表示的余弦路由、边界触发的降采样和去分块平滑。从 BLT 的熵规则过渡到 H-Net 的端到端边界学习，区分何时调用主干与何时仍执行局部网络。
+
+- **开源源码** [PyTorch v2.9.0: Embedding](<https://github.com/pytorch/pytorch/blob/v2.9.0/torch/nn/modules/sparse.py#L14>) — · Press & Wolf, Using the Output Embedding to Improve Language Models — 核对输入 ID 张量追加 embedding_dim 的查表形状，再对照输出词表投影与输入输出权重共享。两套 LLMSys 参考模型的输入表和 LM Head 各有 $Vd$ 个参数。
+
+- **原始论文** [Press & Wolf, Using the Output Embedding to Improve Language Models](<https://arxiv.org/abs/1608.05859>) — — 核对输入 ID 张量追加 embedding_dim 的查表形状，再对照输出词表投影与输入输出权重共享。两套 LLMSys 参考模型的输入表和 LM Head 各有 $Vd$ 个参数。
+
+- **原始论文** [Cheng et al., Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](<https://arxiv.org/html/2601.07372>) — — §§2.1–2.5、图 1 和式（1）–（2）。追踪规范化 ID、因果后缀、多头哈希、查表拼接、隐藏状态门控及轻量卷积；§6.4 的卸载比较需同时读取表放置、搬运路径和测量条件。第 2 小节的 BLT §3.2.1 也使用哈希后缀，可作不同融合位置的对照。LLMSys 的表形状、sentinel、融合位置与成本采用 锁定模型规范，Engram 的门控、卷积和论文性能用于机制对照。
+
+- **原始论文** [Vaswani et al., Attention Is All You Need](<https://arxiv.org/html/1706.03762>) — — §3.2.3 用于区分因果可见性与显式位置注入。§3.5 核对加到输入嵌入的正弦/余弦及频谱。表 3 行（E）限定在论文任务与配置中对照可学习绝对位置。
+
+- **原始论文** [Shaw et al., Self-Attention with Relative Position Representations](<https://aclanthology.org/N18-2074.pdf>) — · Transformers v4.57.1: T5Attention — 前者 §3 和图 1 用于裁剪相对距离与向量化的相对表示；后者 _relative_position_bucket 与 compute_bias 用于双向/因果分桶、近距精细分桶和远距对数分桶，以及逐头标量偏置。绘制统一对照时保留两种注入对象的区别。
+
+- **开源源码** [Transformers v4.57.1: T5Attention](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/t5/modeling_t5.py#L365>) — — 前者 §3 和图 1 用于裁剪相对距离与向量化的相对表示；后者 _relative_position_bucket 与 compute_bias 用于双向/因果分桶、近距精细分桶和远距对数分桶，以及逐头标量偏置。绘制统一对照时保留两种注入对象的区别。
+
+- **原始论文** [Press et al., Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation](<https://arxiv.org/html/2108.12409>) — — §3 核对因果可见区的逐头斜率和 logits 相加顺序。读 §4 的训练与评测长度及困惑度对照，按原实验边界叙述泛化。机制示意可从同一小 logits 矩阵开始，复算不同距离和斜率对 softmax 的影响。
+
+- **原始论文** [Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding](<https://arxiv.org/html/2104.09864>) — — §§3.2、3.4.1–3.4.2、图 1 和式（16）核对二维旋转、块对角矩阵与逐元素实现。固定频率时 $R_i^\top R_j=R_{j-i}$；因此旋转项按相对位置变化。§3.4.3 的频段聚合分析有独立条件，固定 Q/K 的单一内积可以振荡。
+
+- **开源源码** [Transformers v4.57.1: LlamaAttention](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama/modeling_llama.py>) — · RoPE utilities 实现 — 从 position_ids 和 inverse frequency 到 cos/sin、apply_rotary_pos_emb、past_key_values.update。该 Llama 路径中已旋转的 K 和 V 进入缓存，cache_position 用于缓存布局。按 partial_rotary_factor 与 head_dim 核定旋转宽度，区分源码的半维配对约定和论文的相邻配对表达。
+
+- **开源源码** [RoPE utilities 实现](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_rope_utils.py>) — — 从 position_ids 和 inverse frequency 到 cos/sin、apply_rotary_pos_emb、past_key_values.update。该 Llama 路径中已旋转的 K 和 V 进入缓存，cache_position 用于缓存布局。按 partial_rotary_factor 与 head_dim 核定旋转宽度，区分源码的半维配对约定和论文的相邻配对表达。
+
+- **技术资料** [Meta: The Llama 4 herd](<https://ai.meta.com/blog/llama-4-multimodal-intelligence/>) — · Transformers v4.57.1: Llama 4 配置 · Attention 实现 — 核对 no_rope_layers 的布尔含义、use_rope 分支、chunked/full 层布局和 NoPE 分支可选的温度调节。Partial RoPE 切换同层的旋转维度，Hybrid RoPE 涉及跨层布局。对照时标清 mask 与温度等伴随变量。
+
+- **开源源码** [Transformers v4.57.1: Llama 4 配置](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama4/configuration_llama4.py>) — · Attention 实现 — 核对 no_rope_layers 的布尔含义、use_rope 分支、chunked/full 层布局和 NoPE 分支可选的温度调节。Partial RoPE 切换同层的旋转维度，Hybrid RoPE 涉及跨层布局。对照时标清 mask 与温度等伴随变量。
+
+- **开源源码** [Attention 实现](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama4/modeling_llama4.py>) — — 核对 no_rope_layers 的布尔含义、use_rope 分支、chunked/full 层布局和 NoPE 分支可选的温度调节。Partial RoPE 切换同层的旋转维度，Hybrid RoPE 涉及跨层布局。对照时标清 mask 与温度等伴随变量。
+
+- **技术资料** [You could have designed state of the art positional encoding](<https://huggingface.co/blog/designing-positional-encoding>) — — 阅读 Positional encoding in context、Rotary Positional Encoding 两段，用于组织从点积需求到二维旋转的讲解。公式与可泛化条件依据 RoFormer 和对应实现。
+
+- **原始论文** [Chen et al., Extending Context Window of Large Language Models via Positional Interpolation](<https://arxiv.org/html/2306.15595>) — — 图 1、方法与实验设置。以扩展倍率 $s$ 将 $p$ 映射为 $p/s$，同一频带的局部相位差相应变为原来的 $1/s$。论文长窗结果对应特定模型与扩窗微调条件。
+
+- **原始论文** [Peng 等，YaRN: Efficient Context Window Extension of Large Language Models（ICLR 2024）](<https://arxiv.org/html/2309.00071>) — §3.1–3.3 对照位置插值与频率分段缩放，区分旋转频率的改变、微调后的评测和实际有效上下文。
+
+- **原始论文** [Ding et al., LongRoPE](<https://arxiv.org/html/2402.13753>) — · LongRoPE2 — 前者 §§2–3、图 2 和表 4，核对逐频率因子、保留起始位置及逐步扩窗。后者算法 1–2 和图 4，核对 needle 驱动的困惑度搜索、关键频段与长短窗口混合训练。正文保留算法和训练条件，服务上限、论文标称窗口与任务得分分别交代。
+
+- **原始论文** [LongRoPE2](<https://arxiv.org/html/2502.20082>) — — 前者 §§2–3、图 2 和表 4，核对逐频率因子、保留起始位置及逐步扩窗。后者算法 1–2 和图 4，核对 needle 驱动的困惑度搜索、关键频段与长短窗口混合训练。正文保留算法和训练条件，服务上限、论文标称窗口与任务得分分别交代。
+
+- **原始论文** [Zhang et al., Found in the Middle: How Language Models Use Long Contexts Better via Plug-and-Play Positional Encoding](<https://proceedings.neurips.cc/paper_files/paper/2024/file/6ffdbbe354893979367f93e2121e37dd-Paper-Conference.pdf>) — — Ms-PoE §§3.2–3.3、图 2、式（2）。逐头比率在 Prefill 分配，Decode 保持固定。用它说明 head-wise scale 与按频带缩放的区别，结合 §4 的证据位置对照解读上下文利用能力。
+
+- **原始论文** [Hsieh et al., RULER](<https://arxiv.org/html/2404.06654>) — · vLLM: Context Extension — RULER §3、表 3 对照检索、追踪和聚合条件，记录任务集、长度网格与选定阈值。vLLM Usage/Key Parameters 区分 rope_parameters、原始训练窗口和 max-model-len 服务限制。部署命令提供接收窗口配置证据，任务质量与资源上限分别验证。
+
+- **官方文档** [vLLM: Context Extension](<https://docs.vllm.ai/en/latest/features/context_extension/>) — — RULER §3、表 3 对照检索、追踪和聚合条件，记录任务集、长度网格与选定阈值。vLLM Usage/Key Parameters 区分 rope_parameters、原始训练窗口和 max-model-len 服务限制。部署命令提供接收窗口配置证据，任务质量与资源上限分别验证。
+
+- **开源源码** [Hugging Face Transformers v4.51.3，modeling_rope_utils.py](<https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/modeling_rope_utils.py#L211>) — 静态核对 _compute_default_rope_parameters、_compute_yarn_parameters 的频率、尺度和配置读取，明确位置扩展与 KV Cache 容量的区别。
+
+- **内部资料** [最新版大纲](../../../outline.md) — 第 2.2 节与 参考模型规范 V1.2（已锁定）。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
+
+- **同一资料的原文链接** [Kudo & Richardson, SentencePiece](<https://aclanthology.org/D18-2012.pdf>) — · SentencePiece v0.2.0 模型定义 · 处理器 — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
+
+- **同一资料的原文链接** [Peng et al., YaRN: Efficient Context Window Extension of Large Language Models，v3](<https://arxiv.org/html/2309.00071v3>) — — §§3.1–3.4，顺序读 base 重标定、by-parts 频率过渡、YaRN 的注意力温度和 Dynamic NTK。与上节版本化 RoPE 源码中的 _compute_dynamic_ntk_parameters、_compute_yarn_parameters 和 _compute_llama3_parameters 对读，核对插值/外推的 ramp 方向、attention_factor 作用位置与原始窗口字段。对照固定 Q/K 的结果时，把频率变化和幅度变化分开；若解码中频率改变，已旋转的历史 K 需要一致的处理策略。
+
+- **编写说明** [算例与证据核对](../../../model-spec.md) — 按当前六个小节排列。论文支持机制、公式和指定实验口径。源码依据所列版本作静态核对。技术文章用于组织讲解。图号用于定位机制和比较条件。正文使用的论文图在图注中标有图号及许可。 位置对照证据 复用第 4–5 小节的 RoFormer、PI、YaRN 和版本化源码。固定 $L_0$、Q/K、mask 和 token 序列，对照 $\Delta\omega_k$ 与 logits，单独切换 YaRN 尺度因子。长度与证据偏移用 RULER 的设计作参照。参考模型的 256K/1M 是设计目标，$L_0$ 用独立的教学假设。 计数口径核对 独立输入表和输出投影共 $2Vd$ 个参数，LM Head 前向对 $m$ 个位置计 $2mVd$ FLOPs。Dense 的 16 层 GQA KV 合计每序列每 token 64 KiB（BF16），GDN 固定状态单列；MoE 的 $2[48(512+64)+12(128)]$ B 为每 token 57 KiB。DSA 使用 $k=\min(S,2048)$ 时，单层主注意力可见对数为 $k(k+1)/2+(S-k)k$，12 个执行索引的层另计全历史评分。 N-gram 核对 每模型 $4\times39{,}062{,}500\times512=80$B 个表元素。BF16/FP8/INT4 的理想表占用分别为 160/80/40 GB，每 token 有效查表为 4096/2048/1024 B，融合投影为 $2\times2048\times6144=25{,}165{,}824$ FLOPs/token。驻留、有效访问与物理传输需分项统计。Engram 的预取和卸载实验复用第 3 小节来源，并单列论文测试条件。 验证边界 以上为公式及源码静态核对。正文阶段的仿真仍采用已确认的两组控制变量与 N-gram 专项；正文以三组 768 行合成工单复算两套词表，分别报告压缩率，并将中文工单映射到 Dense GQA 对数与 KV 容量。真实业务样本上的压缩分布、实际内存流量、服务性能与任务准确率需要对应实验。

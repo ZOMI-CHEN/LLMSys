@@ -2,6 +2,86 @@
 
 # 5.3 合成与蒸馏
 
+## 目录大纲
+
+**大纲范围**　模型驱动的数据生成：Teacher Generation、Self-Instruct、Evol-Instruct、Magpie；推理数据蒸馏：Cold Start、Rejection Sampling、Verifier、Multi-Teacher Fusion、Difficulty Matching；Agent 数据生产：Generative Teaching、Task Synthesis、Environment Generation、Trajectory Distillation；跨模态数据合成：图像编辑、视频、语音、音乐、世界模型与具身智能；数据飞轮：Failure Mining、Targeted Data Generation、Closed-loop Learning、Data Provenance、Model Collapse。
+
+**贯穿模型写作切入点**　以 LLMSys-500B-A40 和 LLMSys-50B Dense 为例，分析教师生成、多教师协作、Agent 轨迹生产、有效样本率、单位数据成本及能力反馈驱动的数据飞轮。教师和学生角色根据任务调整，不预设大参数模型在所有任务中都是最佳教师。
+
+**章节核心问题**　利用已有模型、Agent、工具及环境，主动生产具有目标能力的训练数据，并建立可验证、可扩展、可持续迭代的数据生产系统。
+
+### 模型驱动的合成数据
+
+用 Phi 与 Self-Instruct、Magpie 对照从种子和已有模型能力产生数据的机制。
+
+从真实知识、原始文档和种子任务出发，建立教师生成、数据增强、合成数据和数据蒸馏的统一认知。
+
+结合 Phi 合成教材、Self-Instruct、Evol-Instruct 和 Magpie，讲解知识重构、指令生成、难度演进与无种子数据生成机制。
+
+明确生成策略、教师模型、数据验证器之间的关系。
+
+### 推理数据生成与能力蒸馏
+
+用 DeepSeek-R1 与 OpenThoughts3 对照轨迹采样、筛选和难度匹配。
+
+以 DeepSeek-R1 为核心案例，拆解冷启动数据、推理 RL 检查点、批量采样、拒绝采样、监督数据构建及跨模型能力迁移。
+
+结合 OpenThoughts3 的数据生成实验，讲解教师选择、多教师融合、任务难度匹配、多候选生成、结果验证与过程验证。
+
+重点讨论数据生产过程，不重复 3.9 的蒸馏损失和学习算法。
+
+### Agent 驱动的数据生产
+
+结合 AgentInstruct 和 Nemotron 线索，观察教师、工具及环境如何协作生产轨迹。
+
+以 Microsoft AgentInstruct、SWE-smith、NVIDIA Nemotron 与 NeMo 为核心案例，讲解 Agent 数据生产工作流、任务生成、环境构建、工具执行、轨迹采集和自动验证。
+
+通过代码修复、工具调用等具体任务，分析如何构建 Agent SFT 数据、RL 冷启动数据和可验证 RL 任务。
+
+融合环境模拟、Skill 驱动数据生成、多 Agent 协作和能力缺口驱动的任务合成。
+
+### 多模态与物理世界数据合成
+
+保留图像编辑、视频和 Cosmos 相关世界模型案例，明确所需的监督字段。
+
+以 InstructPix2Pix 为例，分析语言模型和 Diffusion 模型如何协同生成图像编辑监督数据。
+
+以 Cosmos-Drive-Dreams 为例，分析世界模型、场景条件、视频生成和传感器数据如何协同构建物理世界训练数据。
+
+扩展至视频、语音、音乐、具身智能，重点讨论语义、时序、几何和物理一致性。
+
+### 数据飞轮与持续数据生产
+
+用 NVIDIA Data Flywheel 的失败挖掘和数据回流说明闭环，并在详细仿真中核对成本。
+
+以 NVIDIA Data Flywheel Blueprint 为实际工程案例，分析数据采集、失败挖掘、能力缺口分析、任务合成、教师执行、数据验证、学生训练和独立评估之间的闭环关系。
+
+讲解节点级能力蒸馏、异构模型选择、批量推理、数据版本管理、有效数据成本和真实与合成数据的协同机制。
+
+分析递归数据生成的误差传播、Model Collapse、外部知识注入与质量控制。
+
+**仿真与可视化**
+
+- 多教师采样策略、有效样本率与单位数据生成成本。
+- 数据飞轮迭代过程中的长尾数据分布变化。
+- DeepSeek-R1 数据生产流、Agent 数据生产工作流、跨模态数据合成与节点级模型蒸馏结构图。
+
+**章节边界**
+
+5.1 负责数据加工流水线，5.2 负责训练阶段的数据组织与配比，5.3 负责主动数据生产及数据飞轮。
+
+3.9 负责蒸馏学习算法，3.8 负责 Agentic RL 的学习过程，3.10 负责持续学习，4.6 负责递归自我改进机制。本节聚焦数据侧实现，不重复上述章节的核心算法。
+
+- **DeepSeek-R1 + OpenThoughts3：** 讲明白一个模型怎样为另一个模型生产训练数据。
+- **AgentInstruct + SWE-smith + Nemotron：** 讲明白模型、Agent、工具和环境怎样协作生产复杂训练数据。
+- **NVIDIA Data Flywheel：** 讲明白数据生产、能力蒸馏与模型演进怎样形成持续闭环。
+
+Magpie、InstructPix2Pix 和 Cosmos 则用于补充关键技术机制与非语言模型场景。
+
+这样整篇文章就不再是数据蒸馏的技术名词介绍，而是一篇真正讲解**如何构建大模型训练数据生产系统**的技术文章。
+
+## 章节定位与写作思路
+
 这一节应该真正回答三个问题：
 
 - **Data Generation：** 一个已经训练好的模型，怎样为另一个模型生产高质量训练数据？
@@ -29,18 +109,6 @@ NVIDIA Technical Blog+
 ![用户驱动与能力驱动的数据飞轮](images/ScreenShot_2026-12-06_134928_736@2x.png)
 
 数据飞轮不应该在文章中作为一个孤立的商业概念来介绍，而应该是整篇文章最终建立起来的**数据、模型、评估、环境四者之间的系统闭环**。
-
-## 整体正文结构
-
-建议仍然采用五个正文小节，但改变上一稿按照技术名词组织内容的方式，改成按照实际的数据生产机制展开。
-
-| 正文小节             | 核心技术问题             | 主要案例                                      |
-| ---------------- | ------------------ | ----------------------------------------- |
-| 1. 模型驱动的合成数据     | 一个模型如何生产另一个模型的训练数据 | Phi、Self-Instruct、Magpie                  |
-| 2. 推理数据生成与能力蒸馏   | 如何生产具有复杂推理能力的数据    | DeepSeek-R1、OpenThoughts3                 |
-| 3. Agent 驱动的数据生产 | 如何通过模型、工具和环境协作生产数据 | AgentInstruct、Nemotron                    |
-| 4. 多模态与物理世界数据合成  | 如何生产超越文本的训练数据      | 图像编辑、视频生成、Cosmos                          |
-| 5. 数据飞轮与持续数据生产   | 如何根据模型反馈不断优化数据生产系统 | NVIDIA Data Flywheel、Closed-loop Learning |
 
 上一稿中的多教师融合、难度匹配、数据筛选、生成成本、真实与合成数据配比全部保留，但是不再单独堆成概念性小节，而是放入对应案例，解释这些技术为什么出现、怎样实现、解决了什么问题。
 
@@ -667,95 +735,50 @@ arXiv+1
 
 这两个仿真分别回答两个系统问题：怎样降低数据生产成本，以及怎样控制持续数据生产过程中可能出现的分布退化。
 
-## 建议 reference.md 的核心资料
+## REFERENCE 资料与阅读定位
 
-这次不建议按照几十篇论文罗列资料，而是按照五个正文小节建立参考依据。
+- **原始论文** [Textbooks Are All You Need](<https://arxiv.org/abs/2306.11644>) — 定位合成教材的数据构造、训练语料及对照。2023。合成教材与模型训练。P1。
 
-| 参考资料                                                                                                                                              | 年份        | 主要参考内容               | 优先级 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------- | --- |
-| Textbooks Are All You Need                                                                                                                        | 2023      | 合成教材与模型训练            | P1  |
-| Self-Instruct                                                                                                                                     | 2022–2023 | 种子指令扩展               | P1  |
-| [Magpie](https://magpie-align.github.io/?utm_source=chatgpt.com)                                                                                  | 2024–2025 | 无种子指令生成机制            | P0  |
-| [DeepSeek-R1](https://github.com/deepseek-ai/DeepSeek-R1?utm_source=chatgpt.com)                                                                  | 2025      | Cold Start、推理采样、蒸馏数据 | P0  |
-| [OpenThoughts](https://arxiv.org/abs/2506.04178?utm_source=chatgpt.com)                                                                           | 2025      | 教师选择、数据配方与规模化消融      | P0  |
-| [AgentInstruct](https://www.microsoft.com/en-us/research/project/orca/?utm_source=chatgpt.com)                                                    | 2024      | Agent 工作流驱动的数据生产     | P0  |
-| [SWE-smith](https://arxiv.org/abs/2504.21798?utm_source=chatgpt.com)                                                                              | 2025      | 自动构建可执行任务及 Agent 轨迹  | P0  |
-| [NeMo Data Designer / Nemotron SDG](https://docs.nvidia.com/nemotron/nightly/sdg/index.html?utm_source=chatgpt.com)                               | 持续更新      | 合成数据工程实现             | P0  |
-| [NeMo Gym](https://docs.nvidia.com/nemo/gym/v0.7.0/environment-tutorials/real-world-environment/generating-training-data/?utm_source=chatgpt.com) | 2026 工具链  | 任务生成、环境验证与训练         | P0  |
-| [Environment-free Synthetic Data Generation](https://arxiv.org/abs/2607.16900?utm_source=chatgpt.com)                                             | 2026      | 基于 API 的交互轨迹生成       | P1  |
-| [SKT](https://arxiv.org/abs/2608.02287?utm_source=chatgpt.com)                                                                                    | 2026      | Skill 驱动的数据与轨迹生成     | P1  |
-| [InstructPix2Pix](https://arxiv.org/abs/2211.09800?utm_source=chatgpt.com)                                                                        | 2022–2023 | 跨模态模型协作生产数据          | P0  |
-| [Cosmos-Drive-Dreams](https://arxiv.org/abs/2506.09042?utm_source=chatgpt.com)                                                                    | 2025      | 世界模型与物理场景数据生成        | P0  |
-| [NVIDIA Data Flywheel](https://github.com/NVIDIA-AI-Blueprints/data-flywheel?utm_source=chatgpt.com)                                              | 2025–2026 | 节点级蒸馏与数据飞轮工程         | P0  |
-| [Know What You Don't Know](https://arxiv.org/abs/2610.12593?utm_source=chatgpt.com)                                                               | 2026      | 能力缺口驱动的数据生成闭环        | P1  |
-| [Collapse or Thrive](https://proceedings.mlr.press/v267/kazdan25a.html?utm_source=chatgpt.com)                                                    | 2025      | 递归合成数据的分布退化研究        | P0  |
+- **原始论文** [Self-Instruct: Aligning Language Models with Self-Generated Instructions](<https://aclanthology.org/2023.acl-long.754/>) — 用图 2 定位种子指令扩展与过滤。2022–2023。种子指令扩展。P1。
 
-P0 用于建立正文的核心技术原理与案例，P1 用于补充技术演进和研究趋势。2026 年较新的预印本仍需要在正式撰写 reference.md 时进行全文核验。
+- **技术资料** [Magpie](<https://magpie-align.github.io/?utm_source=chatgpt.com>) — 原文对应：2024–2025；无种子指令生成机制；P0。
 
-## 写作提纲速览
+- **开源项目** [DeepSeek-R1](<https://github.com/deepseek-ai/DeepSeek-R1?utm_source=chatgpt.com>) — 原文对应：2025；Cold Start、推理采样、蒸馏数据；P0。
 
-**大纲范围**　模型驱动的数据生成：Teacher Generation、Self-Instruct、Evol-Instruct、Magpie；推理数据蒸馏：Cold Start、Rejection Sampling、Verifier、Multi-Teacher Fusion、Difficulty Matching；Agent 数据生产：Generative Teaching、Task Synthesis、Environment Generation、Trajectory Distillation；跨模态数据合成：图像编辑、视频、语音、音乐、世界模型与具身智能；数据飞轮：Failure Mining、Targeted Data Generation、Closed-loop Learning、Data Provenance、Model Collapse。
+- **原始论文** [OpenThoughts](<https://arxiv.org/abs/2506.04178?utm_source=chatgpt.com>) — 原文对应：2025；教师选择、数据配方与规模化消融；P0。
 
-**章节核心问题**　利用已有模型、Agent、工具及环境，主动生产具有目标能力的训练数据，并建立可验证、可扩展、可持续迭代的数据生产系统。
+- **官方技术资料** [AgentInstruct](<https://www.microsoft.com/en-us/research/project/orca/?utm_source=chatgpt.com>) — 原文对应：2024；Agent 工作流驱动的数据生产；P0。
 
-**贯穿模型写作切入点**　以 LLMSys-500B-A40 和 LLMSys-50B Dense 为例，分析教师生成、多教师协作、Agent 轨迹生产、有效样本率、单位数据成本及能力反馈驱动的数据飞轮。教师和学生角色根据任务调整，不预设大参数模型在所有任务中都是最佳教师。
+- **原始论文** [SWE-smith](<https://arxiv.org/abs/2504.21798?utm_source=chatgpt.com>) — 原文对应：2025；自动构建可执行任务及 Agent 轨迹；P0。
 
-### 模型驱动的合成数据
+- **官方文档** [NeMo Data Designer / Nemotron SDG](<https://docs.nvidia.com/nemotron/nightly/sdg/index.html?utm_source=chatgpt.com>) — 原文对应：持续更新；合成数据工程实现；P0。
 
-从真实知识、原始文档和种子任务出发，建立教师生成、数据增强、合成数据和数据蒸馏的统一认知。
+- **官方文档** [NeMo Gym](<https://docs.nvidia.com/nemo/gym/v0.7.0/environment-tutorials/real-world-environment/generating-training-data/?utm_source=chatgpt.com>) — 原文对应：2026 工具链；任务生成、环境验证与训练；P0。
 
-结合 Phi 合成教材、Self-Instruct、Evol-Instruct 和 Magpie，讲解知识重构、指令生成、难度演进与无种子数据生成机制。
+- **原始论文** [Environment-free Synthetic Data Generation](<https://arxiv.org/abs/2607.16900?utm_source=chatgpt.com>) — 原文对应：2026；基于 API 的交互轨迹生成；P1。
 
-明确生成策略、教师模型、数据验证器之间的关系。
+- **原始论文** [SKT](<https://arxiv.org/abs/2608.02287?utm_source=chatgpt.com>) — 原文对应：2026；Skill 驱动的数据与轨迹生成；P1。
 
-### 推理数据生成与能力蒸馏
+- **原始论文** [InstructPix2Pix](<https://arxiv.org/abs/2211.09800?utm_source=chatgpt.com>) — 原文对应：2022–2023；跨模态模型协作生产数据；P0。
 
-以 DeepSeek-R1 为核心案例，拆解冷启动数据、推理 RL 检查点、批量采样、拒绝采样、监督数据构建及跨模型能力迁移。
+- **原始论文** [Cosmos-Drive-Dreams](<https://arxiv.org/abs/2506.09042?utm_source=chatgpt.com>) — 原文对应：2025；世界模型与物理场景数据生成；P0。
 
-结合 OpenThoughts3 的数据生成实验，讲解教师选择、多教师融合、任务难度匹配、多候选生成、结果验证与过程验证。
+- **开源项目** [NVIDIA Data Flywheel](<https://github.com/NVIDIA-AI-Blueprints/data-flywheel?utm_source=chatgpt.com>) — 原文对应：2025–2026；节点级蒸馏与数据飞轮工程；P0。
 
-重点讨论数据生产过程，不重复 3.9 的蒸馏损失和学习算法。
+- **原始论文** [Know What You Don't Know](<https://arxiv.org/abs/2610.12593?utm_source=chatgpt.com>) — 原文对应：2026；能力缺口驱动的数据生成闭环；P1。
 
-### Agent 驱动的数据生产
+- **原始论文** [Collapse or Thrive](<https://proceedings.mlr.press/v267/kazdan25a.html?utm_source=chatgpt.com>) — 原文对应：2025；递归合成数据的分布退化研究；P0。
 
-以 Microsoft AgentInstruct、SWE-smith、NVIDIA Nemotron 与 NeMo 为核心案例，讲解 Agent 数据生产工作流、任务生成、环境构建、工具执行、轨迹采集和自动验证。
+- **原始论文** [Wang 等，Self-Instruct: Aligning Language Models with Self-Generated Instructions（ACL 2023）](<https://aclanthology.org/2023.acl-long.754.pdf#page=2>) — §3 与图 2。查指令生成流程、相似性筛选与任务例子构造，记录种子、教师生成、去重和最后监督样本的来源。
 
-通过代码修复、工具调用等具体任务，分析如何构建 Agent SFT 数据、RL 冷启动数据和可验证 RL 任务。
+- **原始论文** [Xu 等，Magpie: Alignment Data Synthesis from Scratch by Prompting Aligned LLMs with Nothing（2024）](<https://arxiv.org/html/2406.08464>) — 图 1 和随后生成指令、生成回复两个步骤。查 chat template 前缀及生成 instruction/response 的两步过程，区分生成配置与后续质量筛选。
 
-融合环境模拟、Skill 驱动数据生成、多 Agent 协作和能力缺口驱动的任务合成。
+- **原始论文** [Shumailov 等，AI Models Collapse When Trained on Recursively Generated Data（作者公开稿，正式版 Nature 2024）](<https://arxiv.org/pdf/2305.17493>) — 模型退化的定义及递归生成数据的实验，所链为作者公开稿。比较递归重采样时尾部覆盖、误差累积及实验设定；作为数据回流监控的失效案例。
 
-### 多模态与物理世界数据合成
+- **原文图源** [Green grass field tree sky | Premium Photo - rawpixel](<https://images.openai.com/static-rsc-4/YXlMo7tRLu5QHtxCMdIBcRs1R3BY9CUiXbMnCMhlb6bxX9DDaeohm-o92X_6AIRZhLPyzY2fuho9XwdGiM_dVHAkWJRGMWu8_IQhwztoH_xuIhBD35V2UTUPOAD2ZYtwfWfIouOkN4pD_a03giCjnG4yimCqrnot5jespEVNA5w?purpose=inline>) — 原文「案例 H：InstructPix2Pix——LLM 与 Diffusion 协作生产数据」中的图源或展示入口。
 
-以 InstructPix2Pix 为例，分析语言模型和 Diffusion 模型如何协同生成图像编辑监督数据。
+- **原文图源** [Snow-covered meadow with the sun rising, surrounded by trees, capturing a peaceful winter morning](<https://images.openai.com/static-rsc-4/I469LvDrMGOSt-5DqfILkaOb12DT8UjdPVIxHtaExDsmnTNqi9e1VbKe36YZYHPbp8xuM9Kfvi2R6VgAPvvoMKXe3qydspTIbvvln4cp-eoA6DOwMs3yFQLfWjV5ftB7cxPt_5Kq69Tcje0IjV4YLcmurtXoO_mR1-TFBSyfojHxmKBjtolmPuDYLJa5ylhS?purpose=inline>) — 原文「案例 H：InstructPix2Pix——LLM 与 Diffusion 协作生产数据」中的图源或展示入口。
 
-以 Cosmos-Drive-Dreams 为例，分析世界模型、场景条件、视频生成和传感器数据如何协同构建物理世界训练数据。
+- **编写说明** [选材与写作说明](#目录大纲) — 这次不建议按照几十篇论文罗列资料，而是按照五个正文小节建立参考依据。
 
-扩展至视频、语音、音乐、具身智能，重点讨论语义、时序、几何和物理一致性。
-
-### 数据飞轮与持续数据生产
-
-以 NVIDIA Data Flywheel Blueprint 为实际工程案例，分析数据采集、失败挖掘、能力缺口分析、任务合成、教师执行、数据验证、学生训练和独立评估之间的闭环关系。
-
-讲解节点级能力蒸馏、异构模型选择、批量推理、数据版本管理、有效数据成本和真实与合成数据的协同机制。
-
-分析递归数据生成的误差传播、Model Collapse、外部知识注入与质量控制。
-
-**仿真与可视化**
-
-- 多教师采样策略、有效样本率与单位数据生成成本。
-- 数据飞轮迭代过程中的长尾数据分布变化。
-- DeepSeek-R1 数据生产流、Agent 数据生产工作流、跨模态数据合成与节点级模型蒸馏结构图。
-
-**章节边界**
-
-5.1 负责数据加工流水线，5.2 负责训练阶段的数据组织与配比，5.3 负责主动数据生产及数据飞轮。
-
-3.9 负责蒸馏学习算法，3.8 负责 Agentic RL 的学习过程，3.10 负责持续学习，4.6 负责递归自我改进机制。本节聚焦数据侧实现，不重复上述章节的核心算法。
-
-- **DeepSeek-R1 + OpenThoughts3：** 讲明白一个模型怎样为另一个模型生产训练数据。
-- **AgentInstruct + SWE-smith + Nemotron：** 讲明白模型、Agent、工具和环境怎样协作生产复杂训练数据。
-- **NVIDIA Data Flywheel：** 讲明白数据生产、能力蒸馏与模型演进怎样形成持续闭环。
-
-Magpie、InstructPix2Pix 和 Cosmos 则用于补充关键技术机制与非语言模型场景。
-
-这样整篇文章就不再是数据蒸馏的技术名词介绍，而是一篇真正讲解**如何构建大模型训练数据生产系统**的技术文章。
+- **核对说明** [资料核对与适用边界](#目录大纲) — P0 用于建立正文的核心技术原理与案例，P1 用于补充技术演进和研究趋势。2026 年较新的预印本仍需要在正式撰写 reference.md 时进行全文核验。

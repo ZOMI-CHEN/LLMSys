@@ -14,12 +14,11 @@
 
 全书使用 **50B Dense Transformer** 和 **500B-A40 MoE Transformer** 两个参考模型，贯穿预训练、后训练、推理和 Agent 工作负载。参数口径和工作负载见[参考模型规格](https://zomi-chen.github.io/LLMSys/model-spec.md)。
 
-<!-- course-directory:start -->
 ## 🎬 课程内容大纲
 
 | 序列 | 教程内容 | 简介 | 技术主线 | 地址 |
 | --- | --- | --- | --- | --- |
-| 01 | 🏁 [第一篇 大模型基础](#课程细节-1) | 系统概述、模型架构、后训练、Agent、数据与评估 | 模型如何学习、生成与行动，以及怎样度量这些过程的成本 | [在线阅读](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/01-SystemEvolution/section.html) |
+| 01 | 🏁 [第一篇 大模型基础](#课程细节-1) | 系统概述、模型架构、后训练、Agent、数据与评估 | 模型如何学习、生成与行动，以及怎样度量这些过程的成本 | [在线阅读](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/01-ScalingLaws/section.html) |
 | 02 | 🏁 [第二篇 计算硬件](#课程细节-2) | AI 芯片、互联网络、存储与集群 | 从芯片、互联到存储与集群，找到算力兑现的条件 | [在线阅读](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Chips/01-ChipWorkloads/section.html) |
 | 03 | 🏁 [第三篇 系统软件](#课程细节-3) | 编译器、集合通信、训练、推理与 Agentic Infra | 从算子编译到训推调度，把算力转化为吞吐、时延与任务能力 | [在线阅读](https://zomi-chen.github.io/LLMSys/03-Software/10-Compilers/01-ExecutionFlow/section.html) |
 
@@ -31,26 +30,26 @@
 
 ### 第一篇 大模型基础
 
-#### [第01章 大模型系统概述](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/01-SystemEvolution/section.html)
+#### [第01章 大模型系统概述](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/01-ScalingLaws/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 1.2 Scaling Law | 怎样在参数、数据和训练、推理预算之间分配计算量 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/02-ScalingLaws/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/02-ScalingLaws/section.html#section-slide-downloads) | ⭕ |
-|  | 1.3 大模型系统架构 | 从芯片到框架，软硬件各层怎样分工 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/03-SystemArchitecture/section.html) | ⭕ |
-|  | 1.4 大模型计算范式 | 训练、推理和 Agent 各执行什么，分别优化哪些指标 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/04-ExecutionParadigms/section.html) | ⭕ |
-|  | 1.5 大模型性能建模 | 用算力、访存和通信模型定位瓶颈，验证优化收益 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/05-PerformanceModel/section.html) | ⭕ |
-|  | 1.6 参考大模型 | 用 Dense 和 MoE 参考模型统一张量、工作负载与成本口径 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/06-ModelCases/section.html) | ⭕ |
+|  | 1.1 Scaling Law | 怎样在参数、数据和训练、推理预算之间分配计算量 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/01-ScalingLaws/section.html), [Slides](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/01-ScalingLaws/section.html#section-slide-downloads) | ⭕ |
+|  | 1.2 大模型系统架构 | 从芯片到框架，软硬件各层怎样分工 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/02-SystemArch/section.html) | ⭕ |
+|  | 1.3 大模型计算范式 | 训练、推理和 Agent 各执行什么，分别优化哪些指标 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/03-Execution/section.html), [Slides](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/03-Execution/section.html#section-slide-downloads) | ⭕ |
+|  | 1.4 大模型性能建模 | 用算力、访存和通信模型定位瓶颈，验证优化收益 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/04-Performance/section.html) | ⭕ |
+|  | 1.5 参考大模型 | 用 Dense 和 MoE 参考模型统一张量、工作负载与成本口径 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/05-Models/section.html) | ⭕ |
 
 #### [第02章 大模型算法架构](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 2.1 Transformer 基本原理 | Transformer 实现序列信息交互与上下文特征建模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html#本节视频) | ✅ |
-|  | 2.2 Tokenization 与位置编码 | 将原始信息转换为可计算且具有位置感知的模型表征 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/02-Token%26Embedding/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/02-Token%26Embedding/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/02-Token%26Embedding/section.html#本节视频) | ✅ |
+|  | 2.1 Transformer 基本原理 | Transformer 实现序列信息交互与上下文特征建模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html#本节视频) | ✅ |
+|  | 2.2 Tokenization 与位置编码 | 将原始信息转换为可计算且具有位置感知的模型表征 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/02-Token%26Embedding/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/02-Token%26Embedding/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/02-Token%26Embedding/section.html#本节视频) | ✅ |
 |  | 2.3 大模型生成范式 | 从概率预测实现连贯、可控的序列生成 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/03-Train%26Infer/section.html) | ✅ |
 |  | 2.4 Attention 架构演进 | 降低Attention计算与存储开销，扩展上下文长度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/04-AttentionVariants/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/04-AttentionVariants/section.html#section-slide-downloads) | ✅ |
 |  | 2.5 Linear Attention 与混合架构 | 突破Attention计算复杂度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/05-LinearAttention/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/05-LinearAttention/section.html#section-slide-downloads) | ✅ |
-|  | 2.6 MoE 专家与稀疏激活 | 通过MOE在有限计算成本下扩大模型参数规模与容量 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/06-MoE/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/06-MoE/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/06-MoE/section.html#本节视频) | ✅ |
+|  | 2.6 MoE 专家与稀疏激活 | 通过MOE在有限计算成本下扩大模型参数规模与容量 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/06-MoE/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/06-MoE/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/06-MoE/section.html#本节视频) | ✅ |
 |  | 2.7 残差连接与循环 Transformer | 改善跨层信息传递，突破固定网络深度与计算量限制 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/07-Residual%26Loops/section.html) | ✅ |
 |  | 2.8 扩散模型与生成架构 | 通过 Diffusion 实现复杂数据分布的连续与并行生成 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/08-Diffusion/section.html) | ⭕ |
 |  | 2.9 多模态大模型 | 统一不同模态的信息表示，实现跨模态理解与生成 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/09-Multimodal/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/09-Multimodal/section.html#section-slide-downloads) | ⭕ |
@@ -59,7 +58,7 @@
 
 #### [第03章 后训练与微调算法](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/01-PostTrainingFlow/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 3.1 后训练与学习范式 | 后训练是什么，如何进行学习的 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/01-PostTrainingFlow/section.html) | ⭕ |
 |  | 3.2 监督微调与指令学习 | 如何学习给定的指令与行为 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/03-PostTraining/02-InstructionTuning/section.html) | ⭕ |
@@ -74,7 +73,7 @@
 
 #### [第04章 大模型应用与 Agent](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Agents/01-AgentWorkload/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 4.1 Agent 计算范式 | 建立了 Agent 的计算范式 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Agents/01-AgentWorkload/section.html) | ⭕ |
 |  | 4.2 Planng 与 Decision | 解决 Agent 的规划与决策问题 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Agents/02-AgentPlanning/section.html) | ⭕ |
@@ -85,7 +84,7 @@
 
 #### [第05章 数据工程与模型评估](https://zomi-chen.github.io/LLMSys/01-Foundations/05-Data/01-DataPipeline/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 5.1 数据流水线 Pipeline | 从采集到清洗、去重和去污染，控制训练语料质量 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/05-Data/01-DataPipeline/section.html), [Slide](https://zomi-chen.github.io/LLMSys/01-Foundations/05-Data/01-DataPipeline/section.html#section-slide-downloads) | ⭕ |
 |  | 5.2 训练数据 | 用数据比例、采样和 Packing 决定每步实际读到的 Token | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/05-Data/02-DataMix/section.html) | ⭕ |
@@ -99,7 +98,7 @@
 
 #### [第06章 AI 芯片与计算架构](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Chips/01-ChipWorkloads/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 6.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Chips/01-ChipWorkloads/section.html) | ⭕ |
 |  | 6.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Chips/02-NumericFormats/section.html) | ⭕ |
@@ -114,11 +113,11 @@
 
 #### [第07章 AI 互联与网络](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/01-NetworkModel/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 | 公共互联基础 | 7.1 大模型通信负载 | 根据并行策略计算通信量，将流量映射到各层互联 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/01-NetworkModel/section.html) | ⭕ |
 | 公共互联基础 | 7.2 互联物理层 | 从 SerDes 到物理链路，理解距离、速率和误码的取舍 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/02-PhysicalLayer/section.html) | ⭕ |
-| Scale-Up 互联 | 7.3 Scale-Up 架构与语义 | 让加速器跨设备访问内存，处理地址映射与流控 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/03-ScaleUpSemantics/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/03-ScaleUpSemantics/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/03-ScaleUpSemantics/section.html#本节视频) | ⭕ |
+| Scale-Up 互联 | 7.3 Scale-Up 架构与语义 | 让 NPU 跨设备访问内存，处理地址映射与流控 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/03-ScaleUpSemantics/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/03-ScaleUpSemantics/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/03-ScaleUpSemantics/section.html#本节视频) | ⭕ |
 | Scale-Up 互联 | 7.4 PCIe 与 CXL | 用 PCIe 连接设备，用 CXL 扩展或池化内存 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/04-PCIeCXL/section.html) | ⭕ |
 | Scale-Up 互联 | 7.5 NVLink 与 NVSwitch | 用 NVLink 和 NVSwitch 组织域内点对点访问与交换 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/05-NVLink/section.html) | ⭕ |
 | Scale-Up 互联 | 7.6 Scale-Up 互联演进 | 比较不同 Scale-Up 互联的内存语义、交换和扩展方式 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Networks/06-OpenScaleUp/section.html) | ⭕ |
@@ -132,7 +131,7 @@
 
 #### [第08章 AI 存储系统](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Storage/01-StorageModel/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 8.1 存储墙与分层架构 | 按状态的访问频率、容量和带宽需求组织存储层 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Storage/01-StorageModel/section.html) | ⭕ |
 |  | 8.2 易失性存储 | 从存储单元到通道控制，解释 DRAM 与 HBM 的读写效率 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Storage/02-VolatileMemory/section.html) | ⭕ |
@@ -147,12 +146,12 @@
 
 #### [第09章 AI 集群与超节点](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 9.1 HPC 到 AI 数据中心 | 从 HPC 到 AI 数据中心，理解计算、网络、存储和机电的要求 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html#本节视频) | ⭕ |
-|  | 9.2 超节点架构 | 把加速器组成高速互联域，识别域内带宽与跨域边界 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/02-Supernodes/section.html) | ⭕ |
+|  | 9.1 HPC 到 AI 数据中心 | 从 HPC 到 AI 数据中心，理解计算、网络、存储和机电的要求 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/01-AIFactory/section.html#本节视频) | ⭕ |
+|  | 9.2 超节点架构 | 把 NPU 组成高速互联域，识别域内带宽与跨域边界 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/02-Supernodes/section.html) | ⭕ |
 |  | 9.3 集群执行架构与数据流 | 沿训练和推理的数据流划分网络平面与资源池 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/03-ClusterExecution/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/03-ClusterExecution/section.html#section-slide-downloads) | ⭕ |
-|  | 9.4 AI 服务器与 IO | 追踪 CPU、加速器、网卡和存储之间的 I/O 路径 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/04-ServerIO/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/04-ServerIO/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/04-ServerIO/section.html#本节视频) | ⭕ |
+|  | 9.4 AI 服务器与 IO | 追踪 CPU、 NPU 、网卡和存储之间的 I/O 路径 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/04-ServerIO/section.html), [Slide](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/04-ServerIO/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/04-ServerIO/section.html#本节视频) | ⭕ |
 |  | 9.5 AI 机柜结构 | 把计算、交换、供电和冷却装进可交付的机柜 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/05-RackArchitecture/section.html) | ⭕ |
 |  | 9.6 供配电与散热 | 从机柜功率密度反推配电与冷却方案 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/06-PowerCooling/section.html) | ⭕ |
 |  | 9.7 万卡集群建设与交付 | 按故障域、冗余和验收流程把集群扩展到万卡 | [Ref](https://zomi-chen.github.io/LLMSys/02-Hardware/09-Clusters/07-ClusterDelivery/section.html) | ⭕ |
@@ -165,7 +164,7 @@
 
 #### [第10章 AI 编译器与运行时](https://zomi-chen.github.io/LLMSys/03-Software/10-Compilers/01-ExecutionFlow/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 | 编译基础 | 10.1 大模型编译与执行 | 沿模型图到设备指令的路径理解编译和执行的边界 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/10-Compilers/01-ExecutionFlow/section.html) | ⭕ |
 | 编译基础 | 10.2 计算架构与编译映射 | 按 GPU 或 NPU 的计算与存储结构映射张量运算 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/10-Compilers/02-ComputeMapping/section.html) | ⭕ |
@@ -180,10 +179,10 @@
 
 #### [第11章 集合通信与通算协同](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-| 通信基础 | 11.1 分布式计算与通信 | 从张量分片与数据依赖推导分布式通信需求 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html#本节视频) | ⭕ |
-| 通信基础 | 11.2 集合通信原语与算法 | 比较 Ring、Tree 等算法的步骤、流量和拓扑约束 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/02-Primitives/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/02-Primitives/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/02-Primitives/section.html#本节视频) | ⭕ |
+| 通信基础 | 11.1 分布式计算与通信 | 从张量分片与数据依赖推导分布式通信需求 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/01-CollectiveModel/section.html#本节视频) | ⭕ |
+| 通信基础 | 11.2 集合通信原语与算法 | 比较 Ring、Tree 等算法的步骤、流量和拓扑约束 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/02-Primitives/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/02-Primitives/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/02-Primitives/section.html#本节视频) | ⭕ |
 | 通信基础 | 11.3 集合通信库架构 | 沿集合通信调用追踪拓扑选择、传输通道和设备执行 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/03-CollectiveLibraries/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/03-CollectiveLibraries/section.html#section-slide-downloads) | ⭕ |
 | 大模型通信 | 11.4 训练集合通信 | 为梯度、参数和激活选择集合通信原语和重叠时机 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/04-TrainingCollectives/section.html) | ⭕ |
 | 大模型通信 | 11.5 推理集合通信 | 比较 Prefill 和 Decode 的通信粒度、频率与时延 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/11-Collectives/05-InferenceCollectives/section.html) | ⭕ |
@@ -193,10 +192,10 @@
 
 #### [第12章 预训练](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/01-TrainingFlow/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 12.1 预训练执行流程 | 从数据喂入到反向和更新，拆解一次预训练 step | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/01-TrainingFlow/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/01-TrainingFlow/section.html#section-slide-downloads) | ⭕ |
-| 分布式并行 | 12.2 数据并行与参数分片 | 用数据并行维持训练吞吐，用分片降低每卡状态占用 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/02-DataParallel/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/02-DataParallel/section.html#section-slide-downloads), [视频](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/02-DataParallel/section.html#本节视频) | ⭕ |
+| 分布式并行 | 12.2 数据并行与参数分片 | 用数据并行维持训练吞吐，用分片降低每卡状态占用 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/02-DataParallel/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/02-DataParallel/section.html#section-slide-downloads), [Video](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/02-DataParallel/section.html#本节视频) | ⭕ |
 | 分布式并行 | 12.3 张量并行与序列并行 | 拆分层内权重与序列激活，核对切分后的通信 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/03-TensorSeqParallel/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/03-TensorSeqParallel/section.html#section-slide-downloads) | ⭕ |
 | 分布式并行 | 12.4 流水线并行 | 将模型分段并调度微批，减少流水空泡 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/04-PipelineParallel/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/04-PipelineParallel/section.html#section-slide-downloads) | ⭕ |
 | 分布式并行 | 12.5 上下文并行 | 切分长序列，利用跨设备传输完成全局 Attention | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/12-PreTraining/05-ContextParallel/section.html) | ⭕ |
@@ -210,7 +209,7 @@
 
 #### [第13章 大模型后训练系统](https://zomi-chen.github.io/LLMSys/03-Software/13-RLSystems/01-RLFlow/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 | 后训练基础 | 13.1 后训练系统架构 | 串起采样、奖励、轨迹与参数更新的后训练闭环 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/13-RLSystems/01-RLFlow/section.html) | ⭕ |
 | 训推协同 | 13.2 训推共置与训推分离 | 比较训推共置与分离的显存复用、同步和调度开销 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/13-RLSystems/02-RolloutPlacement/section.html) | ⭕ |
@@ -224,7 +223,7 @@
 
 #### [第14章 大模型推理引擎](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/01-InferenceFlow/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 | 推理基础与架构 | 14.1 大模型推理执行流程 | 沿请求到输出 Token 追踪 Prefill、Decode 和采样 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/01-InferenceFlow/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/01-InferenceFlow/section.html#section-slide-downloads) | ⭕ |
 | 推理基础与架构 | 14.2 NVIDIA GPU 推理架构 | 协调 GPU 推理的调度器、执行器、缓存与 Kernel | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/02-GPUInference/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/02-GPUInference/section.html#section-slide-downloads) | ⭕ |
@@ -242,7 +241,7 @@
 
 #### [第15章 分布式推理与 Agentic Infra](https://zomi-chen.github.io/LLMSys/03-Software/15-DistributedServing/01-DistributedModel/section.html)
 
-| **大纲** | **小结** | **技术主线** | **链接** | **状态** |
+| **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 | 分布式推理 | 15.1 分布式推理架构 | 从单引擎到资源池，分配请求并控制端到端时延 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/15-DistributedServing/01-DistributedModel/section.html) | ⭕ |
 | 分布式推理 | 15.2 推理计算解耦 | 拆分 Prefill、Decode 或编码模块，权衡状态搬运与扩展能力 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/15-DistributedServing/02-InferenceDisaggregation/section.html) | ⭕ |

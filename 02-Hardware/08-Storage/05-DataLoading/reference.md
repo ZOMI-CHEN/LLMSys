@@ -18,4 +18,4 @@
 - **代码教程** [PyTorch Data Loading Optimization](<https://docs.pytorch.org/tutorials/intermediate/intermediate_data_loading_tutorial.html>) — 逐项增加 worker、prefetch 和 pinned memory，通过测量辨识前台等待。
 - **工程教程** [PyTorch Performance Tuning Guide](<https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide>) — 查看输入管道、内存和编译优化示例，配合实测排查训练瓶颈。
 - **官方资料** [Hugging Face Datasets: Stream](<https://huggingface.co/docs/datasets/en/stream>) — 官方文档。查 IterableDataset、缓冲洗牌和 shard 分配。
-- **基准官网** [MLPerf Storage](<https://mlcommons.org/benchmarks/storage/>) — 基准官网。查训练数据读取、checkpoint 和模拟加速器吞吐。
+- **基准官网** [MLPerf Storage](<https://mlcommons.org/benchmarks/storage/>) — 基准官网。查训练数据读取、checkpoint 和模拟NPU吞吐。

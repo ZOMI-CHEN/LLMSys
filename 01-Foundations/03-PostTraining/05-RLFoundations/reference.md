@@ -2,6 +2,79 @@
 
 # 3.5 强化学习基础
 
+## 目录大纲
+
+**大纲范围**　MDP、POMDP、Reward、Return、Trajectory；Policy Gradient、REINFORCE、Monte Carlo、Credit Assignment；Value Function、Bellman Equation、Baseline、TD、Actor-Critic、GAE；On-policy、Off-policy、Importance Sampling、KL Divergence、Entropy、Trust Region；PPO-Penalty、PPO-Clip 与强化学习计算流程。
+
+**贯穿模型写作切入点**　采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为系统计算贯穿模型，同时将多模态、Diffusion、Flow Matching、Agent 纳入统一的决策与轨迹建模。使用固定的五步生成轨迹贯穿 Reward、Return、Policy Gradient、Value、GAE、Importance Ratio 与 PPO Loss 的数学计算。
+
+以下是建议放入 3.5 文章目录、用于后续 Reference 和 Main 撰写的精简版 PLAN。
+
+**章节定位**　建立面向基础大模型的统一强化学习数学认知，以决策过程、策略梯度、信用分配、价值函数、优势估计、采样分布及策略约束为主线，最终通过经典 PPO 形成完整的强化学习计算闭环，为 3.6 大模型 RL 算法提供理论基础。
+
+**核心技术问题**　基础大模型如何利用自主生成或环境交互获得奖励反馈，并将奖励转化为稳定、有效的策略参数更新？
+
+### 强化学习与决策建模
+
+用同一条生成轨迹把状态、动作、奖励、回报以及部分可观测性对应到语言模型。
+
+从预训练、SFT 与在线强化学习的区别切入，介绍策略驱动的数据生成和学习闭环。建立 MDP、POMDP、State、Observation、Action、Policy、Transition、Reward、Return、Trajectory、Episode 等基本概念，定义轨迹概率与期望累计奖励优化目标。
+
+统一分析 Dense、MoE、多模态、Diffusion、Flow Matching 和 Agent 的状态空间、动作空间、策略概率与轨迹空间。区分离散动作与连续动作、确定性生成与随机生成、完整环境状态与局部观测。
+
+### 策略梯度与信用分配
+
+展开 Log-Derivative Trick 和 Monte Carlo 估计，对照全轨迹回报与 Reward-to-Go 的信用分配。
+
+从期望累计奖励目标出发，利用 Log-Derivative Trick 完整推导 Policy Gradient 与 REINFORCE，解释不可微奖励和环境反馈如何通过策略概率实现参数更新。
+
+介绍 Monte Carlo 采样估计、Reward-to-Go、稀疏奖励、延迟奖励、Outcome Reward、Process Reward 与 Credit Assignment。结合生成序列和去噪轨迹理解统一的策略梯度数学形式。
+
+### 价值函数与优势估计
+
+把基线、Bellman 方程、TD、Actor-Critic 和 GAE 放在同一轨迹上复算。
+
+建立 State Value、Action Value、Advantage Function 与 Bellman Equation，介绍 Monte Carlo、TD Learning、Bootstrap、n-step TD 及偏差方差权衡。
+
+推导 Baseline 对策略梯度期望和方差的影响，介绍 Actor-Critic 的基本原理、Actor 与 Critic 的训练目标，并完整推导 TD Residual 与 GAE。
+
+通过固定生成轨迹开展优势估计仿真。简述可学习 Baseline 与基于采样的 Baseline 两条技术路线，为 3.6 的 RLOO、GRPO 等算法建立理论基础。
+
+### 采样分布与策略约束
+
+区分行为策略与目标策略，结合重要性采样、KL 和信赖域解释更新约束。
+
+介绍 On-policy、Off-policy 与 Offline RL，区分 Current Policy、Old Policy、Behavior Policy、Reference Policy。
+
+推导 Importance Sampling、单步动作概率比与完整轨迹概率比，通过长序列仿真分析概率比累积及估计方差问题。
+
+介绍 KL Divergence、KL Penalty、KL Constraint、Entropy、Exploration 与 Trust Region，区分单轮策略更新约束与长期参考策略约束。简述 TRPO 的基本思想，为 PPO 及现代大模型 RL 算法建立数学基础。
+
+### PPO 与强化学习计算流程
+
+沿 PPO-Penalty 与 PPO-Clip 回到完整训练闭环，区分逻辑角色、物理权重副本和系统开销。
+
+从策略梯度代理目标出发，介绍 PPO-Penalty、PPO-Clip 的数学原理，分析正负优势下的裁剪行为及其局限性。
+
+通过 PPO 串联 Rollout、Reward、Return、Value、Advantage、Policy Optimization、Actor/Critic Update 的完整计算过程，并给出算法伪代码。
+
+以典型 RLHF-PPO 为例介绍 Actor、Critic、Reward、Reference 的逻辑角色，区分模型角色与物理权重副本。
+
+基于 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 分析模型权重、优化器状态、Rollout Token 数量与 Actor Training FLOPs，建立强化学习计算和存储开销的基础认知。简述 Reward、Advantage、Entropy、KL、Clip Fraction 等稳定性指标。
+
+**章节边界**　本节完整讲解经典强化学习数学基础与 PPO 原理，不展开 DPO、GRPO、DAPO、Dr.GRPO、GSPO、CISPO、DDPO、Flow-GRPO 等现代大模型算法，不展开 MoE Routing Replay、异步 RL 修正及分布式训练系统实现。相关算法演进和模型适配放在 3.6 或后续章节。
+
+**图片规划**　强化学习知识体系、监督学习与强化学习闭环、不同基础模型的统一决策轨迹、奖励与信用分配、Value/Q/Advantage、四种策略角色、PPO Clipping 曲线、PPO 端到端计算闭环。
+
+**仿真规划**　GAE 数值仿真、长轨迹重要性采样仿真、PPO Clipping 仿真、50B Dense 与 500B-A40 MoE 强化学习基础计算量分析。
+
+**Reference 原则**　以 Sutton & Barto、REINFORCE、Policy Gradient Theorem、GAE、TRPO、PPO 等经典教材和原始论文作为数学依据，以 OpenAI Spinning Up、Nathan Lambert RLHF Book 和 NVIDIA NeMo RL 作为基础大模型及工程实现的参考。现代 RL 算法论文主要归入 3.6。
+
+剩余的风险主要有三个：
+
+- 数学推导较多，正式 Main 需要避免变成传统强化学习教材的公式堆砌。
+- 第五小节的系统计算分析应与 3.6 的算法和资源开销对比保持边界。
+
 ## 章节定位与核心目标
 
 **3.5 的核心不是介绍强化学习算法，而是建立面向基础大模型的统一强化学习数学体系，以经典 PPO 串联完整的学习过程，为 3.6 大模型 RL 算法提供理论基础。**
@@ -20,35 +93,13 @@
 
 3.5 不追逐算法数量，而是建立一套在未来数年仍然有效的基础知识体系。
 
-## 完整目录大纲
-
-**1. 强化学习与决策建模**
-
-MDP、POMDP、State、Action、Policy、Trajectory、Reward、Return。
-
-**2. 策略梯度与信用分配**
-
-Policy Gradient、Log-Derivative Trick、REINFORCE、Monte Carlo、Reward-to-Go、Credit Assignment。
-
-**3. 价值函数与优势估计**
-
-Value Function、Q Function、Bellman Equation、Baseline、TD Learning、Actor-Critic、GAE。
-
-**4. 采样分布与策略约束**
-
-On-policy、Off-policy、Behavior Policy、Importance Sampling、KL Divergence、Entropy、Trust Region。
-
-**5. PPO 与强化学习计算流程**
-
-PPO-Penalty、PPO-Clip、完整训练闭环、模型角色、计算量、模型状态驻留、训练稳定性。
-
 ### 知识体系与逻辑主线
 
 图 3.5-1 强化学习基础的知识递进关系
 
 ![强化学习基础的知识递进关系](images/ScreenShot_2026-12-05_225652_123@2x.png)
 
-## 正文详细 PLAN
+## 各小节详细写作安排
 
 ### 强化学习与决策建模
 
@@ -681,93 +732,44 @@ Actor Loss
 
 多模态与 Diffusion 则作为统一数学框架的扩展案例，不在本节强行建立新的模型参数规范。
 
-## Reference 完整规划
+## REFERENCE 资料与阅读定位
 
-本节 Reference 不需要追求最新论文数量，应该以经典教材、原始论文、大学课程和工程教程为主。
+- **技术资料** [Sutton & Barto: Reinforcement Learning, 2nd Edition](<https://incompleteideas.net/book/the-book-2nd.html?utm_source=chatgpt.com>) — 原文对应：强化学习与决策建模；MDP、Return、Policy。
 
-### Reference 组织方式
+- **官方技术资料** [OpenAI Spinning Up: Key Concepts in RL](<https://spinningup.openai.com/en/latest/spinningup/rl_intro.html?utm_source=chatgpt.com>) — 原文对应：强化学习与决策建模；决策建模与基础概念。
 
-| 对应小节      | 核心参考资料                                                                                                                                                                      | 阅读重点                               |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 强化学习与决策建模 | [Sutton & Barto: Reinforcement Learning, 2nd Edition](https://incompleteideas.net/book/the-book-2nd.html?utm_source=chatgpt.com)                                            | MDP、Return、Policy                  |
-| 强化学习与决策建模 | [OpenAI Spinning Up: Key Concepts in RL](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html?utm_source=chatgpt.com)                                           | 决策建模与基础概念                          |
-| 策略梯度与信用分配 | [REINFORCE，Williams, 1992](https://doi.org/10.1007/BF00992696?utm_source=chatgpt.com)                                                                                       | 策略梯度的原始数学基础                        |
-| 策略梯度与信用分配 | [Policy Gradient Methods with Function Approximation](https://proceedings.neurips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html?utm_source=chatgpt.com) | Policy Gradient Theorem            |
-| 策略梯度与信用分配 | [OpenAI Spinning Up: Policy Optimization](https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html?utm_source=chatgpt.com)                                         | REINFORCE、Baseline、Reward-to-Go 推导 |
-| 价值函数与优势估计 | [Sutton & Barto, Chapters 3–7, 13](https://incompleteideas.net/book/the-book-2nd.html?utm_source=chatgpt.com)                                                               | Bellman、MC、TD、Actor-Critic         |
-| 价值函数与优势估计 | [Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438?utm_source=chatgpt.com)                                                                                 | GAE 原始论文及偏差方差权衡                    |
-| 采样分布与策略约束 | [Trust Region Policy Optimization](https://arxiv.org/abs/1502.05477?utm_source=chatgpt.com)                                                                                 | Trust Region、KL Constraint         |
-| 采样分布与策略约束 | [OpenAI Spinning Up: TRPO](https://spinningup.openai.com/en/latest/algorithms/trpo.html?utm_source=chatgpt.com)                                                             | 策略约束数学解释                           |
-| PPO 与计算流程 | [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347?utm_source=chatgpt.com)                                                                          | PPO-Penalty、PPO-Clip               |
-| PPO 与计算流程 | [OpenAI Spinning Up: PPO](https://spinningup.openai.com/en/latest/algorithms/ppo.html?utm_source=chatgpt.com)                                                               | 算法伪代码、更新流程                         |
-| PPO 与计算流程 | [NVIDIA NeMo RL: PPO](https://docs.nvidia.com/nemo/rl/nightly/guides/ppo.html?utm_source=chatgpt.com)                                                                       | 基础大模型计算流程                          |
-| PPO 与计算流程 | [InstructGPT](https://arxiv.org/abs/2203.02155?utm_source=chatgpt.com)                                                                                                      | 大模型 RLHF-PPO 案例                    |
-| 全文        | [Nathan Lambert: Reinforcement Learning from Human Feedback](https://rlhfbook.com/?utm_source=chatgpt.com)                                                                  | 经典 RL 与基础大模型的联系                    |
-| 扩展阅读      | [Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com)                                                            | Diffusion 决策建模                     |
+- **原始论文** [REINFORCE，Williams, 1992](<https://doi.org/10.1007/BF00992696?utm_source=chatgpt.com>) — 原文对应：策略梯度与信用分配；策略梯度的原始数学基础。
 
-不需要在 3.5 中单独增加最新技术趋势小节，也不需要在文章结尾集中罗列近几年的强化学习论文。
+- **技术资料** [Policy Gradient Methods with Function Approximation](<https://proceedings.neurips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html?utm_source=chatgpt.com>) — 原文对应：策略梯度与信用分配；Policy Gradient Theorem。
 
-3.5 只需要把长期有效的强化学习基础讲透。
+- **官方教程** [OpenAI Spinning Up，Intro to Policy Optimization](<https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html>) — 「Deriving the Simplest Policy Gradient」「Reward-to-Go Policy Gradient」及 baseline 部分。按轨迹概率分解、Reward-to-Go 和 baseline 推导策略梯度，并对照页内代码的样本权重。
 
-## 可直接使用的最终 PLAN
+- **原始论文** [Schulman 等，High-Dimensional Continuous Control Using Generalized Advantage Estimation（ICLR 2016）](<https://arxiv.org/pdf/1506.02438#page=2>) — §3「Advantage Function Estimation」从 TD 残差推导 GAE，核对折扣因子、衰减系数和偏差–方差取舍。
 
-以下是建议放入 3.5 文章目录、用于后续 Reference 和 Main 撰写的精简版 PLAN。
+- **原始论文** [Trust Region Policy Optimization](<https://arxiv.org/abs/1502.05477?utm_source=chatgpt.com>) — 原文对应：采样分布与策略约束；Trust Region、KL Constraint。
 
-**章节定位**　建立面向基础大模型的统一强化学习数学认知，以决策过程、策略梯度、信用分配、价值函数、优势估计、采样分布及策略约束为主线，最终通过经典 PPO 形成完整的强化学习计算闭环，为 3.6 大模型 RL 算法提供理论基础。
+- **官方技术资料** [OpenAI Spinning Up: TRPO](<https://spinningup.openai.com/en/latest/algorithms/trpo.html?utm_source=chatgpt.com>) — 原文对应：采样分布与策略约束；策略约束数学解释。
 
-**核心技术问题**　基础大模型如何利用自主生成或环境交互获得奖励反馈，并将奖励转化为稳定、有效的策略参数更新？
+- **原始论文** [Schulman 等，Proximal Policy Optimization Algorithms（2017）](<https://arxiv.org/pdf/1707.06347#page=3>) — §3 的裁剪代理目标、§5 的算法流程；分辨采样旧策略、概率比和多轮优化。
 
-**大纲范围**　MDP、POMDP、Reward、Return、Trajectory；Policy Gradient、REINFORCE、Monte Carlo、Credit Assignment；Value Function、Bellman Equation、Baseline、TD、Actor-Critic、GAE；On-policy、Off-policy、Importance Sampling、KL Divergence、Entropy、Trust Region；PPO-Penalty、PPO-Clip 与强化学习计算流程。
+- **官方技术资料** [OpenAI Spinning Up: PPO](<https://spinningup.openai.com/en/latest/algorithms/ppo.html?utm_source=chatgpt.com>) — 原文对应：PPO 与计算流程；算法伪代码、更新流程。
 
-**贯穿模型写作切入点**　采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为系统计算贯穿模型，同时将多模态、Diffusion、Flow Matching、Agent 纳入统一的决策与轨迹建模。使用固定的五步生成轨迹贯穿 Reward、Return、Policy Gradient、Value、GAE、Importance Ratio 与 PPO Loss 的数学计算。
+- **官方文档** [NVIDIA NeMo RL: PPO](<https://docs.nvidia.com/nemo/rl/nightly/guides/ppo.html?utm_source=chatgpt.com>) — 原文对应：PPO 与计算流程；基础大模型计算流程。
 
-### 强化学习与决策建模
+- **原始论文** [InstructGPT](<https://arxiv.org/abs/2203.02155?utm_source=chatgpt.com>) — 原文对应：PPO 与计算流程；大模型 RLHF-PPO 案例。
 
-从预训练、SFT 与在线强化学习的区别切入，介绍策略驱动的数据生成和学习闭环。建立 MDP、POMDP、State、Observation、Action、Policy、Transition、Reward、Return、Trajectory、Episode 等基本概念，定义轨迹概率与期望累计奖励优化目标。
+- **技术资料** [Nathan Lambert: Reinforcement Learning from Human Feedback](<https://rlhfbook.com/?utm_source=chatgpt.com>) — 原文对应：全文；经典 RL 与基础大模型的联系。
 
-统一分析 Dense、MoE、多模态、Diffusion、Flow Matching 和 Agent 的状态空间、动作空间、策略概率与轨迹空间。区分离散动作与连续动作、确定性生成与随机生成、完整环境状态与局部观测。
+- **原始论文** [Training Diffusion Models with Reinforcement Learning](<https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com>) — 原文对应：扩展阅读；Diffusion 决策建模。
 
-### 策略梯度与信用分配
+- **原文图标链接** [站点图标：https://spinningup.openai.com](<https://www.google.com/s2/favicons?domain=https://spinningup.openai.com&sz=32>) — 原文「Policy Gradient 数学推导」中的图源或展示入口。
 
-从期望累计奖励目标出发，利用 Log-Derivative Trick 完整推导 Policy Gradient 与 REINFORCE，解释不可微奖励和环境反馈如何通过策略概率实现参数更新。
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「价值函数与优势函数的直观关系」中的图源或展示入口。
 
-介绍 Monte Carlo 采样估计、Reward-to-Go、稀疏奖励、延迟奖励、Outcome Reward、Process Reward 与 Credit Assignment。结合生成序列和去噪轨迹理解统一的策略梯度数学形式。
+- **同一资料的原文链接** [OpenAI Spinning Up: Policy Optimization](<https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html?utm_source=chatgpt.com>) — 原文对应：策略梯度与信用分配；REINFORCE、Baseline、Reward-to-Go 推导。
 
-### 价值函数与优势估计
+- **同一资料的原文链接** [Generalized Advantage Estimation](<https://arxiv.org/abs/1506.02438?utm_source=chatgpt.com>) — 原文对应：价值函数与优势估计；GAE 原始论文及偏差方差权衡。
 
-建立 State Value、Action Value、Advantage Function 与 Bellman Equation，介绍 Monte Carlo、TD Learning、Bootstrap、n-step TD 及偏差方差权衡。
+- **同一资料的原文链接** [Proximal Policy Optimization Algorithms](<https://arxiv.org/abs/1707.06347?utm_source=chatgpt.com>) — 原文对应：PPO 与计算流程；PPO-Penalty、PPO-Clip。
 
-推导 Baseline 对策略梯度期望和方差的影响，介绍 Actor-Critic 的基本原理、Actor 与 Critic 的训练目标，并完整推导 TD Residual 与 GAE。
-
-通过固定生成轨迹开展优势估计仿真。简述可学习 Baseline 与基于采样的 Baseline 两条技术路线，为 3.6 的 RLOO、GRPO 等算法建立理论基础。
-
-### 采样分布与策略约束
-
-介绍 On-policy、Off-policy 与 Offline RL，区分 Current Policy、Old Policy、Behavior Policy、Reference Policy。
-
-推导 Importance Sampling、单步动作概率比与完整轨迹概率比，通过长序列仿真分析概率比累积及估计方差问题。
-
-介绍 KL Divergence、KL Penalty、KL Constraint、Entropy、Exploration 与 Trust Region，区分单轮策略更新约束与长期参考策略约束。简述 TRPO 的基本思想，为 PPO 及现代大模型 RL 算法建立数学基础。
-
-### PPO 与强化学习计算流程
-
-从策略梯度代理目标出发，介绍 PPO-Penalty、PPO-Clip 的数学原理，分析正负优势下的裁剪行为及其局限性。
-
-通过 PPO 串联 Rollout、Reward、Return、Value、Advantage、Policy Optimization、Actor/Critic Update 的完整计算过程，并给出算法伪代码。
-
-以典型 RLHF-PPO 为例介绍 Actor、Critic、Reward、Reference 的逻辑角色，区分模型角色与物理权重副本。
-
-基于 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 分析模型权重、优化器状态、Rollout Token 数量与 Actor Training FLOPs，建立强化学习计算和存储开销的基础认知。简述 Reward、Advantage、Entropy、KL、Clip Fraction 等稳定性指标。
-
-**章节边界**　本节完整讲解经典强化学习数学基础与 PPO 原理，不展开 DPO、GRPO、DAPO、Dr.GRPO、GSPO、CISPO、DDPO、Flow-GRPO 等现代大模型算法，不展开 MoE Routing Replay、异步 RL 修正及分布式训练系统实现。相关算法演进和模型适配放在 3.6 或后续章节。
-
-**图片规划**　强化学习知识体系、监督学习与强化学习闭环、不同基础模型的统一决策轨迹、奖励与信用分配、Value/Q/Advantage、四种策略角色、PPO Clipping 曲线、PPO 端到端计算闭环。
-
-**仿真规划**　GAE 数值仿真、长轨迹重要性采样仿真、PPO Clipping 仿真、50B Dense 与 500B-A40 MoE 强化学习基础计算量分析。
-
-**Reference 原则**　以 Sutton & Barto、REINFORCE、Policy Gradient Theorem、GAE、TRPO、PPO 等经典教材和原始论文作为数学依据，以 OpenAI Spinning Up、Nathan Lambert RLHF Book 和 NVIDIA NeMo RL 作为基础大模型及工程实现的参考。现代 RL 算法论文主要归入 3.6。
-
-剩余的风险主要有三个：
-
-- 数学推导较多，正式 Main 需要避免变成传统强化学习教材的公式堆砌。
-- 第五小节的系统计算分析应与 3.6 的算法和资源开销对比保持边界。
+- **编写说明** [选材与写作说明](#目录大纲) — 本节 Reference 不需要追求最新论文数量，应该以经典教材、原始论文、大学课程和工程教程为主。 不需要在 3.5 中单独增加最新技术趋势小节，也不需要在文章结尾集中罗列近几年的强化学习论文。 3.5 只需要把长期有效的强化学习基础讲透。

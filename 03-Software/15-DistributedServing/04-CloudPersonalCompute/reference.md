@@ -10,7 +10,7 @@
 
 ### On-device、Edge 与 Cloud
 
-- **课程** [MIT 6.5940: TinyML and Efficient AI Computing](<https://hanlab.mit.edu/course>) — 从课程表定位量化、加速器和部署讲次，概括资源受限场景中的软硬件取舍。
+- **课程** [MIT 6.5940: TinyML and Efficient AI Computing](<https://hanlab.mit.edu/course>) — 从课程表定位量化、NPU和部署讲次，概括资源受限场景中的软硬件取舍。
 - **代码教程** [Hugging Face LeRobot: π₀](<https://huggingface.co/docs/lerobot/pi0>) — 对照策略配置、动作 chunk 和部署入口，复核 VLA 推理的时序。
 - **官方资料** [PyTorch ExecuTorch](<https://docs.pytorch.org/executorch/stable/index.html>) — 官方文档。了解 export、backend delegate、量化及端侧部署。
 - **基准官网** [MLPerf Client benchmark](<https://mlcommons.org/benchmarks/client/>) — 基准官网。查看端侧生成负载、指标与提交细则。
@@ -30,7 +30,7 @@
 ### llama.cpp、MLC-LLM 与 MLX
 
 - **工程教程** [Hugging Face: Optimizing Inference](<https://huggingface.co/docs/transformers/main/llm_optims>) — 用 KV caching、量化和编译示例复核部署时的成本和兼容性。
-- **课程** [MIT 6.5940: TinyML and Efficient AI Computing](<https://hanlab.mit.edu/course>) — 从课程表定位量化、加速器和部署讲次，概括资源受限场景中的软硬件取舍。
+- **课程** [MIT 6.5940: TinyML and Efficient AI Computing](<https://hanlab.mit.edu/course>) — 从课程表定位量化、NPU和部署讲次，概括资源受限场景中的软硬件取舍。
 - **官方资料** [llama.cpp](<https://github.com/ggml-org/llama.cpp>) — 官方运行时。查 GGUF、混合设备卸载、量化和多模态入口。
 - **官方资料** [MLC LLM documentation](<https://llm.mlc.ai/docs/>) — 官方文档。查看编译工具链和端侧硬件后端。
 - **官方资料** [Apple MLX](<https://ml-explore.github.io/mlx/build/html/index.html>) — 官方文档。查统一内存、lazy execution 和硬件后端。

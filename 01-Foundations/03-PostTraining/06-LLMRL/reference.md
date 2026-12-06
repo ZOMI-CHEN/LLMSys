@@ -2,6 +2,90 @@
 
 # 3.6 大模型 RL 算法
 
+## 目录大纲
+
+**大纲范围**　Critic-free RL、REINFORCE++、ReMax、RLOO、GRPO；RLVR、Verifier、Reasoning RL、Dynamic Sampling；Dr.GRPO、DAPO、GSPO、CISPO、SAPO、Token/Sequence-level Optimization、Loss Aggregation；Training-Inference Mismatch、Off-policy Correction、Importance Sampling Correction、Routing Replay；Multimodal RL；DDPO、DPOK、Flow-GRPO、DiffusionNFT、Advantage Weighted Matching。
+
+**贯穿模型写作切入点**　采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为定量系统分析模型，沿用 3.5 的基础参数及计算规范。将单条生成轨迹扩展为同一 Prompt 下多条不同奖励、不同长度的 Response，统一计算 RLOO、GRPO、Dr.GRPO、DAPO、GSPO、CISPO、SAPO 的优势估计、概率比、Loss 归约与梯度权重。多模态和 Diffusion 使用独立的生成任务及轨迹计算案例。
+
+**章节定位**　承接 3.5 强化学习基础，围绕基础大模型强化学习的优势估计、有效采样、策略更新、优化粒度、分布修正和生成模型适配，建立现代大模型 RL 算法的统一数学框架与系统计算认知。
+
+**核心技术问题**　经典强化学习算法应用于大规模基础模型时面临哪些计算、采样和优化问题？现代强化学习算法如何通过改变优势估计、采样策略、概率比、梯度权重及优化目标，提高学习效率并适配不同基础模型架构？
+
+### 大模型策略优化与优势估计
+
+沿 Critic 成本解释 REINFORCE++、RLOO 与 GRPO 的优势估计如何演进。
+
+承接经典 PPO，分析 Critic 的模型状态、价值估计与计算成本。介绍 Critic-based 与 Critic-free 两条路线，以及 REINFORCE++、ReMax、RLOO 等基于采样的优势估计方法。
+
+重点推导 RLOO 的 Leave-one-out Baseline、GRPO 的 Group Relative Advantage 与策略优化目标，比较不同优势估计方法的数学条件、计算成本和局限性。
+
+### 可验证强化学习与高效采样
+
+把验证器误差、组采样和 Dynamic Sampling 串成有效学习信号的分析。
+
+介绍 RLHF、RLAIF、RLVR 的奖励来源区别，建立 Verifier 驱动的生成、验证、学习闭环。结合代表性推理模型介绍可验证奖励、Reasoning RL、组采样与学习信号。
+
+分析组内奖励一致导致相对优势为零的问题，推导二值奖励条件下有效采样组概率，介绍 Dynamic Sampling、采样预算、有效训练轨迹与计算成本之间的关系。
+
+### 策略更新与优化粒度
+
+在相同轨迹上对照 Token 与 Sequence 粒度、梯度权重与 Loss 归约。
+
+建立统一的策略梯度组件框架，从 Advantage、Sampling、Loss Aggregation、Importance Ratio、Gradient Weight 五个维度组织算法演进。
+
+介绍 Dr.GRPO 的归一化偏差修正，DAPO 的 Clip-Higher、Dynamic Sampling、Token-level Loss 与 Overlong Reward Shaping，GSPO 的长度归一化序列概率比和序列级裁剪，CISPO 的重要性权重裁剪与 Stop Gradient，以及 SAPO 的平滑梯度门控。
+
+通过统一数学仿真对比不同算法的梯度权重、优化粒度、序列长度影响与采样效率，避免将算法组织为彼此独立的论文介绍。
+
+### 训练推理一致性与 MoE RL
+
+把采样策略、更新策略的概率漂移与 MoE 路由重放的状态成本一起核算。
+
+分析 Rollout Engine 与 Training Engine 的数值执行、采样分布和权重版本差异，区分 Numerical Mismatch、Sampling Mismatch 与 Policy Lag。
+
+建立 Policy Update Ratio 和 Rollout Correction Ratio 的统一关系，介绍 Truncated Importance Sampling、Token/Sequence-level Correction、Masking、Effective Sample Size 等算法修正方法。
+
+针对 MoE 模型介绍 Router Shift、Router Drift、Routing Replay、专家路由一致性及其对策略概率、梯度计算和训练稳定性的影响。结合 LLMSys-500B-A40 MoE 分析路由索引存储及算法额外开销。
+
+### 多模态大模型 RL
+
+跟踪视觉条件、动作 Token 和奖励生成在多模态强化学习中的负载。
+
+建立文本、图像、视频、音频等条件下的统一多模态策略优化形式，分析视觉推理、视觉定位、视频时序理解、跨模态一致性等任务的奖励与动作空间。
+
+结合代表性多模态模型介绍 GRPO、SAPO 等算法的适配，分析多模态 Encoder、条件特征复用、有效动作 Token、Reward Model 与训练计算成本。
+
+不重复多模态模型基础架构，不展开 Agentic RL 的环境交互与长程信用分配。
+
+### Diffusion 与 Flow Matching RL
+
+对照随机去噪、流匹配采样及生成目标上的奖励加权。
+
+承接随机去噪轨迹的强化学习数学建模，介绍 DDPO、DPOK 的反向去噪轨迹策略优化方法。
+
+分析 Flow Matching 的 ODE/SDE 采样及概率建模，介绍 Flow-GRPO 的多样本生成、组相对优势估计与策略更新。
+
+进一步介绍 DiffusionNFT、Advantage Weighted Matching 等奖励驱动的前向匹配方法，建立从反向采样轨迹优化向生成模型原有训练目标适配的演进认知。
+
+比较自回归模型与 Diffusion/Flow 模型的轨迹长度、概率形式、生成计算量及轨迹存储开销。
+
+**统一系统分析**　沿用 3.5 模型参数和计算规范，比较 PPO 与 Critic-free RL 的模型状态、Rollout 计算、有效采样比例、Actor/Critic Training FLOPs、MoE Routing Replay 数据量以及 Diffusion Latent 轨迹存储量。系统分析融入各算法小节，不单独重复基础计算公式。
+
+**章节边界**　不重新推导 3.5 中的 MDP、Policy Gradient、Bellman Equation、GAE、经典 PPO、Importance Sampling 和 KL 数学基础。DPO 与奖励模型训练归入 3.4；Entropy Collapse、Reward Hacking、探索策略与训练稳定性归入 3.7；多轮环境交互、Agentic RL 和长轨迹信用分配归入 3.8；分布式 RL 调度与软硬件协同归入后续训练系统章节。
+
+**图片规划**　大模型 RL 算法演进体系、Critic-based/Critic-free 路线、GRPO 组相对优势、RLVR 闭环、Dynamic Sampling、统一策略优化组件、Token/Sequence Loss、梯度裁剪与软门控、训练推理一致性、MoE Routing Replay、多模态 RL、Diffusion RL 演进路线。
+
+**仿真规划**　统一优势估计、有效采样概率、Loss Aggregation、梯度裁剪与软权重、Dense/MoE 模型状态与路由成本、Diffusion 采样计算与轨迹存储。
+
+**Reference 原则**　以代表性算法原始论文作为数学依据，以 verl、TRL、NeMo RL、OpenRLHF 和 verl-omni 作为工程实现依据。优先选择能够代表技术演进方向的经典工作，避免机械追逐最新算法数量。
+
+- 第三小节和第六小节可通过统一公式及共享案例减少重复。
+- **边界风险**：第四小节的算法修正必须与 3.7 的稳定性分析、后续训练系统实现保持边界。
+- **技术验证风险**：部分 2026 年研究仍属于较新的研究成果，需要区分论文报告的效果、已经验证的工程实践与尚未形成共识的技术方向。
+
+## 章节定位与写作思路
+
 **以策略优化算法的演进为核心，同时覆盖 Dense、MoE、多模态、Diffusion 和 Flow Matching 基础模型。**
 
 3.5 已经冻结了完整的强化学习基础数学体系，因此 3.6 不需要重新推导 MDP、Policy Gradient、REINFORCE、GAE、PPO、KL 和 Importance Sampling，而应该直接站在这些基础之上，回答一个更重要的问题：
@@ -37,41 +121,13 @@
 
 因此，3.6 应当介绍 RLVR 如何改变采样及策略优化过程，而不是重新讲解奖励建模，也不应该提前展开 3.7 的探索与稳定性问题。
 
-## 完整目录大纲
-
-建议采用六个小节。前四个小节建立现代大模型 RL 算法的统一认知，后两个小节将其扩展到多模态与生成式视觉基础模型。
-
-**1. 大模型策略优化与优势估计**
-
-PPO、REINFORCE++、RLOO、GRPO、Critic-free RL、Group Advantage。
-
-**2. 可验证强化学习与高效采样**
-
-RLVR、Verifier、Reasoning RL、Group Sampling、Dynamic Sampling、有效学习样本。
-
-**3. 策略更新与优化粒度**
-
-Dr.GRPO、DAPO、GSPO、CISPO、SAPO、Loss Aggregation、Token/Sequence-level Optimization。
-
-**4. 训练推理一致性与 MoE RL**
-
-Behavior Policy、Off-policy Correction、Policy Lag、Importance Sampling Correction、Routing Replay。
-
-**5. 多模态大模型 RL**
-
-Visual Reasoning、Grounding、时空奖励、多模态条件策略、Omni-model RL。
-
-**6. Diffusion 与 Flow Matching RL**
-
-DDPO、DPOK、Flow-GRPO、DiffusionNFT、Advantage Weighted Matching。
-
 图 3.6-1 现代基础大模型强化学习算法的知识体系
 
 ![现代基础大模型强化学习算法的知识体系](images/ScreenShot_2026-12-05_232413_493@2x.png)
 
 与 3.5 不同，本节最重要的是第三小节，即不同算法如何改变策略优化目标、梯度权重、概率比和优化粒度。
 
-## 各小节详细写作 PLAN
+## 各小节详细写作安排
 
 ### 大模型策略优化与优势估计
 
@@ -741,110 +797,66 @@ arXiv
 
 重点体现不同模型之间强化学习计算路径的异同，而不是对不同模态的模型能力进行横向排名。
 
-## Reference 参考资料规划
+## REFERENCE 资料与阅读定位
 
-建议以原始论文为主，训练框架文档为辅，按照数学组件组织，而不是单纯按照论文发表时间排序。
+- **原始论文** [Back to Basics: Revisiting REINFORCE](<https://arxiv.org/abs/2402.14740?utm_source=chatgpt.com>) — 原文对应：优势估计；RLOO。
 
-| 对应小节             | 核心 Reference                                                                                                          | 阅读重点                        |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| 优势估计             | [Back to Basics: Revisiting REINFORCE](https://arxiv.org/abs/2402.14740?utm_source=chatgpt.com)                       | RLOO                        |
-| 优势估计             | [DeepSeekMath](https://arxiv.org/abs/2402.03300?utm_source=chatgpt.com)                                               | GRPO 原始定义                   |
-| RLVR             | [DeepSeek-R1](https://arxiv.org/abs/2501.12948?utm_source=chatgpt.com)                                                | 可验证奖励与推理训练                  |
-| 采样与归约            | [DAPO](https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com)                                                       | 四个核心技术组件                    |
-| 目标偏差             | [Understanding R1-Zero-Like Training](https://arxiv.org/abs/2503.20783?utm_source=chatgpt.com)                        | Dr.GRPO                     |
-| 优化粒度             | [Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071?utm_source=chatgpt.com)                         | GSPO、GSPO-Token             |
-| 梯度权重             | [MiniMax-M1](https://arxiv.org/abs/2506.13585?utm_source=chatgpt.com)                                                 | CISPO                       |
-| 软裁剪              | [Soft Adaptive Policy Optimization](https://arxiv.org/abs/2511.20347?utm_source=chatgpt.com)                          | SAPO                        |
-| RL Scaling       | [The Art of Scaling RL Compute](https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com)                              | ScaleRL                     |
-| 训练推理一致性          | [Diagnosing Training Inference Mismatch](https://arxiv.org/abs/2605.14220?utm_source=chatgpt.com)                     | 数值执行差异                      |
-| 分布修正             | [On the Origin and Evolution of Training-Inference Mismatch](https://arxiv.org/abs/2610.40945?utm_source=chatgpt.com) | Numerical Gap、Policy Lag    |
-| MoE RL           | [Towards Stable and Effective RL for MoE](https://aclanthology.org/2026.acl-long.1165/?utm_source=chatgpt.com)        | Router Shift                |
-| 多模态 RL           | [From Sight to Insight](https://arxiv.org/abs/2601.00215?utm_source=chatgpt.com)                                      | 视觉推理与奖励                     |
-| Diffusion RL     | [Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com)      | DDPO                        |
-| Diffusion RL     | [DPOK](https://arxiv.org/abs/2305.16381?utm_source=chatgpt.com)                                                       | KL-regularized Diffusion RL |
-| Flow RL          | [Flow-GRPO](https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com)                                                  | Flow Matching 策略梯度          |
-| Forward Matching | [DiffusionNFT](https://arxiv.org/abs/2509.16117?utm_source=chatgpt.com)                                               | Forward Process             |
-| Forward Matching | [Advantage Weighted Matching](https://arxiv.org/abs/2509.25050?utm_source=chatgpt.com)                                | 统一预训练与 RL 目标                |
-| 统一数学视角           | [Designing RL for Diffusion Models](https://arxiv.org/abs/2608.14430?utm_source=chatgpt.com)                          | Path-space View             |
+- **原始论文** [Shao 等，DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models（2024）](<https://arxiv.org/html/2402.03300#S4.SS1>) — §4.1.1–4.1.4 比较 PPO 和 GRPO、组内相对优势、结果/过程奖励及迭代训练。
 
-工程实现建议参考以下项目：
+- **原始论文** [DeepSeek-R1](<https://arxiv.org/abs/2501.12948?utm_source=chatgpt.com>) — 原文对应：RLVR；可验证奖励与推理训练。
 
-| 项目                                                                            | 核心参考价值                     |
-| ----------------------------------------------------------------------------- | -------------------------- |
-| [verl](https://github.com/verl-project/verl?utm_source=chatgpt.com)           | 大模型 RL 算法实现与训练流程           |
-| [Hugging Face TRL](https://huggingface.co/docs/trl/?utm_source=chatgpt.com)   | GRPO、策略 Loss、IS Correction |
-| [NVIDIA NeMo RL](https://docs.nvidia.com/nemo/rl/?utm_source=chatgpt.com)     | 大规模 RL 执行流程                |
-| [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF?utm_source=chatgpt.com)       | PPO 与 REINFORCE 类算法        |
-| [verl-omni](https://github.com/verl-project/verl-omni?utm_source=chatgpt.com) | 多模态和 Flow-GRPO 实现          |
+- **原始论文** [Yu 等，DAPO: An Open-Source LLM Reinforcement Learning System at Scale（2025）](<https://arxiv.org/html/2503.14476>) — §3.1–3.4 和 §4.2。查 Dynamic Sampling、Clip-Higher、Token-Level Policy Gradient Loss 和过长样本处理，分开核对采样、裁剪与归约。
 
-这里的 Reference 是本次 PLAN 阶段筛选的核心资料，尚未逐篇核验全部公式、代码实现与最新版本。正式 Reference 阶段应继续完成论文与实现的交叉核对。
+- **原始论文** [Understanding R1-Zero-Like Training](<https://arxiv.org/abs/2503.20783?utm_source=chatgpt.com>) — 原文对应：目标偏差；Dr.GRPO。
 
-## 最终 PLAN
+- **原始论文** [Group Sequence Policy Optimization](<https://arxiv.org/abs/2507.18071?utm_source=chatgpt.com>) — 原文对应：优化粒度；GSPO、GSPO-Token。
 
-**章节定位**　承接 3.5 强化学习基础，围绕基础大模型强化学习的优势估计、有效采样、策略更新、优化粒度、分布修正和生成模型适配，建立现代大模型 RL 算法的统一数学框架与系统计算认知。
+- **原始论文** [MiniMax-M1](<https://arxiv.org/abs/2506.13585?utm_source=chatgpt.com>) — 原文对应：梯度权重；CISPO。
 
-**核心技术问题**　经典强化学习算法应用于大规模基础模型时面临哪些计算、采样和优化问题？现代强化学习算法如何通过改变优势估计、采样策略、概率比、梯度权重及优化目标，提高学习效率并适配不同基础模型架构？
+- **原始论文** [Soft Adaptive Policy Optimization](<https://arxiv.org/abs/2511.20347?utm_source=chatgpt.com>) — 原文对应：软裁剪；SAPO。
 
-**大纲范围**　Critic-free RL、REINFORCE++、ReMax、RLOO、GRPO；RLVR、Verifier、Reasoning RL、Dynamic Sampling；Dr.GRPO、DAPO、GSPO、CISPO、SAPO、Token/Sequence-level Optimization、Loss Aggregation；Training-Inference Mismatch、Off-policy Correction、Importance Sampling Correction、Routing Replay；Multimodal RL；DDPO、DPOK、Flow-GRPO、DiffusionNFT、Advantage Weighted Matching。
+- **原始论文** [The Art of Scaling RL Compute](<https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com>) — 原文对应：RL Scaling；ScaleRL。
 
-**贯穿模型写作切入点**　采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为定量系统分析模型，沿用 3.5 的基础参数及计算规范。将单条生成轨迹扩展为同一 Prompt 下多条不同奖励、不同长度的 Response，统一计算 RLOO、GRPO、Dr.GRPO、DAPO、GSPO、CISPO、SAPO 的优势估计、概率比、Loss 归约与梯度权重。多模态和 Diffusion 使用独立的生成任务及轨迹计算案例。
+- **原始论文** [Diagnosing Training Inference Mismatch](<https://arxiv.org/abs/2605.14220?utm_source=chatgpt.com>) — 原文对应：训练推理一致性；数值执行差异。
 
-### 大模型策略优化与优势估计
+- **原始论文** [On the Origin and Evolution of Training-Inference Mismatch](<https://arxiv.org/abs/2610.40945?utm_source=chatgpt.com>) — 原文对应：分布修正；Numerical Gap、Policy Lag。
 
-承接经典 PPO，分析 Critic 的模型状态、价值估计与计算成本。介绍 Critic-based 与 Critic-free 两条路线，以及 REINFORCE++、ReMax、RLOO 等基于采样的优势估计方法。
+- **原始论文** [Towards Stable and Effective RL for MoE](<https://aclanthology.org/2026.acl-long.1165/?utm_source=chatgpt.com>) — 原文对应：MoE RL；Router Shift。
 
-重点推导 RLOO 的 Leave-one-out Baseline、GRPO 的 Group Relative Advantage 与策略优化目标，比较不同优势估计方法的数学条件、计算成本和局限性。
+- **原始论文** [From Sight to Insight](<https://arxiv.org/abs/2601.00215?utm_source=chatgpt.com>) — 原文对应：多模态 RL；视觉推理与奖励。
 
-### 可验证强化学习与高效采样
+- **原始论文** [Training Diffusion Models with Reinforcement Learning](<https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com>) — 原文对应：Diffusion RL；DDPO。
 
-介绍 RLHF、RLAIF、RLVR 的奖励来源区别，建立 Verifier 驱动的生成、验证、学习闭环。结合代表性推理模型介绍可验证奖励、Reasoning RL、组采样与学习信号。
+- **原始论文** [DPOK](<https://arxiv.org/abs/2305.16381?utm_source=chatgpt.com>) — 原文对应：Diffusion RL；KL-regularized Diffusion RL。
 
-分析组内奖励一致导致相对优势为零的问题，推导二值奖励条件下有效采样组概率，介绍 Dynamic Sampling、采样预算、有效训练轨迹与计算成本之间的关系。
+- **原始论文** [Flow-GRPO: Training Flow Matching Models via Online RL（2025）](<https://arxiv.org/html/2505.05470>) — GRPO on Flow Matching 下的「From ODE to SDE」。定位从 ODE 到 SDE 的随机化、组优势及去噪步骤，比较连续生成轨迹与语言 token 轨迹的记账单位。
 
-### 策略更新与优化粒度
+- **原始论文** [DiffusionNFT](<https://arxiv.org/abs/2509.16117?utm_source=chatgpt.com>) — 原文对应：Forward Matching；Forward Process。
 
-建立统一的策略梯度组件框架，从 Advantage、Sampling、Loss Aggregation、Importance Ratio、Gradient Weight 五个维度组织算法演进。
+- **原始论文** [Advantage Weighted Matching](<https://arxiv.org/abs/2509.25050?utm_source=chatgpt.com>) — 原文对应：Forward Matching；统一预训练与 RL 目标。
 
-介绍 Dr.GRPO 的归一化偏差修正，DAPO 的 Clip-Higher、Dynamic Sampling、Token-level Loss 与 Overlong Reward Shaping，GSPO 的长度归一化序列概率比和序列级裁剪，CISPO 的重要性权重裁剪与 Stop Gradient，以及 SAPO 的平滑梯度门控。
+- **原始论文** [Designing RL for Diffusion Models](<https://arxiv.org/abs/2608.14430?utm_source=chatgpt.com>) — 原文对应：统一数学视角；Path-space View。
 
-通过统一数学仿真对比不同算法的梯度权重、优化粒度、序列长度影响与采样效率，避免将算法组织为彼此独立的论文介绍。
+- **开源项目** [verl](<https://github.com/verl-project/verl?utm_source=chatgpt.com>) — 原文对应：大模型 RL 算法实现与训练流程。
 
-### 训练推理一致性与 MoE RL
+- **官方文档** [Hugging Face TRL](<https://huggingface.co/docs/trl/?utm_source=chatgpt.com>) — 原文对应：GRPO、策略 Loss、IS Correction。
 
-分析 Rollout Engine 与 Training Engine 的数值执行、采样分布和权重版本差异，区分 Numerical Mismatch、Sampling Mismatch 与 Policy Lag。
+- **官方文档** [NVIDIA NeMo RL](<https://docs.nvidia.com/nemo/rl/?utm_source=chatgpt.com>) — 原文对应：大规模 RL 执行流程。
 
-建立 Policy Update Ratio 和 Rollout Correction Ratio 的统一关系，介绍 Truncated Importance Sampling、Token/Sequence-level Correction、Masking、Effective Sample Size 等算法修正方法。
+- **开源项目** [OpenRLHF](<https://github.com/OpenRLHF/OpenRLHF?utm_source=chatgpt.com>) — 原文对应：PPO 与 REINFORCE 类算法。
 
-针对 MoE 模型介绍 Router Shift、Router Drift、Routing Replay、专家路由一致性及其对策略概率、梯度计算和训练稳定性的影响。结合 LLMSys-500B-A40 MoE 分析路由索引存储及算法额外开销。
+- **开源项目** [verl-omni](<https://github.com/verl-project/verl-omni?utm_source=chatgpt.com>) — 原文对应：多模态和 Flow-GRPO 实现。
 
-### 多模态大模型 RL
+- **原文图标链接** [站点图标：https://www.alphaxiv.org](<https://www.google.com/s2/favicons?domain=https://www.alphaxiv.org&sz=32>) — 原文「GRPO 核心原理」中的图源或展示入口。
 
-建立文本、图像、视频、音频等条件下的统一多模态策略优化形式，分析视觉推理、视觉定位、视频时序理解、跨模态一致性等任务的奖励与动作空间。
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「GRPO 与 DAPO 的 Loss 归约对比」中的图源或展示入口。
 
-结合代表性多模态模型介绍 GRPO、SAPO 等算法的适配，分析多模态 Encoder、条件特征复用、有效动作 Token、Reward Model 与训练计算成本。
+- **原文图标链接** [站点图标：https://aclanthology.org](<https://www.google.com/s2/favicons?domain=https://aclanthology.org&sz=32>) — 原文「MoE RL 与专家路由一致性」中的图源或展示入口。
 
-不重复多模态模型基础架构，不展开 Agentic RL 的环境交互与长程信用分配。
+- **同一资料的原文链接** [DeepSeekMath](<https://arxiv.org/abs/2402.03300?utm_source=chatgpt.com>) — 原文对应：优势估计；GRPO 原始定义。
 
-### Diffusion 与 Flow Matching RL
+- **同一资料的原文链接** [DAPO](<https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com>) — 原文对应：采样与归约；四个核心技术组件。
 
-承接随机去噪轨迹的强化学习数学建模，介绍 DDPO、DPOK 的反向去噪轨迹策略优化方法。
+- **同一资料的原文链接** [Flow-GRPO](<https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com>) — 原文对应：Flow RL；Flow Matching 策略梯度。
 
-分析 Flow Matching 的 ODE/SDE 采样及概率建模，介绍 Flow-GRPO 的多样本生成、组相对优势估计与策略更新。
-
-进一步介绍 DiffusionNFT、Advantage Weighted Matching 等奖励驱动的前向匹配方法，建立从反向采样轨迹优化向生成模型原有训练目标适配的演进认知。
-
-比较自回归模型与 Diffusion/Flow 模型的轨迹长度、概率形式、生成计算量及轨迹存储开销。
-
-**统一系统分析**　沿用 3.5 模型参数和计算规范，比较 PPO 与 Critic-free RL 的模型状态、Rollout 计算、有效采样比例、Actor/Critic Training FLOPs、MoE Routing Replay 数据量以及 Diffusion Latent 轨迹存储量。系统分析融入各算法小节，不单独重复基础计算公式。
-
-**章节边界**　不重新推导 3.5 中的 MDP、Policy Gradient、Bellman Equation、GAE、经典 PPO、Importance Sampling 和 KL 数学基础。DPO 与奖励模型训练归入 3.4；Entropy Collapse、Reward Hacking、探索策略与训练稳定性归入 3.7；多轮环境交互、Agentic RL 和长轨迹信用分配归入 3.8；分布式 RL 调度与软硬件协同归入后续训练系统章节。
-
-**图片规划**　大模型 RL 算法演进体系、Critic-based/Critic-free 路线、GRPO 组相对优势、RLVR 闭环、Dynamic Sampling、统一策略优化组件、Token/Sequence Loss、梯度裁剪与软门控、训练推理一致性、MoE Routing Replay、多模态 RL、Diffusion RL 演进路线。
-
-**仿真规划**　统一优势估计、有效采样概率、Loss Aggregation、梯度裁剪与软权重、Dense/MoE 模型状态与路由成本、Diffusion 采样计算与轨迹存储。
-
-**Reference 原则**　以代表性算法原始论文作为数学依据，以 verl、TRL、NeMo RL、OpenRLHF 和 verl-omni 作为工程实现依据。优先选择能够代表技术演进方向的经典工作，避免机械追逐最新算法数量。
-
-- 第三小节和第六小节可通过统一公式及共享案例减少重复。
-- **边界风险**：第四小节的算法修正必须与 3.7 的稳定性分析、后续训练系统实现保持边界。
-- **技术验证风险**：部分 2026 年研究仍属于较新的研究成果，需要区分论文报告的效果、已经验证的工程实践与尚未形成共识的技术方向。
+- **编写说明** [选材与写作说明](#目录大纲) — 建议以原始论文为主，训练框架文档为辅，按照数学组件组织，而不是单纯按照论文发表时间排序。 工程实现建议参考以下项目。

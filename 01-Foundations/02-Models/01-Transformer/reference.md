@@ -2,9 +2,15 @@
 
 # 2.1 Transformer 基本原理 (DONE)
 
+## 目录大纲
+
+**大纲范围**　覆盖 Transformer 的序列混合、特征变换、残差流、数值稳定性及前向计算成本。
+
+**贯穿模型写作切入点**　以四 token 前向为微观例子，再用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 对照整模型 Prefill、Decode、计算和状态容量。
+
 **REFERENCE · Gate 1 已确认，Gate 2 待作者确认。** 依据根目录 [outline.md](../../../outline.md)、[model-spec.md](../../../model-spec.md) V1.2 与两份作者评审意见。本文承担第 2 章的共同架构语言和系统成本基线。
 
-## Transformer 架构
+### Transformer 架构
 
 **核心命题与开篇问题。** 给定一段序列，怎样让 token 交换信息、把交换结果转化为新的特征，并沿网络深度反复更新表示？用三个计算维度回答。Token Mixing 决定每个位置能从哪些位置接收什么信息。Channel Mixing 对每个位置独立做非线性特征变换。Residual Stream 让两个子层依次读取并更新同一表示，使每一层可以在已有表示上增量计算。三者是功能分工，Attention 内部的投影也会变换特征，FFN 的输入则已包含跨位置上下文。
 
@@ -42,7 +48,7 @@ $X_\ell,U_\ell\in\mathbb R^{B\times S\times d}$，$W_{\mathrm{LM}}\in\mathbb R^{
 
 后续每个机制按问题、设计动机、数学表达、张量计算、收益与局限推进。2.4–2.7 的机制在本节用于定位演进方向和负载分项。
 
-## 多头注意力机制
+### 多头注意力机制
 
 **Token Mixing。** 以单序列、单层归一化输入 $H=\operatorname{Norm}_{\ell,1}(X_\ell)$ 为起点，先写 $Y=AH$，让 $A$ 表示各 query 对 key 的聚合权重。用 $\operatorname{softmax}_{\mathrm{key}}(HH^\top)$ 构造内容相关的权重，再拆解共享同一特征空间带来的限制。独立的 $W_Q,W_K$ 允许学习不同的查询、匹配角色，$W_V$ 使传递内容拥有独立的投影。该顺序用于构造机制。
 
@@ -58,7 +64,7 @@ $h$ 为 query head 数，$a$ 为标准 MHA 同宽 Q/K/V 的每头宽度，公式
 
 ![缩放点积注意力与多头注意力。Vaswani 等，图 2。](images/vaswani-attention-fig2.png){#fig-transformer-attention-original}
 
-## 前馈网络与特征变换
+### 前馈网络与特征变换
 
 沿用附件原句。“Attention 解决 Token 之间的信息交互，FFN 则对交互后的特征进行非线性变换。”纵向箭头表示沿序列轴聚合，可见方向由 mask 决定。横向箭头表示各行独立、共享参数的特征变换。
 
@@ -68,7 +74,7 @@ $h$ 为 query head 数，$a$ 为标准 MHA 同宽 Q/K/V 的每头宽度，公式
 
 SwiGLU 用 $(\operatorname{SiLU}(HW_g)\odot HW_u)W_d$ 引入输入相关的逐通道门控，一支产生门控因子，另一支提供待调制的特征。追踪 $[B,S,f]$ 的两路输入和乘积，再回到 $[B,S,d]$。同中间宽度时，三次投影比两次投影多一组权重与矩阵乘。无 bias、等投影参数预算时，普通 FFN 宽度 $f_{\rm plain}$ 与 SwiGLU 宽度满足 $f_{\rm swiglu}=2f_{\rm plain}/3$，实现对齐及门控逐元素成本单独计。逐位置并行与较大的 FFN 参数容量引出 2.6 的专家化接口。
 
-## 残差流与数值稳定性
+### 残差流与数值稳定性
 
 **Residual Stream 与隐藏状态尺度。** 从完全替换表示的风险引出 $x+F(x)$ 的增量更新。对单个子层，对照 Post-Norm 的 $\operatorname{Norm}(x+F(x))$ 与 Pre-Norm 的 $x+F(\operatorname{Norm}(x))$。在 Pre-Norm 局部雅可比中写出 $\mathrm{Id}+J_F J_{\mathrm{Norm}}$，解释恒等梯度路径与子层梯度的共同作用。说明归一化位置改变初始化时的尺度与梯度传播条件，深层稳定性仍受初始化和训练设定影响。沿单 token 的最后一维比较 LayerNorm 的去均值与方差缩放、RMSNorm 的均方根缩放，说明 $\epsilon$、增益和归一化轴。
 
@@ -84,7 +90,7 @@ SwiGLU 用 $(\operatorname{SiLU}(HW_g)\odot HW_u)W_d$ 引入输入相关的逐�
 
 ![Muon 与 MuonClip 条件下的最大 Attention logit。Kimi K2 技术报告图 2，研究审阅用。](images/kimi-qk-clip-fig2.png){#fig-transformer-qk-clip}
 
-## Transformer 计算模型
+### Transformer 计算模型
 
 **微观完整 Forward。** 复用 $B=1,S=4,d=4,h=2,a=2,f=8,V=8,L=1$，固定 token ID、独立 Embedding/LM Head、全部矩阵权重和 RMSNorm 参数。教学版采用因果掩码，位置算子取恒等以隔离基本计算链。从 Embedding、两次归一化与残差更新到 Final Norm 和全序列 logits，保留四个位置的中间张量，正文手算第 3 个位置的关键步骤。后续以可执行代码复核四行各自的可见条目数 $1,2,3,4$、整块 Forward 与缓存逐位置 Forward 的 logits 一致性，以及改变第 4 个 token 时前三行保持一致。
 
@@ -109,7 +115,7 @@ SwiGLU 用 $(\operatorname{SiLU}(HW_g)\odot HW_u)W_d$ 引入输入相关的逐�
 
 **Decode 权重复用。** 对 $[B,d][d,f]$ 的一组 BF16 权重投影，$F=2Bdf$。若从指定存储层每步读取一次权重并由 $B$ 个 token 复用，$M_W=2df$ bytes，故权重口径 $AI_W=F/M_W=B$ FLOPs/byte，均摊权重字节为 $2df/B$。SwiGLU 三个矩阵使用同一假设时分子分母同乘 3。实际算术强度需计入该存储层的激活、KV 与其他物理流量。历史状态仍需按序列访问，MoE 中单专家的输入行数使用实际路由到该专家的 $T_e$。
 
-## LLMSys 模型负载分析
+### LLMSys 模型负载分析
 
 **中观单层控制变量。** 使用 LLMSys-50B Dense 的一个 Gated GQA block，固定 $d=6144,f=30720,h=32,a=256$ 与 4 个 KV heads。此处 $ha=8192$，投影参数使用冻结 Gated GQA 口径，单层 Attention 参数含输出门控和 Q/K RMSNorm 共 163,578,368。对比仅取有效 Attention 核心矩阵乘与 SwiGLU 三次投影。
 
@@ -137,38 +143,54 @@ Prefill 扫 $S$，绘制两项 FLOPs 及其占比。$S=8192,32768,131072$ 时，
 
 **Gate 1 校验与待核实项。** 按冻结规范复算，Dense 主干为 50,416,609,280 参数，MoE 主干为 501,384,950,784，名义激活主干为 39,340,422,144，各模型另有 80,000,000,000 个 N-gram 表参数。仅计 FFN 矩阵乘，Dense 与 MoE 分别为 72.48 和 65.46 GFLOPs/token。单序列可见长度 32768 时，Dense 逻辑状态为 2.191895 GiB，MoE 为 1.78125 GiB。Dense 按 BF16 KV、FP32 递推和 BF16 四位置卷积状态计，MoE 按 BF16 主 KV 与 12 个 Indexer 缓存计。四 token 代用权重已做公式级前向核对。取 token ID $[0,2,4,6]$、单位 RMSNorm 增益和 $\epsilon=10^{-5}$，各矩阵采用 $W_{ij}=\sin((i+1)(j+2)+o)/2$（零基索引），按 Embedding、Q、K、V、输出、gate、up、down、词表顺序令 $o=0,\ldots,8$。纯 Python 验证四行各有 8 个 logits，批量按行计算与逐位置复用前缀一致，将末 token 改为 7 只影响第 4 行。本次是共享同一算子路径的公式校验。正文可执行示例与完整场景仿真留待后续。待核实 GDN Prefill 的 chunk 算法及 Workspace、DSA 展开计算与吸收式内核的投影执行口径、临时张量物化与物理流量。公式仿真只采用已明确的计算表示与逻辑容量。
 
-## 总结与思考
+### 总结与思考
 
 回到序列、特征、深度的三项设计问题。以完整前向说明三者如何协作，用单层交叉点与 Decode 批量复用解释为什么处理位置数、可见配对数和存储层读写会给出不同的成本判断，再承接 2.2–2.7 的改动位置与代价。
 
-## 参考与引用
+## REFERENCE 资料与阅读定位
 
-按已确认的技术问题归档。正文引用按首次出现顺序就地编号。
+- **原始论文** [原始 QK-Norm](<https://arxiv.org/abs/2010.04245>) — · Kimi K2 §2.1。
 
-### Transformer 架构与多头注意力
+- **原始论文** [Kimi K2，v2 §2.1](<https://arxiv.org/html/2507.20534v2#S2.SS1>) — 核对前向逐头最大 logit、优化器更新、阈值触发缩放的顺序。图 2 核对曲线条件，Algorithm 1 查非共享内容分量及旋转分量的缩放。正文沿用附件的普通 MHA 推导，MLA 仅说明共享旋转 Key 的处理。
 
-- **原始论文**　Vaswani 等，[Attention Is All You Need](https://arxiv.org/pdf/1706.03762)（arXiv v7）。§3.1、图 1 核对三处 Attention 的 Q/K/V 来源和原始 Post-Norm。§3.2、图 2、式 (1) 与脚注 4 追踪缩放、mask、拆头和拼头。§3.4 核对原始模型权重共享及输入 embedding 的缩放。§4 表 1 的复杂度、顺序操作数与路径长度分别解释，因果配对数用本节口径。
-- **大学教材**　Jurafsky、Martin，[Speech and Language Processing，第 7 章 Transformers and Pretraining](https://web.stanford.edu/~jurafsky/slp3/7.pdf)（2026-08-19 草稿）。§7.1 从单位置加权聚合过渡到 Q/K/V，§7.2 追踪 pre-norm 残差流和最终归一化，§7.3 与图 7.9–7.10 建立矩阵计算和因果掩码。沿用“先追一行，再恢复整张量”的讲解顺序。
-- **技术教程**　Harvard NLP，[The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/)（2022 版）。在 Model Architecture 逐行核对 DecoderLayer 的源端 K/V、subsequent_mask 与 MultiHeadedAttention.forward 的拆头、广播与拼头。教程的 SublayerConnection 为代码简洁把 norm 前移，原论文的位置以原图为准。
-- **官方文档**　[PyTorch 2.15 · scaled_dot_product_attention](https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html)。核对 bool mask 的 True 代表可参与、默认缩放和 dropout 显式参数。非方形 Q×K 的 is_causal 使用左上对齐。微观的缓存逐位置验证应传入绝对位置掩码，或仅传入当前与过去的可见前缀。
+- **原始论文** [Vaswani 等，Attention Is All You Need（NeurIPS 2017）](<https://arxiv.org/pdf/1706.03762#page=3>) — §3.1–3.3、图 1–2 和式 (1)，对照残差归一化、缩放点积、多头拼接与逐位置 FFN。
 
-### 特征变换、残差拓扑与数值稳定性
+- **大学教材** [Jurafsky、Martin，Speech and Language Processing，第 7 章 Transformers and Pretraining](<https://web.stanford.edu/~jurafsky/slp3/7.pdf>) — 从 §7.1 的 self-attention 单位置示意读到矩阵形式及 Transformer block。定位自注意力、残差块和跨位置并行计算相关小节，将单行 query 的推导过渡到整张量形状。
 
-- **原始论文**　Shazeer，[GLU Variants Improve Transformer](https://arxiv.org/pdf/2002.05202)（v1），§1–2 比较普通 FFN 与 GLU，§3 核对中间维度调整。采用 $\operatorname{SiLU}(x)=x\sigma(x)$。等预算比较依据 $2df_{\rm plain}=3df_{\rm swiglu}$，质量结果限于论文设置。
-- **原始论文**　Xiong 等，[On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html)（ICML 2020）。图 1、表 1 与 §3 比较 norm 位置、残差相加和末端 norm，§4 的梯度结论有初始化假设。Zhang、Sennrich，[Root Mean Square Layer Normalization](https://arxiv.org/html/1910.07467)，§3–4 式 (2)–(4) 对照均值、方差、均方根和增益。实现采用 $\sqrt{\operatorname{mean}(x^2)+\epsilon}$。
-- **原始论文**　Henry 等，[Query-Key Normalization for Transformers](https://aclanthology.org/2020.findings-emnlp.379/)（EMNLP 2020 Findings）。读逐头 L2 归一化和可学习尺度替代固定缩放。对逐通道增益 $g_q,g_k$ 的 RMSNorm 变体，若正 $\epsilon$ 且分数额外乘正标量 $c$，则 $|c\,q'k'^\top|\le c\,a\|g_q\|_\infty\|g_k\|_\infty$，其中 $q',k'$ 已含增益。后续保 L2 范数的变换保留此界。
-- **官方报告与开源源码**　[Qwen3 Technical Report §2](https://arxiv.org/html/2505.09388#S2) 与 [Hugging Face Transformers v4.51.3 · modeling_qwen3.py](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py)。静态核对 DecoderLayer 两次 pre-norm 和残差、MLP 的 gate/up/down、Attention 的逐头 RMSNorm → RoPE → KV 更新 → attention backend → 输出投影。以具体版本说明现代 QK-Norm 的归一化轴和位置。
-- **官方技术报告**　[Kimi K2，v2 §2.1](https://arxiv.org/html/2507.20534v2#S2.SS1)。核对前向逐头最大 logit、优化器更新、阈值触发缩放的顺序。图 2 核对曲线条件，Algorithm 1 查非共享内容分量及旋转分量的缩放。正文沿用附件的普通 MHA 推导，MLA 仅说明共享旋转 Key 的处理。
+- **技术教程** [The Annotated Transformer](<https://nlp.seas.harvard.edu/annotated-transformer/>) — （2022 版）。在 Model Architecture 逐行核对 DecoderLayer 的源端 K/V、subsequent_mask 与 MultiHeadedAttention.forward 的拆头、广播与拼头。教程的 SublayerConnection 为代码简洁把 norm 前移，原论文的位置以原图为准。
 
-### Transformer 计算模型与 LLMSys 模型负载
+- **官方文档** [PyTorch 2.15 · scaled_dot_product_attention](<https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html>) — 核对 bool mask 的 True 代表可参与、默认缩放和 dropout 显式参数。非方形 Q×K 的 is_causal 使用左上对齐。微观的缓存逐位置验证应传入绝对位置掩码，或仅传入当前与过去的可见前缀。
 
-- **原始论文**　Dao 等，[FlashAttention](https://arxiv.org/html/2205.14135)，§2.2、§3.1–3.2。以分数和概率矩阵的物化路径及分块读写核对逻辑形状、峰值 Workspace 和 HBM 流量三种口径。内核实现归 14.6。
-- **官方报告**　[Qwen3.8-Next §2.1.1](https://arxiv.org/html/2608.30320)，式 (1)–(4)、图 2 和 kernel efficiency 段。直接递推的 $\tilde S^\top k$ 与 $S^\top q$ 各为一次状态矩阵向量乘，两项合计 $4\cdot64\cdot128^2$ FLOPs/token/层。外积写入、门控、卷积及投影单列。该式只适用直接递推的两项矩阵向量乘，chunk Prefill 算子及 Workspace 待按具体实现核实。
-- **官方报告**　[DeepSeek-V3.2 §2.1 与附录 A](https://arxiv.org/html/2512.02556)。式 (1)–(2) 区分 Indexer 评分和主 Attention 的 top-k 可见条目。附录 A 比较展开与吸收式计算路径。冻结口径展开核心为 $2h(n+p+v)\min(t,2048)$ FLOPs/query/层，逐个独立 Indexer 为 $2\cdot32\cdot128\cdot t$ FLOPs/query，另计投影、筛选和 softmax。12 个 Indexer 与缓存宽度来自书内 V1.2。
-- **书内冻结规范**　[LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md) §§2–5。用统一 batch、可见长度、精度与层布局复算参数、两项核心运算和逻辑容量。实际 kernel 执行 FLOPs、峰值内存及物理流量按部署验证。图 3 的 $S=65536,B=1$ 对应 70.37、74.22 TFLOPs。图 4 的 $B=32,t=32768$ 对应 34.36、36.24 GFLOPs/步，合计 70.60 GFLOPs/步、约 2.21 GFLOPs/token。两图的 48.7% 和 51.3% 各按本图分母舍入。
+- **原始论文** [GLU Variants Improve Transformer](<https://arxiv.org/pdf/2002.05202>) — （v1），§1–2 比较普通 FFN 与 GLU，§3 核对中间维度调整。采用 $\operatorname{SiLU}(x)=x\sigma(x)$。等预算比较依据 $2df_{\rm plain}=3df_{\rm swiglu}$，质量结果限于论文设置。
 
-### 图源与写作核对
+- **原始论文** [On Layer Normalization in the Transformer Architecture](<https://proceedings.mlr.press/v119/xiong20b.html>) — （ICML 2020）。图 1、表 1 与 §3 比较 norm 位置、残差相加和末端 norm，§4 的梯度结论有初始化假设。Zhang、Sennrich，Root Mean Square Layer Normalization，§3–4 式 (2)–(4) 对照均值、方差、均方根和增益。实现采用 $\sqrt{\operatorname{mean}(x^2)+\epsilon}$。
 
-- 四张作者附件已按原图保存，并在对应内容之前安排介绍。两张负载图为静态截图。正式引用须保留图前引导、配套公式和口径，按正文实际顺序挂 Quarto 图号。
-- Vaswani 图 1、图 2 来自 PDF 第 3 和第 4 页，首页载明学术或新闻作品的署名复用许可。Xiong 图 1 来自 v2 PDF 第 2 页，公开转载依据待确认。Kimi 图 2 来自 v2 PDF 第 4 页，保留面板和图注，arXiv 标为 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)。后两张用于研究审阅。公开用途超出已确认范围时，可按技术事实另绘归一化路径，Kimi 曲线可链接原图并解释观察结果。
-- 吸取 2.3 最终稿与资料映射的修订经验。逐节核对作者确认的标题、原图、相邻章节索引和覆盖的机制。分别数有效配对、实际投影位置和批次有效 token。公式、正文、图注与仿真使用同一输入、符号、分母和单位。正文完成时逐一检查源文件、Quarto 锚点、首次引用与书页渲染。
+- **原始论文** [Root Mean Square Layer Normalization](<https://arxiv.org/html/1910.07467>) — ，§3–4 式 (2)–(4) 对照均值、方差、均方根和增益。实现采用 $\sqrt{\operatorname{mean}(x^2)+\epsilon}$。
+
+- **原始论文** [Query-Key Normalization for Transformers](<https://aclanthology.org/2020.findings-emnlp.379/>) — （EMNLP 2020 Findings）。读逐头 L2 归一化和可学习尺度替代固定缩放。对逐通道增益 $g_q,g_k$ 的 RMSNorm 变体，若正 $\epsilon$ 且分数额外乘正标量 $c$，则 $|c\,q'k'^\top|\le c\,a\|g_q\|_\infty\|g_k\|_\infty$，其中 $q',k'$ 已含增益。后续保 L2 范数的变换保留此界。
+
+- **原始论文** [Qwen3 Technical Report §2](<https://arxiv.org/html/2505.09388#S2>) — 与 Hugging Face Transformers v4.51.3 · modeling_qwen3.py。静态核对 DecoderLayer 两次 pre-norm 和残差、MLP 的 gate/up/down、Attention 的逐头 RMSNorm → RoPE → KV 更新 → attention backend → 输出投影。以具体版本说明现代 QK-Norm 的归一化轴和位置。
+
+- **开源源码** [Hugging Face Transformers v4.51.3 · modeling_qwen3.py](<https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py>) — 静态核对 DecoderLayer 两次 pre-norm 和残差、MLP 的 gate/up/down、Attention 的逐头 RMSNorm → RoPE → KV 更新 → attention backend → 输出投影。以具体版本说明现代 QK-Norm 的归一化轴和位置。
+
+- **原始论文** [FlashAttention](<https://arxiv.org/html/2205.14135>) — ，§2.2、§3.1–3.2。以分数和概率矩阵的物化路径及分块读写核对逻辑形状、峰值 Workspace 和 HBM 流量三种口径。内核实现归 14.6。
+
+- **原始论文** [Qwen3.8-Next §2.1.1](<https://arxiv.org/html/2608.30320>) — ，式 (1)–(4)、图 2 和 kernel efficiency 段。直接递推的 $\tilde S^\top k$ 与 $S^\top q$ 各为一次状态矩阵向量乘，两项合计 $4\cdot64\cdot128^2$ FLOPs/token/层。外积写入、门控、卷积及投影单列。该式只适用直接递推的两项矩阵向量乘，chunk Prefill 算子及 Workspace 待按具体实现核实。
+
+- **原始论文** [DeepSeek-V3.2 §2.1 与附录 A](<https://arxiv.org/html/2512.02556>) — 式 (1)–(2) 区分 Indexer 评分和主 Attention 的 top-k 可见条目。附录 A 比较展开与吸收式计算路径。冻结口径展开核心为 $2h(n+p+v)\min(t,2048)$ FLOPs/query/层，逐个独立 Indexer 为 $2\cdot32\cdot128\cdot t$ FLOPs/query，另计投影、筛选和 softmax。12 个 Indexer 与缓存宽度来自书内 V1.2。
+
+- **技术资料** [CC BY-NC-ND 4.0](<https://creativecommons.org/licenses/by-nc-nd/4.0/>) — 后两张用于研究审阅。公开用途超出已确认范围时，可按技术事实另绘归一化路径，Kimi 曲线可链接原图并解释观察结果。
+
+- **官方文档** [PyTorch 2.9，scaled_dot_product_attention](<https://docs.pytorch.org/docs/2.9/generated/torch.nn.functional.scaled_dot_product_attention.html>) — 函数签名、等价 Python 表达、注意事项和参数表。定位等价实现和参数说明，核对缩放、布尔 mask 语义、dropout 与 GQA 的适用条件。
+
+- **内部资料** [outline.md](../../../outline.md) — 、model-spec.md V1.2 与两份作者评审意见。本文承担第 2 章的共同架构语言和系统成本基线。
+
+- **内部资料** [LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md) — §§2–5。用统一 batch、可见长度、精度与层布局复算参数、两项核心运算和逻辑容量。实际 kernel 执行 FLOPs、峰值内存及物理流量按部署验证。图 3 的 $S=65536,B=1$ 对应 70.37、74.22 TFLOPs。图 4 的 $B=32,t=32768$ 对应 34.36、36.24 GFLOPs/步，合计 70.60 GFLOPs/步、约 2.21 GFLOPs/token。两图的 48.7% 和 51.3% 各按本图分母舍入。
+
+- **同一资料的原文链接** [Kimi K2 §2.1](<https://arxiv.org/html/2507.20534#S2.SS1>) — 原文所列的同一资料入口。
+
+- **同一资料的原文链接** [Attention Is All You Need](<https://arxiv.org/pdf/1706.03762>) — （arXiv v7）。§3.1、图 1 核对三处 Attention 的 Q/K/V 来源和原始 Post-Norm。§3.2、图 2、式 (1) 与脚注 4 追踪缩放、mask、拆头和拼头。§3.4 核对原始模型权重共享及输入 embedding 的缩放。§4 表 1 的复杂度、顺序操作数与路径长度分别解释，因果配对数用本节口径。
+
+- **编写说明** [图表与引用说明](#目录大纲) — 按已确认的技术问题归档。正文引用按首次出现顺序就地编号。
+
+- **编写说明** [算例与证据核对](#目录大纲) — 四张作者附件已按原图保存，并在对应内容之前安排介绍。两张负载图为静态截图。正式引用须保留图前引导、配套公式和口径，按正文实际顺序挂 Quarto 图号。 吸取 2.3 最终稿与资料映射的修订经验。逐节核对作者确认的标题、原图、相邻章节索引和覆盖的机制。分别数有效配对、实际投影位置和批次有效 token。公式、正文、图注与仿真使用同一输入、符号、分母和单位。正文完成时逐一检查源文件、Quarto 锚点、首次引用与书页渲染。

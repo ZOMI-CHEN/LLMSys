@@ -2,6 +2,58 @@
 
 # 4.1 Agent 计算范式
 
+## 目录大纲
+
+**大纲范围**　计算范式：Generative Inference、Reasoning Inference、Agentic Computing；计算抽象：Observe、State、Reason、Act、Feedback、Agent Harness；执行模式：Workflow、Dynamic Execution、Event-driven Execution；多模态与异构模型交互；长周期任务、Session、Persistent State；Agentic Workload、Task-level Performance。
+
+**贯穿模型写作切入点**　基于 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE，构建 Coding Agent 与多模态视频生成 Agent 的任务执行轨迹，分析模型调用、上下文增长、缓存复用、工具等待、异构模型生成和任务状态变化，建立从模型级、Step 级到 Task 级的统一性能模型，并通过执行拓扑图、时序图、性能曲线和热力图展示计算负载的动态演进。
+
+### 从模型推理到 Agent 计算
+
+从开环模型生成和推理时计算扩展引出闭环任务，再区分 Token、Step 与 Task 三种计量粒度。
+
+单次生成、推理时计算扩展、开环生成与闭环计算、Token-level 到 Task-level Computing。
+
+### Agent 的统一计算抽象
+
+将模型、Harness 和环境写入统一状态转移，说明观测、反馈及任务终止如何进入执行循环。
+
+Observation、State、Reasoning、Action、Environment、Feedback、Termination、Agent Harness，建立统一任务状态与执行轨迹的数学表达。
+
+### Workflow 与自主执行
+
+沿任务状态说明固定工作流、动态调度与事件驱动的执行差别。
+
+Fixed Workflow、Conditional Workflow、Dynamic Execution、Event-driven Execution、Human-in-the-loop，解释任务级计算图的动态演进。
+
+### 多模态与异构 Agent
+
+结合视频创作案例，追踪语言模型、视觉模型和生成模块之间的异步数据交接。
+
+LLM、VLM、Diffusion、Audio LM、World Model 与 VLA 的组合执行，比较数字环境、生成环境与物理环境下的 Agent 计算负载。
+
+### 长周期与持续任务执行
+
+以 Session 为边界追踪持久状态、前缀复用、工具等待和任务重试。
+
+Request、Step、Trajectory、Session、Task，分析上下文增长、任务状态、暂停与恢复、执行预算以及持续任务计算过程。
+
+### Agent 计算负载与性能分析
+
+分别计算模型耗时、工具耗时和关键路径，比较模型加速对任务总延迟的实际贡献。
+
+模型级、Step 级和 Task 级性能指标，分析累计 Prefill 计算、KV Cache 复用、工具等待、任务成功率、端到端延迟和异构模型负载。
+
+### 本节小结
+
+总结 Agent 从单次模型生成向动态、状态化、闭环任务计算的演进，建立第四章任务规划、上下文增强、记忆、协同和自我进化的统一基础，并引出 Agentic Infra 的系统需求。
+
+我认为整节文章最值得强调的核心思想是：
+
+> 大模型改变了信息生成的计算方式，而 Agent 进一步改变了计算的组织方式：从固定模型计算图上的单次推理，演进为由任务目标驱动、环境反馈控制、运行状态持续变化的动态计算过程。
+
+## 章节定位与写作思路
+
 作为《大模型系统》第四章的开篇，4.1 不应该写成一篇传统的 Agent 入门教程，也不应该只是介绍 ReAct、工具调用、任务规划和记忆机制，而应该站在大模型系统的视角，解释 **Agent 如何将单次模型推理转变为面向任务的、持续交互的、动态反馈的计算过程**。
 
 本节最重要的修改，是从介绍 Agent 的组成模块，转向解释 Agent 带来的计算范式变化。工具、记忆、规划和多 Agent 协作都应该服务于这条主线，而不是成为本节分别深入讲解的知识模块。
@@ -60,7 +112,7 @@ Anthropic+1
 
 这些内容不应该单独写一个「未来趋势」小节，而应该自然融入下面的正文结构。至于 2027—2028 年的演进方向，应作为基于当前架构趋势的推演，而不是已经得到验证的事实。
 
-## 建议的 4.1 完整 PLAN
+## 各小节详细写作安排
 
 建议正文采用 **6 个小节**，整体逻辑如下：
 
@@ -604,62 +656,42 @@ Diffusion 生成
 
 对于语音 Agent，则可以采用相同抽象，但把重点转向首包音频延迟、流式处理、用户打断和实时交互约束。
 
-## Reference 参考资料规划
+## REFERENCE 资料与阅读定位
 
-原有参考资料整体不错，但偏向 2022—2025 年的 Agent 基础概念。建议保留经典论文，补充 2026 年的 Agent 工作负载研究。
+- **官方工程文章** [Harness Design for Long-Running Apps](<https://www.anthropic.com/research/harness-design-long-running-apps>) — 读长周期应用的任务交接、代理角色与进度检查。长周期任务执行架构。P1。
 
-| 参考资料                                                                                                                                                 | 主要价值                    | 优先级 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --- |
-| [ReAct: Synergizing Reasoning and Acting](https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com)                                                   | 推理与行动闭环的经典论文            | P0  |
-| [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents?utm_source=chatgpt.com)                                     | Workflow 与 Agent 的区分    | P0  |
-| [Berkeley LLM Agents MOOC](https://llmagents-learning.org/f24?utm_source=chatgpt.com)                                                                | Agent 基础概念和教学组织         | P1  |
-| [Effective Context Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents?utm_source=chatgpt.com)            | Agent 上下文的动态变化          | P1  |
-| [Effective Harnesses for Long-running Agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com) | 跨会话长周期任务执行              | P0  |
-| Scaling Managed Agents                                                                                                                               | Session、Harness 与执行环境分离 | P0  |
-| Harness Design for Long-running Apps                                                                                                                 | 长周期任务执行架构               | P1  |
-| MLPerf Agentic Inference                                                                                                                             | Agentic 推理负载与基准         | P0  |
-| [From LLM Inference to Agentic Workloads](https://arxiv.org/abs/2608.15127?utm_source=chatgpt.com)                                                   | Agent 工作负载的系统特征         | P0  |
-| From Requests to Sessions                                                                                                                            | 真实 Agent 会话负载分析         | P0  |
-| [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/?utm_source=chatgpt.com)                               | Agent 调用与性能度量术语         | P1  |
+- **官方工程文章** [Scaling Managed Agents: Decoupling the Brain from the Hands](<https://www.anthropic.com/research/managed-agents>) — 查 Session、Harness 与执行环境的拆分及接口。
 
-其中 2026 年的工作负载研究，建议在撰写 reference.md 阶段进一步精读论文全文、实验配置和原始图表。目前对这些新增研究的判断基于公开介绍与论文摘要，尚未逐图复核实验数据。
+- **官方基准** [Agentic Inference for MLPerf Inference](<https://mlcommons.org/2026/07/agentic-inference-for-mlperf-inference/>) — 查 Agentic 基准的多阶段负载与测量对象。Agentic 推理负载与基准。P0。
 
-## 最终推荐大纲
+- **原始论文** [From Requests to Sessions: A Large-Scale Characterization of Human-Driven Agentic Workloads](<https://opendata.agentic-system.org/pdf/paper/from-requests-to-sessions>) — 图 2 对照会话、用户步骤和模型请求数量，查工具与等待占比。Scaling Managed Agents。P0。真实 Agent 会话负载分析。P0。
 
-下面是建议直接采用的章节目录。正文的小标题保持简洁，不再额外增加未来技术趋势、论文综述或者框架介绍等独立小节。
+- **原始论文** [Yao 等，ReAct: Synergizing Reasoning and Acting in Language Models（ICLR 2023）](<https://arxiv.org/pdf/2210.03629#page=2>) — 图 1 与方法段比对推理、环境动作和观测的交替，以及交互任务中一次模型调用和整条轨迹的区别。
 
-**大纲范围**　计算范式：Generative Inference、Reasoning Inference、Agentic Computing；计算抽象：Observe、State、Reason、Act、Feedback、Agent Harness；执行模式：Workflow、Dynamic Execution、Event-driven Execution；多模态与异构模型交互；长周期任务、Session、Persistent State；Agentic Workload、Task-level Performance。
+- **官方技术资料** [Building Effective Agents](<https://www.anthropic.com/research/building-effective-agents?utm_source=chatgpt.com>) — 原文对应：Workflow 与 Agent 的区分；P0。
 
-**贯穿模型写作切入点**　基于 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE，构建 Coding Agent 与多模态视频生成 Agent 的任务执行轨迹，分析模型调用、上下文增长、缓存复用、工具等待、异构模型生成和任务状态变化，建立从模型级、Step 级到 Task 级的统一性能模型，并通过执行拓扑图、时序图、性能曲线和热力图展示计算负载的动态演进。
+- **课程与研究资料** [Berkeley LLM Agents MOOC](<https://llmagents-learning.org/f24?utm_source=chatgpt.com>) — 原文对应：Agent 基础概念和教学组织；P1。
 
-### 从模型推理到 Agent 计算
+- **官方技术资料** [Effective Context Engineering](<https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents?utm_source=chatgpt.com>) — 原文对应：Agent 上下文的动态变化；P1。
 
-单次生成、推理时计算扩展、开环生成与闭环计算、Token-level 到 Task-level Computing。
+- **官方技术资料** [Effective Harnesses for Long-running Agents](<https://www.anthropic.com/research/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com>) — 原文对应：跨会话长周期任务执行；P0。
 
-### Agent 的统一计算抽象
+- **原始论文** [From LLM Inference to Agentic Workloads](<https://arxiv.org/abs/2608.15127?utm_source=chatgpt.com>) — 原文对应：Agent 工作负载的系统特征；P0。
 
-Observation、State、Reasoning、Action、Environment、Feedback、Termination、Agent Harness，建立统一任务状态与执行轨迹的数学表达。
+- **官方文档** [OpenTelemetry GenAI Semantic Conventions](<https://opentelemetry.io/docs/specs/semconv/gen-ai/?utm_source=chatgpt.com>) — 原文对应：Agent 调用与性能度量术语；P1。
 
-### Workflow 与自主执行
+- **官方工程文章** [Anthropic，Building Effective Agents（2024）](<https://www.anthropic.com/engineering/building-effective-agents>) — 按 Augmented LLM、Workflows 和 Agents 小节核对固定工作流的控制逻辑、模型驱动的工具选择、反馈与终止条件。
 
-Fixed Workflow、Conditional Workflow、Dynamic Execution、Event-driven Execution、Human-in-the-loop，解释任务级计算图的动态演进。
+- **官方工程文章** [OpenAI，Harness Engineering: Leveraging Codex in an Agent-First World（2026）](<https://openai.com/index/harness-engineering/>) — 定位让应用对 Agent 可读的工程安排，查看 logs、metrics、traces 的开放与使用路径。定位让应用对 Agent 可见的日志、追踪及验证反馈，用于说明模型之外的环境、Harness 和观察能力如何影响任务执行。
 
-### 多模态与异构 Agent
+- **原文图标链接** [站点图标：https://mlcommons.org](<https://www.google.com/s2/favicons?domain=https://mlcommons.org&sz=32>) — 原文「2026—2028 年值得融入的技术趋势」中的图源或展示入口。
 
-LLM、VLM、Diffusion、Audio LM、World Model 与 VLA 的组合执行，比较数字环境、生成环境与物理环境下的 Agent 计算负载。
+- **原文图标链接** [站点图标：https://systems.seas.harvard.edu](<https://www.google.com/s2/favicons?domain=https://systems.seas.harvard.edu&sz=32>) — 原文「2026—2028 年值得融入的技术趋势」中的图源或展示入口。
 
-### 长周期与持续任务执行
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「2026—2028 年值得融入的技术趋势」中的图源或展示入口。
 
-Request、Step、Trajectory、Session、Task，分析上下文增长、任务状态、暂停与恢复、执行预算以及持续任务计算过程。
+- **原文图标链接** [站点图标：https://www.anthropic.com](<https://www.google.com/s2/favicons?domain=https://www.anthropic.com&sz=32>) — 原文「2026—2028 年值得融入的技术趋势」中的图源或展示入口。
 
-### Agent 计算负载与性能分析
+- **同一资料的原文链接** [ReAct: Synergizing Reasoning and Acting](<https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com>) — 原文对应：推理与行动闭环的经典论文；P0。
 
-模型级、Step 级和 Task 级性能指标，分析累计 Prefill 计算、KV Cache 复用、工具等待、任务成功率、端到端延迟和异构模型负载。
-
-### 本节小结
-
-总结 Agent 从单次模型生成向动态、状态化、闭环任务计算的演进，建立第四章任务规划、上下文增强、记忆、协同和自我进化的统一基础，并引出 Agentic Infra 的系统需求。
-
-我认为整节文章最值得强调的核心思想是：
-
-> 大模型改变了信息生成的计算方式，而 Agent 进一步改变了计算的组织方式：从固定模型计算图上的单次推理，演进为由任务目标驱动、环境反馈控制、运行状态持续变化的动态计算过程。
+- **编写说明** [算例与证据核对](#目录大纲) — 其中 2026 年的工作负载研究，建议在撰写 reference.md 阶段进一步精读论文全文、实验配置和原始图表。目前对这些新增研究的判断基于公开介绍与论文摘要，尚未逐图复核实验数据。

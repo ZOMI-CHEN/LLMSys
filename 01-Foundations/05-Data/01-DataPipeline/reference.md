@@ -2,6 +2,38 @@
 
 # 5.1 数据流水线 Pipeline
 
+## 目录大纲
+
+**大纲范围**　沿数据流覆盖解析、清洗、去重、评价、学习样本构造、Agentic 流水线、数据交付和训练反馈。
+
+**贯穿模型写作切入点**　以互联网知识数据贯穿 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的数据准备，同时用图像与视频、语音与音乐、物理世界数据说明各模态的处理和交付差异。
+
+### 大模型数据流水线
+
+数据在整个系统中如何流动？。
+
+### 数据解析、清洗与去重
+
+如何从原始数据中提取有效信息？。
+
+### AI 数据评价与精炼
+
+如何判断、修复和增强数据质量？。
+
+### 面向学习目标的数据构造
+
+如何构建不同模型真正需要的训练样本？。
+
+### Agentic 数据流水线
+
+如何利用 Agent 自动组织和优化数据处理？。
+
+### 数据交付与训练反馈
+
+如何规模化执行，并验证数据工程的价值？。
+
+## 章节定位与写作思路
+
 **5.1 应该以数据 Pipeline 本身为主角，而不是以数据处理技术的分类为主角。**
 
 读者应该能够跟随一批真实数据，从原始数据进入系统开始，看到它如何被解析、清洗、去重、评分、标注、构造，最终交付给不同类型的大模型训练系统；同时理解每一个环节为什么存在、采用什么算法、消耗多少计算资源，以及 AI 和 Agent 如何改变这个过程。
@@ -13,19 +45,6 @@
 图 5.1-1：从文本、图像等原始数据出发，先经过通用处理算子和面向学习目标的样本构造，再交付训练和评估。图底部列出 Data Agent 的数据分析、流程编排、质量反馈和配方优化职责。
 
 ![数据流水线、Agent 控制与训练反馈](images/ScreenShot_2026-12-06_105241_516@2x.png)
-
-新版正文建议如下。
-
-| 小节            | 要解决的核心问题 |
-| ------------- | ----------------------- |
-| 大模型数据流水线      | 数据在整个系统中如何流动？ |
-| 数据解析、清洗与去重    | 如何从原始数据中提取有效信息？ |
-| AI 数据评价与精炼    | 如何判断、修复和增强数据质量？ |
-| 面向学习目标的数据构造   | 如何构建不同模型真正需要的训练样本？ |
-| Agentic 数据流水线 | 如何利用 Agent 自动组织和优化数据处理？ |
-| 数据交付与训练反馈     | 如何规模化执行，并验证数据工程的价值？ |
-
-这个结构不是按技术名词分类，而是按照数据不断发生变化的过程组织。
 
 ## 建立整篇文章的贯穿数据案例
 
@@ -913,70 +932,6 @@ PII、版权、Benchmark Contamination 和数据溯源也融入这里及前面�
 
 这也是整篇文章最后应该形成的闭环。
 
-## 建议重点研读的开源技术资料
-
-我建议不再像上一版那样给出二三十个项目，每个项目只介绍两句话。应该选择少量核心案例深入阅读其算法、处理流程、代码和实验，再用其他项目补充。
-
-[Noteworthy LLM Research Papers of 2024 | Sebastian Raschka, PhD](https://images.openai.com/static-rsc-4/AvpokKmVYfVmuaNRrV8soOIZYogFFx7S9nr1PjLTvu5-odK5lsrU983n1TiDQGFkB4CDJpooucUfSiMA6b4YLpOUkLeJj3HplkOqzlHlk8LbvN8DdEgA54TyY05qDoDMUh--cGsyyH49EdN-0yevmnkzMStfmFP8B5gMCCnywY4?purpose=inline)
-
-**FineWeb / FineWeb-Edu**
-
-研究网页采集、传统清洗、MinHash 去重、模型质量分类与受控训练实验。作为贯穿文本数据案例的主要依据。
-
-[数据集与技术说明](https://huggingface.co/datasets/HuggingFaceFW/fineweb?utm_source=chatgpt.com)
-
-[Nemotron-CC: Enhanced Common Crawl Dataset | PDF | Applied Mathematics](https://images.openai.com/static-rsc-4/xVdrDkG11TNvYyNY8_NJUaoX4OoiuOn-UXkQuhqSR3wzPhI_WoWGKxb-0lqbkFtgiDxdxn1P13Uy_uKDil0y07ddbOKBaniXmJjxLIw9tCQrXLfVyYezBx5rZZ58yVD50bAnDgwXEosgPfw34Dju6_YgPuJTxt6SPtvCxLD-8kk?purpose=inline)
-
-**Nemotron-CC**
-
-重点研究如何从传统数据过滤发展到分类器集成、生成式重写和数据效用评价。
-
-[官方研究页面](https://research.nvidia.com/labs/adlr/Nemotron-CC/?utm_source=chatgpt.com) · [论文](https://arxiv.org/abs/2412.02595?utm_source=chatgpt.com)
-
-[ray (@raydistributed) on X](https://images.openai.com/static-rsc-4/yPBCuZ3oX4gJkvljkFS-6ipo874_1dqRcJd8fkTsXX-WWorBQd-Et3uY07Py3pEmN-N4F5Plq642GgsI5tXCrKx2uQNuvkZ5V_k55YSW8rowXhdqp4jpcBm8hYJBhWIjjZViweE9SLFs46GWntMFwtxyFv3IgJn8TvZPsUeejow?purpose=inline)
-
-**NeMo Curator / Cosmos Curator**
-
-重点研究完整的多模态数据处理 Pipeline、GPU 加速算子、分布式执行和数据吞吐。这应该成为系统工程部分的主要参考。
-
-[开源代码](https://github.com/NVIDIA-NeMo/Curator?utm_source=chatgpt.com) · [视频处理文档](https://docs.nvidia.com/nemo/curator/curate-video/process-data?utm_source=chatgpt.com)
-
-[NeurIPS Poster ImgEdit: A Unified Image Editing Dataset and Benchmark](https://images.openai.com/static-rsc-4/4evi4XpdDAYuPXuvt24kvyguk_jbs5lcfXewJ70o0VXI16WVkhjfyrSd0UmStWpu2yq-VjtnTk_-IBnPDpzVTJugPuRy8d-eLQceogvrad05sfFjUs2RQw2TAp7dI92z20-QRvig1NAB01qop1i_2Rvdgxgd04J73ZXKZ24EU5g?purpose=inline)
-
-**ImgEdit**
-
-研究如何利用多个 AI 模型主动构造编辑训练样本，并使用后处理与验证机制保证质量。
-
-[开源项目](https://github.com/PKU-YuanGroup/ImgEdit?utm_source=chatgpt.com)
-
-[AI Music Video Generator — VidMuse AI | Free to Start](https://images.openai.com/static-rsc-4/Is05bWRuwk1Ke111TE9XW0RHpo2vK3Cr-IhIzup35Urb3DFB4izHXVOfUrnNwgaqNGWdkLqpYyzICt5BcQuc4muplF2fTo0V4vuyqBOv0yf2X587rXubCBfqAvbgCu1NVhjVxEWqhw5W3fLHpTikjNny2AbSnsRxINxtKf7nPhE?purpose=inline)
-
-**SongPrep**
-
-研究完整歌曲解析、歌词、曲式与时间戳标注，作为音乐数据工程的核心技术案例。
-
-[开源项目](https://github.com/tencent-ailab/songprep?utm_source=chatgpt.com)
-
-[NVIDIA Cosmos — платформа физического ИИ для моделирования реального мира](https://images.openai.com/static-rsc-4/cRkN6L9Rgt3zCQ0AnrUa-_qnnJ99a-Zhk2kYXszyrfGlIuF8HSdr_tJtw0CVsC5FRQ5oZ_U2blGZbs6B7kfb31kalVgPwXhLO_8T0NlunYTdJqRnFB3NK2XFStWJT40Ghb7fghVUYHgWSFWYaPmgfS_LeAmGOdhaZB1D_Aez0xA?purpose=inline)
-
-**Cosmos / LeRobot**
-
-研究物理世界视频、仿真数据扩增、多传感器数据、动作条件与机器人 Episode 构建。
-
-[Cosmos Cookbook](https://github.com/NVIDIA/cosmos-cookbook?utm_source=chatgpt.com) · [LeRobot](https://github.com/huggingface/lerobot?utm_source=chatgpt.com)
-
-[🔧 InteRecipe：交互式数据处理配方生成流程 — data-juicer-agents](https://images.openai.com/static-rsc-4/TaCmMAmnDs94XFZYgzox-dLVxJuOsqPF6k39XO3OGxplyYuRFFxbOHJfncwONk0mxA1tFr9vO8-247ELvR9cqxEX-o61LvtBvuSdOgLJ9F7pQt6Zcv1ItmSxWfwv2FiLHVthFP2x2YJ4nZvCzFK_rOYgCD5OSe1ZjD57IHsZBPk?purpose=inline)
-
-**Data-Juicer ADE**
-
-研究如何将 Agent、数据处理算子和受控训练实验组合为自主数据工程系统。
-
-[开源项目](https://github.com/datajuicer/agentic-data-engineering?utm_source=chatgpt.com)
-
-此外，原来的 KenLM、FastText、DataTrove、Dolma、DCLM、RefinedWeb、SemDeDup、Wan、Qwen-Image、ACE-Step 等项目作为对应技术点的补充参考。
-
-正文不应成为项目列表，而应该用这些项目的真实技术细节支撑每一个核心问题。
-
 ## 章节边界与验证
 
 仍然需要控制两个风险：一是不能让 5.1 的多模态案例与 5.4 多模态数据大量重复；二是正式撰写 reference.md 时，需要逐篇核验公开技术报告的实验条件与实现细节。本轮的交互仿真是数学模型或教学案例，并未实际运行这些开源数据流水线。
@@ -986,3 +941,61 @@ PII、版权、Benchmark Contamination 和数据溯源也融入这里及前面�
 **原始数据如何变成有效信息 → 如何评价信息 → 如何利用 AI 修复和创造信息 → 如何构造模型需要的学习信号 → 如何利用 Agent 优化整个过程 → 如何证明数据真正提升了模型能力。**
 
 这样写出来才是一篇有技术深度、有具体算法、有工程计算、有现代技术进展的《大模型系统》文章，而不是一份数据工程知识点百科。
+
+## REFERENCE 资料与阅读定位
+
+- **数据集** [数据集与技术说明](<https://huggingface.co/datasets/HuggingFaceFW/fineweb?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **原始论文** [DCLM](<https://arxiv.org/abs/2406.11794?utm_source=chatgpt.com>) — 和 Nemotron-CC。
+
+- **官方技术资料** [官方研究页面](<https://research.nvidia.com/labs/adlr/Nemotron-CC/?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **开源项目** [DataFlow](<https://github.com/OpenDCAI/DataFlow?utm_source=chatgpt.com>) — 原文对应：Agent 如何选择算子、生成和编排 Pipeline。
+
+- **开源项目** [Cosmos Data Factory](<https://github.com/NVIDIA/cosmos-data-factory?utm_source=chatgpt.com>) — 原文对应：Agent 如何组织物理世界数据的检索、标注、扩增与生成。
+
+- **开源项目** [开源项目](<https://github.com/datajuicer/agentic-data-engineering?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **原始论文** [论文](<https://arxiv.org/abs/2412.02595?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **开源项目** [开源代码](<https://github.com/NVIDIA-NeMo/Curator?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **官方文档** [视频处理文档](<https://docs.nvidia.com/nemo/curator/curate-video/process-data?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **开源项目** [开源项目](<https://github.com/PKU-YuanGroup/ImgEdit?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **开源项目** [开源项目](<https://github.com/tencent-ailab/songprep?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。
+
+- **开源项目** [Cosmos Cookbook](<https://github.com/NVIDIA/cosmos-cookbook?utm_source=chatgpt.com>) — · LeRobot。
+
+- **开源项目** [LeRobot](<https://github.com/huggingface/lerobot?utm_source=chatgpt.com>) — 对应原文「5.1 数据流水线 Pipeline」中的相关机制或论述。研究物理世界视频、仿真数据扩增、多传感器数据、动作条件与机器人 Episode 构建。
+
+- **原始论文** [Penedo 等，The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale（NeurIPS 2024）](<https://arxiv.org/html/2406.17557>) — FineWeb 数据构造中 MinHash 去重流程及 FineWeb-Edu 专节。查处理流程中的网页正文抽取、过滤、去重及质量消融；FineWeb-Edu 单独检查分类器标签、阈值和保留规模。研究网页采集、传统清洗、MinHash 去重、模型质量分类与受控训练实验。作为贯穿文本数据案例的主要依据。
+
+- **开源项目** [Hugging Face，Datatrove — Data Processing Pipeline](<https://github.com/huggingface/datatrove>) — README「Full pipeline」与其 reader、writer、executor 示例。定位 README 的 pipeline、executor 和示例配置，追踪 reader → filter → writer，并区分单机和分布式执行。
+
+- **开源源码** [Hugging Face，Datatrove — MinHash Deduplication](<https://github.com/huggingface/datatrove/blob/main/src/datatrove/pipeline/dedup/minhash.py>) — README「Full pipeline」与其 reader、writer、executor 示例。静态读签名、分桶、聚类与去除的类和各阶段输入输出，区分近似检测和精确文档哈希；链接指向项目主分支上的文件。
+
+- **原文图源** [Writing a journal article or thesis using LaTeX - Lawrence Yule](<https://images.openai.com/static-rsc-4/-pN9dK-Vbo1G_7e-bDxIIW9NJa0hlGGOV6ZFUYkexNxD-ZzD3HJQRxPvQQzdk8xCXMtA07gd_q-Wv1ppm3FjM6YzGfYsdWq6_wenU7wIxW-t-R4dO2zFN9oQy-BXYIV3DtfE6bowGPKej3wTCkJSTI4UYDcq4ECD8RZE9HjcqwA?purpose=inline>) — 原文「建立整篇文章的贯穿数据案例」中的图源或展示入口。
+
+- **原文图源** [The Ultimate 2 Week Italy And Croatia Coastal Itinerary 2026](<https://images.openai.com/static-rsc-4/NV8vFMI5MSsjIHh8SDuFSG5Ws6HU6E-Jep-ZXhRuuZoXyirpol72Yz0yG8TkmcKC7luYEnKYcDnXS97OpMRvaXnYCIGEXmiELlcYaHlr1hqt9dsmX9QbW3XB0YtaSw3PpCO26YF9wvoN5C-6lm2gw4oIHBkJoH9UnhuIulJGr_c?purpose=inline>) — 原文「建立整篇文章的贯穿数据案例」中的图源或展示入口。
+
+- **原文图源** [Layering Sounds For Added Depth In Music Production – SuperHeroSamples](<https://images.openai.com/static-rsc-4/MyMybJSWc_J02dXDudgL7t34OALnqgQEEWwY-Kw1W46RpaGC6WlAZA8RlfC7_R4QR5DzNhWuGw3VABNo-f7n7hSkD03h6tkKE-8oBKs1BMqTdU3PM9K9LOXylo4-ZQHcO2_GT6FWHA86wwnk2JquuLH9DtvOJqZPDpbuBp5nsO0?purpose=inline>) — 原文「建立整篇文章的贯穿数据案例」中的图源或展示入口。
+
+- **原文图源** [Red Coffee Cup with Saucer on Wood Table in Sun](<https://images.openai.com/static-rsc-4/CRMpGvqecOJXMT6rG9rtKaVlSmuB8_DIm5V_IF_zV-oP_IE3brgUvqSsIJUmzmoe8xSTRjEvCNstxutO0AcS9tmwiIHIU7huzyyFM3ixHbUITqPfxd1C1un_ibvhtnMNEOPx7XU4kcCufIrwnpXw0iaaU7_vth3MonCOuhD1X33NE1yDjS5Jf0UQeBCxM1V1?purpose=inline>) — 原文「条件生成：怎样建立条件与目标之间的对应关系？」中的图源或展示入口。
+
+- **原文图源** [Noteworthy LLM Research Papers of 2024 | Sebastian Raschka, PhD](<https://images.openai.com/static-rsc-4/AvpokKmVYfVmuaNRrV8soOIZYogFFx7S9nr1PjLTvu5-odK5lsrU983n1TiDQGFkB4CDJpooucUfSiMA6b4YLpOUkLeJj3HplkOqzlHlk8LbvN8DdEgA54TyY05qDoDMUh--cGsyyH49EdN-0yevmnkzMStfmFP8B5gMCCnywY4?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。
+
+- **原文图源** [Nemotron-CC: Enhanced Common Crawl Dataset | PDF | Applied Mathematics](<https://images.openai.com/static-rsc-4/xVdrDkG11TNvYyNY8_NJUaoX4OoiuOn-UXkQuhqSR3wzPhI_WoWGKxb-0lqbkFtgiDxdxn1P13Uy_uKDil0y07ddbOKBaniXmJjxLIw9tCQrXLfVyYezBx5rZZ58yVD50bAnDgwXEosgPfw34Dju6_YgPuJTxt6SPtvCxLD-8kk?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。重点研究如何从传统数据过滤发展到分类器集成、生成式重写和数据效用评价。
+
+- **原文图源** [ray (@raydistributed) on X](<https://images.openai.com/static-rsc-4/yPBCuZ3oX4gJkvljkFS-6ipo874_1dqRcJd8fkTsXX-WWorBQd-Et3uY07Py3pEmN-N4F5Plq642GgsI5tXCrKx2uQNuvkZ5V_k55YSW8rowXhdqp4jpcBm8hYJBhWIjjZViweE9SLFs46GWntMFwtxyFv3IgJn8TvZPsUeejow?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。
+
+- **原文图源** [NeurIPS Poster ImgEdit: A Unified Image Editing Dataset and Benchmark](<https://images.openai.com/static-rsc-4/4evi4XpdDAYuPXuvt24kvyguk_jbs5lcfXewJ70o0VXI16WVkhjfyrSd0UmStWpu2yq-VjtnTk_-IBnPDpzVTJugPuRy8d-eLQceogvrad05sfFjUs2RQw2TAp7dI92z20-QRvig1NAB01qop1i_2Rvdgxgd04J73ZXKZ24EU5g?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。研究如何利用多个 AI 模型主动构造编辑训练样本，并使用后处理与验证机制保证质量。
+
+- **原文图源** [AI Music Video Generator — VidMuse AI | Free to Start](<https://images.openai.com/static-rsc-4/Is05bWRuwk1Ke111TE9XW0RHpo2vK3Cr-IhIzup35Urb3DFB4izHXVOfUrnNwgaqNGWdkLqpYyzICt5BcQuc4muplF2fTo0V4vuyqBOv0yf2X587rXubCBfqAvbgCu1NVhjVxEWqhw5W3fLHpTikjNny2AbSnsRxINxtKf7nPhE?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。
+
+- **原文图源** [NVIDIA Cosmos — платформа физического ИИ для моделирования реального мира](<https://images.openai.com/static-rsc-4/cRkN6L9Rgt3zCQ0AnrUa-_qnnJ99a-Zhk2kYXszyrfGlIuF8HSdr_tJtw0CVsC5FRQ5oZ_U2blGZbs6B7kfb31kalVgPwXhLO_8T0NlunYTdJqRnFB3NK2XFStWJT40Ghb7fghVUYHgWSFWYaPmgfS_LeAmGOdhaZB1D_Aez0xA?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。
+
+- **原文图源** [🔧 InteRecipe：交互式数据处理配方生成流程 — data-juicer-agents](<https://images.openai.com/static-rsc-4/TaCmMAmnDs94XFZYgzox-dLVxJuOsqPF6k39XO3OGxplyYuRFFxbOHJfncwONk0mxA1tFr9vO8-247ELvR9cqxEX-o61LvtBvuSdOgLJ9F7pQt6Zcv1ItmSxWfwv2FiLHVthFP2x2YJ4nZvCzFK_rOYgCD5OSe1ZjD57IHsZBPk?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。研究如何将 Agent、数据处理算子和受控训练实验组合为自主数据工程系统。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 我建议不再像上一版那样给出二三十个项目，每个项目只介绍两句话。应该选择少量核心案例深入阅读其算法、处理流程、代码和实验，再用其他项目补充。 NeMo Curator / Cosmos Curator：重点研究完整的多模态数据处理 Pipeline、GPU 加速算子、分布式执行和数据吞吐。这应该成为系统工程部分的主要参考。 SongPrep：研究完整歌曲解析、歌词、曲式与时间戳标注，作为音乐数据工程的核心技术案例。 此外，原来的 KenLM、FastText、DataTrove、Dolma、DCLM、RefinedWeb、SemDeDup、Wan、Qwen-Image、ACE-Step 等项目作为对应技术点的补充参考。 正文不应成为项目列表，而应该用这些项目的真实技术细节支撑每一个核心问题。

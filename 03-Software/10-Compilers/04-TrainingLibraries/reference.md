@@ -41,7 +41,7 @@
 ### CUDA/PTX 与 ROCm
 
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
-- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与加速器讲次，配合 slide 图示。
+- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **官方资料** [NVIDIA PTX ISA](<https://docs.nvidia.com/cuda/parallel-thread-execution/>) — 官方 ISA。查 cp.async、bulk tensor copy、barrier 和 tensor 指令。
 - **官方资料** [AMD HIP programming model](<https://rocm.docs.amd.com/projects/HIP/en/latest/understand/programming_model.html>) — 官方文档。比较 CUDA 与 HIP 的 kernel、stream 和执行层。
 

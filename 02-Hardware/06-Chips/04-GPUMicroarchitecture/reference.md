@@ -12,7 +12,7 @@
 
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
 - **课程讲义** [ANU Parallel Systems: GPU Memory Model and Management](<https://comp.anu.edu.au/courses/comp4300/assets/lectures/Lecture_GPUs_partIII.pdf>) — 查寄存器、shared memory 和全局内存的数据通路与访问代价。
-- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与加速器讲次，配合 slide 图示。
+- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
 
 ### Tensor Core 与 Occupancy
@@ -31,7 +31,7 @@
 
 - **课程讲义** [ANU Parallel Systems: GPU Memory Model and Management](<https://comp.anu.edu.au/courses/comp4300/assets/lectures/Lecture_GPUs_partIII.pdf>) — 查寄存器、shared memory 和全局内存的数据通路与访问代价。
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
-- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与加速器讲次，配合 slide 图示。
+- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
 - **官方资料** [NVIDIA Blackwell Architecture](<https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/>) — 厂商架构页。核对 Tensor Core、显存、低精度和互联口径。
 

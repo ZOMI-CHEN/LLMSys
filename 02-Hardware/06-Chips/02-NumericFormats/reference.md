@@ -24,7 +24,7 @@
 ## INT8 与 INT4
 
 - **技术博客** [Making LLMs Even More Accessible with bitsandbytes, 4-bit Quantization and QLoRA](<https://huggingface.co/blog/4bit-transformers-bitsandbytes>) — 通过权重精度、NF4、double quantization 和低秩适配的示例解释 QLoRA。
-- **课程** [MIT 6.5940: TinyML and Efficient AI Computing](<https://hanlab.mit.edu/course>) — 从课程表定位量化、加速器和部署讲次，概括资源受限场景中的软硬件取舍。
+- **课程** [MIT 6.5940: TinyML and Efficient AI Computing](<https://hanlab.mit.edu/course>) — 从课程表定位量化、NPU和部署讲次，概括资源受限场景中的软硬件取舍。
 - **论文** [SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models](<https://arxiv.org/abs/2211.10438>) — 原始论文。看 W8A8 中激活和权重离群值的尺度迁移。
 - **论文** [AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](<https://arxiv.org/abs/2306.00978>) — 原始论文。读 salient channels、激活感知缩放和 INT4 验证。
 - **论文** [GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](<https://arxiv.org/abs/2210.17323>) — 原始论文。查近似二阶补偿和量化 kernel 实验。

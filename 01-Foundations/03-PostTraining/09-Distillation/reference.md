@@ -2,6 +2,94 @@
 
 # 3.9 知识蒸馏与能力迁移
 
+## 目录大纲
+
+**大纲范围**　知识表示：Logit KD、Feature KD、Sequence KD、White-box / Black-box Distillation、Forward / Reverse KL； 能力迁移：Response Distillation、Reasoning Distillation、Preference Distillation、Agent Trajectory Distillation； 轨迹学习：Exposure Bias、Distribution Shift、MiniLLM、GKD、On-Policy Distillation； 教师机制：Multi-Teacher Distillation、MOPD、Self-Distillation、OPSD、SDFT、SDPO、Privileged Information； 跨架构迁移：Dense、MoE、Hybrid、Cross-Tokenizer Distillation、Multimodal Distillation、Diffusion / Flow Distillation； 系统认知：Teacher Serving、Student Rollout、Logit Storage、Teacher Routing、蒸馏与强化学习的计算及数据成本。
+
+**贯穿模型写作切入点**　沿用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，比较教师完整 Logits、Top-K Logits、教师生成序列以及学生在线轨迹的计算、存储与传输代价。统一计算教师前向 FLOPs、权重容量、监督 Token 数、Logit Cache 容量与学生训练成本。 在多教师蒸馏中分析不同专业教师的资源需求，在多模态与 Diffusion 蒸馏中补充特征数据和采样步数成本。
+
+**章节定位**
+
+从传统模型压缩出发，建立现代基础大模型知识蒸馏与能力迁移的统一认知，重点解释黑盒知识蒸馏、推理能力迁移、学生在线轨迹学习、多教师能力融合及模型自我改进，并覆盖不同基础模型架构与对应的系统成本。
+
+### 知识蒸馏的基本原理与学习信号
+
+对照 Logit、特征与序列监督，并用同一分布例解释两类 KL。
+
+- 模型压缩、能力迁移与自我改进
+- 白盒、灰盒与黑盒知识蒸馏
+- Logit KD、Feature KD、Sequence KD
+- Soft Target、Temperature、Forward KL、Reverse KL
+- Token-level 与 Sequence-level Distillation
+
+### 黑盒蒸馏与推理能力迁移
+
+从黑盒输出进入推理过程与能力迁移，区分可获得的教师信息。
+
+- 基于模型输出的知识迁移原理
+- Response、Instruction 与 Reasoning Distillation
+- Preference 与 Agent Trajectory Distillation
+- 教师数据生成、验证与拒绝采样
+- DeepSeek-R1-Distill 等公开案例
+- 模型能力提取、知识迁移边界与授权问题
+
+### On-Policy Distillation 与分布偏移
+
+沿学生自采样轨迹比较离线分布和策略分布偏移。
+
+- 自回归生成中的 Exposure Bias
+- 教师轨迹与学生轨迹的分布差异
+- MiniLLM、Reverse KL 与生成式蒸馏
+- GKD 与统一蒸馏目标
+- Off-Policy、On-Policy 与 Hybrid Distillation
+- 在线轨迹学习与强化学习的关系
+
+### 多教师蒸馏与模型自我改进
+
+比较多教师路由、合并和自教师所需的监督与资源。
+
+- Multi-Teacher Distillation
+- Multi-Teacher On-Policy Distillation（MOPD）
+- Teacher Routing 与专业能力融合
+- Offline Self-Distillation
+- On-Policy Self-Distillation（OPSD）
+- Privileged Information、SDFT 与 SDPO
+- 自蒸馏、持续学习与能力退化
+
+### 跨架构与多模态能力迁移
+
+保留跨 Tokenizer、跨模态以及 Diffusion/Flow 的独立表示及采样条件。
+
+- Dense 与 MoE 模型之间的蒸馏
+- Transformer 与混合架构的能力迁移
+- Cross-Tokenizer Distillation
+- 多模态特征、语义与行为蒸馏
+- Diffusion 与 Flow Matching 蒸馏
+- 生成轨迹压缩与少步生成
+
+### 知识蒸馏的计算、存储与系统代价
+
+分别核算教师服务、学生 Rollout、缓存、传输和训练成本。
+
+- Teacher Serving 与 Student Rollout
+- 完整 Logits、稀疏 Logits 与序列数据
+- 教师前向计算与学生训练计算
+- 多教师资源需求与数据传输
+- Offline KD、On-Policy KD 与 RLVR 成本比较
+- 训练投入与部署收益
+
+**关联章节**
+
+- 3.2 监督微调与指令学习
+- 3.4 奖励建模与偏好优化
+- 3.6 大模型 RL 算法
+- 3.7 RL 稳定性与探索
+- 3.8 Agentic RL 与长轨迹学习
+- 5.3 合成与蒸馏
+- 13.8 知识蒸馏系统
+
+## 章节定位与写作思路
+
 **从输出分布模仿，到生成行为学习，再到推理轨迹、复杂能力迁移与模型自我改进。**
 
 ## 这一节真正需要回答的核心问题
@@ -93,7 +181,7 @@ Anthropic+2
 
 这里还可以保留原稿中的 DeepSeek-R1-Distill 作为公开、可研究的案例，与未经授权的商业模型蒸馏争议区分开来。
 
-## 正式写作 PLAN
+## 各小节详细写作安排
 
 建议正文采用六个核心小节，前四节解决大模型蒸馏的通用原理与现代学习范式，第五节扩展到不同基础模型架构，第六节建立大模型系统认知。
 
@@ -552,92 +640,56 @@ Policy Update
 
 RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或分布，两者可以互补。SDPO 等现代方法则进一步探索如何将环境反馈转化成自蒸馏信号。
 
-## 最终 PLAN 锁定建议
+## REFERENCE 资料与阅读定位
 
-**章节定位**
+- **原始论文** [Hinton、Vinyals、Dean，Distilling the Knowledge in a Neural Network（2015）](<https://arxiv.org/pdf/1503.02531#page=2>) — 读 §2 的温度、软目标及混合损失，核对教师概率分布与硬标签提供的不同信息。
 
-从传统模型压缩出发，建立现代基础大模型知识蒸馏与能力迁移的统一认知，重点解释黑盒知识蒸馏、推理能力迁移、学生在线轨迹学习、多教师能力融合及模型自我改进，并覆盖不同基础模型架构与对应的系统成本。
+- **原始论文** [Sequence-Level Knowledge Distillation](<https://arxiv.org/abs/1606.07947?utm_source=chatgpt.com>) — 原文对应：从分类蒸馏走向生成序列。
 
-**大纲范围**
+- **原始论文** [MiniLLM](<https://arxiv.org/abs/2306.08543?utm_source=chatgpt.com>) — 原文对应：Reverse KL 与生成式蒸馏。
 
-知识表示：Logit KD、Feature KD、Sequence KD、White-box / Black-box Distillation、Forward / Reverse KL；
+- **原始论文** [Agarwal 等，On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes（ICLR 2024）](<https://arxiv.org/html/2306.13649>) — §3.1 与训练流程伪代码。查 GKD 定义及算法，核对学生生成序列、教师条件分布和散度选择，定位在线采样增加的成本。
 
-能力迁移：Response Distillation、Reasoning Distillation、Preference Distillation、Agent Trajectory Distillation；
+- **技术资料** [Thinking Machines Lab: On-Policy Distillation](<https://thinkingmachines.ai/blog/on-policy-distillation/?utm_source=chatgpt.com>) — 、NeMo RL: On-Policy Distillation。
 
-轨迹学习：Exposure Bias、Distribution Shift、MiniLLM、GKD、On-Policy Distillation；
+- **官方文档** [NeMo RL: On-Policy Distillation](<https://docs.nvidia.com/nemo/rl/latest/about/algorithms/on-policy-distillation.html?utm_source=chatgpt.com>) — 对应原文「建议重点解释的技术」中的相关机制或论述。
 
-教师机制：Multi-Teacher Distillation、MOPD、Self-Distillation、OPSD、SDFT、SDPO、Privileged Information；
+- **原始论文** [Self-Distilled Reasoner: On-Policy Self-Distillation](<https://arxiv.org/abs/2601.18734?utm_source=chatgpt.com>) — ，ICML 2026。
 
-跨架构迁移：Dense、MoE、Hybrid、Cross-Tokenizer Distillation、Multimodal Distillation、Diffusion / Flow Distillation；
+- **原始论文** [Self-Distillation Enables Continual Learning](<https://arxiv.org/abs/2601.19897?utm_source=chatgpt.com>) — ，ICML 2026。
 
-系统认知：Teacher Serving、Student Rollout、Logit Storage、Teacher Routing、蒸馏与强化学习的计算及数据成本。
+- **原始论文** [Reinforcement Learning via Self-Distillation](<https://arxiv.org/abs/2601.20802?utm_source=chatgpt.com>) — ，ICML 2026。
 
-### 知识蒸馏的基本原理与学习信号
+- **原始论文** [Privileged Information Distillation for Language Models](<https://arxiv.org/abs/2602.04942?utm_source=chatgpt.com>) — 对应原文「On-Policy Self-Distillation（OPSD）」中的相关机制或论述。
 
-- 模型压缩、能力迁移与自我改进
-- 白盒、灰盒与黑盒知识蒸馏
-- Logit KD、Feature KD、Sequence KD
-- Soft Target、Temperature、Forward KL、Reverse KL
-- Token-level 与 Sequence-level Distillation
+- **原始论文** [Universal Logit Distillation Loss](<https://arxiv.org/abs/2402.12030?utm_source=chatgpt.com>) — 对应原文「Cross-Tokenizer Distillation」中的相关机制或论述。
 
-### 黑盒蒸馏与推理能力迁移
+- **原始论文** [Progressive Distillation](<https://arxiv.org/abs/2202.00512?utm_source=chatgpt.com>) — 原文对应：逐步减少采样步数。
 
-- 基于模型输出的知识迁移原理
-- Response、Instruction 与 Reasoning Distillation
-- Preference 与 Agent Trajectory Distillation
-- 教师数据生成、验证与拒绝采样
-- DeepSeek-R1-Distill 等公开案例
-- 模型能力提取、知识迁移边界与授权问题
+- **原始论文** [Consistency Models](<https://arxiv.org/abs/2303.01469?utm_source=chatgpt.com>) — 原文对应：学习跨时间状态的一致映射。
 
-### On-Policy Distillation 与分布偏移
+- **原始论文** [Distribution Matching Distillation](<https://arxiv.org/abs/2311.18828?utm_source=chatgpt.com>) — 原文对应：对齐教师与学生生成分布。
 
-- 自回归生成中的 Exposure Bias
-- 教师轨迹与学生轨迹的分布差异
-- MiniLLM、Reverse KL 与生成式蒸馏
-- GKD 与统一蒸馏目标
-- Off-Policy、On-Policy 与 Hybrid Distillation
-- 在线轨迹学习与强化学习的关系
+- **原始论文** [DMD2](<https://arxiv.org/abs/2405.14867?utm_source=chatgpt.com>) — 原文对应：改进分布匹配蒸馏方法。
 
-### 多教师蒸馏与模型自我改进
+- **原始论文** [Kim、Rush，Sequence-Level Knowledge Distillation（EMNLP 2016）](<https://aclanthology.org/D16-1139.pdf#page=2>) — §2.1–2.3 的词级、序列级及序列插值三个训练目标。定位词级蒸馏、序列级近似及教师 Beam Search，讨论固定教师输出与在线学生序列的分布差异。
 
-- Multi-Teacher Distillation
-- Multi-Teacher On-Policy Distillation（MOPD）
-- Teacher Routing 与专业能力融合
-- Offline Self-Distillation
-- On-Policy Self-Distillation（OPSD）
-- Privileged Information、SDFT 与 SDPO
-- 自蒸馏、持续学习与能力退化
+- **原文图标链接** [站点图标：https://www.anthropic.com](<https://www.google.com/s2/favicons?domain=https://www.anthropic.com&sz=32>) — 原文「行业热点背后的技术原理」中的图源或展示入口。
 
-### 跨架构与多模态能力迁移
+- **同一资料的原文链接** [Distilling the Knowledge in a Neural Network](<https://arxiv.org/abs/1503.02531?utm_source=chatgpt.com>) — 原文所列的同一资料入口。
 
-- Dense 与 MoE 模型之间的蒸馏
-- Transformer 与混合架构的能力迁移
-- Cross-Tokenizer Distillation
-- 多模态特征、语义与行为蒸馏
-- Diffusion 与 Flow Matching 蒸馏
-- 生成轨迹压缩与少步生成
+- **原文图标链接** [站点图标：https://research.google](<https://www.google.com/s2/favicons?domain=https://research.google&sz=32>) — 原文「基于教师输出的能力迁移流程」中的图源或展示入口。
 
-### 知识蒸馏的计算、存储与系统代价
+- **原文图标链接** [站点图标：https://deepmind.google](<https://www.google.com/s2/favicons?domain=https://deepmind.google&sz=32>) — 原文「建议重点解释的技术」中的图源或展示入口。
 
-- Teacher Serving 与 Student Rollout
-- 完整 Logits、稀疏 Logits 与序列数据
-- 教师前向计算与学生训练计算
-- 多教师资源需求与数据传输
-- Offline KD、On-Policy KD 与 RLVR 成本比较
-- 训练投入与部署收益
+- **同一资料的原文链接** [On-Policy Distillation of Language Models](<https://arxiv.org/abs/2306.13649?utm_source=chatgpt.com>) — 原文所列的同一资料入口。
 
-**贯穿模型写作切入点**
+- **原文图标链接** [站点图标：https://doi.org](<https://www.google.com/s2/favicons?domain=https://doi.org&sz=32>) — 原文「Multi-Teacher On-Policy Distillation（MOPD）」中的图源或展示入口。
 
-沿用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，比较教师完整 Logits、Top-K Logits、教师生成序列以及学生在线轨迹的计算、存储与传输代价。统一计算教师前向 FLOPs、权重容量、监督 Token 数、Logit Cache 容量与学生训练成本。
+- **原文图标链接** [站点图标：https://docs.nvidia.com](<https://www.google.com/s2/favicons?domain=https://docs.nvidia.com&sz=32>) — 原文「Multi-Teacher On-Policy Distillation（MOPD）」中的图源或展示入口。
 
-在多教师蒸馏中分析不同专业教师的资源需求，在多模态与 Diffusion 蒸馏中补充特征数据和采样步数成本。
+- **原文图标链接** [站点图标：https://proceedings.mlr.press](<https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press&sz=32>) — 原文「On-Policy Self-Distillation（OPSD）」中的图源或展示入口。
 
-**关联章节**
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「On-Policy Self-Distillation（OPSD）」中的图源或展示入口。
 
-- 3.2 监督微调与指令学习
-- 3.4 奖励建模与偏好优化
-- 3.6 大模型 RL 算法
-- 3.7 RL 稳定性与探索
-- 3.8 Agentic RL 与长轨迹学习
-- 5.3 合成与蒸馏
-- 13.8 知识蒸馏系统
+- **原文图标链接** [站点图标：https://proceedings.neurips.cc](<https://www.google.com/s2/favicons?domain=https://proceedings.neurips.cc&sz=32>) — 原文「Cross-Tokenizer Distillation」中的图源或展示入口。

@@ -2,6 +2,117 @@
 
 # 4.4 Memory 与 Experience
 
+## 目录大纲
+
+**大纲范围**　Agent Memory 架构、记忆表示与运行机制；Memory Construction、Write、Retrieve、Update、Link、Invalidate、Consolidate、Forget；历史轨迹评价、经验反思、Reasoning Memory、增量经验更新；Procedural Memory、技能抽象、技能验证与经验迁移；学习式 Memory Manager、Adaptive Memory、Memory Skill Evolution；多模态长期记忆、记忆一致性与系统成本分析。
+
+**贯穿模型写作切入点**　基于 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，保持基础模型权重固定，构建独立 Memory Runtime。比较主模型管理记忆、轻量 Memory Manager 与分层 Memory Controller 等架构。以软件部署 Agent 为主案例、多模态视频编辑 Agent 为扩展案例，展示记忆的构造、增删改查、动态关联、经验反思、技能抽象、版本演进和环境适应。分析 Memory Token、记忆质量、重复推理、工具调用、存储读写、计算开销与单位成功任务成本。
+
+下面这份可以直接作为 4.4 的新版 PLAN，后续据此组织 reference.md、main.md 和 images。
+
+**核心技术问题**　在基础模型参数保持不变或相对稳定的条件下，Agent 如何构造、操作和持续演进外部记忆，从历史成功与失败轨迹中提炼经验，将经验转化为可复用技能，并学习更有效的记忆管理策略，实现跨任务的能力积累与持续适应。
+
+**技术演进主线**　Context Compression → Persistent Memory → Dynamic Memory → Experiential Learning → Procedural Memory → Adaptive Memory。
+
+### 记忆架构与运行机制
+
+在一条真实执行轨迹上标出 Memory Construction、检索、写入与下一步模型调用。
+
+- 从 Full Context、Context Compression 到 Persistent Memory
+- Stateless Model 与 Stateful Agent
+- Parametric Memory 与 Non-parametric Memory
+- Working、Episodic、Semantic、Procedural Memory
+- Memory Store、Memory Manager、Memory Controller、Memory Retriever
+- Agent Memory Runtime 与统一数学框架
+- Task State 与 Checkpoint 的概念边界
+- MemGPT、Generative Agents、Letta
+
+**写作重点**　通过真实数据流、模型调用和记忆状态说明 Agent Memory 如何运行，避免以人类记忆分类作为主要叙事结构。
+
+### 记忆构造与动态管理
+
+沿 Memory Graph 的状态变化展示建条、版本更新、关联、合并、失效和淘汰。
+
+- Memory Item 的数据结构、来源、证据与适用范围
+- 选择性记忆写入与事实提取
+- ADD、UPDATE、DELETE、NOOP
+- Memory Link 与动态关联
+- Temporal Memory 与 Fact Invalidation
+- Memory Consolidation、Abstraction 与 Forgetting
+- 记忆检索与原始细节恢复
+- 记忆冲突、时间有效性、记忆污染与隐私
+- Mem0、A-MEM、Zep / Graphiti、Memora
+
+**写作重点**　完整展示记忆条目如何新增、修改、关联、合并、失效和淘汰。给出真实系统接口、简化实现代码和 Memory Graph 动态结构变化。
+
+### 经验反思与推理学习
+
+对照成功和失败历史，说明如何将观测转换为可验证的推理经验。
+
+- Execution Trace 与 Outcome Evaluation
+- Reflection-based Learning
+- 成功与失败经验的提炼
+- Cross-task Experiential Learning
+- Reasoning Memory 与 ReasoningBank
+- Memory-aware Test-Time Scaling
+- ACE 与 Incremental Delta Update
+- Context Collapse 与信息保留
+- Dynamic Cheatsheet 与算法经验记忆
+- Reflexion、ExpeL、ReasoningBank、ACE
+
+**写作重点**　从具体执行轨迹出发，展示原始历史如何形成可复用的行动策略，以及这些策略如何改变后续推理过程。
+
+### 技能抽象与经验迁移
+
+通过执行反馈和版本信息验证从经验抽象出的技能能否跨任务迁移。
+
+- Episodic-to-Procedural Memory
+- Skill Abstraction 与参数化技能
+- 从成功轨迹构造可执行 Skill
+- 技能验证、证据追踪与准入
+- Skill Library 与技能组合
+- 技能版本管理、退休与回滚
+- 经验复用、跨任务迁移与负向迁移
+- Voyager、Agent Workflow Memory、Zep Agent Skills
+
+**写作重点**　分析经验如何转化为可验证、可执行、可维护的能力，不重复工具调用协议和 Skill 文件规范。
+
+### 自适应记忆与持续演进
+
+对照主模型管理、轻量 Memory Manager 与分层控制器的调用和状态开销。
+
+- Rule-based Memory Manager
+- Learned Memory Controller
+- Memory-R1 与记忆操作策略学习
+- Mem-α 与下游任务驱动的记忆构造
+- MemSkill 与 Memory Skill Evolution
+- Task Skill 与 Memory Skill 的区别
+- 记忆管理模型与执行模型解耦
+- 多模态长期记忆与 M3-Agent
+- 视频、语音、Diffusion 和世界模型 Agent 的经验表示
+- 个性化适应与记忆管理策略演进
+
+**写作重点**　介绍记忆系统如何从固定规则演进到学习式控制器，以及记忆管理技能本身如何持续变化。强化学习训练算法引用第三章，不重复展开。
+
+### 记忆系统仿真与性能分析
+
+保留容量、时间、质量和单位成功任务成本的联合测量，并用执行图解释结果。
+
+- Agent Memory Simulator 与统一事件序列
+- 历史增长、Context Compression 与 Memory Token 成本
+- Memory Mutation：记忆状态转移与动态图结构
+- Memory Evolution：整体重写与增量更新的信息保留
+- Experience Learning：经验积累与重复探索
+- Skill Learning：技能生成、复用与版本变化
+- Distribution Shift：旧记忆失效与负向经验迁移
+- Memory Quality、Consistency 与 Forgetting
+- Memory Manager 部署方式与计算成本
+- 单位成功任务成本、累计成本与 Pareto Frontier
+
+**仿真要求**　提供可执行的 Python 仿真脚本、可复现的输入数据和计算过程。除统计表格外，重点输出记忆图结构快照、状态转移图、技能库演进图、信息保留曲线、经验学习曲线、环境变化曲线和系统成本曲线。数学仿真、合成任务实验和真实模型实验必须明确区分，不得用假设性成功率证明真实模型能力。
+
+## 章节定位与写作思路
+
 对于大模型而言，模型参数决定了它已经具备什么能力，而对于 Agent 而言，Memory 在很大程度上决定了它如何利用过去的经验解决未来的问题。
 
 传统的大模型推理通常可以被视为一次独立的计算过程。即使采用长上下文、Context Compression 或 RAG，其核心仍然是为当前推理过程提供足够的信息。而 Agent 需要面对持续交互、跨会话任务、环境变化、失败反馈和个性化需求，仅仅依赖上下文窗口是不够的。
@@ -66,19 +177,6 @@
 原 PLAN 中独立的 **Task State 与 Checkpoint** 建议取消，将其合并到记忆架构小节。
 
 本节真正应该重点研究的是 Memory 的语义和行为变化，而不是 Agent Runtime 的持久化机制。
-
-## 建议采用的整体章节结构
-
-建议最终安排六个正文小节。
-
-| 正文小节        | 核心技术问题 |
-| ----------- | ---------------------- |
-| 记忆架构与运行机制   | Memory 如何进入 Agent 计算闭环 |
-| 记忆构造与动态管理   | Memory 如何增删改查、关联与演进 |
-| 经验反思与推理学习   | 如何从历史轨迹提炼行动策略 |
-| 技能抽象与经验迁移   | 如何将经验转化为可执行能力 |
-| 自适应记忆与持续演进  | 如何学习记忆管理策略本身 |
-| 记忆系统仿真与性能分析 | 如何评价记忆收益和系统成本 |
 
 这里有一个写作上的关键要求：**每个小节至少完整拆解一个真实系统或论文的实现机制，不能仅仅介绍技术概念和罗列论文。**
 
@@ -1175,45 +1273,6 @@ Shared Memory Store
 
 这样能够保证整篇文章具有连续的技术逻辑。
 
-## 参考文献与技术资料规划
-
-建议 reference.md 围绕六个正文小节分别组织，不再简单堆积 Memory 相关论文。
-
-P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示用于补充技术演进和工程实现。
-
-| 参考资料                                                                                                                                                                | 时间        | 优先级 | 主要用途                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --- | ---------------------- |
-| [Generative Agents](https://arxiv.org/abs/2304.03442?utm_source=chatgpt.com)                                                                                        | 2023      | P1  | Memory Stream          |
-| [MemGPT](https://arxiv.org/abs/2310.08560?utm_source=chatgpt.com)                                                                                                   | 2023      | P0  | 层次化记忆与运行机制             |
-| [Letta](https://docs.letta.com/?utm_source=chatgpt.com)                                                                                                             | 工程资料      | P1  | 可编辑记忆实现                |
-| [Anthropic Context Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents?utm_source=chatgpt.com)                           | 2025      | P1  | 上下文压缩与管理               |
-| [Mem0](https://arxiv.org/abs/2504.19413?utm_source=chatgpt.com)                                                                                                     | 2025      | P0  | 事实提取与记忆更新              |
-| [A-MEM](https://arxiv.org/abs/2502.12110?utm_source=chatgpt.com)                                                                                                    | 2025      | P0  | 动态关联与记忆演进              |
-| [Zep](https://arxiv.org/abs/2501.13956?utm_source=chatgpt.com)                                                                                                      | 2025      | P0  | 时序知识图谱                 |
-| [Memora：微软研究院](https://www.microsoft.com/en-us/research/blog/memora-a-harmonic-memory-representation-balancing-abstraction-and-specificity/?utm_source=chatgpt.com) | 2026      | P1  | 抽象与原始细节兼顾              |
-| [Reflexion](https://arxiv.org/abs/2303.11366?utm_source=chatgpt.com)                                                                                                | 2023      | P1  | 自然语言反思                 |
-| [ExpeL](https://arxiv.org/abs/2308.10144?utm_source=chatgpt.com)                                                                                                    | 2023      | P1  | 跨任务经验提炼                |
-| [ReasoningBank](https://arxiv.org/abs/2509.25140?utm_source=chatgpt.com)                                                                                            | 2025—2026 | P0  | 推理经验与 MaTTS            |
-| [ACE](https://arxiv.org/abs/2510.04618?utm_source=chatgpt.com)                                                                                                      | 2025—2026 | P0  | 增量更新与 Context Collapse |
-| [Dynamic Cheatsheet](https://github.com/suzgunmirac/dynamic-cheatsheet?utm_source=chatgpt.com)                                                                      | 2025—2026 | P1  | 代码与推理策略记忆              |
-| [Voyager](https://arxiv.org/abs/2305.16291?utm_source=chatgpt.com)                                                                                                  | 2023      | P0  | 可执行技能库                 |
-| [Agent Workflow Memory](https://arxiv.org/abs/2409.07429?utm_source=chatgpt.com)                                                                                    | 2024      | P1  | 工作流经验抽象                |
-| [Zep Agent Skills](https://arxiv.org/abs/2611.01386?utm_source=chatgpt.com)                                                                                         | 2026.11   | P0  | 技能构造、验证与维护             |
-| [Memory-R1](https://arxiv.org/abs/2508.19828?utm_source=chatgpt.com)                                                                                                | 2025—2026 | P0  | 学习记忆管理策略               |
-| [Mem-α](https://arxiv.org/abs/2509.25911?utm_source=chatgpt.com)                                                                                                    | 2025      | P0  | 学习记忆构造                 |
-| [MemSkill](https://arxiv.org/abs/2602.02474?utm_source=chatgpt.com)                                                                                                 | 2026      | P0  | 记忆管理技能演进               |
-| [M3-Agent](https://arxiv.org/abs/2508.09736?utm_source=chatgpt.com)                                                                                                 | 2025—2026 | P0  | 多模态长期记忆                |
-| [Multimodal Agent Memory Survey](https://arxiv.org/abs/2610.19366?utm_source=chatgpt.com)                                                                           | 2026.10   | P1  | 多模态记忆发展趋势              |
-| [From Recall to Forgetting](https://arxiv.org/abs/2604.20006?utm_source=chatgpt.com)                                                                                | 2026      | P0  | 记忆更新与遗忘评价              |
-| [LongMemEval](https://arxiv.org/abs/2410.10813?utm_source=chatgpt.com)                                                                                              | 2024      | P1  | 长期记忆评估                 |
-| [MemoryAgentBench](https://arxiv.org/abs/2507.05257?utm_source=chatgpt.com)                                                                                         | 2025      | P1  | Agent 记忆综合评价           |
-
-其中建议深入拆解的核心方法控制在十个左右：
-
-**MemGPT、Mem0、A-MEM、Graphiti、ReasoningBank、ACE、Zep Agent Skills、Memory-R1、MemSkill、M3-Agent。**
-
-其余研究根据正文需要补充，不必每篇论文都占据独立段落。
-
 ## 图片与可视化规划
 
 建议最终形成约 20 张核心图片，分散到正文各小节。
@@ -1245,107 +1304,76 @@ P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示�
 
 所有定量仿真图建议通过 Python 生成。动态记忆结构使用 NetworkX，统计曲线使用 Matplotlib，必要时使用 Graphviz 生成技能依赖结构。仿真脚本、输入事件和结果数据均应可复现。
 
-## 最终建议锁定的 PLAN
-
-下面这份可以直接作为 4.4 的新版 PLAN，后续据此组织 reference.md、main.md 和 images。
-
-**大纲范围**　Agent Memory 架构、记忆表示与运行机制；Memory Construction、Write、Retrieve、Update、Link、Invalidate、Consolidate、Forget；历史轨迹评价、经验反思、Reasoning Memory、增量经验更新；Procedural Memory、技能抽象、技能验证与经验迁移；学习式 Memory Manager、Adaptive Memory、Memory Skill Evolution；多模态长期记忆、记忆一致性与系统成本分析。
-
-**核心技术问题**　在基础模型参数保持不变或相对稳定的条件下，Agent 如何构造、操作和持续演进外部记忆，从历史成功与失败轨迹中提炼经验，将经验转化为可复用技能，并学习更有效的记忆管理策略，实现跨任务的能力积累与持续适应。
-
-**技术演进主线**　Context Compression → Persistent Memory → Dynamic Memory → Experiential Learning → Procedural Memory → Adaptive Memory。
-
-**贯穿模型写作切入点**　基于 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，保持基础模型权重固定，构建独立 Memory Runtime。比较主模型管理记忆、轻量 Memory Manager 与分层 Memory Controller 等架构。以软件部署 Agent 为主案例、多模态视频编辑 Agent 为扩展案例，展示记忆的构造、增删改查、动态关联、经验反思、技能抽象、版本演进和环境适应。分析 Memory Token、记忆质量、重复推理、工具调用、存储读写、计算开销与单位成功任务成本。
-
-### 记忆架构与运行机制
-
-- 从 Full Context、Context Compression 到 Persistent Memory
-- Stateless Model 与 Stateful Agent
-- Parametric Memory 与 Non-parametric Memory
-- Working、Episodic、Semantic、Procedural Memory
-- Memory Store、Memory Manager、Memory Controller、Memory Retriever
-- Agent Memory Runtime 与统一数学框架
-- Task State 与 Checkpoint 的概念边界
-- MemGPT、Generative Agents、Letta
-
-**写作重点**　通过真实数据流、模型调用和记忆状态说明 Agent Memory 如何运行，避免以人类记忆分类作为主要叙事结构。
-
-### 记忆构造与动态管理
-
-- Memory Item 的数据结构、来源、证据与适用范围
-- 选择性记忆写入与事实提取
-- ADD、UPDATE、DELETE、NOOP
-- Memory Link 与动态关联
-- Temporal Memory 与 Fact Invalidation
-- Memory Consolidation、Abstraction 与 Forgetting
-- 记忆检索与原始细节恢复
-- 记忆冲突、时间有效性、记忆污染与隐私
-- Mem0、A-MEM、Zep / Graphiti、Memora
-
-**写作重点**　完整展示记忆条目如何新增、修改、关联、合并、失效和淘汰。给出真实系统接口、简化实现代码和 Memory Graph 动态结构变化。
-
-### 经验反思与推理学习
-
-- Execution Trace 与 Outcome Evaluation
-- Reflection-based Learning
-- 成功与失败经验的提炼
-- Cross-task Experiential Learning
-- Reasoning Memory 与 ReasoningBank
-- Memory-aware Test-Time Scaling
-- ACE 与 Incremental Delta Update
-- Context Collapse 与信息保留
-- Dynamic Cheatsheet 与算法经验记忆
-- Reflexion、ExpeL、ReasoningBank、ACE
-
-**写作重点**　从具体执行轨迹出发，展示原始历史如何形成可复用的行动策略，以及这些策略如何改变后续推理过程。
-
-### 技能抽象与经验迁移
-
-- Episodic-to-Procedural Memory
-- Skill Abstraction 与参数化技能
-- 从成功轨迹构造可执行 Skill
-- 技能验证、证据追踪与准入
-- Skill Library 与技能组合
-- 技能版本管理、退休与回滚
-- 经验复用、跨任务迁移与负向迁移
-- Voyager、Agent Workflow Memory、Zep Agent Skills
-
-**写作重点**　分析经验如何转化为可验证、可执行、可维护的能力，不重复工具调用协议和 Skill 文件规范。
-
-### 自适应记忆与持续演进
-
-- Rule-based Memory Manager
-- Learned Memory Controller
-- Memory-R1 与记忆操作策略学习
-- Mem-α 与下游任务驱动的记忆构造
-- MemSkill 与 Memory Skill Evolution
-- Task Skill 与 Memory Skill 的区别
-- 记忆管理模型与执行模型解耦
-- 多模态长期记忆与 M3-Agent
-- 视频、语音、Diffusion 和世界模型 Agent 的经验表示
-- 个性化适应与记忆管理策略演进
-
-**写作重点**　介绍记忆系统如何从固定规则演进到学习式控制器，以及记忆管理技能本身如何持续变化。强化学习训练算法引用第三章，不重复展开。
-
-### 记忆系统仿真与性能分析
-
-- Agent Memory Simulator 与统一事件序列
-- 历史增长、Context Compression 与 Memory Token 成本
-- Memory Mutation：记忆状态转移与动态图结构
-- Memory Evolution：整体重写与增量更新的信息保留
-- Experience Learning：经验积累与重复探索
-- Skill Learning：技能生成、复用与版本变化
-- Distribution Shift：旧记忆失效与负向经验迁移
-- Memory Quality、Consistency 与 Forgetting
-- Memory Manager 部署方式与计算成本
-- 单位成功任务成本、累计成本与 Pareto Frontier
-
-**仿真要求**　提供可执行的 Python 仿真脚本、可复现的输入数据和计算过程。除统计表格外，重点输出记忆图结构快照、状态转移图、技能库演进图、信息保留曲线、经验学习曲线、环境变化曲线和系统成本曲线。数学仿真、合成任务实验和真实模型实验必须明确区分，不得用假设性成功率证明真实模型能力。
-
-### 关联章节
+## 关联章节
 
 - 第三章：后训练、Agentic RL 与持续学习
 - 第四章：Agent 计算范式、任务规划、上下文工程、工具与技能、多 Agent 系统
 - 8.9 Agent 存储
 - 14.5 KV Cache 管理
 - 15.5 Agent 执行架构
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [A-MEM](<https://arxiv.org/abs/2502.12110?utm_source=chatgpt.com>) — 原文对应：2025；P0；动态关联与记忆演进。
+
+- **开源项目** [Zep / Graphiti](<https://github.com/getzep/graphiti?utm_source=chatgpt.com>) — 适合讲解新旧事实冲突的问题。
+
+- **原始论文** [Reflexion](<https://arxiv.org/abs/2303.11366?utm_source=chatgpt.com>) — 原文对应：2023；P1；自然语言反思。
+
+- **原始论文** [ExpeL](<https://arxiv.org/abs/2308.10144?utm_source=chatgpt.com>) — 原文对应：2023；P1；跨任务经验提炼。
+
+- **原始论文** [ReasoningBank](<https://arxiv.org/abs/2509.25140?utm_source=chatgpt.com>) — 原文对应：2025—2026；P0；推理经验与 MaTTS。
+
+- **原始论文** [ACE](<https://arxiv.org/abs/2510.04618?utm_source=chatgpt.com>) — 原文对应：2025—2026；P0；增量更新与 Context Collapse。
+
+- **开源项目** [Dynamic Cheatsheet](<https://github.com/suzgunmirac/dynamic-cheatsheet?utm_source=chatgpt.com>) — 原文对应：2025—2026；P1；代码与推理策略记忆。
+
+- **原始论文** [Wang 等，Voyager: An Open-Ended Embodied Agent with Large Language Models（2023）](<https://arxiv.org/html/2305.16291>) — 读 Skill Library、Iterative Prompting 和附录 A.1 的算法，追踪技能保存、检索、执行与反馈。
+
+- **原始论文** [Agent Workflow Memory](<https://arxiv.org/abs/2409.07429?utm_source=chatgpt.com>) — 原文对应：2024；P1；工作流经验抽象。
+
+- **原始论文** [Zep Agent Skills](<https://arxiv.org/abs/2611.01386?utm_source=chatgpt.com>) — 原文对应：2026.11；P0；技能构造、验证与维护。
+
+- **原始论文** [Memory-R1](<https://arxiv.org/abs/2508.19828?utm_source=chatgpt.com>) — 原文对应：2025—2026；P0；学习记忆管理策略。
+
+- **原始论文** [Mem-α](<https://arxiv.org/abs/2509.25911?utm_source=chatgpt.com>) — 原文对应：2025；P0；学习记忆构造。
+
+- **原始论文** [MemSkill](<https://arxiv.org/abs/2602.02474?utm_source=chatgpt.com>) — 原文对应：2026；P0；记忆管理技能演进。
+
+- **原始论文** [M3-Agent](<https://arxiv.org/abs/2508.09736?utm_source=chatgpt.com>) — 原文对应：2025—2026；P0；多模态长期记忆。
+
+- **原始论文** [Multimodal Agent Memory Survey](<https://arxiv.org/abs/2610.19366?utm_source=chatgpt.com>) — 原文对应：2026.10；P1；多模态记忆发展趋势。
+
+- **原始论文** [From Recall to Forgetting](<https://arxiv.org/abs/2604.20006?utm_source=chatgpt.com>) — 原文对应：2026；P0；记忆更新与遗忘评价。
+
+- **原始论文** [Park 等，Generative Agents: Interactive Simulacra of Human Behavior（UIST 2023）](<https://arxiv.org/html/2304.03442>) — §4 的记忆流、检索与反思，分开记录近期性、重要性、相关性以及生成更高层经验的过程。
+
+- **原始论文** [Packer 等，MemGPT: Towards LLMs as Operating Systems（2023）](<https://arxiv.org/pdf/2310.08560>) — 虚拟上下文管理和 memory hierarchy 的概念图。读主上下文、外部存储与函数调用控制流，区分写入、回读、换出和当前工作集。
+
+- **官方文档** [Letta](<https://docs.letta.com/?utm_source=chatgpt.com>) — 原文对应：工程资料；P1；可编辑记忆实现。
+
+- **官方技术资料** [Anthropic Context Engineering](<https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents?utm_source=chatgpt.com>) — 原文对应：2025；P1；上下文压缩与管理。
+
+- **原始论文** [Mem0](<https://arxiv.org/abs/2504.19413?utm_source=chatgpt.com>) — 原文对应：2025；P0；事实提取与记忆更新。
+
+- **原始论文** [Zep](<https://arxiv.org/abs/2501.13956?utm_source=chatgpt.com>) — 原文对应：2025；P0；时序知识图谱。
+
+- **官方技术资料** [Memora：微软研究院](<https://www.microsoft.com/en-us/research/blog/memora-a-harmonic-memory-representation-balancing-abstraction-and-specificity/?utm_source=chatgpt.com>) — 原文对应：2026；P1；抽象与原始细节兼顾。
+
+- **原始论文** [LongMemEval](<https://arxiv.org/abs/2410.10813?utm_source=chatgpt.com>) — 原文对应：2024；P1；长期记忆评估。
+
+- **原始论文** [MemoryAgentBench](<https://arxiv.org/abs/2507.05257?utm_source=chatgpt.com>) — 原文对应：2025；P1；Agent 记忆综合评价。
+
+- **原文图标链接** [站点图标：https://www.microsoft.com](<https://www.google.com/s2/favicons?domain=https://www.microsoft.com&sz=32>) — 原文「新增案例：Memora——如何兼顾记忆抽象与原始细节」中的图源或展示入口。
+
+- **同一资料的原文链接** [Voyager](<https://arxiv.org/abs/2305.16291?utm_source=chatgpt.com>) — 原文对应：2023；P0；可执行技能库。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「Zep Agent Skills：生产环境中的经验技能化」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://m3-agent.github.io](<https://www.google.com/s2/favicons?domain=https://m3-agent.github.io&sz=32>) — 原文「多模态记忆：以 M3-Agent 为核心案例」中的图源或展示入口。
+
+- **同一资料的原文链接** [Generative Agents](<https://arxiv.org/abs/2304.03442?utm_source=chatgpt.com>) — 原文对应：2023；P1；Memory Stream。
+
+- **同一资料的原文链接** [MemGPT](<https://arxiv.org/abs/2310.08560?utm_source=chatgpt.com>) — 原文对应：2023；P0；层次化记忆与运行机制。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 建议 reference.md 围绕六个正文小节分别组织，不再简单堆积 Memory 相关论文。 P0 表示需要深入阅读原始论文、算法、架构与实验；P1 表示用于补充技术演进和工程实现。 其中建议深入拆解的核心方法控制在十个左右。 MemGPT、Mem0、A-MEM、Graphiti、ReasoningBank、ACE、Zep Agent Skills、Memory-R1、MemSkill、M3-Agent。 其余研究根据正文需要补充，不必每篇论文都占据独立段落。

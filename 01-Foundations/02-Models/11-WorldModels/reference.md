@@ -2,6 +2,124 @@
 
 # 2.11 世界模型与具身智能
 
+## 目录大纲
+
+**大纲范围**　世界模型的不同定义与技术视角；环境状态表示、World Dynamics、RSSM、Action-conditioned Prediction；生成式世界模型、潜空间世界模型、空间智能与三维世界表示；VLA 的动作表示、Action Tokenizer、Action Expert、Action Chunking 与连续动作生成；World-Action Model、预测式规划、世界动作联合建模；具身智能的数据、学习范式、Sim-to-Real、实时动作生成与闭环执行。
+
+**贯穿模型写作切入点**　以机器人根据语言指令抓取红色杯子并放入托盘为统一任务，引入 LLMSys-Embodied 教学参考模型。持续追踪环境观测、潜空间状态、候选动作、预测轨迹、动作矩阵及实际控制周期，分别计算视觉编码、VLM 主干、Action Expert、动作块采样、世界预测、轨迹搜索与实际动作执行的时间及计算开销。
+
+**核心技术主线**　世界表示 → 环境动力学 → 世界预测 → 动作生成 → 世界动作融合 → 闭环执行。
+
+### 世界模型与具身智能概述
+
+从 2.8–2.10 的生成、模态信息表示与潜空间预测承接世界建模，并比较不同研究传统的定义。
+
+- LLM、VLM、VLA、World Model、WAM 的区别与联系。
+- 世界模型在学术界与产业界的不同定义。
+- Ha、Schmidhuber、Hafner 的环境动力学视角。
+- Yann LeCun 的预测式认知视角。
+- 李飞飞与 World Labs 的空间智能及功能分类视角。
+- Google DeepMind 的交互式世界模拟视角。
+- NVIDIA 的 Physical AI 与 World Foundation Model 视角。
+- 建立本书采用的广义与狭义世界模型定义。
+- Observation、State、Latent、Action、Policy、Dynamics。
+- MDP、POMDP 与具身智能感知行动闭环。
+- 建立全文统一数学符号与机器人抓取案例。
+
+### 世界模型与环境动力学
+
+用 RSSM、Dreamer 与动作条件预测说明状态更新和想象轨迹的用途。
+
+- World Models、PlaNet、Dreamer、DreamerV3。
+- 状态编码与潜空间世界状态。
+- Recurrent State-Space Model（RSSM）。
+- 确定性状态与随机潜变量。
+- Forward Dynamics 与 Action-conditioned Prediction。
+- Latent Imagination 与 Imagined Rollout。
+- 基于世界模型的策略学习与预测式规划。
+- Model Predictive Control（MPC）。
+- 多步状态预测、计算成本与预测误差累积。
+
+### 空间智能与现代世界模型
+
+并列比较视频生成、三维世界表示、潜空间预测和交互模拟。
+
+- 从视频生成到动作条件世界预测。
+- Video Tokenizer、时空 Latent 与世界动态建模。
+- Genie 系列与交互式世界模型。
+- NVIDIA Cosmos 系列与物理世界基础模型。
+- JEPA、V-JEPA 2 与潜空间世界预测。
+- Action-conditioned Latent Prediction 与预测式规划。
+- 李飞飞、World Labs 与空间智能。
+- 三维世界结构、空间一致性与持久世界状态。
+- 视频、抽象表征与三维空间状态的表示及计算差异。
+- 世界模型的物理可靠性、长期一致性与交互局限。
+
+### 视觉语言动作模型（VLA）
+
+沿 Action Token、ACT、Diffusion Policy 和 π 系列对照动作生成形式。
+
+- 机器人动作空间及连续动作表示。
+- Action Tokenizer 与动作离散化。
+- RT-1、RT-2、OpenVLA 与 FAST。
+- 连续动作回归。
+- ACT 与 Action Chunking。
+- Diffusion Policy 与连续动作分布建模。
+- π₀ 的 VLM Backbone、Action Expert 与 Flow Matching。
+- π₀.₅、π\*₀.₆、π₀.₇ 等技术演进。
+- NVIDIA GR00T N 系列与 Gemini Robotics。
+- 跨本体学习、技能组合与具身记忆。
+- 自回归与连续生成式 VLA 的计算、缓存与时延差异。
+
+### 世界动作模型（WAM）
+
+用预测规划和统一基础模型接口解释世界预测与动作生成的组合方式。
+
+- World Model、VLA 与 WAM 的统一数学框架。
+- Forward Dynamics 与 Inverse Dynamics。
+- 基于未来世界状态预测的动作生成。
+- 基于候选动作的世界预测与轨迹筛选。
+- 世界状态与动作的联合建模。
+- WorldVLA、DreamZero、Cosmos Policy、GR00T 2 等代表架构。
+- 视频生成主干与潜空间预测主干的世界动作建模。
+- VLM-based、World Model-based 与 Hybrid World-Action 路线。
+- NVIDIA Cosmos、GR00T、DreamZero 等模型的技术关系。
+- 世界模型是否需要参与在线推理。
+- 世界动作联合建模的泛化收益、物理可靠性、计算成本与未解问题。
+
+### 具身智能的学习与闭环执行
+
+在数据和学习范式中保留 Sim-to-Real，并用实时动作控制算例分析多时间尺度闭环。
+
+- 图文、视频、人类示教、机器人遥操作与真实交互数据。
+- Open X-Embodiment、DROID 等机器人数据体系。
+- Behavior Cloning、模仿学习、强化学习与经验学习。
+- Cross-Embodiment Learning。
+- 仿真数据、合成数据、Domain Randomization 与 Sim-to-Real。
+- Action Chunking、Prediction Horizon 与 Execution Horizon。
+- Control Frequency 与 Policy Frequency。
+- Real-Time Chunking、异步动作生成与动作缓冲。
+- 世界预测、模型推理、动作执行与闭环反馈。
+- 具身智能多时间尺度计算架构与系统性能分析。
+
+**写作原则**
+
+- 不将世界模型等同于视频生成，不将具身智能等同于 VLA。
+- 不按照厂商或者模型发布时间简单罗列技术。
+- 不将不同研究机构的技术视角描述为相互排斥的定义。
+- 不将 Action Chunking 与动作生成算法混为同一技术维度。
+- 不将世界模型训练阶段的想象轨迹学习等同于推理阶段的在线规划。
+- 不将所有世界模型与策略模型的组合都定义为 WAM。
+- 不预设 WAM 必然替代 VLA，不预设任何厂商的技术路线已经最终收敛。
+- 将 2026—2028 年的前沿技术及发展趋势自然融入各正文小节，不单独设置趋势章节。
+- 使用统一数学符号、贯穿任务和教学参考模型。
+- 计算分析融入各模型架构介绍，严格区分理论计算、教学假设与实际实验结果。
+- 承接 2.8、2.9、2.10，不重复 Diffusion、Flow Matching、VLM 和 JEPA 的基础原理。
+- 以算法架构、数学原理、计算特征为核心，不展开机械设计、运动学求解、仿真器使用教程与推理引擎实现。
+- 全文规划约 12 张统一风格的核心技术图。
+
+尤其需要保持一个基本判断：**世界模型与具身智能仍然是一个开放的技术领域。本节应教会读者理解和分析不同技术路线，而不是过早给出哪一种架构必然成为未来主流的结论。**
+
 ## **一、文章定位与核心技术主线**
 
 **我建议将本节定位为从大模型的信息预测能力，走向物理世界的理解、预测、决策与行动。** 重点建立世界模型、视觉语言动作模型（VLA）、世界动作模型（WAM）之间的统一认知框架，而不是按照机器人模型的发展历史罗列技术。
@@ -15,6 +133,8 @@
 
 图 2.11-1：从大模型基础架构到具身智能的技术全景。箭头表示技术联系与融合方向，而不是必然的架构替代关系。
 
+![从大模型基础架构到具身智能的技术全景。箭头表示技术联系与融合方向，而不是必然的架构替代关系。](images/ScreenShot_2026-12-05_191438_405@2x.png)
+
 与前面相对成熟的 Transformer、Attention、MoE 等技术不同，世界模型与具身智能目前仍然处于多种技术范式并行探索的阶段。
 
 因此，本节需要同时兼顾两个目标：
@@ -22,36 +142,6 @@
 一是建立具有长期价值的数学与技术基础；二是让读者理解业界正在探索哪些方向、为什么存在这些方向，以及目前还有哪些问题没有解决。
 
 不单独设置 2026—2028 年技术趋势章节，而是将前沿进展融入各个技术小节。
-
-## **二、整体目录结构与重点分配**
-
-建议维持六个正文小节，将世界模型、VLA、WAM 作为三个核心技术方向。
-
-01
-
-**世界模型与具身智能概述**
-
-不同定义、技术视角、统一认知框架
-
-**世界模型与环境动力学**
-
-状态空间、RSSM、Dreamer、预测式规划
-
-**空间智能与现代世界模型**
-
-视频生成、潜空间预测、三维世界、交互模拟
-
-**视觉语言动作模型（VLA）**
-
-Action Token、ACT、Diffusion Policy、π 系列
-
-**世界动作模型（WAM）**
-
-世界动作联合建模、预测规划、基础模型融合
-
-**具身智能的学习与闭环执行**
-
-数据、Sim-to-Real、RTC、多时间尺度计算
 
 ## **三、每个小节具体应该怎么写**
 
@@ -109,9 +199,9 @@ Action Token、ACT、Diffusion Policy、π 系列
 
 Dr. Fei-Fei Li+2
 
-
-
 图 2.11-2：基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。
+
+![基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。](images/ScreenShot_2026-12-05_191623_453@2x.png)
 
 在介绍完不同观点后，给出本书自己的教学定义。
 
@@ -124,6 +214,8 @@ Dr. Fei-Fei Li+2
 进一步引入具身智能的基本闭环。
 
 图 2.11-3：贯穿全文的机器人抓取任务与具身智能闭环。
+
+![贯穿全文的机器人抓取任务与具身智能闭环。](images/ScreenShot_2026-12-05_191635_916@2x.png)
 
 由此建立两条最基本的数学关系：
 
@@ -185,7 +277,7 @@ RSSM 与潜空间规划
 
 分别对应状态编码、动力学预测与观测重建。其中观测解码器是可选模块，并非所有世界模型都需要。
 
-增加图 2.11-4：RSSM 与动作条件潜空间预测的简化概念架构。
+**配图待补**　图 2.11-4：RSSM 与动作条件潜空间预测的简化概念架构。
 
 需要重点讲解 RSSM 中的确定性状态与随机潜变量：
 
@@ -249,6 +341,8 @@ RSSM 与潜空间规划
 
 图 2.11-5：现代世界模型的三种代表性研究方向。三者可以相互组合，并非互斥类别。
 
+![现代世界模型的三种代表性研究方向。三者可以相互组合，并非互斥类别。](images/ScreenShot_2026-12-05_191739_175@2x.png)
+
 #### **生成式世界模型**
 
 [Project Genie do Google permite criar mundos 3D interativos com uso da IA](https://images.openai.com/static-rsc-4/ou5hTciBJjfJFqCJTv2Xc27WeQk3KEWQYruC5B1JpPPxFNcMByy_OhGGYBNWIt5yHNkgk6lICkR33L8EIdAnQppRy-7XWAwN7gcSlBrwu8wIY-xQVwmo0xTk7Nji4TTsSTzzYRGvjKBhQY_XOrqF3KILhbfkfvt34hpGBCTFrsA?purpose=inline)
@@ -285,8 +379,6 @@ NVIDIA 在 2026 年发布的 Cosmos 3 已经将世界生成、视觉推理与动
 
 NVIDIA Newsroom
 
-
-
 #### **潜空间世界模型**
 
 [Meta unveils AI that thinks and sees the world like humans - India Today](https://images.openai.com/static-rsc-4/jJqFfsQYSN500XaqSBwwQylkcE9eNrA-sCm6x6qp_IEJsd2TgsVEc3QjkHTsvhCOD7ALBWxPTq61CrYLE17qqI4iD8k1lRjZxuAS_ypODP28mkoEFVOPnzH0CMnB9OUsIFrfpV3367Rf7N0QAxMjs8X1JoWawyvTw1e4-SuNhiU?purpose=inline)
@@ -309,8 +401,6 @@ Meta 的 V-JEPA 2 是这一方向的重要代表，将视频表征学习、动�
 [image](https://www.google.com/s2/favicons?domain=https://ai.meta.com\&sz=32)
 
 ai.meta.com
-
-
 
 #### **空间智能与三维世界模型**
 
@@ -380,6 +470,8 @@ ai.meta.com
 
 图 2.11-6：四种具有代表性的 VLA 动作生成机制。示意图省略各模型具体网络结构。
 
+![四种具有代表性的 VLA 动作生成机制。示意图省略各模型具体网络结构。](images/ScreenShot_2026-12-05_191938_642@2x.png)
+
 这里需要修正原来大纲中的一个分类问题：**Action Chunking 不是独立的生成算法，而是动作序列的时间组织方式。**
 
 因此，建议采用两个相对独立的分类维度。
@@ -439,11 +531,11 @@ Physical Intelligence 在 2026 年进一步探索了多尺度具身记忆、高�
 
 Blog
 
-
-
 #### **重点拆解 π₀ 与 Action Expert**
 
 图 2.11-7：π₀ 类 VLA 的简化概念架构。具体层结构、注意力掩码与缓存实现需依据原始论文绘制。
+
+![π₀ 类 VLA 的简化概念架构。具体层结构、注意力掩码与缓存实现需依据原始论文绘制。](images/ScreenShot_2026-12-05_192010_927@2x.png)
 
 这一部分重点解释：
 
@@ -481,6 +573,8 @@ Blog
 
 图 2.11-8：VLA、World Model 与 WAM 的建模目标对比。
 
+![VLA、World Model 与 WAM 的建模目标对比。](images/ScreenShot_2026-12-05_192026_940@2x.png)
+
 VLA 主要建模动作分布：
 
 \\[ p\_\theta(A_t\mid o\_{\leq t},q_t,g) \\]
@@ -510,6 +604,8 @@ WAM 则可以抽象为联合建模：
 通过共享主干或耦合预测模块，学习未来状态与动作之间的联合关系。
 
 图 2.11-9：从世界模型与策略模型协同，到世界动作联合建模的三类机制。
+
+![从世界模型与策略模型协同，到世界动作联合建模的三类机制。](images/ScreenShot_2026-12-05_192049_788@2x.png)
 
 这三个机制应该成为 WAM 部分的核心知识，而不是仅仅介绍某一个新模型。
 
@@ -546,9 +642,9 @@ NVIDIA 是目前非常适合作为综合技术案例的厂商，因为其布局�
 
   NVIDIA Newsroom+2
 
-
-
 图 2.11-10：NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一主干或必须遵循图中的训练顺序。
+
+![NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一主干或必须遵循图中的训练顺序。](images/ScreenShot_2026-12-05_192130_052@2x.png)
 
 这部分内容能够很好地说明你之前提到的判断：NVIDIA 正在探索多个不同层次的技术问题，而不是只有一种具身智能模型。
 
@@ -577,8 +673,6 @@ DreamZero 已经展示了将预训练视频扩散模型转换为联合预测视�
 
 GitHub
 
-
-
 [NVIDIA's DreamZero Robotics Model Explained: How the World-Action Model Topped Two Benchmarks - Houdao AI](https://images.openai.com/static-rsc-4/5yeJmR_aIuZ-rPfnHvRcFkO7b7UtP-9s0Az9wygQvyuY5crvCn5tnpLSlCkmRoWST-_aV5BeAhYcjb367p5QwP61uvl4_bValvAwosrytQA0fIGTvbC-Xw1Yq6-Hv0X6k5TGugcceSCnqwELc3hrOXsAQI23oF_BYr5xbfXGg5M?purpose=inline)
 
 [houdao.com](https://www.houdao.com/d/4272-NVIDIA-s-DreamZero-Robotics-Model-Explained-How-the-WorldAction-Model-Topped-Two-Benchmarks?utm_source=chatgpt.com)
@@ -586,6 +680,8 @@ GitHub
 通过上述案例，建立两种不同的预训练基础模型路线，以及两者的融合方向。
 
 图 2.11-11：不同预训练基础上的机器人模型路线及可能的融合方向，虚线表示研究探索而非确定结果。
+
+![不同预训练基础上的机器人模型路线及可能的融合方向，虚线表示研究探索而非确定结果。](images/ScreenShot_2026-12-05_192150_548@2x.png)
 
 这一节最后应该讨论四个尚未解决的技术问题：
 
@@ -628,6 +724,8 @@ GitHub
 
 图 2.11-12：多源数据、具身基础模型学习与真实环境反馈。属于概念性流程，并非所有模型必须采用相同训练阶段。
 
+![多源数据、具身基础模型学习与真实环境反馈。属于概念性流程，并非所有模型必须采用相同训练阶段。](images/ScreenShot_2026-12-05_192218_193@2x.png)
+
 建议重点补充：
 
 - Open X-Embodiment、DROID 等机器人数据集。
@@ -637,7 +735,7 @@ GitHub
 - Domain Randomization 与 Sim-to-Real。
 - 自主经验学习、人工纠正与强化学习。
 
-你的原始大纲将 Sim-to-Real 作为独立小节，我建议仍然保留相关知识，但降低其篇幅比例，将其纳入数据与学习范式之中。
+将 Sim-to-Real 纳入数据与学习范式，说明现实部署前的数据与训练约束。
 
 因为对于大规模具身基础模型，当前的问题已经不仅仅是如何将模拟器中的策略迁移到真实世界，还包括如何利用互联网视频、人类经验、跨机器人数据和真实交互进行统一学习。
 
@@ -658,13 +756,13 @@ GitHub
 
 图 2.11-13：同步与异步动作分块执行时序。
 
+![同步与异步动作分块执行时序。](images/ScreenShot_2026-12-05_192233_243@2x.png)
+
 Physical Intelligence 提出的 Real-Time Action Chunking（RTC）进一步通过动作序列补全等机制，使生成下一动作块的过程能够与当前动作执行重叠，并关注相邻动作块之间的连续性。
 
 [image](https://www.google.com/s2/favicons?domain=https://www.pi.website\&sz=32)
 
 Physical Intelligence
-
-
 
 这里正好能够引出大模型系统的几个核心问题：
 
@@ -678,6 +776,8 @@ Physical Intelligence
 #### **多时间尺度具身智能架构**
 
 图 2.11-14：具身智能多时间尺度计算架构，一种可能的分层设计，而非所有具身模型的固定结构。
+
+![具身智能多时间尺度计算架构，一种可能的分层设计，而非所有具身模型的固定结构。](images/ScreenShot_2026-12-05_192244_581@2x.png)
 
 这一架构能够自然承接后面的大模型推理引擎、异构计算、端边云协同等内容。
 
@@ -729,6 +829,8 @@ Physical Intelligence
 ### **2. 贯穿全文的机器人任务**
 
 图 2.11-15：贯穿全文的机械臂抓取任务。
+
+![贯穿全文的机械臂抓取任务。](images/ScreenShot_2026-12-05_192301_638@2x.png)
 
 | 正文小节 | 贯穿案例的推进             |
 | ---- | ------------------- |
@@ -802,8 +904,6 @@ LLMSys-Embodied 教学参考时延
 45 ms
 
 80 ms
-
-
 
 视觉编码
 
@@ -923,150 +1023,128 @@ Flow Matching 函数求值次数
 
 这些分析应分散融入对应的模型架构介绍，而不是全部堆积在正文最后。
 
-## **六、核心参考资料规划**
+## REFERENCE 资料与阅读定位
 
-以下是建议进入 Reference 阶段重点整理的文献，并非已经完成逐篇精读的最终参考文献库。
+- **技术资料** [A Functional Taxonomy of World Models](<https://drfeifei.substack.com/p/a-functional-taxonomy-of-world-models?utm_source=chatgpt.com>) — 原文对应：空间智能；P0。
 
-| 技术分类              | 参考资料                                                                                                                                  | 优先级 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| 世界模型定义            | [World Models](https://arxiv.org/abs/1803.10122?utm_source=chatgpt.com)                                                               | P0  |
-| 世界模型定义            | [A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf\&utm_source=chatgpt.com)                 | P0  |
-| 空间智能              | [A Functional Taxonomy of World Models](https://drfeifei.substack.com/p/a-functional-taxonomy-of-world-models?utm_source=chatgpt.com) | P0  |
-| 潜空间动力学            | [PlaNet](https://arxiv.org/abs/1811.04551?utm_source=chatgpt.com)                                                                     | P1  |
-| 经典世界模型            | [DreamerV3](https://arxiv.org/abs/2301.04104?utm_source=chatgpt.com)                                                                  | P0  |
-| 交互式世界模型           | [Genie](https://arxiv.org/abs/2402.15391?utm_source=chatgpt.com)                                                                      | P0  |
-| 物理世界模型            | [NVIDIA Cosmos](https://github.com/NVIDIA/Cosmos?utm_source=chatgpt.com)                                                              | P0  |
-| 潜空间预测             | [V-JEPA 2](https://ai.meta.com/vjepa/?utm_source=chatgpt.com)                                                                         | P0  |
-| 三维世界模型            | [World Labs](https://www.worldlabs.ai/?utm_source=chatgpt.com)                                                                        | P0  |
-| 机器人 Transformer   | [RT-1](https://arxiv.org/abs/2212.06817?utm_source=chatgpt.com)                                                                       | P1  |
-| 视觉语言动作模型          | [RT-2](https://arxiv.org/abs/2307.15818?utm_source=chatgpt.com)                                                                       | P0  |
-| 开源 VLA            | [OpenVLA](https://arxiv.org/abs/2406.09246?utm_source=chatgpt.com)                                                                    | P0  |
-| 动作分块              | [ACT](https://arxiv.org/abs/2304.13705?utm_source=chatgpt.com)                                                                        | P0  |
-| 连续动作扩散            | [Diffusion Policy](https://arxiv.org/abs/2303.04137?utm_source=chatgpt.com)                                                           | P0  |
-| Flow Matching VLA | [π₀](https://arxiv.org/abs/2410.24164?utm_source=chatgpt.com)                                                                         | P0  |
-| 动作编码              | [FAST](https://arxiv.org/abs/2501.09747?utm_source=chatgpt.com)                                                                       | P1  |
-| 具身基础模型            | [Physical Intelligence π 系列](https://www.pi.website/blog?utm_source=chatgpt.com)                                                      | P0  |
-| 具身基础模型            | [NVIDIA Isaac GR00T](https://developer.nvidia.com/isaac/gr00t?utm_source=chatgpt.com)                                                 | P0  |
-| 世界动作联合预测          | [DreamZero](https://dreamzero0.github.io/?utm_source=chatgpt.com)                                                                     | P0  |
-| 世界动作模型            | [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/?utm_source=chatgpt.com)                                                      | P0  |
-| WAM 技术演进          | [NVIDIA: The Rise of World-Action Models](https://developer.nvidia.com/blog/?p=117282\&utm_source=chatgpt.com)                        | P0  |
-| 实时控制              | [Real-Time Action Chunking](https://www.pi.website/research/real_time_chunking?utm_source=chatgpt.com)                                | P0  |
-| 真实环境适应            | [Domain Randomization](https://arxiv.org/abs/1703.06907?utm_source=chatgpt.com)                                                       | P1  |
-| 工程实现              | [OpenPI](https://github.com/Physical-Intelligence/openpi?utm_source=chatgpt.com)                                                      | P1  |
-| 工程实现              | [LeRobot](https://github.com/huggingface/lerobot?utm_source=chatgpt.com)                                                              | P1  |
-| 仿真训练              | [Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/?utm_source=chatgpt.com)                                                        | P2  |
-| 真实环境校正            | [TRANSIC](https://transic-robot.github.io/?utm_source=chatgpt.com)                                                                    | P2  |
+- **技术资料** [indiatoday.in](<https://www.indiatoday.in/technology/news/story/meta-unveils-ai-that-thinks-and-sees-the-world-like-humans-2739620-2025-06-12?utm_source=chatgpt.com>) — 对应原文「潜空间世界模型」中的相关机制或论述。
 
-P0 为必须精读并融入正文，P1 为技术演进与补充资料，P2 为工程拓展阅读。
+- **技术资料** [houdao.com](<https://www.houdao.com/d/4272-NVIDIA-s-DreamZero-Robotics-Model-Explained-How-the-WorldAction-Model-Topped-Two-Benchmarks?utm_source=chatgpt.com>) — 对应原文「建议重点介绍的 WAM 架构」中的相关机制或论述。
 
-另外，在 Reference 阶段应继续核实 Dreamer 后续版本、Genie 后续版本、Cosmos Policy、LingBot-VA、JEPA-WAM 等研究的原始论文及最新进展，不直接依据综述或者宣传材料确定具体架构。
+- **原始论文** [World Models](<https://arxiv.org/abs/1803.10122?utm_source=chatgpt.com>) — 原文对应：世界模型定义；P0。
 
-## **八、最终 PLAN 大纲**
+- **原始论文** [A Path Towards Autonomous Machine Intelligence](<https://openreview.net/forum?id=BZ5a1r-kVsf&utm_source=chatgpt.com>) — 原文对应：世界模型定义；P0。
 
-以下是建议最终冻结的正文大纲，可以直接用于后续写作。
+- **原始论文** [PlaNet](<https://arxiv.org/abs/1811.04551?utm_source=chatgpt.com>) — 原文对应：潜空间动力学；P1。
 
-# 2.11 世界模型与具身智能
+- **原始论文** [DreamerV3](<https://arxiv.org/abs/2301.04104?utm_source=chatgpt.com>) — 原文对应：经典世界模型；P0。
 
-**大纲范围**　世界模型的不同定义与技术视角；环境状态表示、World Dynamics、RSSM、Action-conditioned Prediction；生成式世界模型、潜空间世界模型、空间智能与三维世界表示；VLA 的动作表示、Action Tokenizer、Action Expert、Action Chunking 与连续动作生成；World-Action Model、预测式规划、世界动作联合建模；具身智能的数据、学习范式、Sim-to-Real、实时动作生成与闭环执行。
+- **原始论文** [Genie](<https://arxiv.org/abs/2402.15391?utm_source=chatgpt.com>) — 原文对应：交互式世界模型；P0。
 
-**核心技术主线**　世界表示 → 环境动力学 → 世界预测 → 动作生成 → 世界动作融合 → 闭环执行。
+- **开源项目** [NVIDIA Cosmos](<https://github.com/NVIDIA/Cosmos?utm_source=chatgpt.com>) — 原文对应：物理世界模型；P0。
 
-**贯穿模型写作切入点**　以机器人根据语言指令抓取红色杯子并放入托盘为统一任务，引入 LLMSys-Embodied 教学参考模型。持续追踪环境观测、潜空间状态、候选动作、预测轨迹、动作矩阵及实际控制周期，分别计算视觉编码、VLM 主干、Action Expert、动作块采样、世界预测、轨迹搜索与实际动作执行的时间及计算开销。
+- **技术资料** [V-JEPA 2](<https://ai.meta.com/vjepa/?utm_source=chatgpt.com>) — 原文对应：潜空间预测；P0。
 
-## 世界模型与具身智能概述
+- **技术资料** [World Labs](<https://www.worldlabs.ai/?utm_source=chatgpt.com>) — 原文对应：三维世界模型；P0。
 
-- LLM、VLM、VLA、World Model、WAM 的区别与联系。
-- 世界模型在学术界与产业界的不同定义。
-- Ha、Schmidhuber、Hafner 的环境动力学视角。
-- Yann LeCun 的预测式认知视角。
-- 李飞飞与 World Labs 的空间智能及功能分类视角。
-- Google DeepMind 的交互式世界模拟视角。
-- NVIDIA 的 Physical AI 与 World Foundation Model 视角。
-- 建立本书采用的广义与狭义世界模型定义。
-- Observation、State、Latent、Action、Policy、Dynamics。
-- MDP、POMDP 与具身智能感知行动闭环。
-- 建立全文统一数学符号与机器人抓取案例。
+- **原始论文** [RT-1](<https://arxiv.org/abs/2212.06817?utm_source=chatgpt.com>) — 原文对应：机器人 Transformer；P1。
 
-## 世界模型与环境动力学
+- **原始论文** [RT-2](<https://arxiv.org/abs/2307.15818?utm_source=chatgpt.com>) — 原文对应：视觉语言动作模型；P0。
 
-- World Models、PlaNet、Dreamer、DreamerV3。
-- 状态编码与潜空间世界状态。
-- Recurrent State-Space Model（RSSM）。
-- 确定性状态与随机潜变量。
-- Forward Dynamics 与 Action-conditioned Prediction。
-- Latent Imagination 与 Imagined Rollout。
-- 基于世界模型的策略学习与预测式规划。
-- Model Predictive Control（MPC）。
-- 多步状态预测、计算成本与预测误差累积。
+- **原始论文** [OpenVLA](<https://arxiv.org/abs/2406.09246?utm_source=chatgpt.com>) — 原文对应：开源 VLA；P0。
 
-## 空间智能与现代世界模型
+- **原始论文** [ACT](<https://arxiv.org/abs/2304.13705?utm_source=chatgpt.com>) — 原文对应：动作分块；P0。
 
-- 从视频生成到动作条件世界预测。
-- Video Tokenizer、时空 Latent 与世界动态建模。
-- Genie 系列与交互式世界模型。
-- NVIDIA Cosmos 系列与物理世界基础模型。
-- JEPA、V-JEPA 2 与潜空间世界预测。
-- Action-conditioned Latent Prediction 与预测式规划。
-- 李飞飞、World Labs 与空间智能。
-- 三维世界结构、空间一致性与持久世界状态。
-- 视频、抽象表征与三维空间状态的表示及计算差异。
-- 世界模型的物理可靠性、长期一致性与交互局限。
+- **原始论文** [Diffusion Policy](<https://arxiv.org/abs/2303.04137?utm_source=chatgpt.com>) — 原文对应：连续动作扩散；P0。
 
-## 视觉语言动作模型（VLA）
+- **原始论文** [Black 等，π₀: A Vision-Language-Action Flow Model for General Robot Control（2024）](<https://arxiv.org/html/2410.24164>) — 图 1、附录 A-D Inference，并回看动作专家和训练目标。查架构与训练目标，跟踪视觉语言主干、动作专家、连续动作块和条件流匹配。
 
-- 机器人动作空间及连续动作表示。
-- Action Tokenizer 与动作离散化。
-- RT-1、RT-2、OpenVLA 与 FAST。
-- 连续动作回归。
-- ACT 与 Action Chunking。
-- Diffusion Policy 与连续动作分布建模。
-- π₀ 的 VLM Backbone、Action Expert 与 Flow Matching。
-- π₀.₅、π\*₀.₆、π₀.₇ 等技术演进。
-- NVIDIA GR00T N 系列与 Gemini Robotics。
-- 跨本体学习、技能组合与具身记忆。
-- 自回归与连续生成式 VLA 的计算、缓存与时延差异。
+- **原始论文** [FAST](<https://arxiv.org/abs/2501.09747?utm_source=chatgpt.com>) — 原文对应：动作编码；P1。
 
-## 世界动作模型（WAM）
+- **技术资料** [Physical Intelligence π 系列](<https://www.pi.website/blog?utm_source=chatgpt.com>) — 原文对应：具身基础模型；P0。
 
-- World Model、VLA 与 WAM 的统一数学框架。
-- Forward Dynamics 与 Inverse Dynamics。
-- 基于未来世界状态预测的动作生成。
-- 基于候选动作的世界预测与轨迹筛选。
-- 世界状态与动作的联合建模。
-- WorldVLA、DreamZero、Cosmos Policy、GR00T 2 等代表架构。
-- 视频生成主干与潜空间预测主干的世界动作建模。
-- VLM-based、World Model-based 与 Hybrid World-Action 路线。
-- NVIDIA Cosmos、GR00T、DreamZero 等模型的技术关系。
-- 世界模型是否需要参与在线推理。
-- 世界动作联合建模的泛化收益、物理可靠性、计算成本与未解问题。
+- **官方技术资料** [NVIDIA Isaac GR00T](<https://developer.nvidia.com/isaac/gr00t?utm_source=chatgpt.com>) — 原文对应：具身基础模型；P0。
 
-## 具身智能的学习与闭环执行
+- **技术资料** [DreamZero](<https://dreamzero0.github.io/?utm_source=chatgpt.com>) — 原文对应：世界动作联合预测；P0。
 
-- 图文、视频、人类示教、机器人遥操作与真实交互数据。
-- Open X-Embodiment、DROID 等机器人数据体系。
-- Behavior Cloning、模仿学习、强化学习与经验学习。
-- Cross-Embodiment Learning。
-- 仿真数据、合成数据、Domain Randomization 与 Sim-to-Real。
-- Action Chunking、Prediction Horizon 与 Execution Horizon。
-- Control Frequency 与 Policy Frequency。
-- Real-Time Chunking、异步动作生成与动作缓冲。
-- 世界预测、模型推理、动作执行与闭环反馈。
-- 具身智能多时间尺度计算架构与系统性能分析。
+- **官方技术资料** [GR00T 2](<https://research.nvidia.com/labs/gear/gr00t-2/?utm_source=chatgpt.com>) — 原文对应：世界动作模型；P0。
 
-**写作原则**
+- **官方技术资料** [NVIDIA: The Rise of World-Action Models](<https://developer.nvidia.com/blog/?p=117282&utm_source=chatgpt.com>) — 原文对应：WAM 技术演进；P0。
 
-- 不将世界模型等同于视频生成，不将具身智能等同于 VLA。
-- 不按照厂商或者模型发布时间简单罗列技术。
-- 不将不同研究机构的技术视角描述为相互排斥的定义。
-- 不将 Action Chunking 与动作生成算法混为同一技术维度。
-- 不将世界模型训练阶段的想象轨迹学习等同于推理阶段的在线规划。
-- 不将所有世界模型与策略模型的组合都定义为 WAM。
-- 不预设 WAM 必然替代 VLA，不预设任何厂商的技术路线已经最终收敛。
-- 将 2026—2028 年的前沿技术及发展趋势自然融入各正文小节，不单独设置趋势章节。
-- 使用统一数学符号、贯穿任务和教学参考模型。
-- 计算分析融入各模型架构介绍，严格区分理论计算、教学假设与实际实验结果。
-- 承接 2.8、2.9、2.10，不重复 Diffusion、Flow Matching、VLM 和 JEPA 的基础原理。
-- 以算法架构、数学原理、计算特征为核心，不展开机械设计、运动学求解、仿真器使用教程与推理引擎实现。
-- 全文规划约 12 张统一风格的核心技术图。
+- **技术资料** [Real-Time Action Chunking](<https://www.pi.website/research/real_time_chunking?utm_source=chatgpt.com>) — 原文对应：实时控制；P0。
 
-尤其需要保持一个基本判断：**世界模型与具身智能仍然是一个开放的技术领域。本节应教会读者理解和分析不同技术路线，而不是过早给出哪一种架构必然成为未来主流的结论。**
+- **原始论文** [Domain Randomization](<https://arxiv.org/abs/1703.06907?utm_source=chatgpt.com>) — 原文对应：真实环境适应；P1。
+
+- **开源项目** [OpenPI](<https://github.com/Physical-Intelligence/openpi?utm_source=chatgpt.com>) — 原文对应：工程实现；P1。
+
+- **开源项目** [LeRobot](<https://github.com/huggingface/lerobot?utm_source=chatgpt.com>) — 原文对应：工程实现；P1。
+
+- **技术资料** [Isaac Lab](<https://isaac-sim.github.io/IsaacLab/main/?utm_source=chatgpt.com>) — 原文对应：仿真训练；P2。
+
+- **技术资料** [TRANSIC](<https://transic-robot.github.io/?utm_source=chatgpt.com>) — 原文对应：真实环境校正；P2。
+
+- **原始论文** [Hafner 等，Learning Latent Dynamics for Planning from Pixels（ICML 2019）](<https://proceedings.mlr.press/v97/hafner19a/hafner19a.pdf#page=3>) — §3–4，RSSM 图及潜空间规划。读 RSSM 与潜空间规划，核对确定性状态、随机状态和动作条件滚动预测的依赖。
+
+- **原始论文** [Black 等，Real-Time Execution of Action Chunking Flow Policies（2025）](<https://arxiv.org/html/2506.07339>) — §3.1「Inference-Time Inpainting with Flow Matching」及相邻执行时序图。读动作块重叠、延迟与引导采样，区分预测时域、执行时域和机器人控制周期。
+
+- **原始论文** [DreamZero: World Action Models are Zero-shot Policies（2026）](<https://arxiv.org/html/2602.15922>) — 图 4、§3.1 和实时部署部分。定位视频和动作联合预测及闭环执行，比较联合建模与将世界模型和动作策略串联的路径。
+
+- **原文图源** [浅谈世界模型（上篇）-腾讯云开发者社区-腾讯云](<https://images.openai.com/static-rsc-4/JYKGGjiXxa1nCqjD8KY-3Fl4xCYFfkF8AL-rJ7LRhU1_LPFkVJMAjafk4-KhfALgDOrsMfaGqsRz5Xz0WHELfPOjwC39tDna4mbCeAGiUyWR4tfP-WZ7ULo3GwIJt1_ahM2kEVR_JXXy2wc1PS-q_JQsRTEuOF58scCRJEWB5js?purpose=inline>) — 原文「01 世界模型与具身智能概述」中的图源或展示入口。
+
+- **原文图源** [World Models Part 2: JEPA, V-JEPA 2 & LeWorld - Slidev](<https://images.openai.com/static-rsc-4/L7yp_Jq-1IMjZuyyS7iztM37nGQL0_GF1phsw-O2Chyg27LT2tgwBQObPw98UDwyKV9YyurgD-e03waFfIV0HqhxguKNI5etATGDvlBMe1FWKezhR5LkcLOeViBoElcu9UE054UR39uOBhTG6FrkyUyTzGN4dSWPm07HK7AzDXw?purpose=inline>) — 原文「01 世界模型与具身智能概述」中的图源或展示入口。
+
+- **原文图源** [World Labs、テキストや画像から3D世界を生成する「Marble」を一般公開－アーティストとエンジニアのための3D世界生成プラットフォーム「Marble Labs」も開設](<https://images.openai.com/static-rsc-4/E9hMet3ZN1_0Y3FKviAsCS1K3MYGvYa8IzEbydFb__i7jXjRdYJ6Wg-GiY6tw5h5suLCtc2waaL846dle84MNW1rjw7NikY5H0_LyeLNQDfTEHYgQ5JB5TY7Z8NPoriFW452qeh-n1KMybcdpZ9Aanm4B_25naY2TXxO4IQFa5c?purpose=inline>) — 原文「01 世界模型与具身智能概述」中的图源或展示入口。
+
+- **原文图源** [Genie: DeepMind가 공개한, 생성적 상호작용 환경 모델(Generative Interactive Environments) - 읽을거리&정보공유 - PyTorchKR](<https://images.openai.com/static-rsc-4/5HbREhTdoXdXpk_BH7F5U3VXVcnExI4KPDzJdbR-t4xXv7r-Tn-pRl3cu01Xp1gGt_PN4ag4wfB_fEBAKcnQocVyhAUwZIAWMsrTGuTqwx47SEEYCCXwoX0DZYl2-l7VWvUSmvA1myzmcC9TEQq2qZrt4MtT8CIYaK1fRMu1Q7I?purpose=inline>) — 原文「01 世界模型与具身智能概述」中的图源或展示入口。
+
+- **原文图源** [ヒューマノイド開発を支援「NVIDIA Cosmos世界基盤モデル」とは・・ 世界モデルと世界基盤モデルの違いを解説 「NVIDIA AI Day Tokyo」レポート(2) | ロボスタ - ロボット･AI情報WEBマガジン](<https://images.openai.com/static-rsc-4/GPzZR7k6jOyaJPx_u83YHoI1KM8LiWeGVdV7wS_e5WEVfHDr9VKttD-M-NwFz0ZIGCHBoBvnH5OtbDuHshVG686QK6eyA_EZTpSyhCWgXVAXNgM4EsbEQdgb_VOM3DNzHHOrdVTgBjHEs1SWy3VdcwU9jPMEyA21qqFCiZHADzU?purpose=inline>) — 原文「01 世界模型与具身智能概述」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://drfeifei.substack.com](<https://www.google.com/s2/favicons?domain=https://drfeifei.substack.com&sz=32>) — 原文「01 世界模型与具身智能概述」中的图源或展示入口。
+
+- **原文图源** [Project Genie do Google permite criar mundos 3D interativos com uso da IA](<https://images.openai.com/static-rsc-4/ou5hTciBJjfJFqCJTv2Xc27WeQk3KEWQYruC5B1JpPPxFNcMByy_OhGGYBNWIt5yHNkgk6lICkR33L8EIdAnQppRy-7XWAwN7gcSlBrwu8wIY-xQVwmo0xTk7Nji4TTsSTzzYRGvjKBhQY_XOrqF3KILhbfkfvt34hpGBCTFrsA?purpose=inline>) — 原文「生成式世界模型」中的图源或展示入口。
+
+- **原文图源** [\*\*Topic 24: What is Cosmos World Foundation Model Platform?\*\*](<https://images.openai.com/static-rsc-4/p9Pe1Ze_NwhhvtpIOiQoS4ifdOZrEiuK0XqDDm7np7-2O2q8FB65bnBcZcHPuolQd4RRm837NScdxIJ5uPOeZpMHwuutcuyMMgKDRuPxsJAYlO0Z_1TeqbL5ejq_VUTKPPLdNSYxUGI2BQrdSgg5FjKA4xRmqWt2105TXw9gK30?purpose=inline>) — 原文「生成式世界模型」中的图源或展示入口。
+
+- **原文图源** [Google DeepMind、操作可能で一貫性を保つ3Dワールドモデル「Genie 2」 - Impress Watch](<https://images.openai.com/static-rsc-4/odzqYusEVQna30sPHMUV1jZEw-DLiurtbRtgRolBl3xbLGMGNJJi429e70XYUi4fftSl1WbVX8PqskOQWZjXRIPyIwF22DMVaAnb4mfMVHpwpB2qaPTLnfDvXu9YE6COvgN_kN2_aSYsFY_dZvf69FlD4zqyRWJ_GvW_K1wiGho?purpose=inline>) — 原文「生成式世界模型」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://nvidianews.nvidia.com](<https://www.google.com/s2/favicons?domain=https://nvidianews.nvidia.com&sz=32>) — 原文「生成式世界模型」中的图源或展示入口。
+
+- **原文图源** [Meta unveils AI that thinks and sees the world like humans - India Today](<https://images.openai.com/static-rsc-4/jJqFfsQYSN500XaqSBwwQylkcE9eNrA-sCm6x6qp_IEJsd2TgsVEc3QjkHTsvhCOD7ALBWxPTq61CrYLE17qqI4iD8k1lRjZxuAS_ypODP28mkoEFVOPnzH0CMnB9OUsIFrfpV3367Rf7N0QAxMjs8X1JoWawyvTw1e4-SuNhiU?purpose=inline>) — 原文「潜空间世界模型」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://ai.meta.com](<https://www.google.com/s2/favicons?domain=https://ai.meta.com&sz=32>) — 原文「潜空间世界模型」中的图源或展示入口。
+
+- **原文图源** [Marble by World Labs: AI That Builds 3D Worlds from Anything](<https://images.openai.com/static-rsc-4/u4wajzJ14ULKQcZDIYSqvOmXhl7pr08nu4FEFOTLNqJqqNW0xiPuDmlJ6n7N8hCMXMgcFN_Cn5_4qL0fMilclRgRfU64_ICvfAuQSF_vVb_8-JEjr8DuZ7j0e11PfpqM-uvOIKE5yrz9br9eMU_dT75GnbpUrEtN_3IZkSXLrJc?purpose=inline>) — 原文「空间智能与三维世界模型」中的图源或展示入口。
+
+- **原文图源** [Fei-Fei Li's Marble World Model: How Does It Truly Understand and Predict Reality? - Abaka AI](<https://images.openai.com/static-rsc-4/cmLMIJTOupW-9WyMlEDRsujv3isBc6kE0evpDfm18l3-t9lTImAxHWzw34d0PwP7yLnhbN-lZphEdxjfKSK_mquYfgA-q6L0flxjzwBcoyCIW6moCq5qJdf1RcBeso0V06Hz6glT3dWrO38lXOQCZefkbRfpzqwfWq5KYzGBtEc?purpose=inline>) — 原文「空间智能与三维世界模型」中的图源或展示入口。
+
+- **原文图源** [Marble Turns An Image Into A WebXR Volumetric Scene In Minutes](<https://images.openai.com/static-rsc-4/DMDBaDcL6DeankEVZlGjgpVqiMuqv_4v9P4uoY64QHH3E1SZ1oDiBirC0oSVU9mleumwtM2fDd4HfQ0E-IJeFvpFR55ydg5rAhOxs6kKb4AJwh1voJzLR6269AD1Pra5lLW7_5ooLt3SE1EwPUzR4c7rkkI6WVB7hsCQ8ROIugI?purpose=inline>) — 原文「空间智能与三维世界模型」中的图源或展示入口。
+
+- **原文图源** [RT-2: Vision-Language-Action Models](<https://images.openai.com/static-rsc-4/I8GFnJd9AZ4QrlGiO3CAmC5ayCLXwCEYQfJtYV0mcofcC7NSKErTsSPDY9KMVMC4SN1HeW6usgGKkYMiEb5DZMFxvAJ86nCFoZpsIo2CFh4M2z5rIy5xvzN_AlqC18bQA-1YMgp3hkWKvQ52icQOPqgPSJjmmTBkTy52eboGGaw?purpose=inline>) — 原文「04 视觉语言动作模型（VLA）」中的图源或展示入口。
+
+- **原文图源** [Incredible generalist robots do your laundry and dishes](<https://images.openai.com/static-rsc-4/LSnL8CiJY_sst626uuXoS-SXMGl7VImhTjsNhcQBz643wpHI_OsI6c4INBJAxSjM0pBrHgILBFo_HI_PkVWR5nuG-xITrEQLpqE5UjGUo75maiHlAeWc8WD4VzTn7dGAe6AjoDE8khxQYylgSt6TvwjBgWrH3jjYW9qjyY9wDBY?purpose=inline>) — 原文「04 视觉语言动作模型（VLA）」中的图源或展示入口。
+
+- **原文图源** [NVIDIAが人型ロボット用オープン基盤モデル「Isaac GR00T N1」を発表、多様な環境で動作する汎用ロボットの開発に役立つ - GIGAZINE](<https://images.openai.com/static-rsc-4/5BVzzYR1EGV3DLsRAt5_x7Sd5V5dTZ_Af7OX10tDigOQuA93RaScjIR9E-ZVqiVBc_-wM2UfZSlYMB8V3heI9clEYpsET5n8O0duIBCoXGygOwu_v2wzjAifFDqWRk-rmTIUzOSN8ayng6EWSGyudEHDB-BK39ntmjSxmmNOpzg?purpose=inline>) — 原文「04 视觉语言动作模型（VLA）」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://www.pi.website](<https://www.google.com/s2/favicons?domain=https://www.pi.website&sz=32>) — 原文「VLA 的代表性技术演进」中的图源或展示入口。
+
+- **原文图源** [NVIDIA Cosmos 3: 물리 추론과 월드 생성, 행동 생성을 하나로 통합한 피지컬 AI 오픈 모델 - 읽을거리&정보공유 - PyTorchKR](<https://images.openai.com/static-rsc-4/aT3TdDZQFr2WTeQ3OZRXAHYJbDWCtf2oYYS8g8T_6ptLe7xJXFOuJMFt9B5ki2_s5SNXuafgRqRtGCaQPUKIo3_zEn1xp2b8PU-vCBNYcE04e1BZsivjN2Hqd8j8GWeevBTtq7L1XvM4gPGmsWcVZW-UDmITNwLAzbZNRVEGsvc?purpose=inline>) — 原文「重点关注 NVIDIA 的技术路线」中的图源或展示入口。
+
+- **原文图源** [GR00T N1.5](<https://images.openai.com/static-rsc-4/Fd72XS9YYstdmoDpmYo3th3yYFmD80whxLsEmDWqi-0bUzdO3O03jBV8tFIyy8PJc8iKpkshYEX31YLesXLCEw5OUweoce5o0TiLvszWdB_0KCy3kmi4KPkohJWgGn-YhGi48g_V_BC3EhyYyOHUIiLJWXh-pydAQ_ubtdihNec?purpose=inline>) — 原文「重点关注 NVIDIA 的技术路线」中的图源或展示入口。
+
+- **原文图源** [英伟达物理AI基础模型Cosmos3让数据和模型全免费 - 知乎](<https://images.openai.com/static-rsc-4/47wEoo9fSpKuTFZKSNPLFx1CxHXvfkdR325I8beY5WO_JJ1MEhlWwhKgHAu6sk64U35iZBBFdonmppTLBB9zreKVEVLc1BHTDaSobFZig7Bdv9_lqqJTHNG5Jvwq0nz1d15JxKLHSHoFyBQLc36jVf-TNrJcahd3r3gqKL8utcY?purpose=inline>) — 原文「重点关注 NVIDIA 的技术路线」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://github.com](<https://www.google.com/s2/favicons?domain=https://github.com&sz=32>) — 原文「建议重点介绍的 WAM 架构」中的图源或展示入口。
+
+- **原文图源** [NVIDIA's DreamZero Robotics Model Explained: How the World-Action Model Topped Two Benchmarks - Houdao AI](<https://images.openai.com/static-rsc-4/5yeJmR_aIuZ-rPfnHvRcFkO7b7UtP-9s0Az9wygQvyuY5crvCn5tnpLSlCkmRoWST-_aV5BeAhYcjb367p5QwP61uvl4_bValvAwosrytQA0fIGTvbC-Xw1Yq6-Hv0X6k5TGugcceSCnqwELc3hrOXsAQI23oF_BYr5xbfXGg5M?purpose=inline>) — 原文「建议重点介绍的 WAM 架构」中的图源或展示入口。
+
+- **原文图源** [GR-Dexter Technical Report](<https://images.openai.com/static-rsc-4/gFWmYvEj3W2tfpgHpl069e_LC9Bn8OyPbTvTFaACxnm9UQFvSXJMcKp79wwcMSQ5yAumxK19mcQaptDwl3BX1W2OlR-m__mFPdrkXbWoSGzojMSTE78iX1lVfem9x6_8YrBQBPao-6_OUuzzp2WBVcsNogNJAQYWRCzuiTywOo4?purpose=inline>) — 原文「具身智能的数据体系」中的图源或展示入口。
+
+- **原文图源** [How Isaac Lab Accelerates Reinforcement Learning — Getting Started With Isaac Lab](<https://images.openai.com/static-rsc-4/j6tK4tr8jTQl94WKXoZGdCFo15PR7_OB2SdH_PN0XxGzgZYytu1hNpWabwWOTxNKfcdbxKMJG8LmXooP44LRfX6Tlf6BhfVN3kUPyiJTS7tsos_JsXWcQmfaUxSL4uPJbhvY-NF7YvL0kSYZEjO3MmCEbgxo7fjYYLfWDrOU6oI?purpose=inline>) — 原文「具身智能的数据体系」中的图源或展示入口。
+
+- **原文图源** [EgoDex: 从大规模第一人称视频中学习灵巧操纵 | alphaXiv](<https://images.openai.com/static-rsc-4/lWkyeVIVv9nHFoNv7R47zrDJ7rvUekR1HG_dGZbEzDChrJhKavgYmGIDECNiPQkWPDoevPwlMvlUIDuOciLDwwrFHyEe-RBMJSBeVx7y4ZArJYLnEWuxDEE5_2I5ZIK-8K5ZTPRnCZADGGUttwgT0jSU0unHg-HPFWs4Xu-3nEA?purpose=inline>) — 原文「具身智能的数据体系」中的图源或展示入口。
+
+- **同一资料的原文链接** [π₀](<https://arxiv.org/abs/2410.24164?utm_source=chatgpt.com>) — 原文对应：Flow Matching VLA；P0。
+
+- **编写说明** [选材与写作说明](#目录大纲) — P0 为必须精读并融入正文，P1 为技术演进与补充资料，P2 为工程拓展阅读。
+
+- **核对说明** [资料核对与适用边界](#目录大纲) — 另外，在 Reference 阶段应继续核实 Dreamer 后续版本、Genie 后续版本、Cosmos Policy、LingBot-VA、JEPA-WAM 等研究的原始论文及最新进展，不直接依据综述或者宣传材料确定具体架构。

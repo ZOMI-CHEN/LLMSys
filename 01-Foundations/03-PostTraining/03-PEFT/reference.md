@@ -2,11 +2,134 @@
 
 # 3.3 参数高效微调
 
+## 目录大纲
+
+**大纲范围**　全参数微调与内在学习维度；选择性、增量式、重参数化和混合参数高效微调；LoRA 与低秩学习空间优化；QLoRA 与低精度微调；激活、梯度及优化器状态优化；MoE 与稀疏模型微调；多模态大模型微调；Diffusion、DiT 与 Flow Matching 微调；参数高效强化学习、持续学习和动态 Adapter 部署。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense、LLMSys-500B-A40 MoE 为全书主案例，以 VLM 和 DiT 为辅助架构。统一计算模型总参数量、可训练参数量、激活适配参数量、梯度、优化器状态、激活存储、FLOPs、分布式通信和 Adapter 部署成本。所有计算明确模型配置、训练精度、并行方式和估算假设。
+
+**核心技术问题**　在不同基础模型架构、学习目标和硬件资源约束下，如何选择合适的参数更新空间，以较低的训练、存储、计算、通信和部署成本实现模型能力适配。
+
+### 全参数微调与高效学习
+
+由全参数更新的训练成本引出局部更新、增量参数和低秩重参数化的适用条件。
+
+- Full Fine-Tuning 与全参数更新空间。
+- Intrinsic Dimensionality、Intrinsic Rank 与低维学习空间。
+- Selective、Additive、Reparameterization、Hybrid PEFT。
+- BitFit、Layer Freeze、Sparse Fine-Tuning。
+- Adapter、Prompt Tuning、Prefix Tuning、IA³。
+- 参数效率、显存效率、计算效率、通信效率、学习效率与交付效率。
+- 统一参数更新数学表达与高效微调分类。
+
+### 低秩适配与学习空间优化
+
+结合 LoRA 的矩阵形状与更新路径比较低秩约束和学习空间。
+
+- LoRA 的低秩更新、前向传播、反向传播、初始化和权重合并。
+- Rank、Alpha、Scaling、Target Modules 与学习容量。
+- Attention、MLP、Embedding、LM Head 的微调目标选择。
+- AdaLoRA 与动态秩预算分配。
+- rsLoRA 与 Rank Scaling 稳定性。
+- DoRA 与权重幅值、方向重参数化。
+- LoRA+ 与非对称学习率及优化动态。
+- PiSSA、EVA、LoRA-GA 与学习空间初始化。
+- VeRA、OFT、BOFT、ReLoRA 与其他结构化更新方式。
+- Dense 模型的低秩参数量、梯度、FLOPs 与学习能力分析。
+
+### 量化微调与训练资源优化
+
+在 QLoRA 算例中分别计算常驻权重、激活、梯度和优化器状态的容量。
+
+- QLoRA 与冻结权重的低比特存储。
+- NF4、Block-wise Quantization、Double Quantization、Paged Optimizer。
+- 权重存储精度、计算精度与参数更新精度。
+- LoftQ 与量化误差补偿。
+- LoRA-FA 与激活存储优化。
+- Activation Checkpointing、低精度优化器与 Offloading。
+- GaLore、LISA 与资源高效的全参数学习。
+- FP8、FP4、MXFP4、NVFP4 与 PEFT 协同。
+- 区分 QLoRA、QAT 与低精度原生训练。
+- Full FT、LoRA、QLoRA 的训练显存与计算成本分析。
+
+### MoE 与稀疏模型微调
+
+把专家更新、路由器更新和稀疏激活区分开，追踪训练及通信代价。
+
+- 原生 MoE 微调与 Mixture of LoRA Experts 的区别。
+- Attention、Shared Expert、Routed Expert、Router 的更新策略。
+- Attention-only、Shared-only、All-expert LoRA。
+- Selective Expert Fine-Tuning 与专家重要性。
+- Expert-level、Sub-expert-level、Weight-level 参数选择。
+- 专家间低秩参数共享与差异化 Rank 分配。
+- Router 更新、专家激活分布与梯度不均衡。
+- Grouped GEMM、Expert Parallelism 与 Adapter 计算。
+- MoE 总适配参数、激活适配参数及分布式通信分析。
+- Linear Attention、SSM、Recurrent Transformer 等混合架构的参数适配。
+
+### 多模态大模型微调
+
+分别定位感知、对齐、融合及推理模块的 Adapter 插入点。
+
+- Vision Encoder、Audio Encoder、Projector、Connector、LLM Backbone 与 Modality Head。
+- 感知、跨模态对齐、联合推理与生成能力的分模块适配。
+- Projector-only、Encoder-only、LLM-only 与联合微调。
+- 多模态 Hybrid Fine-Tuning。
+- Native Multimodal、Omni 与多模态 MoE 的参数适配。
+- Modality-specific Adapter 与共享 Adapter。
+- 图像、视频、音频 Token 数量与训练资源。
+- 冻结编码器、特征缓存及反向传播路径。
+- VLA、JEPA 与世界模型中的任务特定适配。
+- 多模态模型的参数量、激活显存及计算成本分析。
+
+### Diffusion 与 Flow 模型微调
+
+区分生成分布适配、时空建模和条件控制的参数更新对象。
+
+- 自回归、Diffusion、Flow Matching 的生成学习目标。
+- U-Net、DiT、MMDiT 的参数更新机制。
+- Text Encoder、VAE、Attention、MLP、条件投影与时空模块。
+- DiT LoRA、Video LoRA、LoCon、LoHa、LoKr。
+- DreamBooth 与主体、身份、概念和风格个性化。
+- Textual Inversion 与概念 Embedding。
+- ControlNet、IP-Adapter 与条件生成适配。
+- Diffusion Language Model、视频生成模型、World Model 与 VLA Action Head 的微调。
+- Diffusion-DPO、DDPO、Flow-GRPO、DiffusionNFT 与参数高效生成后训练。
+- 时空 Token、Latent Cache、激活显存与多步生成成本。
+- 区分随机时间步监督训练与多步 Rollout 强化学习。
+
+### 能力适配与动态部署
+
+串联强化学习、持续学习与 Adapter 服务，纳入加载和切换成本。
+
+- PEFT 在 SFT、DPO、RLVR、Reasoning RL、Agentic RL 中的应用。
+- 参数高效微调与全参数微调的学习能力边界。
+- Rank、目标模块、数据规模与收敛效率。
+- 灾难性遗忘、原始能力保留与持续学习。
+- Adapter Switching、Merging、Composition 与 Dynamic Routing。
+- LoRAHub、MoLE、Mixture of LoRA Experts。
+- Task Arithmetic、TIES、DARE 与模型增量组合。
+- Activated LoRA 与基座 KV Cache 复用。
+- Shared Base Model、Multi-LoRA Training 与 Multi-Adapter Serving。
+- RL Policy、Reference、Rollout 的基座共享与 Adapter 同步。
+- Agent 个性化、端侧适配及持续能力交付。
+- 学习质量、训练资源和部署成本约束下的微调方法选择。
+
+### 总结与思考
+
+- 参数更新空间与模型学习容量。
+- 参数效率、训练资源效率与模型交付效率之间的权衡。
+- 不同模型架构的微调目标选择。
+- Full FT、LoRA、QLoRA 与混合微调的适用条件。
+- 基础模型能力适配与模块化持续交付。
+
+## 章节定位与写作思路
+
 整个章节不以具体算法的发表时间为主线，而是围绕**参数更新空间、学习能力、模型架构、系统资源和能力交付**五个维度建立认知。
 
 ## 章节定位
 
-**大纲范围**
+**详细技术覆盖**
 
 全参数微调与内在学习维度；参数高效微调的分类与统一数学表示；LoRA 与低秩学习空间优化；QLoRA 与低精度微调；梯度、激活和优化器状态优化；MoE 与稀疏架构微调；多模态大模型微调；Diffusion、DiT 与 Flow Matching 微调；参数高效强化学习；Adapter 组合、持续学习与动态部署。
 
@@ -28,55 +151,9 @@
 
 ![学习目标、参数更新、模型架构和系统资源四个维度](images/ScreenShot_2026-12-05_210943_492@2x.png)
 
-## 正文目录规划
-
-建议正式正文采用七个核心小节，另外设置引言和总结与思考。
-
-01
-
-**全参数微调与高效学习**
-
-统一数学认知与技术分类
-
-02
-
-**低秩适配与学习空间优化**
-
-LoRA 核心原理与算法演进
-
-03
-
-**量化微调与训练资源优化**
-
-QLoRA、激活、梯度与优化器
-
-04
-
-**MoE 与稀疏模型微调**
-
-专家、路由与稀疏参数更新
-
-05
-
-**多模态大模型微调**
-
-感知、对齐、融合与推理
-
-06
-
-**Diffusion 与 Flow 模型微调**
-
-生成分布、时空建模与条件控制
-
-07
-
-**能力适配与动态部署**
-
-强化学习、持续学习与 Adapter 服务
-
 前三节建立通用技术基础，中间三节分析不同模型架构的微调机制，最后一节将参数高效微调与后训练及模型交付系统连接起来。
 
-## 正文详细 PLAN
+## 各小节详细写作安排
 
 以下为正式正文的写作要求，包括每个小节的核心问题、技术知识点、数学推导、系统分析和参考文献。
 
@@ -162,16 +239,6 @@ QLoRA、激活、梯度与优化器
 | 交付效率 | Checkpoint 大小、加载成本、推理开销                     |
 
 本节不需要对 BitFit、Prompt Tuning 等早期算法进行大量数学推导。重点是建立参数更新方式的统一分类，为后续章节服务。
-
-#### 核心参考资料
-
-| 文献                                                                                                                                           | 阅读重点               |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| [Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](https://arxiv.org/abs/2012.13255?utm_source=chatgpt.com) | 内在学习维度             |
-| [Parameter-Efficient Transfer Learning for NLP](https://arxiv.org/abs/1902.00751?utm_source=chatgpt.com)                                     | Bottleneck Adapter |
-| [Prefix-Tuning](https://arxiv.org/abs/2101.00190?utm_source=chatgpt.com)                                                                     | 连续提示参数             |
-| [BitFit](https://arxiv.org/abs/2106.10199?utm_source=chatgpt.com)                                                                            | 选择性参数更新            |
-| [Hugging Face PEFT](https://huggingface.co/docs/transformers/en/peft?utm_source=chatgpt.com)                                                 | 现代 PEFT 工程体系       |
 
 ### 低秩适配与学习空间优化
 
@@ -289,23 +356,6 @@ Thinking Machines Lab
 [image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
 
 Proceedings of Machine Learning Research+1
-
-#### 核心参考资料
-
-| 文献                                                                                                     | 阅读重点         |
-| ------------------------------------------------------------------------------------------------------ | ------------ |
-| [LoRA](https://arxiv.org/abs/2106.09685?utm_source=chatgpt.com)                                        | 基础低秩更新       |
-| [AdaLoRA](https://arxiv.org/abs/2303.10512?utm_source=chatgpt.com)                                     | 动态秩预算        |
-| [rsLoRA](https://arxiv.org/abs/2312.03732?utm_source=chatgpt.com)                                      | Rank Scaling |
-| [DoRA](https://arxiv.org/abs/2402.09353?utm_source=chatgpt.com)                                        | 权重幅值与方向      |
-| [LoRA+](https://arxiv.org/abs/2402.12354?utm_source=chatgpt.com)                                       | 非对称学习率       |
-| [PiSSA](https://arxiv.org/abs/2404.02948?utm_source=chatgpt.com)                                       | 主奇异子空间初始化    |
-| [EVA](https://arxiv.org/abs/2410.07170?utm_source=chatgpt.com)                                         | 数据驱动的初始化     |
-| [LoRA-GA](https://arxiv.org/abs/2407.05000?utm_source=chatgpt.com)                                     | 梯度对齐初始化      |
-| [VeRA](https://arxiv.org/abs/2310.11454?utm_source=chatgpt.com)                                        | 共享低秩矩阵       |
-| [ReLoRA](https://arxiv.org/abs/2307.05695?utm_source=chatgpt.com)                                      | 累积高秩更新       |
-| [LoRA Without Regret](https://doi.org/10.64434/tml.20250929?utm_source=chatgpt.com)                    | 现代大模型后训练     |
-| [Hugging Face LoRA](https://huggingface.co/docs/peft/en/package_reference/lora?utm_source=chatgpt.com) | 工程实现与最新扩展    |
 
 ### 量化微调与训练资源优化
 
@@ -427,18 +477,6 @@ QLoRA
 
 正文中需要进一步分析不同上下文长度、Micro Batch Size、Gradient Accumulation 对实际峰值显存的影响。
 
-#### 核心参考资料
-
-| 文献                                                                                                      | 阅读重点     |
-| ------------------------------------------------------------------------------------------------------- | -------- |
-| [QLoRA](https://arxiv.org/abs/2305.14314?utm_source=chatgpt.com)                                        | NF4、双重量化 |
-| [LoftQ](https://arxiv.org/abs/2310.08659?utm_source=chatgpt.com)                                        | 量化误差补偿   |
-| [LoRA-FA](https://arxiv.org/abs/2308.03303?utm_source=chatgpt.com)                                      | 激活存储优化   |
-| [GaLore](https://arxiv.org/abs/2403.03507?utm_source=chatgpt.com)                                       | 低秩梯度投影   |
-| [LISA](https://arxiv.org/abs/2403.17919?utm_source=chatgpt.com)                                         | 分层选择性学习  |
-| [8-bit Optimizers](https://arxiv.org/abs/2110.02861?utm_source=chatgpt.com)                             | 优化器状态压缩  |
-| [bitsandbytes QLoRA](https://huggingface.co/blog/4bit-transformers-bitsandbytes?utm_source=chatgpt.com) | 工程实践     |
-
 ### MoE 与稀疏模型微调
 
 **正文标题：MoE 与稀疏模型微调**
@@ -557,18 +595,6 @@ arXiv+1
 
 Hugging Face
 
-#### 核心参考资料
-
-| 文献                                                                                                          | 阅读重点          |
-| ----------------------------------------------------------------------------------------------------------- | ------------- |
-| [LoRA Without Regret](https://doi.org/10.64434/tml.20250929?utm_source=chatgpt.com)                         | MLP 与 MoE 目标层 |
-| [MoE-Sieve](https://arxiv.org/abs/2603.24044?utm_source=chatgpt.com)                                        | 专家选择          |
-| [From Experts to Sub-experts](https://arxiv.org/abs/2609.25655?utm_source=chatgpt.com)                      | 细粒度专家更新       |
-| [An Empirical Study of PEFT for MoE LLMs](https://arxiv.org/abs/2610.26370?utm_source=chatgpt.com)          | MoE 微调实证分析    |
-| [Hugging Face PEFT LoRA](https://huggingface.co/docs/peft/en/package_reference/lora?utm_source=chatgpt.com) | 专家权重工程实现      |
-
-2026 年的前沿预印本作为候选参考资料，不将其中某一种专家微调算法直接认定为 2028 年的产业标准。
-
 ### 多模态大模型微调
 
 **正文标题：多模态大模型微调**
@@ -681,24 +707,6 @@ Hugging Face
 - Projector-only 与 LLM-only LoRA 的参数量。
 - Encoder + LLM 联合微调的反向计算开销。
 - Dense VLM 与 MoE VLM 的适配差异。
-
-#### 核心参考资料
-
-| 文献                                                                                             | 阅读重点                  |
-| ---------------------------------------------------------------------------------------------- | --------------------- |
-| [LLaVA](https://arxiv.org/abs/2304.08485?utm_source=chatgpt.com)                               | 视觉编码器与语言模型适配          |
-| [BLIP-2](https://arxiv.org/abs/2301.12597?utm_source=chatgpt.com)                              | 冻结基座与跨模态学习            |
-| [Qwen2.5-VL](https://arxiv.org/abs/2502.13923?utm_source=chatgpt.com)                          | 现代视觉语言架构              |
-| [OpenVLA](https://arxiv.org/abs/2406.09246?utm_source=chatgpt.com)                             | 视觉语言动作模型微调            |
-| [π0](https://arxiv.org/abs/2410.24164?utm_source=chatgpt.com)                                  | VLA 与 Flow Matching   |
-| [Geometry-Guided PEFT](https://proceedings.mlr.press/v306/zhao26o.html?utm_source=chatgpt.com) | 多模态极低秩初始化             |
-| [CoRe-MoE](https://aclanthology.org/2026.findings-emnlp.790/?utm_source=chatgpt.com)           | 多模态持续微调与 Adapter 专家复用 |
-
-CoRe-MoE 等 2026 年工作进一步体现出多模态微调、持续学习和专家化 Adapter 的交叉发展趋势。
-
-[image](https://www.google.com/s2/favicons?domain=https://aclanthology.org\&sz=32)
-
-ACL Anthology
 
 ### Diffusion 与 Flow 模型微调
 
@@ -824,24 +832,6 @@ Diffusers 已提供 FLUX.2 等模型的 DreamBooth LoRA 工程实现，并允许
 
 GitHub
 
-#### 核心参考资料
-
-| 文献                                                                                                      | 阅读重点             |
-| ------------------------------------------------------------------------------------------------------- | ---------------- |
-| [Latent Diffusion Models](https://arxiv.org/abs/2112.10752?utm_source=chatgpt.com)                      | Latent 生成模型      |
-| [DiT](https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com)                                          | Transformer 生成架构 |
-| [Stable Diffusion 3](https://arxiv.org/abs/2403.03206?utm_source=chatgpt.com)                           | MMDiT 与生成目标      |
-| [Flow Matching](https://arxiv.org/abs/2210.02747?utm_source=chatgpt.com)                                | 连续速度场学习          |
-| [DreamBooth](https://arxiv.org/abs/2208.12242?utm_source=chatgpt.com)                                   | 个性化生成            |
-| [Textual Inversion](https://arxiv.org/abs/2208.01618?utm_source=chatgpt.com)                            | 概念 Embedding     |
-| [ControlNet](https://arxiv.org/abs/2302.05543?utm_source=chatgpt.com)                                   | 新增条件控制网络         |
-| [IP-Adapter](https://arxiv.org/abs/2308.06721?utm_source=chatgpt.com)                                   | 图像条件适配           |
-| [LLaDA](https://arxiv.org/abs/2502.09992?utm_source=chatgpt.com)                                        | Diffusion 语言模型   |
-| [DDPO](https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com)                                         | Diffusion 强化学习   |
-| [Diffusion-DPO](https://arxiv.org/abs/2311.12908?utm_source=chatgpt.com)                                | 生成偏好学习           |
-| [Flow-GRPO](https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com)                                    | Flow 强化学习        |
-| [Diffusers Training](https://huggingface.co/docs/diffusers/en/training/overview?utm_source=chatgpt.com) | 工程训练体系           |
-
 ### 能力适配与动态部署
 
 **正文标题：能力适配与动态部署**
@@ -944,22 +934,6 @@ GitHub
 理论权重存储模型，不代表实际推理显存；不考虑模型副本、Adapter 元数据及 KV Cache。
 
 这个案例进一步体现参数高效微调的价值不仅是降低训练成本，也可以显著减少多任务模型的权重交付成本。
-
-#### 核心参考资料
-
-| 文献                                                                                                       | 阅读重点           |
-| -------------------------------------------------------------------------------------------------------- | -------------- |
-| [LoRA Without Regret](https://doi.org/10.64434/tml.20250929?utm_source=chatgpt.com)                      | SFT 与 RL 学习容量  |
-| [LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673?utm_source=chatgpt.com)             | 能力学习与遗忘        |
-| [LoRAHub](https://arxiv.org/abs/2307.13269?utm_source=chatgpt.com)                                       | Adapter 能力组合   |
-| [Mixture of LoRA Experts](https://arxiv.org/abs/2402.04964?utm_source=chatgpt.com)                       | 动态专家组合         |
-| [TIES-Merging](https://arxiv.org/abs/2306.01708?utm_source=chatgpt.com)                                  | 参数增量冲突处理       |
-| [DARE](https://arxiv.org/abs/2311.03099?utm_source=chatgpt.com)                                          | 模型增量合并         |
-| [Activated LoRA](https://arxiv.org/abs/2504.12397?utm_source=chatgpt.com)                                | 条件激活与 KV 复用    |
-| [Punica](https://arxiv.org/abs/2310.18547?utm_source=chatgpt.com)                                        | 多 LoRA 服务      |
-| [S-LoRA](https://arxiv.org/abs/2311.03285?utm_source=chatgpt.com)                                        | 大规模 Adapter 服务 |
-| [Tinker LoRA Primer](https://tinker-docs.thinkingmachines.ai/tinker/lora-primer/?utm_source=chatgpt.com) | 现代后训练实践        |
-| [vLLM LoRA](https://docs.vllm.ai/en/latest/features/lora/?utm_source=chatgpt.com)                        | Adapter 推理部署   |
 
 ### 总结与思考
 
@@ -1106,115 +1080,6 @@ Sub-expert Adaptation、Native Multimodal PEFT、Diffusion LLM、VLA、World Mod
 | 14.11 多模态大模型推理       | 多模态 Adapter 交付           | 多模态推理引擎               |
 | 14.12 非自回归与世界模型推理    | Diffusion Adapter 的部署关系  | 非自回归采样加速              |
 
-## 最终 PLAN 目录
-
-以下是去掉评审说明之后，可以直接放入 LLMSys 写作工程中的精简 PLAN。详细的数学推导、仿真要求和参考资料以本回答前面的完整规划为准。
-
-**大纲范围**　全参数微调与内在学习维度；选择性、增量式、重参数化和混合参数高效微调；LoRA 与低秩学习空间优化；QLoRA 与低精度微调；激活、梯度及优化器状态优化；MoE 与稀疏模型微调；多模态大模型微调；Diffusion、DiT 与 Flow Matching 微调；参数高效强化学习、持续学习和动态 Adapter 部署。
-
-**核心技术问题**　在不同基础模型架构、学习目标和硬件资源约束下，如何选择合适的参数更新空间，以较低的训练、存储、计算、通信和部署成本实现模型能力适配。
-
-**贯穿模型写作切入点**　以 LLMSys-50B Dense、LLMSys-500B-A40 MoE 为全书主案例，以 VLM 和 DiT 为辅助架构。统一计算模型总参数量、可训练参数量、激活适配参数量、梯度、优化器状态、激活存储、FLOPs、分布式通信和 Adapter 部署成本。所有计算明确模型配置、训练精度、并行方式和估算假设。
-
-## 全参数微调与高效学习
-
-- Full Fine-Tuning 与全参数更新空间。
-- Intrinsic Dimensionality、Intrinsic Rank 与低维学习空间。
-- Selective、Additive、Reparameterization、Hybrid PEFT。
-- BitFit、Layer Freeze、Sparse Fine-Tuning。
-- Adapter、Prompt Tuning、Prefix Tuning、IA³。
-- 参数效率、显存效率、计算效率、通信效率、学习效率与交付效率。
-- 统一参数更新数学表达与高效微调分类。
-
-## 低秩适配与学习空间优化
-
-- LoRA 的低秩更新、前向传播、反向传播、初始化和权重合并。
-- Rank、Alpha、Scaling、Target Modules 与学习容量。
-- Attention、MLP、Embedding、LM Head 的微调目标选择。
-- AdaLoRA 与动态秩预算分配。
-- rsLoRA 与 Rank Scaling 稳定性。
-- DoRA 与权重幅值、方向重参数化。
-- LoRA+ 与非对称学习率及优化动态。
-- PiSSA、EVA、LoRA-GA 与学习空间初始化。
-- VeRA、OFT、BOFT、ReLoRA 与其他结构化更新方式。
-- Dense 模型的低秩参数量、梯度、FLOPs 与学习能力分析。
-
-## 量化微调与训练资源优化
-
-- QLoRA 与冻结权重的低比特存储。
-- NF4、Block-wise Quantization、Double Quantization、Paged Optimizer。
-- 权重存储精度、计算精度与参数更新精度。
-- LoftQ 与量化误差补偿。
-- LoRA-FA 与激活存储优化。
-- Activation Checkpointing、低精度优化器与 Offloading。
-- GaLore、LISA 与资源高效的全参数学习。
-- FP8、FP4、MXFP4、NVFP4 与 PEFT 协同。
-- 区分 QLoRA、QAT 与低精度原生训练。
-- Full FT、LoRA、QLoRA 的训练显存与计算成本分析。
-
-## MoE 与稀疏模型微调
-
-- 原生 MoE 微调与 Mixture of LoRA Experts 的区别。
-- Attention、Shared Expert、Routed Expert、Router 的更新策略。
-- Attention-only、Shared-only、All-expert LoRA。
-- Selective Expert Fine-Tuning 与专家重要性。
-- Expert-level、Sub-expert-level、Weight-level 参数选择。
-- 专家间低秩参数共享与差异化 Rank 分配。
-- Router 更新、专家激活分布与梯度不均衡。
-- Grouped GEMM、Expert Parallelism 与 Adapter 计算。
-- MoE 总适配参数、激活适配参数及分布式通信分析。
-- Linear Attention、SSM、Recurrent Transformer 等混合架构的参数适配。
-
-## 多模态大模型微调
-
-- Vision Encoder、Audio Encoder、Projector、Connector、LLM Backbone 与 Modality Head。
-- 感知、跨模态对齐、联合推理与生成能力的分模块适配。
-- Projector-only、Encoder-only、LLM-only 与联合微调。
-- 多模态 Hybrid Fine-Tuning。
-- Native Multimodal、Omni 与多模态 MoE 的参数适配。
-- Modality-specific Adapter 与共享 Adapter。
-- 图像、视频、音频 Token 数量与训练资源。
-- 冻结编码器、特征缓存及反向传播路径。
-- VLA、JEPA 与世界模型中的任务特定适配。
-- 多模态模型的参数量、激活显存及计算成本分析。
-
-## Diffusion 与 Flow 模型微调
-
-- 自回归、Diffusion、Flow Matching 的生成学习目标。
-- U-Net、DiT、MMDiT 的参数更新机制。
-- Text Encoder、VAE、Attention、MLP、条件投影与时空模块。
-- DiT LoRA、Video LoRA、LoCon、LoHa、LoKr。
-- DreamBooth 与主体、身份、概念和风格个性化。
-- Textual Inversion 与概念 Embedding。
-- ControlNet、IP-Adapter 与条件生成适配。
-- Diffusion Language Model、视频生成模型、World Model 与 VLA Action Head 的微调。
-- Diffusion-DPO、DDPO、Flow-GRPO、DiffusionNFT 与参数高效生成后训练。
-- 时空 Token、Latent Cache、激活显存与多步生成成本。
-- 区分随机时间步监督训练与多步 Rollout 强化学习。
-
-## 能力适配与动态部署
-
-- PEFT 在 SFT、DPO、RLVR、Reasoning RL、Agentic RL 中的应用。
-- 参数高效微调与全参数微调的学习能力边界。
-- Rank、目标模块、数据规模与收敛效率。
-- 灾难性遗忘、原始能力保留与持续学习。
-- Adapter Switching、Merging、Composition 与 Dynamic Routing。
-- LoRAHub、MoLE、Mixture of LoRA Experts。
-- Task Arithmetic、TIES、DARE 与模型增量组合。
-- Activated LoRA 与基座 KV Cache 复用。
-- Shared Base Model、Multi-LoRA Training 与 Multi-Adapter Serving。
-- RL Policy、Reference、Rollout 的基座共享与 Adapter 同步。
-- Agent 个性化、端侧适配及持续能力交付。
-- 学习质量、训练资源和部署成本约束下的微调方法选择。
-
-## 总结与思考
-
-- 参数更新空间与模型学习容量。
-- 参数效率、训练资源效率与模型交付效率之间的权衡。
-- 不同模型架构的微调目标选择。
-- Full FT、LoRA、QLoRA 与混合微调的适用条件。
-- 基础模型能力适配与模块化持续交付。
-
 ## 写作约束
 
 以技术问题驱动正文组织，不按照论文发表时间罗列算法。通过统一数学认知解释不同参数更新机制，并结合 Dense、MoE、多模态和 Diffusion 模型分析具体系统成本。
@@ -1227,10 +1092,140 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 
 图形采用纯白或透明背景，强调数学矩阵、张量形状、模型结构、计算路径和资源组成。避免大量论文截图与重复性插图。
 
-## 参考资料组织
+## REFERENCE 资料与阅读定位
 
-按照正文七个小节分别建立 reference，优先采用原始论文、官方技术报告、官方框架文档和可复现工程实现。
+- **原始论文** [Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](<https://arxiv.org/abs/2012.13255?utm_source=chatgpt.com>) — 原文对应：内在学习维度。
 
-重点阅读 LoRA、QLoRA、DoRA、GaLore、LoRA Without Regret、现代 MoE PEFT 研究、多模态 PEFT、DiT/Flow Matching 微调及 Activated LoRA 等资料。
+- **原始论文** [Parameter-Efficient Transfer Learning for NLP](<https://arxiv.org/abs/1902.00751?utm_source=chatgpt.com>) — 原文对应：Bottleneck Adapter。
 
-在 reference 阶段核实论文版本、发表状态、技术机制、实验适用范围和工程支持情况，经确认后再进入 main 正文写作。
+- **原始论文** [Prefix-Tuning](<https://arxiv.org/abs/2101.00190?utm_source=chatgpt.com>) — 原文对应：连续提示参数。
+
+- **原始论文** [BitFit](<https://arxiv.org/abs/2106.10199?utm_source=chatgpt.com>) — 原文对应：选择性参数更新。
+
+- **官方文档** [Hugging Face PEFT](<https://huggingface.co/docs/transformers/en/peft?utm_source=chatgpt.com>) — 原文对应：现代 PEFT 工程体系。
+
+- **原始论文** [Hu 等，LoRA: Low-Rank Adaptation of Large Language Models（ICLR 2022）](<https://arxiv.org/pdf/2106.09685>) — 读低秩重参数化的前向表达、初始化和合并权重的部署条件，核算矩阵增量与可训练参数。
+
+- **原始论文** [AdaLoRA](<https://arxiv.org/abs/2303.10512?utm_source=chatgpt.com>) — 原文对应：动态秩预算。
+
+- **原始论文** [rsLoRA](<https://arxiv.org/abs/2312.03732?utm_source=chatgpt.com>) — 原文对应：Rank Scaling。
+
+- **原始论文** [DoRA](<https://arxiv.org/abs/2402.09353?utm_source=chatgpt.com>) — 原文对应：权重幅值与方向。
+
+- **原始论文** [LoRA+](<https://arxiv.org/abs/2402.12354?utm_source=chatgpt.com>) — 原文对应：非对称学习率。
+
+- **原始论文** [PiSSA](<https://arxiv.org/abs/2404.02948?utm_source=chatgpt.com>) — 原文对应：主奇异子空间初始化。
+
+- **原始论文** [EVA](<https://arxiv.org/abs/2410.07170?utm_source=chatgpt.com>) — 原文对应：数据驱动的初始化。
+
+- **原始论文** [LoRA-GA](<https://arxiv.org/abs/2407.05000?utm_source=chatgpt.com>) — 原文对应：梯度对齐初始化。
+
+- **原始论文** [VeRA](<https://arxiv.org/abs/2310.11454?utm_source=chatgpt.com>) — 原文对应：共享低秩矩阵。
+
+- **原始论文** [ReLoRA](<https://arxiv.org/abs/2307.05695?utm_source=chatgpt.com>) — 原文对应：累积高秩更新。
+
+- **原始论文** [LoRA Without Regret](<https://doi.org/10.64434/tml.20250929?utm_source=chatgpt.com>) — 原文对应：现代大模型后训练。
+
+- **官方文档** [Hugging Face LoRA](<https://huggingface.co/docs/peft/en/package_reference/lora?utm_source=chatgpt.com>) — 原文对应：工程实现与最新扩展。
+
+- **原始论文** [Dettmers 等，QLoRA: Efficient Finetuning of Quantized LLMs（NeurIPS 2023）](<https://arxiv.org/pdf/2305.14314#page=5>) — 读 NF4、双重量化与分页优化器，区分基座驻留精度、去量化计算精度和可训练 LoRA 参数的梯度。
+
+- **原始论文** [LoftQ](<https://arxiv.org/abs/2310.08659?utm_source=chatgpt.com>) — 原文对应：量化误差补偿。
+
+- **原始论文** [LoRA-FA](<https://arxiv.org/abs/2308.03303?utm_source=chatgpt.com>) — 原文对应：激活存储优化。
+
+- **原始论文** [GaLore](<https://arxiv.org/abs/2403.03507?utm_source=chatgpt.com>) — 原文对应：低秩梯度投影。
+
+- **原始论文** [LISA](<https://arxiv.org/abs/2403.17919?utm_source=chatgpt.com>) — 原文对应：分层选择性学习。
+
+- **原始论文** [8-bit Optimizers](<https://arxiv.org/abs/2110.02861?utm_source=chatgpt.com>) — 原文对应：优化器状态压缩。
+
+- **技术资料** [bitsandbytes QLoRA](<https://huggingface.co/blog/4bit-transformers-bitsandbytes?utm_source=chatgpt.com>) — 原文对应：工程实践。
+
+- **原始论文** [MoE-Sieve](<https://arxiv.org/abs/2603.24044?utm_source=chatgpt.com>) — 原文对应：专家选择。
+
+- **原始论文** [From Experts to Sub-experts](<https://arxiv.org/abs/2609.25655?utm_source=chatgpt.com>) — 原文对应：细粒度专家更新。
+
+- **原始论文** [An Empirical Study of PEFT for MoE LLMs](<https://arxiv.org/abs/2610.26370?utm_source=chatgpt.com>) — 原文对应：MoE 微调实证分析。
+
+- **原始论文** [LLaVA](<https://arxiv.org/abs/2304.08485?utm_source=chatgpt.com>) — 原文对应：视觉编码器与语言模型适配。
+
+- **原始论文** [BLIP-2](<https://arxiv.org/abs/2301.12597?utm_source=chatgpt.com>) — 原文对应：冻结基座与跨模态学习。
+
+- **原始论文** [Qwen2.5-VL](<https://arxiv.org/abs/2502.13923?utm_source=chatgpt.com>) — 原文对应：现代视觉语言架构。
+
+- **原始论文** [OpenVLA](<https://arxiv.org/abs/2406.09246?utm_source=chatgpt.com>) — 原文对应：视觉语言动作模型微调。
+
+- **原始论文** [π0](<https://arxiv.org/abs/2410.24164?utm_source=chatgpt.com>) — 原文对应：VLA 与 Flow Matching。
+
+- **原始论文** [Geometry-Guided PEFT](<https://proceedings.mlr.press/v306/zhao26o.html?utm_source=chatgpt.com>) — 原文对应：多模态极低秩初始化。
+
+- **原始论文** [CoRe-MoE](<https://aclanthology.org/2026.findings-emnlp.790/?utm_source=chatgpt.com>) — 原文对应：多模态持续微调与 Adapter 专家复用。
+
+- **原始论文** [Latent Diffusion Models](<https://arxiv.org/abs/2112.10752?utm_source=chatgpt.com>) — 原文对应：Latent 生成模型。
+
+- **原始论文** [DiT](<https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com>) — 原文对应：Transformer 生成架构。
+
+- **原始论文** [Stable Diffusion 3](<https://arxiv.org/abs/2403.03206?utm_source=chatgpt.com>) — 原文对应：MMDiT 与生成目标。
+
+- **原始论文** [Flow Matching](<https://arxiv.org/abs/2210.02747?utm_source=chatgpt.com>) — 原文对应：连续速度场学习。
+
+- **原始论文** [DreamBooth](<https://arxiv.org/abs/2208.12242?utm_source=chatgpt.com>) — 原文对应：个性化生成。
+
+- **原始论文** [Textual Inversion](<https://arxiv.org/abs/2208.01618?utm_source=chatgpt.com>) — 原文对应：概念 Embedding。
+
+- **原始论文** [ControlNet](<https://arxiv.org/abs/2302.05543?utm_source=chatgpt.com>) — 原文对应：新增条件控制网络。
+
+- **原始论文** [IP-Adapter](<https://arxiv.org/abs/2308.06721?utm_source=chatgpt.com>) — 原文对应：图像条件适配。
+
+- **原始论文** [LLaDA](<https://arxiv.org/abs/2502.09992?utm_source=chatgpt.com>) — 原文对应：Diffusion 语言模型。
+
+- **原始论文** [DDPO](<https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com>) — 原文对应：Diffusion 强化学习。
+
+- **原始论文** [Diffusion-DPO](<https://arxiv.org/abs/2311.12908?utm_source=chatgpt.com>) — 原文对应：生成偏好学习。
+
+- **原始论文** [Flow-GRPO](<https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com>) — 原文对应：Flow 强化学习。
+
+- **官方文档** [Diffusers Training](<https://huggingface.co/docs/diffusers/en/training/overview?utm_source=chatgpt.com>) — 原文对应：工程训练体系。
+
+- **原始论文** [LoRA Learns Less and Forgets Less](<https://arxiv.org/abs/2405.09673?utm_source=chatgpt.com>) — 原文对应：能力学习与遗忘。
+
+- **原始论文** [LoRAHub](<https://arxiv.org/abs/2307.13269?utm_source=chatgpt.com>) — 原文对应：Adapter 能力组合。
+
+- **原始论文** [Mixture of LoRA Experts](<https://arxiv.org/abs/2402.04964?utm_source=chatgpt.com>) — 原文对应：动态专家组合。
+
+- **原始论文** [TIES-Merging](<https://arxiv.org/abs/2306.01708?utm_source=chatgpt.com>) — 原文对应：参数增量冲突处理。
+
+- **原始论文** [DARE](<https://arxiv.org/abs/2311.03099?utm_source=chatgpt.com>) — 原文对应：模型增量合并。
+
+- **原始论文** [Activated LoRA](<https://arxiv.org/abs/2504.12397?utm_source=chatgpt.com>) — 原文对应：条件激活与 KV 复用。
+
+- **原始论文** [Punica](<https://arxiv.org/abs/2310.18547?utm_source=chatgpt.com>) — 原文对应：多 LoRA 服务。
+
+- **原始论文** [S-LoRA](<https://arxiv.org/abs/2311.03285?utm_source=chatgpt.com>) — 原文对应：大规模 Adapter 服务。
+
+- **技术资料** [Tinker LoRA Primer](<https://tinker-docs.thinkingmachines.ai/tinker/lora-primer/?utm_source=chatgpt.com>) — 原文对应：现代后训练实践。
+
+- **官方文档** [vLLM LoRA](<https://docs.vllm.ai/en/latest/features/lora/?utm_source=chatgpt.com>) — 原文对应：Adapter 推理部署。
+
+- **开源源码** [Hugging Face PEFT v0.15.2，LoRA 合并实现](<https://github.com/huggingface/peft/blob/v0.15.2/src/peft/tuners/lora/model.py#L801-L827>) — `LoraModel.merge_and_unload`。静态核对 adapter 权重合并、safe_merge 检查及恢复基础层接口，衔接训练的增量参数与推理部署。
+
+- **原文图标链接** [站点图标：https://doi.org](<https://www.google.com/s2/favicons?domain=https://doi.org&sz=32>) — 原文「最新研究与写作方向」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://proceedings.mlr.press](<https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press&sz=32>) — 原文「最新研究与写作方向」中的图源或展示入口。
+
+- **同一资料的原文链接** [LoRA](<https://arxiv.org/abs/2106.09685?utm_source=chatgpt.com>) — 原文对应：基础低秩更新。
+
+- **原文图标链接** [站点图标：https://huggingface.co](<https://www.google.com/s2/favicons?domain=https://huggingface.co&sz=32>) — 原文「核心知识点」中的图源或展示入口。
+
+- **同一资料的原文链接** [QLoRA](<https://arxiv.org/abs/2305.14314?utm_source=chatgpt.com>) — 原文对应：NF4、双重量化。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「最新研究与工程重点」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://aclanthology.org](<https://www.google.com/s2/favicons?domain=https://aclanthology.org&sz=32>) — 原文「多模态大模型微调」中的图源或展示入口。ACL Anthology。
+
+- **原文图标链接** [站点图标：https://github.com](<https://www.google.com/s2/favicons?domain=https://github.com&sz=32>) — 原文「代表模型」中的图源或展示入口。
+
+- **核对说明** [资料核对与适用边界](#目录大纲) — 2026 年的前沿预印本作为候选参考资料，不将其中某一种专家微调算法直接认定为 2028 年的产业标准。 在 reference 阶段核实论文版本、发表状态、技术机制、实验适用范围和工程支持情况，经确认后再进入 main 正文写作。
+
+- **编写说明** [选材与写作说明](#目录大纲) — CoRe-MoE 等 2026 年工作进一步体现出多模态微调、持续学习和专家化 Adapter 的交叉发展趋势。 按照正文七个小节分别建立 reference，优先采用原始论文、官方技术报告、官方框架文档和可复现工程实现。 重点阅读 LoRA、QLoRA、DoRA、GaLore、LoRA Without Regret、现代 MoE PEFT 研究、多模态 PEFT、DiT/Flow Matching 微调及 Activated LoRA 等资料。

@@ -79,7 +79,7 @@ LLMSys-50B Dense 与 LLMSys-500B-A40B 是面向2028年计算需求的假想参�
 - TTFT=请求到首 token 的时延；TPOT=(末 token 时刻−首 token 时刻)/(输出 token 数−1)，仅对输出至少2 token 定义；区分 ITL、端到端时延、P99 与吞吐。Goodput 需明确 SLO 与统计单位。单 token 成本与单位产出能耗应同时注明质量、SLO、负载和计费口径。
 - Agent 以任务成功率、端到端任务时延、Cost per Task 和成功任务成本评价；明确失败与重试的计入方式。
 - 沿用行业惯用术语，易混淆的概念在首次出现时定义。区分 Attention/注意力、Activation/激活值、Activated Parameters/激活参数、Expert/专家、Prefill/预填充、Decode/解码、KV Cache/KV 缓存、Scale-Up/Scale-Out/Scale-Across。Runtime 等惯用术语可直接使用。与书内已冻结术语冲突时报告，不自行改全书。
-- 理论、估算、教学示例、仿真与实测严格区分。性能结果不得由峰值直接冒充实测。详细指标以第1.5节为准。
+- 理论、估算、教学示例、仿真与实测严格区分。性能结果不得由峰值直接冒充实测。详细指标以第1.4节为准。
 
 ## 7. 参考来源与校验
 

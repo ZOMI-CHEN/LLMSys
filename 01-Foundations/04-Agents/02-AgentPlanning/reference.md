@@ -2,6 +2,64 @@
 
 # 4.2 Planng 与 Decision
 
+## 目录大纲
+
+**大纲范围**　任务决策建模：Goal、State、Action、Plan、Policy、Trajectory；任务分解与层次化规划：Task Decomposition、Subgoal、Hierarchical Planning、Plan-and-Execute、ReWOO、Task DAG、LLMCompiler；推理与行动搜索：ReAct、CoT、Self-Consistency、Best-of-N、Tree of Thoughts、Graph of Thoughts、MCTS、LATS；验证与动态决策：Reflection、Verifier、Local Repair、Replanning、Termination；长程规划与计算扩展：Lookahead、World Model Planning、Receding Horizon Planning、Adaptive Test-Time Compute、Dynamic Planning。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为核心决策模型，构造统一的多模态任务及工具环境，对比直接决策、任务分解、推理搜索、验证反馈与自适应规划。跟踪 Prefill、Decode、模型调用次数、搜索节点、工具调用、关键路径、重试率、任务成功率与单位成功任务成本。
+
+以下版本可以作为后续撰写 reference.md 和 main.md 的依据。
+
+**核心技术问题**　在环境状态、任务约束与有限计算预算下，将复杂目标转化为可执行、可验证、可动态调整的行动序列。
+
+### 任务规划与决策建模
+
+用统一的目标、状态、行动、收益和预算表达建立后续各节共用的数学框架。
+
+任务目标、环境状态、行动空间、计划、策略、轨迹与任务约束；任务效用与计算成本的统一数学建模。
+
+### 任务分解与层次化规划
+
+对照子目标、任务 DAG 与并行调用，将依赖关系落到实际执行顺序。
+
+Sequential Planning、Plan-and-Execute、Hierarchical Planning、Subgoal、ReWOO、Task DAG、LLMCompiler；任务依赖关系、并行度与关键路径。
+
+### 推理与行动搜索
+
+从 ReAct 到多分支推理搜索，跟踪搜索节点、重复生成和验证调用。
+
+ReAct、CoT、Self-Consistency、Best-of-N、ToT、GoT、MCTS、LATS；推理状态、候选行动、搜索宽度、搜索深度、剪枝与计算复杂度。
+
+### 验证反馈与动态重规划
+
+用工具失败和环境变化演示验证反馈及动态重规划。
+
+Rule-based、Execution-based 与 Model-based Verification；Process/Outcome Verification、Reflection、Local Repair、Global Replanning、Early Stopping；错误定位、任务恢复与终止机制。
+
+### 长程规划与自适应计算
+
+比较固定规划深度和自适应预算下的任务质量与完成成本。
+
+长程任务误差累积、Hierarchical Long-Horizon Planning、World Model Planning、Lookahead、Receding Horizon Planning；动态推理深度、搜索宽度、验证频率与计算预算分配。
+
+### 任务规划性能建模与仿真
+
+在正文中穿插局部实验，最后以同一任务综合分析调用、等待、重试和成功率。
+
+统一多模态任务图与参考模型，分析不同规划策略的任务成功率、搜索复杂度、任务并行度、计算负载、执行延迟及单位成功任务成本；通过模型结构图、搜索树、甘特图、热力图、计算扩展曲线与 Pareto 前沿进行可视化。
+
+**章节边界**　不重复第三章的模型训练、RL 优化与长轨迹学习；不重复 4.1 Agent 基本计算范式、4.3 上下文工程、4.4 长期记忆、4.5 Multi Agent及 4.6 自我进化。世界模型只讨论其规划和决策用途，不重复模型架构与训练原理。
+
+**技术演进方向**　将结构化规划、预测式规划、动态计算预算与长程任务验证融入对应技术小节，不单独设置技术趋势小节。
+
+我认为 4.2 应该是第四章的算法核心之一。它真正的价值不是教会读者如何使用某个 Agent 框架，而是建立一种新的计算认知：
+
+**传统大模型推理的基本计算单位是 Token，而 Agent 的最终优化对象是具有目标、依赖关系、环境反馈和计算预算的完整任务。**
+
+由 Token-level Computation 走向 Task-level Computation，正是第四章与后续大模型推理系统、Agentic Infra 建立联系的重要基础。
+
+## 章节定位与写作思路
+
 我认为本节最重要的不是介绍有哪些 Agent Planning 算法，而是回答一个根本问题：
 
 **大模型如何将一个复杂目标转化为可执行、可验证、可动态调整的行动序列，并在有限计算资源下完成任务？**
@@ -133,18 +191,7 @@ arXiv+2
 - 为什么预测误差会随着规划长度增长。
 - 为什么具身智能需要短期执行、滚动预测与重新规划。
 
-## 正式章节 PLAN
-
-建议采用 **6 个正文小节**，将基础原理、规划结构、推理搜索、反馈决策、计算扩展与系统仿真串联起来。
-
-| 正文小节        | 核心解决的问题 |
-| ----------- | --------------- |
-| 任务规划与决策建模   | 将复杂目标转化为计算问题 |
-| 任务分解与层次化规划  | 组织任务及其依赖关系 |
-| 推理与行动搜索     | 探索并选择更优行动路径 |
-| 验证反馈与动态重规划  | 修正错误并维持任务目标 |
-| 长程规划与自适应计算  | 控制规划深度与计算成本 |
-| 任务规划性能建模与仿真 | 揭示任务成功率与系统开销的关系 |
+## 各小节详细写作安排
 
 仿真并不是全部集中在最后一节，前面每个技术小节都应该包含对应的结构图与局部实验，最后一节进行端到端综合分析。
 
@@ -152,7 +199,7 @@ arXiv+2
 
 **核心问题：如何将一个复杂任务表示为大模型能够求解的决策问题？**
 
-这一小节不需要太长，主要是建立后续内容统一使用的数学表达。
+这一小节建立后续各节共用的数学表达。
 
 建议正文内容包括：
 
@@ -638,102 +685,66 @@ MoE Transformer
 
 一个 Diffusion 模型能够被 Agent 作为生成工具调用，也可以在特定设计下用于生成候选行动轨迹。但不能将普通的多步去噪直接描述为 Agentic Reasoning。
 
-## 建议补充的 Reference 资料
+## REFERENCE 资料与阅读定位
 
-你原来的 Reference 最大的问题是课程与工程博客重复出现，但几个重要的规划算法却缺少原始论文。
+- **原始论文** [Learning When to Plan](<https://arxiv.org/abs/2509.03581?utm_source=chatgpt.com>) — 原文对应：2025–2026；动态规划与自适应计算。
 
-建议重新按照技术问题组织 reference.md。
+- **原始论文** [ReAct](<https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com>) — 原文对应：2022；推理与行动交替。
 
-### 任务分解与结构化规划
+- **原始论文** [Plan-and-Solve Prompting](<https://arxiv.org/abs/2305.04091?utm_source=chatgpt.com>) — 原文对应：2023；任务分解与规划。
 
-| 参考资料                                                                                                             | 年份        | 阅读重点          |
-| ---------------------------------------------------------------------------------------------------------------- | --------- | ------------- |
-| [ReAct](https://arxiv.org/abs/2210.03629?utm_source=chatgpt.com)                                                 | 2022      | 推理与行动交替       |
-| [Plan-and-Solve Prompting](https://arxiv.org/abs/2305.04091?utm_source=chatgpt.com)                              | 2023      | 任务分解与规划       |
-| [ReWOO](https://arxiv.org/abs/2305.18323?utm_source=chatgpt.com)                                                 | 2023      | 推理与环境观察解耦     |
-| [LLMCompiler](https://arxiv.org/abs/2312.04511?utm_source=chatgpt.com)                                           | 2023–2024 | DAG、依赖关系与并行执行 |
-| [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents?utm_source=chatgpt.com) | 2024      | 规划结构的工程权衡     |
+- **原始论文** [ReWOO](<https://arxiv.org/abs/2305.18323?utm_source=chatgpt.com>) — 原文对应：2023；推理与环境观察解耦。
 
-其中 LLMCompiler 建议作为重点参考，而不是可选阅读。
+- **原始论文** [Kim 等，An LLM Compiler for Parallel Function Calling（ICML 2024）](<https://arxiv.org/html/2312.04511>) — §3.1–3.3（Planner、Task Fetching Unit、Executor）。查 Planner、Task Fetching Unit 和 Executor，沿任务依赖图追踪并发边界与重规划。
 
-### 推理搜索与决策
+- **官方技术资料** [Building Effective Agents](<https://www.anthropic.com/research/building-effective-agents?utm_source=chatgpt.com>) — 原文对应：2024；规划结构的工程权衡。
 
-| 参考资料                                                                                               | 年份        | 阅读重点       |
-| -------------------------------------------------------------------------------------------------- | --------- | ---------- |
-| [Self-Consistency](https://arxiv.org/abs/2203.11171?utm_source=chatgpt.com)                        | 2022      | 多候选采样与一致性  |
-| [Tree of Thoughts](https://arxiv.org/abs/2305.10601?utm_source=chatgpt.com)                        | 2023      | 推理状态搜索与剪枝  |
-| [Graph of Thoughts](https://arxiv.org/abs/2308.09687?utm_source=chatgpt.com)                       | 2023      | 图结构推理      |
-| [Language Agent Tree Search](https://arxiv.org/abs/2310.04406?utm_source=chatgpt.com)              | 2023–2024 | 搜索、推理与行动结合 |
-| [Scaling LLM Test-Time Compute Optimally](https://arxiv.org/abs/2408.03314?utm_source=chatgpt.com) | 2024      | 推理计算预算分配   |
+- **原始论文** [Self-Consistency](<https://arxiv.org/abs/2203.11171?utm_source=chatgpt.com>) — 原文对应：2022；多候选采样与一致性。
 
-### 验证、反馈与长程任务
+- **原始论文** [Yao 等，Tree of Thoughts: Deliberate Problem Solving with Large Language Models（NeurIPS 2023）](<https://arxiv.org/pdf/2305.10601#page=3>) — §3 与图 1，定位状态分解、生成候选、价值判断和 BFS/DFS 搜索，核对额外扩展节点带来的预算。
 
-| 参考资料                                                                                                                                                 | 年份   | 阅读重点        |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------- |
-| [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168?utm_source=chatgpt.com)                                            | 2021 | 候选生成与验证选择   |
-| [Self-Refine](https://arxiv.org/abs/2303.17651?utm_source=chatgpt.com)                                                                               | 2023 | 迭代反馈与修正     |
-| [Reflexion](https://arxiv.org/abs/2303.11366?utm_source=chatgpt.com)                                                                                 | 2023 | 任务失败反馈      |
-| [Effective Harnesses for Long-Running Agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com) | 2025 | 长程任务恢复与进度管理 |
-| [Harness Design for Long-Running Apps](https://www.anthropic.com/research/harness-design-long-running-apps?utm_source=chatgpt.com)                   | 2026 | 生成与评价反馈机制   |
+- **原始论文** [Graph of Thoughts](<https://arxiv.org/abs/2308.09687?utm_source=chatgpt.com>) — 原文对应：2023；图结构推理。
 
-### 动态计算与预测式规划
+- **原始论文** [Zhou 等，Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models（ICML 2024）](<https://arxiv.org/html/2310.04406>) — §3.2「Monte Carlo Tree Search」及搜索图。读选择、扩展、评价与回传，辨认外部环境反馈与语言模型自评的角色。
 
-| 参考资料                                                                                                         | 年份        | 阅读重点           |
-| ------------------------------------------------------------------------------------------------------------ | --------- | -------------- |
-| [Learning When to Plan](https://arxiv.org/abs/2509.03581?utm_source=chatgpt.com)                             | 2025–2026 | 动态规划与自适应计算     |
-| [Agent Planning Benchmark](https://arxiv.org/abs/2606.04874?utm_source=chatgpt.com)                          | 2026      | 长程规划、环境噪声与推理修正 |
-| [Self-Evolving World Models for LLM Agent Planning](https://arxiv.org/abs/2606.30639?utm_source=chatgpt.com) | 2026      | 预测状态与规划        |
-| [GATS](https://arxiv.org/abs/2607.08894?utm_source=chatgpt.com)                                              | 2026      | 世界模型与图搜索       |
-| [What Must a World Model Distinguish for Planning?](https://arxiv.org/abs/2609.33030?utm_source=chatgpt.com) | 2026      | 预测精度与决策需求      |
+- **原始论文** [Scaling LLM Test-Time Compute Optimally](<https://arxiv.org/abs/2408.03314?utm_source=chatgpt.com>) — 原文对应：2024；推理计算预算分配。
 
-最后几篇 2026 年的论文适合作为前沿研究入口，不建议直接将其中的实验结论推广到所有 Agent。
+- **原始论文** [Training Verifiers to Solve Math Word Problems](<https://arxiv.org/abs/2110.14168?utm_source=chatgpt.com>) — 原文对应：2021；候选生成与验证选择。
 
-### 基础教学资料
+- **原始论文** [Self-Refine](<https://arxiv.org/abs/2303.17651?utm_source=chatgpt.com>) — 原文对应：2023；迭代反馈与修正。
 
-保留 Stanford CS224N、UC Berkeley LLM Agents MOOC 作为基础课程资料即可。另外推荐补充经典 AI 教材 [Artificial Intelligence: A Modern Approach](https://aima.cs.berkeley.edu/?utm_source=chatgpt.com)，重点阅读 Search、Planning、Sequential Decision Making。
+- **原始论文** [Reflexion](<https://arxiv.org/abs/2303.11366?utm_source=chatgpt.com>) — 原文对应：2023；任务失败反馈。
 
-这样可以避免读者误认为 Agent 的规划、搜索、层次决策等技术全部起源于大模型。
+- **官方技术资料** [Effective Harnesses for Long-Running Agents](<https://www.anthropic.com/research/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com>) — 原文对应：2025；长程任务恢复与进度管理。
 
-## 最终建议冻结的 PLAN
+- **官方技术资料** [Harness Design for Long-Running Apps](<https://www.anthropic.com/research/harness-design-long-running-apps?utm_source=chatgpt.com>) — 原文对应：2026；生成与评价反馈机制。
 
-以下版本可以作为后续撰写 reference.md 和 main.md 的依据。
+- **原始论文** [Agent Planning Benchmark](<https://arxiv.org/abs/2606.04874?utm_source=chatgpt.com>) — 原文对应：2026；长程规划、环境噪声与推理修正。
 
-**大纲范围**　任务决策建模：Goal、State、Action、Plan、Policy、Trajectory；任务分解与层次化规划：Task Decomposition、Subgoal、Hierarchical Planning、Plan-and-Execute、ReWOO、Task DAG、LLMCompiler；推理与行动搜索：ReAct、CoT、Self-Consistency、Best-of-N、Tree of Thoughts、Graph of Thoughts、MCTS、LATS；验证与动态决策：Reflection、Verifier、Local Repair、Replanning、Termination；长程规划与计算扩展：Lookahead、World Model Planning、Receding Horizon Planning、Adaptive Test-Time Compute、Dynamic Planning。
+- **原始论文** [Self-Evolving World Models for LLM Agent Planning](<https://arxiv.org/abs/2606.30639?utm_source=chatgpt.com>) — 原文对应：2026；预测状态与规划。
 
-**核心技术问题**　在环境状态、任务约束与有限计算预算下，将复杂目标转化为可执行、可验证、可动态调整的行动序列。
+- **原始论文** [GATS](<https://arxiv.org/abs/2607.08894?utm_source=chatgpt.com>) — 原文对应：2026；世界模型与图搜索。
 
-**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为核心决策模型，构造统一的多模态任务及工具环境，对比直接决策、任务分解、推理搜索、验证反馈与自适应规划。跟踪 Prefill、Decode、模型调用次数、搜索节点、工具调用、关键路径、重试率、任务成功率与单位成功任务成本。
+- **原始论文** [What Must a World Model Distinguish for Planning?](<https://arxiv.org/abs/2609.33030?utm_source=chatgpt.com>) — 原文对应：2026；预测精度与决策需求。
 
-### 任务规划与决策建模
+- **课程与研究资料** [Artificial Intelligence: A Modern Approach](<https://aima.cs.berkeley.edu/?utm_source=chatgpt.com>) — ，重点阅读 Search、Planning、Sequential Decision Making。
 
-任务目标、环境状态、行动空间、计划、策略、轨迹与任务约束；任务效用与计算成本的统一数学建模。
+- **原文图标链接** [站点图标：https://github.com](<https://www.google.com/s2/favicons?domain=https://github.com&sz=32>) — 原文「与其他章节的内容边界」中的图源或展示入口。
 
-### 任务分解与层次化规划
+- **原文图标链接** [站点图标：https://huggingface.co](<https://www.google.com/s2/favicons?domain=https://huggingface.co&sz=32>) — 原文「从自然语言规划到结构化任务图」中的图源或展示入口。
 
-Sequential Planning、Plan-and-Execute、Hierarchical Planning、Subgoal、ReWOO、Task DAG、LLMCompiler；任务依赖关系、并行度与关键路径。
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「从固定推理预算到动态计算分配」中的图源或展示入口。
 
-### 推理与行动搜索
+- **原文图标链接** [站点图标：https://doi.org](<https://www.google.com/s2/favicons?domain=https://doi.org&sz=32>) — 原文「推理与行动搜索」中的图源或展示入口。
 
-ReAct、CoT、Self-Consistency、Best-of-N、ToT、GoT、MCTS、LATS；推理状态、候选行动、搜索宽度、搜索深度、剪枝与计算复杂度。
+- **原文图标链接** [站点图标：https://www.anthropic.com](<https://www.google.com/s2/favicons?domain=https://www.anthropic.com&sz=32>) — 原文「建议增加的技术内容」中的图源或展示入口。
 
-### 验证反馈与动态重规划
+- **同一资料的原文链接** [LLMCompiler](<https://arxiv.org/abs/2312.04511?utm_source=chatgpt.com>) — 原文对应：2023–2024；DAG、依赖关系与并行执行。
 
-Rule-based、Execution-based 与 Model-based Verification；Process/Outcome Verification、Reflection、Local Repair、Global Replanning、Early Stopping；错误定位、任务恢复与终止机制。
+- **同一资料的原文链接** [Tree of Thoughts](<https://arxiv.org/abs/2305.10601?utm_source=chatgpt.com>) — 原文对应：2023；推理状态搜索与剪枝。
 
-### 长程规划与自适应计算
+- **同一资料的原文链接** [Language Agent Tree Search](<https://arxiv.org/abs/2310.04406?utm_source=chatgpt.com>) — 原文对应：2023–2024；搜索、推理与行动结合。
 
-长程任务误差累积、Hierarchical Long-Horizon Planning、World Model Planning、Lookahead、Receding Horizon Planning；动态推理深度、搜索宽度、验证频率与计算预算分配。
+- **编写说明** [选材与写作说明](#目录大纲) — 你原来的 Reference 最大的问题是课程与工程博客重复出现，但几个重要的规划算法却缺少原始论文。 建议重新按照技术问题组织 reference.md。 其中 LLMCompiler 建议作为重点参考，而不是可选阅读。 这样可以避免读者误认为 Agent 的规划、搜索、层次决策等技术全部起源于大模型。
 
-### 任务规划性能建模与仿真
-
-统一多模态任务图与参考模型，分析不同规划策略的任务成功率、搜索复杂度、任务并行度、计算负载、执行延迟及单位成功任务成本；通过模型结构图、搜索树、甘特图、热力图、计算扩展曲线与 Pareto 前沿进行可视化。
-
-**章节边界**　不重复第三章的模型训练、RL 优化与长轨迹学习；不重复 4.1 Agent 基本计算范式、4.3 上下文工程、4.4 长期记忆、4.5 Multi Agent及 4.6 自我进化。世界模型只讨论其规划和决策用途，不重复模型架构与训练原理。
-
-**技术演进方向**　将结构化规划、预测式规划、动态计算预算与长程任务验证融入对应技术小节，不单独设置技术趋势小节。
-
-我认为 4.2 应该是第四章的算法核心之一。它真正的价值不是教会读者如何使用某个 Agent 框架，而是建立一种新的计算认知：
-
-**传统大模型推理的基本计算单位是 Token，而 Agent 的最终优化对象是具有目标、依赖关系、环境反馈和计算预算的完整任务。**
-
-由 Token-level Computation 走向 Task-level Computation，正是第四章与后续大模型推理系统、Agentic Infra 建立联系的重要基础。
+- **核对说明** [资料核对与适用边界](#目录大纲) — 最后几篇 2026 年的论文适合作为前沿研究入口，不建议直接将其中的实验结论推广到所有 Agent。

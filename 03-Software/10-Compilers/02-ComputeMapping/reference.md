@@ -29,7 +29,7 @@
 
 ### CUDA、SIMT 与 Memory Model
 
-- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与加速器讲次，配合 slide 图示。
+- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
 - **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
 - **官方资料** [NVIDIA PTX ISA](<https://docs.nvidia.com/cuda/parallel-thread-execution/>) — 官方 ISA。查 cp.async、bulk tensor copy、barrier 和 tensor 指令。
@@ -38,7 +38,7 @@
 
 - **技术博客** [Huawei: Ascend Open Software Stack](<https://www.huawei.com/cn/huaweitech/publication/202503/new-ecology-of-ascend-computing-power>) — 用中文工程图理解图编译、算子和运行时层次及生态。
 - **代码教程** [PyTorch: Using non_blocking and pin_memory](<https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html>) — 通过 profiler 对照 pageable/pinned 缓冲、异步 H2D 和 CUDA stream。
-- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与加速器讲次，配合 slide 图示。
+- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **官方资料** [AMD HIP programming model](<https://rocm.docs.amd.com/projects/HIP/en/latest/understand/programming_model.html>) — 官方文档。比较 CUDA 与 HIP 的 kernel、stream 和执行层。
 - **官方资料** [Ascend C operator development](<https://www.hiascend.com/document/detail/en/canncommercial/850/opdevg/Ascendcopdevg/atlas_ascendc_10_0063.html>) — 厂商文档入口。查异构计算核、Global/Local Tensor 与流水层。
 
@@ -48,7 +48,7 @@
 
 ### Thread Block、Warp 与 Tensor Core
 
-- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与加速器讲次，配合 slide 图示。
+- **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
 - **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
 - **官方资料** [NVIDIA Blackwell Architecture](<https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/>) — 厂商架构页。核对 Tensor Core、显存、低精度和互联口径。

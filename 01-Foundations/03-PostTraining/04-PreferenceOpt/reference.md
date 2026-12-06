@@ -2,6 +2,69 @@
 
 # 3.4 奖励建模与偏好优化
 
+## 目录大纲
+
+**大纲范围**　人类偏好与 AI 反馈、Bradley–Terry 偏好建模；显式奖励与隐式奖励；Scalar Reward Model、Outcome Reward Model、Process Reward Model、Generative Reward Model、Reasoning Reward Model；可验证奖励、Rubric-based Reward、多维奖励与环境反馈；DPO、IPO、KTO、SimPO、在线与离线偏好学习；奖励可靠性及反馈计算成本。
+
+**贯穿模型写作切入点**　针对 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，固定 Prompt、候选数量及输出长度，构建成对偏好、过程标注和任务验证结果。比较 Scalar Reward Model、Generative Reward Model、Verifier 和 DPO 的候选生成、奖励计算、模型权重驻留与训练成本。
+
+建议最终将 3.4 的目录确定为以下结构：
+
+**核心技术问题**　如何将人类偏好、AI 评价、任务正确性与环境反馈转化为可计算、可泛化的优化目标，并在反馈可靠性与系统计算成本之间建立平衡。
+
+### 从监督学习到偏好学习
+
+用同一 Prompt 的候选回答引出偏好对、Bradley–Terry 假设及反馈来源。
+
+- Demonstration、Preference、Ranking、Critique 与 Environment Feedback。
+- Human Feedback、AI Feedback、Constitutional AI 与合成偏好。
+- Bradley–Terry 模型及偏好概率的数学推导。
+- 潜在效用、相对奖励与偏好建模局限。
+
+### 奖励模型与生成式反馈
+
+对照单标量、过程评分和生成式评分所需的监督及候选计算。
+
+- Scalar Reward Model 的结构、训练与推理。
+- Outcome Reward 与 Process Reward 的监督粒度。
+- Discriminative Reward Model 与 Generative Reward Model。
+- LLM-as-a-Judge、Reasoning Reward Model 与结构化评价。
+- 从单次 Forward 到自回归奖励推理的计算变化。
+
+### 可验证奖励与奖励设计
+
+拆开规则验证器、Rubric 和环境信号，明确多目标反馈的来源和验证办法。
+
+- Learned Reward 与 Verifiable Reward。
+- 数学验证、代码执行、规则检查与任务验证。
+- Rubric-based Reward 与多维奖励。
+- 奖励聚合、硬约束及动态奖励准则。
+- Environment Reward 与 Trajectory-level Feedback。
+
+### 直接偏好优化
+
+比较显式奖励与 DPO 类隐式奖励，并保留在线和离线反馈的边界。
+
+- KL 正则化目标、显式奖励与隐式奖励。
+- Bradley–Terry 到 DPO 的统一数学推导。
+- 序列 Log Probability、Reference Model 与长度偏差。
+- IPO、KTO、SimPO 的技术动机及差异。
+- Offline DPO、Iterative Preference Learning 与 Online DPO。
+
+### 反馈可靠性与系统开销
+
+沿同一个候选负载衡量验证可靠性、推理预算、权重驻留和训练开销。
+
+- Reward Calibration、Reward Bias 与 Distribution Shift。
+- Reward Hacking 与 Reward Overoptimization。
+- 奖励模型的独立评价与反馈可靠性。
+- Candidate Generation、Reward Forward、Reward Decode 与外部验证开销。
+- LLMSys-50B Dense / LLMSys-500B-A40 MoE 统一工作负载仿真。
+
+**以反馈信号和优化目标为中心讲解大模型如何学习**。
+
+## 章节定位与写作思路
+
 本章围绕**大模型如何获得可靠的学习反馈，以及不同反馈如何驱动模型行为和能力的改善。**
 
 过去几年，奖励建模真正发生的变化，并不只是 DPO 出现了多少变体，而是**反馈的来源、反馈的粒度、反馈的表达能力，以及获取反馈的计算成本都发生了变化。**
@@ -74,11 +137,11 @@ Ai2 platform documentation+1
 
 因此，不应该为了突出 Reasoning RL 而弱化 DPO，而应该解释清楚离线偏好数据优化与在线采样优化之间的关系。
 
-## 偏好学习与奖励建模 — 完整 PLAN
+## 各小节详细写作安排
 
 ### 章节总体定义
 
-**大纲范围**
+**详细技术覆盖**
 
 人类偏好与 AI 反馈；Bradley–Terry 偏好建模；显式奖励与隐式奖励；Scalar Reward Model、Outcome Reward Model、Process Reward Model；LLM-as-a-Judge、Generative Reward Model、Reasoning Reward Model；Verifier、Rubric-based Reward 与多维反馈；DPO、IPO、KTO、SimPO；离线偏好学习与在线反馈；奖励可靠性与计算成本。
 
@@ -91,40 +154,6 @@ Ai2 platform documentation+1
 沿用全书的 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE，构建统一的候选生成、偏好标注、奖励评估及直接偏好优化任务。
 
 不再以多个独立的小模型案例解释不同算法，而是使用同一个工作负载，分析反馈数据、奖励表示、优化目标与系统开销之间的联系。
-
-### 建议正文目录
-
-**01**
-
-**从监督学习到偏好学习**
-
-反馈来源、偏好数据、Bradley–Terry、统一数学定义
-
-15%
-
-**02**
-
-**奖励模型与生成式反馈**
-
-Scalar RM、ORM、PRM、LLM Judge、GenRM、Reasoning RM
-
-**03**
-
-**可验证奖励与奖励设计**
-
-Verifier、Rubric、多维奖励、环境反馈
-
-**04**
-
-**直接偏好优化**
-
-KL 正则化、隐式奖励、DPO、IPO、KTO、SimPO、Online DPO
-
-**05**
-
-**反馈可靠性与系统开销**
-
-Reward Hacking、反馈质量、奖励计算、贯穿模型仿真
 
 建议控制在五个正文小节，不需要将每一种 Reward Model 或 DPO 变体独立拆分成平行小节。
 
@@ -603,49 +632,6 @@ arXiv
 
 建议本节仿真最终输出五类指标：候选生成 Token、奖励 Forward Token、奖励 Decode Token、额外模型权重驻留、单位有效反馈的计算成本。至于具体 GPU 时间和通信量，则必须结合奖励模型规格、集群配置与推理吞吐率确定，不在本节编造固定数值。
 
-## Reference 资料规划
-
-原来的 reference 存在同一本教材、同一篇博客在不同小节重复引用的问题。新版建议建立少量核心参考资料，再针对每一种技术补充原始论文。
-
-### 经典理论与核心算法
-
-| 年份   | 参考资料                                                                                                      | 写作重点                  |
-| ---- | --------------------------------------------------------------------------------------------------------- | --------------------- |
-| 1952 | [Bradley–Terry Model](https://doi.org/10.1093/biomet/39.3-4.324?utm_source=chatgpt.com)                   | 成对偏好概率                |
-| 2021 | [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168?utm_source=chatgpt.com) | 结果验证与候选排序             |
-| 2022 | [InstructGPT](https://arxiv.org/abs/2203.02155?utm_source=chatgpt.com)                                    | 经典奖励模型                |
-| 2022 | [Constitutional AI](https://arxiv.org/abs/2212.08073?utm_source=chatgpt.com)                              | AI Feedback           |
-| 2023 | [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050?utm_source=chatgpt.com)                      | Process Reward        |
-| 2023 | [Direct Preference Optimization](https://arxiv.org/abs/2305.18290?utm_source=chatgpt.com)                 | 隐式奖励的数学推导             |
-| 2023 | [IPO](https://arxiv.org/abs/2310.12036?utm_source=chatgpt.com)                                            | 偏好优化与过拟合              |
-| 2024 | [KTO](https://arxiv.org/abs/2402.01306?utm_source=chatgpt.com)                                            | 非成对偏好反馈               |
-| 2024 | [SimPO](https://arxiv.org/abs/2405.14734?utm_source=chatgpt.com)                                          | 长度归一化与 Reference-free |
-
-### 必须新增的现代技术资料
-
-| 年份   | 参考资料                                                                                                  | 写作重点                   |
-| ---- | ----------------------------------------------------------------------------------------------------- | ---------------------- |
-| 2025 | [RM-R1: Reward Modeling as Reasoning](https://arxiv.org/abs/2505.02387?utm_source=chatgpt.com)        | Reasoning Reward Model |
-| 2025 | [Rubrics as Rewards](https://arxiv.org/abs/2507.17746?utm_source=chatgpt.com)                         | 开放任务的结构化奖励             |
-| 2025 | [RewardBench 2](https://arxiv.org/abs/2506.01937?utm_source=chatgpt.com)                              | 奖励模型可靠性                |
-| 2025 | [Olmo 3](https://allenai.org/blog/olmo3?utm_source=chatgpt.com)                                       | DPO 与 RLVR 的组合实践       |
-| 2025 | [A Comprehensive Survey of Reward Models](https://arxiv.org/abs/2504.12328?utm_source=chatgpt.com)    | 奖励模型分类体系               |
-| 2026 | [Step-wise Rubric Rewards for LLM Reasoning](https://arxiv.org/abs/2605.17291?utm_source=chatgpt.com) | 步骤级评价与奖励               |
-| 2026 | [EvoRubrics](https://arxiv.org/abs/2606.23038?utm_source=chatgpt.com)                                 | 动态评价准则探索               |
-
-其中 2026 年部分研究应作为发展方向的代表案例，不应当直接定义为已经成熟的产业标准方案。
-
-### 教材与工程资料
-
-| 资料                                                                                                                    | 用途               |
-| --------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| [RLHF and Post-Training Book](https://rlhfbook.com/?utm_source=chatgpt.com)                                           | 统一数学体系           |
-| [Hugging Face TRL Reward Trainer](https://huggingface.co/docs/trl/reward_trainer?utm_source=chatgpt.com)              | 奖励模型训练           |
-| [Hugging Face TRL DPO Trainer](https://huggingface.co/docs/trl/dpo_trainer?utm_source=chatgpt.com)                    | 成对偏好数据与 Loss     |
-| [NVIDIA NeMo RL Environments](https://docs.nvidia.com/nemo/rl/latest/guides/environments.html?utm_source=chatgpt.com) | Verifier、环境及奖励接口 |
-
-这些资料已经足够支撑第一轮 reference 的结构设计。正式撰写前，仍需对入选论文进行逐篇精读、核对数学公式和实验设置，不应仅依据摘要写作。
-
 ## 与其他章节的边界
 
 | 关联章节           | 本节讲解              | 关联章节深入讲解                       |
@@ -661,53 +647,60 @@ arXiv
 | 5.5 模型评测       | Reward Model 可靠性  | 系统化模型评测                        |
 | 13.6 奖励计算与轨迹管理 | 奖励计算负载建模          | Reward Worker、调度、轨迹存储          |
 
-## 最终确认的 PLAN
+## REFERENCE 资料与阅读定位
 
-建议最终将 3.4 的目录确定为以下结构：
+- **原始论文** [Bradley–Terry Model](<https://doi.org/10.1093/biomet/39.3-4.324?utm_source=chatgpt.com>) — 原文对应：1952；成对偏好概率。
 
-**大纲范围**　人类偏好与 AI 反馈、Bradley–Terry 偏好建模；显式奖励与隐式奖励；Scalar Reward Model、Outcome Reward Model、Process Reward Model、Generative Reward Model、Reasoning Reward Model；可验证奖励、Rubric-based Reward、多维奖励与环境反馈；DPO、IPO、KTO、SimPO、在线与离线偏好学习；奖励可靠性及反馈计算成本。
+- **原始论文** [Training Verifiers to Solve Math Word Problems](<https://arxiv.org/abs/2110.14168?utm_source=chatgpt.com>) — 原文对应：2021；结果验证与候选排序。
 
-**核心技术问题**　如何将人类偏好、AI 评价、任务正确性与环境反馈转化为可计算、可泛化的优化目标，并在反馈可靠性与系统计算成本之间建立平衡。
+- **原始论文** [InstructGPT](<https://arxiv.org/abs/2203.02155?utm_source=chatgpt.com>) — 原文对应：2022；经典奖励模型。
 
-**贯穿模型写作切入点**　针对 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，固定 Prompt、候选数量及输出长度，构建成对偏好、过程标注和任务验证结果。比较 Scalar Reward Model、Generative Reward Model、Verifier 和 DPO 的候选生成、奖励计算、模型权重驻留与训练成本。
+- **原始论文** [Constitutional AI](<https://arxiv.org/abs/2212.08073?utm_source=chatgpt.com>) — 原文对应：2022；AI Feedback。
 
-### 从监督学习到偏好学习
+- **原始论文** [Lightman 等，Let's Verify Step by Step（ICLR 2024）](<https://arxiv.org/html/2305.20050>) — §2–3，重点对照过程监督、结果监督和评测候选数量。对照结果监督与过程监督、PRM800K 标注及候选采样；区分步骤评分和最后答案正确性。
 
-- Demonstration、Preference、Ranking、Critique 与 Environment Feedback。
-- Human Feedback、AI Feedback、Constitutional AI 与合成偏好。
-- Bradley–Terry 模型及偏好概率的数学推导。
-- 潜在效用、相对奖励与偏好建模局限。
+- **原始论文** [Rafailov 等，Direct Preference Optimization: Your Language Model is Secretly a Reward Model（NeurIPS 2023）](<https://arxiv.org/html/2305.18290>) — §4，重点式 (5)–(7) 的奖励重参数化和偏好损失。对照 Bradley–Terry 偏好、带 KL 约束的最优策略和 DPO 的相对参考策略对数比。
 
-### 奖励模型与生成式反馈
+- **原始论文** [IPO](<https://arxiv.org/abs/2310.12036?utm_source=chatgpt.com>) — 原文对应：2023；偏好优化与过拟合。
 
-- Scalar Reward Model 的结构、训练与推理。
-- Outcome Reward 与 Process Reward 的监督粒度。
-- Discriminative Reward Model 与 Generative Reward Model。
-- LLM-as-a-Judge、Reasoning Reward Model 与结构化评价。
-- 从单次 Forward 到自回归奖励推理的计算变化。
+- **原始论文** [KTO](<https://arxiv.org/abs/2402.01306?utm_source=chatgpt.com>) — 原文对应：2024；非成对偏好反馈。
 
-### 可验证奖励与奖励设计
+- **原始论文** [SimPO](<https://arxiv.org/abs/2405.14734?utm_source=chatgpt.com>) — 原文对应：2024；长度归一化与 Reference-free。
 
-- Learned Reward 与 Verifiable Reward。
-- 数学验证、代码执行、规则检查与任务验证。
-- Rubric-based Reward 与多维奖励。
-- 奖励聚合、硬约束及动态奖励准则。
-- Environment Reward 与 Trajectory-level Feedback。
+- **原始论文** [RM-R1: Reward Modeling as Reasoning](<https://arxiv.org/abs/2505.02387?utm_source=chatgpt.com>) — 原文对应：2025；Reasoning Reward Model。
 
-### 直接偏好优化
+- **原始论文** [Rubrics as Rewards](<https://arxiv.org/abs/2507.17746?utm_source=chatgpt.com>) — 原文对应：2025；开放任务的结构化奖励。
 
-- KL 正则化目标、显式奖励与隐式奖励。
-- Bradley–Terry 到 DPO 的统一数学推导。
-- 序列 Log Probability、Reference Model 与长度偏差。
-- IPO、KTO、SimPO 的技术动机及差异。
-- Offline DPO、Iterative Preference Learning 与 Online DPO。
+- **原始论文** [RewardBench 2](<https://arxiv.org/abs/2506.01937?utm_source=chatgpt.com>) — 原文对应：2025；奖励模型可靠性。
 
-### 反馈可靠性与系统开销
+- **官方技术资料** [Olmo 3](<https://allenai.org/blog/olmo3?utm_source=chatgpt.com>) — 原文对应：2025；DPO 与 RLVR 的组合实践。
 
-- Reward Calibration、Reward Bias 与 Distribution Shift。
-- Reward Hacking 与 Reward Overoptimization。
-- 奖励模型的独立评价与反馈可靠性。
-- Candidate Generation、Reward Forward、Reward Decode 与外部验证开销。
-- LLMSys-50B Dense / LLMSys-500B-A40 MoE 统一工作负载仿真。
+- **原始论文** [A Comprehensive Survey of Reward Models](<https://arxiv.org/abs/2504.12328?utm_source=chatgpt.com>) — 原文对应：2025；奖励模型分类体系。
 
-**以反馈信号和优化目标为中心讲解大模型如何学习**。
+- **原始论文** [Step-wise Rubric Rewards for LLM Reasoning](<https://arxiv.org/abs/2605.17291?utm_source=chatgpt.com>) — 原文对应：2026；步骤级评价与奖励。
+
+- **原始论文** [EvoRubrics](<https://arxiv.org/abs/2606.23038?utm_source=chatgpt.com>) — 原文对应：2026；动态评价准则探索。
+
+- **技术资料** [RLHF and Post-Training Book](<https://rlhfbook.com/?utm_source=chatgpt.com>) — 原文对应：统一数学体系。
+
+- **官方文档** [Hugging Face TRL Reward Trainer](<https://huggingface.co/docs/trl/reward_trainer?utm_source=chatgpt.com>) — 原文对应：奖励模型训练。
+
+- **官方文档** [Hugging Face TRL DPO Trainer](<https://huggingface.co/docs/trl/dpo_trainer?utm_source=chatgpt.com>) — 原文对应：成对偏好数据与 Loss。
+
+- **官方文档** [NVIDIA NeMo RL Environments](<https://docs.nvidia.com/nemo/rl/latest/guides/environments.html?utm_source=chatgpt.com>) — 原文对应：Verifier、环境及奖励接口。
+
+- **原始论文** [Mahan 等，Generative Reward Models（2024）](<https://arxiv.org/html/2410.12832>) — §4 生成式奖励方法、§5.2 推理任务实验。方法段核对用语言模型生成判断的反馈形式，以及候选输入、生成长度与打分开销。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「从 Scalar Reward Model 到 Reasoning Reward Model」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://docs.allenai.org](<https://www.google.com/s2/favicons?domain=https://docs.allenai.org&sz=32>) — 原文「DPO 并没有因为 RLVR 的发展而失去价值」中的图源或展示入口。
+
+- **同一资料的原文链接** [Let's Verify Step by Step](<https://arxiv.org/abs/2305.20050?utm_source=chatgpt.com>) — 原文对应：2023；Process Reward。
+
+- **同一资料的原文链接** [Direct Preference Optimization](<https://arxiv.org/abs/2305.18290?utm_source=chatgpt.com>) — 原文对应：2023；隐式奖励的数学推导。
+
+- **编写说明** [图表与引用说明](#目录大纲) — 原来的 reference 存在同一本教材、同一篇博客在不同小节重复引用的问题。新版建议建立少量核心参考资料，再针对每一种技术补充原始论文。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 其中 2026 年部分研究应作为发展方向的代表案例，不应当直接定义为已经成熟的产业标准方案。
+
+- **编写说明** [算例与证据核对](#目录大纲) — 这些资料已经足够支撑第一轮 reference 的结构设计。正式撰写前，仍需对入选论文进行逐篇精读、核对数学公式和实验设置，不应仅依据摘要写作。

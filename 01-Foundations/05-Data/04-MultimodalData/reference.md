@@ -2,6 +2,52 @@
 
 # 5.4 多模态数据
 
+## 目录大纲
+
+**大纲范围**　多模态数据的组成、表示与数据流；图文配对、区域标注、交错文档与空间采样；视频时空结构、动态帧率与事件采样；音频、语音与音乐数据的时间组织；跨模态语义、空间和时间对齐；面向理解、生成、编辑及原生全模态交互的训练样本构造；物理世界数据、Observation-Action Trajectory、Teleoperation、Simulation Data、多传感器同步与空间坐标一致性。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为多模态理解侧的系统分析案例，同时采用独立的视频生成、音乐生成和物理世界模型的数据表示。统一计算 Raw Data Size、Sampling Ratio、Token/Latent Budget、Alignment Error 与 Sample Structure。
+
+下面这份可以作为后续 `reference.md` 规划的基础。
+
+### 多模态数据组成与数据流
+
+沿原始媒体、解码、采样、Token 及 Latent 建立数据流，并区分配对、交错与同步输入。
+
+从一维文本序列扩展到图文 Pair、编辑 Triplet、Interleaved Sequence、Synchronized Streams、Multi-view 和 Observation-Action Trajectory。介绍原始媒体、解码数据、采样数据、模型 Token 和连续 Latent 等不同表示层次，建立统一的多模态数据结构。
+
+### 图像与交错文档数据
+
+结合区域标注和交错文档样例比较切图、动态分辨率和上下文预算。
+
+结合 Image-Text Pair、Region-Text、Grounding、OCR 与空间标注，介绍图像和文本之间的关联关系。分析固定分辨率、动态分辨率、Tiling 和 Crop 的空间采样机制，计算视觉 Token Budget。以 OBELICS、MINT-1T 和 Qwen-VL 为例介绍交错图文文档及阅读顺序的组织。
+
+### 视频与时空数据
+
+用时间轴和事件采样展示帧率、关键帧及跨镜头对齐对训练样本的影响。
+
+介绍 Video、Shot、Clip、Frame 等数据粒度，分析均匀采样、运动感知采样、事件感知采样及动态 FPS。比较视频理解与视频生成的数据需求，建立视频时长、分辨率、采样帧率、Visual Tokens 和 Video Latent 的数学关系。
+
+### 音频与音乐数据
+
+区分语音、音频和音乐在采样、字幕及时间粒度上的数据组织。
+
+介绍 Waveform、Spectrogram、Audio Features 和 Codec Tokens 等数据表示，分析音频采样率、时间窗口和数据规模。以语音、音效和完整歌曲为案例，介绍语音文本时间对齐、说话人、歌词、节奏、曲式、和弦及音轨的数据组成。
+
+### 跨模态对齐与生成数据构造
+
+以理解、生成、编辑和交互目标对照配对、Triplet 和原生多模态样本。
+
+建立语义、空间、时间及动作结果关联的统一认知。比较多模态理解、图像生成、图像编辑、视频生成、视频编辑、音乐生成和可控生成的条件与目标关系。分析多模态合成样本的一致性约束，以及 Omni 模型中的音视频同步、交错输入输出和流式交互数据。
+
+### 物理世界与具身数据
+
+沿观测和动作轨迹考察遥操作、仿真、多传感器同步和坐标对齐。
+
+从被动视频观测扩展到 Observation-Action Trajectory，介绍 Episode、Robot State、Action、Reward 和 Future Observation。分析 Teleoperation、Simulation、自主数据采集、多传感器同步、坐标系转换及多视角数据。结合 Open X-Embodiment、LeRobot 和 Cosmos，介绍真实世界、仿真及生成式世界模型的数据构造。
+
+## 章节定位与写作思路
+
 **我建议将 5.4 的核心定位为「多模态数据的组成、数据流与学习关系构造」，而不是多模态数据清洗，也不是多模态模型原理。**
 
 经过前面 5.1 的重新划分，这一节应该重点解决三个技术问题：
@@ -702,55 +748,6 @@ Cosmos Lab+1
 
 这样才能在不强行统一模型架构的情况下，建立统一的数据工程数学认知。
 
-## 重点研究资料
-
-这次建议围绕具体数据格式、数据构造方法和工程实现选择核心参考资料，而不是依据模型排行榜选择模型。
-
-| 参考资料                                                                                                         | 写作重点                |
-| ------------------------------------------------------------------------------------------------------------ | ------------------- |
-| [MINT-1T](https://github.com/mlfoundations/MINT-1T?utm_source=chatgpt.com)                                   | 交错图文文档、海量图文序列       |
-| [Qwen2.5-VL](https://arxiv.org/abs/2502.13923?utm_source=chatgpt.com)                                        | 动态分辨率、动态 FPS、时间定位   |
-| [Qwen2.5-Omni](https://arxiv.org/abs/2503.20215?utm_source=chatgpt.com)                                      | 音视频时间对齐、原生全模态数据流    |
-| [Qwen-Image-2.0](https://arxiv.org/abs/2605.10730?utm_source=chatgpt.com)                                    | 图像生成、编辑与多任务数据       |
-| [Wan](https://arxiv.org/abs/2503.20314?utm_source=chatgpt.com)                                               | 视频生成、图生视频与视频编辑      |
-| [SongPrep](https://github.com/tencent-ailab/songprep?utm_source=chatgpt.com)                                 | 完整歌曲的曲式、歌词和时间戳      |
-| [Open X-Embodiment](https://robotic-transformer-x.github.io/?utm_source=chatgpt.com)                         | 跨机器人轨迹数据            |
-| [LeRobotDataset v3](https://huggingface.co/docs/lerobot/main/lerobot-dataset-v3?utm_source=chatgpt.com)      | Episode、传感器数据、视频及索引 |
-| [Cosmos-Predict2.5](https://research.nvidia.com/labs/cosmos-lab/cosmos-predict2.5/?utm_source=chatgpt.com)   | 物理世界视频与动作条件数据       |
-| [Cosmos-Transfer2.5](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/?utm_source=chatgpt.com) | 仿真条件与多模态可控合成        |
-
-其中，有三个公开项目尤其值得在正文中引用实际的数据规模和实现方式。
-
-MINT-1T 文本规模
-
-**1T**
-
-Text Tokens
-
-MINT-1T 图像规模
-
-**3.4B**
-
-Images
-
-Cosmos-Predict2.5
-
-**200M**
-
-预训练视频片段
-
-LeRobotDataset v3
-
-**Episode-aware**
-
-统一组织多摄像头视频与传感器运动信号
-
-数据规模及技术特点来自项目公开资料，不代表不同数据集之间可以直接比较。
-
-GitHub+2
-
-这些项目比单纯罗列各类多模态数据集更加有参考价值，因为它们覆盖了从互联网图文数据、视频数据到物理世界轨迹数据的不同组织方式。
-
 ## 与其他章节的边界
 
 | 章节               | 应该负责的内容                     | 5.4 不重复展开                |
@@ -770,34 +767,46 @@ GitHub+2
 
 两者并不重复。
 
-## 写作提纲速览
+## REFERENCE 资料与阅读定位
 
-下面这份可以作为后续 `reference.md` 规划的基础。
+- **开源项目** [MINT-1T](<https://github.com/mlfoundations/MINT-1T?utm_source=chatgpt.com>) — 原文对应：交错图文文档、海量图文序列。MINT-1T 文本规模。Text Tokens。MINT-1T 图像规模。
 
-**大纲范围**　多模态数据的组成、表示与数据流；图文配对、区域标注、交错文档与空间采样；视频时空结构、动态帧率与事件采样；音频、语音与音乐数据的时间组织；跨模态语义、空间和时间对齐；面向理解、生成、编辑及原生全模态交互的训练样本构造；物理世界数据、Observation-Action Trajectory、Teleoperation、Simulation Data、多传感器同步与空间坐标一致性。
+- **原始论文** [Qwen2.5-VL](<https://arxiv.org/abs/2502.13923?utm_source=chatgpt.com>) — 原文对应：动态分辨率、动态 FPS、时间定位。
 
-**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为多模态理解侧的系统分析案例，同时采用独立的视频生成、音乐生成和物理世界模型的数据表示。统一计算 Raw Data Size、Sampling Ratio、Token/Latent Budget、Alignment Error 与 Sample Structure。
+- **原始论文** [Qwen2.5-Omni](<https://arxiv.org/abs/2503.20215?utm_source=chatgpt.com>) — 原文对应：音视频时间对齐、原生全模态数据流。
 
-### 多模态数据组成与数据流
+- **原始论文** [Qwen-Image-2.0](<https://arxiv.org/abs/2605.10730?utm_source=chatgpt.com>) — 原文对应：图像生成、编辑与多任务数据。
 
-从一维文本序列扩展到图文 Pair、编辑 Triplet、Interleaved Sequence、Synchronized Streams、Multi-view 和 Observation-Action Trajectory。介绍原始媒体、解码数据、采样数据、模型 Token 和连续 Latent 等不同表示层次，建立统一的多模态数据结构。
+- **原始论文** [Wan](<https://arxiv.org/abs/2503.20314?utm_source=chatgpt.com>) — 原文对应：视频生成、图生视频与视频编辑。
 
-### 图像与交错文档数据
+- **开源项目** [SongPrep](<https://github.com/tencent-ailab/songprep?utm_source=chatgpt.com>) — 原文对应：完整歌曲的曲式、歌词和时间戳。
 
-结合 Image-Text Pair、Region-Text、Grounding、OCR 与空间标注，介绍图像和文本之间的关联关系。分析固定分辨率、动态分辨率、Tiling 和 Crop 的空间采样机制，计算视觉 Token Budget。以 OBELICS、MINT-1T 和 Qwen-VL 为例介绍交错图文文档及阅读顺序的组织。
+- **技术资料** [Open X-Embodiment](<https://robotic-transformer-x.github.io/?utm_source=chatgpt.com>) — 原文对应：跨机器人轨迹数据。
 
-### 视频与时空数据
+- **官方文档** [LeRobotDataset v3](<https://huggingface.co/docs/lerobot/main/lerobot-dataset-v3?utm_source=chatgpt.com>) — 原文对应：Episode、传感器数据、视频及索引。
 
-介绍 Video、Shot、Clip、Frame 等数据粒度，分析均匀采样、运动感知采样、事件感知采样及动态 FPS。比较视频理解与视频生成的数据需求，建立视频时长、分辨率、采样帧率、Visual Tokens 和 Video Latent 的数学关系。
+- **官方技术资料** [Cosmos-Predict2.5](<https://research.nvidia.com/labs/cosmos-lab/cosmos-predict2.5/?utm_source=chatgpt.com>) — 原文对应：物理世界视频与动作条件数据。Cosmos-Predict2.5。
 
-### 音频与音乐数据
+- **官方技术资料** [Cosmos-Transfer2.5](<https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/?utm_source=chatgpt.com>) — 原文对应：仿真条件与多模态可控合成。
 
-介绍 Waveform、Spectrogram、Audio Features 和 Codec Tokens 等数据表示，分析音频采样率、时间窗口和数据规模。以语音、音效和完整歌曲为案例，介绍语音文本时间对齐、说话人、歌词、节奏、曲式、和弦及音轨的数据组成。
+- **原始论文** [Laurençon 等，OBELICS: An Open Web-Scale Filtered Dataset of Interleaved Image-Text Documents（NeurIPS 2023）](<https://arxiv.org/html/2306.16527>) — §3.2–3.4，重点看 Node-level Image Filtering 和 Document-level Filtering。查网页解析、互文图文顺序、文档与图像过滤，以及图像与文本的匹配粒度。
 
-### 跨模态对齐与生成数据构造
+- **原始论文** [Bain 等，Frozen in Time: A Joint Video and Image Encoder for End-to-End Retrieval（ICCV 2021）](<https://arxiv.org/pdf/2104.00650#page=9>) — 附录的 Datasets 段及 WebVid-2M 介绍。定位 WebVid-2M 数据来源、视频与弱文本配对及抽帧设置，区分数据对齐质量和模型训练采样。
 
-建立语义、空间、时间及动作结果关联的统一认知。比较多模态理解、图像生成、图像编辑、视频生成、视频编辑、音乐生成和可控生成的条件与目标关系。分析多模态合成样本的一致性约束，以及 Omni 模型中的音视频同步、交错输入输出和流式交互数据。
+- **官方数据文档** [Hugging Face LeRobot，LeRobotDataset v3.0](<https://huggingface.co/docs/lerobot/lerobot-dataset-v3>) — 「Format design」与「Directory layout (simplified)」。按 Features、File Structure 与读写示例定位帧、视频、观测、动作与 Episode 的索引关系。LeRobotDataset v3。Episode-aware。统一组织多摄像头视频与传感器运动信号。
 
-### 物理世界与具身数据
+- **原始论文** [Walke 等，BridgeData V2: A Dataset for Robot Learning at Scale（CoRL 2023）](<https://arxiv.org/html/2308.12952>) — 数据采集方法与遥操作来源。查机器人轨迹、遥操作及任务覆盖，核对观测和动作记录在同一轨迹的组织方式。
 
-从被动视频观测扩展到 Observation-Action Trajectory，介绍 Episode、Robot State、Action、Reward 和 Future Observation。分析 Teleoperation、Simulation、自主数据采集、多传感器同步、坐标系转换及多视角数据。结合 Open X-Embodiment、LeRobot 和 Cosmos，介绍真实世界、仿真及生成式世界模型的数据构造。
+- **原文图源** [What is an Aloha Machine Learning Research Kit?](<https://images.openai.com/static-rsc-4/_eiJFIpcrv8z-lpBoo6hztUEOLNBM-rCWBxgNH9G3dZ1KpwrhdrRSzILGUSFq2jUykYaWdjTHNthgueedBW8HUiJLVxKd1H5kz8TKF3C_bIuJ5nV8H_edEQc3CCCedPfGh-i1oxuuJXv4g4Qwnlg1fdiYvLpb_wBb14_R5gAeyk?purpose=inline>) — 原文「物理世界数据如何获得？」中的图源或展示入口。
+
+- **原文图源** [Isaac Sim - Robotics Simulation and Synthetic Data Generation | NVIDIA Developer](<https://images.openai.com/static-rsc-4/mLKeKqnHKV60wwmd5b_01iu4f5_ULZzCF9_KhpeFXapw5ileDs9PUQFnkhy3aMBCiYs8k_9GSZCVp1v-AYGdSDF7nWVs8KLkoLMSGzRZrivM9EzUEXlvdXu5yZS7l15U0V7DAPvSbwup1iUek-OHWSZcy5-0y3pobb6e5enWxyU?purpose=inline>) — 原文「物理世界数据如何获得？」中的图源或展示入口。
+
+- **原文图源** [Multi-Task Robotic Reinforcement Learning at Scale](<https://images.openai.com/static-rsc-4/wd80tWPJgnAjiM-lFlcKwVM8s1U5k0mm4-QHaLNcpHMztMaMTRdNCkMMghVliaGPA7S9v9W-FHZEQz88vlOYxC2RAGSJYUh5MJBZAQbAygSOR8ootnTJzkwTf310PbqMJXFW4A60yEQVsbuM3RgBjTlrds56CMDw2PafB_ljYMA?purpose=inline>) — 原文「物理世界数据如何获得？」中的图源或展示入口。
+
+- **原文图源** [Singer-songwriter Paula Mattheus for Seat :: Behance](<https://images.openai.com/static-rsc-4/ySJ615Cj8Ih2lEqyT97c19ZESrxT1SGwTvZE-DoeJQm5wnGFXCBGYVxTcEMOzc9yfJ_GhrHM_P19q-fEoDxGxVR3JUCBUKTh2-W7niL6sTNYGzRhleVTQegWB1AGSMzWEHDIokAIZXeyCF6WDSZKexpguPxWaBTREoHI4aulif8?purpose=inline>) — 原文「整篇文章的贯穿案例设计」中的图源或展示入口。
+
+- **原文图源** [ICML Poster Pre-training Auto-regressive Robotic Models with 4D Representations](<https://images.openai.com/static-rsc-4/xLojvoWT3LWSJNXAyYIb6NNOz1-n2eqlfe2BbK7rC3cENlNAmykZNjHy6Il9mXaZlLPQvtI1a0aSggTkAI_tjWvTeBRwHkBTkC_yV8dUj2fQeSVpdwz6i_uGZ3hj4UdLV_ZwgciiiThHTOd_zyLJLyIQwvhRKHYAwZgyyC1TLiM?purpose=inline>) — 原文「整篇文章的贯穿案例设计」中的图源或展示入口。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 这次建议围绕具体数据格式、数据构造方法和工程实现选择核心参考资料，而不是依据模型排行榜选择模型。 数据规模及技术特点来自项目公开资料，不代表不同数据集之间可以直接比较。 这些项目比单纯罗列各类多模态数据集更加有参考价值，因为它们覆盖了从互联网图文数据、视频数据到物理世界轨迹数据的不同组织方式。
+
+- **编写说明** [图表与引用说明](#目录大纲) — 其中，有三个公开项目尤其值得在正文中引用实际的数据规模和实现方式。

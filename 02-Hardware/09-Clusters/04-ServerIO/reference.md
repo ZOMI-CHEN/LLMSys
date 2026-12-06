@@ -2,7 +2,7 @@
 
 # 9.4 AI 服务器与 IO
 
-**大纲范围**　CPU、GPU/NPU、NIC、DPU；Host 与加速器协同、PCIe Root Complex、PCIe Switch、NUMA、GPU-NIC Affinity；Host DRAM、SOCAMM、CXL Memory Expansion；硬件拓扑、Host 内存路径与数据通路
+**大纲范围**　CPU、GPU/NPU、NIC、DPU；Host 与NPU协同、PCIe Root Complex、PCIe Switch、NUMA、GPU-NIC Affinity；Host DRAM、SOCAMM、CXL Memory Expansion；硬件拓扑、Host 内存路径与数据通路
 
 ## GPU 服务器硬件与 IO
 

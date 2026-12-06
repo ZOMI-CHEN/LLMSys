@@ -2,6 +2,143 @@
 
 # 5.2 训练数据
 
+## 目录大纲
+
+**大纲范围**　端到端训练数据生命周期；预训练文本、多模态、生成模型与世界模型数据；中间训练与能力强化数据；监督微调、推理与 Agent 冷启动数据；强化学习任务、Rollout、Reward、Experience、Preference 与交互环境；拒绝采样、数据回流、专家蒸馏与 On-policy Distillation；数据配比、动态调度、采样、序列组织与批构造；训练数据规模、监督效率及系统成本仿真。
+
+**贯穿模型写作切入点**　使用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 建立统一训练数据账本，跟踪 Pre-training、Mid-training、Cold-start SFT、Reasoning RL、Mixed SFT、Agentic RL 和 Distillation 各阶段的数据规模、Token 预算、监督信号、Rollout 数量及计算成本。使用代码仓库任务和机器人视频任务作为贯穿数据实例，结合多模态、Diffusion、语音生成和世界模型的不同学习目标展开。
+
+下面是完整的章节规划，可以作为下一步编写 `reference.md` 的基础。
+
+**核心技术问题**　从数据管道生产的数据资产出发，如何针对不同学习目标和训练阶段构造、组织、调度及消费训练数据，并通过模型与环境交互持续产生新的有效学习信号。
+
+### 训练数据生命周期
+
+用同一份数据账本关联数据资产、训练样本、监督信号与模型能力阶段。
+
+- 5.1 数据 Pipeline 输出与训练数据输入。
+- 数据资产、训练样本、学习目标与监督信号。
+- Document、Sample、Pair、Task、Trajectory 与 Episode。
+- 静态 Dataset 与动态训练数据。
+- 端到端训练阶段与数据流转关系。
+- 不同模型架构的训练数据生命周期。
+
+### 预训练数据
+
+比较文本与多模态原始数据如何分别形成基础知识、表示与生成目标。
+
+- 通用文本、代码、数学、科学与多语言数据。
+- Document-level、Repository-level、FIM 数据。
+- 图文对、Interleaved Multimodal Data。
+- 视频时序数据、语音与音文对齐。
+- Diffusion 条件数据、Caption、Re-captioning。
+- JEPA 预测目标、世界模型观测与状态数据。
+- 唯一数据规模、实际训练 Token 与计算预算。
+- FineWeb、Dolma、DataComp-LM 等技术案例。
+
+### 中间训练数据
+
+说明如何在 Mid-training 中为长上下文、推理与 Agent 能力建立先验。
+
+- Pre-training、Continued Pre-training、Mid-training 与 Annealing 的关系。
+- 长上下文、完整代码仓库与跨文档依赖。
+- 数学、代码、科学及高质量推理数据。
+- Agent 工具使用与交互行为先验。
+- 多模态对齐、动作数据与时空能力强化。
+- 训练分布迁移、能力保持与后训练准备。
+- Olmo 3、GLM-5、Agentic Mid-training 等技术案例。
+
+### 监督微调与冷启动数据
+
+对照示范与冷启动轨迹对初始行为和后续采样分布的影响。
+
+- Instruction-Response、单轮与多轮 Conversation Data。
+- Chat Template、Input IDs、Labels、Loss Mask。
+- 通用 SFT 与 Reasoning Cold-start Data。
+- CoT、Long-CoT、Short-CoT、Non-thinking 数据。
+- 人工示范、教师轨迹、验证及冷启动数据筛选。
+- Tool Calling 与 Agent Cold-start Trajectory。
+- 多模态指令、图像视频编辑与语音对话数据。
+- 冷启动数据与 RL 初始策略、任务成功率的关系。
+
+### 强化学习与交互数据
+
+从环境交互回溯任务、Rollout、Reward、Experience 与 Preference 的产生路径。
+
+- RL Task Data、Rollout Data、Reward Data 与 Experience Data。
+- RLHF、Preference Pair、Reward Model Dataset。
+- RLVR、可验证任务、Verifier 与规则奖励。
+- Outcome Reward、Process Reward 与多目标奖励。
+- Reasoning Rollout、Group Sampling 与 Experience Batch。
+- Difficulty-aware Sampling、Pass Rate Filtering、DAPO Dynamic Sampling。
+- Agentic RL、Environment Snapshot、Tool Schema 与 Execution Logs。
+- Observation、Action、Reward、Termination 与 Action Mask。
+- 多模态 RL、生成模型偏好与环境反馈数据。
+- 异步 RL、Policy Version、Behavior Logprob 与数据时效性。
+
+### 数据回流与蒸馏
+
+追踪离线和在线蒸馏、拒绝采样及数据回流如何进入下一轮训练。
+
+- DeepSeek-R1 的完整四阶段后训练数据流。
+- RL Rollout 转化为静态 SFT 数据。
+- Rejection Sampling、正确性验证与数据选择。
+- Reasoning Data 与 General Instruction Data 混合。
+- Thinking Mode Fusion 与通用能力保持。
+- Specialist Distillation 与多专家能力整合。
+- Offline Distillation 与 On-policy Distillation 的数据差异。
+- 数据回流、版本管理与训练阶段间的数据复用。
+
+### 数据配比与动态调度
+
+在领域配比账本上区分重复采样、数据量和学习目标。
+
+- Domain Mixing、Modality Mixing、Task Mixing 与 Difficulty Mixing。
+- Sampling Weight、Temperature Sampling 与 Data Repetition。
+- DoReMi、Proxy Model、Excess Loss 与 Group DRO。
+- RegMix、Data Mixing Laws、RegMix-D。
+- Curriculum、Annealing 与 Adaptive Mixing。
+- 预训练、中间训练及后训练的分阶段数据配比。
+- RL 任务难度与奖励差异驱动的数据选择。
+- 多模态 Sample、Token、Compute 与 Task Ratio。
+
+### 数据采样与批构造
+
+追踪采样、Shuffle、序列打包及 Batch 构造如何改变可用监督。
+
+- Sampling、Shuffle、Sharding 与分布式数据访问。
+- Document Index、Sample Index、Shuffle Index。
+- Truncation、Padding、Sequence Packing 与 Bin Packing。
+- Loss Mask、Action Mask、Position IDs 与序列边界。
+- Padding-free、Variable-length Attention。
+- Token-based Batching、Dynamic Batching 与 Length Bucketing。
+- Resolution Bucketing、Duration Bucketing 与多模态批构造。
+- RL Experience Batch、变长 Rollout 与计算负载均衡。
+- Megatron-LM、Hugging Face TRL 的工程实现。
+
+### 训练数据建模与仿真
+
+把 Token 预算、监督效率和训练计算成本放在同一生命周期中比较。
+
+- LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 的统一训练数据账本。
+- 预训练、中间训练数据配比与重复曝光仿真。
+- SFT 与 Agent 数据的有效监督 Token 分析。
+- RL Task 难度、Rollout Group Size、奖励差异与数据生成成本。
+- Sequence Packing、Token Budget 与多模态批构造效率。
+- Dense 与 MoE 模型的数据消费成本和系统资源分析。
+
+**章节边界**
+
+5.1 负责原始数据采集、解析、清洗、去重、质量过滤和数据资产生产。
+
+5.2 负责从数据资产到模型训练的完整数据生命周期，包括各阶段训练数据构造、数据消费、RL 动态数据及数据回流。
+
+5.4 建议集中介绍合成数据生产、自我对话、自举学习、自我博弈、动态任务生成、模型退化及数据反馈闭环，重点展开数据生成算法，不再重复介绍 SFT 和 RL 的基本数据结构。
+
+第三章负责 SFT、DPO、GRPO、Reasoning RL、Agentic RL、蒸馏等具体学习算法及数学推导。后续训练系统章节负责分布式训练、Rollout Infrastructure、环境调度与计算优化。
+
+## 章节定位与写作思路
+
 我认为 5.2 应该围绕一个核心技术问题展开：
 
 > **从原始数据资产出发，大模型如何在不同训练阶段构造、组织、调度和消费训练数据，并通过模型自身的能力演进持续产生新的学习信号？**
@@ -33,22 +170,6 @@
 特别需要讲清楚的是，预训练数据通常是提前准备的，但到了强化学习阶段，模型正在参与数据生产。训练数据与模型参数更新之间出现了反馈依赖。
 
 因此，训练数据不仅是一个 Dataset，也可能是一个不断运行的 Data Generation System。
-
-## 推荐最终章节结构
-
-这次不再按照单纯的数据类别组织，而是按照训练生命周期组织，最后将各阶段共用的数据工程技术进行统一。
-
-| 小节 | 推荐标题       | 核心问题 |
-| -- | ---------- | ------------------------ |
-| 01 | 训练数据生命周期   | 数据如何贯穿模型能力形成过程 |
-| 02 | 预训练数据      | 如何建立基础知识与多模态能力 |
-| 03 | 中间训练数据     | 如何为长上下文、推理和 Agent 能力建立先验 |
-| 04 | 监督微调与冷启动数据 | 如何建立模型初始行为和 RL 起点 |
-| 05 | 强化学习与交互数据  | 如何在训练过程中动态产生学习信号 |
-| 06 | 数据回流与蒸馏    | 如何将 RL 获得的能力沉淀为新的训练数据 |
-| 07 | 数据配比与动态调度  | 不同数据在不同阶段应该学习多少 |
-| 08 | 数据采样与批构造   | 如何高效地将数据转化为训练张量 |
-| 09 | 训练数据建模与仿真  | 数据规模、学习信号和系统成本如何量化 |
 
 我刻意增加了 Mid-training、Cold-start Data、RL Data、Data Recycling 四个技术重点。
 
@@ -1129,156 +1250,6 @@ Cosmos 3 则可以作为世界模型的独立技术案例，其公开资料明�
 
 NVIDIA Newsroom
 
-## 核心 Reference 规划
-
-我建议参考资料不再按照数据集分类搜集，而是按照训练阶段和对应技术问题搜集。
-
-以下是本次推荐的核心文献池。
-
-| 技术资料                                                                                                     | 年份        | 阅读与写作重点                 |
-| -------------------------------------------------------------------------------------------------------- | --------- | ----------------------- |
-| [Stanford CS336](https://cs336.stanford.edu/?utm_source=chatgpt.com)                                     | 2025      | 数据、Scaling Laws、训练流程    |
-| [Chinchilla](https://arxiv.org/abs/2203.15556?utm_source=chatgpt.com)                                    | 2022      | 参数量、数据量与计算预算            |
-| [FineWeb](https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1?utm_source=chatgpt.com)        | 2024      | 预训练数据构建与质量实验            |
-| [DataComp-LM](https://arxiv.org/abs/2406.11794?utm_source=chatgpt.com)                                   | 2024      | 固定训练预算的数据实验             |
-| [DoReMi](https://arxiv.org/abs/2305.10429?utm_source=chatgpt.com)                                        | 2023      | 数据域权重优化                 |
-| [RegMix](https://arxiv.org/abs/2407.01492?utm_source=chatgpt.com)                                        | 2024–2025 | 配比预测与代理实验               |
-| [RegMix-D](https://arxiv.org/abs/2606.18663?utm_source=chatgpt.com)                                      | 2026      | 动态数据配比                  |
-| [Olmo 3 Model Flow](https://allenai.org/blog/olmo3?utm_source=chatgpt.com)                               | 2025      | 完整训练生命周期                |
-| [Priming Base Models for Agentic Post-Training](https://arxiv.org/abs/2610.22019?utm_source=chatgpt.com) | 2026      | Agent Mid-training 数据设计 |
-| [DeepSeek-R1](https://arxiv.org/html/2501.12948v1?utm_source=chatgpt.com)                                | 2025      | **重点阅读 2.3、2.4 节**      |
-| [Qwen3 Technical Report](https://arxiv.org/html/2505.09388?utm_source=chatgpt.com)                       | 2025      | **重点阅读第 3、4 节**         |
-| [DAPO](https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com)                                          | 2025      | Dynamic Sampling、可验证任务  |
-| [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556?utm_source=chatgpt.com)                                 | 2025      | 专家蒸馏与 Agent 任务合成        |
-| [Kimi K2](https://arxiv.org/abs/2507.20534?utm_source=chatgpt.com)                                       | 2025      | Agent 数据与联合 RL          |
-| [GLM-5](https://arxiv.org/abs/2602.15763?utm_source=chatgpt.com)                                         | 2026      | Agentic RL 与异步训练        |
-| [Kimi K2.5](https://arxiv.org/abs/2602.02276?utm_source=chatgpt.com)                                     | 2026      | 联合视觉语言训练                |
-| [Qwen3.5-Omni](https://arxiv.org/abs/2604.15804?utm_source=chatgpt.com)                                  | 2026      | 全模态数据与时序对齐              |
-| [NVIDIA Cosmos 3](https://research.nvidia.com/labs/cosmos-lab/cosmos3/?utm_source=chatgpt.com)           | 2026      | 世界模型与动作数据               |
-| [Megatron Core Dataset](https://docs.nvidia.com/megatron/api-guide/core/datasets?utm_source=chatgpt.com) | 持续更新      | 数据索引、Shuffle、Batch      |
-| [Hugging Face TRL](https://huggingface.co/docs/trl/?utm_source=chatgpt.com)                              | 持续更新      | SFT、RL 数据格式及训练实现        |
-
-其中我建议选取 **DeepSeek-R1、Olmo 3、Qwen3、Kimi K2.5、Cosmos 3** 作为五个主要模型案例，其他模型和论文用于补充具体技术。
-
-这样不会导致正文变成模型技术报告的简单罗列。
-
-## 写作提纲速览
-
-下面是完整的章节规划，可以作为下一步编写 `reference.md` 的基础。
-
-**大纲范围**　端到端训练数据生命周期；预训练文本、多模态、生成模型与世界模型数据；中间训练与能力强化数据；监督微调、推理与 Agent 冷启动数据；强化学习任务、Rollout、Reward、Experience、Preference 与交互环境；拒绝采样、数据回流、专家蒸馏与 On-policy Distillation；数据配比、动态调度、采样、序列组织与批构造；训练数据规模、监督效率及系统成本仿真。
-
-**核心技术问题**　从数据管道生产的数据资产出发，如何针对不同学习目标和训练阶段构造、组织、调度及消费训练数据，并通过模型与环境交互持续产生新的有效学习信号。
-
-**贯穿模型写作切入点**　使用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 建立统一训练数据账本，跟踪 Pre-training、Mid-training、Cold-start SFT、Reasoning RL、Mixed SFT、Agentic RL 和 Distillation 各阶段的数据规模、Token 预算、监督信号、Rollout 数量及计算成本。使用代码仓库任务和机器人视频任务作为贯穿数据实例，结合多模态、Diffusion、语音生成和世界模型的不同学习目标展开。
-
-### 训练数据生命周期
-
-- 5.1 数据 Pipeline 输出与训练数据输入。
-- 数据资产、训练样本、学习目标与监督信号。
-- Document、Sample、Pair、Task、Trajectory 与 Episode。
-- 静态 Dataset 与动态训练数据。
-- 端到端训练阶段与数据流转关系。
-- 不同模型架构的训练数据生命周期。
-
-### 预训练数据
-
-- 通用文本、代码、数学、科学与多语言数据。
-- Document-level、Repository-level、FIM 数据。
-- 图文对、Interleaved Multimodal Data。
-- 视频时序数据、语音与音文对齐。
-- Diffusion 条件数据、Caption、Re-captioning。
-- JEPA 预测目标、世界模型观测与状态数据。
-- 唯一数据规模、实际训练 Token 与计算预算。
-- FineWeb、Dolma、DataComp-LM 等技术案例。
-
-### 中间训练数据
-
-- Pre-training、Continued Pre-training、Mid-training 与 Annealing 的关系。
-- 长上下文、完整代码仓库与跨文档依赖。
-- 数学、代码、科学及高质量推理数据。
-- Agent 工具使用与交互行为先验。
-- 多模态对齐、动作数据与时空能力强化。
-- 训练分布迁移、能力保持与后训练准备。
-- Olmo 3、GLM-5、Agentic Mid-training 等技术案例。
-
-### 监督微调与冷启动数据
-
-- Instruction-Response、单轮与多轮 Conversation Data。
-- Chat Template、Input IDs、Labels、Loss Mask。
-- 通用 SFT 与 Reasoning Cold-start Data。
-- CoT、Long-CoT、Short-CoT、Non-thinking 数据。
-- 人工示范、教师轨迹、验证及冷启动数据筛选。
-- Tool Calling 与 Agent Cold-start Trajectory。
-- 多模态指令、图像视频编辑与语音对话数据。
-- 冷启动数据与 RL 初始策略、任务成功率的关系。
-
-### 强化学习与交互数据
-
-- RL Task Data、Rollout Data、Reward Data 与 Experience Data。
-- RLHF、Preference Pair、Reward Model Dataset。
-- RLVR、可验证任务、Verifier 与规则奖励。
-- Outcome Reward、Process Reward 与多目标奖励。
-- Reasoning Rollout、Group Sampling 与 Experience Batch。
-- Difficulty-aware Sampling、Pass Rate Filtering、DAPO Dynamic Sampling。
-- Agentic RL、Environment Snapshot、Tool Schema 与 Execution Logs。
-- Observation、Action、Reward、Termination 与 Action Mask。
-- 多模态 RL、生成模型偏好与环境反馈数据。
-- 异步 RL、Policy Version、Behavior Logprob 与数据时效性。
-
-### 数据回流与蒸馏
-
-- DeepSeek-R1 的完整四阶段后训练数据流。
-- RL Rollout 转化为静态 SFT 数据。
-- Rejection Sampling、正确性验证与数据选择。
-- Reasoning Data 与 General Instruction Data 混合。
-- Thinking Mode Fusion 与通用能力保持。
-- Specialist Distillation 与多专家能力整合。
-- Offline Distillation 与 On-policy Distillation 的数据差异。
-- 数据回流、版本管理与训练阶段间的数据复用。
-
-### 数据配比与动态调度
-
-- Domain Mixing、Modality Mixing、Task Mixing 与 Difficulty Mixing。
-- Sampling Weight、Temperature Sampling 与 Data Repetition。
-- DoReMi、Proxy Model、Excess Loss 与 Group DRO。
-- RegMix、Data Mixing Laws、RegMix-D。
-- Curriculum、Annealing 与 Adaptive Mixing。
-- 预训练、中间训练及后训练的分阶段数据配比。
-- RL 任务难度与奖励差异驱动的数据选择。
-- 多模态 Sample、Token、Compute 与 Task Ratio。
-
-### 数据采样与批构造
-
-- Sampling、Shuffle、Sharding 与分布式数据访问。
-- Document Index、Sample Index、Shuffle Index。
-- Truncation、Padding、Sequence Packing 与 Bin Packing。
-- Loss Mask、Action Mask、Position IDs 与序列边界。
-- Padding-free、Variable-length Attention。
-- Token-based Batching、Dynamic Batching 与 Length Bucketing。
-- Resolution Bucketing、Duration Bucketing 与多模态批构造。
-- RL Experience Batch、变长 Rollout 与计算负载均衡。
-- Megatron-LM、Hugging Face TRL 的工程实现。
-
-### 训练数据建模与仿真
-
-- LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 的统一训练数据账本。
-- 预训练、中间训练数据配比与重复曝光仿真。
-- SFT 与 Agent 数据的有效监督 Token 分析。
-- RL Task 难度、Rollout Group Size、奖励差异与数据生成成本。
-- Sequence Packing、Token Budget 与多模态批构造效率。
-- Dense 与 MoE 模型的数据消费成本和系统资源分析。
-
-**章节边界**
-
-5.1 负责原始数据采集、解析、清洗、去重、质量过滤和数据资产生产。
-
-5.2 负责从数据资产到模型训练的完整数据生命周期，包括各阶段训练数据构造、数据消费、RL 动态数据及数据回流。
-
-5.4 建议集中介绍合成数据生产、自我对话、自举学习、自我博弈、动态任务生成、模型退化及数据反馈闭环，重点展开数据生成算法，不再重复介绍 SFT 和 RL 的基本数据结构。
-
-第三章负责 SFT、DPO、GRPO、Reasoning RL、Agentic RL、蒸馏等具体学习算法及数学推导。后续训练系统章节负责分布式训练、Rollout Infrastructure、环境调度与计算优化。
-
 ## 本节学习目标
 
 第一代：以数据集为中心
@@ -1301,3 +1272,55 @@ NVIDIA Newsroom
 我认为 V3.0 真正值得保留的核心，是将**数据流、模型流、训练流和计算流**统一在一个框架下。
 
 5.2 不应该只是告诉读者大模型训练使用了哪些数据，而应该告诉读者，一个具备推理、生成、理解与交互能力的大模型，究竟是怎样通过不同阶段的数据学习和反馈闭环逐步训练出来的。
+
+## REFERENCE 资料与阅读定位
+
+- **课程与研究资料** [Stanford CS336](<https://cs336.stanford.edu/?utm_source=chatgpt.com>) — 原文对应：2025；数据、Scaling Laws、训练流程。
+
+- **原始论文** [Chinchilla](<https://arxiv.org/abs/2203.15556?utm_source=chatgpt.com>) — 原文对应：2022；参数量、数据量与计算预算。
+
+- **技术资料** [FineWeb](<https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1?utm_source=chatgpt.com>) — 原文对应：2024；预训练数据构建与质量实验。
+
+- **原始论文** [DataComp-LM](<https://arxiv.org/abs/2406.11794?utm_source=chatgpt.com>) — 原文对应：2024；固定训练预算的数据实验。
+
+- **原始论文** [Xie 等，DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining（NeurIPS 2023）](<https://arxiv.org/html/2305.10429>) — 方法段的 excess loss、代理训练和主语料重采样。读代理模型、参考模型与域的 excess loss，追踪域权重更新与主训练重采样之间的接口。
+
+- **原始论文** [Liu 等，RegMix: Data Mixture as Regression for Language Model Pre-training（2024）](<https://arxiv.org/html/2407.01492>) — §3 和图 3，重点是 §3.3「Simulate and predict」。查小模型的数据混合实验、回归预测和大模型验证；记录预算及可比较指标。
+
+- **原始论文** [RegMix-D](<https://arxiv.org/abs/2606.18663?utm_source=chatgpt.com>) — 原文对应：2026；动态数据配比。
+
+- **官方技术资料** [Olmo 3 Model Flow](<https://allenai.org/blog/olmo3?utm_source=chatgpt.com>) — 原文对应：2025；完整训练生命周期。
+
+- **原始论文** [Priming Base Models for Agentic Post-Training](<https://arxiv.org/abs/2610.22019?utm_source=chatgpt.com>) — 原文对应：2026；Agent Mid-training 数据设计。
+
+- **原始论文** [DeepSeek-AI，DeepSeek-R1（2025）](<https://arxiv.org/html/2501.12948>) — §3「DeepSeek-R1」的四阶段流程。按冷启动、推理 RL、拒绝采样后的 SFT 与再 RL 定位数据进入各阶段的时点，区分原始语料和模型生成轨迹。
+
+- **原始论文** [Qwen3 Technical Report](<https://arxiv.org/html/2505.09388?utm_source=chatgpt.com>) — 原文对应：2025；重点阅读第 3、4 节。
+
+- **原始论文** [DAPO](<https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com>) — 原文对应：2025；Dynamic Sampling、可验证任务。
+
+- **原始论文** [DeepSeek-V3.2](<https://arxiv.org/abs/2512.02556?utm_source=chatgpt.com>) — 原文对应：2025；专家蒸馏与 Agent 任务合成。
+
+- **原始论文** [Kimi K2](<https://arxiv.org/abs/2507.20534?utm_source=chatgpt.com>) — 原文对应：2025；Agent 数据与联合 RL。
+
+- **原始论文** [GLM-5](<https://arxiv.org/abs/2602.15763?utm_source=chatgpt.com>) — 原文对应：2026；Agentic RL 与异步训练。
+
+- **原始论文** [Kimi K2.5](<https://arxiv.org/abs/2602.02276?utm_source=chatgpt.com>) — 原文对应：2026；联合视觉语言训练。
+
+- **原始论文** [Qwen3.5-Omni](<https://arxiv.org/abs/2604.15804?utm_source=chatgpt.com>) — 原文对应：2026；全模态数据与时序对齐。
+
+- **官方技术资料** [NVIDIA Cosmos 3](<https://research.nvidia.com/labs/cosmos-lab/cosmos3/?utm_source=chatgpt.com>) — 原文对应：2026；世界模型与动作数据。
+
+- **官方文档** [Megatron Core Dataset](<https://docs.nvidia.com/megatron/api-guide/core/datasets?utm_source=chatgpt.com>) — 原文对应：持续更新；数据索引、Shuffle、Batch。
+
+- **官方文档** [Hugging Face TRL](<https://huggingface.co/docs/trl/?utm_source=chatgpt.com>) — 原文对应：持续更新；SFT、RL 数据格式及训练实现。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「最新技术案例」中的图源或展示入口。
+
+- **同一资料的原文链接** [DoReMi](<https://arxiv.org/abs/2305.10429?utm_source=chatgpt.com>) — 原文对应：2023；数据域权重优化。
+
+- **同一资料的原文链接** [RegMix](<https://arxiv.org/abs/2407.01492?utm_source=chatgpt.com>) — 原文对应：2024–2025；配比预测与代理实验。
+
+- **同一资料的原文链接** [DeepSeek-R1](<https://arxiv.org/html/2501.12948v1?utm_source=chatgpt.com>) — 原文对应：2025；重点阅读 2.3、2.4 节。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 我建议参考资料不再按照数据集分类搜集，而是按照训练阶段和对应技术问题搜集。 其中我建议选取 DeepSeek-R1、Olmo 3、Qwen3、Kimi K2.5、Cosmos 3 作为五个主要模型案例，其他模型和论文用于补充具体技术。 这样不会导致正文变成模型技术报告的简单罗列。

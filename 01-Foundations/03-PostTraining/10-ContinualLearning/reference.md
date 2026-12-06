@@ -2,126 +2,11 @@
 
 # 3.10 持续学习与能力演进
 
-前面 3.1～3.9 解决的是一个基础大模型如何通过监督微调、偏好优化、强化学习、Agentic RL 和知识蒸馏获得新的能力。3.10 应该进一步回答一个更长期、更具有系统价值的问题：
+## 目录大纲
 
-**当大模型已经完成一轮训练并投入使用之后，如何持续获得新的知识、技能和推理能力，同时保持已有能力，并控制模型持续演进的计算成本？**
+**大纲范围**　覆盖持续预训练、持续后训练、自我改进、经验学习、测试时训练及系统闭环。
 
-面向 2028 年的《大模型系统》，我认为这一节不仅需要介绍持续预训练和灾难性遗忘，还应该覆盖自生成训练数据、自我改进、经验学习、测试时训练、持续强化学习，以及模型全生命周期的能力演进机制。
-
-## 2025—2026 年值得纳入的技术演进
-
-结合截至 2026 年 12 月 5 日检索到的研究，我认为持续学习正在从传统的 **Data-driven Learning（数据驱动学习）**，进一步发展到 **Experience-driven Learning（经验驱动学习）**。
-
-传统持续学习的重点是解决遗忘问题，而现在越来越多的研究开始关注学习信号从哪里来、模型能否主动学习，以及学习是否必须发生在离线训练阶段。
-
-图 1：持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系。
-
-![持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系](images/ScreenShot_2026-12-06_001521_548@2x.png)
-
-### 最新研究带来的三个重要变化
-
-**第一，持续学习不再只是新旧数据的混合训练。**
-
-2026 年的《Revisiting Replay and Gradient Alignment for Continual Pre-Training of Large Language Models》进一步研究了大规模跨语言持续预训练，说明 Replay 和梯度对齐仍然具有实际价值。这意味着传统持续学习并没有过时，而是在向大规模模型场景演进。
-
-[image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
-
-Proceedings of Machine Learning Research
-
-**第二，模型开始主动构建自己的学习任务。**
-
-NeurIPS 2025 的 Absolute Zero 通过模型自主提出任务、解决任务和可验证奖励，实现不依赖额外人工任务数据或蒸馏数据的推理训练。2026 年 ACL 的 CoEvolve 则进一步探索 Agent 与训练数据的协同演进。
-
-[image](https://www.google.com/s2/favicons?domain=https://papers.nips.cc\&sz=32)
-
-papers.nips.cc+1
-
-这类研究的意义不在于再提出一个 RL 算法，而是改变了后训练的数据供给机制。
-
-**第三，训练与推理之间的边界开始变得模糊。**
-
-2026 年 8 月的 Chain-of-Experience 探索如何通过测试阶段的交互经验持续改进模型表现；2026 年 10 月的 ASCENT 则研究如何将验证过的 Agent 经验通过自蒸馏转化为跨任务持续存在的权重更新。
-
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
-arXiv+1
-
-这些研究非常适合放在 3.10，但必须明确区分上下文适应、外部经验记忆与真正的模型参数更新。
-
-截至目前，自我演进和在线测试时训练仍然属于活跃研究方向，不能将其描述为已经成熟的通用大模型生产范式。
-
-## 重新确定 3.10 的核心技术主线
-
-我建议整个章节围绕四个相互关联的问题展开：
-
-**知识从哪里来？**
-
-新数据、环境、模型生成、用户反馈
-
-**能力如何更新？**
-
-CPT、SFT、RL、蒸馏、TTT
-
-**如何继续演进？**
-
-评估、反馈、经验沉淀、新一轮学习
-
-**如何保持旧能力？**
-
-Replay、约束、隔离、能力回归测试
-
-图 2：持续学习与能力演进的四个核心问题
-
-![持续学习与能力演进的四个核心问题](images/ScreenShot_2026-12-06_001553_734@2x.png)
-
-用一个统一的数学形式贯穿整个章节：
-
-\\[ \theta\_{t+1} =\mathcal U(\theta_t,\mathcal D_t,\mathcal M_t,\mathcal F_t) \\]
-
-其中：
-
-| 符号                  | 含义               |
-| ------------------- | ---------------- |
-| \\(\theta_t\\)      | 当前版本的模型参数        |
-| \\(\mathcal D_t\\)  | 新获得的训练数据         |
-| \\(\mathcal M_t\\)  | 历史知识、样本及经验       |
-| \\(\mathcal F_t\\)  | 人类、模型或环境提供的反馈    |
-| \\(\mathcal U\\)    | SFT、RL、蒸馏等模型更新算子 |
-| \\(\theta\_{t+1}\\) | 下一版本的模型参数        |
-
-整个第三章介绍的各种后训练算法，在这里成为持续学习闭环中的更新方法，而不必重新介绍其算法原理。
-
-这也是我认为 3.10 最有价值的章节定位。
-
-## 最终 PLAN V1.0
-
-建议正文采用六个核心小节，加一个章节小结。技术趋势直接融入对应小节，不再单独设置未来技术展望。
-
-**3.10.1 持续学习与能力演进基础**
-
-Continual Learning、Stability-Plasticity、Catastrophic Forgetting
-
-**3.10.2 持续预训练与领域适应**
-
-Continual Pretraining、Domain Adaptation、Data Replay
-
-**3.10.3 持续后训练与能力保持**
-
-Continual SFT、Continual RL、Model Editing、Model Merging
-
-**3.10.4 自我改进与模型演进**
-
-Self-Training、Self-Play、Self-Rewarding、Self-Curriculum
-
-**3.10.5 经验学习与测试时训练**
-
-Experiential Learning、Test-Time Training、Test-Time RL
-
-**3.10.6 持续学习的系统闭环**
-
-Experience Pipeline、Capability Evaluation、Model Lifecycle、Learning Flywheel
-
-**本节小结**
+**贯穿模型写作切入点**　让 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 沿同一组版本任务持续演进，对照共享参数冲突、专家更新和路由漂移，逐版评估新增能力和旧能力保持。
 
 ### 持续学习与能力演进基础
 
@@ -415,6 +300,103 @@ proceedings.neurips.cc+1
 
 整个模型演进不再只是追求 Loss 下降或者 Benchmark 分数增长，而是追求**在既有能力和资源约束下，实现可验证的能力持续增长。**
 
+### 本节小结
+
+回顾新增能力、旧能力保持和更新成本之间的权衡。
+
+## 章节定位与写作思路
+
+前面 3.1～3.9 解决的是一个基础大模型如何通过监督微调、偏好优化、强化学习、Agentic RL 和知识蒸馏获得新的能力。3.10 应该进一步回答一个更长期、更具有系统价值的问题：
+
+**当大模型已经完成一轮训练并投入使用之后，如何持续获得新的知识、技能和推理能力，同时保持已有能力，并控制模型持续演进的计算成本？**
+
+面向 2028 年的《大模型系统》，我认为这一节不仅需要介绍持续预训练和灾难性遗忘，还应该覆盖自生成训练数据、自我改进、经验学习、测试时训练、持续强化学习，以及模型全生命周期的能力演进机制。
+
+## 2025—2026 年值得纳入的技术演进
+
+结合截至 2026 年 12 月 5 日检索到的研究，我认为持续学习正在从传统的 **Data-driven Learning（数据驱动学习）**，进一步发展到 **Experience-driven Learning（经验驱动学习）**。
+
+传统持续学习的重点是解决遗忘问题，而现在越来越多的研究开始关注学习信号从哪里来、模型能否主动学习，以及学习是否必须发生在离线训练阶段。
+
+图 1：持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系。
+
+![持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系](images/ScreenShot_2026-12-06_001521_548@2x.png)
+
+### 最新研究带来的三个重要变化
+
+**第一，持续学习不再只是新旧数据的混合训练。**
+
+2026 年的《Revisiting Replay and Gradient Alignment for Continual Pre-Training of Large Language Models》进一步研究了大规模跨语言持续预训练，说明 Replay 和梯度对齐仍然具有实际价值。这意味着传统持续学习并没有过时，而是在向大规模模型场景演进。
+
+[image](https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press\&sz=32)
+
+Proceedings of Machine Learning Research
+
+**第二，模型开始主动构建自己的学习任务。**
+
+NeurIPS 2025 的 Absolute Zero 通过模型自主提出任务、解决任务和可验证奖励，实现不依赖额外人工任务数据或蒸馏数据的推理训练。2026 年 ACL 的 CoEvolve 则进一步探索 Agent 与训练数据的协同演进。
+
+[image](https://www.google.com/s2/favicons?domain=https://papers.nips.cc\&sz=32)
+
+papers.nips.cc+1
+
+这类研究的意义不在于再提出一个 RL 算法，而是改变了后训练的数据供给机制。
+
+**第三，训练与推理之间的边界开始变得模糊。**
+
+2026 年 8 月的 Chain-of-Experience 探索如何通过测试阶段的交互经验持续改进模型表现；2026 年 10 月的 ASCENT 则研究如何将验证过的 Agent 经验通过自蒸馏转化为跨任务持续存在的权重更新。
+
+[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
+
+arXiv+1
+
+这些研究非常适合放在 3.10，但必须明确区分上下文适应、外部经验记忆与真正的模型参数更新。
+
+截至目前，自我演进和在线测试时训练仍然属于活跃研究方向，不能将其描述为已经成熟的通用大模型生产范式。
+
+## 重新确定 3.10 的核心技术主线
+
+我建议整个章节围绕四个相互关联的问题展开：
+
+**知识从哪里来？**
+
+新数据、环境、模型生成、用户反馈
+
+**能力如何更新？**
+
+CPT、SFT、RL、蒸馏、TTT
+
+**如何继续演进？**
+
+评估、反馈、经验沉淀、新一轮学习
+
+**如何保持旧能力？**
+
+Replay、约束、隔离、能力回归测试
+
+图 2：持续学习与能力演进的四个核心问题
+
+![持续学习与能力演进的四个核心问题](images/ScreenShot_2026-12-06_001553_734@2x.png)
+
+用一个统一的数学形式贯穿整个章节：
+
+\\[ \theta\_{t+1} =\mathcal U(\theta_t,\mathcal D_t,\mathcal M_t,\mathcal F_t) \\]
+
+其中：
+
+| 符号                  | 含义               |
+| ------------------- | ---------------- |
+| \\(\theta_t\\)      | 当前版本的模型参数        |
+| \\(\mathcal D_t\\)  | 新获得的训练数据         |
+| \\(\mathcal M_t\\)  | 历史知识、样本及经验       |
+| \\(\mathcal F_t\\)  | 人类、模型或环境提供的反馈    |
+| \\(\mathcal U\\)    | SFT、RL、蒸馏等模型更新算子 |
+| \\(\theta\_{t+1}\\) | 下一版本的模型参数        |
+
+整个第三章介绍的各种后训练算法，在这里成为持续学习闭环中的更新方法，而不必重新介绍其算法原理。
+
+这也是我认为 3.10 最有价值的章节定位。
+
 ## 贯穿模型与统一仿真案例
 
 延续《大模型系统》的统一模型规格：
@@ -521,31 +503,56 @@ MoE 基础模型
 
 让学习与迁移持续发生，并保持已有能力。
 
-## reference.md 核心参考资料规划
+## REFERENCE 资料与阅读定位
 
-以下是本轮建议优先纳入的研究入口。正式撰写 reference.md 时，再按照六个正文小节补充论文实验图、官方代码与技术教程。
+- **原始论文** [Don't Stop Pretraining](<https://arxiv.org/abs/2004.10964?utm_source=chatgpt.com>) — 原文对应：2020；3.10.2。
 
-| 年份   | 参考资料                                                                                                                                                                                                                                                | 对应章节     |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 2020 | [Don't Stop Pretraining](https://arxiv.org/abs/2004.10964?utm_source=chatgpt.com)                                                                                                                                                                   | 3.10.2   |
-| 2022 | [STaR: Self-Taught Reasoner](https://arxiv.org/abs/2203.14465?utm_source=chatgpt.com)                                                                                                                                                               | 3.10.4   |
-| 2024 | [Simple and Scalable Strategies to Continually Pre-train LLMs](https://arxiv.org/abs/2403.08763?utm_source=chatgpt.com)                                                                                                                             | 3.10.2   |
-| 2024 | [LEMoE: Lifelong Model Editing](https://aclanthology.org/2024.emnlp-main.149/?utm_source=chatgpt.com)                                                                                                                                               | 3.10.3   |
-| 2024 | [CoIN: Continual Instruction Tuning Benchmark](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6a45500d9eda640deed90d8a62742be5-Abstract-Datasets_and_Benchmarks_Track.html?utm_source=chatgpt.com)                                      | 3.10.3   |
-| 2025 | [Towards Lifelong Learning of Large Language Models: A Survey](https://doi.org/10.1145/3716629?utm_source=chatgpt.com)                                                                                                                              | 3.10.1   |
-| 2025 | [Continual Learning of LLMs: A Comprehensive Survey](https://doi.org/10.1145/3735633?utm_source=chatgpt.com)                                                                                                                                        | 3.10.1–3 |
-| 2025 | [Absolute Zero: Reinforced Self-play Reasoning](https://papers.nips.cc/paper_files/paper/2025/hash/9837dc00ff67d176373268ed48042d49-Abstract-Conference.html?utm_source=chatgpt.com)                                                                | 3.10.4   |
-| 2025 | [TTRL: Test-Time Reinforcement Learning](https://arxiv.org/abs/2504.16084?utm_source=chatgpt.com)                                                                                                                                                   | 3.10.5   |
-| 2026 | [Continual Learning in LLMs: Methods, Challenges, and Opportunities](https://arxiv.org/abs/2603.12658?utm_source=chatgpt.com)                                                                                                                       | 3.10.1   |
-| 2026 | [Revisiting Replay and Gradient Alignment](https://proceedings.mlr.press/v330/abbes26a.html?utm_source=chatgpt.com)                                                                                                                                 | 3.10.2   |
-| 2026 | [Multimodal Continual Instruction Tuning with Dynamic Gradient Guidance](https://openaccess.thecvf.com/content/CVPR2026/html/Li_Multimodal_Continual_Instruction_Tuning_with_Dynamic_Gradient_Guidance_CVPR_2026_paper.html?utm_source=chatgpt.com) | 3.10.3   |
-| 2026 | [CoEvolve: Training LLM Agents via Agent-Data Mutual Evolution](https://aclanthology.org/2026.acl-long.1055/?utm_source=chatgpt.com)                                                                                                                | 3.10.4   |
-| 2026 | [Chain-of-Experience for Continual LLM Improvement](https://arxiv.org/abs/2608.18027?utm_source=chatgpt.com)                                                                                                                                        | 3.10.5   |
-| 2026 | [ASCENT: Online Test-Time Training](https://arxiv.org/abs/2610.05303?utm_source=chatgpt.com)                                                                                                                                                        | 3.10.5   |
-| 2026 | [Continual Learning Exam](https://arxiv.org/abs/2610.33956?utm_source=chatgpt.com)                                                                                                                                                                  | 3.10.6   |
+- **原始论文** [STaR: Self-Taught Reasoner](<https://arxiv.org/abs/2203.14465?utm_source=chatgpt.com>) — 原文对应：2022；3.10.4。
 
-其中 2026 年下半年的部分论文仍属于预印本研究，适合用于解释前沿技术方向，不适合作为已经得到充分产业验证的结论。
+- **原始论文** [Simple and Scalable Strategies to Continually Pre-train LLMs](<https://arxiv.org/abs/2403.08763?utm_source=chatgpt.com>) — 原文对应：2024；3.10.2。
 
-本轮已检索近期论文及代表性会议资料，但尚未逐篇完成全文公式、实验设置与图表的核查；尤其是 Diffusion / Flow Model 的持续学习，需要在 reference 阶段专项补充文献。
+- **原始论文** [LEMoE: Lifelong Model Editing](<https://aclanthology.org/2024.emnlp-main.149/?utm_source=chatgpt.com>) — 原文对应：2024；3.10.3。
 
-**从人类提供监督信号，到模型利用奖励学习，再到模型从环境获取经验、迁移能力，最终形成持续学习的系统闭环。**
+- **技术资料** [CoIN: Continual Instruction Tuning Benchmark](<https://proceedings.neurips.cc/paper_files/paper/2024/hash/6a45500d9eda640deed90d8a62742be5-Abstract-Datasets_and_Benchmarks_Track.html?utm_source=chatgpt.com>) — 原文对应：2024；3.10.3。
+
+- **原始论文** [Towards Lifelong Learning of Large Language Models: A Survey](<https://doi.org/10.1145/3716629?utm_source=chatgpt.com>) — 原文对应：2025；3.10.1。
+
+- **原始论文** [Continual Learning of LLMs: A Comprehensive Survey](<https://doi.org/10.1145/3735633?utm_source=chatgpt.com>) — 原文对应：2025；3.10.1–3。
+
+- **原始论文** [Absolute Zero: Reinforced Self-play Reasoning](<https://papers.nips.cc/paper_files/paper/2025/hash/9837dc00ff67d176373268ed48042d49-Abstract-Conference.html?utm_source=chatgpt.com>) — 原文对应：2025；3.10.4。
+
+- **原始论文** [TTRL: Test-Time Reinforcement Learning](<https://arxiv.org/abs/2504.16084?utm_source=chatgpt.com>) — 原文对应：2025；3.10.5。
+
+- **原始论文** [Continual Learning in LLMs: Methods, Challenges, and Opportunities](<https://arxiv.org/abs/2603.12658?utm_source=chatgpt.com>) — 原文对应：2026；3.10.1。
+
+- **原始论文** [Revisiting Replay and Gradient Alignment](<https://proceedings.mlr.press/v330/abbes26a.html?utm_source=chatgpt.com>) — 原文对应：2026；3.10.2。
+
+- **原始论文** [Multimodal Continual Instruction Tuning with Dynamic Gradient Guidance](<https://openaccess.thecvf.com/content/CVPR2026/html/Li_Multimodal_Continual_Instruction_Tuning_with_Dynamic_Gradient_Guidance_CVPR_2026_paper.html?utm_source=chatgpt.com>) — 原文对应：2026；3.10.3。
+
+- **原始论文** [CoEvolve: Training LLM Agents via Agent-Data Mutual Evolution](<https://aclanthology.org/2026.acl-long.1055/?utm_source=chatgpt.com>) — 原文对应：2026；3.10.4。
+
+- **原始论文** [Chain-of-Experience for Continual LLM Improvement](<https://arxiv.org/abs/2608.18027?utm_source=chatgpt.com>) — 原文对应：2026；3.10.5。
+
+- **原始论文** [ASCENT: Online Test-Time Training](<https://arxiv.org/abs/2610.05303?utm_source=chatgpt.com>) — 原文对应：2026；3.10.5。
+
+- **原始论文** [Continual Learning Exam](<https://arxiv.org/abs/2610.33956?utm_source=chatgpt.com>) — 原文对应：2026；3.10.6。
+
+- **原始论文** [Kirkpatrick 等，Overcoming Catastrophic Forgetting in Neural Networks（作者公开稿，正式版 PNAS 2017）](<https://arxiv.org/pdf/1612.00796#page=2>) — 查看 EWC 对旧任务参数重要性的加权和实验协议，用作稳定性–可塑性的经典对照。
+
+- **原始论文** [Gururangan 等，Don't Stop Pretraining: Adapt Language Models to Domains and Tasks（ACL 2020）](<https://aclanthology.org/2020.acl-main.740.pdf#page=3>) — §3 Domain-Adaptive Pretraining 与 §4 Task-Adaptive Pretraining。读 DAPT 与 TAPT 的语料差别和对应结果，分开记录领域适应收益与跨任务遗忘的评测需求。
+
+- **原始论文** [Sun 等，Learning to (Learn at Test Time): RNNs with Expressive Hidden States（2024）](<https://arxiv.org/html/2407.04620>) — §2 的 TTT 层及线性、MLP 隐状态实现，核对内循环自监督损失、状态更新与外循环训练的分工。
+
+- **原文图标链接** [站点图标：https://proceedings.neurips.cc](<https://www.google.com/s2/favicons?domain=https://proceedings.neurips.cc&sz=32>) — 原文「持续后训练与能力保持」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://proceedings.mlr.press](<https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press&sz=32>) — 原文「最新研究带来的三个重要变化」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://papers.nips.cc](<https://www.google.com/s2/favicons?domain=https://papers.nips.cc&sz=32>) — 原文「最新研究带来的三个重要变化」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「最新研究带来的三个重要变化」中的图源或展示入口。
+
+- **核对说明** [资料核对与适用边界](#目录大纲) — 其中 2026 年下半年的部分论文仍属于预印本研究，适合用于解释前沿技术方向，不适合作为已经得到充分产业验证的结论。
+
+- **编写说明** [算例与证据核对](#目录大纲) — 本轮已检索近期论文及代表性会议资料，但尚未逐篇完成全文公式、实验设置与图表的核查；尤其是 Diffusion / Flow Model 的持续学习，需要在 reference 阶段专项补充文献。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 从人类提供监督信号，到模型利用奖励学习，再到模型从环境获取经验、迁移能力，最终形成持续学习的系统闭环。

@@ -2,6 +2,61 @@
 
 # 3.7 RL 稳定性与探索
 
+## 目录大纲
+
+**大纲范围**　RL 反馈闭环与训练失稳；策略熵坍塌与探索退化；奖励失效、奖励稀疏与有效学习信号；生成长度偏差与长轨迹信用分配；训练推理一致性、策略滞后与 MoE 路由稳定性。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为例，分析固定 Rollout 预算下的有效学习信号、长序列概率偏差及 MoE 路由元数据成本，并将共性稳定性问题延伸至多模态大模型与 Diffusion / Flow Matching 模型。
+
+### RL 训练失稳机理
+
+沿 Policy、Rollout、Reward、Advantage 和 Policy Update 的反馈链定位失稳来源。
+
+- RL 动态数据分布与反馈闭环
+- 优化稳定性、策略稳定性与学习信号有效性
+- 梯度异常、奖励坍塌及模型能力退化
+
+### 策略熵坍塌与探索
+
+联立熵、有效多样性、奖励和 KL 监控探索是否退化。
+
+- Policy Entropy、Entropy Collapse、Mode Collapse
+- 探索与利用、生成多样性及 Pass\@K
+- Entropy Regularization 与探索控制
+- Diffusion / Flow Matching 的随机探索
+
+### 奖励失效与有效学习信号
+
+对照奖励稀疏、错误奖励和奖励投机对学习信号的影响。
+
+- Reward Hacking、Reward Overoptimization
+- Reward Sparsity 与 Advantage Degeneration
+- Dynamic Sampling、Difficulty-aware Sampling 与 Curriculum Learning
+- 多模态奖励冲突与独立能力验证
+- 有效采样比例与 Rollout 计算成本
+
+### 长轨迹与生成长度稳定性
+
+将生成长度、序列概率和长轨迹信用分配分开分析。
+
+- Length Bias 与 Length Explosion
+- Token-level 与 Sequence-level 优化偏差
+- 长轨迹信用分配、截断与奖励传播
+- Reasoning RL、Agentic RL 与多步生成轨迹
+
+### 训练推理一致性与系统稳定性
+
+比较采样滞后、概率不一致及 MoE 路由重放，保留监控和系统约束。
+
+- Policy Staleness 与 Off-policy Mismatch
+- Training–Inference Mismatch
+- 数值精度、算子实现与概率一致性
+- MoE Routing Mismatch 与 Routing Replay
+- Importance Sampling Correction 与 Effective Sample Size
+- RL 稳定性监控及系统设计约束
+
+## 章节定位与写作思路
+
 这一节不应该继续介绍新的 RL 算法，也不应该写成传统强化学习中的 Exploration vs. Exploitation 教材，而应该围绕一个核心问题展开：
 
 **为什么大模型强化学习训练容易失稳，如何识别、解释和缓解这种失稳，以及这些问题对大模型训练系统提出了什么要求？**
@@ -49,15 +104,13 @@ Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynami
 
 Proceedings of Machine Learning Research+3
 
-## 强化学习训练稳定性：完整 PLAN
+## 各小节详细写作安排
 
 ### 章节定义
 
 **推荐标题：强化学习训练稳定性（RL Training Stability）**
 
-**大纲范围：** RL 反馈闭环与失稳机理；策略熵坍塌与探索退化；奖励失效与有效学习信号；长度偏差与长轨迹优化稳定性；训练推理一致性、策略滞后及 MoE 路由稳定性；训练监控与系统约束。
-
-**贯穿模型：** LLMSys-50B Dense、LLMSys-500B-A40 MoE，并在相关问题中延伸至多模态自回归模型、Diffusion / Flow Matching 模型。
+**训练监控与系统约束：** 正文跟踪关键指标与系统约束。
 
 **写作原则：** 以问题为主线，以代表性论文作为证据，不再完整推导 PPO、GRPO、DAPO、GSPO 等算法。
 
@@ -443,75 +496,7 @@ Dense 路由元数据
 
 这句话可以作为 3.7 的结尾，并自然引向第 13 章大模型强化学习系统。
 
-## Reference.md 核心参考资料规划
-
-本节没有必要追求论文数量。我建议控制在 8～10 篇核心论文与技术报告，将不同研究融入对应的问题中。
-
-| 年份   | 核心参考资料                                                                                                                                                         | 对应小节                   |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 2022 | [Scaling Laws for Neural Language Model Reward Overoptimization](https://arxiv.org/abs/2210.10760?utm_source=chatgpt.com)                                      | 奖励过度优化                 |
-| 2025 | [DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com)                                     | 探索、采样、长度偏差             |
-| 2025 | [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783?utm_source=chatgpt.com)                                         | 优势估计与长度偏差              |
-| 2025 | [The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](https://arxiv.org/abs/2505.22617?utm_source=chatgpt.com)                       | 熵坍塌                    |
-| 2025 | [Flow-GRPO](https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com)                                                                                           | Diffusion / Flow 探索    |
-| 2025 | [Stabilizing Reinforcement Learning with LLMs: Formulation and Practices](https://arxiv.org/abs/2512.01374?utm_source=chatgpt.com)                             | RL 稳定性与概率校正            |
-| 2026 | [Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers](https://proceedings.mlr.press/v306/ma26aw.html?utm_source=chatgpt.com)     | MoE 路由一致性              |
-| 2026 | [Diagnosing Training Inference Mismatch in LLM Reinforcement Learning](https://arxiv.org/abs/2605.14220?utm_source=chatgpt.com)                                | 数值偏差与失稳诊断              |
-| 2026 | [Rethinking Training-Inference Mismatch in LLM Reinforcement Learning](https://arxiv.org/abs/2609.32444?utm_source=chatgpt.com)                                | Importance Sampling 校正 |
-| 2026 | [Google Zero-TIM](https://developers.googleblog.com/en/unlocking-stable-on-policy-rl-on-tpu-with-bitwise-zero-traininference-mismatch/?utm_source=chatgpt.com) | 系统执行一致性                |
-
-其中 2026 年关于训练推理不一致的研究，我认为特别值得关注。近期研究已经开始进一步区分数值偏差与策略滞后，以及相应校正方法的适用条件。
-
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
-arXiv+2
-
-上述资料属于 PLAN 阶段的候选参考文献，尚未完成逐篇全文、实验条件及图表的核对，不建议直接视为已经审核通过的 reference.md。
-
-## 建议最终锁定的目录
-
-**大纲范围**　RL 反馈闭环与训练失稳；策略熵坍塌与探索退化；奖励失效、奖励稀疏与有效学习信号；生成长度偏差与长轨迹信用分配；训练推理一致性、策略滞后与 MoE 路由稳定性。
-
-**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为例，分析固定 Rollout 预算下的有效学习信号、长序列概率偏差及 MoE 路由元数据成本，并将共性稳定性问题延伸至多模态大模型与 Diffusion / Flow Matching 模型。
-
-### RL 训练失稳机理
-
-- RL 动态数据分布与反馈闭环
-- 优化稳定性、策略稳定性与学习信号有效性
-- 梯度异常、奖励坍塌及模型能力退化
-
-### 策略熵坍塌与探索
-
-- Policy Entropy、Entropy Collapse、Mode Collapse
-- 探索与利用、生成多样性及 Pass\@K
-- Entropy Regularization 与探索控制
-- Diffusion / Flow Matching 的随机探索
-
-### 奖励失效与有效学习信号
-
-- Reward Hacking、Reward Overoptimization
-- Reward Sparsity 与 Advantage Degeneration
-- Dynamic Sampling、Difficulty-aware Sampling 与 Curriculum Learning
-- 多模态奖励冲突与独立能力验证
-- 有效采样比例与 Rollout 计算成本
-
-### 长轨迹与生成长度稳定性
-
-- Length Bias 与 Length Explosion
-- Token-level 与 Sequence-level 优化偏差
-- 长轨迹信用分配、截断与奖励传播
-- Reasoning RL、Agentic RL 与多步生成轨迹
-
-### 训练推理一致性与系统稳定性
-
-- Policy Staleness 与 Off-policy Mismatch
-- Training–Inference Mismatch
-- 数值精度、算子实现与概率一致性
-- MoE Routing Mismatch 与 Routing Replay
-- Importance Sampling Correction 与 Effective Sample Size
-- RL 稳定性监控及系统设计约束
-
-### 关联章节
+## 关联章节
 
 - 3.4 奖励建模与偏好优化
 - 3.5 强化学习基础
@@ -520,3 +505,43 @@ arXiv+2
 - 13.7 RL 训练与长轨迹优化
 
 3.7 应该突出强化学习的系统分析。这是它独立存在的真正价值。
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [Scaling Laws for Neural Language Model Reward Overoptimization](<https://arxiv.org/abs/2210.10760?utm_source=chatgpt.com>) — 原文对应：2022；奖励过度优化。
+
+- **原始论文** [Yu 等，DAPO（2025）](<https://arxiv.org/html/2503.14476>) — §3.1–3.4 和 §4.2。查看熵变化、Clip-Higher、动态采样和长度奖励处理，并读消融设置，定位固定采样预算下的学习信号变化。
+
+- **原始论文** [Liu 等，Understanding R1-Zero-Like Training: A Critical Perspective（2025）](<https://arxiv.org/html/2503.20783>) — §3.1 对长度偏置的诊断与 §3.2 Dr. GRPO。查与长度归一化和奖励归一化相关的分析及 Dr. GRPO，区分优化目标偏置、生成长度与能力变化。
+
+- **原始论文** [The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](<https://arxiv.org/abs/2505.22617?utm_source=chatgpt.com>) — 原文对应：2025；熵坍塌。
+
+- **原始论文** [Flow-GRPO](<https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com>) — 原文对应：2025；Diffusion / Flow 探索。
+
+- **原始论文** [Stabilizing Reinforcement Learning with LLMs: Formulation and Practices](<https://arxiv.org/abs/2512.01374?utm_source=chatgpt.com>) — 原文对应：2025；RL 稳定性与概率校正。
+
+- **原始论文** [Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers](<https://proceedings.mlr.press/v306/ma26aw.html?utm_source=chatgpt.com>) — 原文对应：2026；MoE 路由一致性。
+
+- **原始论文** [Diagnosing Training Inference Mismatch in LLM Reinforcement Learning](<https://arxiv.org/abs/2605.14220?utm_source=chatgpt.com>) — 原文对应：2026；数值偏差与失稳诊断。
+
+- **原始论文** [Rethinking Training-Inference Mismatch in LLM Reinforcement Learning](<https://arxiv.org/abs/2609.32444?utm_source=chatgpt.com>) — 原文对应：2026；Importance Sampling 校正。
+
+- **技术资料** [Google Zero-TIM](<https://developers.googleblog.com/en/unlocking-stable-on-policy-rl-on-tpu-with-bitwise-zero-traininference-mismatch/?utm_source=chatgpt.com>) — 原文对应：2026；系统执行一致性。
+
+- **原始论文** [Zheng 等，Group Sequence Policy Optimization（2025）](<https://arxiv.org/html/2507.18071>) — 对比 Background 的 GRPO 和随后 GSPO 的 sequence-level importance ratio。查看序列级重要性比和裁剪，比较 token 级比率的聚合问题及文中 MoE/Routing Replay 实验条件。
+
+- **开源源码** [verl v0.5.0，core_algos.py](<https://github.com/volcengine/verl/blob/v0.5.0/verl/trainer/ppo/core_algos.py#L223-L274>) — `compute_grpo_outcome_advantage`。静态追踪组优势归一化、response_mask 和损失聚合入口，区分论文目标与具体 trainer 版本实现。
+
+- **原文图标链接** [站点图标：https://proceedings.mlr.press](<https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press&sz=32>) — 原文「章节定位与写作思路」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「策略熵坍塌与探索」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://proceedings.neurips.cc](<https://www.google.com/s2/favicons?domain=https://proceedings.neurips.cc&sz=32>) — 原文「Diffusion / Flow RL 的特殊问题」中的图源或展示入口。
+
+- **同一资料的原文链接** [DAPO: An Open-Source LLM Reinforcement Learning System at Scale](<https://arxiv.org/abs/2503.14476?utm_source=chatgpt.com>) — 原文对应：2025；探索、采样、长度偏差。
+
+- **同一资料的原文链接** [Understanding R1-Zero-Like Training: A Critical Perspective](<https://arxiv.org/abs/2503.20783?utm_source=chatgpt.com>) — 原文对应：2025；优势估计与长度偏差。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 本节没有必要追求论文数量。我建议控制在 8～10 篇核心论文与技术报告，将不同研究融入对应的问题中。 其中 2026 年关于训练推理不一致的研究，我认为特别值得关注。近期研究已经开始进一步区分数值偏差与策略滞后，以及相应校正方法的适用条件。
+
+- **编写说明** [算例与证据核对](#目录大纲) — 上述资料属于 PLAN 阶段的候选参考文献，尚未完成逐篇全文、实验条件及图表的核对，不建议直接视为已经审核通过的 reference.md。

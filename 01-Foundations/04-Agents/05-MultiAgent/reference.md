@@ -2,6 +2,94 @@
 
 # 4.5 Multi Agent
 
+## 目录大纲
+
+**大纲范围**　多 Agent 架构与组织、任务分工与动态委派、协同推理与决策、Agent 通信与协议、动态协作与组织演进、Multi-Agent Scaling 与能力边界。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为基础模型池，结合 VLM、Diffusion、Audio Model 和 World Model 等异构模型能力，以多模态智能视频创作为贯穿案例，逐步建立 Agent 组织、动态分工、协同推理、通信协议和组织优化机制。
+
+**核心技术问题**　如何将多个具备独立能力、局部状态与决策过程的 Agent 组织为一个完整的智能计算系统，通过任务分工、信息交换、协同推理和动态组织实现系统级能力提升。
+
+**写作原则**　技术原理是主线，论文是技术依据，案例是理解工具，仿真是分析手段。禁止以论文或框架的逐篇介绍代替技术原理的系统性阐述。
+
+### 多 Agent 架构与组织
+
+用任务依赖图和协作图对照集中式、分布式及层次化组织。
+
+从单 Agent 计算结构出发，建立多 Agent 系统的统一计算图表示，解释 Agent 节点、协作关系、任务依赖、组织拓扑与执行机制。
+
+核心知识点：Centralized、Decentralized、Hierarchical、Hybrid；任务依赖图与 Agent 协作图；消息驱动、事件驱动、同步与异步执行。
+
+技术依据：AutoGen、MetaGPT、Orchestrator–Worker 等研究与工程实践。
+
+可视化与仿真：典型协作拓扑、任务依赖图、同步和异步执行时序、通信连接复杂度。
+
+### 任务分工与动态委派
+
+把能力匹配、角色选择和任务委派放进同一个动态调度过程。
+
+从固定角色分工演进到能力感知的任务路由，建立任务与 Agent 的映射模型，解释异构模型池中的能力选择与动态委派算法。
+
+核心知识点：Role Specialization、Homogeneous 与 Heterogeneous Agents、Capability-aware Routing、Dynamic Delegation、Agent Selection、任务重分配。
+
+技术依据：MetaGPT、DyLAN、Orchestrator–Worker 等代表性机制。
+
+可视化与仿真：任务—Agent 能力矩阵、异构模型池路由、任务分配结构、Agent 负载分布。
+
+### 协同推理与决策
+
+跟踪不同角色如何交换证据、消解分歧并形成共同决策。
+
+建立统一的 Agent 状态更新与信息聚合模型，解释并行聚合、迭代反馈、层次融合、协商仲裁等基础协同机制。
+
+核心知识点：Voting、Aggregation、Multi-Agent Debate、Hierarchical Fusion、Shared State、Negotiation、Arbitration、Verification、Commit、Termination。
+
+技术依据：Multi-Agent Debate、Mixture-of-Agents、DyLAN 等研究。
+
+可视化与仿真：协同推理计算图、多轮反馈与修正、冲突处理状态机、协作轮次与成功率、错误传播与提前终止。
+
+### Agent 通信与协议
+
+比较消息表示、通信协议与潜空间通信的语义和系统成本。
+
+从通信对象与信息表示出发，解释 Agent 之间的信息传递、任务交接、状态同步、能力访问与跨系统互操作，进一步介绍连续潜空间通信机制。
+
+核心知识点：Message、Task、Artifact、Shared State；结构化消息；Request–Reply、Streaming、Publish–Subscribe；MCP 的能力发现和工具调用；A2A 的 Agent 发现、任务委派与状态管理；ANP、ACP、AGNTCY；Latent Communication、KV Cache Communication。
+
+技术依据：MCP 与 A2A 官方规范、LatentMAS、KVCOMM 等研究。
+
+可视化与仿真：通信技术分层、MCP 调用时序、A2A 任务状态机、共享工作空间、文本与潜空间通信结构、通信数据量与计算开销。
+
+### 动态协作与组织演进
+
+观察节点选择、连接优化和执行图生成如何随任务状态变化。
+
+从静态组织演进到任务相关的动态协作图，解释 Agent 节点选择、通信连接优化、拓扑生成与架构搜索的基本原理及实现机制。
+
+核心知识点：Dynamic Collaboration Graph、Node Selection、Edge Pruning、Topology Generation、Agentic Supernet、Architecture Search、动态组织更新。
+
+技术依据：GPTSwarm、AgentPrune、G-Designer、MaAS、AgentNet 等研究。
+
+可视化与仿真：动态组织结构演进、邻接矩阵热力图、节点激活、通信连接剪枝、任务相关协作图。
+
+### Multi-Agent Scaling
+
+结合多模态视频创作实例比较额外并行度、协调成本和结果质量。
+
+建立质量、计算、通信、延迟约束下的统一分析模型，解释 Agent 数量、基础模型能力、交互轮次和组织结构对协作收益的影响。
+
+核心知识点：Agent Scaling、Model Scaling、Interaction Scaling、Organization Scaling、Coordination Overhead、Error Amplification、Capability Saturation、Adaptive Scaling。
+
+技术依据：Towards a Science of Scaling Agent Systems、Why Do Multi-Agent LLM Systems Fail?，以及前述协作算法的实验结果。
+
+可视化与仿真：Agent 数量与通信开销、任务并行度与执行加速比、模型能力与协作收益、错误传播曲线、质量—成本 Pareto Frontier。
+
+### 本节小结
+
+多 Agent 协同的本质，是将多个模型驱动的计算实体，通过任务分工、信息交换、协同决策与动态组织形成系统级智能计算图。其能力受到模型能力、任务依赖、组织拓扑、通信机制与计算预算的共同约束。
+
+## 章节定位与写作思路
+
 **确实，上一版从概念罗列走向了论文罗列，两者都没有建立起真正的技术知识体系。** 如果按照上一版写下去，读者可能知道 GPTSwarm、MaAS、G-Designer、LatentMAS 分别做了什么，却仍然无法建立对多 Agent 协同技术的完整认知，更不知道如何独立设计一个多 Agent 系统。
 
 你提出的这句话，应该成为《大模型系统》所有技术章节的共同写作原则：
@@ -31,18 +119,7 @@
 
 即使未来出现更先进的多 Agent 算法，这套知识体系也不需要推倒重写。
 
-## 建议重新调整 4.5 的章节结构
-
-我建议将六个技术问题组织成以下六个正文小节，不以任何论文、框架或具体模型作为小节标题。
-
-| 小节    | 正文标题                | 核心技术主线 |
-| ----- | ------------------- | ------------------ |
-| 4.5.1 | 多 Agent 架构与组织       | 组织结构、计算图与执行机制 |
-| 4.5.2 | 任务分工与动态委派           | 能力匹配、角色分工与任务路由 |
-| 4.5.3 | 协同推理与决策             | 信息融合、交叉反馈、协商仲裁 |
-| 4.5.4 | Agent 通信与协议         | 消息表示、MCP、A2A、潜空间通信 |
-| 4.5.5 | 动态协作与组织演进           | 节点选择、连接优化、计算图生成 |
-| 4.5.6 | Multi-Agent Scaling | 协同收益、计算效率与能力边界 |
+## 各小节详细写作安排
 
 下面重点说明每个小节应该讲什么技术原理，论文如何融入，以及如何开展仿真。
 
@@ -390,90 +467,6 @@ A2A 委派任务，MCP 调用模型工具
 
 贯穿案例不需要声称实现了一个真实的视频生成产品。可以提供可运行的简化 Agent 协作程序，并使用真实模型接口或模拟执行器完成机制验证。
 
-## 最终建议的 PLAN V3.0
-
-**大纲范围**　多 Agent 架构与组织、任务分工与动态委派、协同推理与决策、Agent 通信与协议、动态协作与组织演进、Multi-Agent Scaling 与能力边界。
-
-**核心技术问题**　如何将多个具备独立能力、局部状态与决策过程的 Agent 组织为一个完整的智能计算系统，通过任务分工、信息交换、协同推理和动态组织实现系统级能力提升。
-
-**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为基础模型池，结合 VLM、Diffusion、Audio Model 和 World Model 等异构模型能力，以多模态智能视频创作为贯穿案例，逐步建立 Agent 组织、动态分工、协同推理、通信协议和组织优化机制。
-
-**写作原则**　技术原理是主线，论文是技术依据，案例是理解工具，仿真是分析手段。禁止以论文或框架的逐篇介绍代替技术原理的系统性阐述。
-
-### 多 Agent 架构与组织
-
-从单 Agent 计算结构出发，建立多 Agent 系统的统一计算图表示，解释 Agent 节点、协作关系、任务依赖、组织拓扑与执行机制。
-
-核心知识点：Centralized、Decentralized、Hierarchical、Hybrid；任务依赖图与 Agent 协作图；消息驱动、事件驱动、同步与异步执行。
-
-技术依据：AutoGen、MetaGPT、Orchestrator–Worker 等研究与工程实践。
-
-可视化与仿真：典型协作拓扑、任务依赖图、同步和异步执行时序、通信连接复杂度。
-
-### 任务分工与动态委派
-
-从固定角色分工演进到能力感知的任务路由，建立任务与 Agent 的映射模型，解释异构模型池中的能力选择与动态委派算法。
-
-核心知识点：Role Specialization、Homogeneous 与 Heterogeneous Agents、Capability-aware Routing、Dynamic Delegation、Agent Selection、任务重分配。
-
-技术依据：MetaGPT、DyLAN、Orchestrator–Worker 等代表性机制。
-
-可视化与仿真：任务—Agent 能力矩阵、异构模型池路由、任务分配结构、Agent 负载分布。
-
-### 协同推理与决策
-
-建立统一的 Agent 状态更新与信息聚合模型，解释并行聚合、迭代反馈、层次融合、协商仲裁等基础协同机制。
-
-核心知识点：Voting、Aggregation、Multi-Agent Debate、Hierarchical Fusion、Shared State、Negotiation、Arbitration、Verification、Commit、Termination。
-
-技术依据：Multi-Agent Debate、Mixture-of-Agents、DyLAN 等研究。
-
-可视化与仿真：协同推理计算图、多轮反馈与修正、冲突处理状态机、协作轮次与成功率、错误传播与提前终止。
-
-### Agent 通信与协议
-
-从通信对象与信息表示出发，解释 Agent 之间的信息传递、任务交接、状态同步、能力访问与跨系统互操作，进一步介绍连续潜空间通信机制。
-
-核心知识点：Message、Task、Artifact、Shared State；结构化消息；Request–Reply、Streaming、Publish–Subscribe；MCP 的能力发现和工具调用；A2A 的 Agent 发现、任务委派与状态管理；ANP、ACP、AGNTCY；Latent Communication、KV Cache Communication。
-
-技术依据：MCP 与 A2A 官方规范、LatentMAS、KVCOMM 等研究。
-
-可视化与仿真：通信技术分层、MCP 调用时序、A2A 任务状态机、共享工作空间、文本与潜空间通信结构、通信数据量与计算开销。
-
-### 动态协作与组织演进
-
-从静态组织演进到任务相关的动态协作图，解释 Agent 节点选择、通信连接优化、拓扑生成与架构搜索的基本原理及实现机制。
-
-核心知识点：Dynamic Collaboration Graph、Node Selection、Edge Pruning、Topology Generation、Agentic Supernet、Architecture Search、动态组织更新。
-
-技术依据：GPTSwarm、AgentPrune、G-Designer、MaAS、AgentNet 等研究。
-
-可视化与仿真：动态组织结构演进、邻接矩阵热力图、节点激活、通信连接剪枝、任务相关协作图。
-
-### Multi-Agent Scaling
-
-建立质量、计算、通信、延迟约束下的统一分析模型，解释 Agent 数量、基础模型能力、交互轮次和组织结构对协作收益的影响。
-
-核心知识点：Agent Scaling、Model Scaling、Interaction Scaling、Organization Scaling、Coordination Overhead、Error Amplification、Capability Saturation、Adaptive Scaling。
-
-技术依据：Towards a Science of Scaling Agent Systems、Why Do Multi-Agent LLM Systems Fail?，以及前述协作算法的实验结果。
-
-可视化与仿真：Agent 数量与通信开销、任务并行度与执行加速比、模型能力与协作收益、错误传播曲线、质量—成本 Pareto Frontier。
-
-### 本节小结
-
-多 Agent 协同的本质，是将多个模型驱动的计算实体，通过任务分工、信息交换、协同决策与动态组织形成系统级智能计算图。其能力受到模型能力、任务依赖、组织拓扑、通信机制与计算预算的共同约束。
-
-### 关联章节
-
-- 第三章：Agentic RL 与协作策略学习
-- 4.1 Agent 计算范式
-- 4.2 Planng 与 Decision
-- 4.3 上下文与知识增强
-- 4.4 Memory 与 Experience
-- 第十四章：大模型推理引擎
-- 15.7 Agent 分布式计算
-
 ## 如何避免再次写成论文综述
 
 我建议正式撰写正文时，对每一种重要技术机制遵循统一的展开顺序：
@@ -502,3 +495,49 @@ A2A 委派任务，MCP 调用模型工具
 **即使将正文中所有论文的名字删除，文章仍然能够形成完整、自洽、具有技术深度的知识体系；再将论文、案例和仿真加入之后，文章的技术依据、可理解性和工程价值能够进一步提升。**
 
 这才是技术教材与论文综述之间最根本的区别。
+
+## 关联章节
+
+- 第三章：Agentic RL 与协作策略学习
+- 4.1 Agent 计算范式
+- 4.2 Planng 与 Decision
+- 4.3 上下文与知识增强
+- 4.4 Memory 与 Experience
+- 第十四章：大模型推理引擎
+- 15.7 Agent 分布式计算
+
+## REFERENCE 资料与阅读定位
+
+- **官方规范** [Model Context Protocol 2025-11-25 — Architecture](<https://modelcontextprotocol.io/specification/2025-11-25/architecture>) — 定位 Host、Client、Server 与连接能力发现；工具执行入口见 Server Tools。
+
+- **官方工程文章** [Anthropic，How We Built Our Multi-Agent Research System](<https://www.anthropic.com/engineering/built-multi-agent-research-system>) — 带主 Agent 的 Orchestrator–Worker、并行检索、交接和评价条件。
+
+- **原始论文** [Improving Factuality and Reasoning in Language Models through Multiagent Debate](<https://arxiv.org/abs/2305.14325>) — 看多个角色的生成、多轮意见交换和聚合，不把多次调用归因于拓扑本身。
+
+- **原始论文** [Mixture-of-Agents Enhances Large Language Model Capabilities](<https://arxiv.org/abs/2406.04692>) — 定位每层 proposer 与 aggregator 交接以及额外调用开销。
+
+- **原始论文** [A Dynamic LLM-Powered Agent Network for Task-Oriented Agent Collaboration（DyLAN）](<https://arxiv.org/abs/2310.02170>) — 动态参与、早停和贡献度估计，说明活动节点如何随任务改变。
+
+- **原始论文** [Language Agents as Optimizable Graphs（GPTSwarm）](<https://arxiv.org/abs/2402.16823>) — 读 Agent 节点与边的表示以及图连接优化目标。
+
+- **原始论文** [Cut the Crap: An Economical Communication Pipeline for LLM-based Multi-Agent Systems（AgentPrune）](<https://arxiv.org/abs/2410.02506>) — 查通信边剪枝和成本–质量对照。
+
+- **原始论文** [G-Designer: Architecting Multi-agent Communication Topologies via Graph Neural Networks](<https://arxiv.org/abs/2410.11782>) — 查看图生成的任务条件与通信拓扑约束。
+
+- **原始论文** [Latent Collaboration in Multi-Agent Systems（LatentMAS）](<https://arxiv.org/abs/2511.20639>) — 定位链式协作中潜状态传递与文本接口的区别。
+
+- **原始论文** [AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent Behaviors](<https://arxiv.org/abs/2308.10848>) — 追踪招募、协同决策、执行与评价四个阶段。
+
+- **原始论文** [KVCOMM: Online Cross-context KV-cache Communication for Efficient LLM-based Multi-agent Systems](<https://arxiv.org/abs/2510.12872>) — 定位跨上下文 KV 缓存复用与通信范围，区别文本消息交换与模型内部状态重用。
+
+- **原始论文** [AgentNet: Decentralized Evolutionary Coordination for LLM-based Multi-Agent Systems](<https://arxiv.org/abs/2504.00587>) — 核对分布式组织和任务委派，比较拓扑演进与协作成功率。
+
+- **原始论文** [Multi-agent Architecture Search via Agentic Supernet（MaAS）](<https://arxiv.org/abs/2502.04180>) — 查 Agentic Supernet 中算子及子图选择，区分架构搜索和运行时任务转发。
+
+- **原始论文** [Wu 等，AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation（2023）](<https://arxiv.org/html/2308.08155>) — §2.1 Conversable Agents、§2.2 Conversation Programming。查对话代理的角色、自动回复和编排方式，区分协调拓扑与底层模型调用。
+
+- **原始论文** [Hong 等，MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework（ICLR 2024）](<https://arxiv.org/html/2308.00352>) — 方法段的 SOP、带角色的结构化协作和消息传递。查标准作业流程、角色与结构化消息，观察交接的中间产物如何限制分工与协同。
+
+- **原始论文** [Towards a Science of Scaling Agent Systems（2025）](<https://arxiv.org/html/2512.08296>) — 「Scaling Laws and Coordination Mechanisms」和「Communication vs. Coordination」。读取拓扑、任务与协调成本分析，按不同组织、可并行性与交互预算解释扩展收益。
+
+- **官方协议** [Agent2Agent Protocol，Specification](<https://a2a-protocol.org/latest/specification/>) — 数据模型中的 Agent Card、Task、Message、Artifact 及核心操作。按 Agent Card、Task、Message 和 Artifact 核对能力描述、跨 Agent 状态和交付物语义；版本以规范页为准。

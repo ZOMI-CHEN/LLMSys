@@ -1,10 +1,44 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.6 参考大模型
+# 1.5 参考大模型
 
-我建议这一节的核心问题定义为：
+## 目录大纲
 
-> 面向未来的大模型系统，如何建立一组统一、可计算、可扩展的参考大模型，使不同模型架构、训练方法、推理引擎及硬件系统能够在相同的技术基准下进行分析与比较？
+**核心问题**　面向未来的大模型系统，如何建立一组统一、可计算、可扩展的参考大模型，使不同模型架构、训练方法、推理引擎及硬件系统能够在相同的技术基准下进行分析与比较？
+
+**大纲范围**　覆盖两种面向 2028 年系统分析的参考模型及其张量规格、总参数和激活参数；比较 GQA、MLA、混合注意力与 N-gram 条件记忆，并说明多模态理解与生成、Video DiT、世界模型和动作生成的扩展。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense Transformer 和 LLMSys-500B-A40 MoE Transformer 为参考，先用张量形状校验总参数和激活参数，再把两种模型作为共享的语言 Backbone，扩展到多模态理解与生成、Video DiT、世界模型和动作生成。用统一的训练、推理、Agent 与多模态工作负载核算计算量、存储量和通信量，并用交互式仿真分析权重容量、KV Cache 和时空生成计算量，为后续各篇提供可复用的输入条件。
+
+统一工作负载与模型配置见[参考模型规格](../../../model-spec.md)。
+
+不建议将硬件配置、Roofline、通信算法等内容在本节展开，因为这些都是后面硬件篇和软件篇需要重点解决的问题。
+
+本节的重点是**把模型定义清楚，把账算清楚，把后续章节需要的输入条件准备好。**
+
+### 参考模型的设计原则
+
+面向 2028 年的代表性模型规模；Dense 与 MoE 的计算特征；统一 Backbone、模态扩展与参考工作负载；模型配置的可计算性、可复现性、可扩展性与版本管理。
+
+### Dense 参考大模型
+
+LLMSys-50B 的总体结构；Token Embedding、RMSNorm、GQA、RoPE、SwiGLU、Residual 与 LM Head；模型张量形状和参数量校验；Hybrid Attention 与 State Cache 扩展；N-gram Embedding 接口。
+
+### MoE 参考大模型
+
+LLMSys-500B-A40 的总体结构；Multi-head Latent Attention、KV 压缩、细粒度专家、Router、Top-k 与共享专家；总参数和激活参数校验；不同 Batch 下的专家访问特征；N-gram 条件记忆与独立存储容量。
+
+### 多模态参考大模型
+
+LLMSys-Omni 的图像、视频、音频 Encoder 与 Projector；空间与时间 Token 压缩；多模态交错序列、位置编码与共享语义 Backbone；语言输出、Audio Talker 与生成模块；从原始多模态数据到 Backbone Token 的计算负载。
+
+### 视频生成与世界模型
+
+LLMSys-Video 的语言 Backbone、语义条件、Video DiT、Flow Matching、时空 Latent 与 Video VAE；视频分辨率、帧率、时长、压缩倍率和去噪步数的计算关系；LLMSys-World 的状态表示、未来状态预测、动作生成及环境反馈。
+
+### 统一工作负载与计算口径
+
+预训练、长上下文训练、SFT、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 长任务、多模态理解、实时语音、视频生成与世界模型工作负载；统一参数容量、计算量、激活显存、KV Cache、State Cache、权重访问及通信量的统计口径。
 
 ## 重新定义 LLMSys 参考模型体系
 
@@ -12,7 +46,7 @@
 
 两个基础模型在全书保持稳定，其他模型通过增加 Encoder、Projector、Generation Head、Diffusion Transformer 等模块进行扩展。
 
-图 1.6-1：LLMSys 参考大模型家族。两个基础语言模型承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展。
+图 1.5-1：LLMSys 参考大模型家族。两个基础语言模型承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展。
 
 ![LLMSys 参考大模型家族。两个基础语言模型承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展](images/ScreenShot_2026-12-06_142750_462@2x.png)
 
@@ -32,23 +66,6 @@
 例如，一个使用 50B Backbone、2B 视觉编码器和 20B DiT 的视频生成系统，仅这三部分就有 72B 参数。
 
 这样可以避免后续章节在计算显存、模型规模与硬件需求时出现口径冲突。
-
-## 推荐正文结构
-
-我建议 1.6 正文设置六个二级标题。
-
-| 正文结构        | 核心内容                    | 写作权重 |
-| ----------- | ----------------------- | ---- |
-| 参考模型的设计原则   | 2028 年模型规模、统一技术基准       | 10%  |
-| Dense 参考大模型 | 50B 架构、张量与参数规格          | 20%  |
-| MoE 参考大模型   | 500B-A40 架构、专家与压缩机制     | 25%  |
-| 多模态参考大模型    | 模态编码、融合、理解与语音           | 15%  |
-| 视频生成与世界模型   | DiT、Video VAE、时空计算与动作生成 | 20%  |
-| 统一工作负载与计算口径 | 训练、推理、Agent 与系统映射       | 10%  |
-
-不建议将硬件配置、Roofline、通信算法等内容在本节展开，因为这些都是后面硬件篇和软件篇需要重点解决的问题。
-
-本节的重点是**把模型定义清楚，把账算清楚，把后续章节需要的输入条件准备好。**
 
 ## 参考模型的设计原则
 
@@ -90,7 +107,7 @@ qwen.ai+1
 
 不建议将所有前沿技术同时堆叠到基础版本中，否则后面的章节很难分别分析每一项技术带来的变化。
 
-图 1.6-2：50B Dense 基础架构。蓝色为主要计算模块，绿色为运行时状态，黄色为扩展的条件记忆，虚线紫色为可替换架构。
+图 1.5-2：50B Dense 基础架构。蓝色为主要计算模块，绿色为运行时状态，黄色为扩展的条件记忆，虚线紫色为可替换架构。
 
 ![50B Dense 基础架构。蓝色为主要计算模块，绿色为运行时状态，黄色为扩展的条件记忆，虚线紫色为可替换架构](images/ScreenShot_2026-12-06_142730_381@2x.png)
 
@@ -187,7 +204,7 @@ MoE 模型不应该只是将 Dense 模型的 FFN 换成 MoE FFN。
 
 ### 模型结构
 
-图 1.6-3：500B-A40 MoE 参考架构。紫色专家表示被选中的部分路由专家，黄色表示始终参与计算的共享专家，绿色表示压缩后的 KV Cache。
+图 1.5-3：500B-A40 MoE 参考架构。紫色专家表示被选中的部分路由专家，黄色表示始终参与计算的共享专家，绿色表示压缩后的 KV Cache。
 
 ![500B-A40 MoE 参考架构。紫色专家表示被选中的部分路由专家，黄色表示始终参与计算的共享专家，绿色表示压缩后的 KV Cache](images/ScreenShot_2026-12-06_142713_296@2x.png)
 
@@ -253,7 +270,7 @@ MoE 模型不应该只是将 Dense 模型的 FFN 换成 MoE FFN。
 
 按照此前 LLMSys 的模型设计方向，我建议保留约 80B 参数容量的 N-gram Memory 作为两个基础模型的共同扩展模块。
 
-图 1.6-4：N-gram 条件记忆通过稀疏查表和门控融合补充模型表示，而非将全部记忆参数参与矩阵乘法。
+图 1.5-4：N-gram 条件记忆通过稀疏查表和门控融合补充模型表示，而非将全部记忆参数参与矩阵乘法。
 
 ![N-gram 条件记忆通过稀疏查表和门控融合补充模型表示，而非将全部记忆参数参与矩阵乘法](images/ScreenShot_2026-12-06_142644_852@2x.png)
 
@@ -280,7 +297,7 @@ MoE 模型不应该只是将 Dense 模型的 FFN 换成 MoE FFN。
 
 ### 多模态模型总体架构
 
-图 1.6-5：LLMSys-Omni 全模态参考模型，使用 Dense 或 MoE Backbone，并通过专用 Encoder、Projector 和 Generator 支持多种模态。
+图 1.5-5：LLMSys-Omni 全模态参考模型，使用 Dense 或 MoE Backbone，并通过专用 Encoder、Projector 和 Generator 支持多种模态。
 
 ![LLMSys-Omni 全模态参考模型，使用 Dense 或 MoE Backbone，并通过专用 Encoder、Projector 和 Generator 支持多种模态](images/ScreenShot_2026-12-06_142614_000@2x.png)
 
@@ -347,7 +364,7 @@ GitHub+2
 
 ### LLMSys-Video 参考架构
 
-图 1.6-6：LLM-conditioned Video DiT。基础语言模型提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频。
+图 1.5-6：LLM-conditioned Video DiT。基础语言模型提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频。
 
 ![LLM-conditioned Video DiT。基础语言模型提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频](images/ScreenShot_2026-12-06_142545_878@2x.png)
 
@@ -409,7 +426,7 @@ GitHub+2
 
 世界模型可以在上述多模态模型和 Video DiT 的基础上进一步扩展，而不必再从零定义一套数百 B 参数的模型。
 
-图 1.6-7：世界模型参考架构。共享语义 Backbone、未来状态预测模块和动作生成模块共同组成环境交互闭环。
+图 1.5-7：世界模型参考架构。共享语义 Backbone、未来状态预测模块和动作生成模块共同组成环境交互闭环。
 
 ![世界模型参考架构。共享语义 Backbone、未来状态预测模块和动作生成模块共同组成环境交互闭环](images/ScreenShot_2026-12-06_142452_755@2x.png)
 
@@ -431,7 +448,7 @@ Hugging Face+1
 
 ## 统一工作负载与计算口径
 
-这是 1.6 与后面十几个章节建立联系的关键。
+这是 1.5 与后面十几个章节建立联系的关键。
 
 我建议除了统一模型规格之外，再统一一组标准工作负载（Reference Workloads）。否则即使模型参数相同，不同章节使用的 Batch Size、输入长度和输出长度不同，也无法直接比较。
 
@@ -528,62 +545,7 @@ MoE MLA 模型的压缩缓存容量为：
 
 尤其是 Decode 的权重访问量不能简单地认为是每个 Token 都读取全部激活参数。Batch 内的权重复用、专家重叠和片上缓存都会影响实际访问量。
 
-## 参考资料的调整建议
-
-你原来的 reference 资料在系统计算和基础 Transformer 方面已经比较完整，但需要新增多模态、条件记忆、视频生成和世界模型的技术依据。
-
-另外，按照 LLMSys 此前的模型设计方向，我建议不再将 DeepSeek-V3 作为 500B-A40 的主要公开模型对照。
-
-| 技术方向               | 建议参考资料                                                                                                                                                        | 主要用途                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| Dense Transformer  | [Llama 3 Technical Report](https://arxiv.org/abs/2407.21783?utm_source=chatgpt.com)                                                                           | 模型参数与基础结构                |
-| Hybrid Transformer | [Qwen3-Next](https://qwen.ai/blog?id=qwen3-next\&utm_source=chatgpt.com)                                                                                      | 混合注意力、State Cache        |
-| 条件记忆               | [Qwen3.8-Flash-Next](https://www.alibabacloud.com/blog/qwen-3-8-flash-next-a-new-architecture-towards-ultimate-cost-efficiency_603501?utm_source=chatgpt.com) | N-gram Embedding         |
-| Fine-grained MoE   | [DeepSeekMoE](https://arxiv.org/abs/2401.06066?utm_source=chatgpt.com)                                                                                        | 专家细粒度划分                  |
-| 多模态理解与生成           | [Janus Series](https://github.com/deepseek-ai/janus?utm_source=chatgpt.com)                                                                                   | 共享语言 Backbone            |
-| 统一多模态生成            | [BAGEL](https://bagel-ai.org/?utm_source=chatgpt.com)                                                                                                         | 多模态理解与生成融合               |
-| 自回归多模态             | [Emu3](https://www.nature.com/articles/s41586-025-10041-x?utm_source=chatgpt.com)                                                                             | 统一 Next-token Prediction |
-| 视频与世界模型            | [NVIDIA Cosmos](https://developer.nvidia.com/blog/advancing-physical-ai-with-nvidia-cosmos-world-foundation-model-platform?utm_source=chatgpt.com)            | Video DiT、视频压缩           |
-| 全模态世界模型            | [Cosmos 3 Architecture](https://huggingface.co/docs/diffusers/main/api/pipelines/cosmos3?utm_source=chatgpt.com)                                              | MoT、理解与生成分支              |
-| 训练系统分析             | [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook?utm_source=chatgpt.com)                                                     | 显存、计算、并行与通信              |
-| 基础计算口径             | [Stanford CS336](https://stanford-cs336.github.io/spring2025/?utm_source=chatgpt.com)                                                                         | 参数、FLOPs 与训练效率           |
-| 系统性能               | [Roofline Model](https://escholarship.org/uc/item/78h8v7mr?utm_source=chatgpt.com)                                                                            | 算力与带宽分析                  |
-
-这里的论文和公开技术报告是模型设计的技术依据，不应将正文写成模型演进综述。
-
-## 最终推荐 PLAN
-
-以下是我建议正式采用的章节规划。
-
-**大纲范围**　面向 2028 年计算需求的参考模型体系：LLMSys-50B Dense Transformer、LLMSys-500B-A40 MoE Transformer；模型结构、张量形状、总参数与激活参数；GQA、MLA、Hybrid Attention、N-gram Embedding 与条件记忆；基于共享语言 Backbone 的多模态理解与生成、Video DiT、世界模型与动作生成；统一训练、推理、Agent 和多模态工作负载，以及计算量、存储量和通信量的分析口径。
-
-### 参考模型的设计原则
-
-面向 2028 年的代表性模型规模；Dense 与 MoE 的计算特征；统一 Backbone、模态扩展与参考工作负载；模型配置的可计算性、可复现性、可扩展性与版本管理。
-
-### Dense 参考大模型
-
-LLMSys-50B 的总体结构；Token Embedding、RMSNorm、GQA、RoPE、SwiGLU、Residual 与 LM Head；模型张量形状和参数量校验；Hybrid Attention 与 State Cache 扩展；N-gram Embedding 接口。
-
-### MoE 参考大模型
-
-LLMSys-500B-A40 的总体结构；Multi-head Latent Attention、KV 压缩、细粒度专家、Router、Top-k 与共享专家；总参数和激活参数校验；不同 Batch 下的专家访问特征；N-gram 条件记忆与独立存储容量。
-
-### 多模态参考大模型
-
-LLMSys-Omni 的图像、视频、音频 Encoder 与 Projector；空间与时间 Token 压缩；多模态交错序列、位置编码与共享语义 Backbone；语言输出、Audio Talker 与生成模块；从原始多模态数据到 Backbone Token 的计算负载。
-
-### 视频生成与世界模型
-
-LLMSys-Video 的语言 Backbone、语义条件、Video DiT、Flow Matching、时空 Latent 与 Video VAE；视频分辨率、帧率、时长、压缩倍率和去噪步数的计算关系；LLMSys-World 的状态表示、未来状态预测、动作生成及环境反馈。
-
-### 统一工作负载与计算口径
-
-预训练、长上下文训练、SFT、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 长任务、多模态理解、实时语音、视频生成与世界模型工作负载；统一参数容量、计算量、激活显存、KV Cache、State Cache、权重访问及通信量的统计口径。
-
-**贯穿模型写作切入点**　以 LLMSys-50B 和 LLMSys-500B-A40 为共同语义 Backbone，建立从语言、多模态到视频生成和世界模型的参考架构。通过矩阵形状校验模型规模，通过公式驱动的交互式仿真分析模型存储容量、KV Cache 和时空生成计算量，为后续硬件、训练、推理与 Agent 系统章节提供统一输入条件。
-
-统一工作负载与模型配置见 参考模型规格。
+## 写作与规格核对
 
 以上架构图均为针对 LLMSys 拟定的原创示意图，不是已有论文的模型结构截图。正文落地时建议统一使用白色或透明背景、相同模块配色，并将仿真移植到 Quarto 网页中。
 
@@ -591,6 +553,48 @@ LLMSys-Video 的语言 Backbone、语义条件、Video DiT、Flow Matching、时
 
 目前还有几个需要确认的规格：我没有读取你仓库中现有的 `model-spec.md`，因此上述层数、隐藏维度和专家数量是重新拟定的候选配置，不能直接覆盖原规格。80B N-gram Memory 的具体张量形状，以及多模态 Encoder、Audio Talker、Video DiT 条件融合模块的精确参数量也尚未完全校验。
 
-我的最终建议是，将 **1.6 作为整本书的模型技术基准，而不是模型技术综述**。第一章负责定义模型，第二章负责解释模型为什么这样设计，第三章负责解释如何学习和训练，后面的硬件与软件系统章节负责分析如何高效执行。
+我的最终建议是，将 **1.5 作为整本书的模型技术基准，而不是模型技术综述**。第一章负责定义模型，第二章负责解释模型为什么这样设计，第三章负责解释如何学习和训练，后面的硬件与软件系统章节负责分析如何高效执行。
 
 这样才能真正发挥参考大模型贯穿整本 LLMSys 的价值。
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [Llama 3 Technical Report](<https://arxiv.org/abs/2407.21783?utm_source=chatgpt.com>) — 原文对应：Dense Transformer；模型参数与基础结构。
+
+- **技术资料** [Qwen3-Next](<https://qwen.ai/blog?id=qwen3-next&utm_source=chatgpt.com>) — 原文对应：Hybrid Transformer；混合注意力、State Cache。
+
+- **技术资料** [Qwen3.8-Flash-Next](<https://www.alibabacloud.com/blog/qwen-3-8-flash-next-a-new-architecture-towards-ultimate-cost-efficiency_603501?utm_source=chatgpt.com>) — 原文对应：条件记忆；N-gram Embedding。
+
+- **原始论文** [DeepSeekMoE](<https://arxiv.org/abs/2401.06066?utm_source=chatgpt.com>) — 原文对应：Fine-grained MoE；专家细粒度划分。
+
+- **开源项目** [Janus Series](<https://github.com/deepseek-ai/janus?utm_source=chatgpt.com>) — 原文对应：多模态理解与生成；共享语言 Backbone。
+
+- **技术资料** [BAGEL](<https://bagel-ai.org/?utm_source=chatgpt.com>) — 原文对应：统一多模态生成；多模态理解与生成融合。
+
+- **原始论文** [Emu3](<https://www.nature.com/articles/s41586-025-10041-x?utm_source=chatgpt.com>) — 原文对应：自回归多模态；统一 Next-token Prediction。
+
+- **官方技术资料** [NVIDIA Cosmos](<https://developer.nvidia.com/blog/advancing-physical-ai-with-nvidia-cosmos-world-foundation-model-platform?utm_source=chatgpt.com>) — 原文对应：视频与世界模型；Video DiT、视频压缩。
+
+- **官方文档** [Cosmos 3 Architecture](<https://huggingface.co/docs/diffusers/main/api/pipelines/cosmos3?utm_source=chatgpt.com>) — 原文对应：全模态世界模型；MoT、理解与生成分支。
+
+- **技术资料** [Ultra-Scale Playbook](<https://huggingface.co/spaces/nanotron/ultrascale-playbook?utm_source=chatgpt.com>) — 原文对应：训练系统分析；显存、计算、并行与通信。
+
+- **课程与研究资料** [Stanford CS336](<https://stanford-cs336.github.io/spring2025/?utm_source=chatgpt.com>) — 原文对应：基础计算口径；参数、FLOPs 与训练效率。
+
+- **技术资料** [Roofline Model](<https://escholarship.org/uc/item/78h8v7mr?utm_source=chatgpt.com>) — 原文对应：系统性能；算力与带宽分析。
+
+- **原始论文** [DeepSeek-AI，DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model（2024）](<https://arxiv.org/html/2405.04434#S2>) — §2.1 读 KV 联合压缩与解耦 RoPE，§2.2 区分共享、路由专家及激活参数；公开模型仅作结构对照。
+
+- **原始论文** [DeepSeek-AI，Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models（2026）](<https://arxiv.org/html/2601.07372>) — 「Multi-Head Hashing」与「Context-aware Gating」。查 N-gram 哈希查表、上下文门控和确定性查找的数据路径，区分词表之外的表容量、设备驻留和每 token 访问量。
+
+- **官方模型卡** [Qwen，Qwen3-Next-80B-A3B-Instruct](<https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct>) — 模型卡 Key Features 和 Model Overview。定位架构特性中的 Gated DeltaNet 与 Gated Attention，只用于比较层栈和缓存类型；LLMSys 配置以仓内冻结规范为准。
+
+- **内部资料** [参考模型规格](../../../model-spec.md) — 对应原文「目录大纲」中的相关机制或论述。
+
+- **原文图标链接** [站点图标：https://qwen.ai](<https://www.google.com/s2/favicons?domain=https://qwen.ai&sz=32>) — 原文「参考模型需要满足的原则」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://github.com](<https://www.google.com/s2/favicons?domain=https://github.com&sz=32>) — 原文「多模态模型总体架构」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://huggingface.co](<https://www.google.com/s2/favicons?domain=https://huggingface.co&sz=32>) — 原文「LLMSys-World 世界模型」中的图源或展示入口。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 你原来的 reference 资料在系统计算和基础 Transformer 方面已经比较完整，但需要新增多模态、条件记忆、视频生成和世界模型的技术依据。 另外，按照 LLMSys 此前的模型设计方向，我建议不再将 DeepSeek-V3 作为 500B-A40 的主要公开模型对照。 这里的论文和公开技术报告是模型设计的技术依据，不应将正文写成模型演进综述。

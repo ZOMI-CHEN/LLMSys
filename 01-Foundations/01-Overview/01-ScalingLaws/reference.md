@@ -1,8 +1,93 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.2 Scaling Law
+# 1.1 Scaling Law
 
-**大纲范围**　Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能
+## 目录大纲
+
+**大纲范围**　从模型规模扩展到智能系统扩展：Pre-Training Scaling、Post-Training Scaling、Inference-Time Scaling、Agentic Scaling、Multi-Agent Scaling；计算最优配置、边际收益、能力涌现与生命周期成本；Dense、MoE、多模态、Diffusion 与世界模型的计算扩展。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为参考模型，分别分析固定计算预算下的模型与数据配置、强化学习采样与更新计算、推理时生成与验证预算、智能体交互时域及多智能体协作开销。结合原始论文实验曲线与参数化仿真，建立模型能力、任务质量与系统成本之间的关系。
+
+### Scaling Law 的发展与演进
+
+用 Kaplan 和 Chinchilla 的实验建立参数、数据与算力的共同坐标，并区分已验证的经验缩放关系和仍在探索的系统扩展规律。
+
+- Scaling Law 的基本定义、经验幂律与双对数坐标。
+- 可预测性、边际收益递减与计算最优配置。
+- 从模型参数扩展到后训练、推理、环境交互与多智能体协作。
+- 五种 Scaling 范式的统一资源优化视角。
+
+### Pre-Training Scaling：预训练扩展
+
+将 Emergent Abilities 放在预训练扩展的末尾，结合评价口径讨论可见的能力变化。
+
+- Kaplan Scaling Law：参数量、数据量与训练计算量。
+- 模型与数据相互制约、样本效率与训练曲线外推。
+- Critical Batch Size、Step Law 与超参数扩展。
+- Chinchilla 定律：训练曲线包络、IsoFLOP、参数化损失函数。
+- Dense 与 MoE Scaling：总参数量、激活参数量、专家数量。
+- 多模态数据配比、Diffusion 与生成模型 Scaling。
+- Emergent Abilities：能力涌现、评价指标与外推限制。
+- Beyond Chinchilla：训练最优与模型生命周期最优。
+
+### Post-Training Scaling：后训练扩展
+
+并列观察新增训练信号、Rollout 与更新计算，以及能力收益随预算变化的关系。
+
+- 从预训练 Loss 到后训练任务能力。
+- OpenAI o1 与 Reasoning RL 的计算扩展。
+- DeepSeek-R1-Zero：强化学习与推理能力的形成。
+- ScaleRL：强化学习计算扩展与性能预测。
+- Rollout、Prompt、Reward 与 Policy Update 的资源配置。
+- 后训练 Scaling 对训练与推理协同系统的要求。
+
+### Inference-Time Scaling：推理时扩展
+
+结合现有正文的 PRM Search 与 DeepSeek-GRM 材料，区分生成、搜索、验证各自的计算投入。
+
+- Chain-of-Thought 与串行推理计算。
+- Best-of-N、Self-Consistency 与并行采样。
+- PRM、Beam Search、Lookahead Search 与计算搜索。
+- Compute-Optimal Test-Time Scaling 与任务难度。
+- Generative Reward Model、DeepSeek-GRM、SPCT 与验证计算扩展。
+- Adaptive Thinking、Reasoning Budget 与动态计算分配。
+- Diffusion 推理时扩展：NFE、噪声搜索与轨迹优化。
+
+### Agentic Scaling：智能体扩展
+
+用任务时域、环境交互次数和失败反馈说明长任务对系统预算的改变。
+
+- 从模型内部推理到外部环境交互。
+- Task Horizon、Interaction Steps、Tool Budget 与 Memory。
+- METR 长程任务能力评测及其适用边界。
+- TTD-DR：检索、反馈与迭代修订。
+- 世界模型与具身智能的交互计算。
+- 长程任务中的错误累积、计算开销与收益边界。
+
+### Multi-Agent Scaling：多智能体扩展
+
+用协作拓扑、角色分工和协调成本解释智能体数量增加后的收益边界。
+
+- 从候选采样扩展到任务分解、专业化分工与并行协作。
+- Anthropic Research：真实多智能体系统的收益与成本。
+- TUMIX：工具多样性、信息共享与迭代精炼。
+- Independent、Centralized、Decentralized 与 Hybrid 协作拓扑。
+- 任务可并行性、协调开销、错误传播与扩展瓶颈。
+- 固定计算预算下 Agent 数量与协作结构的最优配置。
+
+### 总结与思考
+
+五种 Scaling 范式分别扩展模型容量、学习能力、求解计算、任务时域与协作空间。大模型系统的核心问题不再只是增加计算资源，而是在不同阶段合理分配计算资源，以更低的生命周期成本获得更高质量的智能产出。
+
+我最希望保留的是你原有 main 中的写作风格：**通过论文的原始实验图提出问题，解析实验现象，建立数学认知，最后解释对大模型系统的影响。**
+
+不要因为增加了五种 Scaling，就将原本扎实的技术文章变成五种概念的综述。尤其是 Kaplan、Chinchilla、ScaleRL、Compute-Optimal Test-Time Scaling、METR 和 Google Multi-Agent Scaling 这几项研究，应该成为整篇文章的技术骨架。
+
+如果说传统 Scaling Law 解释了为什么大模型能够做得越来越大，那么这一节面向 2028 年真正需要解释的是：
+
+**为什么智能能力能够在训练、推理、行动与协作的不同阶段持续扩展，以及大模型系统应该如何承载这些不断增长的计算需求。**
+
+## 章节定位与写作思路
 
 **我的建议是保留现有 main 中扎实的论文解析、数学公式和实验图片，但重新组织整个章节的叙事结构，从传统的预训练 Scaling Law，扩展到大模型系统的五种 Scaling 范式。**
 
@@ -48,24 +133,11 @@
 
 这个公式不是新的经验 Scaling Law，而是统一理解五类扩展范式的优化框架。
 
-## 推荐的完整章节目录
-
-建议保留六个正文小节，第一个建立全局认知，后面五个分别对应五种 Scaling。
-
-| 正文小节                         | 主要解决的问题 |
-| ---------------------------- | ----------------- |
-| Scaling Law 的发展与演进           | 智能能力为何能够通过资源投入扩展 |
-| Pre-Training Scaling：预训练扩展   | 参数、数据和训练算力的最优配置 |
-| Post-Training Scaling：后训练扩展  | 反馈与强化学习计算如何提升能力 |
-| Inference-Time Scaling：推理时扩展 | 固定模型如何通过额外计算提升质量 |
-| Agentic Scaling：智能体扩展        | 单个智能体如何解决更复杂的长程任务 |
-| Multi-Agent Scaling：多智能体扩展   | 多个智能体如何通过协作实现能力扩展 |
-
 Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pre-Training Scaling 的最后，并延伸讨论后训练阶段的能力变化。
 
 全文仍然以论文原理和实验图为主，不要写成五种 Scaling 的概念介绍。
 
-## 各小节详细写作 PLAN
+## 各小节详细写作安排
 
 ### Scaling Law 的发展与演进
 
@@ -987,14 +1059,14 @@ arXiv
 
 ## 与其他章节的边界
 
-为了避免 1.2 变成整本书的知识点集合，这一节需要严格限制技术展开的深度。
+为了避免 1.1 变成整本书的知识点集合，这一节需要严格限制技术展开的深度。
 
-| 关联章节          | 1.2 主要介绍                      | 后续章节详细介绍                 |
+| 关联章节          | 1.1 主要介绍                      | 后续章节详细介绍                 |
 | ------------- | ----------------------------- | ------------------------ |
-| 1.3 大模型系统架构   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
-| 1.4 大模型执行相关章节 | 五种 Scaling 的计算形态              | 实际执行流程、资源池与执行组织          |
-| 1.5 评价指标与性能建模 | Scaling 实验中的评价目标              | 指标体系、系统性能建模              |
-| 1.6 参考大模型     | 两类模型的规模对比                     | 模型配置与完整参数校验              |
+| 1.2 大模型系统架构   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
+| 1.3 大模型计算范式 | 五种 Scaling 的计算形态              | 实际执行流程、资源池与执行组织          |
+| 1.4 大模型性能建模 | Scaling 实验中的评价目标              | 指标体系、系统性能建模              |
+| 1.5 参考大模型     | 两类模型的规模对比                     | 模型配置与完整参数校验              |
 | 第二章 模型架构      | Dense、MoE、Diffusion Scaling   | 模型结构与计算原理                |
 | 第三章 后训练       | RL Compute Scaling            | SFT、GRPO、RLVR、Agentic RL |
 | 第四章 Agent     | Agentic 与 Multi-Agent Scaling | 规划、记忆、工具、协作、RSI          |
@@ -1003,75 +1075,156 @@ arXiv
 
 **本节负责回答为什么扩展、扩展什么、扩展多少以及扩展的收益与边界；后续章节负责回答具体如何实现这些扩展。**
 
-## 最终推荐 PLAN
+## REFERENCE 资料与阅读定位
 
-**大纲范围**　从模型规模扩展到智能系统扩展：Pre-Training Scaling、Post-Training Scaling、Inference-Time Scaling、Agentic Scaling、Multi-Agent Scaling；计算最优配置、边际收益、能力涌现与生命周期成本；Dense、MoE、多模态、Diffusion 与世界模型的计算扩展。
+- **技术资料** [medium.com](<https://medium.com/mlworks/scaling-law-of-language-models-e68390326ea4?utm_source=chatgpt.com>) — 对应原文「Pre-Training Scaling：预训练扩展」中的相关机制或论述。
 
-**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为参考模型，分别分析固定计算预算下的模型与数据配置、强化学习采样与更新计算、推理时生成与验证预算、智能体交互时域及多智能体协作开销。结合原始论文实验曲线与参数化仿真，建立模型能力、任务质量与系统成本之间的关系。
+- **原始论文** [Unified Scaling Laws for Routed Language Models](<https://proceedings.mlr.press/v162/clark22a.html?utm_source=chatgpt.com>) — 该研究针对不同路由网络、专家数量和基础模型规模建立了稀疏模型的 Scaling 关系。
 
-### Scaling Law 的发展与演进
+- **技术资料** [36kr.com](<https://www.36kr.com/p/2863164402174593?utm_source=chatgpt.com>) — 对应原文「交互仿真：固定算力下的最优模型规模」中的相关机制或论述。
 
-- Scaling Law 的基本定义、经验幂律与双对数坐标。
-- 可预测性、边际收益递减与计算最优配置。
-- 从模型参数扩展到后训练、推理、环境交互与多智能体协作。
-- 五种 Scaling 范式的统一资源优化视角。
+- **原始论文** [Scalable Diffusion Models with Transformers](<https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com>) — 对应原文「从语言模型到多模态与生成模型」中的相关机制或论述。
 
-### Pre-Training Scaling：预训练扩展
+- **技术资料** [mad-sg.github.io](<https://mad-sg.github.io/generative-ai-start-to-surrender/book/chapter7_diffusion/DiT/?utm_source=chatgpt.com>) — 对应原文「从语言模型到多模态与生成模型」中的相关机制或论述。
 
-- Kaplan Scaling Law：参数量、数据量与训练计算量。
-- 模型与数据相互制约、样本效率与训练曲线外推。
-- Critical Batch Size、Step Law 与超参数扩展。
-- Chinchilla 定律：训练曲线包络、IsoFLOP、参数化损失函数。
-- Dense 与 MoE Scaling：总参数量、激活参数量、专家数量。
-- 多模态数据配比、Diffusion 与生成模型 Scaling。
-- Emergent Abilities：能力涌现、评价指标与外推限制。
-- Beyond Chinchilla：训练最优与模型生命周期最优。
+- **原始论文** [Emergent Abilities of Large Language Models](<https://arxiv.org/abs/2206.07682?utm_source=chatgpt.com>) — ，还应引入 Stanford 的研究 Are Emergent Abilities of Large Language Models a Mirage?。
 
-### Post-Training Scaling：后训练扩展
+- **原始论文** [Are Emergent Abilities of Large Language Models a Mirage?](<https://arxiv.org/abs/2304.15004?utm_source=chatgpt.com>) — 对应原文「Scaling Law 与涌现能力」中的相关机制或论述。
 
-- 从预训练 Loss 到后训练任务能力。
-- OpenAI o1 与 Reasoning RL 的计算扩展。
-- DeepSeek-R1-Zero：强化学习与推理能力的形成。
-- ScaleRL：强化学习计算扩展与性能预测。
-- Rollout、Prompt、Reward 与 Policy Update 的资源配置。
-- 后训练 Scaling 对训练与推理协同系统的要求。
+- **原始论文** [Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws](<https://proceedings.mlr.press/v235/sardana24a.html?utm_source=chatgpt.com>) — 将推理成本纳入了 Scaling Law 的优化目标。
 
-### Inference-Time Scaling：推理时扩展
+- **技术资料** [aimodels.fyi](<https://www.aimodels.fyi/papers/arxiv/beyond-chinchilla-optimal-accounting-inference-language-model?utm_source=chatgpt.com>) — 对应原文「Beyond Chinchilla：从训练最优到生命周期最优」中的相关机制或论述。
 
-- Chain-of-Thought 与串行推理计算。
-- Best-of-N、Self-Consistency 与并行采样。
-- PRM、Beam Search、Lookahead Search 与计算搜索。
-- Compute-Optimal Test-Time Scaling 与任务难度。
-- Generative Reward Model、DeepSeek-GRM、SPCT 与验证计算扩展。
-- Adaptive Thinking、Reasoning Budget 与动态计算分配。
-- Diffusion 推理时扩展：NFE、噪声搜索与轨迹优化。
+- **官方研究文章** [OpenAI，Learning to Reason with LLMs（2024）](<https://openai.com/index/learning-to-reason-with-llms/>) — 开头的训练时/测试时计算图及 Evals 部分。读训练时与测试时两条计算曲线的图注及任务范围，区分基础模型预训练、后训练优化和单次解题预算。
 
-### Agentic Scaling：智能体扩展
+- **原始论文** [The Art of Scaling Reinforcement Learning Compute for LLMs — ScaleRL](<https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com>) — ，发表于 ICLR 2026。该研究累计使用超过 40 万 GPU 小时研究强化学习的计算扩展，并验证了大规模 RL 训练的性能预测方法。
 
-- 从模型内部推理到外部环境交互。
-- Task Horizon、Interaction Steps、Tool Budget 与 Memory。
-- METR 长程任务能力评测及其适用边界。
-- TTD-DR：检索、反馈与迭代修订。
-- 世界模型与具身智能的交互计算。
-- 长程任务中的错误累积、计算开销与收益边界。
+- **技术资料** [llmwatch.com](<https://www.llmwatch.com/p/papers-you-should-know-about?utm_source=chatgpt.com>) — 对应原文「RL Scaling Law 与最优 Rollout 配置」中的相关机制或论述。
 
-### Multi-Agent Scaling：多智能体扩展
+- **原始论文** [Scaling Behaviors of LLM Reinforcement Learning Post-Training](<https://arxiv.org/abs/2509.25300?utm_source=chatgpt.com>) — 原文对应：模型规模、RL 数据与计算量之间的关系。
 
-- 从候选采样扩展到任务分解、专业化分工与并行协作。
-- Anthropic Research：真实多智能体系统的收益与成本。
-- TUMIX：工具多样性、信息共享与迭代精炼。
-- Independent、Centralized、Decentralized 与 Hybrid 协作拓扑。
-- 任务可并行性、协调开销、错误传播与扩展瓶颈。
-- 固定计算预算下 Agent 数量与协作结构的最优配置。
+- **原始论文** [IsoCompute Playbook: Optimally Scaling Sampling Compute for LLM RL](<https://proceedings.mlr.press/v306/cheng26n.html?utm_source=chatgpt.com>) — 原文对应：固定采样计算预算下的 Rollout 资源配置。
 
-### 总结与思考
+- **原始论文** [Snell 等，Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters（ICLR 2025）](<https://arxiv.org/html/2408.03314#S5>) — §5–7 与图 1，分别核对过程奖励搜索、迭代修订和题目难度分组，区分测试时计算与预训练计算的比较口径。
 
-五种 Scaling 范式分别扩展模型容量、学习能力、求解计算、任务时域与协作空间。大模型系统的核心问题不再只是增加计算资源，而是在不同阶段合理分配计算资源，以更低的生命周期成本获得更高质量的智能产出。
+- **原始论文** [Inference-Time Scaling for Generalist Reward Modeling](<https://arxiv.org/abs/2504.02495?utm_source=chatgpt.com>) — 对应原文「生成模型与验证模型的双重 Scaling」中的相关机制或论述。
 
-我最希望保留的是你原有 main 中的写作风格：**通过论文的原始实验图提出问题，解析实验现象，建立数学认知，最后解释对大模型系统的影响。**
+- **原始论文** [Inference-Time Scaling for Diffusion Models beyond Scaling Denoising Steps](<https://arxiv.org/abs/2501.09732?utm_source=chatgpt.com>) — ，CVPR 2025。
 
-不要因为增加了五种 Scaling，就将原本扎实的技术文章变成五种概念的综述。尤其是 Kaplan、Chinchilla、ScaleRL、Compute-Optimal Test-Time Scaling、METR 和 Google Multi-Agent Scaling 这几项研究，应该成为整篇文章的技术骨架。
+- **技术资料** [Test-Time Scaling of Diffusion Models via Noise Trajectory Search](<https://proceedings.neurips.cc/paper_files/paper/2025/hash/7e62167d35d1e830fd6afe5c899ed124-Abstract-Conference.html?utm_source=chatgpt.com>) — ，NeurIPS 2025。
 
-如果说传统 Scaling Law 解释了为什么大模型能够做得越来越大，那么这一节面向 2028 年真正需要解释的是：
+- **技术资料** [Measuring AI Ability to Complete Long Tasks / Task-Completion Time Horizons](<https://evals.alignment.org/time-horizons/?utm_source=chatgpt.com>) — 对应原文「Task Horizon 与长程任务能力」中的相关机制或论述。
 
-**为什么智能能力能够在训练、推理、行动与协作的不同阶段持续扩展，以及大模型系统应该如何承载这些不断增长的计算需求。**
+- **技术资料** [Deep Researcher with Test-Time Diffusion](<https://research.google/blog/deep-researcher-with-test-time-diffusion/?utm_source=chatgpt.com>) — 对应原文「环境反馈驱动的计算扩展」中的相关机制或论述。
+
+- **技术资料** [joshuaberkowitz.us](<https://joshuaberkowitz.us/blog/papers-7/test-time-diffusion-deep-researcher-ushering-in-a-human-like-ai-research-paradigm-652?utm_source=chatgpt.com>) — 对应原文「环境反馈驱动的计算扩展」中的相关机制或论述。
+
+- **官方技术资料** [How we built our multi-agent research system](<https://www.anthropic.com/research/multi-agent-research-system?utm_source=chatgpt.com>) — 对应原文「工业界真实案例：Anthropic Research」中的相关机制或论述。
+
+- **技术资料** [blog.bytebytego.com](<https://blog.bytebytego.com/p/a-guide-to-context-engineering-for?utm_source=chatgpt.com>) — 对应原文「工业界真实案例：Anthropic Research」中的相关机制或论述。
+
+- **原始论文** [TUMIX: Multi-Agent Test-time Scaling with Tool-Use Mixture](<https://arxiv.org/abs/2510.01279?utm_source=chatgpt.com>) — 对应原文「Tool-Use Mixture 与迭代协作」中的相关机制或论述。
+
+- **技术资料** [luma.com](<https://luma.com/nvgtyc5g?utm_source=chatgpt.com>) — 对应原文「Tool-Use Mixture 与迭代协作」中的相关机制或论述。
+
+- **原始论文** [Towards a Science of Scaling Agent Systems（2025）](<https://arxiv.org/html/2512.08296>) — 「Scaling Laws and Coordination Mechanisms」和「Communication vs. Coordination」。查拓扑、基准任务和协调开销的对照实验，区分增加 Agent 数、额外计算与组织方式改变带来的影响。
+
+- **原始论文** [Scaling Laws for Generative Mixed-Modal Language Models](<https://proceedings.mlr.press/v202/aghajanyan23a.html?utm_source=chatgpt.com>) — 原文对应：多模态 Scaling；模态间协同与竞争。
+
+- **原始论文** [Beyond Chinchilla-Optimal](<https://arxiv.org/abs/2401.00448?utm_source=chatgpt.com>) — 原文对应：生命周期 Scaling；训练与推理成本权衡。
+
+- **技术资料** [Scaling Laws for Optimal Data Mixtures](<https://proceedings.neurips.cc/paper_files/paper/2025/hash/bc1d640f841f752c689aae20b31198c1-Abstract-Conference.html?utm_source=chatgpt.com>) — 原文对应：Data Scaling；不同数据配比的 Scaling。
+
+- **原始论文** [Scaling Laws for Multimodal Data Mixtures](<https://arxiv.org/abs/2610.14423?utm_source=chatgpt.com>) — 原文对应：多模态 Scaling；文本、视觉、音频的数据与模型配比。
+
+- **原始论文** [Hoffmann 等，Training Compute-Optimal Large Language Models（NeurIPS 2022）](<https://arxiv.org/pdf/2203.15556#page=5>) — §3.1–3.3 和图 2–4，对照训练曲线包络、固定 FLOPs 扫描和联合损失拟合，核对实验区间和 FLOPs 定义。
+
+- **原始论文** [METR，Measuring AI Ability to Complete Long Software Tasks（2025）](<https://arxiv.org/html/2503.14499>) — §3.1、图 2。定位 time horizon 的定义，核对人类完成时长、自主成功率阈值和任务集组成；用于 Agentic Scaling 的测量口径。
+
+- **原文图源** [🚀Scaling Law Of Language Models. More data, bigger model, more compute… | by Mayur Jain | MLWorks | Feb, 2026 | Medium](<https://images.openai.com/static-rsc-4/RQ447H6deUJozV6XA3164cP00rrygc34x6JQT2qcAMaCyrmdWL_3xnKX_NJ9PNjagXaYdxTfnCjqL_1rLiHoPC1xODEQs9EiZqY5cPwo6FjCJPvgCZe89AXdptD860io7F485xaviigJVbyxRnr3ZEBFPLSeQ2m4P7fs40cbOU8?purpose=inline>) — 原文「Pre-Training Scaling：预训练扩展」中的图源或展示入口。
+
+- **原文图源** [Chinchilla Scaling Laws (Paper Notes) | Rylan Schaeffer](<https://images.openai.com/static-rsc-4/5KSkSsm2qoBMMFK4QdK6KRFIzFXuz8EjJNgr6uPlKiegW3lDFvSeVktWxZrVzMiANo2c4W9izb9bQvlyg9C69EHK3JGDusmEWRs3LfUo_achgGlcRf5DN7d4sqLrJ9ngNVsBUYlVdTHE6Un2IJAb8LOE1YMqEL4uThcEfOwjc5U?purpose=inline>) — 原文「Pre-Training Scaling：预训练扩展」中的图源或展示入口。
+
+- **原文图源** [大模型(二): DeepMind 的 Scaling Laws 有什么不同?](<https://images.openai.com/static-rsc-4/VILTMIAjSy_GhIEuA0j2f8WxMmCETdDw09iNMGC53QDfzLDvLuUXZ7iig-IOdMR1NSYLqnym0uySC6toi0PNG07vkjFq7aj7YAZz4McGmPNpC3q6rCebzGzBhPPNzM9QuFZiTlH-S8qpPQ089f_LbNjOaYETUSoVA0Wg5pefH4o?purpose=inline>) — 原文「Pre-Training Scaling：预训练扩展」中的图源或展示入口。
+
+- **原文图源** [Training Compute-Optimal Large Language Models: DeepMind’s 70B Parameter Chinchilla Outperforms 530B Parameter Megatron-Turing | Synced](<https://images.openai.com/static-rsc-4/5nXNG6su7bRV61WjfLcWDdsM6yKEyNCA4fEqGrYZombFOh6O4RkKwpPzuTMCndSiRaHawXw6S-7kytKtieJ1flM8c_khrg_XiXTF1l-gbSxp9WOD7JItfsJdSLkyF5FKX2sdRuBkYqgYHf2gswMO4icS7GoR1_NxtwduektNif0?purpose=inline>) — 原文「Pre-Training Scaling：预训练扩展」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://proceedings.mlr.press](<https://www.google.com/s2/favicons?domain=https://proceedings.mlr.press&sz=32>) — 原文「交互仿真：固定算力下的最优模型规模」中的图源或展示入口。
+
+- **原文图源** [MoE也有Scaling Law，「百万专家」利用率近100%，DeepMind华人挑战MoE极限-36氪](<https://images.openai.com/static-rsc-4/DwX95RV8Xo32ZTdzePIf-CWOB-ErO_Ba2K7bp_XKPyCvcw-mCa_wDfGKsikonS7j-M17pzLErUpYwiMz2DFB2MVy9ov9YTVH_bY4S-x_Ga-QY4tHWMiVoPbPpId5HqdN-RR3RY4DF6p6pA19Efa0KsB9XOpDNKibaxW1xZLa-ao?purpose=inline>) — 原文「交互仿真：固定算力下的最优模型规模」中的图源或展示入口。
+
+- **原文图源** [Scalable Diffusion Models with Transformers (DiT) - Generative AI: From Start to Surrender](<https://images.openai.com/static-rsc-4/2DF_9jLlSL913y5i62AnETXQWYpCIeh0VUeWwkJpMK25-KXhoET05TxjSNlt42LPl-sYmjhjMzQbG4OXD-byfXUDIK1TRYftS08hoXinSOKU-46cNQNKSWdAM4TaAyYDSldnvlTEf79LE4X4_vkcZ3eejyT7BM5TQPyvKoNHebo?purpose=inline>) — 原文「从语言模型到多模态与生成模型」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://papers.neurips.cc](<https://www.google.com/s2/favicons?domain=https://papers.neurips.cc&sz=32>) — 原文「Scaling Law 与涌现能力」中的图源或展示入口。
+
+- **原文图源** [马维英｜AI for Science-清华大学智能产业研究院](<https://images.openai.com/static-rsc-4/LZGHpifLjRSyPsfX1qeEKnlvlIX2XNjD7XZwn-BcC8BuqZRwWxkhj7oFymDzTsSvuuQF0WqeGyvus-6hOgOoUNHGFLrBMth3QqK16Tl2Qk-dXcZj_D5uH1LFInxVVlzfLqbgKgI7C_xybqW1W2HUsKMLVKnn-eqgtr1hL_BukoM?purpose=inline>) — 原文「Scaling Law 与涌现能力」中的图源或展示入口。
+
+- **原文图源** [Are Emergent Abilities of Large Language Models a Mirage? | Rylan Schaeffer](<https://images.openai.com/static-rsc-4/Vh8UXa8AnnkPRyjIZPgqj1G9f3jWAAM7tojUy1Ta4PxTWMOcbENgmIfsZDm-8IyvPUh-bDZdc_ktLTb1fUxOTqmxq0-mPfNrg4w7iCUvs_s5Gh4uaxA0sZpYT2pe7MrPl-GXoLkQd09KjXci4N5dEzXFQXb-1PQmI7bty2k-xFg?purpose=inline>) — 原文「Scaling Law 与涌现能力」中的图源或展示入口。
+
+- **原文图源** [AI's most puzzling aspect has just been challenged](<https://images.openai.com/static-rsc-4/ZEgWfZbiwcpBWmhTV3gxLben1mTwUl__WCKt1pbzP6z_akVMP_QAuR0ONWrpIdhfcwAf82TkhAw7ZIU-k_85QSCF3j18_i_xXN8Q0HHqvcycMPQ_VXZl417dPJHgBWqVrzewmtBPE1ri8DC6N2z7AMeukNDznBtGGq9FoQum230?purpose=inline>) — 原文「Scaling Law 与涌现能力」中的图源或展示入口。
+
+- **原文图源** [Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws | AI Research Paper Details](<https://images.openai.com/static-rsc-4/K2kRWodN5QsuVAW6CfE5FD2j6us1ud1PSeIGenqnIHksiDmO24Y7rkZ73SrMnlV_JLx9M7agFxhXCKeqadvk3Rn4nc5CIg_n0Frg8Odm__thUoHDJKXL6TcSERkQ3I7_pgWVA2K06_D8fIIUUDb08PkjVuSfnM089ZsUdMkCCZs?purpose=inline>) — 原文「Beyond Chinchilla：从训练最优到生命周期最优」中的图源或展示入口。
+
+- **同一资料的原文链接** [Learning to reason with LLMs](<https://openai.com/index/learning-to-reason-with-llms/?utm_source=chatgpt.com>) — 原文所列的同一资料入口。
+
+- **原文图标链接** [站点图标：https://openai.com](<https://www.google.com/s2/favicons?domain=https://openai.com&sz=32>) — 原文「从预训练 Loss 到后训练能力」中的图源或展示入口。
+
+- **原文图源** [The Illustrated DeepSeek-R1 - by Jay Alammar](<https://images.openai.com/static-rsc-4/gP8Ktxy9oDp3vGCFh617NiFlRqn_xZDdJsZFmAXFzHPok6tZXPvfXFF5tf5JEj5AuO944kej8fcIXHnAjT7ZbvBGTlGODxuUU_q8RW2DV-k0e3lRVZLvfbnmJGKJUWmKhOxMBPbbmiwO06oJWPOZuf2NKHZYkM14lHasYB1A8K4?purpose=inline>) — 原文「强化学习的计算扩展」中的图源或展示入口。
+
+- **原文图源** [Yet Another DeepSeek Overview - Tamanna Hossain-Kay](<https://images.openai.com/static-rsc-4/3ZbS-oz5eONDvfNguPGyYhgUQJIMQwn2GkukJ2fZaMEXcd_Owd4jMIlufmqCpAlHMtT7B1bidBUwFOrZ1KPjiE_YsGgUBqaCTpo2fbvLkgtaV-jV14qSTmwn2NZE5IpJRNePxeHMdgYmGI-BWTLIUEwIj6pBH9EyDREzwbMtu3E?purpose=inline>) — 原文「强化学习的计算扩展」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://proceedings.iclr.cc](<https://www.google.com/s2/favicons?domain=https://proceedings.iclr.cc&sz=32>) — 原文「RL Scaling Law 与最优 Rollout 配置」中的图源或展示入口。
+
+- **原文图源** [Papers You Should Know About - LLM Watch](<https://images.openai.com/static-rsc-4/Os3wQQqdkIifedRhKO0imiwjBlCs13hDJ2F_i3IkZSq9aWZ352ojnjLEtXylX53Y9owwPRyPGKuuYs3U8qkLhnjwFR3QbLr6MhOZPYS4jgVzd-yK9E8yXvRX7BZvcSo-r1tbPGEfVoDUMAYSjSYbclXB-IqdyEJg0lZB1Fqh8bc?purpose=inline>) — 原文「RL Scaling Law 与最优 Rollout 配置」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://aclanthology.org](<https://www.google.com/s2/favicons?domain=https://aclanthology.org&sz=32>) — 原文「RL Scaling Law 与最优 Rollout 配置」中的图源或展示入口。
+
+- **同一资料的原文链接** [Scaling LLM Test-Time Compute Optimally Can Be More Effective than Scaling Model Parameters](<https://arxiv.org/abs/2408.03314?utm_source=chatgpt.com>) — 原文所列的同一资料入口。
+
+- **原文图源** [Lilian Weng 最新万字长文：从 CoT 到 Aha Moment，揭秘大模型「思考」的奥秘！\_lilian weng blog-CSDN博客](<https://images.openai.com/static-rsc-4/0wJ9n_ofX3zIX62a8goD4ezTPS9LxonPJJxhdswNqPyu-fFC2HDeOjpnjEotbl6nyqSn2HOsRnfdbIGHonAaX6nHrPXNIRaIPexXg-LvWPZw83BCpw2lf2-f5y6Nt6XpSuacn-OE0uGF1Et0zh1l_epOvdPQpkg9EoqZIARYp0k?purpose=inline>) — 原文「Test-Time Compute 的最优分配」中的图源或展示入口。
+
+- **原文图源** [August Papers: Hallucinations, Quantisations and Test-Time Computations - Graphcore Research](<https://images.openai.com/static-rsc-4/k-T5oTUxBK6VxhLeS5dZIAQsHaxbUhdJb7UGEhrG4n5xdmtJ5CrR4yNcCFjxqPHyfM4nDnhm8S-EgraPkGT7HwomTJRoFePuVSuGWClzDn6s4k54u0QcZUMSUqsLkbf72E2J4h9O0zU5SP8G5gheY5RaxGPdsvs7AOQAbANCUhE?purpose=inline>) — 原文「Test-Time Compute 的最优分配」中的图源或展示入口。
+
+- **原文图源** [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters | Clio AI Insights](<https://images.openai.com/static-rsc-4/GHKefdxEhHWsew8aK0nO7bKkF3WkSdvM8VW5tBdUVteug2juqiEpcvx_wN-vXkrI9cO8FepFZ-gl1ZbUZC9ONk1y6xaaEvkmsprDIzmTBfzU6nQOIAyxO-FuQKKMYCW9eadUgQN79_gDjj7Mt8s_4qzCy-Yo0RBDYfg2e26jMgE?purpose=inline>) — 原文「Test-Time Compute 的最优分配」中的图源或展示入口。
+
+- **原文图源** [Inference-Time Scaling for Generalist Reward Modeling - Graphcore Research Blog](<https://images.openai.com/static-rsc-4/uPSwwDEHIrIuWxW9k87qnmMti97_9aK9gU3DCkHMJqypSn1ZR_ndiI-TZIv_cNq7Q5fR4G9efiz-Ei86fW-MwLOXsIVVPD7g-lznSU9X9bYIA2GDglmkp8iLKGk_hlWqTzke1VFFSLIfA11NKw98PYPdS4KV4hWZI27MrzBmS-w?purpose=inline>) — 原文「生成模型与验证模型的双重 Scaling」中的图源或展示入口。
+
+- **原文图源** [DeepSeek-GRM：Inferene-time Scaling 的 Generalist Reward Model(通用奖励模型) | chaofa用代码打点酱油](<https://images.openai.com/static-rsc-4/cPMc_o-TtCHKD72hmI_1nrWh5N1SC7X6YhTBBuwb_xCCuxh8VL-J53BIM6Fw8A6eF437Zhuy8njqSvn-ejwLiXB3XuWBZUf6bCeqgFqb8j6Jvh-L1psTHkUe0MxnDQFG4cDLX4hUoV0DRTe6kuZE8YzkLaA2MXFMu69aj5nnP3U?purpose=inline>) — 原文「生成模型与验证模型的双重 Scaling」中的图源或展示入口。
+
+- **原文图源** [DeepSeekが推論時スケーリングの新手法「SPCT」と新モデル「DeepSeek-GRM」を発表―LLM自身で「評価原則」と「批評」を生成し出力の成否を判断 | Ledge.ai](<https://images.openai.com/static-rsc-4/WV9YYfSHmL5ngbuv1H3qLff3cvUW3yaNeUpgbFsEJOmf6NwaHCRs3lL6QTDwGOV81jV8OE7vO1nY04fn3Ssg5IrPliv9jmHCCW61ClV9FFhXFsGdZG0zp8MWRY4_cL9QSv3zfB2z9yCntC5NdxPmFyCXLHxcBrp9ZOtvvp0FX28?purpose=inline>) — 原文「生成模型与验证模型的双重 Scaling」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「Diffusion 模型的 Inference-Time Scaling」中的图源或展示入口。
+
+- **原文图源** [fig:teaser](<https://images.openai.com/static-rsc-4/D2InNHoZ1evJNYtOwHNKXrTJwckUZsF-Vf8ru0ekzHTpeoQPksTD6FMxZd8W50TELgpgA_W6NIkpjPK5zr5kqqWXzOGCwSUipVm2UBCGQUWXClCSVlHIzpLFlUtHe9oN-IHrNUjCd7UjKSS3uQGep-Tt5lCAiTidwGuqHtOe-EU?purpose=inline>) — 原文「Diffusion 模型的 Inference-Time Scaling」中的图源或展示入口。
+
+- **原文图源** [CVPR Poster Scaling Inference Time Compute for Diffusion Models](<https://images.openai.com/static-rsc-4/LgPvnVqC5W5O6vYI3PDntVKppe0_StypR1XQ441OEJoLxYEJ_dXyvz-gT5ZM0fuKdSvK1jMqzERVpqTPRqs3g8cpYzOaFbf6GIu8ZjwfeprNZ83mxRatigos_injjI1ol4KRkdpCwl0RV57QNo0Ib-6z4dQ2ppZ3SytJlAVyzZ0?purpose=inline>) — 原文「Diffusion 模型的 Inference-Time Scaling」中的图源或展示入口。
+
+- **原文图源** [Aakash Kumar Nain - Inference-Time Scaling for Diffusion Models beyond Scaling Denoising Steps](<https://images.openai.com/static-rsc-4/AKGXdGteqgMXjp4K_WWZn4skRcohGTpRfaaS9D_z8nboYWwlJFtqxWPUGfAcsyyJZ1mQYqMJzy0AnJB7i8-TDKV9KC3jwi_j_BT76mYwCWBavBDBeZByULcum6Qy65W6SSho3plu_8aGXiKZiHkNMujuT0PluCYsGIKtOh9DYPw?purpose=inline>) — 原文「Diffusion 模型的 Inference-Time Scaling」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://evals.alignment.org](<https://www.google.com/s2/favicons?domain=https://evals.alignment.org&sz=32>) — 原文「Task Horizon 与长程任务能力」中的图源或展示入口。
+
+- **原文图源** [Time Horizon 1.1 - METR](<https://images.openai.com/static-rsc-4/0JUgNkWD4eX_006-R32cS9cMIFd0I_98boa7wVGpaXQQBot2jUtAiyi3TPEmjLnuMkbnKtQWS6MwFlwd5Seys0zWELi0nWAjKmjNo4EhogmRFoRpTyAPM5PHRLX3yFe53gwv6xtKD67qxVJKhX6vkCbOcXgDgSxJENxfuEZV9Ng?purpose=inline>) — 原文「Task Horizon 与长程任务能力」中的图源或展示入口。
+
+- **原文图源** [METR: Measuring AI Ability to Complete Long Tasks — LessWrong](<https://images.openai.com/static-rsc-4/T9E0Tx62wX0Ax3tUCYaSBySwWkrqFuWYi6rQ_dmQLHqP9P5N3hdj3kNq5Kkor6SpCxSroJduDGx7ONodMWWuH35b3vwd7VCS6Q8Ner5pXSRarPJ3eDb1J7OvEXE11CaEMJu4-n-GqNL0u2_8j2FSb1EyIJBV9xRv0fEJV0UUPtQ?purpose=inline>) — 原文「Task Horizon 与长程任务能力」中的图源或展示入口。
+
+- **原文图源** [Measuring Time Horizon using Claude Code and Codex - METR](<https://images.openai.com/static-rsc-4/MiSISfyDuNdT_BTyi5fkJrsL3GL1EEz0y64sqz8MWTuxA8cVyrmR05H24VufMRjmX2DRCH3AEVqQkqaNYqnOb-DZExc_0zuyYGH6tjRtP4FlS5TT3ri7R7eO3Tik1B2owMKg6ttyNz1eAk-Nw8vcE58-u3ZUEsQYc0NXz6iW0gM?purpose=inline>) — 原文「Task Horizon 与长程任务能力」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://metr.substack.com](<https://www.google.com/s2/favicons?domain=https://metr.substack.com&sz=32>) — 原文「Task Horizon 与长程任务能力」中的图源或展示入口。
+
+- **原文图源** [Test-Time Diffusion Deep Researcher: Ushering in a Human-Like AI Research Paradigm | Joshua Berkowitz](<https://images.openai.com/static-rsc-4/VM-Fk4YBODzd_7zzqaPC_pCeQTzMBXR9C6hsk1dy4KHXq1t7KI2ZWPPMQRX081E-Ky8Ljxn7b4ZaH00jff3QwYULPCMpugC5hyovy9fh05tbRazxYLyYXYQDQ-iwoWlvnCoaXIuvtXOacMPbKIcDp-LDK-9j7wu7nelz7IXMf04?purpose=inline>) — 原文「环境反馈驱动的计算扩展」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://www.anthropic.com](<https://www.google.com/s2/favicons?domain=https://www.anthropic.com&sz=32>) — 原文「工业界真实案例：Anthropic Research」中的图源或展示入口。
+
+- **原文图源** [A Guide to Context Engineering for LLMs](<https://images.openai.com/static-rsc-4/Lb6c7G5_m5y2TpvlBANIuQCMhPhWnXbn6pWN8sv8VAVE4tWnEdmh1Ws2TNVv48x3JmHIuFscwYHpxTgBQCjdwDNAITuNYp3WBaAr0rPxRVlL-AnlShN5hfqXw3AtN5fnQbrO1xBu2nW7gSMWsaYYcWPWdLDTiboLfA1ITwbweOw?purpose=inline>) — 原文「工业界真实案例：Anthropic Research」中的图源或展示入口。
+
+- **原文图源** [Community Paper Reading - TUMIX: Multi-Agent Test-Time Scaling with Tool-Use Mixture · Zoom · Luma](<https://images.openai.com/static-rsc-4/XDBLIF07U_YyaNH3d_69PPgs_JROnOgwiEvZeIgYkhWRHJ_HWYrCS-iQUB1LE0lztXa3BQ2NkIM6z7demKKrnMoWYreb58SXmnuA283-5zC6P2FdRwNWf-0G_fCB34fBsSQGaMPNlsKYu4hmGp_lw8Lhgd2VBoKdXE13hgJ1SQQ?purpose=inline>) — 原文「Tool-Use Mixture 与迭代协作」中的图源或展示入口。
+
+- **同一资料的原文链接** [Towards a Science of Scaling Agent Systems](<https://arxiv.org/abs/2512.08296?utm_source=chatgpt.com>) — 原文所列的同一资料入口。
+
+- **原文图标链接** [站点图标：https://www.research.google](<https://www.google.com/s2/favicons?domain=https://www.research.google&sz=32>) — 原文「协作拓扑与 Multi-Agent Scaling Law」中的图源或展示入口。
+
+- **原文图源** [Towards a Science of Scaling Agent Systems — Read with an AI tutor](<https://images.openai.com/static-rsc-4/OlgCZ76nnB0QiIob-hggvcYMUH-ZmSMpmfAoQPyuP0wfY62V8ZcUK2Ke4BhUkYaexYf07HcUiwkWX-Es4-aa6-TMMH_m4HGp3yBOlNebY8PXEZGzbVQ93BYwdD3XKwldzVIxYWpXMd8qYVRMdDH3CTUQgLa04YRblxr7JHnLhTU?purpose=inline>) — 原文「协作拓扑与 Multi-Agent Scaling Law」中的图源或展示入口。
+
+- **原文图源** [Towards a science of scaling agent systems: When and why agent systems work](<https://images.openai.com/static-rsc-4/56efPSn7WxoMn_bvat8c_kJ5mdJdtXXkTSlmLVFj6XiDzMIlpYdTY4o_ctPVZLp_Gnl4om1tXavtNHdfHyZj9828H6ncvDjPKIbGnUkSsbYS4K1_60DCmxpIHAUKFvmJPzgTP8DNbXJWpmO0tXDTiOzTcNzcMrE4tRo_NLALiPo?purpose=inline>) — 原文「协作拓扑与 Multi-Agent Scaling Law」中的图源或展示入口。
+
+- **原文图源** [谷歌发布智能体Scaling Law：180组实验打破传统炼金术](<https://images.openai.com/static-rsc-4/CJNwl9-9deeDBx3N6sBed_fqDzRVDu3ePbcPN7yywj0r4FAZeV9OMRK1WcxYtSzXnLQdZ_GAAw_F9uzBRxbdH0p3QXJi5udDub5NzH29dMtvNGaECmE9HenvraA3sYXJi3WCBcFCCJgP35BEDfnqXmtLhYq88QSO862GycFbjjg?purpose=inline>) — 原文「协作拓扑与 Multi-Agent Scaling Law」中的图源或展示入口。

@@ -2,6 +2,124 @@
 
 # 4.3 上下文与知识增强
 
+## 目录大纲
+
+**大纲范围**　覆盖知识表示、检索和访问、Agent 主动获取、上下文构建及生命周期管理。
+
+**贯穿模型写作切入点**　以 LLMSys Writing Agent 完成 Attention 演进技术章节为例，贯穿本地知识探索、互联网搜索、论文阅读、证据验证、Skill 加载、知识持久化、上下文构建、压缩、卸载与重新获取的完整过程。 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE。在相同知识库、任务目标和质量约束下，分析不同知识获取与上下文管理机制产生的检索开销、累计 Token、Prefill 计算、KV Cache 与端到端延迟。
+
+以下是整合后的独立版本，可以作为下一阶段 reference.md 与 main.md 重构的统一依据。
+
+**核心技术问题**　大模型在固定参数与有限上下文预算下，如何主动获取、组织、管理和使用外部知识，支撑长程任务的持续推理与执行。
+
+**技术演进主线**　参数化知识 → 固定式检索增强 → 长上下文与多种知识访问机制 → Agent 主动知识获取 → 动态知识与上下文生命周期管理。不同知识增强路线长期共存，不简单定义为相互淘汰。
+
+### 知识表示与信息获取
+
+先比较参数知识、外部知识、环境观测和过程知识各自的获取方式。
+
+- 参数化知识与非参数化知识。
+- 事实性、过程性、关系性、状态性及多模态知识。
+- 外部知识的文本、向量、图、结构化数据及连续特征表示。
+- 从 Naive RAG、Long Context 到 Agentic Search 的技术演进。
+- 知识获取控制权、知识访问时机及信息粒度的变化。
+- LLM、VLM、Diffusion、语音及世界模型的外部条件增强。
+
+**核心原理**　统一建立模型参数、外部知识与动态上下文之间的条件计算关系。
+
+**核心图示**　知识增强总体架构；知识获取技术演进；参数化知识与非参数化知识；Vector Database 的架构角色变化。
+
+### 知识检索与访问机制
+
+沿切分、索引、检索、重排和原始文档读取说明返回证据的粒度。
+
+- 传统 RAG 的离线知识构建与在线检索生成。
+- Fixed-size、Semantic、Hierarchical 与 Late Chunking。
+- Sparse、Dense、Multi-vector Representation。
+- BM25、Dense Retrieval、ANN、HNSW、IVF-PQ。
+- Hybrid Search、RRF、Bi-Encoder、Cross-Encoder、ColBERT。
+- Vector Database 的核心功能、局限与架构演进。
+- File System、Glob、Grep、Regex、倒排索引、AST 与 LSP。
+- Long Context、Document-level Retrieval、原始文档读取。
+- SQL、Graph Query、GraphRAG 与 API Query。
+- 文本、图像、视频、语音与多模态条件检索。
+
+**核心原理**　详细解释知识表示、相似度计算、近似搜索、候选融合、重排序与原始知识访问的数据结构及计算过程。
+
+**核心图示**　RAG 端到端架构；Bi-Encoder、Cross-Encoder 与 Late Interaction；原始文件搜索；不同知识读取粒度；向量和图检索；多模态知识增强。
+
+**仿真分析**　知识库规模与索引容量；Chunk Size；Recall\@K、Precision\@K；检索深度与任务质量；知识更新成本；不同知识访问方式的质量与效率。
+
+### Agent 主动知识获取
+
+用长程写作任务比较静态检索、模型主动搜索和多跳验证。
+
+- 从 Static RAG 到 Multi-hop Retrieval 与 Agentic Search。
+- 信息需求判断与知识缺口。
+- Tool Calling 的模型生成、结构化输出与 Runtime 执行。
+- Query Rewriting、Query Decomposition、Iterative Retrieval。
+- IRCoT、Self-RAG、CRAG、Search-R1、A-RAG。
+- Web Search、File Search、Tool Search 与多知识源选择。
+- Just-in-Time Retrieval 与分层知识获取。
+- 证据充分性、来源核查、冲突处理和搜索停止条件。
+- 搜索、读取、验证、上下文更新与继续推理的执行闭环。
+
+**核心原理**　从 Token 生成和 Runtime 两个层面解释 Agent 为什么产生知识获取动作、工具如何执行、结果如何重新进入模型。
+
+**核心图示**　静态检索、多跳检索与主动检索对比；模型与工具调用边界；分层知识访问接口；长程 Agent 知识获取轨迹。
+
+**仿真分析**　检索轮次、知识访问粒度、证据覆盖率、工具调用数量、访问延迟及不同策略的任务完成率。
+
+### 知识管理与上下文构建
+
+追踪引用、结构化状态及 Skill 分层加载如何改变当前工作集。
+
+- Knowledge Store、Knowledge Index 与 Knowledge Reference。
+- Active Context、Working State、Local Knowledge 与 External Environment。
+- 知识发现、获取、验证、组织、持久化与引用。
+- Context Engineering 的统一信息构成。
+- Context Budget、Context Selection、Context Packing。
+- 知识来源、版本、权限与信息可信度。
+- Skill、Dynamic Tool Loading 与 Progressive Disclosure。
+- MCP Resources、Prompts 与知识访问接口。
+- 多模态知识粒度与上下文组织。
+
+**核心原理**　区分外部知识空间与当前信息工作集，解释如何利用知识引用、结构化状态及按需加载控制模型输入。
+
+**核心图示**　Agent 知识层次结构；知识管理与上下文构建；上下文预算分配；Skill 分层加载；LLMSys Writing Agent 知识环境。
+
+**仿真分析**　知识库容量与 Active Context；Skill 数量与上下文开销；信息预算分配；全量加载与动态加载对比。
+
+### 上下文生命周期与模型仿真
+
+将压缩、卸载和重新获取放入同一任务轨迹，测量累计 Token、缓存与延迟。
+
+- Context Window、Effective Context、Context Rot。
+- Lost in the Middle 与证据信息干扰。
+- Extractive Compression、Abstractive Compaction、Latent Compression。
+- LLMLingua、AutoCompressor、ICAE。
+- Context Offloading、Knowledge Reference 与 Reload。
+- Context Isolation、Context Scoping、Context Pollution。
+- Stable Prefix、Dynamic Suffix 与 Context Reuse。
+- 上下文压缩、知识重载与缓存复用之间的关系。
+- LLMSys 两种参考模型的完整长任务计算负载。
+
+**核心原理**　建立有限窗口下的上下文生命周期管理，分析知识质量、输入长度、压缩成本、重载成本、Prefill 计算及 KV Cache 的耦合关系。
+
+**核心图示**　知识生命周期；压缩前后的信息表示变化；上下文隔离；共享前缀；长任务知识访问时间线；Active Context 与外部知识容量变化。
+
+**仿真分析**　上下文长度动态曲线；Compaction 锯齿曲线；证据位置热力图；压缩率与证据保留率；知识重新获取开销；两种参考模型累计 Token 与 FLOPs；系统质量—成本 Pareto Frontier。
+
+**章节边界**　第二章负责基础模型架构；第三章负责知识获取策略的训练；4.2 负责任务规划与推理决策；4.3 负责外部知识获取及当前任务的上下文管理；4.4 负责长期记忆与经验学习；4.5 负责多 Agent 协同；第14章负责底层推理缓存和计算优化；第15章负责 Agentic Infra 及知识访问基础设施。
+
+正式进入正文写作前，还需要完成三项核实：参考文献的原始技术细节、两个参考模型的完整计算配置，以及仿真任务的真实数据与日志。本次提供的是完整的章节规划和教学图示，没有执行真实模型 Benchmark，也没有直接修改仓库文件。
+
+我希望读者读完整节之后，最终能够建立这样一种认知：
+
+**模型参数决定了模型已有的能力，外部知识环境决定了模型能够获取的信息，而上下文管理决定了模型当前能够有效使用哪些信息。**
+
+## 章节定位与写作思路
+
 从《大模型系统》的定位出发，本节不仅要介绍有哪些知识增强技术，还需要讲清楚这些技术为什么出现、核心算法原理是什么、如何在模型与 Runtime 中实现、不同技术路线如何演进，以及它们对模型计算、上下文容量和系统资源产生了什么影响。
 
 建议采用五个核心小节，以一个完整的 LLMSys Writing Agent 长任务作为贯穿案例，以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为贯穿计算模型，将知识获取、知识管理、上下文构建及生命周期管理串联起来。
@@ -106,17 +224,7 @@
 
 真正的变化是，现代 Agent 不再需要将所有知识统一转换为向量才能访问。
 
-## 最终推荐章节结构
-
-建议将正文控制为五个主要二级标题。
-
-| 小节    | 标题           | 核心技术问题 |
-| ----- | ------------ | ------------ |
-| 4.3.1 | 知识表示与信息获取    | 知识从哪里来，如何表示 |
-| 4.3.2 | 知识检索与访问机制    | 不同技术路线如何实现 |
-| 4.3.3 | Agent 主动知识获取 | 为什么搜索、如何搜索 |
-| 4.3.4 | 知识管理与上下文构建   | 如何组织当前的信息工作集 |
-| 4.3.5 | 上下文生命周期与模型仿真 | 如何支撑长程任务执行 |
+## 各小节详细写作安排
 
 ### 知识表示与信息获取
 
@@ -1111,143 +1219,64 @@ Lost in the Middle 现象的教学示意，不代表某个模型的测试结果�
 
 以上是串行假设。具有异步工具调用和并行搜索的系统，需要按实际关键路径计算端到端延迟。
 
-## reference.md 参考资料规划
+## REFERENCE 资料与阅读定位
 
-建议现有 reference.md 不再沿用「高级检索与上下文工程」「RAG 与检索增强生成」「Prompt、Tool 与 Skill 工程」三个主题，而是与新版正文五个小节一一对应。
+- **原始论文** [Context Engineering Survey](<https://arxiv.org/abs/2507.13334?utm_source=chatgpt.com>) — 原文对应：知识表示与信息获取；上下文获取、处理与管理。
 
-下表以此前讨论的论文、官方资料及用户提供的参考材料为基础进行重新归类，本轮不把资料整理等同于逐篇重新核实全文。
+- **官方工程文章** [Anthropic，Effective Context Engineering for AI Agents（2025）](<https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents>) — 定位 Just-in-time Context、Compaction、Structured Note-taking 和子 Agent，区分当前上下文、外部持久信息和重载成本。
 
-| 对应小节         | 核心参考资料                                                                                                                                                  | 阅读重点                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| 知识表示与信息获取    | [Context Engineering Survey](https://arxiv.org/abs/2507.13334?utm_source=chatgpt.com)                                                                   | 上下文获取、处理与管理                  |
-| 知识表示与信息获取    | [Effective Context Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents?utm_source=chatgpt.com)               | Just-in-Time Retrieval、知识工作集 |
-| 知识检索与访问机制    | [RAG](https://arxiv.org/abs/2005.11401?utm_source=chatgpt.com)                                                                                          | 参数化知识与非参数化知识                 |
-| 知识检索与访问机制    | [DPR](https://arxiv.org/abs/2004.04906?utm_source=chatgpt.com)                                                                                          | Dense Retrieval、Bi-Encoder   |
-| 知识检索与访问机制    | [ColBERT](https://arxiv.org/abs/2004.12832?utm_source=chatgpt.com)                                                                                      | Late Interaction             |
-| 知识检索与访问机制    | [Late Chunking](https://arxiv.org/abs/2409.04701?utm_source=chatgpt.com)                                                                                | 分块与上下文表示                     |
-| 知识检索与访问机制    | [Microsoft GraphRAG](https://arxiv.org/abs/2404.16130?utm_source=chatgpt.com)                                                                           | 实体关系及全局知识组织                  |
-| 知识检索与访问机制    | [ColPali](https://arxiv.org/abs/2407.01449?utm_source=chatgpt.com)                                                                                      | 视觉文档检索                       |
-| 知识检索与访问机制    | [VideoRAG](https://arxiv.org/abs/2502.01549?utm_source=chatgpt.com)                                                                                     | 长视频多模态知识                     |
-| 知识检索与访问机制    | [Re-Imagen](https://arxiv.org/abs/2209.14491?utm_source=chatgpt.com)                                                                                    | 检索增强图像生成                     |
-| 知识检索与访问机制    | [RAG or Long-Context LLMs?](https://arxiv.org/abs/2407.16833?utm_source=chatgpt.com)                                                                    | 长上下文与检索的取舍                   |
-| Agent 主动知识获取 | [IRCoT](https://arxiv.org/abs/2212.10509?utm_source=chatgpt.com)                                                                                        | 推理与检索交替                      |
-| Agent 主动知识获取 | [Self-RAG](https://arxiv.org/abs/2310.11511?utm_source=chatgpt.com)                                                                                     | 自适应知识获取                      |
-| Agent 主动知识获取 | [Search-R1](https://arxiv.org/abs/2503.09516?utm_source=chatgpt.com)                                                                                    | 搜索与推理策略                      |
-| Agent 主动知识获取 | [A-RAG](https://arxiv.org/abs/2602.03442?utm_source=chatgpt.com)                                                                                        | 分层知识访问接口                     |
-| Agent 主动知识获取 | [OpenAI Function Calling](https://platform.openai.com/docs/guides/function-calling?utm_source=chatgpt.com)                                              | 工具调用与结果注入                    |
-| 知识管理与上下文构建   | [Agent Skills Specification](https://agentskills.io/specification?utm_source=chatgpt.com)                                                               | 技能组织与按需加载                    |
-| 知识管理与上下文构建   | [Effective Harnesses for Long-Running Agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com) | 长任务状态与知识持久化                  |
-| 知识管理与上下文构建   | [MCP Specification](https://modelcontextprotocol.io/specification?utm_source=chatgpt.com)                                                               | Resources、Tools、Prompts      |
-| 上下文生命周期      | [Lost in the Middle](https://arxiv.org/abs/2307.03172?utm_source=chatgpt.com)                                                                           | 长上下文中的证据位置影响                 |
-| 上下文生命周期      | [LLMLingua](https://arxiv.org/abs/2310.05736?utm_source=chatgpt.com)                                                                                    | 输入 Token 压缩                  |
-| 上下文生命周期      | [LLMLingua-2](https://arxiv.org/abs/2403.12968?utm_source=chatgpt.com)                                                                                  | 高效上下文压缩                      |
-| 上下文生命周期      | [SGLang](https://arxiv.org/abs/2312.07104?utm_source=chatgpt.com)                                                                                       | 结构化生成与前缀复用                   |
-| 上下文生命周期      | [vLLM Prefix Caching](https://docs.vllm.ai/en/stable/design/prefix_caching/?utm_source=chatgpt.com)                                                     | 输入布局与缓存复用边界                  |
+- **原始论文** [Lewis 等，Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks（NeurIPS 2020）](<https://arxiv.org/pdf/2005.11401#page=3>) — §2.1 与图 1 对照 RAG-Sequence 和 RAG-Token 边缘化范围，区分参数知识、索引和动态检索。
 
-后续补充资料的优先级应该是现代 Coding Agent 的原始知识搜索、多知识源 Agentic Search、知识卸载与重载机制，以及长程 Agent 的 Runtime 工程实现，而不是继续大量搜集传统 RAG 变体。
+- **原始论文** [DPR](<https://arxiv.org/abs/2004.04906?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；Dense Retrieval、Bi-Encoder。
 
-## 最终 PLAN（可直接用于后续写作）
+- **原始论文** [ColBERT](<https://arxiv.org/abs/2004.12832?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；Late Interaction。
 
-以下是整合后的独立版本，可以作为下一阶段 reference.md 与 main.md 重构的统一依据。
+- **原始论文** [Late Chunking](<https://arxiv.org/abs/2409.04701?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；分块与上下文表示。
 
-**核心技术问题**　大模型在固定参数与有限上下文预算下，如何主动获取、组织、管理和使用外部知识，支撑长程任务的持续推理与执行。
+- **原始论文** [Microsoft GraphRAG](<https://arxiv.org/abs/2404.16130?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；实体关系及全局知识组织。
 
-**技术演进主线**　参数化知识 → 固定式检索增强 → 长上下文与多种知识访问机制 → Agent 主动知识获取 → 动态知识与上下文生命周期管理。不同知识增强路线长期共存，不简单定义为相互淘汰。
+- **原始论文** [ColPali](<https://arxiv.org/abs/2407.01449?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；视觉文档检索。
 
-**贯穿案例**　以 LLMSys Writing Agent 完成 Attention 演进技术章节为例，贯穿本地知识探索、互联网搜索、论文阅读、证据验证、Skill 加载、知识持久化、上下文构建、压缩、卸载与重新获取的完整过程。
+- **原始论文** [VideoRAG](<https://arxiv.org/abs/2502.01549?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；长视频多模态知识。
 
-**贯穿模型**　LLMSys-50B Dense 与 LLMSys-500B-A40 MoE。在相同知识库、任务目标和质量约束下，分析不同知识获取与上下文管理机制产生的检索开销、累计 Token、Prefill 计算、KV Cache 与端到端延迟。
+- **原始论文** [Re-Imagen](<https://arxiv.org/abs/2209.14491?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；检索增强图像生成。
 
-### 知识表示与信息获取
+- **原始论文** [RAG or Long-Context LLMs?](<https://arxiv.org/abs/2407.16833?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；长上下文与检索的取舍。
 
-- 参数化知识与非参数化知识。
-- 事实性、过程性、关系性、状态性及多模态知识。
-- 外部知识的文本、向量、图、结构化数据及连续特征表示。
-- 从 Naive RAG、Long Context 到 Agentic Search 的技术演进。
-- 知识获取控制权、知识访问时机及信息粒度的变化。
-- LLM、VLM、Diffusion、语音及世界模型的外部条件增强。
+- **原始论文** [IRCoT](<https://arxiv.org/abs/2212.10509?utm_source=chatgpt.com>) — 原文对应：Agent 主动知识获取；推理与检索交替。
 
-**核心原理**　统一建立模型参数、外部知识与动态上下文之间的条件计算关系。
+- **原始论文** [Asai 等，Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection（ICLR 2024）](<https://arxiv.org/html/2310.11511>) — §3.2–3.3，核对检索和反思 token 在训练与推理中的不同用途。读按需检索和自我批评的决策 token，明确检索是否触发、证据是否相关及生成是否有支撑。
 
-**核心图示**　知识增强总体架构；知识获取技术演进；参数化知识与非参数化知识；Vector Database 的架构角色变化。
+- **原始论文** [Search-R1](<https://arxiv.org/abs/2503.09516?utm_source=chatgpt.com>) — 原文对应：Agent 主动知识获取；搜索与推理策略。
 
-### 知识检索与访问机制
+- **原始论文** [A-RAG](<https://arxiv.org/abs/2602.03442?utm_source=chatgpt.com>) — 原文对应：Agent 主动知识获取；分层知识访问接口。
 
-- 传统 RAG 的离线知识构建与在线检索生成。
-- Fixed-size、Semantic、Hierarchical 与 Late Chunking。
-- Sparse、Dense、Multi-vector Representation。
-- BM25、Dense Retrieval、ANN、HNSW、IVF-PQ。
-- Hybrid Search、RRF、Bi-Encoder、Cross-Encoder、ColBERT。
-- Vector Database 的核心功能、局限与架构演进。
-- File System、Glob、Grep、Regex、倒排索引、AST 与 LSP。
-- Long Context、Document-level Retrieval、原始文档读取。
-- SQL、Graph Query、GraphRAG 与 API Query。
-- 文本、图像、视频、语音与多模态条件检索。
+- **官方文档** [OpenAI Function Calling](<https://platform.openai.com/docs/guides/function-calling?utm_source=chatgpt.com>) — 原文对应：Agent 主动知识获取；工具调用与结果注入。
 
-**核心原理**　详细解释知识表示、相似度计算、近似搜索、候选融合、重排序与原始知识访问的数据结构及计算过程。
+- **技术资料** [Agent Skills Specification](<https://agentskills.io/specification?utm_source=chatgpt.com>) — 原文对应：知识管理与上下文构建；技能组织与按需加载。
 
-**核心图示**　RAG 端到端架构；Bi-Encoder、Cross-Encoder 与 Late Interaction；原始文件搜索；不同知识读取粒度；向量和图检索；多模态知识增强。
+- **官方技术资料** [Effective Harnesses for Long-Running Agents](<https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com>) — 原文对应：知识管理与上下文构建；长任务状态与知识持久化。
 
-**仿真分析**　知识库规模与索引容量；Chunk Size；Recall\@K、Precision\@K；检索深度与任务质量；知识更新成本；不同知识访问方式的质量与效率。
+- **技术资料** [MCP Specification](<https://modelcontextprotocol.io/specification?utm_source=chatgpt.com>) — 原文对应：知识管理与上下文构建；Resources、Tools、Prompts。
 
-### Agent 主动知识获取
+- **原始论文** [Lost in the Middle](<https://arxiv.org/abs/2307.03172?utm_source=chatgpt.com>) — 原文对应：上下文生命周期；长上下文中的证据位置影响。
 
-- 从 Static RAG 到 Multi-hop Retrieval 与 Agentic Search。
-- 信息需求判断与知识缺口。
-- Tool Calling 的模型生成、结构化输出与 Runtime 执行。
-- Query Rewriting、Query Decomposition、Iterative Retrieval。
-- IRCoT、Self-RAG、CRAG、Search-R1、A-RAG。
-- Web Search、File Search、Tool Search 与多知识源选择。
-- Just-in-Time Retrieval 与分层知识获取。
-- 证据充分性、来源核查、冲突处理和搜索停止条件。
-- 搜索、读取、验证、上下文更新与继续推理的执行闭环。
+- **原始论文** [LLMLingua](<https://arxiv.org/abs/2310.05736?utm_source=chatgpt.com>) — 原文对应：上下文生命周期；输入 Token 压缩。
 
-**核心原理**　从 Token 生成和 Runtime 两个层面解释 Agent 为什么产生知识获取动作、工具如何执行、结果如何重新进入模型。
+- **原始论文** [LLMLingua-2](<https://arxiv.org/abs/2403.12968?utm_source=chatgpt.com>) — 原文对应：上下文生命周期；高效上下文压缩。
 
-**核心图示**　静态检索、多跳检索与主动检索对比；模型与工具调用边界；分层知识访问接口；长程 Agent 知识获取轨迹。
+- **原始论文** [SGLang](<https://arxiv.org/abs/2312.07104?utm_source=chatgpt.com>) — 原文对应：上下文生命周期；结构化生成与前缀复用。
 
-**仿真分析**　检索轮次、知识访问粒度、证据覆盖率、工具调用数量、访问延迟及不同策略的任务完成率。
+- **官方文档** [vLLM Prefix Caching](<https://docs.vllm.ai/en/stable/design/prefix_caching/?utm_source=chatgpt.com>) — 原文对应：上下文生命周期；输入布局与缓存复用边界。
 
-### 知识管理与上下文构建
+- **原始论文** [Liu 等，Lost in the Middle: How Language Models Use Long Contexts（TACL 2024）](<https://aclanthology.org/2024.tacl-1.9.pdf#page=3>) — §2–3，查证据位置扫描和控制变量。查多文档问答和 key-value 检索中相关证据位置、上下文长度及任务难度的控制，区分标称长度和证据使用能力。
 
-- Knowledge Store、Knowledge Index 与 Knowledge Reference。
-- Active Context、Working State、Local Knowledge 与 External Environment。
-- 知识发现、获取、验证、组织、持久化与引用。
-- Context Engineering 的统一信息构成。
-- Context Budget、Context Selection、Context Packing。
-- 知识来源、版本、权限与信息可信度。
-- Skill、Dynamic Tool Loading 与 Progressive Disclosure。
-- MCP Resources、Prompts 与知识访问接口。
-- 多模态知识粒度与上下文组织。
+- **同一资料的原文链接** [Effective Context Engineering](<https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents?utm_source=chatgpt.com>) — 原文对应：知识表示与信息获取；Just-in-Time Retrieval、知识工作集。
 
-**核心原理**　区分外部知识空间与当前信息工作集，解释如何利用知识引用、结构化状态及按需加载控制模型输入。
+- **同一资料的原文链接** [RAG](<https://arxiv.org/abs/2005.11401?utm_source=chatgpt.com>) — 原文对应：知识检索与访问机制；参数化知识与非参数化知识。
 
-**核心图示**　Agent 知识层次结构；知识管理与上下文构建；上下文预算分配；Skill 分层加载；LLMSys Writing Agent 知识环境。
+- **同一资料的原文链接** [Self-RAG](<https://arxiv.org/abs/2310.11511?utm_source=chatgpt.com>) — 原文对应：Agent 主动知识获取；自适应知识获取。
 
-**仿真分析**　知识库容量与 Active Context；Skill 数量与上下文开销；信息预算分配；全量加载与动态加载对比。
+- **编写说明** [选材与写作说明](#目录大纲) — 建议现有 reference.md 不再沿用「高级检索与上下文工程」「RAG 与检索增强生成」「Prompt、Tool 与 Skill 工程」三个主题，而是与新版正文五个小节一一对应。
 
-### 上下文生命周期与模型仿真
-
-- Context Window、Effective Context、Context Rot。
-- Lost in the Middle 与证据信息干扰。
-- Extractive Compression、Abstractive Compaction、Latent Compression。
-- LLMLingua、AutoCompressor、ICAE。
-- Context Offloading、Knowledge Reference 与 Reload。
-- Context Isolation、Context Scoping、Context Pollution。
-- Stable Prefix、Dynamic Suffix 与 Context Reuse。
-- 上下文压缩、知识重载与缓存复用之间的关系。
-- LLMSys 两种参考模型的完整长任务计算负载。
-
-**核心原理**　建立有限窗口下的上下文生命周期管理，分析知识质量、输入长度、压缩成本、重载成本、Prefill 计算及 KV Cache 的耦合关系。
-
-**核心图示**　知识生命周期；压缩前后的信息表示变化；上下文隔离；共享前缀；长任务知识访问时间线；Active Context 与外部知识容量变化。
-
-**仿真分析**　上下文长度动态曲线；Compaction 锯齿曲线；证据位置热力图；压缩率与证据保留率；知识重新获取开销；两种参考模型累计 Token 与 FLOPs；系统质量—成本 Pareto Frontier。
-
-**章节边界**　第二章负责基础模型架构；第三章负责知识获取策略的训练；4.2 负责任务规划与推理决策；4.3 负责外部知识获取及当前任务的上下文管理；4.4 负责长期记忆与经验学习；4.5 负责多 Agent 协同；第14章负责底层推理缓存和计算优化；第15章负责 Agentic Infra 及知识访问基础设施。
-
-正式进入正文写作前，还需要完成三项核实：参考文献的原始技术细节、两个参考模型的完整计算配置，以及仿真任务的真实数据与日志。本次提供的是完整的章节规划和教学图示，没有执行真实模型 Benchmark，也没有直接修改仓库文件。
-
-我希望读者读完整节之后，最终能够建立这样一种认知：
-
-**模型参数决定了模型已有的能力，外部知识环境决定了模型能够获取的信息，而上下文管理决定了模型当前能够有效使用哪些信息。**
+- **核对说明** [资料核对与适用边界](#目录大纲) — 下表以此前讨论的论文、官方资料及用户提供的参考材料为基础进行重新归类，本轮不把资料整理等同于逐篇重新核实全文。 后续补充资料的优先级应该是现代 Coding Agent 的原始知识搜索、多知识源 Agentic Search、知识卸载与重载机制，以及长程 Agent 的 Runtime 工程实现，而不是继续大量搜集传统 RAG 变体。

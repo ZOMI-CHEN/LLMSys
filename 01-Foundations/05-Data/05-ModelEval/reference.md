@@ -2,6 +2,50 @@
 
 # 5.5 模型评测
 
+## 目录大纲
+
+**大纲范围**　从图灵测试到模型能力评测；模型任务分类、应用场景与评测标准；全生命周期持续评测：Proxy Evaluation、Checkpoint Evaluation、Capability Tracking、Regression Evaluation、Release Gate；评测基础设施、模型与评测数据版本管理、分层评测与资源调度；评测机制：规则验证、Human Evaluation、LLM-as-Judge、环境验证；特殊能力评测：Reasoning、Pass@k、Pass^k、Needle-in-a-Haystack、长上下文、Agent、长任务、多模态与物理世界；前沿能力边界：抽象泛化、原创研究、长任务可靠性、持续记忆与能力下限；评测信噪比、动态评测、数据污染及评测驱动的模型迭代。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 为案例，建立覆盖预训练、Mid-training、后训练、Reasoning RL、Agentic RL 与发布阶段的持续评测体系，记录不同 Checkpoint 的能力变化、评测成本和训练边际收益，进行模型版本选择、能力回归分析及数据迭代。
+
+### 从图灵测试到能力评测
+
+用评测饱和的案例说明为什么评测体系需要迭代。
+
+评测饱和与智能评价的演进。
+
+### 大模型任务与评测标准
+
+通过任务、能力与应用三层映射选择评测，而不是仅按 Benchmark 名称整理。
+
+能力分类、Benchmark 与应用验收。
+
+### 全生命周期评测体系
+
+用 Checkpoint、代理评测和版本回归说明评测怎样介入训练及发布决策。
+
+训练决策、Checkpoint、多版本与评测基础设施。
+
+### 特殊能力评测方法
+
+分别说明推理、长上下文和 Agent 多轮任务的评测信号。
+
+推理、长上下文、Agent、多模态与物理世界。
+
+### 前沿能力与评测边界
+
+对照抽象泛化、原创研究及长任务可靠性的现有评测边界。
+
+当前难以充分解决的智能问题。
+
+### 评测可信度与数据闭环
+
+区分评测信噪比、数据污染和真实能力收益，并将失败样本反馈给数据迭代。
+
+评测有效性及模型持续迭代。
+
+## 章节定位与写作思路
+
 传统 CV 时代，分类、检测、分割等任务通常具有相对明确的优化目标，Accuracy、mAP、IoU 等指标可以较直接地衡量特定任务的模型能力。但是大模型的训练目标与最终能力之间存在更加复杂的关系。
 
 例如：
@@ -42,19 +86,6 @@ doi.org+1
 研发决策问题。 当模型训练进入持续迭代阶段，需要回答的不仅是模型有多强，更重要的是下一轮训练应该提升什么能力、使用什么数据、是否值得继续消耗算力。
 
 这三个问题就是全文的展开主线。
-
-## 重新组织整个章节结构
-
-建议保留 5.5 模型评测的标题，但是将正文重新划分为以下六个部分。
-
-| 正文结构 | 核心解决的问题 |
-| --- | --- |
-| 从图灵测试到能力评测 | 为什么需要持续演进的评测体系 |
-| 大模型任务与评测标准 | 不同模型、能力与应用如何选择评测 |
-| 全生命周期评测体系 | 如何指导训练、Checkpoint 选择与版本迭代 |
-| 特殊能力评测方法 | 长上下文、推理、Agent 等能力如何测量 |
-| 前沿能力与评测边界 | 当前模型还有哪些难以跨越的能力 |
-| 评测可信度与数据闭环 | 如何避免虚假提升并指导下一轮训练 |
 
 与上一稿相比，最大的变化是将全生命周期评测体系提升为全篇最重要的内容，而不是将评测框架、评分机制与数据集作为几个平行的知识点介绍。
 
@@ -732,47 +763,7 @@ arXiv
 
 这一部分与 5.1 数据流水线、5.2 数据配比、5.3 数据蒸馏、5.4 多模态数据形成完整闭环。
 
-## 重点参考资料
-
-在保留原有 reference 的基础上，我建议新增以下资料，并将持续评测体系相关研究提升为 P0 级参考资料。
-
-| 参考资料 | 年份 | 核心技术价值 | 优先级 |
-| --- | --- | --- | --- |
-| Computing Machinery and Intelligence | 1950 | 图灵测试 | P1 |
-| Large Language Models Pass a Standard Three-party Turing Test | 2026 | 图灵测试的现代实验 | P0 |
-| Olmo 3 Model Flow | 2025 | 全生命周期模型研发 | P0 |
-| olmo-eval | 2026 | 持续评测工程体系 | P0 |
-| Signal and Noise | 2025 | Checkpoint 评测信噪比 | P0 |
-| Fluid Benchmarking | 2025 | IRT、自适应评测 | P0 |
-| LLMs on the Line | 2025 | Loss 与下游能力关系 | P0 |
-| RULER | 2024 | 有效上下文评测 | P0 |
-| LongBench v2 | 2024 | 真实长文推理 | P1 |
-| How to Evaluate AI Agents | 2026 | Agent 评测演进与工程实现 | P0 |
-| METR Time Horizons | 持续更新 | 长任务能力测量 | P0 |
-| METR Q4 Capability Update | 2026 | 前沿模型能力与研发瓶颈 | P0 |
-| ARC-AGI-3 | 2026 | 陌生环境探索与泛化 | P0 |
-| Humanity's Last Exam | 2026 | 专家级能力上限 | P0 |
-| Humanity's First Exam | 2026 | 基础能力可靠性下限 | P1 |
-| AgentSuite | 2026 | Agent Benchmark 有效性审计 | P1 |
-| Benchmarks as Software | 2026 | 持续评测集维护 | P0 |
-
-## 写作提纲速览
-
-大纲范围　从图灵测试到模型能力评测；模型任务分类、应用场景与评测标准；全生命周期持续评测：Proxy Evaluation、Checkpoint Evaluation、Capability Tracking、Regression Evaluation、Release Gate；评测基础设施、模型与评测数据版本管理、分层评测与资源调度；评测机制：规则验证、Human Evaluation、LLM-as-Judge、环境验证；特殊能力评测：Reasoning、Pass@k、Pass^k、Needle-in-a-Haystack、长上下文、Agent、长任务、多模态与物理世界；前沿能力边界：抽象泛化、原创研究、长任务可靠性、持续记忆与能力下限；评测信噪比、动态评测、数据污染及评测驱动的模型迭代。
-
-贯穿模型写作切入点　以 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 为案例，建立覆盖预训练、Mid-training、后训练、Reasoning RL、Agentic RL 与发布阶段的持续评测体系，记录不同 Checkpoint 的能力变化、评测成本和训练边际收益，进行模型版本选择、能力回归分析及数据迭代。
-### 正文目录
-
-| 正文二级标题 | 核心内容 |
-| --- | --- |
-| 从图灵测试到能力评测 | 评测饱和与智能评价的演进 |
-| 大模型任务与评测标准 | 能力分类、Benchmark 与应用验收 |
-| 全生命周期评测体系 | 训练决策、Checkpoint、多版本与评测基础设施 |
-| 特殊能力评测方法 | 推理、长上下文、Agent、多模态与物理世界 |
-| 前沿能力与评测边界 | 当前难以充分解决的智能问题 |
-| 评测可信度与数据闭环 | 评测有效性及模型持续迭代 |
-
-### 图形与实验规划
+## 图形与实验规划
 
 | 图形或实验 | 实现方式 | 优先级 |
 | --- | --- | --- |
@@ -798,3 +789,65 @@ arXiv
 - Benchmark 不是固定的考试题，而是需要持续演进的能力测量工具。
 - 大模型研发不只是优化 Training Loss，还需要持续优化一个受到能力、可靠性、计算成本约束的多目标空间。
 这才是面向 2028 年的大模型系统教材中，模型评测章节应该具备的技术定位。
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [Measuring Massive Multitask Language Understanding（MMLU）](<https://arxiv.org/abs/2009.03300>) — 核对学科划分、选项评分与宏平均，作为知识任务评测基线。
+
+- **原始论文** [GPQA: A Graduate-Level Google-Proof Q&A Benchmark](<https://arxiv.org/abs/2311.12022>) — 查专家构题和核验，区分 Diamond 子集与完整集合。
+
+- **原始论文** [Humanity's Last Exam](<https://arxiv.org/abs/2501.14249>) — 查专家题、答案判定及能力上限的适用口径。2026。专家级能力上限。P0。
+
+- **原始论文** [MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI](<https://arxiv.org/abs/2311.16502>) — 查题目模态、学科分层和专家评分。
+
+- **原始论文** [RULER: What's the Real Context Size of Your Long-Context Language Models?](<https://arxiv.org/abs/2404.06654>) — 区分合成检索、聚合与多跳任务，按长度核对性能变化。2024。有效上下文评测。P0。
+
+- **原始论文** [LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks](<https://arxiv.org/abs/2412.15204>) — 查实际长文理解、多任务类别和不同长度的评测设置。2024。真实长文推理。P1。
+
+- **原始论文** [Holistic Evaluation of Language Models（HELM）](<https://arxiv.org/abs/2211.09110>) — 读场景、指标、多维度评测和标准化对照。
+
+- **原始论文** [Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference](<https://arxiv.org/abs/2403.04132>) — 核对随机化配对、盲评、众包偏好与统计排名口径。
+
+- **原始论文** [Measuring AI Ability to Complete Long Software Tasks（METR）](<https://arxiv.org/html/2503.14499#S3>) — §3 的 time horizon、任务时长校准和成功概率阈值。
+
+- **原始论文** [Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis](<https://arxiv.org/abs/2405.21075>) — 查视频时长分组、字幕设置和多模态回答评价。
+
+- **原始论文** [MMAU: A Massive Multi-Task Audio Understanding and Reasoning Benchmark](<https://arxiv.org/abs/2410.19168>) — 查语音、声音、音乐类型及多任务比较条件。
+
+- **原始论文** [Large Language Models Pass a Standard Three-Party Turing Test](<https://doi.org/10.1073/pnas.2524472123>) — 核对实验角色、时间限制、提示设置和人类判别条件。2026。图灵测试的现代实验。P0。
+
+- **官方项目** [Ai2，Olmo 3 Model Flow](<https://allenai.org/olmo>) — 关注中间Checkpoint、数据与评价可追溯的模型研发流程。2025。全生命周期模型研发。P0。
+
+- **官方工程文章** [olmo-eval: An Evaluation Workbench for the Model Development Loop](<https://allenai.org/blog/olmo-eval>) — 核对跨模型版本的结果追踪与评测调度，衔接持续评测。2026。持续评测工程体系。P0。
+
+- **原始论文** [Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation](<https://arxiv.org/abs/2508.13144>) — 比较评测信号和噪声，定位近似预期效应与检测次序。2025。Checkpoint 评测信噪比。P0。
+
+- **原始论文** [Fluid Language Model Benchmarking](<https://arxiv.org/abs/2509.11106>) — 读 IRT 参数与自适应选题，关注题目在不同能力水平下的信息量。2025。IRT、自适应评测。P0。
+
+- **原始论文** [LLMs on the Line: Data Determines Loss-to-Loss Scaling Laws](<https://arxiv.org/abs/2502.12120>) — 查看数据配方与跨任务 loss 关系，讨论代理 loss 的适用边界。2025。Loss 与下游能力关系。P0。
+
+- **官方工程文章** [How to Evaluate AI Agents From Tool Calls to Task Completion](<https://developer.nvidia.com/blog/how-to-evaluate-ai-agents-from-tool-calls-to-task-completion/>) — 区分工具调用、单轮响应、轨迹和任务完成的评估对象。2026。Agent 评测演进与工程实现。P0。
+
+- **原始论文** [ARC-AGI-3: A New Challenge for Frontier Agentic Intelligence](<https://arxiv.org/abs/2603.24621>) — 读交互式陌生环境、目标获取和跨关卡的泛化评价。2026。陌生环境探索与泛化。P0。
+
+- **原始论文** [Humanity's First Exam: Measuring the Reliability Floor of LLMs](<https://arxiv.org/abs/2611.39374>) — 查看基础技能与可靠性下限的测量条件。2026。基础能力可靠性下限。P1。
+
+- **开源项目** [AgentSuite: Toward More Reliable Agent Evaluation via a Component-Based Benchmark Auditing Pipeline](<https://github.com/Agent-Suite/AgentSuite>) — 查审计组件、修正变体及评估结果的结构。2026。Agent Benchmark 有效性审计。P1。
+
+- **原始论文** [Benchmarks as Software: Terminal-Bench and the Case for Continuous Benchmarks](<https://arxiv.org/abs/2611.08417>) — 查看版本迭代、维护成本和评测集持续治理。2026。持续评测集维护。P0。
+
+- **原始论文** [Computing Machinery and Intelligence（普林斯顿大学课程镜像）](<https://www.cs.princeton.edu/~chazelle/courses/BIB/turing-intelligence.pdf#page=1>) — 定位开篇 The Imitation Game；原版 DOI 10.1093/mind/LIX.236.433。1950。图灵测试。P1。
+
+- **官方评测** [METR，Task-Completion Time Horizons of Frontier AI Models](<https://metr.org/time-horizons/>) — 关注图表日期、任务族与成功率阈值。引用分数时应注明观察时间。持续更新。长任务能力测量。P0。
+
+- **官方评估报告** [METR Q4 Capability Update：AI R&D-relevant Model Capabilities Are Improving Rapidly and Are Getting Harder to Measure](<https://metr.org/blog/2026-11-20-q4-2026-capability-update/>) — 图 1 和 Time Horizon 1.1 方法说明，区分模型任务表现、得分转换与 AI 研发实效。2026。前沿模型能力与研发瓶颈。P0。
+
+- **原始论文** [Chen 等，Evaluating Large Language Models Trained on Code（2021）](<https://arxiv.org/pdf/2107.03374#page=3>) — §2.1 与图 2 核对 HumanEval 的样本数、执行验证、pass@k 估计成立条件及与 pass^k 的口径差别。
+
+- **原始论文** [Zheng 等，Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena（NeurIPS 2023）](<https://arxiv.org/pdf/2306.05685#page=4>) — §3 的 LLM 裁判局限与 Position Bias 实验。查成对比较、人工一致性、位置与冗长偏差；定位自动裁判与真实偏好之间的验证方法。
+
+- **开源项目** [EleutherAI，Language Model Evaluation Harness](<https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/task_guide.md>) — 查任务配置中的 `doc_to_text`、`doc_to_target`、`output_type`、`process_results` 和 `metric_list`，核对同一模型跨 Checkpoint 对照时应冻结的提示词、样本与聚合规则。
+
+- **原始论文** [Jimenez 等，SWE-bench: Can Language Models Resolve Real-World GitHub Issues?（ICLR 2024）](<https://arxiv.org/html/2310.06770>) — 附录 A 的环境复现与执行评测步骤，以及 A.5 的测试集描述。沿任务构造和执行评测核对仓库状态、补丁、测试基准及结果判定，区分模型单次答题和环境中的验证闭环。
+
+- **原始论文** [Yao 等，τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains（2024）](<https://arxiv.org/html/2406.12045>) — pass^k 定义与 §4 的基准构造。定位数据库终态评测、用户模拟以及连续 k 次成功的可靠性指标，与采样求解率 pass@k 对照。

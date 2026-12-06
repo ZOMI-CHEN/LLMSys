@@ -2,6 +2,89 @@
 
 # 4.6 RSI 自我进化
 
+## 目录大纲
+
+**大纲范围**　自我改进与自我进化；自然语言反馈与反思式优化：TextGrad、GEPA；程序进化搜索：FunSearch、AlphaEvolve；Agent 结构进化：ADAS、AFlow、Meta-Harness；递归自我改进：Darwin Gödel Machine、Hyperagents、RSIFlow；模型与系统联合进化：SEAL、RSI-Env；进化稳定性：RRSI、独立评价、泛化能力与计算成本。
+
+**贯穿模型写作切入点**　采用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，分析候选生成、Rollout、评价执行、系统结构变化和权重适配的计算资源需求。算法原理采用简单独立案例，不强制使用贯穿模型，不预设模型能力或进化收益。
+
+**核心技术问题**　大模型如何在文本、程序和 Agent 系统结构等离散空间中进行优化，如何理解 Agent 自身及其改进机制的递归变化，以及如何验证自我进化的真实收益与系统成本。
+
+### 自我进化的基本原理
+
+统一表示候选生成、独立评估、选择和下一轮更新，以此比较不同自改进闭环。
+
+- Self-Refine、Reflexion、Self-Rewarding 与自我进化的区别。
+- 任务内改进与跨任务系统进化。
+- 模型权重、Harness、改进机制的统一数学表示。
+- 候选生成、执行反馈、评价选择与版本继承。
+- 普通系统优化、递归改进与模型—系统联合进化。
+
+### 反思优化与进化搜索
+
+用离散进化搜索仿真说明反思反馈、局部最优和评估预算的关系。
+
+- 梯度优化与离散空间优化。
+- TextGrad 与自然语言反馈。
+- GEPA 的轨迹采样、反思式语义变异、Pareto 候选选择。
+- FunSearch 与大模型驱动的程序搜索。
+- AlphaEvolve 的程序表示、候选生成、适应度评价与种群进化。
+- Mutation、Recombination、Selection、Archive 与多样性。
+- 简单案例：Prompt 评价向量、Pareto 前沿与算子参数搜索。
+- 可调仿真：随机搜索、贪心搜索与多样性进化搜索的对照。
+
+### Agent 结构与 Harness 进化
+
+沿 Agent 执行图追踪节点与连接变化，分析 Harness 改动的计算成本。
+
+- Agent Workflow 的计算图、代码与组件表示。
+- ADAS 的自动化 Agent 设计。
+- AFlow 的搜索空间、Operator、MCTS 变体与执行反馈。
+- Meta-Harness 的代码表示、历史候选和轨迹反馈。
+- Prompt、Skill、Workflow、Harness 的优化边界。
+- 简单案例：串行生成、反馈修订及并行聚合的结构变化。
+- 可调仿真：计算图拓扑、执行时序、模型调用次数及 Token 成本。
+
+### 递归自我改进 RSI
+
+区分系统内的自修改与对改进机制的递归修改，结合独立评估判断收益。
+
+- Gödel Machine 与经验驱动的自修改机制。
+- Darwin Gödel Machine 的自修改研究、Archive 与版本谱系。
+- 开放式探索与线性进化的区别。
+- Hyperagents 的 Task-Agent 与 Meta-Agent 统一表示。
+- DGM-H 与 Meta-Level Improvement。
+- 任务能力与改进能力的独立评价。
+- RSIFlow 与自适应改进工作流。
+- Self-Improvement Memory 与改进经验继承。
+- 具身智能中的 Harness 改进研究。
+- 有限递归改进、跨任务迁移和通用能力增长的证据边界。
+
+### 模型与系统联合进化
+
+对照权重自适应、合成数据和环境反馈，保留模型与 Harness 的联合演进约束。
+
+- 模型权重与 Harness 的相互影响。
+- SEAL 的 Self-Edit、内层模型适配与外层优化。
+- RSI-Env 的持续研究环境与模型—Harness 联合演进。
+- Model-only、Harness-only 与 Joint Evolution。
+- RSIGym 的训练、推理、Rollout 与评价基础设施。
+- 多模态、Diffusion、视频、语音与世界模型的相关研究方向。
+- 模型权重更新算法引用第三章，不重复后训练内容。
+
+### 进化稳定性与系统仿真
+
+用可调评估噪声与资源预算分析虚假收益、泛化和进化稳定性。
+
+- 评价噪声、进化过拟合与复杂度增长。
+- RRSI 的候选生成与选择正则化。
+- Evolution Set、Validation Set、Held-out Set 与 OOD Set。
+- 可调仿真：候选数量、评价样本量与选择偏差。
+- LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 的候选生成、Rollout 与评价计算成本。
+- Token 消耗、理论 FLOPs、执行延迟及训练资源分析。
+- 独立验证、受控执行、预算限制与版本可靠性。
+- 能力收益、泛化能力与系统成本的关系。
+
 ## 章节定位与核心技术问题
 
 第四章前面的内容主要回答 Agent 如何执行任务，而 4.6 应该进一步回答：**Agent 如何改变自身，以及如何改进产生这些改变的机制。**
@@ -24,19 +107,6 @@
 本节最重要的技术主线是：
 
 **优化算法的演进、优化对象的扩展，以及改进机制自身的变化。**
-
-## 推荐的正文结构
-
-建议采用六个二级标题。相比上一版五节结构，将模型与系统联合进化重新独立出来，使几条重要研究路线都有足够的讲解空间。
-
-| 正文小节                 | 核心知识 |
-| -------------------- | -------------------------- |
-| 自我进化的基本原理            | 统一数学表示与反馈闭环 |
-| 反思优化与进化搜索            | GEPA、FunSearch、AlphaEvolve |
-| Agent 结构与 Harness 进化 | ADAS、AFlow、Meta-Harness |
-| 递归自我改进 RSI           | DGM、Hyperagents、自修改与元优化 |
-| 模型与系统联合进化            | SEAL、Self-Play、RSI-Env |
-| 进化稳定性与系统仿真           | RRSI、泛化、资源成本 |
 
 其中第四小节是全文的核心，第二、第三小节负责建立理解 RSI 所必需的算法基础。
 
@@ -846,109 +916,7 @@ LLMSys-500B-A40 MoE
 
 两者存在交叉，但各自的技术重点不同。
 
-## 核心论文与 Reference 规划
-
-建议将参考资料分为三个优先级：核心算法、最新研究扩展、前置技术。
-
-核心算法需要阅读完整 Methodology、算法流程、实验与消融；扩展研究主要用于补充前沿方向；前置技术只需要建立知识连接。
-
-| 优先级 | 论文                                                                                                                                              | 年份      | 写作重点                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------- |
-| P0  | [GEPA](https://arxiv.org/abs/2507.19457?utm_source=chatgpt.com)                                                                                 | 2025/26 | 语义变异与 Pareto 搜索              |
-| P0  | [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/?utm_source=chatgpt.com) | 2025    | 程序进化搜索                       |
-| P0  | [AFlow](https://arxiv.org/abs/2410.10762?utm_source=chatgpt.com)                                                                                | 2024/25 | MCTS 与计算图搜索                  |
-| P0  | [Meta-Harness](https://arxiv.org/abs/2603.28052?utm_source=chatgpt.com)                                                                         | 2026.03 | Harness 优化                   |
-| P0  | [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954?utm_source=chatgpt.com)                                                                 | 2025    | 自修改与历史谱系                     |
-| P0  | [Hyperagents](https://arxiv.org/abs/2603.19461?utm_source=chatgpt.com)                                                                          | 2026.03 | Meta-Level Self-Modification |
-| P0  | [RRSI](https://arxiv.org/abs/2609.24972?utm_source=chatgpt.com)                                                                                 | 2026.09 | 进化正则化与泛化                     |
-| P0  | [RSI-Env](https://arxiv.org/abs/2611.01736?utm_source=chatgpt.com)                                                                              | 2026.11 | 模型与 Harness 联合演进             |
-| P1  | [SEAL](https://arxiv.org/abs/2506.10943?utm_source=chatgpt.com)                                                                                 | 2025    | Self-Edit 与双层优化              |
-| P1  | [ADAS](https://arxiv.org/abs/2408.08435?utm_source=chatgpt.com)                                                                                 | 2024    | 自动化 Agent 设计                 |
-| P1  | [RSIFlow](https://arxiv.org/abs/2610.21791?utm_source=chatgpt.com)                                                                              | 2026.10 | 自适应改进工作流                     |
-| P1  | [RSIGym](https://arxiv.org/abs/2610.10310?utm_source=chatgpt.com)                                                                               | 2026.10 | RSI 研究基础设施                   |
-| P1  | [Self-Improvement Memory](https://arxiv.org/abs/2611.18856?utm_source=chatgpt.com)                                                              | 2026.11 | 改进经验的持续继承                    |
-| P1  | [Robot Agent Harness RSI](https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com)                                                              | 2026.11 | 具身智能的系统改进                    |
-| P2  | TextGrad、FunSearch                                                                                                                              | 2023—24 | 算法背景                         |
-| P2  | Self-Refine、Reflexion、Self-Rewarding                                                                                                            | 2023—24 | 前置知识                         |
-
-截至 2026 年 12 月 6 日，本次新增重点是 11 月更新的 Hyperagents，以及 11 月出现的持续改进记忆和机器人 Harness 研究。
-
-不建议继续无限增加论文数量。现在的核心资料已经足够支撑一篇扎实的技术文章。
-
-## 最终推荐 PLAN V5.0
-
-下面这份可以直接作为后续 `reference.md` 的章节规划基础。
-
-\<!--Copyright © ZOMI 适用于[License]\([https://github.com/ZOMI-CHEN/LLMSys)版权许可--](https://github.com/ZOMI-CHEN/LLMSys\)版权许可--)>
-
-**大纲范围**　自我改进与自我进化；自然语言反馈与反思式优化：TextGrad、GEPA；程序进化搜索：FunSearch、AlphaEvolve；Agent 结构进化：ADAS、AFlow、Meta-Harness；递归自我改进：Darwin Gödel Machine、Hyperagents、RSIFlow；模型与系统联合进化：SEAL、RSI-Env；进化稳定性：RRSI、独立评价、泛化能力与计算成本。
-
-**核心技术问题**　大模型如何在文本、程序和 Agent 系统结构等离散空间中进行优化，如何理解 Agent 自身及其改进机制的递归变化，以及如何验证自我进化的真实收益与系统成本。
-
-**贯穿模型写作切入点**　采用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，分析候选生成、Rollout、评价执行、系统结构变化和权重适配的计算资源需求。算法原理采用简单独立案例，不强制使用贯穿模型，不预设模型能力或进化收益。
-
-### 自我进化的基本原理
-
-- Self-Refine、Reflexion、Self-Rewarding 与自我进化的区别。
-- 任务内改进与跨任务系统进化。
-- 模型权重、Harness、改进机制的统一数学表示。
-- 候选生成、执行反馈、评价选择与版本继承。
-- 普通系统优化、递归改进与模型—系统联合进化。
-
-### 反思优化与进化搜索
-
-- 梯度优化与离散空间优化。
-- TextGrad 与自然语言反馈。
-- GEPA 的轨迹采样、反思式语义变异、Pareto 候选选择。
-- FunSearch 与大模型驱动的程序搜索。
-- AlphaEvolve 的程序表示、候选生成、适应度评价与种群进化。
-- Mutation、Recombination、Selection、Archive 与多样性。
-- 简单案例：Prompt 评价向量、Pareto 前沿与算子参数搜索。
-- 可调仿真：随机搜索、贪心搜索与多样性进化搜索的对照。
-
-### Agent 结构与 Harness 进化
-
-- Agent Workflow 的计算图、代码与组件表示。
-- ADAS 的自动化 Agent 设计。
-- AFlow 的搜索空间、Operator、MCTS 变体与执行反馈。
-- Meta-Harness 的代码表示、历史候选和轨迹反馈。
-- Prompt、Skill、Workflow、Harness 的优化边界。
-- 简单案例：串行生成、反馈修订及并行聚合的结构变化。
-- 可调仿真：计算图拓扑、执行时序、模型调用次数及 Token 成本。
-
-### 递归自我改进 RSI
-
-- Gödel Machine 与经验驱动的自修改机制。
-- Darwin Gödel Machine 的自修改研究、Archive 与版本谱系。
-- 开放式探索与线性进化的区别。
-- Hyperagents 的 Task-Agent 与 Meta-Agent 统一表示。
-- DGM-H 与 Meta-Level Improvement。
-- 任务能力与改进能力的独立评价。
-- RSIFlow 与自适应改进工作流。
-- Self-Improvement Memory 与改进经验继承。
-- 具身智能中的 Harness 改进研究。
-- 有限递归改进、跨任务迁移和通用能力增长的证据边界。
-
-### 模型与系统联合进化
-
-- 模型权重与 Harness 的相互影响。
-- SEAL 的 Self-Edit、内层模型适配与外层优化。
-- RSI-Env 的持续研究环境与模型—Harness 联合演进。
-- Model-only、Harness-only 与 Joint Evolution。
-- RSIGym 的训练、推理、Rollout 与评价基础设施。
-- 多模态、Diffusion、视频、语音与世界模型的相关研究方向。
-- 模型权重更新算法引用第三章，不重复后训练内容。
-
-### 进化稳定性与系统仿真
-
-- 评价噪声、进化过拟合与复杂度增长。
-- RRSI 的候选生成与选择正则化。
-- Evolution Set、Validation Set、Held-out Set 与 OOD Set。
-- 可调仿真：候选数量、评价样本量与选择偏差。
-- LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 的候选生成、Rollout 与评价计算成本。
-- Token 消耗、理论 FLOPs、执行延迟及训练资源分析。
-- 独立验证、受控执行、预算限制与版本可靠性。
-- 能力收益、泛化能力与系统成本的关系。
+## 写作与资料说明
 
 ### 关联章节
 
@@ -968,3 +936,63 @@ LLMSys-500B-A40 MoE
 - Agent 计算图、版本谱系及结构变化应尽可能由程序生成。
 - 区分论文结果、真实模型实验、数学仿真与教学示例。
 - 图表使用白色或透明背景，减少装饰性图标，突出计算过程、结构关系与系统资源变化。
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [Self-Refine: Iterative Refinement with Self-Feedback](<https://arxiv.org/abs/2303.17651>) — 查同一模型反馈和迭代修订回路。P2。2023—24。前置知识。
+
+- **原始论文** [Reflexion: Language Agents with Verbal Reinforcement Learning](<https://arxiv.org/abs/2303.11366>) — 定位失败反馈、语言反思和跨回合记忆。P2。2023—24。前置知识。
+
+- **原始论文** [Self-Rewarding Language Models](<https://arxiv.org/abs/2401.10020>) — 核对生成式自评分如何形成下一轮偏好训练数据。P2。2023—24。前置知识。
+
+- **原始论文** [Mathematical Discoveries from Program Search with Large Language Models（FunSearch）](<https://doi.org/10.1038/s41586-023-06924-6>) — 查可验证评价函数、候选程序采样和演进选择，DOI 指向正式出版记录。P2。2023—24。算法背景。
+
+- **原始论文** [GEPA](<https://arxiv.org/abs/2507.19457?utm_source=chatgpt.com>) — 原文对应：P0；2025/26；语义变异与 Pareto 搜索。
+
+- **官方研究文章** [Google DeepMind，AlphaEvolve: A Gemini-Powered Coding Agent for Designing Advanced Algorithms（2025）](<https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/>) — 提示采样器、评估器、程序数据库的流程图和正文。定位候选生成、自动评估与进化循环，记录可评价任务及验证约束。
+
+- **原始论文** [Huang 等，Automated Design of Agentic Systems（2024）](<https://arxiv.org/html/2408.08435>) — §3「Meta Agent Search」及 §4.3 的迁移实验。核对元 Agent 对结构的生成、归档与评价，区分结构搜索和递归改写搜索机制。
+
+- **原始论文** [AFlow](<https://arxiv.org/abs/2410.10762?utm_source=chatgpt.com>) — 原文对应：P0；2024/25；MCTS 与计算图搜索。
+
+- **原始论文** [Meta-Harness](<https://arxiv.org/abs/2603.28052?utm_source=chatgpt.com>) — 原文对应：P0；2026.03；Harness 优化。
+
+- **原始论文** [Zhang 等，Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents（2025）](<https://arxiv.org/html/2505.22954>) — 图 1 和方法段中的退出、归档、取样与独立评价流程。查看自修改、候选归档与独立基准评估，区分修改 Agent 自身与仅调整任务输出。
+
+- **原始论文** [Hyperagents](<https://arxiv.org/abs/2603.19461?utm_source=chatgpt.com>) — 原文对应：P0；2026.03；Meta-Level Self-Modification。
+
+- **原始论文** [Self-Improvement Memory](<https://arxiv.org/abs/2611.18856?utm_source=chatgpt.com>) — 原文对应：P1；2026.11；改进经验的持续继承。
+
+- **原始论文** [Robot Agent Harness RSI](<https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com>) — 原文对应：P1；2026.11；具身智能的系统改进。
+
+- **原始论文** [SEAL](<https://arxiv.org/abs/2506.10943?utm_source=chatgpt.com>) — 原文对应：P1；2025；Self-Edit 与双层优化。
+
+- **原始论文** [RSI-Env](<https://arxiv.org/abs/2611.01736?utm_source=chatgpt.com>) — 原文对应：P0；2026.11；模型与 Harness 联合演进。
+
+- **原始论文** [RSIGym](<https://arxiv.org/abs/2610.10310?utm_source=chatgpt.com>) — 原文对应：P1；2026.10；RSI 研究基础设施。
+
+- **原始论文** [RRSI](<https://arxiv.org/abs/2609.24972?utm_source=chatgpt.com>) — 原文对应：P0；2026.09；进化正则化与泛化。
+
+- **原始论文** [RSIFlow](<https://arxiv.org/abs/2610.21791?utm_source=chatgpt.com>) — 原文对应：P1；2026.10；自适应改进工作流。
+
+- **原始论文** [Yuksekgonul 等，TextGrad: Automatic Differentiation via Text（2024）](<https://arxiv.org/html/2406.07496>) — TextGrad 方法与附录 A.2 Backpropagation。查看文本反馈在计算图中的传播、候选更新及评价，区分语言反馈和数值梯度。P2。2023—24。算法背景。
+
+- **原文图标链接** [站点图标：https://proceedings.iclr.cc](<https://www.google.com/s2/favicons?domain=https://proceedings.iclr.cc&sz=32>) — 原文「反思优化与进化搜索」中的图源或展示入口。
+
+- **同一资料的原文链接** [AlphaEvolve](<https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/?utm_source=chatgpt.com>) — 原文对应：P0；2025；程序进化搜索。
+
+- **同一资料的原文链接** [ADAS](<https://arxiv.org/abs/2408.08435?utm_source=chatgpt.com>) — 原文对应：P1；2024；自动化 Agent 设计。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「ADAS 与 AFlow：自动化 Agent 设计」中的图源或展示入口。
+
+- **同一资料的原文链接** [Darwin Gödel Machine](<https://arxiv.org/abs/2505.22954?utm_source=chatgpt.com>) — 原文对应：P0；2025；自修改与历史谱系。
+
+- **原文图标链接** [站点图标：https://sakana.ai](<https://www.google.com/s2/favicons?domain=https://sakana.ai&sz=32>) — 原文「Darwin Gödel Machine」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://ai.meta.com](<https://www.google.com/s2/favicons?domain=https://ai.meta.com&sz=32>) — 原文「Hyperagents：递归元层改进」中的图源或展示入口。
+
+- **内部资料** [5.3 合成与蒸馏](../../05-Data/03-DataDistillation/reference.md) — 原文对应：数据生成与生产；Self-Edit 与数据生成的系统关系。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 建议将参考资料分为三个优先级：核心算法、最新研究扩展、前置技术。 截至 2026 年 12 月 6 日，本次新增重点是 11 月更新的 Hyperagents，以及 11 月出现的持续改进记忆和机器人 Harness 研究。 不建议继续无限增加论文数量。现在的核心资料已经足够支撑一篇扎实的技术文章。
+
+- **核对说明** [资料核对与适用边界](#目录大纲) — 核心算法需要阅读完整 Methodology、算法流程、实验与消融；扩展研究主要用于补充前沿方向；前置技术只需要建立知识连接。

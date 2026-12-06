@@ -2,9 +2,93 @@
 
 # 3.1 后训练与学习范式
 
+## 目录大纲
+
+**大纲范围**　作为第三章大模型后训练的导论，主要建立后训练的整体认知，并串联后续监督微调、参数高效微调、奖励建模、强化学习、推理能力学习、Agentic RL、知识蒸馏及持续学习等技术内容。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 作为全章主要教学模型，LLMSys-500B-A40 MoE 作为大规模模型和蒸馏教师的扩展案例。 本节选择简单的数学推理、代码生成和工具调用任务，分别展示监督示范、偏好判断、规则奖励、环境反馈和教师监督。 仅保留轻量级 Rollout 计算规模分析，采用 Prompt 数量、每个 Prompt 的 Rollout 数量及平均生成长度计算生成 Token 总量。 不单独设计复杂仿真，不在本节计算详细 GPU 时间、权重副本、通信成本和显存配置。相关分析放入后续各算法章节及第 13 章后训练系统。
+
+**规划状态**　知识结构与技术方向已确认。REFERENCE 资料与阅读定位待作者确认。
+
+本节围绕五个基本问题展开：为什么大模型需要后训练，模型通过什么学习信号进行学习，不同学习范式如何组合形成模型能力，如何通过后训练 Scaling 进一步改善能力，以及规模化后训练面临哪些算法和系统挑战。
+
+正文以概念解释、技术演进、教学图和代表性案例为主，不提前展开后续章节的详细算法推导，不将本节写成后训练算法综述或训练框架介绍。
+
+### 从预训练到后训练
+
+在同一个提示上对照基础模型、指令模型与推理模型的行为。
+
+承接预训练的语言建模目标，通过同一个任务在 Base Model、Instruction Model 和 Reasoning Model 中的教学示例，解释基础模型能力与后训练目标之间的关系。
+
+从学习目标、训练数据、监督信号、评价指标和计算方式等维度区分预训练与后训练。
+
+说明现代后训练已经从传统指令遵循和人类偏好对齐，扩展到复杂推理、代码生成、工具使用、环境交互和持续能力提升。
+
+不将预训练和后训练简单划分为知识学习与能力学习，也不将后训练等同于 Alignment。
+
+### 后训练的学习范式
+
+将监督示范、偏好判断、规则奖励、环境反馈和教师监督对应到各自的样本来源。
+
+建立监督学习、偏好学习、强化学习和知识蒸馏四种基本学习范式的统一认知。
+
+采用相同的教学任务，通过图解展示输入问题、标准示范、偏好回答对、模型生成轨迹、奖励反馈以及教师概率分布。
+
+分别给出监督学习、偏好关系、期望奖励和分布匹配的基本数学表达，但不推导具体的 SFT、DPO、PPO、GRPO 和知识蒸馏算法。
+
+从学习信号和采样分布两个维度对照不同学习范式，介绍 Offline、Online、On-Policy 和 Off-Policy 的基本概念及其区别。
+
+区分学习目标与参数更新方式，说明 Full Fine-Tuning、LoRA 和其他 PEFT 方法可以与不同学习范式组合。
+
+### 大模型后训练流程
+
+按代表模型的后训练流程观察能力形成，以及各阶段的数据和采样变化。
+
+通过具有公开资料的代表性模型，介绍后训练技术从指令遵循与人类偏好对齐，到复杂推理，再到环境交互和领域专家学习的发展。
+
+以 InstructGPT 作为经典 SFT、Reward Modeling 和 RLHF 的案例，引出直接偏好优化。
+
+以 DeepSeek-R1-Zero 和 DeepSeek-R1 对照规则奖励、Cold Start SFT、Reasoning RL、Rejection Sampling 和多阶段后训练。
+
+介绍现代领域专家训练、多教师蒸馏、On-Policy Distillation 及能力整合的技术方向。
+
+通过代表性流程说明不同学习范式的组合方式，但不将某一个模型的训练流程描述为所有大模型统一采用的固定配方。
+
+### 后训练与 Scaling
+
+用 Prompt 数量、每个 Prompt 的 Rollout 数量和平均生成长度核算生成预算。
+
+建立 Pre-Training Scaling、Post-Training Scaling 和 Test-Time Scaling 的统一认知，明确训练阶段模型参数更新与推理阶段计算预算扩展的区别。
+
+介绍后训练 Scaling 的主要维度，包括基础模型规模、后训练数据规模、Rollout 探索预算和策略学习预算。
+
+采用简单的候选答案采样案例，解释增加 Rollout 数量为什么可能提高发现有效学习轨迹的机会，以及为什么采样成本增加并不必然带来同比例能力提升。
+
+结合公开的后训练 Scaling Law 研究和真实实验图，讨论基础模型规模、数据量、采样量、训练计算预算与任务性能之间的关系。
+
+强调后训练 Scaling 仍然受到奖励质量、任务难度、采样策略和训练稳定性的影响，目前不存在适用于所有模型与任务的统一 Scaling Law。
+
+### 后训练的挑战与系统需求
+
+用生成、反馈与学习的速率差解释训推不平衡和闭环背压。
+
+从算法现象和系统负载两方面介绍现代后训练面临的核心挑战。
+
+算法层面介绍奖励投机、奖励稀疏、探索退化、长度偏差、分布偏移和灾难性遗忘等基本问题，通过教学案例或原始论文曲线解释其现象和影响。
+
+采样与学习效率方面，说明不同难度的问题、不同奖励分布和不同 Rollout 结果可能产生不同的有效学习信号。
+
+系统层面通过 Rollout、Reward、Advantage 和 Policy Update 的闭环，解释在线强化学习中训练与推理的关系。
+
+重点介绍生成与训练负载不平衡、变长序列和环境交互产生的长尾、异步执行导致的策略陈旧，以及 Actor、Critic、Reference、Reward 和 Teacher 等模型共同参与时产生的资源需求。
+
+最后引出多领域能力保持、知识蒸馏、持续学习和自我改进等问题。
+
+本节只解释这些问题为什么出现，不提前展开具体优化算法、分布式训练框架和系统实现。
+
 ## 整体判断：3.1 应该是一篇建立全章认知的导论，而不是后训练算法综述
 
-**3.1 不需要写得太长，但需要有足够好的技术视野，将后训练的学习范式、能力演进、Scaling 和系统挑战串联起来。**
+后训练的学习范式、能力演进、Scaling 和系统挑战构成本节的技术主线。
 
 3.1 应该承担四项任务：
 
@@ -16,18 +100,6 @@
 这四个问题讲清楚，后面的 3.2～3.11 自然就能够串起来。
 
 不需要在 3.1 提前讲解 PPO、GRPO、DPO、LoRA 等算法的详细数学公式，也不需要设计复杂的仿真实验。
-
-## 建议的 3.1 正文大纲
-
-建议设置 **5 个二级小节**。
-
-| 二级标题         | 核心问题 |
-| ------------ | ------------------- |
-| 从预训练到后训练     | 为什么需要后训练？ |
-| 后训练的学习范式     | 模型通过什么信号学习？ |
-| 大模型后训练流程     | 不同学习范式如何组合形成模型能力？ |
-| 后训练与 Scaling | 如何通过增加后训练计算获得更强的模型？ |
-| 后训练的挑战与系统需求  | 为什么后训练难以稳定、高效地规模化？ |
 
 3.1 的知识组织主线
 
@@ -436,91 +508,7 @@ Rollout 生成 Token 数
 
 这样才能做到每一节的系统分析服务于其算法主题，而不是为了保持模板统一，强行在每一节增加仿真。
 
-## 可以直接给 Codex 的最终 PLAN
-
-下面是我建议替换当前 PLAN 的完整版本。
-
-**规划状态**　PLAN（Gate 1），待作者确认。
-
-### 知识范围与技术主线
-
-本节作为第三章大模型后训练的导论，主要建立后训练的整体认知，并串联后续监督微调、参数高效微调、奖励建模、强化学习、推理能力学习、Agentic RL、知识蒸馏及持续学习等技术内容。
-
-本节围绕五个基本问题展开：为什么大模型需要后训练，模型通过什么学习信号进行学习，不同学习范式如何组合形成模型能力，如何通过后训练 Scaling 进一步改善能力，以及规模化后训练面临哪些算法和系统挑战。
-
-正文以概念解释、技术演进、教学图和代表性案例为主，不提前展开后续章节的详细算法推导，不将本节写成后训练算法综述或训练框架介绍。
-
-### 从预训练到后训练
-
-承接预训练的语言建模目标，通过同一个任务在 Base Model、Instruction Model 和 Reasoning Model 中的教学示例，解释基础模型能力与后训练目标之间的关系。
-
-从学习目标、训练数据、监督信号、评价指标和计算方式等维度区分预训练与后训练。
-
-说明现代后训练已经从传统指令遵循和人类偏好对齐，扩展到复杂推理、代码生成、工具使用、环境交互和持续能力提升。
-
-不将预训练和后训练简单划分为知识学习与能力学习，也不将后训练等同于 Alignment。
-
-### 后训练的学习范式
-
-建立监督学习、偏好学习、强化学习和知识蒸馏四种基本学习范式的统一认知。
-
-采用相同的教学任务，通过图解展示输入问题、标准示范、偏好回答对、模型生成轨迹、奖励反馈以及教师概率分布。
-
-分别给出监督学习、偏好关系、期望奖励和分布匹配的基本数学表达，但不推导具体的 SFT、DPO、PPO、GRPO 和知识蒸馏算法。
-
-从学习信号和采样分布两个维度对照不同学习范式，介绍 Offline、Online、On-Policy 和 Off-Policy 的基本概念及其区别。
-
-区分学习目标与参数更新方式，说明 Full Fine-Tuning、LoRA 和其他 PEFT 方法可以与不同学习范式组合。
-
-### 大模型后训练流程
-
-通过具有公开资料的代表性模型，介绍后训练技术从指令遵循与人类偏好对齐，到复杂推理，再到环境交互和领域专家学习的发展。
-
-以 InstructGPT 作为经典 SFT、Reward Modeling 和 RLHF 的案例，引出直接偏好优化。
-
-以 DeepSeek-R1-Zero 和 DeepSeek-R1 对照规则奖励、Cold Start SFT、Reasoning RL、Rejection Sampling 和多阶段后训练。
-
-介绍现代领域专家训练、多教师蒸馏、On-Policy Distillation 及能力整合的技术方向。
-
-通过代表性流程说明不同学习范式的组合方式，但不将某一个模型的训练流程描述为所有大模型统一采用的固定配方。
-
-### 后训练与 Scaling
-
-建立 Pre-Training Scaling、Post-Training Scaling 和 Test-Time Scaling 的统一认知，明确训练阶段模型参数更新与推理阶段计算预算扩展的区别。
-
-介绍后训练 Scaling 的主要维度，包括基础模型规模、后训练数据规模、Rollout 探索预算和策略学习预算。
-
-采用简单的候选答案采样案例，解释增加 Rollout 数量为什么可能提高发现有效学习轨迹的机会，以及为什么采样成本增加并不必然带来同比例能力提升。
-
-结合公开的后训练 Scaling Law 研究和真实实验图，讨论基础模型规模、数据量、采样量、训练计算预算与任务性能之间的关系。
-
-强调后训练 Scaling 仍然受到奖励质量、任务难度、采样策略和训练稳定性的影响，目前不存在适用于所有模型与任务的统一 Scaling Law。
-
-### 后训练的挑战与系统需求
-
-从算法现象和系统负载两方面介绍现代后训练面临的核心挑战。
-
-算法层面介绍奖励投机、奖励稀疏、探索退化、长度偏差、分布偏移和灾难性遗忘等基本问题，通过教学案例或原始论文曲线解释其现象和影响。
-
-采样与学习效率方面，说明不同难度的问题、不同奖励分布和不同 Rollout 结果可能产生不同的有效学习信号。
-
-系统层面通过 Rollout、Reward、Advantage 和 Policy Update 的闭环，解释在线强化学习中训练与推理的关系。
-
-重点介绍生成与训练负载不平衡、变长序列和环境交互产生的长尾、异步执行导致的策略陈旧，以及 Actor、Critic、Reference、Reward 和 Teacher 等模型共同参与时产生的资源需求。
-
-最后引出多领域能力保持、知识蒸馏、持续学习和自我改进等问题。
-
-本节只解释这些问题为什么出现，不提前展开具体优化算法、分布式训练框架和系统实现。
-
-### 贯穿教学案例
-
-以 LLMSys-50B Dense 作为全章主要教学模型，LLMSys-500B-A40 MoE 作为大规模模型和蒸馏教师的扩展案例。
-
-本节选择简单的数学推理、代码生成和工具调用任务，分别展示监督示范、偏好判断、规则奖励、环境反馈和教师监督。
-
-仅保留轻量级 Rollout 计算规模分析，采用 Prompt 数量、每个 Prompt 的 Rollout 数量及平均生成长度计算生成 Token 总量。
-
-不单独设计复杂仿真，不在本节计算详细 GPU 时间、权重副本、通信成本和显存配置。相关分析放入后续各算法章节及第 13 章后训练系统。
+## 写作与资料说明
 
 ### 图文表达
 
@@ -551,3 +539,37 @@ Rollout 生成 Token 数
 **后训练的本质是利用不同的学习信号改善模型的能力与行为；后训练 Scaling 的本质是扩大有效探索与学习的规模；后训练系统的核心挑战则是如何让生成、反馈和学习三个过程稳定、高效地协同。**
 
 围绕这三句话展开，我认为就足够了。
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [Tulu 3: Pushing Frontiers in Open Language Model Post-Training](<https://arxiv.org/abs/2411.15124>) — 读完整 SFT、DPO、RLVR 配方及各阶段输入数据。
+
+- **原始论文** [The Llama 3 Herd of Models](<https://arxiv.org/abs/2407.21783>) — §4 比较拒绝采样、SFT、DPO 迭代流程和数据反馈。
+
+- **原始论文** [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](<https://arxiv.org/html/2305.18290#S4>) — §4 比较成对偏好信号、参考策略对数比与奖励建模的不同角色。
+
+- **原始论文** [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Large Language Models](<https://arxiv.org/html/2402.03300#S4.SS1>) — §4.1 以 GRPO 对照在线 Rollout、奖励与相对优势，衔接第 3.5–3.6 节。
+
+- **原始论文** [Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback](<https://arxiv.org/abs/2204.05862>) — 对照 helpfulness、harmlessness 的偏好数据和迭代在线反馈。
+
+- **原始论文** [Constitutional AI: Harmlessness from AI Feedback](<https://arxiv.org/abs/2212.08073>) — 区分自我批评修订的监督阶段与 AI 偏好驱动的强化学习阶段。
+
+- **原始论文** [On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes](<https://arxiv.org/html/2306.13649#S3.SS1>) — §3.1 对照学生在线生成与教师分布提供的监督信号。
+
+- **原始论文** [Agent Lightning: Train ANY AI Agents with Reinforcement Learning](<https://arxiv.org/html/2508.03680>) — 查看轨迹分解、环境反馈与信用分配，衔接 Agentic RL。
+
+- **原始论文** [A Survey of Post-Training Scaling](<https://aclanthology.org/2025.acl-long.140/?utm_source=chatgpt.com>) — 原文对应：ACL 2025；建立后训练规模扩展的整体认知。
+
+- **原始论文** [The Art of Scaling Reinforcement Learning Compute for LLMs](<https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com>) — 原文对应：ICLR 2026；RL 计算预算与模型性能之间的关系。
+
+- **原始论文** [Scaling Behaviors of LLM Reinforcement Learning Post-Training](<https://arxiv.org/abs/2509.25300?utm_source=chatgpt.com>) — 原文对应：ACL 2026；模型规模、数据与 RL 计算预算的关系。
+
+- **原始论文** [IsoCompute Playbook](<https://arxiv.org/abs/2603.12151?utm_source=chatgpt.com>) — 原文对应：2026；固定计算预算下如何分配采样资源。
+
+- **原始论文** [Ouyang 等，Training Language Models to Follow Instructions with Human Feedback（NeurIPS 2022）](<https://arxiv.org/pdf/2203.02155#page=4>) — 图 2 与方法段按示范、偏好排序和 PPO 划分数据来源、监督信号和模型角色。
+
+- **原始论文** [DeepSeek-AI，DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning（2025）](<https://arxiv.org/html/2501.12948>) — §3「DeepSeek-R1」的四阶段流程。比较 Zero 直接 RL 与完整流程中的冷启动、推理 RL、拒绝采样后监督训练和再强化学习。
+
+- **原始论文** [Hinton、Vinyals、Dean，Distilling the Knowledge in a Neural Network（2015）](<https://arxiv.org/pdf/1503.02531#page=2>) — §2 读温度 softmax 和软目标，作为区别示范监督、奖励反馈和教师分布迁移的入门资料。
+
+- **原文图标链接** [站点图标：https://aclanthology.org](<https://www.google.com/s2/favicons?domain=https://aclanthology.org&sz=32>) — 原文「后训练 Scaling Law 的最新研究」中的图源或展示入口。

@@ -12,7 +12,7 @@
 
 - **代码教程** [PyTorch: Getting Started with Distributed Checkpoint](<https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html>) — 用实际代码展示分片 save/load、跨并行规模重新分片以及状态管理。
 - **代码教程** [PyTorch Data Loading Optimization](<https://docs.pytorch.org/tutorials/intermediate/intermediate_data_loading_tutorial.html>) — 逐项增加 worker、prefetch 和 pinned memory，通过测量辨识前台等待。
-- **基准官网** [MLPerf Storage](<https://mlcommons.org/benchmarks/storage/>) — 基准官网。查训练数据读取、checkpoint 和模拟加速器吞吐。
+- **基准官网** [MLPerf Storage](<https://mlcommons.org/benchmarks/storage/>) — 基准官网。查训练数据读取、checkpoint 和模拟NPU吞吐。
 - **官方资料** [PyTorch Distributed Checkpoint](<https://docs.pytorch.org/docs/stable/distributed.checkpoint.html>) — 官方文档。查并行读写、resharding、异步保存和恢复接口。
 - **论文** [Fire-Flyer AI-HPC](<https://arxiv.org/abs/2408.14158>) — 技术报告。查 3FS、训练集群成本、拓扑和故障工程。
 

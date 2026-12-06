@@ -22,11 +22,11 @@
 - **官方资料** [NVIDIA GPUDirect Storage Overview](<https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html>) — 官方文档。看 DMA 直达 GPU 的路径、兼容性与 fallback。
 - **标准规范** [NVM Express specifications](<https://nvmexpress.org/specifications/>) — 标准入口。查队列、命令、namespace 和控制器接口。
 - **官方资料** [Amazon S3 data consistency model](<https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#ConsistencyModel>) — 官方文档。查对象级一致性、更新语义和限制。
-- **基准官网** [MLPerf Storage](<https://mlcommons.org/benchmarks/storage/>) — 基准官网。查训练数据读取、checkpoint 和模拟加速器吞吐。
+- **基准官网** [MLPerf Storage](<https://mlcommons.org/benchmarks/storage/>) — 基准官网。查训练数据读取、checkpoint 和模拟NPU吞吐。
 
 ## HBM 与先进堆叠存储
 
-**贯穿模型写作切入点**　按每加速器可用容量、带宽和实际硬件功率预算，估算两模型的最小驻留设备数。
+**贯穿模型写作切入点**　按每NPU可用容量、带宽和实际硬件功率预算，估算两模型的最小驻留设备数。
 
 ### HBM3E、容量与带宽
 

@@ -2,6 +2,89 @@
 
 # 2.9 多模态大模型
 
+## 目录大纲
+
+**大纲范围**　围绕不同模态的信息表示、语义对齐、架构融合与统一生成展开，解释大模型如何从单一语言建模演进至原生多模态理解、推理和生成。
+
+**贯穿模型写作切入点**　以文本、图像、视频和音频作为主要研究对象，以 LLMSys-500B-A40 及其独立多模态扩展作为统一计算案例。
+
+### 多模态信息表示
+
+比较统一 Token 序列和各模态的位置编码入口。
+
+- 文本、图像、视频和音频的信息表示差异。
+- Visual Token、Audio Token 与时空 Patch。
+- 连续特征、离散 Token 与连续 Latent。
+- VQ-VAE、VQGAN、Audio Codec 与 RVQ。
+- 多模态 Token 序列的统一数学表示。
+
+### 跨模态语义对齐
+
+用全局对比学习、投影器与重采样对照不同粒度的语义对齐。
+
+- 跨模态表示的语义空间差异。
+- CLIP 与 SigLIP 对比学习。
+- Linear Projector 与 MLP Projector。
+- Q-Former 与 Perceiver Resampler。
+- 从全局语义对齐到细粒度视觉信息对齐。
+
+### 多模态融合架构
+
+把 Cross-Attention、序列拼接和多层视觉注入作为三条可单独对照的执行路径。
+
+- Cross-Attention 融合。
+- Token Concatenation 与统一序列建模。
+- 多层视觉特征注入与 DeepStack。
+- Early Fusion 与原生多模态预训练。
+- 模态专属参数与 Mixture-of-Transformers。
+- 不同融合方式的计算与信息交互分析。
+
+### 高分辨率与长视频建模
+
+将动态分辨率、长视频压缩和流式感知放在同一时空预算下比较。
+
+- 固定分辨率、动态切图与原生动态分辨率。
+- 视频采样、Dynamic FPS 与时空 Token 化。
+- MRoPE、Interleaved MRoPE 与时间戳编码。
+- Token Merge、Resampling 与 Token Pruning。
+- 跨时间、跨模态冗余压缩。
+- 长视频与流式视觉感知。
+
+### 多模态理解与推理
+
+从视觉定位、时空推理推进到多步观察和视觉反馈。
+
+- 从视觉感知到细粒度语义理解。
+- Spatial Grounding 与 Temporal Grounding。
+- 空间、时序与跨模态推理。
+- Multimodal Chain-of-Thought。
+- Thinking with Images 与视觉推理闭环。
+
+### 理解与生成统一架构
+
+用统一 Tokenizer、AR 与 Diffusion 混合路径及 Thinker-Talker 对照共享主干与模态独立模块。
+
+- 理解与生成的信息表示差异。
+- Chameleon、Emu3 与统一自回归预测。
+- Janus 系列与理解生成编码解耦。
+- Transfusion、Show-o2、BAGEL 与 AR-Diffusion 混合建模。
+- Qwen Omni 系列与 Thinker-Talker。
+- 原生全模态建模与流式生成。
+- 共享主干、模态专属计算与多生成目标。
+
+### 多模态模型计算分析
+
+沿用 60 秒高分辨率视频问答，核算视频 Token、主干 Prefill、KV Cache 和语音生成。
+
+- LLMSys-500B-A40 多模态扩展及参数口径。
+- 图像、视频、音频的 Token 数量分析。
+- Encoder、Projector 与主干计算分析。
+- 多模态 Prefill、KV Cache 与 Indexer Cache。
+- 自回归生成、语音流式生成与扩散生成负载。
+- 不同信息预算下的模型计算与存储权衡。
+
+## 章节定位与写作思路
+
 我建议将《大模型系统》的 **2.9 多模态大模型**定位为第二章从语言模型走向通用多模态模型的架构演进章节，而不是单纯介绍 CLIP、LLaVA、Qwen-VL 等经典模型。
 
 这一节最应该回答的核心技术问题是：
@@ -21,55 +104,9 @@
 
 我不建议重新详细介绍 ViT、DiT、Diffusion 和 Flow Matching 的基础原理，因为这些内容已经规划在 2.8 中。2.9 应该重点讲述它们如何与语言模型进行结合，以及结合后产生了哪些新的架构问题。
 
-## **二、建议采用的 2.9 目录大纲**
+图 2.9-1：多模态模型的技术主线，从异构信息输入到统一理解与生成。
 
-# **2.9 多模态大模型**
-
-01
-
-**多模态信息表示**
-
-Visual Token、Audio Token、连续与离散表示、多模态位置编码
-
-02
-
-**跨模态语义对齐**
-
-CLIP、SigLIP、对比学习、Projector、Q-Former
-
-03
-
-**多模态融合架构**
-
-Cross-Attention、Token Concatenation、Early Fusion、Deep Fusion、MoT
-
-04
-
-**高分辨率与长视频建模**
-
-动态分辨率、时空编码、Token Merge、视觉压缩、流式感知
-
-05
-
-**多模态理解与推理**
-
-视觉定位、时空推理、Thinking with Images、视觉推理闭环
-
-06
-
-**理解与生成统一架构**
-
-Unified Tokenizer、AR + Diffusion、原生 Omni、Thinker-Talker
-
-07
-
-**多模态模型计算分析**
-
-LLMSys-500B-A40 扩展、视觉 Token 预算、计算量、缓存与生成负载
-
-这七个小节并非七个独立的知识点，而是一条完整的技术链路：
-
-增加图，本节知识体系示意：从异构信息输入到统一理解与生成，并不代表所有模型都必须采用同一种架构。
+![多模态模型的技术主线，从异构信息输入到统一理解与生成。](images/ScreenShot_2026-12-05_142918_106@2x.png)
 
 ## **三、每个小节具体应该怎么写**
 
@@ -83,25 +120,27 @@ LLMSys-500B-A40 扩展、视觉 Token 预算、计算量、缓存与生成负载
 
 **图像表示**
 
-增加图，从 Pixel 到 Patch，再到 Visual Embedding。讲清楚 ViT、空间分辨率与视觉序列长度的关系。
+图 2.9-2 第一行展示从 Pixel 到 Patch，再到 Visual Embedding。讲清楚 ViT、空间分辨率与视觉序列长度的关系。
 
 [Paper reading | ViViT: A Video Vision Transformer](https://images.openai.com/static-rsc-4/wg_PdquiDHMAVzbDJrEs6-CMbF9Cdd-St4_rPbp_8v1iB5YBQuwl9JMG1yq5lp1dY2Ddw8oYvyasmjoYbVcQzpclf1bj4Uzdzcqu0lGTRrFtW2muxQ-iftc0kIWNfhXHYmjeL8b2duZKTKBWaAsQhSVdjWB_42CQ2Ryo21niYac?purpose=inline)
 
 **视频表示**
 
-增加图，从 Frame 到 Patch，再到时空 Tubelet。重点介绍视频相比图像增加的时间维度。
+图 2.9-2 第二行展示从 Frame 到 Patch，再到时空 Tubelet。重点介绍视频相比图像增加的时间维度。
 
 [Institute for Applied AI - KI im Audiobereich - Teil 1: Grundlagen der Signalverarbeitung und Audio-Features für Machine Learning](https://images.openai.com/static-rsc-4/O-O2qGQjfUfVL_8bJY9Y1KflaK8hM5h42Hav46kEJ5rP_e_IJ9AmG4M3MkahcBL9ifycOlNwuk11wqeA1KOQ_ijVd_CkVTvlnqVTOHdQzMpvzXKJX8ke5xk2-T9OckHKTzMzX1y3ZER67UWT0Qas-SJRp8TPwNe0OFP3BUwNB-c?purpose=inline)
 
 **音频表示**
 
-增加图，从 Waveform 到频谱特征、Audio Embedding 或 Codec Token，区别语义理解与语音生成的表示需求。
+图 2.9-2 第三行展示从 Waveform 到频谱特征、Audio Embedding 或 Codec Token，用来区分语义理解与语音生成的表示需求。
 
 [VAR:Visual Autoregressive Modeling: Scalable ImageGeneration via Next-Scale Prediction 论文解读_visual autoregressive modeling: scalable image gen-CSDN博客](https://images.openai.com/static-rsc-4/d3AXxF8CsVfpvtrImzMpbkHe5wnURrDoH_CBpcCUYt0jbsQQSA12Ngfc8bcnfSjgdZf0JOZY0IQ0E2KQOebiycz7nprn6oIa2WSvSYi0R91yMwO_0Gfs568U1rZ5mod0agHdxBrXSNvt0orAw5pPwM4bgDoK9Jyfxk_oKn4v7xU?purpose=inline)
 
 **连续与离散表示**
 
-增加图，通过 VQ-VAE、VQGAN、RVQ、连续 Latent 解释不同生成目标为何需要不同的 Tokenizer。
+图 2.9-2：图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。
+
+![图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。](images/ScreenShot_2026-12-05_143814_877@2x.png)
 
 这里一定要有统一的数学定义。例如，对于输入图像：
 
@@ -133,7 +172,7 @@ LLMSys-500B-A40 扩展、视觉 Token 预算、计算量、缓存与生成负载
 
 原因是特征维度相同，并不意味着语义空间已经对齐。
 
-增加图，CLIP 式图文对比学习的概念示意
+**配图待补**　CLIP 式图文对比学习的概念示意
 
 建议按照三种技术方法展开，而不是按照论文发布时间展开。
 
@@ -165,22 +204,25 @@ LLMSys-500B-A40 扩展、视觉 Token 预算、计算量、缓存与生成负载
 
 ### **架构 A：Cross-Attention 融合**
 
-增加图，视觉序列与文本序列保持相对独立，利用 Cross-Attention 进行信息交互。典型代表：Flamingo。
+图 2.9-3：Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。
+
+![Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。](images/ScreenShot_2026-12-05_143838_761@2x.png)
 
 ### **架构 B：Token Concatenation**
 
-增加图，视觉 Token 投影后与文本 Token 组成统一序列，由语言模型直接处理。典型代表：LLaVA、Qwen-VL 系列的相关架构。
+图 2.9-3 下半部分展示视觉 Token 投影后与文本 Token 组成统一序列，由语言模型直接处理。典型代表：LLaVA、Qwen-VL 系列的相关架构。
 
 ### **架构 C：多层视觉特征注入**
 
-增加图，将不同深度的视觉特征注入语言模型的多个层级，而非仅在输入层完成视觉融合。典型代表：Qwen3-VL DeepStack。
+图 2.9-4：输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。
+
+![输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。](images/ScreenShot_2026-12-05_143851_970@2x.png)
 
 Qwen3-VL 的 DeepStack、Interleaved MRoPE，以及视频时间戳编码，是这一节很值得详细分析的新技术。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
 arXiv
-
 
 此外，还需要增加第四种架构：
 
@@ -211,13 +253,15 @@ arXiv
 
 **AnyRes / Dynamic Tiling**
 
-增加图，将高分辨率图像切分为多个局部图像，同时保留全局视图。
+图 2.9-5 左侧展示高分辨率图像的局部切图和全局视图。
 
 [Understanding Multimodal LLMs - by Sebastian Raschka, PhD](https://images.openai.com/static-rsc-4/tpHdsrdQbZNNlvezL02_4eYqueIfDlisEnKAZrz8_qC-wo1_jI2ZZGeIY1G9_6zp6JBg5O3-pw5C6XxO_cpN8V2Q-h3ys9crVQMOjnh5scSgT-gYXmWNneP9v0ZXbju6569SUQuob1BrR1ihAR8upWbzKZpGnURO-NHQN8TNY9s?purpose=inline)
 
 **Native Dynamic Resolution**
 
-增加图，根据原始图像分辨率动态生成不同数量的视觉 Token。
+图 2.9-5：动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。
+
+![动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。](images/ScreenShot_2026-12-05_143911_157@2x.png)
 
 重点讲述固定分辨率、动态切图、原生动态分辨率的技术演进。
 
@@ -225,7 +269,7 @@ arXiv
 
 **第二个维度：时间分辨率。**
 
-增加图，均匀采样按照固定时间间隔选取帧；动态采样可以根据内容变化分配视觉预算。
+**配图待补**　均匀采样按照固定时间间隔选取帧；动态采样可以根据内容变化分配视觉预算。
 
 需要讲清楚：
 
@@ -280,7 +324,7 @@ Thinking with Images 特别值得加入，这是 2025—2026 年一个有代表�
 
 arXiv+1
 
-增加图，Thinking with Images：视觉信息不再只是初始输入，而是可以成为中间推理状态。
+**配图待补**　Thinking with Images：视觉信息不再只是初始输入，而是可以成为中间推理状态。
 
 不过，我不建议在这里大量介绍多模态 Agent、RL、Reward Model、工具调度。否则会侵占第三章后训练和第四章 Agent 的内容。
 
@@ -296,13 +340,13 @@ arXiv+1
 
 目前可以归纳为四条主要技术路线。
 
-增加图，[Multimodal learning with next-token prediction for large multimodal models | Nature](https://images.openai.com/static-rsc-4/_4K7PGy70HFEJNrcGLyZtGob4c_9KAESsqksclipWVgLlFfggq9_9HLrs-E8VlUvJ7sMZoVYJ6FPz0Fg2aI684v5z27BCFTBfZnR75l-h9I5aQmzJXzP9n-KR4QcoFI9Q9qlJ8aJkkVflznL2qy196r_Zbbzo1w7fIYaT_L6cm8?purpose=inline)
+**配图待补**　[Multimodal learning with next-token prediction for large multimodal models | Nature](https://images.openai.com/static-rsc-4/_4K7PGy70HFEJNrcGLyZtGob4c_9KAESsqksclipWVgLlFfggq9_9HLrs-E8VlUvJ7sMZoVYJ6FPz0Fg2aI684v5z27BCFTBfZnR75l-h9I5aQmzJXzP9n-KR4QcoFI9Q9qlJ8aJkkVflznL2qy196r_Zbbzo1w7fIYaT_L6cm8?purpose=inline)
 
 **路线一：统一离散 Token**
 
 代表：Chameleon、Emu3。
 
-增加图，将文本、图像、视频等转换为离散 Token，通过 Next Token Prediction 实现统一建模。
+**配图待补**　将文本、图像、视频等转换为离散 Token，通过 Next Token Prediction 实现统一建模。
 
 [DeepSeek Janus Pro Image Generator: Multimodal Image Model Breakdown](https://images.openai.com/static-rsc-4/xWNrx64YckcD6TcGCjVbvOoHmTilBrOQBxfT0N62OV4zCQe_KagBirW900YUISiRzer4pDLachKJDWrYBTbCBGQBTgUnXFZDFHod3B_x99s5jdkB1dbp99-2BR4iSRKKsniX0ZsPj0rz0J6aejeGN-lHs8c2tX8KmGW2TF2pXM0?purpose=inline)
 
@@ -310,7 +354,7 @@ arXiv+1
 
 代表：Janus、Janus-Pro。
 
-增加图，理解与生成采用不同视觉编码路径，但共享 Transformer 主干，解决语义特征与像素重建需求不一致的问题。
+**配图待补**　理解与生成采用不同视觉编码路径，但共享 Transformer 主干，解决语义特征与像素重建需求不一致的问题。
 
 [\[Paper Reading\] Transfusion: Predict the Next Token and Diffuse Images with One Multi-Modal Model - fariver - 博客园](https://images.openai.com/static-rsc-4/XXSFixA2BXOF5l3cZoW7-lEy93obMtYENUtm-Q-wPAvkojt12AtHW-2y3WNgZAoa7jugATGwDqjBxDCN8W3uDMYDH7-9kL6zqrLmWCqHgiWwKVzxsMNOrJ6DzSpc6HGKmW8aewldOpgLrdx77soLerrZfCIQp_E1CuXrWRK9uSs?purpose=inline)
 
@@ -318,7 +362,7 @@ arXiv+1
 
 代表：Transfusion、Show-o2、BAGEL。
 
-增加图，文本使用自回归预测，图像使用扩散或 Flow Matching，在统一或部分共享的模型架构中实现不同的生成目标。
+**配图待补**　文本使用自回归预测，图像使用扩散或 Flow Matching，在统一或部分共享的模型架构中实现不同的生成目标。
 
 [Model Notes - DL Notes](https://images.openai.com/static-rsc-4/-Q1fnqbyaVjfZn8HFy9FP8rV48MQiPYE25b53xpC-RJ8SK_Ytqhed5YLA8BTR-ZR9fxC2QMxYWFqRlP-lqGfU0P3REwQMb7Nz1n5gMc0pALFEQIl6ekonpIE3Zxl29OVwgBjlIvJweTMv3nm6L8fV_l-ke2trxyaIvIFENtP9fs?purpose=inline)
 
@@ -326,7 +370,7 @@ arXiv+1
 
 代表：Qwen3-Omni、Qwen3.5-Omni、Qwen3.8-Omni。
 
-增加图，联合处理视觉、音频与文本，通过共享感知、推理主干及专属生成模块实现全模态交互。
+**配图待补**　联合处理视觉、音频与文本，通过共享感知、推理主干及专属生成模块实现全模态交互。
 
 上述路线存在交叉，不是严格互斥的分类。Chameleon、Emu3、Transfusion 和 Janus 的公开资料已经展示了不同程度的理解与生成统一方式。
 
@@ -360,7 +404,7 @@ arXiv+3
 
 Qwen Omni Thinker-Talker 架构的简化原理示意。
 
-增加图，Qwen3-Omni 的 Thinker-Talker，以及 Qwen3.5-Omni 中的 Hybrid Attention MoE 架构，可以很好地将前面 2.5 的混合 Attention、2.6 的 MoE 与本节的多模态计算连接起来。
+**配图待补**　Qwen3-Omni 的 Thinker-Talker，以及 Qwen3.5-Omni 中的 Hybrid Attention MoE 架构，可以很好地将前面 2.5 的混合 Attention、2.6 的 MoE 与本节的多模态计算连接起来。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -372,7 +416,7 @@ arXiv+1
 
 ### **7. 多模态模型计算分析（Multimodal Computation）**
 
-建议篇幅：其余计算分析应当分散在前面各小节中，而不是全部堆积在最后。
+计算分析分布在各技术小节中，并在本节汇总。
 
 按照全书 V1.2 的规范，继续使用 LLMSys-500B-A40 作为基础模型，增加 Vision Encoder、Audio Encoder、Projector 等独立模块，不修改已经冻结的主干参数规格。
 
@@ -517,7 +561,6 @@ Nature
 
 &#x20;但 AR 与 Diffusion 的混合路线仍然具有重要价值。
 
-
 **趋势三：从参数完全共享到模态专属计算**
 
 MoE、MoT、独立生成 Head、Thinker-Talker 等架构表明，统一能力不一定意味着完全共享参数。不同模态可能需要不同的计算密度和网络结构。
@@ -558,79 +601,6 @@ arXiv+1
 
 这样才能保证读者即使没有读过相关论文，也能够从最基础的概念逐步理解最新多模态大模型。
 
-## **七、最终建议冻结的大纲（Gate 1）**
-
-下面这一版可以直接作为 Codex 编写 2.9 `reference.md` 的基础输入。
-
-# 2.9 多模态大模型
-
-## 章节目标
-
-围绕不同模态的信息表示、语义对齐、架构融合与统一生成展开，解释大模型如何从单一语言建模演进至原生多模态理解、推理和生成。
-
-以文本、图像、视频和音频作为主要研究对象，以 LLMSys-500B-A40 及其独立多模态扩展作为统一计算案例。
-
-## 多模态信息表示
-
-- 文本、图像、视频和音频的信息表示差异。
-- Visual Token、Audio Token 与时空 Patch。
-- 连续特征、离散 Token 与连续 Latent。
-- VQ-VAE、VQGAN、Audio Codec 与 RVQ。
-- 多模态 Token 序列的统一数学表示。
-
-## 跨模态语义对齐
-
-- 跨模态表示的语义空间差异。
-- CLIP 与 SigLIP 对比学习。
-- Linear Projector 与 MLP Projector。
-- Q-Former 与 Perceiver Resampler。
-- 从全局语义对齐到细粒度视觉信息对齐。
-
-## 多模态融合架构
-
-- Cross-Attention 融合。
-- Token Concatenation 与统一序列建模。
-- 多层视觉特征注入与 DeepStack。
-- Early Fusion 与原生多模态预训练。
-- 模态专属参数与 Mixture-of-Transformers。
-- 不同融合方式的计算与信息交互分析。
-
-## 高分辨率与长视频建模
-
-- 固定分辨率、动态切图与原生动态分辨率。
-- 视频采样、Dynamic FPS 与时空 Token 化。
-- MRoPE、Interleaved MRoPE 与时间戳编码。
-- Token Merge、Resampling 与 Token Pruning。
-- 跨时间、跨模态冗余压缩。
-- 长视频与流式视觉感知。
-
-## 多模态理解与推理
-
-- 从视觉感知到细粒度语义理解。
-- Spatial Grounding 与 Temporal Grounding。
-- 空间、时序与跨模态推理。
-- Multimodal Chain-of-Thought。
-- Thinking with Images 与视觉推理闭环。
-
-## 理解与生成统一架构
-
-- 理解与生成的信息表示差异。
-- Chameleon、Emu3 与统一自回归预测。
-- Janus 系列与理解生成编码解耦。
-- Transfusion、Show-o2、BAGEL 与 AR-Diffusion 混合建模。
-- Qwen Omni 系列与 Thinker-Talker。
-- 原生全模态建模与流式生成。
-- 共享主干、模态专属计算与多生成目标。
-
-## 多模态模型计算分析
-
-- LLMSys-500B-A40 多模态扩展及参数口径。
-- 图像、视频、音频的 Token 数量分析。
-- Encoder、Projector 与主干计算分析。
-- 多模态 Prefill、KV Cache 与 Indexer Cache。
-- 自回归生成、语音流式生成与扩散生成负载。
-- 不同信息预算下的模型计算与存储权衡。
-
 ## 写作约束
 
 正文以技术原理和架构演进为核心，不采用论文罗列式写法。
@@ -642,3 +612,83 @@ arXiv+1
 最新模型仅作为技术路线的代表实例，不能以未经公开验证的模型架构或参数作为确定事实。
 
 我希望读者读完这一节后，掌握的不是有哪些多模态大模型，而是当未来出现一个新的多模态大模型时，能够独立分析它的 Tokenizer、Encoder、Fusion、Backbone、Generation Head，以及背后的计算和存储成本。这才是《大模型系统》与普通多模态模型介绍文章最根本的区别。
+
+## REFERENCE 资料与阅读定位
+
+- **原始论文** [Flamingo: a Visual Language Model for Few-Shot Learning](<https://arxiv.org/abs/2204.14198>) — Perceiver Resampler 与 Gated Cross-Attention，关注视觉特征进入语言层的路径。
+
+- **原始论文** [BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models](<https://arxiv.org/abs/2301.12597>) — Q-Former 与两阶段训练，核对查询 token、冻结视觉编码器和冻结语言模型。
+
+- **原始论文** [Visual Instruction Tuning（LLaVA）](<https://arxiv.org/abs/2304.08485>) — 图 1 与模型架构段，定位视觉投影接入与视觉指令数据。
+
+- **原始论文** [An Image is Worth 16x16 Words（ViT）](<https://arxiv.org/abs/2010.11929>) — 图 1 与 §3.1，定位图像 Patch、线性投影和位置嵌入。
+
+- **原始论文** [ViViT: A Video Vision Transformer](<https://arxiv.org/abs/2103.15691>) — §3 的 Tubelet Embedding 和时空分解，区分帧级与时空 token。
+
+- **原始论文** [Sigmoid Loss for Language Image Pre-Training（SigLIP）](<https://arxiv.org/abs/2303.15343>) — §3 对照成对 Sigmoid 损失和 CLIP 的全局相似度归一化。
+
+- **原始论文** [Chameleon: Mixed-Modal Early-Fusion Foundation Models](<https://arxiv.org/abs/2405.09818>) — 查统一离散词表、图文交错输入和原生 Early Fusion。
+
+- **原始论文** [Emu3: Next-Token Prediction is All You Need](<https://arxiv.org/abs/2409.18869>) — 定位视觉分词和统一下一 token 预测，区分理解与生成的输入输出。
+
+- **原始论文** [Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling](<https://arxiv.org/abs/2501.17811>) — 查共享 Transformer 与分别用于理解、生成的视觉编码路径。
+
+- **原始论文** [Transfusion: Predict the Next Token and Diffuse Images with One Multi-Modal Model](<https://arxiv.org/abs/2408.11039>) — 对照文本自回归损失、图像扩散目标与跨模态可见性。
+
+- **原始论文** [Show-o2: Improved Native Unified Multimodal Models](<https://arxiv.org/abs/2506.15564>) — 查统一多模态建模及生成分支，跟踪视觉表示用于理解与生成的路径。
+
+- **原始论文** [Emerging Properties in Unified Multimodal Pretraining（BAGEL）](<https://arxiv.org/abs/2505.14683>) — 查看理解、生成、编辑与共享主干的模块分工。
+
+- **原始论文** [Mixture-of-Transformers: A Sparse and Scalable Architecture for Multi-Modal Foundation Models](<https://arxiv.org/abs/2411.04996>) — 查共享 Attention 与模态专属参数之间的分工。
+
+- **原始论文** [Neural Discrete Representation Learning（VQ-VAE）](<https://arxiv.org/abs/1711.00937>) — 定位 codebook、量化、commitment 损失，区分离散 code 与连续 latent。
+
+- **原始论文** [High Fidelity Neural Audio Compression（EnCodec）](<https://arxiv.org/abs/2210.13438>) — 查残差向量量化 RVQ 与音频离散码率。
+
+- **官方模型文档** [QwenCloud，qwen3.5-omni-plus](<https://docs.qwencloud.com/models/qwen3-5-omni-plus>) — 核对已公开的多模态输入输出与流式能力，部署接口说明用于界定公开能力。
+
+- **官方技术资料** [QwenCloud，Omni-modal Overview](<https://docs.qwencloud.com/developer-guides/speech/omni-models>) — 定位 Omni 模态接口、流式语音与模型适用条件。
+
+- **官方技术资料** [Introducing OpenAI o3 and o4-mini](<https://openai.com/index/introducing-o3-and-o4-mini/>) — 查 Thinking with Images 的公开行为示例，区分视觉操作能力与未披露的模型内部实现。
+
+- **原始论文** [Expanding Performance Boundaries of Open-Source Multimodal Models with Model, Data, and Test-Time Scaling（InternVL 2.5）](<https://arxiv.org/abs/2412.05271>) — 查动态切图、缩略图及视觉 token 预算，区分模型规模、数据和测试时扩展。
+
+- **原始论文** [Qwen3-Omni Technical Report](<https://arxiv.org/abs/2509.17765>) — 定位 Thinker-Talker 与流式语音输出，和 Qwen2.5-Omni 对照。
+
+- **原始论文** [Improved Baselines with Visual Instruction Tuning（LLaVA-1.5）](<https://arxiv.org/abs/2310.03744>) — 查视觉投影器和视觉指令训练的对照，作为输入侧拼接方案的延伸。
+
+- **官方模型发布** [Qwen3.8-Omni-Flash](<https://qwen.ai/blog?id=qwen3.8-omni-flash>) — 核对对外披露的模态输入输出、音频能力及部署信息。
+
+- **原始论文** [Radford 等，Learning Transferable Visual Models From Natural Language Supervision（ICML 2021）](<https://proceedings.mlr.press/v139/radford21a/radford21a.pdf#page=2>) — 图 1 与 §2 方法段核对双编码器、归一化相似度矩阵及对称图文损失。
+
+- **原始论文** [Qwen 团队，Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution（2024）](<https://arxiv.org/html/2409.12191>) — §2.1 的「Naive Dynamic Resolution」与「Multimodal Rotary Position Embedding」。定位动态分辨率和 M-RoPE，追踪空间 Token、视频时间维及位置索引。
+
+- **原始论文** [Qwen 团队，Qwen2.5-Omni Technical Report（2025）](<https://arxiv.org/html/2503.20215>) — §2（Architecture），从 §2.1 总览追到语音流式生成。读 Thinker-Talker 及时间对齐段，区分共享感知表示、文本与语音输出路径、流式条件和缓存。
+
+- **原始论文** [Qwen 团队，Qwen3-VL Technical Report（2025）](<https://arxiv.org/html/2511.21631>) — §2.1–2.2、§5.12.2 的 DeepStack 消融。定位 DeepStack、时间戳与视觉层注入，对照仅输入拼接、多层视觉信息注入及时序位置表示。
+
+- **原文图源** [neural networks - What are the major layers in a Vision Transformer? - Artificial Intelligence Stack Exchange](<https://images.openai.com/static-rsc-4/nJ124JV1xUNf4e6OjJd-FMmDssFU9weoDY28gfLNpPad7maN1DgeVylhkhGOC-3ZAxz6PDK9qmSGdNA4CZEqyAmeQ972x_mhMCMcqrshr1Fc0P5XqgJQj0JpF0TfxqiQ33eeDqGPqk1JSWf_obUGHwvtGhKJkhHL2phpLzFiEa8?purpose=inline>) — 原文「1. 多模态信息表示（Multimodal Representation）」中的图源或展示入口。
+
+- **原文图源** [Paper reading | ViViT: A Video Vision Transformer](<https://images.openai.com/static-rsc-4/wg_PdquiDHMAVzbDJrEs6-CMbF9Cdd-St4_rPbp_8v1iB5YBQuwl9JMG1yq5lp1dY2Ddw8oYvyasmjoYbVcQzpclf1bj4Uzdzcqu0lGTRrFtW2muxQ-iftc0kIWNfhXHYmjeL8b2duZKTKBWaAsQhSVdjWB_42CQ2Ryo21niYac?purpose=inline>) — 原文「1. 多模态信息表示（Multimodal Representation）」中的图源或展示入口。
+
+- **原文图源** [Institute for Applied AI - KI im Audiobereich - Teil 1: Grundlagen der Signalverarbeitung und Audio-Features für Machine Learning](<https://images.openai.com/static-rsc-4/O-O2qGQjfUfVL_8bJY9Y1KflaK8hM5h42Hav46kEJ5rP_e_IJ9AmG4M3MkahcBL9ifycOlNwuk11wqeA1KOQ_ijVd_CkVTvlnqVTOHdQzMpvzXKJX8ke5xk2-T9OckHKTzMzX1y3ZER67UWT0Qas-SJRp8TPwNe0OFP3BUwNB-c?purpose=inline>) — 原文「1. 多模态信息表示（Multimodal Representation）」中的图源或展示入口。
+
+- **原文图源** [VAR:Visual Autoregressive Modeling: Scalable ImageGeneration via Next-Scale Prediction 论文解读_visual autoregressive modeling: scalable image gen-CSDN博客](<https://images.openai.com/static-rsc-4/d3AXxF8CsVfpvtrImzMpbkHe5wnURrDoH_CBpcCUYt0jbsQQSA12Ngfc8bcnfSjgdZf0JOZY0IQ0E2KQOebiycz7nprn6oIa2WSvSYi0R91yMwO_0Gfs568U1rZ5mod0agHdxBrXSNvt0orAw5pPwM4bgDoK9Jyfxk_oKn4v7xU?purpose=inline>) — 原文「1. 多模态信息表示（Multimodal Representation）」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「架构 C：多层视觉特征注入」中的图源或展示入口。
+
+- **原文图源** [LLaVA-NeXT: What Else Influences Visual Instruction Tuning Beyond Data?](<https://images.openai.com/static-rsc-4/BHsHAxr-TkkPki66ohXrkVJc7tKpNBDa0bGlXRyDGtSBCpDmEMdF-6ty4vLMXYPod8FLxIroo65TElmxtsUvlFy0IyxKYWe5DjlhCwhTnlts1aAktZxFm5oppCWI1WiR01rAPjrpkrW4tYkeT5xWxVLmOs9hoKE-QUcSRwavhSo?purpose=inline>) — 原文「4. 高分辨率与长视频建模（High-Resolution & Long Video）」中的图源或展示入口。
+
+- **原文图源** [Understanding Multimodal LLMs - by Sebastian Raschka, PhD](<https://images.openai.com/static-rsc-4/tpHdsrdQbZNNlvezL02_4eYqueIfDlisEnKAZrz8_qC-wo1_jI2ZZGeIY1G9_6zp6JBg5O3-pw5C6XxO_cpN8V2Q-h3ys9crVQMOjnh5scSgT-gYXmWNneP9v0ZXbju6569SUQuob1BrR1ihAR8upWbzKZpGnURO-NHQN8TNY9s?purpose=inline>) — 原文「4. 高分辨率与长视频建模（High-Resolution & Long Video）」中的图源或展示入口。
+
+- **原文图源** [Multimodal learning with next-token prediction for large multimodal models | Nature](<https://images.openai.com/static-rsc-4/_4K7PGy70HFEJNrcGLyZtGob4c_9KAESsqksclipWVgLlFfggq9_9HLrs-E8VlUvJ7sMZoVYJ6FPz0Fg2aI684v5z27BCFTBfZnR75l-h9I5aQmzJXzP9n-KR4QcoFI9Q9qlJ8aJkkVflznL2qy196r_Zbbzo1w7fIYaT_L6cm8?purpose=inline>) — 原文「6. 理解与生成统一架构（Unified Multimodal Models）」中的图源或展示入口。
+
+- **原文图源** [DeepSeek Janus Pro Image Generator: Multimodal Image Model Breakdown](<https://images.openai.com/static-rsc-4/xWNrx64YckcD6TcGCjVbvOoHmTilBrOQBxfT0N62OV4zCQe_KagBirW900YUISiRzer4pDLachKJDWrYBTbCBGQBTgUnXFZDFHod3B_x99s5jdkB1dbp99-2BR4iSRKKsniX0ZsPj0rz0J6aejeGN-lHs8c2tX8KmGW2TF2pXM0?purpose=inline>) — 原文「6. 理解与生成统一架构（Unified Multimodal Models）」中的图源或展示入口。
+
+- **原文图源** [Model Notes - DL Notes](<https://images.openai.com/static-rsc-4/-Q1fnqbyaVjfZn8HFy9FP8rV48MQiPYE25b53xpC-RJ8SK_Ytqhed5YLA8BTR-ZR9fxC2QMxYWFqRlP-lqGfU0P3REwQMb7Nz1n5gMc0pALFEQIl6ekonpIE3Zxl29OVwgBjlIvJweTMv3nm6L8fV_l-ke2trxyaIvIFENtP9fs?purpose=inline>) — 原文「6. 理解与生成统一架构（Unified Multimodal Models）」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://github.com](<https://www.google.com/s2/favicons?domain=https://github.com&sz=32>) — 原文「7. 多模态模型计算分析（Multimodal Computation）」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://www.nature.com](<https://www.google.com/s2/favicons?domain=https://www.nature.com&sz=32>) — 原文「我比较看好的五个技术趋势」中的图源或展示入口。
+
+- **原文图源** [\[Paper Reading\] Transfusion: Predict the Next Token and Diffuse Images with One Multi-Modal Model - fariver - 博客园](<https://images.openai.com/static-rsc-4/XXSFixA2BXOF5l3cZoW7-lEy93obMtYENUtm-Q-wPAvkojt12AtHW-2y3WNgZAoa7jugATGwDqjBxDCN8W3uDMYDH7-9kL6zqrLmWCqHgiWwKVzxsMNOrJ6DzSpc6HGKmW8aewldOpgLrdx77soLerrZfCIQp_E1CuXrWRK9uSs?purpose=inline>) — 原文已有资料入口，结合所在段落阅读。

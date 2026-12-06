@@ -1,8 +1,27 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.4 大模型计算范式
+# 1.3 大模型计算范式
 
-## 章节规划 V3.0
+## 目录大纲
+
+### V3.0
+
+- 大模型计算抽象与数据流
+- 大模型训练计算
+- 大模型生成与推理计算
+- 训练与推理融合计算
+- 任务计算与基础设施
+
+### V4.0
+
+- 大模型计算抽象与数据流
+- 大模型训练计算
+- 大模型生成与推理计算
+- 训练与推理融合计算
+- 任务计算与基础设施
+- 本节小结
+
+## V3.0 详细规划
 
 ### 章节定位与核心技术主线
 
@@ -37,18 +56,6 @@
 例如，一个 MoE Reasoning Agent 同时包含规则张量计算、条件专家计算、自回归迭代计算、自适应推理计算和环境驱动任务计算。
 
 **大模型系统的复杂性，正是来自不同层级、不同类型计算的组合与嵌套。**
-
-### 完整正文结构
-
-建议保持五个核心小节，不再增加一级标题，但将第一版的细节融入各小节内部。
-
-| 正文结构           | 核心问题 |
-| -------------- | ------------------- |
-| 01 大模型计算抽象与数据流 | 大模型究竟在计算什么 |
-| 02 大模型训练计算     | 模型能力如何通过计算获得 |
-| 03 大模型生成与推理计算  | 不同模型如何生成、预测和分配推理计算 |
-| 04 训练与推理融合计算   | 模型生成如何参与模型自身的学习 |
-| 05 任务计算与基础设施   | 模型能力如何通过系统编排转化为任务结果 |
 
 整个章节以技术原理为主线，以数学表达建立认知，以具体计算过程展开细节，以案例和仿真辅助理解，最后再引出系统基础设施。
 
@@ -345,7 +352,9 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 **4,096 Tokens**
 
-图 9：两种状态增长规律示意。色块仅表达增长趋势，不表示 KV Cache 和递归状态的实际字节比例。
+图 9：完整历史 KV Cache 与固定维度递归状态的增长趋势。两图的纵轴各自独立。
+
+![完整历史 KV Cache 随上下文增长，固定维度的递归状态保持恒定](images/sequence-state-growth.svg)
 
 自然引出 Hybrid Attention Architecture：不同层采用不同状态机制，同一个模型可能同时维护 KV Cache 和 Recurrent State。
 
@@ -388,6 +397,8 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 \\[ \hat s\_{t+1}=F\_\theta(s_t,a_t) \\]
 
 图 11：动作条件世界模型的状态转移计算。世界模型也可以基于自回归、Diffusion 或其他预测机制实现。
+
+![从当前观测和动作预测下一时刻的环境状态](images/action-conditioned-world-model.svg)
 
 重点分析：
 
@@ -658,7 +669,7 @@ Anthropic+1
 | 核心状态   | Gradient、Optimizer | KV、Latent、State     | Trajectory、Policy Version | Context、Memory      |
 | 计算控制   | Batch、训练计划         | 采样、预算、终止            | 奖励、策略更新                   | 目标、环境反馈             |
 | 权重变化   | 持续更新               | 通常固定                | 多版本更新                     | 通常固定                |
-| 资源组织   | 加速器集群              | 模型服务资源池             | 训练推理资源池                   | 异构任务资源池             |
+| 资源组织   | NPU集群              | 模型服务资源池             | 训练推理资源池                   | 异构任务资源池             |
 | 调度对象   | Step、Microbatch    | Request、Token、Stage | Rollout、Update            | Task、Action、Session |
 | 主要瓶颈   | 算力、显存、通信           | 访存、计算、排队            | 长尾、等待、策略滞后                | 工具等待、任务依赖           |
 | 优化目标   | Time to Quality    | SLO 下的吞吐与成本         | 有效学习效率                    | 任务成功率与成本            |
@@ -732,37 +743,12 @@ P0 是正文优先考虑的图，可以进一步合并，例如将世界模型�
 
 正式图形风格建议统一为白色或透明背景、矢量图、少装饰性 Icon、统一字体与计算数据流配色。
 
-### Reference 参考资料规划
-
-建议按照正文的技术逻辑整理 Reference，而不是按模型名称或论文年代罗列。
-
-| 技术方向          | 推荐资料                                                                                                                    | 主要用途                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| 计算抽象          | [Stanford CS336](https://stanford-cs336.github.io/spring2025/?utm_source=chatgpt.com)                                   | 张量计算与模型效率             |
-| 训练计算          | [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook?utm_source=chatgpt.com)               | 分布式计算与状态管理            |
-| 混合精度          | [NVIDIA Transformer Engine](https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/?utm_source=chatgpt.com) | FP8 计算与缩放             |
-| 自回归计算         | [Hugging Face Caching](https://huggingface.co/docs/transformers/main/en/cache_explanation?utm_source=chatgpt.com)       | KV Cache 数据流          |
-| 状态管理          | [PagedAttention](https://arxiv.org/abs/2309.06180?utm_source=chatgpt.com)                                               | 动态缓存管理                |
-| 推理计算组织        | [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin?utm_source=chatgpt.com)                  | Prefill / Decode 资源差异 |
-| 非自回归生成        | [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com)                  | DiT 计算模式              |
-| 连续生成          | [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747?utm_source=chatgpt.com)                        | 连续状态生成                |
-| 多模态推理         | vLLM-Omni Architecture                                                                                                  | 多阶段 Runtime           |
-| 推理预算          | [Scaling LLM Test-Time Compute Optimally](https://arxiv.org/abs/2408.03314?utm_source=chatgpt.com)                      | 推理计算预算                |
-| 训练推理融合        | NeMo RL Async GRPO                                                                                                      | 异步 Rollout            |
-| RL 编排         | NeMo RL Single-Controller                                                                                               | 数据流、权重同步              |
-| Agent Harness | Effective Harnesses for Long-Running Agents                                                                             | 长任务执行与恢复              |
-| Agent 编排      | Harness Design for Long-Running Apps                                                                                    | 任务编排与成本               |
-| Sandbox       | [Firecracker](https://www.usenix.org/conference/nsdi20/presentation/agache?utm_source=chatgpt.com)                      | 隔离执行                  |
-| Observability | [OpenTelemetry GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/?utm_source=chatgpt.com)                       | 任务与模型执行 Trace         |
-
-本轮重新检索核实了 vLLM-Omni、NeMo RL 和 Anthropic Harness 的最新可获取工程资料。其他经典资料及原始大纲中的参考文献仍需在正式撰写 reference.md 时逐篇审阅。
-
 ### 与后续章节的内容边界
 
-| 章节            | 1.4 负责        | 后续章节负责                         |
+| 章节            | 1.3 负责        | 后续章节负责                         |
 | ------------- | ------------- | ------------------------------ |
-| 1.5 大模型性能建模 | 计算负载的形成       | FLOPs、Roofline、MFU、Goodput、TCO |
-| 1.6 参考大模型     | 使用模型作为案例      | 完整模型规格、Config、参数校验             |
+| 1.4 大模型性能建模 | 计算负载的形成       | FLOPs、Roofline、MFU、Goodput、TCO |
+| 1.5 参考大模型     | 使用模型作为案例      | 完整模型规格、Config、参数校验             |
 | 第 2 章 模型架构    | 计算路径与状态差异     | 模型结构和数学原理                      |
 | 第 3 章 后训练     | 训练推理计算闭环      | RL、蒸馏、学习算法                     |
 | 第 4 章 Agent   | 任务计算与系统需求     | 规划、记忆、协同、Agent 算法              |
@@ -771,11 +757,9 @@ P0 是正文优先考虑的图，可以进一步合并，例如将世界模型�
 | 第 14 章 推理引擎   | 生成计算模式        | Runtime、缓存、调度、优化               |
 | 第 15 章 分布式服务  | 资源池和任务组织      | 解耦、异构、分布式服务架构                  |
 
-**1.4 的边界应该始终是计算如何发生、如何组织，以及为什么产生不同的系统需求。**
+**1.3 的边界应该始终是计算如何发生、如何组织，以及为什么产生不同的系统需求。**
 
-### 最终锁定的 PLAN V3.0
-
-下面是可以直接作为本节 PLAN 使用的完整版本。
+### V3.0 写作要点
 
 **大纲范围**　计算抽象：Tensor、Token、Latent、State、Model、Task，Computation Graph、State、Loop、Control；计算范式：规则计算、条件计算、迭代计算、自适应计算与环境驱动计算；数据生命周期：Weight、Activation、Gradient、Optimizer State、KV Cache、Recurrent State、Latent、Trajectory、Task State；训练计算：Forward、Backward、Parameter Update、FP8 Mixed Precision、Distributed Computing；生成与推理计算：Prefill、Decode、Autoregressive、Recurrent、Diffusion、Flow Matching、World Model、Multi-stage Execution、Test-Time Scaling；训练推理融合：Rollout、Reward、Policy Update、Weight Synchronization、Async RL；任务计算：Agent Loop、Dynamic Task Graph、Harness、Sandbox、Session、Gateway、Observability；Training Infra、Inference Infra、RL Infra 与 Agentic Infra。
 
@@ -797,9 +781,9 @@ P0 是正文优先考虑的图，可以进一步合并，例如将世界模型�
 #### 大模型训练计算
 
 - Forward、Loss、Backward、Gradient Synchronization 与 Parameter Update。
-- 训练过程中 Weight、Activation、Gradient 与 Optim
+- 训练过程中 Weight、Activation、Gradient 与 Optimizer State 的生命周期。
 
-## 章节规划与写作建议 V4.0
+## V4.0 详细规划
 
 作为《LLMSys》第一章，需要让读者从一开始就建立一个认知：现在的大模型计算，已经不只是将一个模型放到一张 GPU 或者一台服务器上执行，而是将整个模型的计算、状态、数据和任务映射到超节点、千卡集群乃至万卡集群上。
 
@@ -871,18 +855,6 @@ V3.0 的数学表达、数据生命周期、Diffusion、世界模型、Test-Time
 NVIDIA+1
 
 **超节点的意义不是单纯增加卡数，而是扩大能够高效执行紧耦合分布式计算的资源域。**
-
-### V4.0 正文整体结构
-
-我建议仍然保持五个主要小节，不单独增加一个宏观的集群介绍章节，而是将实际部署规模融入每一种计算范式。
-
-| 正文小节        | 模型计算视角                   | 大规模系统视角 |
-| ----------- | ------------------------ | ----------------------- |
-| 大模型计算抽象与数据流 | Graph、State、Loop、Control | Scale-up、Scale-out、计算映射 |
-| 大模型训练计算     | Forward、Backward、FP8     | 万卡训练、多维并行、可靠性 |
-| 大模型生成与推理计算  | AR、Diffusion、Reasoning   | 超节点、千卡推理、PD、AF |
-| 训练与推理融合计算   | Rollout、Reward、Update    | 大规模 RL 异构资源池 |
-| 任务计算与基础设施   | Agent Loop、Task State    | 数据中心级异构任务调度 |
 
 其中第三小节需要重点扩充，因为当前大模型推理架构的变化，已经不仅是模型内部计算优化，而是整个分布式推理系统的重新组织。
 
@@ -990,7 +962,7 @@ V3.0 中的数据生命周期表，也应该进一步增加分布式系统的视
 
 建议使用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 构造两个实际规模的教学部署方案。
 
-以 10,240 张加速器为例，假设集群由 80 个包含 128 张加速器的高速互联域组成。这里的 128 卡超节点是面向 2028 年的假想配置，不对应具体产品。
+以 10,240 张NPU为例，假设集群由 80 个包含 128 张NPU的高速互联域组成。这里的 128 卡超节点是面向 2028 年的假想配置，不对应具体产品。
 
 图 3：万卡集群的假想教学配置。每个小方框代表一个 128 卡高速互联域。
 
@@ -1420,7 +1392,7 @@ Reference Model 与 Critic 按具体算法选择，不是所有 RL 系统的必�
 | Rollout Pool           | 5,120 卡        | 多路生成、Agent 轨迹         |
 | Training Pool          | 4,096 卡        | 策略更新                  |
 | Reward / Verifier Pool | 1,024 卡        | 评分与验证                 |
-| Environment Pool       | 独立 CPU / 加速器资源 | Sandbox、仿真环境          |
+| Environment Pool       | 独立 CPU / NPU资源 | Sandbox、仿真环境          |
 | Storage Pool           | 独立存储资源         | Trajectory、Checkpoint |
 
 Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用 TP、PP、EP、DP 等训练并行策略。
@@ -1505,7 +1477,7 @@ Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用
 
 **任务级调度**则需要关注哪些任务可以推进、哪些正在等待外部工具、哪些需要恢复，以及当前任务还允许消耗多少计算预算。
 
-Agent 在等待外部工具时，不一定需要独占加速器资源，但可能需要保留上下文状态、任务记录或可恢复的缓存。
+Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需要保留上下文状态、任务记录或可恢复的缓存。
 
 #### 一个跨资源池的完整任务案例
 
@@ -1544,32 +1516,6 @@ Agent 在等待外部工具时，不一定需要独占加速器资源，但可�
 | 关键瓶颈      | 通信、算力、可靠性          | 访存、排队、通信      | 负载不均、版本滞后         | 外部等待、任务依赖           |
 | 优化目标      | Time to Quality    | SLO 下吞吐与成本    | 有效学习效率            | Task Success / Cost |
 
-### 真实工程案例与参考资料规划
-
-结合你原来的 Reference 和前几个版本，我建议新增一批专门面向大规模计算系统的材料。
-
-不要将正文写成技术报告综述，而是让每篇资料支撑某个具体技术原理。
-
-| 推荐资料                                                                                                                                                                   | 主要技术依据                 | 对应正文     |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------- |
-| [MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs](https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng?utm_source=chatgpt.com) | 万卡训练、通信优化、稳定性          | 训练计算     |
-| Meta Prometheus Supercluster，2026                                                                                                                                      | 超大规模集群网络与拓扑            | 计算抽象     |
-| Azure MLPerf Training 8K+ GPU，2026                                                                                                                                     | 低精度训练、拓扑感知映射           | 训练计算     |
-| NVIDIA GB200 NVL72                                                                                                                                                     | 机架级 Scale-up           | 计算抽象     |
-| Scaling Large MoE Models with Wide Expert Parallelism                                                                                                                  | 超节点 MoE 推理             | 推理计算     |
-| [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin?utm_source=chatgpt.com)                                                                 | PD 分离、资源配比             | 推理计算     |
-| [Serving Large Language Models on Huawei CloudMatrix384](https://arxiv.org/abs/2506.12708?utm_source=chatgpt.com)                                                      | 超节点、Attention 与 MoE 解耦 | 推理计算     |
-| vLLM AFD Plugin，2026                                                                                                                                                   | AF 分离实际工程实现            | 推理计算     |
-| [Revealing the Challenges of Attention-FFN Disaggregation](https://arxiv.org/abs/2602.09721?utm_source=chatgpt.com)                                                    | AF 的收益边界               | 推理计算     |
-| [AFD-Ledger，2026](https://arxiv.org/abs/2608.04502?utm_source=chatgpt.com)                                                                                             | AF 资源配置与性能预测           | 推理计算     |
-| NVIDIA Dynamo                                                                                                                                                          | 分布式推理资源组织              | 推理计算     |
-| [NeMo RL](https://docs.nvidia.com/nemo/rl/latest/?utm_source=chatgpt.com)                                                                                              | 训练推理融合、异步 RL           | RL 计算    |
-| [vLLM-Omni](https://github.com/vllm-project/vllm-omni?utm_source=chatgpt.com)                                                                                          | 多模态多阶段执行               | 推理计算     |
-| [Anthropic Agent Harness](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com)                                    | 任务状态、长任务执行             | Agent 计算 |
-| [OpenTelemetry GenAI](https://opentelemetry.io/docs/specs/semconv/gen-ai/?utm_source=chatgpt.com)                                                                      | 跨服务可观测性                | Agent 计算 |
-
-本轮重点检索了万卡训练、超节点、Wide-EP 和 2026 年 AF 分离的工程与研究资料。正式撰写 reference.md 时，仍需逐篇核对论文实验条件、硬件拓扑以及具体性能数据。
-
 ### 图示与仿真整体规划
 
 V4.0 应该避免仅仅增加更多的图，而是增加更有系统价值的图。
@@ -1599,9 +1545,7 @@ V4.0 应该避免仅仅增加更多的图，而是增加更有系统价值的图
 
 正式正文建议合并部分相关图示，最终控制在 12～16 张核心图、4～5 个主要交互仿真。所有仿真应当具有明确的数学模型与可复现代码，不使用没有数据依据的虚拟性能曲线。
 
-### 最终完整 PLAN V4.0
-
-下面这版是整合 V1.0、V2.0、V3.0 以及本轮新增大规模集群视角之后的正文规划。
+### V4.0 写作要点
 
 **大纲范围**　统一计算抽象：Tensor、Token、Latent、State、Model、Task，Graph、State、Loop、Control；计算范式：规则计算、条件计算、迭代计算、自适应计算与环境驱动计算；计算资源组织：Scale-up、Scale-out、Supernode、Cluster；数据生命周期：Weight、Activation、Gradient、Optimizer State、KV Cache、Recurrent State、Latent、Trajectory 与 Task State；训练计算：Forward、Backward、Parameter Update、FP8 Mixed Precision、多维并行与万卡集群；生成与推理计算：Prefill、Decode、Autoregressive、Recurrent、Diffusion、Flow Matching、World Model、Multi-stage Execution、Test-Time Scaling；超节点与千卡推理：Wide-EP、PD、AF、EPD 分离、分布式缓存与资源池；训练推理融合：Rollout、Reward、Policy Update、Weight Resharding、Async RL；任务计算：Agent Loop、Dynamic Task Graph、Harness、Sandbox、Session、Gateway 与 Observability；统一 Training Infra、Inference Infra、RL Infra 与 Agentic Infra。
 
@@ -1682,3 +1626,97 @@ V4.0 应该避免仅仅增加更多的图，而是增加更有系统价值的图
 #### 本节小结
 
 从逻辑模型计算、分布式执行到数据中心级任务计算，统一理解不同大模型计算范式中的计算图、数据流、状态生命周期、执行循环、通信依赖与资源组织。建立从单设备、超节点、千卡集群到万卡集群的大模型计算认知，为后续性能建模、硬件设计、编译优化、分布式训练、推理引擎与 Agentic Infra 奠定基础。
+
+## REFERENCE 资料与阅读定位
+
+- **官方文档** [vLLM-Omni Architecture Overview](<https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/design/architecture_overview/>) — 定位多阶段 Runtime、Stage 间传输和多模态生成接力。多模态推理。多阶段 Runtime。
+
+- **官方文档** [NeMo RL Async GRPO](<https://docs.nvidia.com/nemo/rl/latest/guides/async-grpo.html>) — 查 Rollout 策略滞后、采样与训练解耦。训练推理融合。异步 Rollout。
+
+- **官方文档** [NeMo RL Single-Controller](<https://docs.nvidia.com/nemo/rl/latest/guides/single-controller.html>) — 查 TransferQueue、训练和权重更新的组织。RL 编排。数据流、权重同步。
+
+- **官方规格** [NVIDIA GB200 NVL72](<https://www.nvidia.com/en-us/data-center/gb200-nvl72/>) — 查机架内 NVLink 域与跨机架网络的边界。机架级 Scale-up。计算抽象。
+
+- **官方工程文章** [Effective Harnesses for Long-Running Agents](<https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>) — 查跨会话状态、初始化和恢复执行。Agent Harness。长任务执行与恢复。
+
+- **官方工程文章** [Harness Design for Long-Running Apps](<https://www.anthropic.com/research/harness-design-long-running-apps>) — 读长周期应用的任务交接、代理角色与进度检查。Agent 编排。任务编排与成本。
+
+- **开源项目** [NVIDIA Dynamo](<https://github.com/ai-dynamo/dynamo>) — 定位分布式推理、路由与缓存组件。分布式推理资源组织。推理计算。
+
+- **官方工程文章** [Inside Prometheus: Meta’s Journey to a Gigawatt-Scale Supercluster](<https://engineering.fb.com/2026/10/19/data-center-engineering/inside-prometheus-meta-gigawatt-scale-supercluster/>) — 阅读机房、供电与互联工程，标明结果仅属于案例中的部署。超大规模集群网络与拓扑。计算抽象。
+
+- **官方工程文章** [Azure Sets a New Performance Record for LLM Training Benchmark at Extreme Scale](<https://techcommunity.microsoft.com/blog/azurehighperformancecomputingblog/azure-sets-a-new-performance-record-for-llm-training-benchmark-at-extreme-scale/4523077>) — 查看 GPU 数、MLPerf 训练负载、精度及有效训练时间。低精度训练、拓扑感知映射。训练计算。
+
+- **官方工程文章** [vLLM Wide-EP Large-Scale Serving on Blackwell](<https://vllm.ai/blog/2026-02-03-dsr1-gb200-part1>) — 定位超节点高带宽域、Wide-EP 的专家分布和性能测试条件。超节点 MoE 推理。推理计算。
+
+- **官方工程文章** [Announcing vLLM AFD Plugin](<https://vllm.ai/blog/2026-07-23-vllm-afd-plugin>) — 查 Attention 与 FFN 资源池的拆分、通信路径和角色设置。AF 分离实际工程实现。推理计算。
+
+- **开源源码** [vLLM AFD Plugin Configuration](<https://github.com/vllm-project/afd-plugin/blob/main/docs/configuration.md>) — 对照服务角色、连接配置、通信参数和并行布局。
+
+- **课程与研究资料** [Stanford CS336](<https://stanford-cs336.github.io/spring2025/?utm_source=chatgpt.com>) — 原文对应：计算抽象；张量计算与模型效率。
+
+- **技术资料** [Ultra-Scale Playbook](<https://huggingface.co/spaces/nanotron/ultrascale-playbook?utm_source=chatgpt.com>) — 原文对应：训练计算；分布式计算与状态管理。
+
+- **官方文档** [NVIDIA Transformer Engine](<https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/?utm_source=chatgpt.com>) — 原文对应：混合精度；FP8 计算与缩放。
+
+- **官方文档** [Hugging Face Caching](<https://huggingface.co/docs/transformers/main/en/cache_explanation?utm_source=chatgpt.com>) — 原文对应：自回归计算；KV Cache 数据流。
+
+- **原始论文** [PagedAttention](<https://arxiv.org/abs/2309.06180?utm_source=chatgpt.com>) — 原文对应：状态管理；动态缓存管理。
+
+- **原始论文** [DistServe](<https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin?utm_source=chatgpt.com>) — 原文对应：推理计算组织；Prefill / Decode 资源差异。
+
+- **原始论文** [Scalable Diffusion Models with Transformers](<https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com>) — 原文对应：非自回归生成；DiT 计算模式。
+
+- **原始论文** [Flow Matching for Generative Modeling](<https://arxiv.org/abs/2210.02747?utm_source=chatgpt.com>) — 原文对应：连续生成；连续状态生成。
+
+- **原始论文** [Scaling LLM Test-Time Compute Optimally](<https://arxiv.org/abs/2408.03314?utm_source=chatgpt.com>) — 原文对应：推理预算；推理计算预算。
+
+- **原始论文** [Firecracker](<https://www.usenix.org/conference/nsdi20/presentation/agache?utm_source=chatgpt.com>) — 原文对应：Sandbox；隔离执行。
+
+- **官方文档** [OpenTelemetry GenAI](<https://opentelemetry.io/docs/specs/semconv/gen-ai/?utm_source=chatgpt.com>) — 原文对应：Observability；任务与模型执行 Trace。
+
+- **原始论文** [MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs](<https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng?utm_source=chatgpt.com>) — 原文对应：万卡训练、通信优化、稳定性；训练计算。
+
+- **原始论文** [Serving Large Language Models on Huawei CloudMatrix384](<https://arxiv.org/abs/2506.12708?utm_source=chatgpt.com>) — 原文对应：超节点、Attention 与 MoE 解耦；推理计算。
+
+- **原始论文** [Revealing the Challenges of Attention-FFN Disaggregation](<https://arxiv.org/abs/2602.09721?utm_source=chatgpt.com>) — 原文对应：AF 的收益边界；推理计算。
+
+- **原始论文** [AFD-Ledger，2026](<https://arxiv.org/abs/2608.04502?utm_source=chatgpt.com>) — 原文对应：AF 资源配置与性能预测；推理计算。
+
+- **官方文档** [NeMo RL](<https://docs.nvidia.com/nemo/rl/latest/?utm_source=chatgpt.com>) — 原文对应：训练推理融合、异步 RL；RL 计算。
+
+- **开源项目** [vLLM-Omni](<https://github.com/vllm-project/vllm-omni?utm_source=chatgpt.com>) — 原文对应：多模态多阶段执行；推理计算。
+
+- **官方技术资料** [Anthropic Agent Harness](<https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com>) — 原文对应：任务状态、长任务执行；Agent 计算。
+
+- **原始论文** [Le 等，HybridFlow: A Flexible and Efficient RLHF Framework（EuroSys 2025）](<https://arxiv.org/html/2409.19256>) — §5.2–5.3，重点看训练/生成切换和 Zero redundancy model resharding。查混合控制流和 3D-HybridEngine，把 Rollout/Update 切换对应到模型权重重分片，区分逻辑角色和物理资源池。
+
+- **原始论文** [Narayanan 等，Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM（SC 2021）](<https://arxiv.org/pdf/2104.04473#page=3>) — 图 4 以及 Interleaved 1F1B 相邻的调度与通信分析。跟踪流水线调度中 Stage、微批和多维并行的依赖，核对流水线气泡与通信成本的口径。
+
+- **原始论文** [Zhong 等，DistServe（OSDI 2024）](<https://arxiv.org/html/2401.09670>) — §2–4 对照预填充和解码干扰、跨池 KV 传输、阶段 SLO 与资源放置。
+
+- **原文图标链接** [站点图标：https://docs.vllm.ai](<https://www.google.com/s2/favicons?domain=https://docs.vllm.ai&sz=32>) — 原文「多模态模型：多阶段组合计算」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://docs.nvidia.com](<https://www.google.com/s2/favicons?domain=https://docs.nvidia.com&sz=32>) — 原文「同步与异步训练推理执行仿真」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://www.anthropic.com](<https://www.google.com/s2/favicons?domain=https://www.anthropic.com&sz=32>) — 原文「Agent Harness 与任务状态管理」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://www.nvidia.com](<https://www.google.com/s2/favicons?domain=https://www.nvidia.com&sz=32>) — 原文「从单卡计算到数据中心级计算」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://engineering.fb.com](<https://www.google.com/s2/favicons?domain=https://engineering.fb.com&sz=32>) — 原文「并行策略与硬件拓扑映射」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://www.usenix.org](<https://www.google.com/s2/favicons?domain=https://www.usenix.org&sz=32>) — 原文「集群规模与故障中断仿真」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://techcommunity.microsoft.com](<https://www.google.com/s2/favicons?domain=https://techcommunity.microsoft.com&sz=32>) — 原文「集群规模与故障中断仿真」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://developer.nvidia.com](<https://www.google.com/s2/favicons?domain=https://developer.nvidia.com&sz=32>) — 原文「超节点推理与 Wide Expert Parallelism」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://vllm-project.github.io](<https://www.google.com/s2/favicons?domain=https://vllm-project.github.io&sz=32>) — 原文「AF 分离：模型层内部的算子级解耦」中的图源或展示入口。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「AF 分离：模型层内部的算子级解耦」中的图源或展示入口。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 建议按照正文的技术逻辑整理 Reference，而不是按模型名称或论文年代罗列。 结合你原来的 Reference 和前几个版本，我建议新增一批专门面向大规模计算系统的材料。 不要将正文写成技术报告综述，而是让每篇资料支撑某个具体技术原理。
+
+- **核对说明** [资料核对与适用边界](#目录大纲) — 本轮重新检索核实了 vLLM-Omni、NeMo RL 和 Anthropic Harness 的最新可获取工程资料。其他经典资料及原始大纲中的参考文献仍需在正式撰写 reference.md 时逐篇审阅。
+
+- **编写说明** [算例与证据核对](#目录大纲) — 本轮重点检索了万卡训练、超节点、Wide-EP 和 2026 年 AF 分离的工程与研究资料。正式撰写 reference.md 时，仍需逐篇核对论文实验条件、硬件拓扑以及具体性能数据。

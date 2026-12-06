@@ -2,6 +2,84 @@
 
 # 3.2 监督微调与指令学习
 
+## 目录大纲
+
+**大纲范围**　监督微调目标与基本训练流程；Instruction Tuning、Conversation Modeling、Chat Template、Teacher Forcing；Loss Masking、Completion-only Loss、Assistant-only Loss、Weighted SFT 与 Dynamic Fine-Tuning；Reasoning SFT、Cold-start SFT、Rejection Sampling Fine-Tuning、Tool Calling 与 Agent Trajectory SFT；监督微调的训练计算、存储分析、数据规模、泛化能力及学习边界。
+
+**贯穿模型写作切入点**　采用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 两类模型，以大模型系统知识问答与显存计算工具调用为统一案例。 从普通指令学习扩展至多轮对话、推理过程及 Agent 交互轨迹，持续追踪输入序列、监督目标、Loss Mask、有效监督 Token 与训练计算量。 所有仿真参数均明确标记为教学假设，不作为真实模型训练数据或实测性能指标。
+
+**状态**　知识结构与技术方向已确认。REFERENCE 资料与阅读定位待作者确认。
+
+**章节定位**　监督微调是现代大模型后训练的重要训练环节，通过目标示范与监督信号塑造模型行为、激发基础能力、迁移知识技能，并为推理学习和智能体学习提供初始策略。随着基础模型能力增强，监督微调逐渐从传统指令遵循扩展到推理过程、结构化动作和复杂交互轨迹学习，并与强化学习、知识蒸馏构成多阶段后训练流程。
+
+**核心技术问题**　如何通过有效监督信号将预训练模型的基础能力转化为符合目标需求的模型行为，并进一步实现推理技能和复杂交互能力的学习与迁移。
+
+**技术演进主线**　从指令遵循到能力激发，从单轮回答到多轮交互，从结果监督到推理与决策轨迹监督，从固定监督到动态监督优化，从独立监督微调到多阶段后训练。
+
+### 监督微调基本原理
+
+用同一目标序列对照预训练、SFT 的监督方式，并追踪 Teacher Forcing 下的预测位置。
+
+从 Base Model 与 Post-trained Model 的行为差异出发，介绍监督微调的定义、训练目标与训练流程。区分预训练、继续预训练、中训练和监督微调，建立 Teacher Forcing、Next Token Prediction 与条件化监督学习的统一数学表达。
+
+以 FLAN、InstructGPT 和 LIMA 为代表，介绍 Instruction Tuning 的发展、表层对齐假设、能力激发和能力获取的关系。讨论基础模型能力增强后 SFT 的角色变化，避免将参数规模作为是否需要监督微调的唯一依据。
+
+重点图片：预训练与监督微调的目标差异；SFT 在现代大模型后训练中的位置。
+
+### 指令学习与对话建模
+
+用统一的问答和显存计算工具调用示例说明 Chat Template 怎样组织角色、对话轮次和动作输出。
+
+介绍 Instruction-Response、Prompt-Completion、Conversation Modeling 等训练数据组织方式，以及 Chat Template、Role Token、特殊 Token、System/User/Assistant/Tool 的语义与序列表示。
+
+从单轮指令学习扩展到多轮对话、结构化输出、工具调用与工具执行结果。使用统一的大模型显存计算案例展示结构化训练数据经过 Chat Template 和 Tokenizer 转化为训练序列的过程。
+
+分析训练和推理阶段对话模板一致性的重要性，建立对话格式与模型行为之间的关系。
+
+重点图片：结构化对话数据到 Token 训练序列的转换流程。
+
+### 监督信号与损失优化
+
+沿同一批序列比较 Completion-only、Assistant-only 和动态加权时的有效监督位置。
+
+建立统一的带 Mask 与权重的监督学习目标，解释交叉熵、负对数似然、Teacher Forcing、Full Sequence Loss、Completion-only Loss、Assistant-only Loss。
+
+区分 Attention Mask 与 Loss Mask，分析直接监督 Token 与上下文 Token 在前向计算、损失计算和反向传播中的作用。
+
+介绍 Weighted SFT、Dynamic Fine-Tuning，并适当延伸至 Compatibility-Aware DFT，统一分析监督权重对目标 Token 梯度的影响，以及示范数据与模型当前能力之间的兼容性。
+
+重点图片：多轮对话与工具调用的 Loss Masking；标准 SFT 与 DFT 的梯度特性对比。
+
+### 推理与智能体监督学习
+
+区分推理冷启动、拒绝采样微调及 Agent 多轮轨迹中的可学习内容。
+
+介绍从指令监督到推理过程与决策轨迹监督的技术演进，包括 Reasoning SFT、Long-CoT SFT 和 Cold-start SFT，解释推理过程监督如何为后续强化学习提供初始策略。
+
+介绍 Rejection Sampling Fine-Tuning，通过教师模型或当前模型生成候选轨迹，经规则、Verifier 或环境反馈筛选后进行监督学习，明确 RFT 与 RL 在训练信号、采样与参数更新方式上的区别。
+
+介绍 Tool Calling SFT 与 Agent Trajectory SFT，建立任务状态、历史观察、工具调用、模型动作、执行反馈与最终回答的统一序列表示，分析模型如何学习多步行为、错误恢复和任务终止。
+
+将 2026—2028 年长程推理、真实环境交互、多 Agent 协作以及 SFT 与 RL 交替训练的技术趋势融入上述内容，不单独设立未来趋势小节。
+
+重点图片：监督学习对象的演进；生成、验证、筛选与监督微调闭环；Agent 交互轨迹与行为监督。
+
+### 监督微调的训练分析
+
+按有效监督 Token 比例、序列长度和模型配置分列计算量与激活存储。
+
+采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为贯穿模型，分别设置 Instruction SFT、Reasoning SFT 和 Agent SFT 的训练场景。
+
+统一计算样本数量、平均序列长度、Epoch、总训练 Token、有效监督 Token 与近似训练 FLOPs，分析监督信号密度、长序列训练以及 Dense/MoE 模型结构对训练计算和存储需求的影响。
+
+明确模型激活参数量与训练计算量之间的近似关系，以及模型总参数量与权重、梯度、优化器状态之间的关系。解释 Loss Masking 不会等比例降低 Transformer 计算量。
+
+讨论 SFT 数据规模、数据质量、学习率、训练轮数、灾难性遗忘、分布偏移和泛化能力之间的关系，明确监督学习的能力边界，并自然衔接后续偏好学习、强化学习和知识蒸馏章节。
+
+重点图片：两类贯穿模型的 SFT 计算量对比；序列长度、监督比例与训练负载的仿真分析。
+
+## 章节定位与写作思路
+
 **我的建议是将 SFT 明确定义为现代大模型后训练中的一个重要训练环节。** 它具有独立的训练目标、数据组织方式、训练流程和能力交付要求，也可以在不同后训练阶段反复执行。
 
 你的理解并没有落后。真正发生变化的是 SFT 承担的职责：随着基座模型能力增强，传统通用指令微调的边际收益可能下降，但推理冷启动、专家能力迁移、结构化输出和 Agent 交互学习，又为 SFT 带来了新的训练目标。
@@ -43,18 +121,6 @@
 | 交互方式 | 静态问答   | 多轮对话与环境交互       |
 | 训练组织 | 独立微调   | 多阶段、迭代式后训练      |
 | 系统负载 | 短序列训练  | 长推理、多轮交互序列训练    |
-
-## 建议正文目录
-
-建议设置五个正文小节。
-
-| 正文小节       | 核心内容 |
-| ---------- | ----------------------------- |
-| 监督微调基本原理   | 学习目标、训练流程、数学原理 |
-| 指令学习与对话建模  | 指令、多轮对话、结构化输出 |
-| 监督信号与损失优化  | Loss Masking、Weighted SFT、DFT |
-| 推理与智能体监督学习 | Cold-start、RFT、Agent SFT |
-| 监督微调的训练分析  | 计算、存储、Scaling、能力边界 |
 
 其中第四节是体现现代大模型技术发展趋势的重点，第一节和第三节是数学认知的基础。
 
@@ -425,29 +491,6 @@ BF16 模型权重存储
 
 不需要为 SFT 强行建立一个类似预训练的统一 Scaling Law。现有研究尚不足以证明所有监督数据、模型架构与任务都遵循同一个通用规律。
 
-## 重点参考资料规划
-
-Reference 阶段建议优先选择经典论文、官方模型技术报告和训练框架实现，而不是大量第三方解读文章。
-
-| 资料                                                                                                | 年份   | 对应知识点                        | 优先级 |
-| ------------------------------------------------------------------------------------------------- | ---- | ---------------------------- | --- |
-| [FLAN](https://arxiv.org/abs/2109.01652?utm_source=chatgpt.com)                                   | 2021 | Instruction Tuning           | P1  |
-| [InstructGPT](https://arxiv.org/abs/2203.02155?utm_source=chatgpt.com)                            | 2022 | SFT 的后训练定位                   | P0  |
-| [Self-Instruct](https://arxiv.org/abs/2212.10560?utm_source=chatgpt.com)                          | 2022 | 合成指令数据                       | P1  |
-| [LIMA](https://arxiv.org/abs/2305.11206?utm_source=chatgpt.com)                                   | 2023 | 表层对齐假设                       | P0  |
-| [Toolformer](https://arxiv.org/abs/2302.04761?utm_source=chatgpt.com)                             | 2023 | 工具调用学习                       | P1  |
-| [s1: Simple Test-Time Scaling](https://arxiv.org/abs/2501.19393?utm_source=chatgpt.com)           | 2025 | Reasoning SFT                | P0  |
-| [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388?utm_source=chatgpt.com)                 | 2025 | 多阶段后训练                       | P0  |
-| [DeepSeek-R1](https://www.nature.com/articles/s41586-025-09422-z?utm_source=chatgpt.com)          | 2025 | Cold-start、RFT、SFT 与 RL      | P0  |
-| [Dynamic Fine-Tuning](https://arxiv.org/abs/2508.05629?utm_source=chatgpt.com)                    | 2025 | 动态监督损失                       | P0  |
-| [DynamixSFT](https://arxiv.org/abs/2508.12116?utm_source=chatgpt.com)                             | 2025 | 指令数据动态混合                     | P2  |
-| [Compatibility-Aware DFT](https://arxiv.org/abs/2606.11206?utm_source=chatgpt.com)                | 2026 | 模型与监督数据兼容性                   | P1  |
-| [Hugging Face TRL SFTTrainer](https://huggingface.co/docs/trl/sft_trainer?utm_source=chatgpt.com) | 持续更新 | Chat Template、Loss Mask、训练实现 | P0  |
-
-这里的 DeepSeek-R1 作为后训练学习范式的经典研究案例，而不是替代全书统一的贯穿模型。
-
-后续 Reference 阶段还需要进一步检索 2026 年的 Agent Trajectory SFT 和最新开源模型技术报告，确认具体的训练流程、数据规模及训练目标。当前 PLAN 不对尚未充分核实的最新模型训练配方作具体假设。
-
 ## 章节边界与关联章节
 
 需要特别注意避免 3.2 与第三章其他内容重复。
@@ -484,106 +527,11 @@ Reference 阶段建议优先选择经典论文、官方模型技术报告和训�
 
 部分概念图可以进一步合并。
 
-## 最终 PLAN（可直接用于 Reference 阶段）
+## 最终评价
 
-以下是汇总后的完整 PLAN，可以直接复制到 LLMSys 对应目录，作为后续资料检索和正文写作的输入。
+数学基础相对稳定，监督机制持续优化，学习目标则发生了明显变化。这也解释了为什么我们感觉近年来 SFT 没有出现特别多颠覆性算法，但实际上它仍然是现代大模型后训练的重要环节。
 
-**状态**　PLAN / Gate 1 READY
-
-**章节定位**　监督微调是现代大模型后训练的重要训练环节，通过目标示范与监督信号塑造模型行为、激发基础能力、迁移知识技能，并为推理学习和智能体学习提供初始策略。随着基础模型能力增强，监督微调逐渐从传统指令遵循扩展到推理过程、结构化动作和复杂交互轨迹学习，并与强化学习、知识蒸馏构成多阶段后训练流程。
-
-**大纲范围**　监督微调目标与基本训练流程；Instruction Tuning、Conversation Modeling、Chat Template、Teacher Forcing；Loss Masking、Completion-only Loss、Assistant-only Loss、Weighted SFT 与 Dynamic Fine-Tuning；Reasoning SFT、Cold-start SFT、Rejection Sampling Fine-Tuning、Tool Calling 与 Agent Trajectory SFT；监督微调的训练计算、存储分析、数据规模、泛化能力及学习边界。
-
-**核心技术问题**　如何通过有效监督信号将预训练模型的基础能力转化为符合目标需求的模型行为，并进一步实现推理技能和复杂交互能力的学习与迁移。
-
-**技术演进主线**　从指令遵循到能力激发，从单轮回答到多轮交互，从结果监督到推理与决策轨迹监督，从固定监督到动态监督优化，从独立监督微调到多阶段后训练。
-
-### 监督微调基本原理
-
-从 Base Model 与 Post-trained Model 的行为差异出发，介绍监督微调的定义、训练目标与训练流程。区分预训练、继续预训练、中训练和监督微调，建立 Teacher Forcing、Next Token Prediction 与条件化监督学习的统一数学表达。
-
-以 FLAN、InstructGPT 和 LIMA 为代表，介绍 Instruction Tuning 的发展、表层对齐假设、能力激发和能力获取的关系。讨论基础模型能力增强后 SFT 的角色变化，避免将参数规模作为是否需要监督微调的唯一依据。
-
-重点图片：预训练与监督微调的目标差异；SFT 在现代大模型后训练中的位置。
-
-### 指令学习与对话建模
-
-介绍 Instruction-Response、Prompt-Completion、Conversation Modeling 等训练数据组织方式，以及 Chat Template、Role Token、特殊 Token、System/User/Assistant/Tool 的语义与序列表示。
-
-从单轮指令学习扩展到多轮对话、结构化输出、工具调用与工具执行结果。使用统一的大模型显存计算案例展示结构化训练数据经过 Chat Template 和 Tokenizer 转化为训练序列的过程。
-
-分析训练和推理阶段对话模板一致性的重要性，建立对话格式与模型行为之间的关系。
-
-重点图片：结构化对话数据到 Token 训练序列的转换流程。
-
-### 监督信号与损失优化
-
-建立统一的带 Mask 与权重的监督学习目标，解释交叉熵、负对数似然、Teacher Forcing、Full Sequence Loss、Completion-only Loss、Assistant-only Loss。
-
-区分 Attention Mask 与 Loss Mask，分析直接监督 Token 与上下文 Token 在前向计算、损失计算和反向传播中的作用。
-
-介绍 Weighted SFT、Dynamic Fine-Tuning，并适当延伸至 Compatibility-Aware DFT，统一分析监督权重对目标 Token 梯度的影响，以及示范数据与模型当前能力之间的兼容性。
-
-重点图片：多轮对话与工具调用的 Loss Masking；标准 SFT 与 DFT 的梯度特性对比。
-
-### 推理与智能体监督学习
-
-介绍从指令监督到推理过程与决策轨迹监督的技术演进，包括 Reasoning SFT、Long-CoT SFT 和 Cold-start SFT，解释推理过程监督如何为后续强化学习提供初始策略。
-
-介绍 Rejection Sampling Fine-Tuning，通过教师模型或当前模型生成候选轨迹，经规则、Verifier 或环境反馈筛选后进行监督学习，明确 RFT 与 RL 在训练信号、采样与参数更新方式上的区别。
-
-介绍 Tool Calling SFT 与 Agent Trajectory SFT，建立任务状态、历史观察、工具调用、模型动作、执行反馈与最终回答的统一序列表示，分析模型如何学习多步行为、错误恢复和任务终止。
-
-将 2026—2028 年长程推理、真实环境交互、多 Agent 协作以及 SFT 与 RL 交替训练的技术趋势融入上述内容，不单独设立未来趋势小节。
-
-重点图片：监督学习对象的演进；生成、验证、筛选与监督微调闭环；Agent 交互轨迹与行为监督。
-
-### 监督微调的训练分析
-
-采用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 作为贯穿模型，分别设置 Instruction SFT、Reasoning SFT 和 Agent SFT 的训练场景。
-
-统一计算样本数量、平均序列长度、Epoch、总训练 Token、有效监督 Token 与近似训练 FLOPs，分析监督信号密度、长序列训练以及 Dense/MoE 模型结构对训练计算和存储需求的影响。
-
-明确模型激活参数量与训练计算量之间的近似关系，以及模型总参数量与权重、梯度、优化器状态之间的关系。解释 Loss Masking 不会等比例降低 Transformer 计算量。
-
-讨论 SFT 数据规模、数据质量、学习率、训练轮数、灾难性遗忘、分布偏移和泛化能力之间的关系，明确监督学习的能力边界，并自然衔接后续偏好学习、强化学习和知识蒸馏章节。
-
-重点图片：两类贯穿模型的 SFT 计算量对比；序列长度、监督比例与训练负载的仿真分析。
-
-### 贯穿模型写作切入点
-
-采用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 两类模型，以大模型系统知识问答与显存计算工具调用为统一案例。
-
-从普通指令学习扩展至多轮对话、推理过程及 Agent 交互轨迹，持续追踪输入序列、监督目标、Loss Mask、有效监督 Token 与训练计算量。
-
-所有仿真参数均明确标记为教学假设，不作为真实模型训练数据或实测性能指标。
-
-### 研究入口
-
-- FLAN：Instruction Tuning 与多任务监督学习。\
-  [https://arxiv.org/abs/2109.01652](https://arxiv.org/abs/2109.01652)
-- InstructGPT：监督微调在后训练流程中的定位。\
-  [https://arxiv.org/abs/2203.02155](https://arxiv.org/abs/2203.02155)
-- LIMA：表层对齐假设与高质量监督数据。\
-  [https://arxiv.org/abs/2305.11206](https://arxiv.org/abs/2305.11206)
-- Self-Instruct：自生成指令数据。\
-  [https://arxiv.org/abs/2212.10560](https://arxiv.org/abs/2212.10560)
-- Toolformer：工具调用学习。\
-  [https://arxiv.org/abs/2302.04761](https://arxiv.org/abs/2302.04761)
-- s1：推理轨迹监督与 Test-time Scaling。\
-  [https://arxiv.org/abs/2501.19393](https://arxiv.org/abs/2501.19393)
-- Qwen3 Technical Report：多阶段后训练与推理模型训练。\
-  [https://arxiv.org/abs/2505.09388](https://arxiv.org/abs/2505.09388)
-- DeepSeek-R1：推理冷启动、拒绝采样与多阶段后训练。\
-  [https://www.nature.com/articles/s41586-025-09422-z](https://www.nature.com/articles/s41586-025-09422-z)
-- Dynamic Fine-Tuning：动态 Token 权重与梯度优化。\
-  [https://arxiv.org/abs/2508.05629](https://arxiv.org/abs/2508.05629)
-- Compatibility-Aware Dynamic Fine-Tuning：监督数据与模型兼容性。\
-  [https://arxiv.org/abs/2606.11206](https://arxiv.org/abs/2606.11206)
-- Hugging Face TRL SFTTrainer：对话格式、监督 Mask、损失函数与训练实现。\
-  [https://huggingface.co/docs/trl/sft_trainer](https://huggingface.co/docs/trl/sft_trainer)
-
-Reference 阶段补充检索最新 Agent Trajectory SFT、推理监督学习及开源模型后训练技术报告，优先选择具有公开训练配方和可验证实验结果的资料。
+## 写作与资料说明
 
 ### 关联章节
 
@@ -603,6 +551,64 @@ Reference 阶段补充检索最新 Agent Trajectory SFT、推理监督学习及�
 - 所有图片采用统一技术教材风格，白色或透明背景，减少装饰性元素。
 - 使用全书统一贯穿模型，明确计算假设与实际系统开销的区别。
 
-## 最终评价
+## REFERENCE 资料与阅读定位
 
-数学基础相对稳定，监督机制持续优化，学习目标则发生了明显变化。这也解释了为什么我们感觉近年来 SFT 没有出现特别多颠覆性算法，但实际上它仍然是现代大模型后训练的重要环节。
+- **原始论文** [Wei 等，Finetuned Language Models Are Zero-Shot Learners（ICLR 2022）](<https://arxiv.org/pdf/2109.01652#page=2>) — §2 和表 1 的任务簇划分、自然语言模板及留出任务评测，核对任务多样性如何影响零样本迁移。Instruction Tuning 与多任务监督学习。
+
+- **原始论文** [InstructGPT](<https://arxiv.org/abs/2203.02155?utm_source=chatgpt.com>) — 原文对应：2022；SFT 的后训练定位；P0。
+
+- **原始论文** [Self-Instruct](<https://arxiv.org/abs/2212.10560?utm_source=chatgpt.com>) — 原文对应：2022；合成指令数据；P1。自生成指令数据。
+
+- **原始论文** [LIMA](<https://arxiv.org/abs/2305.11206?utm_source=chatgpt.com>) — 原文对应：2023；表层对齐假设；P0。表层对齐假设与高质量监督数据。
+
+- **原始论文** [Toolformer](<https://arxiv.org/abs/2302.04761?utm_source=chatgpt.com>) — 原文对应：2023；工具调用学习；P1。
+
+- **原始论文** [s1: Simple Test-Time Scaling](<https://arxiv.org/abs/2501.19393?utm_source=chatgpt.com>) — 原文对应：2025；Reasoning SFT；P0。推理轨迹监督与 Test-time Scaling。
+
+- **原始论文** [Qwen3 Technical Report](<https://arxiv.org/abs/2505.09388?utm_source=chatgpt.com>) — 原文对应：2025；多阶段后训练；P0。多阶段后训练与推理模型训练。
+
+- **原始论文** [DeepSeek-R1](<https://www.nature.com/articles/s41586-025-09422-z?utm_source=chatgpt.com>) — 原文对应：2025；Cold-start、RFT、SFT 与 RL；P0。推理冷启动、拒绝采样与多阶段后训练。
+
+- **原始论文** [Dynamic Fine-Tuning](<https://arxiv.org/abs/2508.05629?utm_source=chatgpt.com>) — 原文对应：2025；动态监督损失；P0。动态 Token 权重与梯度优化。
+
+- **原始论文** [DynamixSFT](<https://arxiv.org/abs/2508.12116?utm_source=chatgpt.com>) — 原文对应：2025；指令数据动态混合；P2。
+
+- **原始论文** [Compatibility-Aware DFT](<https://arxiv.org/abs/2606.11206?utm_source=chatgpt.com>) — 原文对应：2026；模型与监督数据兼容性；P1。
+
+- **官方文档** [Hugging Face TRL SFTTrainer](<https://huggingface.co/docs/trl/sft_trainer?utm_source=chatgpt.com>) — 原文对应：持续更新；Chat Template、Loss Mask、训练实现；P0。对话格式、监督 Mask、损失函数与训练实现。
+
+- **官方文档** [Hugging Face TRL，SFT Trainer](<https://huggingface.co/docs/trl/en/sft_trainer#train-on-assistant-messages-only>) — 读「Train on assistant messages only」与「Train on completion only」，核对两类数据结构、聊天模板和遮罩配置。
+
+- **开源源码** [Hugging Face TRL v0.24.0，sft_trainer.py](<https://github.com/huggingface/trl/blob/v0.24.0/trl/trainer/sft_trainer.py#L133-L190>) — 静态追踪 `DataCollatorForLanguageModeling` 中的 `completion_mask`、`assistant_masks` 与 `labels`，核对 `-100` 的忽略语义和填充位置。
+
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「图 5：SFT 与 DFT 梯度特性对比」中的图源或展示入口。
+
+- **同一资料的原文链接** [FLAN](<https://arxiv.org/abs/2109.01652?utm_source=chatgpt.com>) — 原文对应：2021；Instruction Tuning；P1。
+
+- **同一资料的原文链接** [arxiv.org/abs/2109.01652](<https://arxiv.org/abs/2109.01652>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2203.02155](<https://arxiv.org/abs/2203.02155>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2212.10560](<https://arxiv.org/abs/2212.10560>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2305.11206](<https://arxiv.org/abs/2305.11206>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2302.04761](<https://arxiv.org/abs/2302.04761>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2501.19393](<https://arxiv.org/abs/2501.19393>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2505.09388](<https://arxiv.org/abs/2505.09388>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [www.nature.com/articles/s41586-025-09422-z](<https://www.nature.com/articles/s41586-025-09422-z>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2508.05629](<https://arxiv.org/abs/2508.05629>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [arxiv.org/abs/2606.11206](<https://arxiv.org/abs/2606.11206>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **同一资料的原文链接** [huggingface.co/docs/trl/sft_trainer](<https://huggingface.co/docs/trl/sft_trainer>) — 对应原文「写作与资料说明」中的相关机制或论述。
+
+- **内部资料** [5.3 合成与蒸馏](../../05-Data/03-DataDistillation/reference.md) — 原文对应：数据格式和监督目标；数据生成、清洗、配比、质量评价。
+
+- **核对说明** [资料核对与适用边界](#目录大纲) — Reference 阶段建议优先选择经典论文、官方模型技术报告和训练框架实现，而不是大量第三方解读文章。 后续 Reference 阶段还需要进一步检索 2026 年的 Agent Trajectory SFT 和最新开源模型技术报告，确认具体的训练流程、数据规模及训练目标。当前 PLAN 不对尚未充分核实的最新模型训练配方作具体假设。 Reference 阶段补充检索最新 Agent Trajectory SFT、推理监督学习及开源模型后训练技术报告，优先选择具有公开训练配方和可验证实验结果的资料。
+
+- **编写说明** [选材与写作说明](#目录大纲) — 这里的 DeepSeek-R1 作为后训练学习范式的经典研究案例，而不是替代全书统一的贯穿模型。 InstructGPT：监督微调在后训练流程中的定位。 Compatibility-Aware Dynamic Fine-Tuning：监督数据与模型兼容性。

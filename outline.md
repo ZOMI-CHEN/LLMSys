@@ -8,17 +8,15 @@
 
 ### 第 1 章　大模型系统概述
 
-1.1 大模型发展与计算范式（模型架构演进：Transformer、MoE、多模态、Loop Transformer；学习与推理范式：Pretraining、Post-training、Reasoning Model；应用演进：Agent、Physical AI、RSI）
+1.1 Scaling Law（Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能）
 
-1.2 Scaling Law（Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能）
+1.2 大模型系统架构（硬件体系：芯片、存储、互联、服务器、超节点与集群；软件体系：编译器、算子库、集合通信、运行时、训练框架、推理引擎；软硬件分层与协同）
 
-1.3 大模型系统架构（硬件体系：芯片、存储、互联、服务器、超节点与集群；软件体系：编译器、算子库、集合通信、运行时、训练框架、推理引擎；软硬件分层与协同）
+1.3 大模型计算范式（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
 
-1.4 大模型计算范式（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
+1.4 大模型性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
 
-1.5 大模型性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
-
-1.6 参考大模型（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
+1.5 参考大模型（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
 
 ### 第 2 章　大模型算法架构
 
@@ -182,7 +180,7 @@
 
 9.3 集群执行架构与数据流（预训练、后训练与推理的集群执行流程；多网络平面：计算面、参数面、存储面、业务面、控制面与管理面；Scale-Up/Scale-Out Fabric、Storage Fabric、In-band/Out-of-Band Management；业务接入、任务分发、训推资源池、权重同步、PD 分离；多平面组网、流量隔离与端到端数据通路）
 
-9.4 AI 服务器与 IO（CPU、GPU/NPU、NIC、DPU；Host 与加速器协同、PCIe Root Complex、PCIe Switch、NUMA、GPU-NIC Affinity；Host DRAM、SOCAMM、CXL Memory Expansion；硬件拓扑、Host 内存路径与数据通路）
+9.4 AI 服务器与 IO（CPU、GPU/NPU、NIC、DPU；Host 与NPU协同、PCIe Root Complex、PCIe Switch、NUMA、GPU-NIC Affinity；Host DRAM、SOCAMM、CXL Memory Expansion；硬件拓扑、Host 内存路径与数据通路）
 
 9.5 AI 机柜结构（Rack-Scale Architecture、Compute Tray、Switch Tray、Backplane、Blind Mate、Busbar；机柜空间、承重、线缆组织、信号完整性与可维护性）
 
@@ -382,7 +380,7 @@
 
 - 从目标 `reference.md` 的标题和大纲范围定位对应节；以该节知识点为覆盖边界，以 reference.md 为具体研究任务。标题或范围有实质冲突时报告，不自行调整全书目录。
 - 优先读取当前节、同章相关节及下面的边界表。无须在每篇正文重复全书背景。必要前置知识简述后引用主讲章节；链接使用实际项目路径，未知路径不编造。
-- 第 1 章统一系统概念和性能建模口径；第 1.6 节与 `model-spec.md` 统一参考模型与工作负载。未冻结参数不得自行补为全书标准。
+- 第 1 章统一系统概念和性能建模口径；第 1.5 节与 `model-spec.md` 统一参考模型与工作负载。未冻结参数不得自行补为全书标准。
 - 以下依赖与边界是编辑导航建议，不要求严格按章节顺序写作或将同一技术限制在唯一一节。跨层内容允许出现，但应服务于不同层次的问题。
 
 ### 2. 各章主讲职责
@@ -418,7 +416,7 @@
 | 强化学习与蒸馏 | 3：学习算法；5.3、5.4：数据生产与筛选；13：训推协同与执行效率；15.8：Agent 环境扩展与真实任务闭环 |
 | 推理与解耦 | 14：单引擎及局部调度；15.1–15.3：集群资源池、跨阶段/模块状态传输与服务成本；9.3：物理集群数据通路；13.2：后训练训推资源组织 |
 | Agent | 4：能力机制；8.9：状态与记忆存储；15.5–15.7：Harness、环境、任务调度和分布式执行；3.8：学习算法；15.8：学习基础设施 |
-| 性能分析 | 1.5：统一定义与建模；6.1、7.13、8.10、9.8–9.9、11.8、12.12、13–15：按各层工作负载展开，不混淆峰值、理论估算和实测 |
+| 性能分析 | 1.4：统一定义与建模；6.1、7.13、8.10、9.8–9.9、11.8、12.12、13–15：按各层工作负载展开，不混淆峰值、理论估算和实测 |
 | 多模态与新型模型 | 2.8–2.11：架构和生成机制；5.5：数据；12.10：训练；13.9：后训练；14.11、14.12：推理；15.2：跨模块解耦。必要时使用独立补充案例 |
 
 ### 4. 维护

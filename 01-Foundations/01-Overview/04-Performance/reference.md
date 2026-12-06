@@ -1,14 +1,96 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.5 大模型性能建模
+# 1.4 大模型性能建模
 
-**大纲范围**　负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径
+## 目录大纲
+
+**大纲范围**　负载建模：FLOPs、Memory Footprint、Memory Access、Memory Traffic、Communication Volume、混合精度计算；性能建模：Arithmetic Intensity、Hierarchical Roofline、Memory Wall、Communication Wall、α-β Model、Critical Path、Amdahl's Law、Little's Law；训练指标：训练吞吐、MFU、HFU、Scaling Efficiency、Time-to-Quality、Rollout Throughput；推理指标：TTFT、TPOT、ITL、P99、Throughput–Interactivity、Goodput、Reasoning Performance；多模态与非自回归生成性能；Agent 任务成功率、任务成本、能效与 TCO；端到端性能诊断、仿真校准与优化收益验证。
+
+**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为统一研究对象，采用 FP8 混合精度训练基准，同时考虑 BF16、MXFP8 与 FP4。建立计算量、显存容量、实际访存量、通信量的统一核算方法，通过多精度 Roofline、通信延迟、集群扩展、Time-to-Quality、推理 Goodput 与 Agent 任务成本仿真，形成从硬件资源到模型有效产出的完整性能建模体系。
 
 **一个大模型系统需要完成多少有效计算、搬运多少数据、消耗多少时间和资源，最终以什么成本产生满足质量要求的有效结果？**
 
 ![从模型工作量、资源约束到有效产出的五个性能问题](images/ScreenShot_2026-12-06_151751_641@2x.png)
 
 这个问题可以统一 Dense、MoE、多模态、Diffusion、世界模型以及 Agent 系统。
+
+### 大模型计算负载建模
+
+分别核算张量驻留容量、逻辑访问量和设备间传输量，并分开计算模型主干与混合精度开销。
+
+模型需要多少计算、存储和数据搬运。
+
+#### FLOPs 与混合精度计算
+
+#### Memory Footprint 与 Memory Traffic
+
+#### Communication Volume
+
+### 大模型系统性能建模
+
+把关键路径、通信重叠与排队放入同一个端到端时延模型。
+
+硬件与系统能够以多快的速度执行负载。
+
+#### Arithmetic Intensity 与 Roofline
+
+#### 多级存储与 Memory Wall
+
+#### Communication Wall 与 α-β Model
+
+#### Critical Path、并行重叠与排队模型
+
+### 训练与后训练性能指标
+
+用 Time-to-Quality 与有效训练时间联系模型质量、训练吞吐和集群资源利用。
+
+训练效率及达到目标能力的成本。
+
+#### MFU、HFU 与训练吞吐
+
+#### Scaling Efficiency 与集群有效训练时间
+
+#### 混合精度训练与 Time-to-Quality
+
+#### RL Rollout 与后训练系统性能
+
+### 推理与生成性能指标
+
+对照 Prefill 和 Decode，从首 Token、相邻 Token 和尾延迟推到服务 Goodput。
+
+生成效率、响应延迟与服务质量。
+
+#### TTFT、TPOT、ITL 与尾延迟
+
+#### Throughput–Interactivity 与 Goodput
+
+#### Reasoning 与 Test-Time Scaling
+
+#### 多模态、Diffusion 与世界模型生成性能
+
+### Agent 性能、能效与成本
+
+以任务成功率、时延和单位成功任务成本连接模型执行、工具等待、能耗和 TCO。
+
+完成有效任务所消耗的资源。
+
+#### Task Success、Task Latency 与 Task Goodput
+
+#### Energy-to-Quality 与有效产出能效
+
+#### Cost per Token、Cost per Task 与 TCO
+
+### 端到端性能分析与诊断
+
+沿「理论上限、执行时间分解、瓶颈定位、优化收益验证」组织 Profiler 和计数器证据。
+
+识别真实性能瓶颈并验证优化收益。
+
+#### 理论、估算、仿真与实测
+
+#### Profiler、Execution Trace 与 Hardware Counter
+
+#### 性能瓶颈归因与优化收益验证
 
 ## 面向 2028 年，哪些指标需要更新？
 
@@ -90,24 +172,13 @@ MLCommons+2
 
 这说明仅依靠传统预训练的 MFU 和 Tokens/s，已经不足以评价完整的大模型训练系统。
 
-## 建议调整后的完整章节大纲
+## 技术主线
 
-我建议将原来的三个主要部分，重新组织成六个部分。不是单纯增加知识点，而是建立从模型负载到有效产出、再到系统诊断的完整分析链路。
+图 1：1.4 章节技术主线，从资源需求建模到端到端系统分析。
 
-图 1：1.5 章节技术主线，从资源需求建模到端到端系统分析。
+![1.4 章节技术主线，从资源需求建模到端到端系统分析](images/ScreenShot_2026-12-06_152352_794@2x.png)
 
-![1.5 章节技术主线，从资源需求建模到端到端系统分析](images/ScreenShot_2026-12-06_152352_794@2x.png)
-
-| 二级标题           | 主要解决的问题           |
-| -------------- | ----------------- |
-| 大模型计算负载建模      | 模型需要多少计算、存储和数据搬运  |
-| 大模型系统性能建模      | 硬件与系统能够以多快的速度执行负载 |
-| 训练与后训练性能指标     | 训练效率及达到目标能力的成本    |
-| 推理与生成性能指标      | 生成效率、响应延迟与服务质量    |
-| Agent 性能、能效与成本 | 完成有效任务所消耗的资源      |
-| 端到端性能分析与诊断     | 识别真实性能瓶颈并验证优化收益   |
-
-## 各部分详细写作 PLAN
+## 各小节详细写作安排
 
 ### 大模型计算负载建模
 
@@ -382,7 +453,7 @@ HFU 的基本定义为：
 
 \\[ E\_{\mathrm{scale}} = \frac{X(N)}{X(N_0)} \frac{N_0}{N} \\]
 
-其中 \\(X(N)\\) 为使用 \\(N\\) 个加速器时的训练吞吐。
+其中 \\(X(N)\\) 为使用 \\(N\\) 个NPU时的训练吞吐。
 
 还需要区分：
 
@@ -863,7 +934,7 @@ $0.20
 
 ![从静态模型到价值模型的五层性能建模](images/ScreenShot_2026-12-06_152057_303@2x.png)
 
-考虑到 LLMSys 后续章节大量涉及性能计算，我建议在 1.5 就建立一套统一的 Python 性能建模接口，1.6 提供模型配置，后续章节不再重复编写相同的基础公式。
+考虑到 LLMSys 后续章节大量涉及性能计算，我建议在 1.4 就建立一套统一的 Python 性能建模接口，1.5 提供模型配置，后续章节不再重复编写相同的基础公式。
 
 建议正文至少包含以下六组仿真实验。
 
@@ -910,9 +981,9 @@ LLMSys/
 
 这一节是全书的性能建模基础，不应该提前把后续章节中的技术细节讲完。
 
-| 关联章节           | 1.5 负责的内容                 | 后续章节负责的内容                   |
+| 关联章节           | 1.4 负责的内容                 | 后续章节负责的内容                   |
 | -------------- | ------------------------- | --------------------------- |
-| 1.6 参考大模型      | 通用计算公式                    | 具体模型结构、张量、参数规格              |
+| 1.5 参考大模型      | 通用计算公式                    | 具体模型结构、张量、参数规格              |
 | 第 2 章 模型架构     | 架构对应的资源需求口径               | Attention、MoE、Diffusion 等原理 |
 | 第 3 章 后训练      | Rollout 与 Time-to-Quality | 学习算法、奖励和训练稳定性               |
 | 第 4 章 Agent    | Task Latency、Task Goodput | Agent 的规划、记忆和协同             |
@@ -928,91 +999,52 @@ LLMSys/
 
 1.5 中的模型质量应作为约束条件，而不是在这里重新介绍 MMLU、GPQA、SWE-bench、视频生成质量评测等完整的能力评价体系。
 
-## Reference 的调整建议
+## REFERENCE 资料与阅读定位
 
-你原来的 Reference 已经覆盖了大量经典基础资料，但是相同的资料在不同小节中反复出现，例如 Roofline 原始论文、NVIDIA GEMM 教程、DistServe 等。
+- **论文与技术资料** [Roofline 原始论文](<https://escholarship.org/uc/item/78h8v7mr?utm_source=chatgpt.com>) — 原文对应：基础性能建模；P0。
 
-建议每份资料在其最相关的小节中出现一次，并补充以下近年的重要技术资料。
+- **课程与研究资料** [Stanford CS336](<https://stanford-cs336.github.io/spring2025/?utm_source=chatgpt.com>) — 原文对应：模型 FLOPs 与训练效率；P0。
 
-| 推荐资料                                                                                                                                                       | 对应知识点              | 优先级 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | --- |
-| [Roofline 原始论文](https://escholarship.org/uc/item/78h8v7mr?utm_source=chatgpt.com)                                                                          | 基础性能建模             | P0  |
-| [Stanford CS336](https://stanford-cs336.github.io/spring2025/?utm_source=chatgpt.com)                                                                      | 模型 FLOPs 与训练效率     | P0  |
-| [The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook?utm_source=chatgpt.com)                                              | 显存、通信与扩展效率         | P0  |
-| [Transformer Engine 低精度训练性能](https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/speedups.html?utm_source=chatgpt.com) | FP8、MXFP8、NVFP4 性能 | P0  |
-| [2026 MXFP4 Pretraining](https://arxiv.org/abs/2605.09825?utm_source=chatgpt.com)                                                                          | 低精度与收敛成本           | P1  |
-| [MLPerf Training v6.1](https://mlcommons.org/2026/11/mlperf-training-v6-1-insights/?utm_source=chatgpt.com)                                                | Time-to-Quality    | P0  |
-| [MLPerf LLM Post-Training Benchmark](https://mlcommons.org/2026/09/mlperf-training-llm-post-training/?utm_source=chatgpt.com)                              | RL 与 Agentic RL 性能 | P0  |
-| [verl Training Metrics](https://verl.readthedocs.io/en/latest/ascend_tutorial/en/dev_guide/model_dev/parameter_and_metrics.html?utm_source=chatgpt.com)    | RL 系统阶段性能          | P1  |
-| [DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin?utm_source=chatgpt.com)                                                     | SLO 与 Goodput      | P0  |
-| [AIPerf Metrics Reference](https://docs.nvidia.com/aiperf/dev/reference/ai-perf-metrics-reference?utm_source=chatgpt.com)                                  | 现代推理指标定义           | P0  |
-| [Throughput vs. Interactivity](https://docs.vllm.ai/projects/speculators/en/stable/user_guide/tutorials/throughput_interactivity/?utm_source=chatgpt.com)  | 吞吐与交互性能曲线          | P0  |
-| [MLPerf Inference](https://mlcommons.org/benchmarks/inference-datacenter/?utm_source=chatgpt.com)                                                          | 质量约束下的系统基准         | P0  |
-| [Nsight Systems](https://docs.nvidia.com/nsight-systems/UserGuide/index.html?utm_source=chatgpt.com)                                                       | 执行时间线与关键路径         | P1  |
-| [Nsight Compute](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html?utm_source=chatgpt.com)                                                  | 硬件 Counter 与瓶颈诊断   | P1  |
+- **技术资料** [The Ultra-Scale Playbook](<https://huggingface.co/spaces/nanotron/ultrascale-playbook?utm_source=chatgpt.com>) — 原文对应：显存、通信与扩展效率；P0。
 
-这里 P0 是正文核心技术依据，P1 是辅助参考资料，并非文章质量的评价等级。
+- **官方文档** [Transformer Engine 低精度训练性能](<https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/speedups.html?utm_source=chatgpt.com>) — 原文对应：FP8、MXFP8、NVFP4 性能；P0。
 
-原始 Roofline、PaLM 中的 MFU/HFU 定义、DistServe 等经典研究依然值得保留，不需要为了追求最新技术而替换掉基础理论。
+- **原始论文** [2026 MXFP4 Pretraining](<https://arxiv.org/abs/2605.09825?utm_source=chatgpt.com>) — 原文对应：低精度与收敛成本；P1。
 
-## 最终建议锁定的 PLAN
+- **技术资料** [MLPerf Training v6.1](<https://mlcommons.org/2026/11/mlperf-training-v6-1-insights/?utm_source=chatgpt.com>) — 原文对应：Time-to-Quality；P0。
 
-下面这份可以直接作为下一步撰写 `reference.md` 和 `main.md` 的章节框架。
+- **技术资料** [MLPerf LLM Post-Training Benchmark](<https://mlcommons.org/2026/09/mlperf-training-llm-post-training/?utm_source=chatgpt.com>) — 原文对应：RL 与 Agentic RL 性能；P0。
 
-**大纲范围**　负载建模：FLOPs、Memory Footprint、Memory Traffic、Communication Volume、混合精度计算；性能建模：Arithmetic Intensity、Hierarchical Roofline、Memory Wall、Communication Wall、α-β Model、Critical Path、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency、Time-to-Quality、Rollout Throughput；推理指标：TTFT、TPOT、ITL、Throughput–Interactivity、Goodput、Reasoning Performance；多模态与非自回归生成性能；Agent 任务性能、能效与 TCO；端到端性能诊断、仿真校准与优化收益验证。
+- **技术资料** [verl Training Metrics](<https://verl.readthedocs.io/en/latest/ascend_tutorial/en/dev_guide/model_dev/parameter_and_metrics.html?utm_source=chatgpt.com>) — 原文对应：RL 系统阶段性能；P1。
 
-### 大模型计算负载建模
+- **原始论文** [DistServe](<https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin?utm_source=chatgpt.com>) — 原文对应：SLO 与 Goodput；P0。
 
-#### FLOPs 与混合精度计算
+- **官方文档** [AIPerf Metrics Reference](<https://docs.nvidia.com/aiperf/dev/reference/ai-perf-metrics-reference?utm_source=chatgpt.com>) — 原文对应：现代推理指标定义；P0。
 
-#### Memory Footprint 与 Memory Traffic
+- **官方文档** [Throughput vs. Interactivity](<https://docs.vllm.ai/projects/speculators/en/stable/user_guide/tutorials/throughput_interactivity/?utm_source=chatgpt.com>) — 原文对应：吞吐与交互性能曲线；P0。
 
-#### Communication Volume
+- **技术资料** [MLPerf Inference](<https://mlcommons.org/benchmarks/inference-datacenter/?utm_source=chatgpt.com>) — 原文对应：质量约束下的系统基准；P0。
 
-### 大模型系统性能建模
+- **官方文档** [Nsight Systems](<https://docs.nvidia.com/nsight-systems/UserGuide/index.html?utm_source=chatgpt.com>) — 原文对应：执行时间线与关键路径；P1。
 
-#### Arithmetic Intensity 与 Roofline
+- **官方文档** [NVIDIA，Nsight Compute Profiling Guide — Roofline Charts](<https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline>) — 读 Roofline Charts 和 Memory Workload Analysis，逐项区分理论上限、统计区间、DRAM 流量与算术强度。
 
-#### 多级存储与 Memory Wall
+- **原始论文** [Williams、Waterman、Patterson，Roofline: An Insightful Visual Performance Model for Multicore Architectures（2009）](<https://escholarship.org/content/qt78h8v7mr/qt78h8v7mr.pdf#page=2>) — PDF 第 2 页的强度定义与随后 Roofline 图。沿 Operational Intensity 和 Roofline 概念图核对 FLOP/DRAM byte 与带宽、峰值计算上界的乘积关系。
 
-#### Communication Wall 与 α-β Model
+- **原始论文** [Zhong 等，DistServe（OSDI 2024）](<https://arxiv.org/html/2401.09670>) — §2–4，重点是 §4.1 High Node-Affinity Placement 和算法 1。定位 TTFT、TPOT、SLO 和 goodput 定义及评测条件；对照可达请求率和平均 token 吞吐。
 
-#### Critical Path、并行重叠与排队模型
+- **官方规范** [MLCommons，MLPerf Inference Rules](<https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc>) — Scenarios 的 Server/Offline 设置与模型对应质量约束表。查 Server 与 Offline 的请求发生方式、时延条件、吞吐和质量约束，核对基准设置是否可横向比较。
 
-### 训练与后训练性能指标
+- **原文图标链接** [站点图标：https://docs.nvidia.com](<https://www.google.com/s2/favicons?domain=https://docs.nvidia.com&sz=32>) — 原文「首先更新计算精度的基准」中的图源或展示入口。
 
-#### MFU、HFU 与训练吞吐
+- **原文图标链接** [站点图标：https://mlcommons.org](<https://www.google.com/s2/favicons?domain=https://mlcommons.org&sz=32>) — 原文「指标的保留、弱化与新增」中的图源或展示入口。
 
-#### Scaling Efficiency 与集群有效训练时间
+- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「Time-to-Quality 与低精度训练」中的图源或展示入口。
 
-#### 混合精度训练与 Time-to-Quality
+- **原文图标链接** [站点图标：https://verl.readthedocs.io](<https://www.google.com/s2/favicons?domain=https://verl.readthedocs.io&sz=32>) — 原文「RL 与 Agentic RL 后训练指标」中的图源或展示入口。
 
-#### RL Rollout 与后训练系统性能
+- **原文图标链接** [站点图标：https://docs.vllm.ai](<https://www.google.com/s2/favicons?domain=https://docs.vllm.ai&sz=32>) — 原文「Throughput–Interactivity–Goodput」中的图源或展示入口。
 
-### 推理与生成性能指标
+- **同一资料的原文链接** [Nsight Compute](<https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html?utm_source=chatgpt.com>) — 原文对应：硬件 Counter 与瓶颈诊断；P1。
 
-#### TTFT、TPOT、ITL 与尾延迟
-
-#### Throughput–Interactivity 与 Goodput
-
-#### Reasoning 与 Test-Time Scaling
-
-#### 多模态、Diffusion 与世界模型生成性能
-
-### Agent 性能、能效与成本
-
-#### Task Success、Task Latency 与 Task Goodput
-
-#### Energy-to-Quality 与有效产出能效
-
-#### Cost per Token、Cost per Task 与 TCO
-
-### 端到端性能分析与诊断
-
-#### 理论、估算、仿真与实测
-
-#### Profiler、Execution Trace 与 Hardware Counter
-
-#### 性能瓶颈归因与优化收益验证
-
-**贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为统一研究对象，采用 FP8 混合精度训练基准，同时考虑 BF16、MXFP8 与 FP4。建立计算量、显存容量、实际访存量、通信量的统一核算方法，通过多精度 Roofline、通信延迟、集群扩展、Time-to-Quality、推理 Goodput 与 Agent 任务成本仿真，形成从硬件资源到模型有效产出的完整性能建模体系。
+- **编写说明** [选材与写作说明](#目录大纲) — 你原来的 Reference 已经覆盖了大量经典基础资料，但是相同的资料在不同小节中反复出现，例如 Roofline 原始论文、NVIDIA GEMM 教程、DistServe 等。 建议每份资料在其最相关的小节中出现一次，并补充以下近年的重要技术资料。 这里 P0 是正文核心技术依据，P1 是辅助参考资料，并非文章质量的评价等级。 原始 Roofline、PaLM 中的 MFU/HFU 定义、DistServe 等经典研究依然值得保留，不需要为了追求最新技术而替换掉基础理论。
