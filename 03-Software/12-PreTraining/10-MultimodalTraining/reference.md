@@ -11,5 +11,5 @@
 - [2.8 扩散模型与生成架构 (DONE)](../../../01-Foundations/02-Models/08-Diffusion/reference.md)
 - [2.9 多模态大模型](../../../01-Foundations/02-Models/09-Multimodal/reference.md)
 - [2.11 世界模型与具身智能](../../../01-Foundations/02-Models/11-WorldModels/reference.md)
-- [5.5 多模态数据工程](../../../01-Foundations/05-Data/05-MultimodalData/reference.md)
+- [5.4 多模态数据](../../../01-Foundations/05-Data/04-MultimodalData/reference.md)
 - [13.9 多模态与物理 AI 后训练](../../13-RLSystems/09-PhysicalAI/reference.md)

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "kind": "omni",
+  "name": "LLMSys-Omni",
+  "backbones": [
+    "llmsys-50b.yaml",
+    "llmsys-500b-a40.yaml"
+  ],
+  "vision": {
+    "layers": 32,
+    "hidden_size": 2048,
+    "intermediate_size": 8192,
+    "heads": 16,
+    "patch_size": 14,
+    "channels": 3,
+    "spatial_merge": 2,
+    "projector_hidden": 4096
+  },
+  "video_temporal": {
+    "layers": 16,
+    "hidden_size": 2048,
+    "intermediate_size": 8192,
+    "heads": 16,
+    "temporal_merge": 1
+  },
+  "audio_encoder": {
+    "layers": 24,
+    "hidden_size": 1536,
+    "intermediate_size": 6144,
+    "heads": 12,
+    "mel_bins": 80,
+    "frame_stack": 2
+  },
+  "audio_talker": {
+    "layers": 28,
+    "hidden_size": 3072,
+    "vocab_size": 8192,
+    "tie_embeddings": true,
+    "attention": {
+      "type": "gqa",
+      "query_heads": 24,
+      "kv_heads": 8,
+      "head_dim": 128
+    },
+    "ffn": {
+      "type": "dense",
+      "intermediate_size": 8192
+    }
+  },
+  "audio_codec_decoder": {
+    "status": "unspecified",
+    "params": null
+  },
+  "image_generator": {
+    "status": "unspecified",
+    "params": null
+  },
+  "video_generator_config": "llmsys-video.yaml"
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "ngram",
+  "name": "LLMSys-NGram",
+  "tables": [
+    {
+      "order": 2,
+      "buckets": 78125000,
+      "embedding_dim": 512
+    },
+    {
+      "order": 3,
+      "buckets": 78125000,
+      "embedding_dim": 512
+    }
+  ],
+  "insertion_layer": 2,
+  "projection": "concat_linear",
+  "gate": "scalar_linear_with_bias",
+  "default_weight_dtype": "bf16",
+  "note": "One lookup per table per token; independent tables, shared architecture not shared weights across model instances."
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "video",
+  "name": "LLMSys-Video",
+  "backbones": [
+    "llmsys-50b.yaml",
+    "llmsys-500b-a40.yaml"
+  ],
+  "dit": {
+    "layers": 40,
+    "hidden_size": 6144,
+    "intermediate_size": 18432,
+    "heads": 48,
+    "conditioning": "joint_sequence",
+    "timestep": "sinusoidal_two_linear_additive",
+    "attention": "global_full",
+    "condition_tokens": 256
+  },
+  "vae": {
+    "latent_channels": 16,
+    "temporal_compression": 4,
+    "spatial_compression": [
+      8,
+      8
+    ],
+    "patch": [
+      1,
+      2,
+      2
+    ],
+    "padding": "ceil_each_axis",
+    "params": null,
+    "status": "compression_interface_only"
+  },
+  "default": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_seconds": 5,
+    "steps": 30,
+    "cfg_branches": 1
+  }
+}

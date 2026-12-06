@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "world",
+  "name": "LLMSys-World",
+  "backbones": [
+    "llmsys-50b.yaml",
+    "llmsys-500b-a40.yaml"
+  ],
+  "omni_config": "llmsys-omni.yaml",
+  "dynamics": {
+    "layers": 16,
+    "hidden_size": 2048,
+    "intermediate_size": 8192,
+    "heads": 16,
+    "state_dim": 1024,
+    "mode": "latent_predictor"
+  },
+  "action": {
+    "layers": 12,
+    "hidden_size": 1024,
+    "intermediate_size": 4096,
+    "heads": 8,
+    "action_dim": 32,
+    "horizon": 16,
+    "mode": "flow_matching"
+  },
+  "video_dynamics_config": "llmsys-video.yaml",
+  "note": "Latent predictor is default; video dynamics alternative is not added automatically."
+}

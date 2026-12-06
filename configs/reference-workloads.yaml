@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "kind": "workloads",
+  "workloads": {
+    "W01": {
+      "name": "pretraining",
+      "tokens": 20000000000000,
+      "sequence_length": 8192,
+      "batch": 1
+    },
+    "W02": {
+      "name": "long_context_training",
+      "sequence_length": 131072,
+      "batch": 1
+    },
+    "W03": {
+      "name": "sft",
+      "sequence_length": 8192,
+      "batch": 1
+    },
+    "W04": {
+      "name": "rl",
+      "prompt_tokens": 1024,
+      "rollout_tokens": 8192,
+      "group_size": 16
+    },
+    "W05": {
+      "name": "prefill",
+      "sequence_lengths": [
+        32768,
+        131072,
+        1048576
+      ],
+      "batch": 1
+    },
+    "W06": {
+      "name": "cloud_decode",
+      "batch_sizes": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "context_length": 8192,
+      "output_tokens": 512,
+      "note": "Decode-only benchmark: output_tokens is the number of one-token decode calls after an existing context; excludes prefill."
+    },
+    "W07": {
+      "name": "edge_decode",
+      "batch_sizes": [
+        1,
+        2,
+        4
+      ],
+      "context_length": 8192,
+      "output_tokens": 512,
+      "note": "Decode-only benchmark: output_tokens is the number of one-token decode calls after an existing context; excludes prefill."
+    },
+    "W08": {
+      "name": "agent",
+      "turns": 32,
+      "prompt_tokens_per_turn": 4096,
+      "output_tokens_per_turn": 512
+    },
+    "W09": {
+      "name": "multimodal",
+      "frames": 32,
+      "width": 448,
+      "height": 224,
+      "text_tokens": 256
+    },
+    "W10": {
+      "name": "streaming_audio",
+      "audio_token_rate": 50,
+      "duration_seconds": 10
+    },
+    "W11": {
+      "name": "video_generation",
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "duration_seconds": 5,
+      "steps": 30,
+      "cfg_branches": 1
+    },
+    "W12": {
+      "name": "world_action",
+      "observation_tokens": 1024,
+      "action_horizon": 16,
+      "action_dim": 32
+    }
+  }
+}

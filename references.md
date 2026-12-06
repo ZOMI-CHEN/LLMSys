@@ -11,9 +11,9 @@
 - [1.1 大模型发展与计算范式](01-Foundations/01-Overview/01-SystemEvolution/reference.md)
 - [1.2 Scaling Law 与扩展范式](01-Foundations/01-Overview/02-ScalingLaws/reference.md)
 - [1.3 大模型系统架构](01-Foundations/01-Overview/03-SystemArchitecture/reference.md)
-- [1.4 大模型执行范式](01-Foundations/01-Overview/04-ExecutionParadigms/reference.md)
+- [1.4 大模型计算范式](01-Foundations/01-Overview/04-ExecutionParadigms/reference.md)
 - [1.5 评价指标与性能建模](01-Foundations/01-Overview/05-PerformanceModel/reference.md)
-- [1.6 贯穿全文的参考模型](01-Foundations/01-Overview/06-ModelCases/reference.md)
+- [1.6 参考大模型](01-Foundations/01-Overview/06-ModelCases/reference.md)
 
 ### 第02章 大模型算法架构
 
@@ -45,20 +45,19 @@
 ### 第04章 大模型应用与 Agent
 
 - [4.1 Agent 计算范式](01-Foundations/04-Agents/01-AgentWorkload/reference.md)
-- [4.2 任务规划与推理决策](01-Foundations/04-Agents/02-AgentPlanning/reference.md)
+- [4.2 Planng 与 Decision](01-Foundations/04-Agents/02-AgentPlanning/reference.md)
 - [4.3 上下文与知识增强](01-Foundations/04-Agents/03-ContextEngineering/reference.md)
-- [4.4 记忆与经验学习](01-Foundations/04-Agents/04-AgentMemory/reference.md)
-- [4.5 多 Agent 协同](01-Foundations/04-Agents/05-MultiAgent/reference.md)
-- [4.6 RSI 与自我进化](01-Foundations/04-Agents/06-RSI/reference.md)
+- [4.4 Memory 与 Experience](01-Foundations/04-Agents/04-AgentMemory/reference.md)
+- [4.5 Multi Agent](01-Foundations/04-Agents/05-MultiAgent/reference.md)
+- [4.6 RSI 自我进化](01-Foundations/04-Agents/06-RSI/reference.md)
 
 ### 第05章 数据工程与模型评估
 
-- [5.1 数据流水线与质量控制](01-Foundations/05-Data/01-DataPipeline/reference.md)
-- [5.2 数据配比与训练喂入](01-Foundations/05-Data/02-DataMix/reference.md)
-- [5.3 数据蒸馏](01-Foundations/05-Data/03-DataDistillation/reference.md)
-- [5.4 后训练数据与自我对话](01-Foundations/05-Data/04-PostTrainData/reference.md)
-- [5.5 多模态数据工程](01-Foundations/05-Data/05-MultimodalData/reference.md)
-- [5.6 模型评测](01-Foundations/05-Data/06-ModelEval/reference.md)
+- [5.1 数据流水线 Pipeline](01-Foundations/05-Data/01-DataPipeline/reference.md)
+- [5.2 训练数据](01-Foundations/05-Data/02-DataMix/reference.md)
+- [5.3 合成与蒸馏](01-Foundations/05-Data/03-DataDistillation/reference.md)
+- [5.4 多模态数据](01-Foundations/05-Data/04-MultimodalData/reference.md)
+- [5.5 模型评测](01-Foundations/05-Data/05-ModelEval/reference.md)
 
 ## 第二篇 计算硬件
 

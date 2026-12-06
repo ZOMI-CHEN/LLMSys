@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "language",
+  "name": "LLMSys-50B",
+  "layers": 48,
+  "hidden_size": 8192,
+  "vocab_size": 131072,
+  "tie_embeddings": true,
+  "attention": {
+    "type": "gqa",
+    "query_heads": 64,
+    "kv_heads": 8,
+    "head_dim": 128
+  },
+  "ffn": {
+    "type": "dense",
+    "intermediate_size": 34816
+  },
+  "context_length": 131072,
+  "extended_context_target": 1048576,
+  "ngram_config": "llmsys-ngram.yaml",
+  "norm": "rmsnorm",
+  "bias": false,
+  "position": "rope"
+}

@@ -697,7 +697,7 @@ Generative RM 额外生成 Token
 | 3.7 RL 稳定性与探索  | Reward 失真与偏差      | 策略坍缩、探索及训练稳定性                  |
 | 3.8 Agentic RL | 环境与轨迹反馈           | 长轨迹、交互和 Credit Assignment      |
 | 5.4 后训练数据      | 反馈数据的数学形式         | 数据生产与质量控制                      |
-| 5.6 模型评测       | Reward Model 可靠性  | 系统化模型评测                        |
+| 5.5 模型评测       | Reward Model 可靠性  | 系统化模型评测                        |
 | 13.6 奖励计算与轨迹管理 | 奖励计算负载建模          | Reward Worker、调度、轨迹存储          |
 
 # **十、最终确认的 PLAN**

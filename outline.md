@@ -14,11 +14,11 @@
 
 1.3 大模型系统架构（硬件体系：芯片、存储、互联、服务器、超节点与集群；软件体系：编译器、算子库、集合通信、运行时、训练框架、推理引擎；软硬件分层与协同）
 
-1.4 大模型执行范式（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
+1.4 大模型计算范式（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
 
 1.5 评价指标与性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
 
-1.6 贯穿全文的参考模型（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
+1.6 参考大模型（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
 
 ### 第 2 章　大模型算法架构
 
@@ -70,29 +70,27 @@
 
 4.1 Agent 计算范式（Workflow 与 Agent、Agentic Reasoning；感知、推理、决策、行动与反馈；自主性、环境交互、长周期任务与计算负载）
 
-4.2 任务规划与推理决策（任务规划：Task Decomposition、Plan-and-Execute；推理与行动：ReAct、Action Selection；推理搜索：Tree of Thoughts、LATS、Best-of-N；反馈决策：Verification、Replanning；长程规划与动态计算预算）
+4.2 Planng 与 Decision（任务规划：Task Decomposition、Plan-and-Execute；推理与行动：ReAct、Action Selection；推理搜索：Tree of Thoughts、LATS、Best-of-N；反馈决策：Verification、Replanning；长程规划与动态计算预算）
 
 4.3 上下文与知识增强（信息选择、Context Budget、Context Compaction、Context Isolation；知识增强：RAG、Agentic Retrieval；长上下文与动态知识获取）
 
-4.4 记忆与经验学习（记忆层次：Working、Episodic、Semantic、Procedural Memory；记忆机制：Write、Retrieve、Consolidate、Forget；经验反思、经验迁移、Skill Abstraction 与个性化适应）
+4.4 Memory 与 Experience（记忆层次：Working、Episodic、Semantic、Procedural Memory；记忆机制：Write、Retrieve、Consolidate、Forget；经验反思、经验迁移、Skill Abstraction 与个性化适应）
 
-4.5 多 Agent 协同（任务分解与角色分工、Dynamic Delegation；协同推理、知识共享、Negotiation、Arbitration；Collective Intelligence、Multi-Agent Scaling、协调成本与能力边界）
+4.5 Multi Agent（任务分解与角色分工、Dynamic Delegation；协同推理、知识共享、Negotiation、Arbitration；Collective Intelligence、Multi-Agent Scaling、协调成本与能力边界）
 
-4.6 RSI 与自我进化（反馈改进：Self-Rewarding、Self-Refine、Reflexion；能力进化：Memory/Skill Evolution；进化搜索：AlphaEvolve；自我修改：Darwin Gödel Machine、Harness Evolution；Recursive Self-Improvement、能力增长与验证边界）
+4.6 RSI 自我进化（反馈改进：Self-Rewarding、Self-Refine、Reflexion；能力进化：Memory/Skill Evolution；进化搜索：AlphaEvolve；自我修改：Darwin Gödel Machine、Harness Evolution；Recursive Self-Improvement、能力增长与验证边界）
 
 ### 第 5 章　数据工程与模型评估
 
-5.1 数据流水线与质量控制（数据获取、解析与清洗；质量判定：正确性、多样性、难度与信息密度；数据过滤、去重、污染检测与 Data Utility）
+5.1 数据流水线 Pipeline（数据获取、解析与清洗；质量判定：正确性、多样性、难度与信息密度；数据过滤、去重、污染检测与 Data Utility）
 
-5.2 数据配比与训练喂入（数据配比：Domain Mixing、DoReMi、RegMix；动态配比：Curriculum、Annealing、Adaptive Mixing；训练喂入：Sampling、Shuffle、Sequence Packing、Batch Construction、Token Budget）
+5.2 训练数据（数据配比：Domain Mixing、DoReMi、RegMix；动态配比：Curriculum、Annealing、Adaptive Mixing；训练喂入：Sampling、Shuffle、Sequence Packing、Batch Construction、Token Budget）
 
-5.3 数据蒸馏（教师学生机制、Teacher Generation；指令、推理、多模态与 Agent 轨迹蒸馏；数据筛选、难度匹配、多教师融合、真实与合成数据配比）
+5.3 合成与蒸馏（教师学生机制、Teacher Generation；指令、推理、多模态与 Agent 轨迹蒸馏；数据筛选、难度匹配、多教师融合、真实与合成数据配比）
 
-5.4 后训练数据与自我对话（后训练数据：Instruction、Preference Pair、CoT、Rejection Sampling、Verifiable Task；自我生成与自举学习：Self-Instruct、Self-Dialogue、STaR；自我博弈：Self-Play、Absolute Zero；自我评价、数据反馈闭环与 Model Collapse）
+5.4 多模态数据（图文、视频、音频与交错文档；时空采样、跨模态对齐与数据合成；物理世界数据：Observation-Action Trajectory、Teleoperation、Simulation Data）
 
-5.5 多模态数据工程（图文、视频、音频与交错文档；时空采样、跨模态对齐与数据合成；物理世界数据：Observation-Action Trajectory、Teleoperation、Simulation Data）
-
-5.6 模型评测（评价机制：规则验证、Human Evaluation、LLM-as-Judge；评价方法：Pass\@k、Pass^k、Pairwise Comparison、Arena/Elo；代表性评测：GPQA、HLE、SWE-bench、τ²-bench、MMMU、Video-MME、MMAU；评测可信度、质量与性能成本联合评价）
+5.5 模型评测（评价机制：规则验证、Human Evaluation、LLM-as-Judge；评价方法：Pass\@k、Pass^k、Pairwise Comparison、Arena/Elo；代表性评测：GPQA、HLE、SWE-bench、τ²-bench、MMMU、Video-MME、MMAU；评测可信度、质量与性能成本联合评价）
 
 ## 第二篇　计算硬件
 

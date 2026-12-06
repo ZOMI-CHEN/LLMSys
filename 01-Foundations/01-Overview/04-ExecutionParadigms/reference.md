@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.4 大模型执行范式
+# 1.4 大模型计算范式
 
 **大纲范围**　Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比
 

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "language",
+  "name": "LLMSys-500B-A40",
+  "layers": 64,
+  "hidden_size": 6144,
+  "vocab_size": 131072,
+  "tie_embeddings": true,
+  "attention": {
+    "type": "mla",
+    "query_heads": 48,
+    "q_rank": 1536,
+    "kv_rank": 512,
+    "rope_dim": 64,
+    "nope_dim": 128,
+    "value_dim": 128
+  },
+  "ffn": {
+    "type": "moe",
+    "expert_intermediate_size": 3264,
+    "routed_experts": 128,
+    "shared_experts": 1,
+    "top_k": 8
+  },
+  "context_length": 131072,
+  "extended_context_target": 1048576,
+  "ngram_config": "llmsys-ngram.yaml",
+  "norm": "rmsnorm",
+  "bias": false,
+  "position": "rope"
+}

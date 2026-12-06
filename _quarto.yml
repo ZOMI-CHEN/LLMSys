@@ -121,9 +121,8 @@ website:
               - 01-Foundations/05-Data/01-DataPipeline/section.qmd
               - 01-Foundations/05-Data/02-DataMix/section.qmd
               - 01-Foundations/05-Data/03-DataDistillation/section.qmd
-              - 01-Foundations/05-Data/04-PostTrainData/section.qmd
-              - 01-Foundations/05-Data/05-MultimodalData/section.qmd
-              - 01-Foundations/05-Data/06-ModelEval/section.qmd
+              - 01-Foundations/05-Data/04-MultimodalData/section.qmd
+              - 01-Foundations/05-Data/05-ModelEval/section.qmd
       - section: "第二篇 计算硬件"
         contents:
           - section: "第06章 AI 芯片与计算架构"
