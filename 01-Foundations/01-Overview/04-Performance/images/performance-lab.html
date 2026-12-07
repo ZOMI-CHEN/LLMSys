@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大模型性能建模</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:2px;background:#fff;color:#1e252b;font:15px/1.55 system-ui,sans-serif}
+main{border:1px solid #dfe3e7;border-radius:18px;padding:20px 22px;background:#fff}
+h1{margin:0 0 6px;font-size:21px}
+p{margin:0}
+#note{color:#677078;font-size:13px;margin:0 0 15px}
+.controls{display:grid;gap:12px;margin:0 0 14px}
+.row{display:grid;gap:5px}
+.row label,.group-label{font-weight:600;font-size:13px}
+.slider-label{display:flex;justify-content:space-between;gap:12px}
+.slider-label output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;accent-color:#2479dc;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{border:1px solid transparent;border-radius:999px;padding:5px 12px;background:#fff;color:#55606a;font:inherit;font-size:13px;cursor:pointer}
+button[aria-pressed=true]{background:#edf3f6;border-color:#deeaef;color:#105365;font-weight:600}
+button:focus-visible{outline:2px solid #2479dc;outline-offset:2px}
+#canvas{position:relative}
+#plot{display:block;width:100%;height:300px;overflow:visible}
+.tick,.axis{font:12px system-ui,sans-serif;fill:#5c646d}
+.region{font:12px system-ui,sans-serif;font-weight:600}
+.grid{stroke:#e3e8ec;stroke-dasharray:4 4}
+.guide{stroke:#c8d0da}
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;padding:4px 0 8px;font-size:13px}
+#legend span,.tip-row span{display:inline-flex;align-items:center;gap:6px}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+#tooltip{position:absolute;pointer-events:none;background:#f5f6f7;border:1px solid #e5e8eb;border-radius:10px;padding:8px 10px;box-shadow:0 2px 6px #0002;font-size:12px;min-width:155px}
+.tip-row{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 18px;border-top:1px solid #eceef0;padding-top:11px}
+.readout{display:flex;flex-direction:column;gap:1px}
+.readout span{font-size:12px;color:#667078}
+.readout strong{font-size:17px;font-variant-numeric:tabular-nums}
+#footnote{margin-top:10px;color:#68717a;font-size:12px}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1 id="title"></h1>
+<p id="note"></p>
+<div class="controls" id="controls"></div>
+<div id="canvas">
+<svg id="plot" role="img" aria-labelledby="title"></svg>
+<div id="tooltip" hidden aria-hidden="true"></div>
+</div>
+<div id="legend"></div>
+<div id="results" aria-live="polite"></div>
+<p id="footnote"></p>
+</main>
+<script id="data" type="application/json">{"cache":[{"context_k":1,"full_gqa_gib":0.25,"hybrid_gib":0.25439453125,"dsa_gib":0.0556640625,"compressed_gib":0.01305389404296875,"dsa_main_read_mib":54.0,"dsa_index_read_mib":3.0},{"context_k":2,"full_gqa_gib":0.5,"hybrid_gib":0.31689453125,"dsa_gib":0.111328125,"compressed_gib":0.0202484130859375,"dsa_main_read_mib":108.0,"dsa_index_read_mib":6.0},{"context_k":4,"full_gqa_gib":1.0,"hybrid_gib":0.44189453125,"dsa_gib":0.22265625,"compressed_gib":0.034637451171875,"dsa_main_read_mib":108.0,"dsa_index_read_mib":12.0},{"context_k":8,"full_gqa_gib":2.0,"hybrid_gib":0.69189453125,"dsa_gib":0.4453125,"compressed_gib":0.06341552734375,"dsa_main_read_mib":108.0,"dsa_index_read_mib":24.0},{"context_k":16,"full_gqa_gib":4.0,"hybrid_gib":1.19189453125,"dsa_gib":0.890625,"compressed_gib":0.1209716796875,"dsa_main_read_mib":108.0,"dsa_index_read_mib":48.0},{"context_k":32,"full_gqa_gib":8.0,"hybrid_gib":2.19189453125,"dsa_gib":1.78125,"compressed_gib":0.236083984375,"dsa_main_read_mib":108.0,"dsa_index_read_mib":96.0},{"context_k":64,"full_gqa_gib":16.0,"hybrid_gib":4.19189453125,"dsa_gib":3.5625,"compressed_gib":0.46630859375,"dsa_main_read_mib":108.0,"dsa_index_read_mib":192.0},{"context_k":128,"full_gqa_gib":32.0,"hybrid_gib":8.19189453125,"dsa_gib":7.125,"compressed_gib":0.9267578125,"dsa_main_read_mib":108.0,"dsa_index_read_mib":384.0},{"context_k":256,"full_gqa_gib":64.0,"hybrid_gib":16.19189453125,"dsa_gib":14.25,"compressed_gib":1.84765625,"dsa_main_read_mib":108.0,"dsa_index_read_mib":768.0}],"roofline":{"gemm":{"bf16":[{"batch":1,"flops":75497472,"bytes":75522048},{"batch":4,"flops":301989888,"bytes":75595776},{"batch":8,"flops":603979776,"bytes":75694080},{"batch":16,"flops":1207959552,"bytes":75890688},{"batch":32,"flops":2415919104,"bytes":76283904},{"batch":64,"flops":4831838208,"bytes":77070336},{"batch":128,"flops":9663676416,"bytes":78643200},{"batch":256,"flops":19327352832,"bytes":81788928},{"batch":512,"flops":38654705664,"bytes":88080384},{"batch":1024,"flops":77309411328,"bytes":100663296}],"fp8":[{"batch":1,"flops":75497472,"bytes":37773312},{"batch":4,"flops":301989888,"bytes":37847040},{"batch":8,"flops":603979776,"bytes":37945344},{"batch":16,"flops":1207959552,"bytes":38141952},{"batch":32,"flops":2415919104,"bytes":38535168},{"batch":64,"flops":4831838208,"bytes":39321600},{"batch":128,"flops":9663676416,"bytes":40894464},{"batch":256,"flops":19327352832,"bytes":44040192},{"batch":512,"flops":38654705664,"bytes":50331648},{"batch":1024,"flops":77309411328,"bytes":62914560}],"int4":[{"batch":1,"flops":75497472,"bytes":18898944.0},{"batch":4,"flops":301989888,"bytes":18972672.0},{"batch":8,"flops":603979776,"bytes":19070976.0},{"batch":16,"flops":1207959552,"bytes":19267584.0},{"batch":32,"flops":2415919104,"bytes":19660800.0},{"batch":64,"flops":4831838208,"bytes":20447232.0},{"batch":128,"flops":9663676416,"bytes":22020096.0},{"batch":256,"flops":19327352832,"bytes":25165824.0},{"batch":512,"flops":38654705664,"bytes":31457280.0},{"batch":1024,"flops":77309411328,"bytes":44040192.0}]},"dense":{"bf16":[{"batch":1,"flops":102430804992.0,"bytes":98727362560.0},{"batch":4,"flops":409723219968.0,"bytes":101563863040.0},{"batch":8,"flops":819446439936.0,"bytes":105345863680.0},{"batch":16,"flops":1638892879872.0,"bytes":112909864960.0},{"batch":32,"flops":3277785759744.0,"bytes":128037867519.99998},{"batch":64,"flops":6555571519488.0,"bytes":158293872640.00003},{"batch":128,"flops":13111143038976.0,"bytes":218805882880.0},{"batch":256,"flops":26222286077952.0,"bytes":339829903360.0},{"batch":512,"flops":52444572155904.0,"bytes":581877944320.0},{"batch":1024,"flops":104889144311808.0,"bytes":1065974026240.0}],"fp8":[{"batch":1,"flops":102430804992.0,"bytes":49836425216.0},{"batch":4,"flops":409723219968.0,"bytes":52672907263.99999},{"batch":8,"flops":819446439936.0,"bytes":56454883328.0},{"batch":16,"flops":1638892879872.0,"bytes":64018835456.00001},{"batch":32,"flops":3277785759744.0,"bytes":79146739712.0},{"batch":64,"flops":6555571519488.0,"bytes":109402548224.0},{"batch":128,"flops":13111143038976.0,"bytes":169914165248.0},{"batch":256,"flops":26222286077952.0,"bytes":290937399295.99994},{"batch":512,"flops":52444572155904.0,"bytes":532983867392.0},{"batch":1024,"flops":104889144311808.0,"bytes":1017076803583.9999}],"int4":[{"batch":1,"flops":102430804992.0,"bytes":25390956544.0},{"batch":4,"flops":409723219968.0,"bytes":28227429376.0},{"batch":8,"flops":819446439936.0,"bytes":32009393152.0},{"batch":16,"flops":1638892879872.0,"bytes":39573320704.0},{"batch":32,"flops":3277785759744.0,"bytes":54701175808.0},{"batch":64,"flops":6555571519488.0,"bytes":84956886016.0},{"batch":128,"flops":13111143038976.0,"bytes":145468306432.0},{"batch":256,"flops":26222286077952.0,"bytes":266491147264.0},{"batch":512,"flops":52444572155904.0,"bytes":508536828928.0},{"batch":1024,"flops":104889144311808.0,"bytes":992628192255.9999}]},"moe":{"bf16":[{"batch":1,"flops":91564376064.0,"bytes":77208714240.0},{"batch":4,"flops":366257504256.0,"bytes":240287299584.00003},{"batch":8,"flops":732515008512.0,"bytes":414083751898.5001},{"batch":16,"flops":1465030017024.0,"bytes":652394523806.9409},{"batch":32,"flops":2930060034048.0,"bytes":880615662766.0826},{"batch":64,"flops":5860120068096.0,"bytes":994176743147.3555},{"batch":128,"flops":11720240136192.0,"bytes":1018630351204.3507},{"batch":256,"flops":23440480272384.0,"bytes":1036610791135.236},{"batch":512,"flops":46880960544768.0,"bytes":1072062425087.9955},{"batch":1024,"flops":93761921089536.0,"bytes":1142965561344.0}],"fp8":[{"batch":1,"flops":91564376064.0,"bytes":38673592320.00001},{"batch":4,"flops":366257504256.0,"bytes":120420590592.00002},{"batch":8,"flops":732515008512.0,"bytes":207595757549.25003},{"batch":16,"flops":1465030017024.0,"bytes":327305025103.4704},{"batch":32,"flops":2930060034048.0,"bytes":442523357783.0413},{"batch":64,"flops":5860120068096.0,"bytes":501519424373.6778},{"batch":128,"flops":11720240136192.0,"bytes":518177281202.1753},{"batch":256,"flops":23440480272384.0,"bytes":536029606767.61804},{"batch":512,"flops":46880960544768.0,"bytes":571479634943.9978},{"batch":1024,"flops":93761921089536.0,"bytes":642379625472.0}],"int4":[{"batch":1,"flops":91564376064.0,"bytes":19406031360.0},{"batch":4,"flops":366257504256.0,"bytes":60487236096.0},{"batch":8,"flops":732515008512.0,"bytes":104351760374.62502},{"batch":16,"flops":1465030017024.0,"bytes":164760275751.7352},{"batch":32,"flops":2930060034048.0,"bytes":223477205291.5207},{"batch":64,"flops":5860120068096.0,"bytes":255190764986.8389},{"batch":128,"flops":11720240136192.0,"bytes":267950746201.08768},{"batch":256,"flops":23440480272384.0,"bytes":285739014583.809},{"batch":512,"flops":46880960544768.0,"bytes":321188239871.9989},{"batch":1024,"flops":93761921089536.0,"bytes":392086657535.99994}]}},"quality":{"1.2":[{"extra_pct":0,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":96.45061728395062},{"extra_pct":10,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":106.0956790123457},{"extra_pct":20,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":115.74074074074075},{"extra_pct":30,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":125.38580246913583},{"extra_pct":40,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":135.03086419753086},{"extra_pct":50,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":144.67592592592592},{"extra_pct":60,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":154.32098765432102},{"extra_pct":70,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":163.96604938271605},{"extra_pct":80,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":173.61111111111111},{"extra_pct":90,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":183.25617283950618},{"extra_pct":100,"speed":1.2,"fp8_days":115.74074074074075,"low_precision_days":192.90123456790124}],"1.6":[{"extra_pct":0,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":72.33796296296296},{"extra_pct":10,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":79.57175925925927},{"extra_pct":20,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":86.80555555555554},{"extra_pct":30,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":94.03935185185186},{"extra_pct":40,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":101.27314814814814},{"extra_pct":50,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":108.50694444444444},{"extra_pct":60,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":115.74074074074076},{"extra_pct":70,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":122.97453703703704},{"extra_pct":80,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":130.20833333333334},{"extra_pct":90,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":137.44212962962962},{"extra_pct":100,"speed":1.6,"fp8_days":115.74074074074075,"low_precision_days":144.67592592592592}],"2.0":[{"extra_pct":0,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":57.870370370370374},{"extra_pct":10,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":63.65740740740742},{"extra_pct":20,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":69.44444444444444},{"extra_pct":30,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":75.2314814814815},{"extra_pct":40,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":81.01851851851852},{"extra_pct":50,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":86.80555555555556},{"extra_pct":60,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":92.59259259259261},{"extra_pct":70,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":98.37962962962963},{"extra_pct":80,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":104.16666666666667},{"extra_pct":90,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":109.95370370370371},{"extra_pct":100,"speed":2.0,"fp8_days":115.74074074074075,"low_precision_days":115.74074074074075}]},"serving":{"8":[{"rate":4,"slots":8,"p99_ttft_ms":37.32349304313942,"p99_tpot_ms":12.420285714286296,"p99_itl_ms":20.192000000001542,"median_user_tok_s":130.3899225597701,"output_tok_s":81.95605050411783,"completed_req_s":4.077415447966061,"goodput_req_s":4.077415447966061,"attainment_pct":100.0,"goodput_tok_s":81.95605050411783,"peak_history_tokens":6193,"peak_gqa_gib":0.37799072265625},{"rate":8,"slots":8,"p99_ttft_ms":41.46897105785641,"p99_tpot_ms":14.75257142857167,"p99_itl_ms":26.884000000000796,"median_user_tok_s":116.46143573657959,"output_tok_s":163.36929676025633,"completed_req_s":8.127825709465489,"goodput_req_s":8.127825709465489,"attainment_pct":100.0,"goodput_tok_s":163.36929676025633,"peak_history_tokens":9265,"peak_gqa_gib":0.56549072265625},{"rate":12,"slots":8,"p99_ttft_ms":46.2836370577957,"p99_tpot_ms":16.961428571429238,"p99_itl_ms":29.88400000000091,"median_user_tok_s":99.08576864133232,"output_tok_s":244.18136299795924,"completed_req_s":12.148326517311405,"goodput_req_s":12.148326517311405,"attainment_pct":100.0,"goodput_tok_s":244.18136299795924,"peak_history_tokens":11348,"peak_gqa_gib":0.692626953125},{"rate":16,"slots":8,"p99_ttft_ms":129.5644054491163,"p99_tpot_ms":18.5025714285714,"p99_itl_ms":30.63400000000094,"median_user_tok_s":84.91346210644136,"output_tok_s":324.485430066383,"completed_req_s":16.14355373464592,"goodput_req_s":16.14355373464592,"attainment_pct":100.0,"goodput_tok_s":324.485430066383,"peak_history_tokens":11375,"peak_gqa_gib":0.69427490234375},{"rate":20,"slots":8,"p99_ttft_ms":277.79344189038204,"p99_tpot_ms":20.583428571428424,"p99_itl_ms":35.826000000000136,"median_user_tok_s":69.34254321605968,"output_tok_s":404.1724371588982,"completed_req_s":20.108081450691454,"goodput_req_s":19.521595741712954,"attainment_pct":97.08333333333333,"goodput_tok_s":394.1183964335525,"peak_history_tokens":12955,"peak_gqa_gib":0.79071044921875},{"rate":24,"slots":8,"p99_ttft_ms":727.3441794254065,"p99_tpot_ms":20.023142857142876,"p99_itl_ms":37.32599999999975,"median_user_tok_s":64.3864182043251,"output_tok_s":460.3762379382598,"completed_req_s":22.904290444689543,"goodput_req_s":10.593234330668913,"attainment_pct":46.25,"goodput_tok_s":209.19251939483115,"peak_history_tokens":12964,"peak_gqa_gib":0.791259765625},{"rate":32,"slots":8,"p99_ttft_ms":2089.9119232122334,"p99_tpot_ms":18.560285714285726,"p99_itl_ms":39.374000000000024,"median_user_tok_s":64.08692668042198,"output_tok_s":502.2947643385751,"completed_req_s":24.989789270575873,"goodput_req_s":6.455695561565435,"attainment_pct":25.833333333333332,"goodput_tok_s":129.1139112313087,"peak_history_tokens":12953,"peak_gqa_gib":0.79058837890625},{"rate":40,"slots":8,"p99_ttft_ms":3507.4146284862522,"p99_tpot_ms":18.824000000000648,"p99_itl_ms":33.98000000000012,"median_user_tok_s":63.32663880294609,"output_tok_s":501.2356113594382,"completed_req_s":24.937095092509367,"goodput_req_s":1.9741866948236582,"attainment_pct":7.916666666666667,"goodput_tok_s":40.73058865109863,"peak_history_tokens":12966,"peak_gqa_gib":0.7913818359375},{"rate":56,"slots":8,"p99_ttft_ms":5245.696550555915,"p99_tpot_ms":21.329428571428593,"p99_itl_ms":33.980000000000565,"median_user_tok_s":62.134442364091626,"output_tok_s":496.6330338674337,"completed_req_s":24.708111137683268,"goodput_req_s":1.441306483031524,"attainment_pct":5.833333333333333,"goodput_tok_s":29.649733365219923,"peak_history_tokens":12951,"peak_gqa_gib":0.79046630859375},{"rate":72,"slots":8,"p99_ttft_ms":6122.740854761019,"p99_tpot_ms":21.329428571428593,"p99_itl_ms":33.980000000000565,"median_user_tok_s":62.644992846345964,"output_tok_s":499.277521364954,"completed_req_s":24.839677679848457,"goodput_req_s":1.3454825409917914,"attainment_pct":5.416666666666667,"goodput_tok_s":26.495656191838354,"peak_history_tokens":12946,"peak_gqa_gib":0.7901611328125},{"rate":96,"slots":8,"p99_ttft_ms":6839.769594916442,"p99_tpot_ms":21.329428571428593,"p99_itl_ms":41.42199999999985,"median_user_tok_s":63.665489197404725,"output_tok_s":503.8346979638324,"completed_req_s":25.066402883772756,"goodput_req_s":1.1488767988395847,"attainment_pct":4.583333333333333,"goodput_tok_s":20.888669069810632,"peak_history_tokens":12955,"peak_gqa_gib":0.79071044921875}],"16":[{"rate":4,"slots":16,"p99_ttft_ms":37.32349304313942,"p99_tpot_ms":12.420285714286296,"p99_itl_ms":20.192000000001542,"median_user_tok_s":130.3899225597701,"output_tok_s":81.95605050411783,"completed_req_s":4.077415447966061,"goodput_req_s":4.077415447966061,"attainment_pct":100.0,"goodput_tok_s":81.95605050411783,"peak_history_tokens":6193,"peak_gqa_gib":0.37799072265625},{"rate":8,"slots":16,"p99_ttft_ms":41.46897105785641,"p99_tpot_ms":14.75257142857167,"p99_itl_ms":26.884000000000796,"median_user_tok_s":116.46143573657959,"output_tok_s":163.36929676025633,"completed_req_s":8.127825709465489,"goodput_req_s":8.127825709465489,"attainment_pct":100.0,"goodput_tok_s":163.36929676025633,"peak_history_tokens":9265,"peak_gqa_gib":0.56549072265625},{"rate":12,"slots":16,"p99_ttft_ms":46.2836370577957,"p99_tpot_ms":16.961428571429238,"p99_itl_ms":29.88400000000091,"median_user_tok_s":99.08576864133232,"output_tok_s":244.18136299795924,"completed_req_s":12.148326517311405,"goodput_req_s":12.148326517311405,"attainment_pct":100.0,"goodput_tok_s":244.18136299795924,"peak_history_tokens":11348,"peak_gqa_gib":0.692626953125},{"rate":16,"slots":16,"p99_ttft_ms":51.42191957339648,"p99_tpot_ms":21.329428571428725,"p99_itl_ms":34.442000000000306,"median_user_tok_s":85.26603001363893,"output_tok_s":324.485430066383,"completed_req_s":16.14355373464592,"goodput_req_s":16.14355373464592,"attainment_pct":100.0,"goodput_tok_s":324.485430066383,"peak_history_tokens":13449,"peak_gqa_gib":0.82086181640625},{"rate":20,"slots":16,"p99_ttft_ms":59.86727543426262,"p99_tpot_ms":26.422857142857936,"p99_itl_ms":40.84599999999927,"median_user_tok_s":70.05872748982418,"output_tok_s":404.1724371588982,"completed_req_s":20.108081450691454,"goodput_req_s":20.108081450691454,"attainment_pct":100.0,"goodput_tok_s":404.1724371588982,"peak_history_tokens":18061,"peak_gqa_gib":1.10235595703125},{"rate":24,"slots":16,"p99_ttft_ms":124.69754831835988,"p99_tpot_ms":29.42079999999976,"p99_itl_ms":47.76800000000003,"median_user_tok_s":55.57029463011726,"output_tok_s":482.18850440748906,"completed_req_s":23.989477831218363,"goodput_req_s":23.989477831218363,"attainment_pct":100.0,"goodput_tok_s":482.18850440748906,"peak_history_tokens":20166,"peak_gqa_gib":1.2308349609375},{"rate":32,"slots":16,"p99_ttft_ms":775.337009377389,"p99_tpot_ms":31.80457142857104,"p99_itl_ms":52.38400000000043,"median_user_tok_s":41.097848616968285,"output_tok_s":587.4385671535141,"completed_req_s":29.22579936087135,"goodput_req_s":14.247577188424783,"attainment_pct":48.75,"goodput_tok_s":283.4902538004521,"peak_history_tokens":22400,"peak_gqa_gib":1.3671875},{"rate":40,"slots":16,"p99_ttft_ms":1703.8356028455653,"p99_tpot_ms":33.48171428571397,"p99_itl_ms":52.26799999999976,"median_user_tok_s":38.75920531126173,"output_tok_s":617.7316316965243,"completed_req_s":30.732916999827083,"goodput_req_s":11.780951516600382,"attainment_pct":38.333333333333336,"goodput_tok_s":231.52130806536402,"peak_history_tokens":22410,"peak_gqa_gib":1.3677978515625},{"rate":56,"slots":16,"p99_ttft_ms":3270.971956121258,"p99_tpot_ms":32.945999999999664,"p99_itl_ms":53.133999999999126,"median_user_tok_s":38.415102623202706,"output_tok_s":619.4614571635266,"completed_req_s":30.818977968334654,"goodput_req_s":3.2103102050348595,"attainment_pct":10.416666666666666,"goodput_tok_s":67.80175153033623,"peak_history_tokens":22402,"peak_gqa_gib":1.3673095703125},{"rate":72,"slots":16,"p99_ttft_ms":4073.682854760971,"p99_tpot_ms":33.05314285714265,"p99_itl_ms":53.88400000000048,"median_user_tok_s":39.07914409110773,"output_tok_s":627.4745571807044,"completed_req_s":31.217639660731564,"goodput_req_s":2.7315434703140116,"attainment_pct":8.75,"goodput_tok_s":56.19175138931681,"peak_history_tokens":22423,"peak_gqa_gib":1.36859130859375},{"rate":96,"slots":16,"p99_ttft_ms":4857.909357391666,"p99_tpot_ms":31.80457142857142,"p99_itl_ms":59.71000000000038,"median_user_tok_s":39.22227825404832,"output_tok_s":628.7333616865859,"completed_req_s":31.280266750576413,"goodput_req_s":2.737023340675436,"attainment_pct":8.75,"goodput_tok_s":56.304480151037545,"peak_history_tokens":21881,"peak_gqa_gib":1.33551025390625}],"32":[{"rate":4,"slots":32,"p99_ttft_ms":37.32349304313942,"p99_tpot_ms":12.420285714286296,"p99_itl_ms":20.192000000001542,"median_user_tok_s":130.3899225597701,"output_tok_s":81.95605050411783,"completed_req_s":4.077415447966061,"goodput_req_s":4.077415447966061,"attainment_pct":100.0,"goodput_tok_s":81.95605050411783,"peak_history_tokens":6193,"peak_gqa_gib":0.37799072265625},{"rate":8,"slots":32,"p99_ttft_ms":41.46897105785641,"p99_tpot_ms":14.75257142857167,"p99_itl_ms":26.884000000000796,"median_user_tok_s":116.46143573657959,"output_tok_s":163.36929676025633,"completed_req_s":8.127825709465489,"goodput_req_s":8.127825709465489,"attainment_pct":100.0,"goodput_tok_s":163.36929676025633,"peak_history_tokens":9265,"peak_gqa_gib":0.56549072265625},{"rate":12,"slots":32,"p99_ttft_ms":46.2836370577957,"p99_tpot_ms":16.961428571429238,"p99_itl_ms":29.88400000000091,"median_user_tok_s":99.08576864133232,"output_tok_s":244.18136299795924,"completed_req_s":12.148326517311405,"goodput_req_s":12.148326517311405,"attainment_pct":100.0,"goodput_tok_s":244.18136299795924,"peak_history_tokens":11348,"peak_gqa_gib":0.692626953125},{"rate":16,"slots":32,"p99_ttft_ms":51.42191957339648,"p99_tpot_ms":21.329428571428725,"p99_itl_ms":34.442000000000306,"median_user_tok_s":85.26603001363893,"output_tok_s":324.485430066383,"completed_req_s":16.14355373464592,"goodput_req_s":16.14355373464592,"attainment_pct":100.0,"goodput_tok_s":324.485430066383,"peak_history_tokens":13449,"peak_gqa_gib":0.82086181640625},{"rate":20,"slots":32,"p99_ttft_ms":53.542983454462956,"p99_tpot_ms":26.46399999999957,"p99_itl_ms":44.479999999999855,"median_user_tok_s":70.05872748982418,"output_tok_s":404.1724371588982,"completed_req_s":20.108081450691454,"goodput_req_s":20.108081450691454,"attainment_pct":100.0,"goodput_tok_s":404.1724371588982,"peak_history_tokens":18582,"peak_gqa_gib":1.1341552734375},{"rate":24,"slots":32,"p99_ttft_ms":59.97774965496738,"p99_tpot_ms":31.574666666666396,"p99_itl_ms":51.17200000000022,"median_user_tok_s":55.891102497070264,"output_tok_s":482.18850440748855,"completed_req_s":23.989477831218338,"goodput_req_s":23.989477831218338,"attainment_pct":100.0,"goodput_tok_s":482.18850440748855,"peak_history_tokens":23299,"peak_gqa_gib":1.42205810546875},{"rate":32,"slots":32,"p99_ttft_ms":195.12583209085756,"p99_tpot_ms":48.95142857142863,"p99_itl_ms":78.57599999999998,"median_user_tok_s":28.77958129820588,"output_tok_s":625.8495705067168,"completed_req_s":31.13679455257297,"goodput_req_s":31.13679455257297,"attainment_pct":100.0,"goodput_tok_s":625.8495705067168,"peak_history_tokens":38460,"peak_gqa_gib":2.347412109375},{"rate":40,"slots":32,"p99_ttft_ms":831.7788075019558,"p99_tpot_ms":53.232857142857085,"p99_itl_ms":86.97,"median_user_tok_s":25.37123850928413,"output_tok_s":685.1088950835469,"completed_req_s":34.08501965589786,"goodput_req_s":17.61059348888056,"attainment_pct":51.666666666666664,"goodput_tok_s":349.93953513388465,"peak_history_tokens":38540,"peak_gqa_gib":2.352294921875},{"rate":56,"slots":32,"p99_ttft_ms":2121.693148215682,"p99_tpot_ms":57.96342857142859,"p99_itl_ms":88.67200000000075,"median_user_tok_s":22.68980017849309,"output_tok_s":713.7774119696351,"completed_req_s":35.51131402834005,"goodput_req_s":10.5054304000506,"attainment_pct":29.583333333333332,"goodput_tok_s":198.8633585587043,"peak_history_tokens":38510,"peak_gqa_gib":2.3504638671875},{"rate":72,"slots":32,"p99_ttft_ms":2975.451539321255,"p99_tpot_ms":58.227142857142816,"p99_itl_ms":87.34399999999987,"median_user_tok_s":22.607930259056744,"output_tok_s":717.3275671380734,"completed_req_s":35.68793866358574,"goodput_req_s":6.9888879882855415,"attainment_pct":19.583333333333332,"goodput_tok_s":139.1829607879844,"peak_history_tokens":38512,"peak_gqa_gib":2.3505859375},{"rate":96,"slots":32,"p99_ttft_ms":3739.9935546859087,"p99_tpot_ms":58.84114285714286,"p99_itl_ms":94.61400000000042,"median_user_tok_s":22.83148741985043,"output_tok_s":721.5541586552174,"completed_req_s":35.89821684851828,"goodput_req_s":5.83346023788422,"attainment_pct":16.25,"goodput_tok_s":116.07090114354244,"peak_history_tokens":38961,"peak_gqa_gib":2.37799072265625}]}}</script>
+<script>
+const el=id=>document.getElementById(id)
+const data=JSON.parse(el('data').textContent)
+const requested=new URLSearchParams(location.search).get('view')
+const view=Object.hasOwn(data,requested)?requested:'roofline'
+const state={model:'gemm',dtype:'fp8',peak:1,bw:2,index:0,slots:16}
+const colors=['#4d92ed','#62ba76','#ec8756','#9375c5']
+const fmt=new Intl.NumberFormat('zh-Hans',{maximumFractionDigits:3})
+const num=(n,unit='')=>fmt.format(n)+(unit?' '+unit:'')
+const append=(parent,tag,text,className)=>{
+  const node=document.createElement(tag)
+  if(text)node.textContent=text
+  if(className)node.className=className
+  parent.append(node)
+  return node
+}
+const heading=(title,note)=>{
+  el('title').textContent=title
+  el('note').textContent=note
+  document.title=title+' · LLMSys'
+}
+function chips(label,key,values){
+  const row=append(el('controls'),'div','','row')
+  const title=append(row,'span',label,'group-label')
+  title.id='group-'+key
+  const group=append(row,'div','','chips')
+  group.setAttribute('role','group')
+  group.setAttribute('aria-labelledby',title.id)
+  const buttons=values.map(([value,name])=>{
+    const button=append(group,'button',name)
+    button.type='button'
+    button.setAttribute('aria-pressed',String(state[key]===value))
+    button.onclick=()=>{
+      state[key]=value
+      buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)))
+      render()
+    }
+    return button
+  })
+}
+function range(key,label,min,max,step,read,changed){
+  const row=append(el('controls'),'div','','row')
+  const top=append(row,'label','','slider-label')
+  append(top,'span',label)
+  const value=append(top,'output')
+  const input=append(row,'input')
+  input.type='range'
+  input.id='input-'+key
+  top.htmlFor=input.id
+  Object.assign(input,{min,max,step,value:state[key]})
+  input.oninput=()=>{
+    state[key]=Number(input.value)
+    sync()
+    changed?.()
+    render()
+  }
+  function sync(){
+    value.textContent=read(state[key])
+    input.setAttribute('aria-valuetext',value.textContent)
+    input.value=state[key]
+  }
+  sync()
+  return sync
+}
+const roofRows=()=>data.roofline[state.model][state.dtype]
+const cases={
+  roofline(){
+    heading('低精度计算 Roofline 仿真','先选工作负载，再调硬件预算。图中圆点表示当前 Batch 的工作点。')
+    chips('模型或算子','model',[['gemm','方阵 GEMM'],['dense','LLMSys-50B Dense'],['moe','LLMSys-500B-A40 MoE']])
+    chips('假设峰值算力','peak',[[.5,'0.5 PFLOP/s'],[1,'1 PFLOP/s'],[2,'2 PFLOP/s'],[4,'4 PFLOP/s'],[8,'8 PFLOP/s']])
+    range('bw','HBM 带宽',1,12,.5,v=>num(v,'TB/s'))
+    state.index=roofRows().findIndex(r=>r.batch===32)
+    range('index','Batch',0,roofRows().length-1,1,i=>num(roofRows()[i].batch))
+    chips('权重存储精度','dtype',[['bf16','BF16'],['fp8','8 位'],['int4','4 位']])
+    return () => {
+      const {flops,bytes}=roofRows()[state.index]
+      const peak=state.peak*1000, ridge=peak/state.bw, intensity=flops/bytes
+      const top=Math.min(peak,state.bw*intensity)
+      return {log:true,x:'算术强度（FLOP/B）',y:'性能（TFLOP/s）',ridge,
+        series:[{name:'性能上界',points:[[.5,.5*state.bw],[ridge,peak],[10000,peak]]}],
+        marker:[intensity,top],
+        results:[['当前算术强度',num(intensity,'FLOP/B')],['计算与访存分界',num(ridge,'FLOP/B')],
+                 ['可达性能上界',num(top,'TFLOP/s')],['当前主要瓶颈',intensity<ridge?'HBM 带宽':'计算峰值']],
+        foot:(state.model==='gemm'?'方阵宽度 6144，输入与输出固定 BF16，权重按理想打包。':
+          '固定 8K 历史、BF16 推理状态；按整模型算子小计与逻辑权重、状态流量估算。算力与带宽是抽象聚合预算。')+
+          ' 峰值占比上界 '+num(100*top/peak,'%')+'。'}
+    }
+  },
+  cache(){
+    heading('上下文长度与推理状态容量','比较同一历史长度下的逻辑状态容量。横轴为等距上下文档位。')
+    const rows=data.cache
+    state.index=rows.findIndex(r=>r.context_k===64)
+    const sync=range('index','上下文长度',0,rows.length-1,1,i=>rows[i].context_k+'K token')
+    return ()=>{
+      const series=[['64 层全 GQA','full_gqa_gib'],['48 GDN + 16 GQA','hybrid_gib'],
+        ['MoE DSA','dsa_gib'],['V4-style','compressed_gib']]
+        .map(([name,key])=>({name,points:rows.map(r=>[r.context_k+'K',r[key]])}))
+      return category(series,'状态容量（GiB）','GiB','单序列，KV 与索引键使用 BF16；V4-style 另有压缩器状态。',sync)
+    }
+  },
+  quality(){
+    heading('达到同一质量所需的训练时间','改变低精度训练所需的额外 token，观察时间优势在哪个点消失。')
+    const rows=data.quality['1.6']
+    state.index=rows.findIndex(r=>r.extra_pct===60)
+    const sync=range('index','达到目标所需额外 token',0,rows.length-1,1,i=>num(rows[i].extra_pct,'%'))
+    return ()=>{
+      const series=[{name:'FP8 基准',points:rows.map(r=>[r.extra_pct+'%',r.fp8_days])},
+        ...Object.entries(data.quality).map(([speed,points])=>({name:'低精度吞吐 '+speed+'×',
+          points:points.map(r=>[r.extra_pct+'%',r.low_precision_days])}))]
+      return category(series,'训练时间（天）','天','FP8 基准 1T token、100,000 token/s。其余开销假设相同。',sync)
+    }
+  },
+  serving(){
+    heading('连续批处理的完成吞吐与 Goodput','固定 240 个请求的开放到达轨迹，提高负载，观察总完成率与达标率何时分开。')
+    const rates=data.serving['16'].map(r=>r.rate)
+    state.index=rates.indexOf(32)
+    chips('活跃槽位','slots',[[8,'8'],[16,'16'],[32,'32']])
+    const sync=range('index','目标到达率',0,rates.length-1,1,i=>num(rates[i],'请求/s'))
+    return ()=>{
+      const rows=data.serving[state.slots]
+      const series=[['完成请求','completed_req_s'],['满足 SLO 的请求','goodput_req_s']]
+        .map(([name,key])=>({name,points:rows.map(r=>[r.rate,r[key]])}))
+      const values=rows[state.index]
+      return {...category(series,'请求吞吐（请求/s）','请求/s',
+        'TTFT ≤ 250 ms 且 TPOT ≤ 70 ms。该轨迹从开始至排空统计；横轴为等距到达率档位。',sync),
+        extra:[['P99 TTFT',num(values.p99_ttft_ms,'ms')],['SLO 达成率',num(values.attainment_pct,'%')]]}
+    }
+  },
+}
+function category(series,y,unit,foot,sync){
+  return {series,y,unit,foot,sync,results:series.map(set=>[set.name,num(set.points[state.index][1],unit)])}
+}
+const getPlot=cases[view]()
+const plot=el('plot'),tip=el('tooltip')
+function shape(tag,attrs,text){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value))
+  if(text!=null)node.textContent=text
+  plot.append(node)
+}
+function swatch(parent,color,name){
+  const label=append(parent,'span')
+  const dot=append(label,'i')
+  dot.style.background=color
+  label.append(name)
+}
+function ceiling(max){
+  const base=10**Math.floor(Math.log10(max/4))
+  return [1,2,2.5,5,10].map(n=>n*base).find(n=>n>=max/4)
+}
+let last
+function render(){
+  const chart=getPlot(), w=plot.clientWidth
+  if(w<100)return
+  const h=300,l=64,r=w-16,t=26,b=h-43
+  const count=chart.series[0].points.length
+  const rawMax=Math.max(...chart.series.flatMap(s=>s.points.map(p=>p[1])))
+  const step=ceiling(rawMax), ymax=Math.ceil(rawMax/step)*step
+  const log=(v,min,max)=>(Math.log10(v)-Math.log10(min))/(Math.log10(max)-Math.log10(min))
+  const x=(value,i)=>l+(chart.log?log(value,.5,10000):i/(count-1))*(r-l)
+  const y=value=>b-(chart.log?log(value,.5,10000):value/ymax)*(b-t)
+  plot.replaceChildren()
+  plot.setAttribute('viewBox',[0,0,w,h].join(' '))
+  if(chart.log){
+    const ridge=x(chart.ridge)
+    shape('rect',{x:l,y:t,width:ridge-l,height:b-t,fill:'#f2f5fc'})
+    shape('rect',{x:ridge,y:t,width:r-ridge,height:b-t,fill:'#f0f8f6'})
+  }
+  shape('text',{x:l,y:15,class:'axis'},chart.y)
+  const ticks=chart.log?[1,10,100,1000,10000]:Array.from({length:Math.round(ymax/step)+1},(_,i)=>i*step)
+  for(const tick of ticks){
+    shape('line',{x1:l,y1:y(tick),x2:r,y2:y(tick),class:'grid'})
+    shape('text',{x:l-8,y:y(tick)+4,'text-anchor':'end',class:'tick'},tick>=1000?num(tick/1000)+'k':num(tick,chart.unit))
+  }
+  const xticks=chart.log?[1,10,100,1000,10000]:chart.series[0].points.map(p=>p[0])
+  xticks.forEach((value,i)=>{
+    if(!chart.log&&i%2&&i!==state.index)return
+    shape('text',{x:x(value,i),y:b+20,'text-anchor':'middle',class:'tick'},chart.log&&value>=1000?num(value/1000)+'k':value)
+  })
+  if(chart.x)shape('text',{x:(l+r)/2,y:h-5,'text-anchor':'middle',class:'axis'},chart.x)
+  if(chart.log){
+    const ridge=x(chart.ridge)
+    shape('line',{x1:ridge,x2:ridge,y1:y(chart.series[0].points[1][1]),y2:b,stroke:'#138a80','stroke-dasharray':'5 4'})
+    if(ridge-l>87)shape('text',{x:(l+ridge)/2,y:b-8,'text-anchor':'middle',class:'region',fill:'#3975d3'},'带宽受限')
+    if(r-ridge>87)shape('text',{x:(ridge+r)/2,y:b-8,'text-anchor':'middle',class:'region',fill:'#237f72'},'算力受限')
+  }else{
+    shape('line',{x1:x(0,state.index),x2:x(0,state.index),y1:t,y2:b,class:'guide'})
+  }
+  chart.series.forEach((series,j)=>{
+    const color=chart.log?'#15958b':colors[j]
+    shape('polyline',{points:series.points.map(([a,v],i)=>[x(a,i),y(v)].join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.6})
+    if(!chart.log)series.points.forEach(([a,v],i)=>shape('circle',{cx:x(a,i),cy:y(v),r:i===state.index?5.4:3.7,fill:color,stroke:'#fff','stroke-width':1.6}))
+  })
+  if(chart.marker)shape('circle',{cx:x(chart.marker[0]),cy:y(chart.marker[1]),r:6.5,fill:'#2766dd',stroke:'#fff','stroke-width':2})
+  el('legend').replaceChildren()
+  if(!chart.log)chart.series.forEach((set,j)=>swatch(el('legend'),colors[j],set.name))
+  el('results').replaceChildren()
+  for(const [name,value] of [...chart.results,...(chart.extra||[])]){
+    const cell=append(el('results'),'div','','readout')
+    append(cell,'span',name)
+    append(cell,'strong',value)
+  }
+  el('footnote').textContent=chart.foot
+  last={chart,l,r,t,b,count}
+}
+plot.addEventListener('pointermove',event=>{
+  if(!last||last.chart.log)return
+  const {l,r,t,b,count}=last
+  const rect=plot.getBoundingClientRect(), x=event.clientX-rect.left, y=event.clientY-rect.top
+  if(x<l-8||x>r+8||y<t||y>b){tip.hidden=true;return}
+  const index=Math.max(0,Math.min(count-1,Math.round((x-l)/(r-l)*(count-1))))
+  if(index!==state.index){state.index=index;last.chart.sync();render()}
+  tip.replaceChildren()
+  append(tip,'b',String(last.chart.series[0].points[index][0]))
+  last.chart.series.forEach((set,j)=>{
+    const row=append(tip,'div','','tip-row')
+    swatch(row,colors[j],set.name)
+    append(row,'strong',num(set.points[index][1],last.chart.unit))
+  })
+  tip.hidden=false
+  tip.style.left=Math.max(4,Math.min(rect.width-tip.offsetWidth-4,x+12))+'px'
+  tip.style.top=Math.max(4,Math.min(b-tip.offsetHeight,y+12))+'px'
+})
+plot.addEventListener('pointerleave',()=>{tip.hidden=true})
+render()
+new ResizeObserver(render).observe(el('canvas'))
+</script>
+</html>
