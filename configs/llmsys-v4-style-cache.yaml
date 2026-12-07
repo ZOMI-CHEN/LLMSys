@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "model_spec_version": "1.2",
+  "kind": "attention_cache",
+  "name": "V4-style SWA / CSA / HCA",
+  "swa_layers": 2,
+  "csa_layers": 23,
+  "hca_layers": 23,
+  "window": 128,
+  "kv_width": 512,
+  "csa_stride": 4,
+  "csa_top_k": 512,
+  "csa_index_width": 128,
+  "hca_stride": 128,
+  "context_target": 1048576
+}

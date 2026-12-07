@@ -27,8 +27,8 @@
 <circle cx="529.60" cy="223.18" r="4.2" fill="#2673b8" stroke="white"/>
 <circle cx="680.80" cy="214.37" r="4.2" fill="#2673b8" stroke="white"/>
 <circle cx="832.00" cy="196.73" r="4.2" fill="#2673b8" stroke="white"/>
-<circle cx="160" cy="308" r="4.6" fill="#2673b8"/>
-<text x="171.00" y="313.00" text-anchor="start">MoE DSA</text>
+<circle cx="95" cy="308" r="4.6" fill="#2673b8"/>
+<text x="106.00" y="313.00" text-anchor="start">MoE DSA</text>
 <polyline points="76.00,231.22 227.20,230.29 378.40,226.58 529.60,221.63 680.80,211.73 832.00,191.93" fill="none" stroke="#21834d" stroke-width="3"/>
 <circle cx="76.00" cy="231.22" r="4.2" fill="#21834d" stroke="white"/>
 <circle cx="227.20" cy="230.29" r="4.2" fill="#21834d" stroke="white"/>
@@ -36,8 +36,8 @@
 <circle cx="529.60" cy="221.63" r="4.2" fill="#21834d" stroke="white"/>
 <circle cx="680.80" cy="211.73" r="4.2" fill="#21834d" stroke="white"/>
 <circle cx="832.00" cy="191.93" r="4.2" fill="#21834d" stroke="white"/>
-<circle cx="396" cy="308" r="4.6" fill="#21834d"/>
-<text x="407.00" y="313.00" text-anchor="start">Dense 混合架构</text>
+<circle cx="285" cy="308" r="4.6" fill="#21834d"/>
+<text x="296.00" y="313.00" text-anchor="start">Dense 混合架构</text>
 <polyline points="76.00,230.76 227.20,227.05 378.40,212.20 529.60,192.40 680.80,152.80 832.00,73.60" fill="none" stroke="#b95024" stroke-width="3"/>
 <circle cx="76.00" cy="230.76" r="4.2" fill="#b95024" stroke="white"/>
 <circle cx="227.20" cy="227.05" r="4.2" fill="#b95024" stroke="white"/>
@@ -45,6 +45,15 @@
 <circle cx="529.60" cy="192.40" r="4.2" fill="#b95024" stroke="white"/>
 <circle cx="680.80" cy="152.80" r="4.2" fill="#b95024" stroke="white"/>
 <circle cx="832.00" cy="73.60" r="4.2" fill="#b95024" stroke="white"/>
-<circle cx="632" cy="308" r="4.6" fill="#b95024"/>
-<text x="643.00" y="313.00" text-anchor="start">Dense 全 Gated GQA</text>
+<circle cx="475" cy="308" r="4.6" fill="#b95024"/>
+<text x="486.00" y="313.00" text-anchor="start">Dense 全 Gated GQA</text>
+<polyline points="76.00,231.95 227.20,231.84 378.40,231.42 529.60,230.85 680.80,229.71 832.00,227.43" fill="none" stroke="#805ac1" stroke-width="3"/>
+<circle cx="76.00" cy="231.95" r="4.2" fill="#805ac1" stroke="white"/>
+<circle cx="227.20" cy="231.84" r="4.2" fill="#805ac1" stroke="white"/>
+<circle cx="378.40" cy="231.42" r="4.2" fill="#805ac1" stroke="white"/>
+<circle cx="529.60" cy="230.85" r="4.2" fill="#805ac1" stroke="white"/>
+<circle cx="680.80" cy="229.71" r="4.2" fill="#805ac1" stroke="white"/>
+<circle cx="832.00" cy="227.43" r="4.2" fill="#805ac1" stroke="white"/>
+<circle cx="665" cy="308" r="4.6" fill="#805ac1"/>
+<text x="676.00" y="313.00" text-anchor="start">V4-style</text>
 </g></svg>

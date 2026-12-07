@@ -56,5 +56,15 @@
     "params": null
   },
   "video_generator_config": "llmsys-video.yaml",
+  "position_interface": {
+    "shape": "[B,S,3]",
+    "axes": ["temporal", "height", "width"],
+    "text": "shared_contiguous_position_on_all_axes",
+    "vision": "merged_temporal_spatial_grid",
+    "audio": "temporal_position_on_all_axes",
+    "frequency_partition": "unspecified",
+    "cross_modal_time_alignment": "unspecified"
+  },
+  "mixed_input_ngram": "disabled_for_entire_sequence",
   "status": "teaching_extension"
 }

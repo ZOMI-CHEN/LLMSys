@@ -117,11 +117,11 @@ def kv_bytes(tokens: int, heads: int, width: int, bytes_per_value: int) -> int:
 
 ## LLMSys 参考大模型配置
 
-本仓库的 `configs/` 和 `scripts/` 为 1.5《参考大模型》提供张量形状与解析负载计算，语言主干和标准工作负载对应 [Model Spec V1.2](model-spec.md)。多模态、DiT 和世界模型配置用于独立教学工作负载。Codec Decoder、图像生成器和 Video VAE 全量参数仍缺少完整结构。
+本仓库的 `configs/` 和 `scripts/` 为 1.5《参考大模型》提供张量形状与解析负载计算，Backbone 和标准工作负载对应 [Model Spec V1.2](model-spec.md)。多模态、DiT 和世界模型配置用于独立教学工作负载。Codec Decoder、图像生成器和 Video VAE 全量参数仍缺少完整结构。
 
 ### 快速开始
 
-模型脚本使用标准库，配置文件采用 JSON 兼容的 YAML 1.2。运行以下命令核对主干参数、工作负载和浏览器数据。
+模型脚本使用标准库，配置文件采用 JSON 兼容的 YAML 1.2。运行以下命令核对 Backbone 参数、工作负载和浏览器数据。
 
 ```bash
 python3 scripts/verify_model_params.py
@@ -138,13 +138,14 @@ python3 scripts/build_reference_lab.py --check
 |---|---|
 | llmsys-50b.yaml | 64 层，48 GDN + 16 Gated GQA，Dense SwiGLU |
 | llmsys-500b-a40.yaml | 48 层 DSA，每四层共享一次索引，256 路由专家 + 1 共享专家，Top-16 |
+| llmsys-v4-style-cache.yaml | 独立的滑窗、CSA、HCA 逻辑容量对照 |
 | llmsys-ngram.yaml | 四张 39,062,500×512 哈希表，拼接投影后直接加到第 2 个 block 输入 |
 | llmsys-omni.yaml | Vision / Temporal / Audio Encoder、Projector、Audio Talker 教学配置 |
 | llmsys-video.yaml | 40 层 DiT、联合序列全局注意力、VAE 压缩接口 |
 | llmsys-world.yaml | 潜状态预测器、动作 Flow Head，可选 Video Dynamics |
 | reference-workloads.yaml | W01–W12 参考负载 |
 
-两个语言主干默认均配独立的 80B N-gram 表。规格的主干计入融合投影，表独立核算。`--no-ngram` 同时移除表与融合投影。
+两个 Backbone 默认均配独立的 80B N-gram 表。Backbone 参数计入融合投影，表独立核算。`--no-ngram` 同时移除表与融合投影。
 
 ### 脚本使用
 
@@ -185,8 +186,8 @@ python3 scripts/run_reference_workload.py --model moe --id W11
 
 ### 计数口径
 
-- `verify_model_params.py` 同时报出含融合投影的主干、名义激活主干及加上完整表的权重。名义激活量计入输入 Embedding 矩阵，Decode 按实际词表行访问与全词表 LM Head 估算。
-- 一次乘加计 2 FLOPs。Attention 按因果可见位置计数。DSA 的主 Attention 用选中的原始位置，Indexer 单列完整历史打分。GDN 投影和短卷积单列，递归或 chunk kernel 须依实现补计。`--seq` 在 Decode 模式指已有 context，`--output` 指一次输入一个 token 的 forward 次数。
+- `verify_model_params.py` 同时报出 Backbone 总参数、名义激活参数（均含融合投影）及加上完整表的权重。名义激活量计入输入 Embedding 矩阵，Decode 按实际词表行访问与全词表 LM Head 估算。
+- 一次乘加计 2 FLOPs。Attention 按因果可见位置计数。DSA 的主 Attention 用选中的原始位置，Indexer 单列完整历史打分。GDN 通过 `--gdn-mode` 选择逐 token 递归或分块口径，分块核心及反向另计。MLA 通过 `--mla-mode` 选择展开或潜空间实现。脚本报告各子项以及部分算子小计。`--seq` 在 Decode 模式指已有 context，`--output` 指一次输入一个 token 的 forward 次数。
 - `estimate_memory.py` 的 `language_cache_bytes` 为主 KV、Indexer key、FP32 递归状态与 BF16 短卷积状态之和。`estimate_decode_workload.py` 的读写是逻辑量，不含分片副本、分页、对齐、重复读取和工作区。权重以 GB 计，缓存以 GiB 计。
-- EP Dispatch 与 Combine 分列每层和全模型逻辑 payload。DP ring 是独立全模型复制条件下每 rank 的发送或接收量。实际流量需按拓扑、协议与分布重算。
-- W09 混合连续输入暂不开启 N-gram。W11 的 256 个条件 token 参与 DiT 的联合序列 Attention，语义主干与 Video VAE 分开计量。W10、W12 只给接口规模。扩展参数结果是已定义模块小计。
+- EP Dispatch 与 Combine 分列每层和全模型逻辑有效数据量。DP ring 是独立全模型复制条件下每 rank 的发送或接收量。实际流量需按拓扑、协议与分布重算。
+- W09 整条混合序列关闭 N-gram 和融合投影，位置接口记录时间、高度和宽度。W11 的 256 个 Backbone 条件 token 按分支做一次条件投影，每轮均参与 DiT 联合注意力。Backbone 编码与 Video VAE 分开计量。W10、W12 只给接口规模。扩展参数结果是已定义模块小计。

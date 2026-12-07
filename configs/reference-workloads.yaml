@@ -68,7 +68,8 @@
       "name": "agent",
       "turns": 10,
       "prompt_tokens_per_turn": 8192,
-      "output_tokens_per_turn": 512
+      "output_tokens_per_turn": 512,
+      "prefix_reuse_example_tokens": 4096
     },
     "W09": {
       "name": "multimodal",

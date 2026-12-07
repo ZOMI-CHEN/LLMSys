@@ -14,8 +14,12 @@ def estimate(c,b,width,height,frames,steps,batch=1,branches=1,condition_tokens=N
     linear=2*p['matrix_core_params']*N*mult; attention=4*L*d*N*N*mult
     patch=2*(p['modules']['latent_input_projection']+p['modules']['latent_output_projection'])*n*mult
     time=2*p['modules']['timestep_mlp']*mult
+    source=t.get('condition_source','backbone_hidden_features')
+    schedule=t.get('condition_projection_schedule','once_per_branch')
+    require(schedule=='once_per_branch','unsupported condition projection schedule')
     cond=2*p['modules']['condition_projector']*m*batch*branches # precomputed once per branch
-    return dict(model=c['name'],condition_backbone=b['name'],frames=frames,latent_grid=lat,patch_grid=grid,video_tokens=n,
+    return dict(model=c['name'],condition_backbone=b['name'],condition_source=source,
+                condition_projection_schedule=schedule,frames=frames,latent_grid=lat,patch_grid=grid,video_tokens=n,
                 condition_tokens=m,joint_tokens=N,steps=steps,batch=batch,cfg_branches=branches,
                 processed_joint_tokens=N*mult,dit_known_params=p['known_extension_params'],linear_flops=linear,attention_flops=attention,
                 patch_projection_flops=patch,timestep_mlp_flops=time,condition_projection_flops=cond,

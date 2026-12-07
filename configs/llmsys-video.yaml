@@ -12,6 +12,8 @@
     "intermediate_size": 18432,
     "heads": 48,
     "conditioning": "joint_sequence",
+    "condition_source": "backbone_hidden_features",
+    "condition_projection_schedule": "once_per_branch",
     "timestep": "sinusoidal_two_linear_additive",
     "attention": "global_full",
     "condition_tokens": 256

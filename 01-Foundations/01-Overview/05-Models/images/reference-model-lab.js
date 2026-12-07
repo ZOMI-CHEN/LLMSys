@@ -2,7 +2,7 @@
 
 const data = REFERENCE_MODEL_DATA;
 const titles = {cache:'上下文长度与推理状态容量', routing:'Batch 与 MoE 专家覆盖',
-  weights:'主干和条件记忆的权重容量', omni:'多模态输入如何形成 Prefill 序列',
+  weights:'Backbone和条件记忆的权重容量', omni:'多模态输入如何形成 Prefill 序列',
   video:'视频时长与 DiT 计算量'};
 const byId = id => document.getElementById(id);
 const format = (n, digits = 2) => n.toLocaleString('zh-CN', {maximumFractionDigits:digits});
@@ -93,17 +93,19 @@ function showCache() {
   const index=values.indexOf(s.context);
   const sum=record=>Object.values(record).reduce((a,b)=>a+b,0);
   const make=(name,color,key)=>({name,color,points:series[key].map(r=>r&&gib(sum(r)*s.batch))});
-  const dense=series.dense[index], moe=series.moe[index];
+  const dense=series.dense[index], moe=series.moe[index], v4=series.v4[index];
   const details = [
     ['Dense KV',dense ? format(gib(dense.main_kv_bytes*s.batch),3)+' GiB':'—'],
     ['Dense 递归 + 卷积',dense ? format(gib((dense.recurrent_state_bytes+dense.convolution_state_bytes)*s.batch),3)+' GiB':'—'],
     ['MoE 主 KV',format(gib(moe.main_kv_bytes*s.batch),3)+' GiB'],
     ['MoE 索引键',format(gib(moe.index_key_bytes*s.batch),3)+' GiB'],
+    ['V4-style 窗口 + 压缩 KV',format(gib((v4.local_kv_bytes+v4.compressed_kv_bytes)*s.batch),3)+' GiB'],
+    ['V4-style CSA 索引键',format(gib(v4.index_key_bytes*s.batch),3)+' GiB'],
   ];
   return plot({labels,values,title:'KV 与 State Cache 逻辑容量',unit:'GiB',digits:3,key:'context',
     lines:[make('Dense 混合层',colors.green,'dense'),make('MoE DSA',colors.blue,'moe'),
-      make('Dense 全 Gated GQA 对照',colors.orange,'gqa')]}) + cards(details) +
-    '<p class="note">横轴按选定上下文档位等距排列。Dense 曲线止于 256K 的设计上下文。KV 与索引键用所选精度，递归状态维持 FP32，短卷积状态维持 BF16。</p>';
+      make('Dense 全 Gated GQA 对照',colors.orange,'gqa'),make('V4-style SWA / CSA / HCA',colors.purple,'v4')]}) + cards(details) +
+    '<p class="note">横轴按选定上下文档位等距排列。Dense 曲线止于 256K 的设计上下文。KV 与索引键用所选精度，递归状态维持 FP32，短卷积状态维持 BF16。V4-style 曲线包含各层局部窗口、压缩 KV 和 CSA 索引键，压缩器工作状态另计。</p>';
 }
 
 function showRouting() {
@@ -117,7 +119,7 @@ function showRouting() {
     points:rows.map(v=>v.experts)
   }));
   return plot({labels:r.batches,values:r.batches,title:'每层路由专家并集期望',unit:'个',key:'batch',lines})+
-    cards([['主干触达权重',format(gb(current.weights))+' GB'],['历史主 KV + 索引键',
+    cards([['涉及的 Backbone 权重',format(gb(current.weights))+' GB'],['历史主 KV + 索引键',
       format(gib(current.main_kv[c]+current.index_keys[c]),3)+' GiB'],
       ['单层远端 Dispatch / Combine 各',format(mib(current.dispatch)*s.remote/100,3)+' MiB']])+
     '<p class="note">Batch 各档位等距排列。均匀独立路由，各 token 无放回选择专家。按 BF16 和唯一权重集合估算，实际设备数据搬运另计。</p>';
@@ -132,8 +134,8 @@ function showWeights() {
     return '<h2>'+['LLMSys-50B','LLMSys-500B-A40'][i]+' · '+format(gb(row.backbone+m),3)+' GB</h2>'+
       '<div class="weight-bar"><span style="background:'+colors.blue+';width:'+(100*row.backbone/max)+'%"></span>'+
       '<span style="background:'+colors.orange+';width:'+(100*m/max)+'%"></span></div>'+
-      '<p class="note">主干 '+format(gb(row.backbone),3)+' GB · 条件记忆表 '+format(gb(m),3)+' GB</p>';
-  }).join('')+legend([{name:'主干（含融合投影）',color:colors.blue},{name:'N-gram 表',color:colors.orange}])+
+      '<p class="note">Backbone '+format(gb(row.backbone),3)+' GB · 条件记忆表 '+format(gb(m),3)+' GB</p>';
+  }).join('')+legend([{name:'Backbone（含融合投影）',color:colors.blue},{name:'N-gram 表',color:colors.orange}])+
     '<p class="note">理想打包容量。量化元数据、运行时缓存和设备复制另计。</p>';
 }
 
@@ -142,12 +144,12 @@ function showOmni() {
   const o=data.omni;
   const rows=o.curves[s.space][s.time];
   const current=rows[o.frames.indexOf(s.frames)];
-  return plot({labels:o.frames,values:o.frames,title:'主干 Prefill 序列随采样帧数变化',unit:'Token',key:'frames',digits:0,
+  return plot({labels:o.frames,values:o.frames,title:'Backbone Prefill 序列随采样帧数变化',unit:'Token',key:'frames',digits:0,
     lines:[{name:'视觉 token',color:colors.green,points:rows.map(r=>r.visual_tokens)},
       {name:'加入文本',color:colors.blue,points:rows.map(r=>r.backbone_input_tokens)}]})+
     cards([['视觉 Encoder 原始 patch',format(current.raw_visual_patch_tokens,0)],
       ['每帧 patch 网格',current.spatial_patch_grid.join(' × ')],['文本 token',format(current.text_tokens,0)]])+
-    '<p class="note">合并发生在视觉编码之后，固定输入分辨率时，合并倍率改变进入语言主干的长度。</p>';
+    '<p class="note">合并发生在视觉编码之后，固定输入分辨率时，合并倍率改变进入语言Backbone的长度。</p>';
 }
 
 function showVideo() {
@@ -161,7 +163,7 @@ function showVideo() {
       make('投影与 FFN',colors.orange,'linear')]})+
     cards([['帧数',current.frames],['时空网格',current.grid.join(' × ')],
       ['视频 token',format(current.video,0)],['联合序列 token',format(current.joint,0)]])+
-    '<p class="note">时长按档位等距排列。合计另含 patch 投影、时间步 MLP 和语义条件投影。VAE、语言主干和硬件效率另计。</p>';
+    '<p class="note">时长按档位等距排列。合计另含 patch 投影、时间步 MLP 和语义条件投影。VAE、语言Backbone和硬件效率另计。</p>';
 }
 
 function controls() {
@@ -173,7 +175,7 @@ function controls() {
       selector('top','每 token Top-k',Object.keys(data.routing.curves))+
       selector('context','历史长度',pairs(data.routing.contexts,contextLabel))+
       selector('remote','远端路由比例 (%)',[0,50,87.5,100]);
-    case 'weights': return selector('dtype','主干精度',dtypes)+selector('table','表精度',dtypes)+
+    case 'weights': return selector('dtype','Backbone精度',dtypes)+selector('table','表精度',dtypes)+
       '<label class="check"><input type="checkbox" data-key="include" '+(state.weights.include?'checked':'')+'>计入 N-gram 表</label>';
     case 'omni': return selector('frames','采样帧数',data.omni.frames)+
       selector('space','空间合并',['1','2','4'])+selector('time','时间合并',['1','2','4']);

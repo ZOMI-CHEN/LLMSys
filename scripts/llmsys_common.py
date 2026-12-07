@@ -161,6 +161,19 @@ def cache_components(cfg, seq, batch, dtype, *, selected_history=False):
                 convolution_state_bytes=storage(batch*a['convolution'],gdn.get('conv_cache_dtype','bf16')))
 
 
+def compressed_cache_components(cfg, seq, batch, dtype):
+    """Capacity of the V1.2 V4-style cache comparison, excluding compressor state."""
+    require(cfg['kind']=='attention_cache' and seq>=0 and batch>0, 'invalid compressed cache input')
+    swa, csa, hca = (cfg[k] for k in ('swa_layers', 'csa_layers', 'hca_layers'))
+    width = cfg['kv_width']
+    local = (swa+csa+hca)*min(seq,cfg['window'])*width
+    csa_tokens = csa*(seq//cfg['csa_stride'])
+    hca_tokens = hca*(seq//cfg['hca_stride'])
+    return dict(local_kv_bytes=storage(batch*local,dtype),
+                compressed_kv_bytes=storage(batch*(csa_tokens+hca_tokens)*width,dtype),
+                index_key_bytes=storage(batch*csa_tokens*cfg['csa_index_width'],dtype))
+
+
 def ngram_params(cfg, d):
     tables=cfg['tables']
     require(bool(tables) and all(min(t['buckets'],t['embedding_dim'],t['order'])>0 for t in tables),
