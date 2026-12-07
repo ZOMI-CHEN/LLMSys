@@ -39,5 +39,6 @@
     "duration_seconds": 5,
     "steps": 30,
     "cfg_branches": 1
-  }
+  },
+  "status": "teaching_extension"
 }

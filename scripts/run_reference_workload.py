@@ -9,18 +9,30 @@ from estimate_multimodal_workload import estimate as omni
 
 
 def workload(wid,w,b,ngram):
-    if wid=='W01': return flops(b,'train',w['sequence_length'],tokens=w['tokens'],ngram=ngram)
-    if wid in ('W02','W03'): return flops(b,'train',w['sequence_length'],batch=w['batch'],ngram=ngram)
+    if wid=='W01':
+        result=flops(b,'train',w['sequence_length'],tokens=w['tokens'],ngram=ngram)
+        result['global_token_batch']=w['global_token_batch']
+        return result
+    if wid in ('W02','W03'):
+        return flops(b,'train',w['sequence_length'],batch=w['batch'],ngram=ngram)
     if wid=='W04':
         g=w['group_size']; p=w['prompt_tokens']; o=w['rollout_tokens']
         return {'rollout_prefill':flops(b,'prefill',p,batch=g,ngram=ngram,logits='last'),
                 'rollout_decode':flops(b,'decode',p,batch=g,output=o-1,ngram=ngram) if o>1 else None,
                 'one_policy_training_pass':flops(b,'train',p+o,batch=g,ngram=ngram),
                 'note':'One group; prefill produces first output token, then O-1 decode calls; independent prefixes, no prefix reuse; excludes reward/reference/value models and additional updates.'}
-    if wid=='W05': return [{'seq':s,'flops':flops(b,'prefill',s,batch=w['batch'],ngram=ngram,logits='last'),
-                          'memory':memory(b,s,w['batch'],'bf16','bf16',ngram)} for s in w['sequence_lengths']]
-    if wid in ('W06','W07'): return [{'batch':g,'flops':flops(b,'decode',w['context_length'],batch=g,output=w['output_tokens'],ngram=ngram),
-                                     'first_step_traffic':decode(b,g,w['context_length'],'bf16','bf16',ngram)} for g in w['batch_sizes']]
+    if wid=='W05':
+        lengths=set(w['sequence_lengths'])
+        if w['include_model_context_target']:
+            lengths.add(b['context_length'])
+        return [{'seq':s,'batch':g,'flops':flops(b,'prefill',s,batch=g,ngram=ngram,logits='last'),
+                 'memory':memory(b,s,g,'bf16','bf16',ngram)}
+                for s in sorted(lengths) if s<=b['context_length'] for g in w['batch_sizes']]
+    if wid in ('W06','W07'):
+        return [{'batch':g,'context':s,
+                 'flops':flops(b,'decode',s,batch=g,output=w['output_tokens'],ngram=ngram),
+                 'first_step_traffic':decode(b,g,s,'bf16','bf16',ngram)}
+                for s in w['context_lengths'] for g in w['batch_sizes']]
     if wid=='W08':
         p=flops(b,'prefill',w['prompt_tokens_per_turn'],ngram=ngram,logits='last'); d=flops(b,'decode',w['prompt_tokens_per_turn'],output=w['output_tokens_per_turn']-1,ngram=ngram) if w['output_tokens_per_turn']>1 else None
         return {'turns':w['turns'],'prefill_per_turn':p,'decode_per_turn':d,'total_flops':w['turns']*(p['total_flops']+(d['total_flops'] if d else 0)), 'note':'Fixed independent model-call lengths; no tool latency or persistent prefix cache.'}

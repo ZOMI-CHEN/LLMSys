@@ -4,9 +4,9 @@
   "workloads": {
     "W01": {
       "name": "pretraining",
-      "tokens": 20000000000000,
+      "tokens": 1000000000000,
       "sequence_length": 8192,
-      "batch": 1
+      "global_token_batch": 4194304
     },
     "W02": {
       "name": "long_context_training",
@@ -20,46 +20,54 @@
     },
     "W04": {
       "name": "rl",
-      "prompt_tokens": 1024,
+      "prompt_tokens": 2048,
       "rollout_tokens": 8192,
-      "group_size": 16
+      "group_size": 8
     },
     "W05": {
       "name": "prefill",
       "sequence_lengths": [
+        8192,
         32768,
-        131072,
-        1048576
+        131072
       ],
-      "batch": 1
+      "include_model_context_target": true,
+      "batch_sizes": [
+        1,
+        8
+      ]
     },
     "W06": {
       "name": "cloud_decode",
       "batch_sizes": [
         32,
-        64,
         128,
         256
       ],
-      "context_length": 8192,
-      "output_tokens": 512,
-      "note": "Decode-only benchmark: output_tokens is the number of one-token decode calls after an existing context; excludes prefill."
+      "output_tokens": 1,
+      "note": "Decode-only benchmark: output_tokens is the number of one-token decode calls after an existing context; excludes prefill.",
+      "context_lengths": [
+        8192,
+        32768
+      ]
     },
     "W07": {
       "name": "edge_decode",
       "batch_sizes": [
         1,
-        2,
         4
       ],
-      "context_length": 8192,
-      "output_tokens": 512,
-      "note": "Decode-only benchmark: output_tokens is the number of one-token decode calls after an existing context; excludes prefill."
+      "output_tokens": 1,
+      "note": "Decode-only benchmark: output_tokens is the number of one-token decode calls after an existing context; excludes prefill.",
+      "context_lengths": [
+        2048,
+        8192
+      ]
     },
     "W08": {
       "name": "agent",
-      "turns": 32,
-      "prompt_tokens_per_turn": 4096,
+      "turns": 10,
+      "prompt_tokens_per_turn": 8192,
       "output_tokens_per_turn": 512
     },
     "W09": {
@@ -89,5 +97,6 @@
       "action_horizon": 16,
       "action_dim": 32
     }
-  }
+  },
+  "model_spec_version": "1.2"
 }

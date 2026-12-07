@@ -57,59 +57,123 @@ def backbone(name):
     return cfg
 
 
+def attention_accounting(cfg):
+    """Partition matrix projections, other parameters, state, and pair costs."""
+    d, layers = cfg['hidden_size'], cfg['layers']
+    attention = cfg['attention']
+    kind = attention['type']
+    counts = dict(projections=0, extra=0, main=0, index=0, recurrent=0, convolution=0,
+                  full_pair_flops=0, sparse_pair_flops=0, index_pair_flops=0, sparse_top_k=0,
+                  convolution_flops_per_token=0, gdn_layers=0)
+
+    if kind in ('gqa', 'gdn_gqa'):
+        gated = kind == 'gdn_gqa'
+        gqa = attention['gated_gqa'] if gated else attention
+        h, k, a = (gqa[key] for key in ('query_heads', 'kv_heads', 'head_dim'))
+        require(min(h, k, a) > 0 and h % k == 0, 'invalid GQA geometry')
+        gqa_layers = layers
+        if gated:
+            pattern = attention['pattern']
+            require(bool(pattern) and set(pattern) == {'gdn', 'gated_gqa'} and layers % len(pattern) == 0,
+                    'invalid mixed-attention layer pattern')
+            repetitions = layers // len(pattern)
+            gqa_layers = repetitions * pattern.count('gated_gqa')
+            gdn_layers = layers - gqa_layers
+            gdn = attention['gdn']
+            kh, vh, kd, vd, kernel, slots = (gdn[key] for key in
+                ('key_heads', 'value_heads', 'key_dim', 'value_dim', 'conv_kernel', 'conv_cache_slots'))
+            require(min(kh, vh, kd, vd, kernel, slots) > 0 and vh % kh == 0,
+                    'invalid GDN geometry')
+            key_width, value_width = kh * kd, vh * vd
+            conv_width = 2 * key_width + value_width
+            counts['projections'] = gdn_layers * d * (2 * key_width + 3 * value_width + 2 * vh)
+            counts['extra'] = gdn_layers * (kernel * conv_width + 2 * vh + vd)
+            counts.update(gdn_layers=gdn_layers, recurrent=gdn_layers * vh * kd * vd,
+                          convolution=gdn_layers * conv_width * slots,
+                          convolution_flops_per_token=2 * gdn_layers * kernel * conv_width)
+        counts['projections'] += gqa_layers * d * ((3 if gated else 2) * h * a + 2 * k * a)
+        counts['extra'] += gqa_layers * 2 * a if gated else 0
+        counts.update(main=gqa_layers * 2 * k * a, full_pair_flops=gqa_layers * 4 * h * a)
+    elif kind in ('mla', 'dsa'):
+        h, q, r, p, n, v = (attention[key] for key in
+            ('query_heads', 'q_rank', 'kv_rank', 'rope_dim', 'nope_dim', 'value_dim'))
+        require(min(h, q, r, p, n, v) > 0 and p % 2 == 0, 'invalid latent attention geometry')
+        counts.update(projections=layers * (d*q + q*h*(n+p) + d*(r+p) + r*h*(n+v) + h*v*d),
+                      extra=layers * (q+r), main=layers * (r+p))
+        pair = layers * 2 * h * (n+p+v)
+        if kind == 'dsa':
+            idx = attention['indexer']
+            group, heads, width, limit = (idx[key] for key in ('sharing_group','query_heads','head_dim','top_k'))
+            require(min(group, heads, width, limit) > 0 and layers % group == 0, 'invalid DSA indexer geometry')
+            copies = layers // group
+            counts['projections'] += copies * (q*heads*width + d*width + d*heads)
+            counts['extra'] += copies * 2 * width
+            counts.update(index=copies*width, sparse_pair_flops=pair, index_pair_flops=2*copies*heads*width,
+                          sparse_top_k=limit)
+        else:
+            counts['full_pair_flops'] = pair
+    else:
+        raise ValueError(f'unsupported attention type: {kind}')
+    return counts
+
+
 def language_params(cfg):
-    d,L,V = (cfg[k] for k in ('hidden_size','layers','vocab_size'))
-    require(all(isinstance(x,int) and x>0 for x in (d,L,V)), 'invalid language dimensions')
-    a,f = cfg['attention'],cfg['ffn']
-    h=a['query_heads']
-    require(h>0,'query heads must be positive')
-    if a['type']=='gqa':
-        k,r=a['kv_heads'],a['head_dim']
-        require(k>0 and r>0 and h%k==0 and h*r==d,'invalid GQA geometry')
-        attn=d*h*r+2*d*k*r+h*r*d
-        attn_norm=0
-        cache_elements=2*k*r
-        score_dim=value_dim=r
-    elif a['type']=='mla':
-        q,c,r,n,v=(a[k] for k in ('q_rank','kv_rank','rope_dim','nope_dim','value_dim'))
-        require(min(q,c,r,n,v)>0 and r%2==0,'invalid MLA dimensions')
-        # q_a, q_b, kv_a (incl. shared RoPE key), kv_b, output; q/kv RMSNorm.
-        attn=d*q+q*h*(n+r)+d*(c+r)+c*h*(n+v)+h*v*d
-        attn_norm=q+c
-        cache_elements=c+r
-        score_dim=n+r; value_dim=v
-    else: raise ValueError('unsupported attention type; hybrid variants require their own accounting')
-    if f['type']=='dense':
-        require(f['intermediate_size']>0,'invalid FFN size')
-        expert=3*d*f['intermediate_size']; total_ffn=active_ffn=expert; router=0
-    elif f['type']=='moe':
-        e,s,k,m=(f[k] for k in ('routed_experts','shared_experts','top_k','expert_intermediate_size'))
-        require(e>0 and s>=0 and 0<k<=e and m>0,'invalid MoE geometry')
-        expert=3*d*m; total_ffn=(e+s)*expert; active_ffn=(k+s)*expert; router=d*e
-    else: raise ValueError('unsupported FFN type')
-    embed=V*d; head=V*d
-    norm=L*(2*d+attn_norm)+d
-    total=embed+(0 if cfg['tie_embeddings'] else head)+L*(attn+total_ffn+router)+norm
-    # Unique weights touched by one token, with full-vocabulary logits. Tied table
-    # counted once; untied input embedding counts only one selected row.
-    active=head+(0 if cfg['tie_embeddings'] else d)+L*(attn+active_ffn+router)+norm
-    matmul=head+L*(attn+active_ffn+router)
-    return dict(total_params=total,active_params_full_logits=active,matmul_params_per_token_full_logits=matmul,
-                embedding_params=embed,lm_head_params=head,additional_lm_head_params=0 if cfg['tie_embeddings'] else head,
-                attention_projection_params=L*attn,ffn_params=L*total_ffn,active_ffn_params=L*active_ffn,
-                router_params=L*router,norm_params=norm,expert_params=expert,cache_elements_per_token=L*cache_elements,
-                per_layer_attention_projection_params=attn,score_dim=score_dim,value_dim=value_dim)
+    d, layers, vocab = (cfg[key] for key in ('hidden_size','layers','vocab_size'))
+    require(min(d, layers, vocab) > 0, 'invalid language dimensions')
+    attention = attention_accounting(cfg)
+    ffn = cfg['ffn']
+    router = router_state = 0
+    if ffn['type'] == 'dense':
+        require(ffn['intermediate_size'] > 0, 'invalid FFN width')
+        expert = 3*d*ffn['intermediate_size']
+        total_ffn = active_ffn = expert
+    elif ffn['type'] == 'moe':
+        e, s, k, width = (ffn[key] for key in ('routed_experts','shared_experts','top_k','expert_intermediate_size'))
+        require(0 < k <= e and s >= 0 and width > 0, 'invalid MoE geometry')
+        expert = 3*d*width
+        total_ffn, active_ffn = (e+s)*expert, (k+s)*expert
+        router = d*e
+        router_state = e if ffn.get('correction_bias') else 0
+    else:
+        raise ValueError('unsupported FFN type')
+    embed = vocab*d
+    head_storage = 0 if cfg['tie_embeddings'] else embed
+    norm = (2*layers+1)*d
+    shared = embed + head_storage + attention['projections'] + attention['extra'] + norm + layers*(router+router_state)
+    active = shared + layers*active_ffn
+    return dict(total_params=shared+layers*total_ffn, nominal_active_params=active,
+                active_params_full_logits=active-(0 if cfg['tie_embeddings'] else embed-d),
+                matmul_params_per_token_full_logits=embed+attention['projections']+layers*(active_ffn+router),
+                embedding_params=embed, lm_head_params=embed, additional_lm_head_params=head_storage,
+                attention_projection_params=attention['projections'], attention_other_params=attention['extra'],
+                ffn_params=layers*total_ffn, active_ffn_params=layers*active_ffn, router_params=layers*router,
+                router_state_params=layers*router_state, norm_params=norm, expert_params=expert,
+                cache_elements_per_token=attention['main']+attention['index'])
+
+
+def cache_components(cfg, seq, batch, dtype, *, selected_history=False):
+    a = attention_accounting(cfg)
+    gdn = cfg['attention'].get('gdn', {})
+    main_len = min(seq, a['sparse_top_k']) if selected_history and a['sparse_top_k'] else seq
+    return dict(main_kv_bytes=storage(batch*main_len*a['main'],dtype),
+                index_key_bytes=storage(batch*seq*a['index'],dtype),
+                recurrent_state_bytes=storage(batch*a['recurrent'],gdn.get('state_dtype','fp32')),
+                convolution_state_bytes=storage(batch*a['convolution'],gdn.get('conv_cache_dtype','bf16')))
 
 
 def ngram_params(cfg, d):
-    tables=cfg['tables']; require(bool(tables),'N-gram needs tables')
-    require(all(t['buckets']>0 and t['embedding_dim']>0 and t['order']>0 for t in tables),'invalid N-gram table')
-    m=sum(t['embedding_dim'] for t in tables)
+    tables=cfg['tables']
+    require(bool(tables) and all(min(t['buckets'],t['embedding_dim'],t['order'])>0 for t in tables),
+            'invalid N-gram tables')
+    width=sum(t['embedding_dim'] for t in tables)
     table=sum(t['buckets']*t['embedding_dim'] for t in tables)
-    projection=m*d; gate=d+m+1
+    projection=width*d
+    gate_type=cfg.get('gate','none')
+    require(gate_type in ('none','scalar_linear_with_bias'),'unsupported N-gram gate')
+    gate=d+width+1 if gate_type=='scalar_linear_with_bias' else 0
     return dict(table_params=table,projection_params=projection,gate_params=gate,total_params=table+projection+gate,
-                lookup_elements_per_token=m,matmul_params_per_token=projection+gate-1,
-                active_params_per_token=m+projection+gate)
+                lookup_elements_per_token=width,matmul_params_per_token=projection+max(0,gate-1),
+                active_params_per_token=width+projection+gate)
 
 
 def get_ngram(cfg):

@@ -1,0 +1,111 @@
+<mxfile host="Electron">
+  <diagram name="Architecture" id="0">
+    <mxGraphModel dx="1045" dy="772" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="530" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="wire" parent="0" value="Connectors" />
+        <mxCell id="n5" edge="1" parent="wire" style="html=1;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="263" y="171" />
+              <mxPoint x="356" y="171" />
+            </Array>
+            <mxPoint x="263" y="141" as="sourcePoint" />
+            <mxPoint x="356" y="192" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n6" edge="1" parent="wire" style="html=1;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="737" y="171" />
+              <mxPoint x="644" y="171" />
+            </Array>
+            <mxPoint x="737" y="141" as="sourcePoint" />
+            <mxPoint x="644" y="192" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n10" edge="1" parent="wire" style="html=1;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="306" />
+              <mxPoint x="175" y="306" />
+            </Array>
+            <mxPoint x="500" y="270" as="sourcePoint" />
+            <mxPoint x="175" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n11" edge="1" parent="wire" style="html=1;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="270" as="sourcePoint" />
+            <mxPoint x="500" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n12" edge="1" parent="wire" style="html=1;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="306" />
+              <mxPoint x="825" y="306" />
+            </Array>
+            <mxPoint x="500" y="270" as="sourcePoint" />
+            <mxPoint x="825" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n13" edge="1" parent="wire" style="html=1;endArrow=none;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="431" />
+              <mxPoint x="500" y="431" />
+            </Array>
+            <mxPoint x="175" y="402" as="sourcePoint" />
+            <mxPoint x="500" y="458" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n14" edge="1" parent="wire" style="html=1;endArrow=block;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="431" />
+              <mxPoint x="500" y="431" />
+            </Array>
+            <mxPoint x="500" y="402" as="sourcePoint" />
+            <mxPoint x="500" y="458" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n15" edge="1" parent="wire" style="html=1;endArrow=none;endFill=0;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="825" y="431" />
+              <mxPoint x="500" y="431" />
+            </Array>
+            <mxPoint x="825" y="402" as="sourcePoint" />
+            <mxPoint x="500" y="458" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shape" parent="0" value="Nodes" />
+        <mxCell id="n1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#182e50;fontStyle=1;align=center;" value="参考模型与工作负载如何进入系统分析" vertex="1">
+          <mxGeometry height="42" width="1000" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="&lt;b&gt;模型架构&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;Dense / MoE · 序列交互、权重和历史状态&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="422" x="52" y="73" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#58358a;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#eae1f8;strokeColor=#a991d0;strokeWidth=1.5;" value="&lt;b&gt;参考工作负载&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;数据与任务 · 32K Prefill → Batch 32 Decode&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="422" x="526" y="73" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=22;fontColor=#225b43;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e2f3eb;strokeColor=#8bbfa6;strokeWidth=1.5;" value="&lt;b&gt;统一计数口径&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;张量形状与 FLOPs · 容量与逻辑读写 · 通信有效数据量&lt;/span&gt;" vertex="1">
+          <mxGeometry height="78" width="728" x="136" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#152944;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#eff4f9;strokeColor=#a1b6cd;strokeWidth=1.5;" value="&lt;b&gt;硬件与资源&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;芯片 · 存储 · 互联&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="298" x="26" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#152944;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#eff4f9;strokeColor=#a1b6cd;strokeWidth=1.5;" value="&lt;b&gt;执行与通信&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;编译器 · 算子库 · 集合通信&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="298" x="351" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#152944;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#eff4f9;strokeColor=#a1b6cd;strokeWidth=1.5;" value="&lt;b&gt;服务与任务&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;训练 · 推理引擎 · Agent 系统&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="298" x="676" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#225b43;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e2f3eb;strokeColor=#8bbfa6;strokeWidth=1.5;" value="&lt;b&gt;验证系统瓶颈与优化收益&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;设备和软件环境 · 实际流量 · 吞吐与时延&lt;/span&gt;" vertex="1">
+          <mxGeometry height="54" width="734" x="133" y="458" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

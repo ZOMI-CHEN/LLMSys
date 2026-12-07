@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330">
+<title>W11 默认分辨率、帧率和评估次数的 DiT 解析计算量</title>
+<rect x="1" y="1" width="858" height="328" rx="14" fill="white" stroke="#dfe4e9"/>
+<g font-family="sans-serif" font-size="15" fill="#334255">
+<text x="76.00" y="22.00" text-anchor="start">PFLOPs</text>
+<path d="M76 232.00H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="237.00" text-anchor="end">0</text>
+<path d="M76 182.50H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="187.50" text-anchor="end">500</text>
+<path d="M76 133.00H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="138.00" text-anchor="end">1,000</text>
+<path d="M76 83.50H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="88.50" text-anchor="end">1,500</text>
+<path d="M76 34.00H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="39.00" text-anchor="end">2,000</text>
+<text x="76.00" y="255.00" text-anchor="middle">1</text>
+<text x="160.00" y="255.00" text-anchor="middle">2</text>
+<text x="244.00" y="255.00" text-anchor="middle">3</text>
+<text x="412.00" y="255.00" text-anchor="middle">5</text>
+<text x="664.00" y="255.00" text-anchor="middle">8</text>
+<text x="832.00" y="255.00" text-anchor="middle">10</text>
+<text x="454.00" y="280.00" text-anchor="middle">时长（秒）</text>
+<polyline points="76.00,228.06 160.00,221.42 244.00,212.06 412.00,185.16 664.00,124.38 832.00,70.24" fill="none" stroke="#2673b8" stroke-width="3"/>
+<circle cx="76.00" cy="228.06" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="160.00" cy="221.42" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="244.00" cy="212.06" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="412.00" cy="185.16" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="664.00" cy="124.38" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="832.00" cy="70.24" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="160" cy="308" r="4.6" fill="#2673b8"/>
+<text x="171.00" y="313.00" text-anchor="start">计算总量</text>
+<polyline points="76.00,230.61 160.00,226.49 244.00,219.64 412.00,197.78 664.00,144.56 832.00,95.46" fill="none" stroke="#21834d" stroke-width="3"/>
+<circle cx="76.00" cy="230.61" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="160.00" cy="226.49" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="244.00" cy="219.64" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="412.00" cy="197.78" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="664.00" cy="144.56" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="832.00" cy="95.46" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="396" cy="308" r="4.6" fill="#21834d"/>
+<text x="407.00" y="313.00" text-anchor="start">全局注意力配对</text>
+<polyline points="76.00,229.45 160.00,226.93 244.00,224.41 412.00,219.38 664.00,211.82 832.00,206.78" fill="none" stroke="#b95024" stroke-width="3"/>
+<circle cx="76.00" cy="229.45" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="160.00" cy="226.93" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="244.00" cy="224.41" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="412.00" cy="219.38" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="664.00" cy="211.82" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="832.00" cy="206.78" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="632" cy="308" r="4.6" fill="#b95024"/>
+<text x="643.00" y="313.00" text-anchor="start">逐位置投影与 FFN</text>
+</g></svg>

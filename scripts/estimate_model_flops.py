@@ -3,16 +3,29 @@
 from llmsys_common import *
 
 
+def clipped_prefix(length, limit):
+    """Sum min(t, limit) for causal positions t=1..length."""
+    short = min(length, limit)
+    return short*(short+1)//2 + (length-short)*short
+
+
 def estimate(c,mode,seq,batch=1,output=1,tokens=None,ngram=True,logits='all',past=0):
-    p=language_params(c); L=c['layers']; h=c['attention']['query_heads']; head=p['lm_head_params']
+    p=language_params(c)
+    a=attention_accounting(c)
+    head=p['lm_head_params']
     require(min(seq,batch,output)>0 and past>=0,'invalid workload')
     body=p['matmul_params_per_token_full_logits']-head
-    if ngram: body+=get_ngram(c)['matmul_params_per_token']
-    # Expanded Q/K/V reference for MLA; excludes cache re-expansion overhead.
-    pair_flops=2*L*h*(p['score_dim']+p['value_dim'])
+    if ngram:
+        body+=get_ngram(c)['matmul_params_per_token']
+    limit=a['sparse_top_k']
+
+    def selected(length, prefix=0):
+        return clipped_prefix(prefix+length,limit)-clipped_prefix(prefix,limit)
+
     if mode=='decode':
         require(tokens is None,'--tokens is only valid for train')
         n=batch*output; pairs=batch*(output*(seq+1)+output*(output-1)//2)
+        chosen=batch*selected(output,seq)
         head_tokens=n; factor=1
     elif mode in ('prefill','train'):
         n=batch*seq if tokens is None else tokens
@@ -21,16 +34,25 @@ def estimate(c,mode,seq,batch=1,output=1,tokens=None,ngram=True,logits='all',pas
         if tokens is not None:
             full,rem=divmod(tokens,seq); pairs=full*seq*(seq+1)//2+rem*(rem+1)//2
             sequences=full+bool(rem)
+            chosen=full*selected(seq)+selected(rem)
         else:
             pairs=batch*(seq*(seq+1)//2+seq*past); sequences=batch
+            chosen=batch*selected(seq,past)
         head_tokens=n if logits=='all' or mode=='train' else sequences
         factor=3 if mode=='train' else 1
     else: raise ValueError('unknown mode')
-    body_f=2*body*n*factor; head_f=2*head*head_tokens*factor; attn=pair_flops*pairs*factor
+    body_f=2*body*n*factor
+    head_f=2*head*head_tokens*factor
+    attention_f=(a['full_pair_flops']*pairs+a['sparse_pair_flops']*chosen)*factor
+    index_f=a['index_pair_flops']*pairs*factor
+    conv_f=a['convolution_flops_per_token']*n*factor
     return dict(model=c['name'],mode=mode,processed_tokens=n,logit_tokens=head_tokens,causal_query_key_pairs=pairs,
-                body_matmul_flops=body_f,lm_head_flops=head_f,attention_flops=attn,total_flops=body_f+head_f+attn,
-                backward_factor=factor,ngram_enabled=ngram,attention_reference='expanded MLA or GQA; ideal causal triangle',
-                exclusions=['norms and elementwise ops','softmax','routing selection','N-gram lookup','recomputation','communication','MLA cache re-expansion or absorbed-kernel differences'])
+                dsa_selected_pairs_per_layer=chosen,body_matmul_flops=body_f,lm_head_flops=head_f,
+                attention_flops=attention_f,indexer_score_flops=index_f,gdn_convolution_flops=conv_f,
+                total_flops=body_f+head_f+attention_f+index_f+conv_f,backward_factor=factor,ngram_enabled=ngram,
+                attention_reference='GQA causal pairs; expanded MLA/DSA with separate index scoring',
+                exclusions=['GDN recurrence or chunk kernel','norms and elementwise ops','softmax','top-k',
+                            'N-gram lookup','recomputation','communication','latent kernel implementation differences'])
 
 
 def main():

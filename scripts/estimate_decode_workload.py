@@ -4,6 +4,7 @@ from llmsys_common import *
 
 
 def estimate(c,batch,context,weight_dtype,kv_dtype,ngram=True,ngram_dtype='bf16'):
+    require(batch > 0 and context >= 0, 'invalid decode dimensions')
     p=language_params(c); f=c['ffn']; L=c['layers']; d=c['hidden_size']; k=f.get('top_k',0)
     if k:
         E=f['routed_experts']; expected=E*(-math.expm1(batch*math.log1p(-k/E))) if k<E else float(E)
@@ -23,10 +24,24 @@ def estimate(c,batch,context,weight_dtype,kv_dtype,ngram=True,ngram_dtype='bf16'
     lookup=storage(n['lookup_elements_per_token']*batch,ngram_dtype) if n else 0
     # Upper logical lookup payload; duplicates can reduce actual table reads.
     def size(x): return x*DTYPES[weight_dtype]+proj
-    return dict(model=c['name'],batch=batch,context_tokens_per_sequence=context,expected_unique_routed_experts_per_layer=expected,
+    reads=cache_components(c,context,batch,kv_dtype,selected_history=True)
+    writes=cache_components(c,1,batch,kv_dtype)
+    kv_read=reads['main_kv_bytes']+reads['index_key_bytes']
+    a=attention_accounting(c)
+    # The convolution update logically appends one value per channel; shifting/reloading is implementation-dependent.
+    conv_write=storage(batch*a['convolution']//c['attention']['gdn']['conv_cache_slots'],
+                       c['attention']['gdn']['conv_cache_dtype']) if a['gdn_layers'] else 0
+    return dict(model=c['name'],batch=batch,context_tokens_per_sequence=context,
+        expected_unique_routed_experts_per_layer=expected,
         weight_bytes_min=size(lo),weight_bytes_expected=size(mid),weight_bytes_max=size(hi),ngram_lookup_bytes_upper=lookup,
-        kv_read_bytes=storage(p['cache_elements_per_token']*batch*context,kv_dtype),kv_write_bytes=storage(p['cache_elements_per_token']*batch,kv_dtype),
-        assumptions=['uniform independent token routing for expectation','logical unique weights per step; no residency/reloads or padding','full vocabulary logits','full context scan and no shared prefixes','compressed MLA cache read; no expanded temporary storage'])
+        kv_read_bytes=kv_read,kv_write_bytes=writes['main_kv_bytes']+writes['index_key_bytes'],
+        cache_read_breakdown=reads,state_read_bytes=reads['recurrent_state_bytes']+reads['convolution_state_bytes'],
+        state_write_bytes=writes['recurrent_state_bytes']+conv_write,
+        assumptions=['uniform independent token routing for expectation','logical unique weights per step',
+                     'full vocabulary logits, up to one distinct input row per sequence',
+                     'history-only reads; DSA selects up to top-k historical positions plus a full index scan',
+                     'GDN reads full allocated state and logically appends one convolution slot',
+                     'excludes cache residency, reloading, shared prefixes, gather amplification and temporary tensors'])
 
 
 def main():

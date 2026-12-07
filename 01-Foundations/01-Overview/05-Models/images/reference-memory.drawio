@@ -1,0 +1,86 @@
+<mxfile host="Electron">
+  <diagram name="Architecture" id="0">
+    <mxGraphModel dx="1000" dy="738" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="296" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="wire" parent="0" value="Connectors" />
+        <mxCell id="n6" edge="1" parent="wire" style="html=1;endArrow=block;endFill=1;endSize=5;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="177.5" y="81" as="sourcePoint" />
+            <mxPoint x="177.5" y="111" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n8" edge="1" parent="wire" style="html=1;endArrow=block;endFill=1;endSize=5;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="177.5" y="169" as="sourcePoint" />
+            <mxPoint x="177.5" y="203" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n12" edge="1" parent="wire" style="html=1;endArrow=block;endFill=1;endSize=5;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="335" y="238" as="sourcePoint" />
+            <mxPoint x="406" y="238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n13" edge="1" parent="wire" style="html=1;endArrow=block;endFill=1;endSize=5;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="78" />
+            </Array>
+            <mxPoint x="636" y="78" as="sourcePoint" />
+            <mxPoint x="729" y="139" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n14" edge="1" parent="wire" style="html=1;endArrow=block;endFill=1;endSize=5;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="238" />
+            </Array>
+            <mxPoint x="636" y="238" as="sourcePoint" />
+            <mxPoint x="729" y="177" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n17" edge="1" parent="wire" style="html=1;endArrow=block;endFill=1;endSize=5;strokeColor=#000000;strokeWidth=1.6;rounded=0;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="748" y="158" as="sourcePoint" />
+            <mxPoint x="787" y="158" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="shape" parent="0" value="Nodes" />
+        <mxCell id="n1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="\(t_{1}\)" vertex="1">
+          <mxGeometry height="46" width="55" x="20" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="\(t_{2}\)" vertex="1">
+          <mxGeometry height="46" width="55" x="85" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="\(t_{3}\)" vertex="1">
+          <mxGeometry height="46" width="55" x="150" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="\(t_{4}\)" vertex="1">
+          <mxGeometry height="46" width="55" x="215" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=21;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="\(t_{5}\)" vertex="1">
+          <mxGeometry height="46" width="55" x="280" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="&lt;b&gt;N-gram Hash / Index&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;2-gram × 2 · 3-gram × 2&lt;/span&gt;" vertex="1">
+          <mxGeometry height="58" width="315" x="20" y="111" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#7b531b;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#fff3d5;strokeColor=#d0aa59;strokeWidth=1.5;" value="&lt;b&gt;Memory Table · 80B&lt;/b&gt;&lt;br&gt;Four \(39\,062\,500\times512\) tables" vertex="1">
+          <mxGeometry height="70" width="315" x="20" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="Hidden State&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;Transformer Stream&lt;/span&gt;" vertex="1">
+          <mxGeometry height="86" width="230" x="406" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#7b531b;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#fff3d5;strokeColor=#d0aa59;strokeWidth=1.5;" value="&lt;b&gt;Concat &amp;amp; Project&lt;/b&gt;&lt;br&gt;\([2048]\to[6144]\)" vertex="1">
+          <mxGeometry height="70" width="230" x="406" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=23;fontColor=#225b43;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e2f3eb;strokeColor=#8bbfa6;strokeWidth=1.5;shape=ellipse;rounded=0;" value="+" vertex="1">
+          <mxGeometry height="38" width="38" x="710" y="139" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#174777;align=center;verticalAlign=middle;rounded=1;arcSize=13;absoluteArcSize=1;fillColor=#e0edfc;strokeColor=#88aede;strokeWidth=1.5;" value="Block 2&lt;br&gt;Input" vertex="1">
+          <mxGeometry height="72" width="185" x="787" y="122" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

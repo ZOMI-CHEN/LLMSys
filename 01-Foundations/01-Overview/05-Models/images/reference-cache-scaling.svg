@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330">
+<title>单序列推理状态容量</title>
+<rect x="1" y="1" width="858" height="328" rx="14" fill="white" stroke="#dfe4e9"/>
+<g font-family="sans-serif" font-size="15" fill="#334255">
+<text x="76.00" y="22.00" text-anchor="start">GiB</text>
+<path d="M76 232.00H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="237.00" text-anchor="end">0</text>
+<path d="M76 182.50H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="187.50" text-anchor="end">20</text>
+<path d="M76 133.00H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="138.00" text-anchor="end">40</text>
+<path d="M76 83.50H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="88.50" text-anchor="end">60</text>
+<path d="M76 34.00H832" stroke="#dde4ed" stroke-dasharray="4 4"/>
+<text x="66.00" y="39.00" text-anchor="end">80</text>
+<text x="76.00" y="255.00" text-anchor="middle">2K</text>
+<text x="227.20" y="255.00" text-anchor="middle">8K</text>
+<text x="378.40" y="255.00" text-anchor="middle">32K</text>
+<text x="529.60" y="255.00" text-anchor="middle">64K</text>
+<text x="680.80" y="255.00" text-anchor="middle">128K</text>
+<text x="832.00" y="255.00" text-anchor="middle">256K</text>
+<text x="454.00" y="280.00" text-anchor="middle">上下文长度（离散档位）</text>
+<polyline points="76.00,231.72 227.20,230.90 378.40,227.59 529.60,223.18 680.80,214.37 832.00,196.73" fill="none" stroke="#2673b8" stroke-width="3"/>
+<circle cx="76.00" cy="231.72" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="227.20" cy="230.90" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="378.40" cy="227.59" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="529.60" cy="223.18" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="680.80" cy="214.37" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="832.00" cy="196.73" r="4.2" fill="#2673b8" stroke="white"/>
+<circle cx="160" cy="308" r="4.6" fill="#2673b8"/>
+<text x="171.00" y="313.00" text-anchor="start">MoE DSA</text>
+<polyline points="76.00,231.22 227.20,230.29 378.40,226.58 529.60,221.63 680.80,211.73 832.00,191.93" fill="none" stroke="#21834d" stroke-width="3"/>
+<circle cx="76.00" cy="231.22" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="227.20" cy="230.29" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="378.40" cy="226.58" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="529.60" cy="221.63" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="680.80" cy="211.73" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="832.00" cy="191.93" r="4.2" fill="#21834d" stroke="white"/>
+<circle cx="396" cy="308" r="4.6" fill="#21834d"/>
+<text x="407.00" y="313.00" text-anchor="start">Dense 混合架构</text>
+<polyline points="76.00,230.76 227.20,227.05 378.40,212.20 529.60,192.40 680.80,152.80 832.00,73.60" fill="none" stroke="#b95024" stroke-width="3"/>
+<circle cx="76.00" cy="230.76" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="227.20" cy="227.05" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="378.40" cy="212.20" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="529.60" cy="192.40" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="680.80" cy="152.80" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="832.00" cy="73.60" r="4.2" fill="#b95024" stroke="white"/>
+<circle cx="632" cy="308" r="4.6" fill="#b95024"/>
+<text x="643.00" y="313.00" text-anchor="start">Dense 全 Gated GQA</text>
+</g></svg>

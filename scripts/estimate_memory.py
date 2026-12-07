@@ -12,12 +12,15 @@ def estimate(c,seq,batch,weight_dtype,kv_dtype,ngram=True,ngram_dtype='bf16',tra
     core=p['total_params']+ext
     table=n['table_params'] if n else 0; proj=n['total_params']-table if n else 0
     weights=storage(core+proj,weight_dtype)+storage(table,ngram_dtype)
-    kv=storage(p['cache_elements_per_token']*seq*batch,kv_dtype)
+    components=cache_components(c,seq,batch,kv_dtype)
+    kv=components['main_kv_bytes']+components['index_key_bytes']
+    state=components['recurrent_state_bytes']+components['convolution_state_bytes']
     # KV is only language-backbone inference KV, not video/audio or training activations.
     result=dict(model=c['name'],extension=extension,known_params=core+proj+table,weight_bytes=weights,
         backbone_and_extension_weight_bytes=storage(core,weight_dtype),ngram_table_bytes=storage(table,ngram_dtype),
         ngram_projection_bytes=storage(proj,weight_dtype),language_kv_bytes=kv,language_kv_bytes_per_token=storage(p['cache_elements_per_token'],kv_dtype),
-        inference_known_bytes=weights+kv,excluded=excluded+['quantization metadata','allocator and workspace','non-language caches','activation memory','communication buffers'])
+        cache_breakdown=components,language_state_bytes=state,language_cache_bytes=kv+state,
+        inference_known_bytes=weights+kv+state,excluded=excluded+['quantization metadata','allocator and workspace','non-language caches','activation memory','communication buffers'])
     if training:
         # Full parameter AdamW reference: BF16 weights + BF16 gradients + FP32 master + two FP32 moments.
         # This deliberately assumes all known parameters are trainable, including the sparse table.

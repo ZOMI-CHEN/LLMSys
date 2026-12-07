@@ -5,18 +5,31 @@
   "tables": [
     {
       "order": 2,
-      "buckets": 78125000,
+      "buckets": 39062500,
+      "embedding_dim": 512
+    },
+    {
+      "order": 2,
+      "buckets": 39062500,
       "embedding_dim": 512
     },
     {
       "order": 3,
-      "buckets": 78125000,
+      "buckets": 39062500,
+      "embedding_dim": 512
+    },
+    {
+      "order": 3,
+      "buckets": 39062500,
       "embedding_dim": 512
     }
   ],
-  "insertion_layer": 2,
+  "insertion_layer": 1,
   "projection": "concat_linear",
-  "gate": "scalar_linear_with_bias",
+  "gate": "none",
   "default_weight_dtype": "bf16",
-  "note": "One lookup per table per token; independent tables, shared architecture not shared weights across model instances."
+  "note": "One lookup per table per token; independent tables, shared architecture not shared weights across model instances.",
+  "model_spec_version": "1.2",
+  "default_placement": "host_dram",
+  "hash": "deterministic_causal_with_boundary_sentinel"
 }

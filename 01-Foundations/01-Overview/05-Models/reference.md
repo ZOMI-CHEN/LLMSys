@@ -8,7 +8,7 @@
 
 **大纲范围**　覆盖两种面向 2028 年系统分析的参考模型及其张量规格、总参数和激活参数；比较 GQA、MLA、混合注意力与 N-gram 条件记忆，并说明多模态理解与生成、Video DiT、世界模型和动作生成的扩展。
 
-**贯穿模型写作切入点**　以 LLMSys-50B Dense Transformer 和 LLMSys-500B-A40 MoE Transformer 为参考，先用张量形状校验总参数和激活参数，再把两种模型作为共享的语言 Backbone，扩展到多模态理解与生成、Video DiT、世界模型和动作生成。用统一的训练、推理、Agent 与多模态工作负载核算计算量、存储量和通信量，并用交互式仿真分析权重容量、KV Cache 和时空生成计算量，为后续各篇提供可复用的输入条件。
+**贯穿模型写作切入点**　以 LLMSys-50B Dense Transformer 和 LLMSys-500B-A40 MoE Transformer 为参考，先用张量形状校验总参数和激活参数，再把两种模型作为共享的LLM Backbone，扩展到多模态理解与生成、Video DiT、世界模型和动作生成。用统一的训练、推理、Agent 与多模态工作负载核算计算量、存储量和通信量，并用交互式仿真分析权重容量、KV Cache 和时空生成计算量，为后续各篇提供可复用的输入条件。
 
 统一工作负载与模型配置见[参考模型规格](../../../model-spec.md)。
 
@@ -34,7 +34,7 @@ LLMSys-Omni 的图像、视频、音频 Encoder 与 Projector；空间与时间 
 
 ### 视频生成与世界模型
 
-LLMSys-Video 的语言 Backbone、语义条件、Video DiT、Flow Matching、时空 Latent 与 Video VAE；视频分辨率、帧率、时长、压缩倍率和去噪步数的计算关系；LLMSys-World 的状态表示、未来状态预测、动作生成及环境反馈。
+LLMSys-Video 的LLM Backbone、语义条件、Video DiT、Flow Matching、时空 Latent 与 Video VAE；视频分辨率、帧率、时长、压缩倍率和去噪步数的计算关系；LLMSys-World 的状态表示、未来状态预测、动作生成及环境反馈。
 
 ### 统一工作负载与计算口径
 
@@ -61,7 +61,7 @@ LLMSys-Video 的语言 Backbone、语义条件、Video DiT、Flow Matching、时
 | LLMSys-Video         | LLM + DiT + Video VAE        | 视频生成与时空计算     |
 | LLMSys-World         | LLM + Dynamics + Action Head | 世界模型与具身智能     |
 
-这里需要特别明确：**50B 和 500B-A40 表示基础语言 Backbone 的参数规模，并不代表扩展后的整个多模态模型仍然只有这些参数。**
+这里需要特别明确：**50B 和 500B-A40 表示基础LLM Backbone 的参数规模，并不代表扩展后的整个多模态模型仍然只有这些参数。**
 
 例如，一个使用 50B Backbone、2B 视觉编码器和 20B DiT 的视频生成系统，仅这三部分就有 72B 参数。
 
@@ -567,7 +567,7 @@ MoE MLA 模型的压缩缓存容量为：
 
 - **原始论文** [DeepSeekMoE](<https://arxiv.org/abs/2401.06066?utm_source=chatgpt.com>) — 原文对应：Fine-grained MoE；专家细粒度划分。
 
-- **开源项目** [Janus Series](<https://github.com/deepseek-ai/janus?utm_source=chatgpt.com>) — 原文对应：多模态理解与生成；共享语言 Backbone。
+- **开源项目** [Janus Series](<https://github.com/deepseek-ai/janus?utm_source=chatgpt.com>) — 原文对应：多模态理解与生成；共享LLM Backbone。
 
 - **技术资料** [BAGEL](<https://bagel-ai.org/?utm_source=chatgpt.com>) — 原文对应：统一多模态生成；多模态理解与生成融合。
 

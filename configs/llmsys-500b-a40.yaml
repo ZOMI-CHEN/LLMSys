@@ -2,30 +2,42 @@
   "schema_version": 1,
   "kind": "language",
   "name": "LLMSys-500B-A40",
-  "layers": 64,
+  "layers": 48,
   "hidden_size": 6144,
   "vocab_size": 131072,
-  "tie_embeddings": true,
+  "tie_embeddings": false,
   "attention": {
-    "type": "mla",
-    "query_heads": 48,
-    "q_rank": 1536,
+    "type": "dsa",
+    "query_heads": 64,
+    "q_rank": 2048,
     "kv_rank": 512,
     "rope_dim": 64,
     "nope_dim": 128,
-    "value_dim": 128
+    "value_dim": 128,
+    "rope_theta": 8000000,
+    "indexer": {
+      "sharing_group": 4,
+      "query_heads": 32,
+      "head_dim": 128,
+      "top_k": 2048,
+      "key_norm": "layernorm"
+    }
   },
   "ffn": {
     "type": "moe",
-    "expert_intermediate_size": 3264,
-    "routed_experts": 128,
+    "expert_intermediate_size": 2176,
+    "routed_experts": 256,
     "shared_experts": 1,
-    "top_k": 8
+    "top_k": 16,
+    "score_function": "sigmoid",
+    "normalize_top_k": true,
+    "routed_scaling_factor": 2.5,
+    "correction_bias": true
   },
-  "context_length": 131072,
-  "extended_context_target": 1048576,
+  "context_length": 1048576,
   "ngram_config": "llmsys-ngram.yaml",
   "norm": "rmsnorm",
   "bias": false,
-  "position": "rope"
+  "position": "rope",
+  "model_spec_version": "1.2"
 }

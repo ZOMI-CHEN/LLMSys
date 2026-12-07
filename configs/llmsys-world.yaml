@@ -25,5 +25,6 @@
     "mode": "flow_matching"
   },
   "video_dynamics_config": "llmsys-video.yaml",
-  "note": "Latent predictor is default; video dynamics alternative is not added automatically."
+  "note": "Latent predictor is default; video dynamics alternative is not added automatically.",
+  "status": "teaching_extension"
 }

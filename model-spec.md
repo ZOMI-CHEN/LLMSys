@@ -2,6 +2,8 @@
 
 版本：V1.2（已锁定）
 
+`configs/` 提供本规范的可执行配置，`scripts/verify_model_params.py` 复算冻结参数，`scripts/run_reference_workload.py` 运行 W01–W12。W02、W03 与 W09–W12 中未在本规范冻结的扩展输入由 `configs/reference-workloads.yaml` 提供教学设置。章节交互的数据由 `scripts/build_reference_lab.py` 从同一组估算器导出。
+
 ## 1. 使用原则
 
 LLMSys-50B Dense 与 LLMSys-500B-A40B 是面向2028年计算需求的假想参考模型，不是规模预测、实际训练模型或官方产品。名称仅指主干参数预算；两者均标配额外80B N-gram Embedding。Dense 参考 Qwen3.8 混合注意力；MoE 默认参考 GLM-5.3 的 DSA，采用不进行主 KV 序列压缩的潜空间缓存；DeepSeek-V4 CSA/HCA 作为明确区分的高压缩替代架构。不能将不同架构的缓存或参数公式混用。ViT、音频 Encoder、DiT、Flow Matching、World Model、VLA、MTP 与 mHC 作为独立扩展，另计参数、计算和存储。所有配置未验证训练质量。

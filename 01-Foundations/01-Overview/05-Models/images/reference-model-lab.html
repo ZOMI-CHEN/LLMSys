@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>参考大模型工程仿真</title>
+<style>
+:root{color-scheme:light;--ink:#20242a;--muted:#525d6a;--line:#dfe4e9;--wash:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;padding:2px;background:white;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+h1{font-size:1.18rem;margin:0 0 10px}
+h2{font-size:.95rem;margin:0 0 6px}
+p{margin:7px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+[hidden]{display:none!important}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #b6c1cd;border-radius:5px;padding:5px 8px}
+button[aria-pressed=true]{background:#eaf2ff;border-color:#427dc7}
+:focus-visible{outline:2px solid #2868b8;outline-offset:2px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px 12px;margin-bottom:10px}
+label{display:grid;gap:3px;font-size:.83rem;min-width:0}
+select{width:100%;min-width:0}
+.check{display:flex;align-items:center;gap:5px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:7px;margin:10px 0}
+.metric{padding:6px 9px;border-radius:6px;background:var(--wash);font-size:.82rem;min-width:0}
+.metric strong{display:block;font-size:1.02rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.plot{width:100%;margin:5px 0}
+.plot svg{width:100%;display:block;overflow:visible}
+.plot text{fill:#626b75;font:12px system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:.81rem;margin:0 0 5px}
+.legend span,.point-note{display:inline-flex;gap:6px;align-items:center}
+.dot{display:inline-block;width:.63em;height:.63em;flex:none;border-radius:50%;background:var(--series)}
+.readout{background:#f4f5f7;border:1px solid #e5e8ec;border-radius:8px;padding:7px 10px;margin:8px 0;font-size:.84rem;display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center}
+.readout strong{font-variant-numeric:tabular-nums}
+.note{font-size:.82rem;color:var(--muted)}
+.weight-bar{display:flex;height:11px;background:var(--wash);border-radius:4px;overflow:hidden;margin:5px 0 12px}
+@media(max-width:450px){main{padding:10px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script defer src="reference-model-data.js"></script>
+<script defer src="reference-model-lab.js"></script>
+</head>
+<body>
+<main>
+<h1 id="title">参考大模型工程仿真</h1>
+<nav id="views" aria-label="仿真项目"></nav>
+<div id="controls" class="controls"></div>
+<div id="output"></div>
+<noscript>启用 JavaScript 查看交互图，正文表格列出了默认场景结果。</noscript>
+</main>
+</body>
+</html>

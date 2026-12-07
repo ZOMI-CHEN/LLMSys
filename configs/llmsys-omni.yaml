@@ -55,5 +55,6 @@
     "status": "unspecified",
     "params": null
   },
-  "video_generator_config": "llmsys-video.yaml"
+  "video_generator_config": "llmsys-video.yaml",
+  "status": "teaching_extension"
 }

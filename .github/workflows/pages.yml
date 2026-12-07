@@ -25,6 +25,8 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.9.38'
+      - name: Verify reference model calculations
+        run: python3 -m unittest discover -s tests -v
       - name: Render the book
         run: python3 scripts/book.py render
       - uses: actions/upload-pages-artifact@v4

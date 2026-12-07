@@ -2,24 +2,46 @@
   "schema_version": 1,
   "kind": "language",
   "name": "LLMSys-50B",
-  "layers": 48,
-  "hidden_size": 8192,
-  "vocab_size": 131072,
-  "tie_embeddings": true,
+  "layers": 64,
+  "hidden_size": 6144,
+  "vocab_size": 248320,
+  "tie_embeddings": false,
   "attention": {
-    "type": "gqa",
-    "query_heads": 64,
-    "kv_heads": 8,
-    "head_dim": 128
+    "type": "gdn_gqa",
+    "pattern": [
+      "gdn",
+      "gdn",
+      "gdn",
+      "gated_gqa"
+    ],
+    "gdn": {
+      "key_heads": 16,
+      "value_heads": 64,
+      "key_dim": 128,
+      "value_dim": 128,
+      "conv_kernel": 4,
+      "conv_cache_slots": 4,
+      "state_dtype": "fp32",
+      "conv_cache_dtype": "bf16"
+    },
+    "gated_gqa": {
+      "query_heads": 32,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "output_gate": "sigmoid",
+      "qk_norm": "rmsnorm",
+      "rope_fraction": 0.25,
+      "rope_theta": 10000000
+    }
   },
   "ffn": {
     "type": "dense",
-    "intermediate_size": 34816
+    "intermediate_size": 30720
   },
-  "context_length": 131072,
-  "extended_context_target": 1048576,
+  "context_length": 262144,
   "ngram_config": "llmsys-ngram.yaml",
   "norm": "rmsnorm",
   "bias": false,
-  "position": "rope"
+  "position": "rope",
+  "model_spec_version": "1.2"
 }
