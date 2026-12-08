@@ -6,7 +6,7 @@
 
 **大纲范围**　世界模型的不同定义与技术视角；环境状态表示、World Dynamics、RSSM、Action-conditioned Prediction；生成式世界模型、潜空间世界模型、空间智能与三维世界表示；VLA 的动作表示、Action Tokenizer、Action Expert、Action Chunking 与连续动作生成；World-Action Model、预测式规划、世界动作联合建模；具身智能的数据、学习范式、Sim-to-Real、实时动作生成与闭环执行。
 
-**贯穿模型写作切入点**　以机器人根据语言指令抓取红色杯子并放入托盘为统一任务，引入 LLMSys-Embodied 教学参考模型。持续追踪环境观测、潜空间状态、候选动作、预测轨迹、动作矩阵及实际控制周期，分别计算视觉编码、VLM 主干、Action Expert、动作块采样、世界预测、轨迹搜索与实际动作执行的时间及计算开销。
+**贯穿模型写作切入点**　以机器人根据语言指令抓取红色杯子并放入托盘为统一任务，引入 LLMSys-Embodied 教学参考模型。持续追踪环境观测、潜空间状态、候选动作、预测轨迹、动作矩阵及实际控制周期，分别计算视觉编码、VLM Backbone、Action Expert、动作块采样、世界预测、轨迹搜索与实际动作执行的时间及计算开销。
 
 **核心技术主线**　世界表示 → 环境动力学 → 世界预测 → 动作生成 → 世界动作融合 → 闭环执行。
 
@@ -81,7 +81,7 @@
 - 基于候选动作的世界预测与轨迹筛选。
 - 世界状态与动作的联合建模。
 - WorldVLA、DreamZero、Cosmos Policy、GR00T 2 等代表架构。
-- 视频生成主干与潜空间预测主干的世界动作建模。
+- 视频生成Backbone与潜空间预测Backbone的世界动作建模。
 - VLM-based、World Model-based 与 Hybrid World-Action 路线。
 - NVIDIA Cosmos、GR00T、DreamZero 等模型的技术关系。
 - 世界模型是否需要参与在线推理。
@@ -601,7 +601,7 @@ WAM 则可以抽象为联合建模：
 
 **C. 世界与动作联合生成**
 
-通过共享主干或耦合预测模块，学习未来状态与动作之间的联合关系。
+通过共享Backbone或耦合预测模块，学习未来状态与动作之间的联合关系。
 
 图 2.11-9：从世界模型与策略模型协同，到世界动作联合建模的三类机制。
 
@@ -642,9 +642,9 @@ NVIDIA 是目前非常适合作为综合技术案例的厂商，因为其布局�
 
   NVIDIA Newsroom+2
 
-图 2.11-10：NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一主干或必须遵循图中的训练顺序。
+图 2.11-10：NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一Backbone或必须遵循图中的训练顺序。
 
-![NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一主干或必须遵循图中的训练顺序。](images/ScreenShot_2026-12-05_192130_052@2x.png)
+![NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一Backbone或必须遵循图中的训练顺序。](images/ScreenShot_2026-12-05_192130_052@2x.png)
 
 这部分内容能够很好地说明你之前提到的判断：NVIDIA 正在探索多个不同层次的技术问题，而不是只有一种具身智能模型。
 
@@ -909,7 +909,7 @@ LLMSys-Embodied 教学参考时延
 
 25 ms
 
-VLM 主干计算
+VLM Backbone计算
 
 45 ms
 
@@ -971,7 +971,7 @@ Flow Matching 函数求值次数
 
 在默认参数下，机器人每 20 ms 更新一次动作，而模型一次推理需要 160 ms。
 
-如果每次实际执行 10 个动作，异步生成下一动作块的名义时间预算就是 200 ms，因此仍有 40 ms 的名义余量。
+如果每次实际执行 10 个动作，异步生成下一动作块的时间预算就是 200 ms，因此仍有 40 ms 的余量。
 
 这说明机器人动作更新频率与大模型推理频率并不需要完全相同。
 
@@ -1014,7 +1014,7 @@ Flow Matching 函数求值次数
 | 技术架构      | 核心计算负载                      | 主要系统约束    |
 | --------- | --------------------------- | --------- |
 | 自回归 VLA   | Prefill、Action Token Decode | 串行生成时延    |
-| 连续回归 VLA  | VLM 主干、动作头                  | 表达能力与精度   |
+| 连续回归 VLA  | VLM Backbone、动作头                  | 表达能力与精度   |
 | Flow VLA  | VLM 前缀、多次 Action Expert     | 采样次数、访存   |
 | 潜空间世界模型   | 状态转移、Latent Rollout         | 预测跨度、误差累积 |
 | 视频世界模型    | 视频 Token、时空 Attention、生成迭代  | 计算量、显存、时延 |
@@ -1057,7 +1057,7 @@ Flow Matching 函数求值次数
 
 - **原始论文** [Diffusion Policy](<https://arxiv.org/abs/2303.04137?utm_source=chatgpt.com>) — 原文对应：连续动作扩散；P0。
 
-- **原始论文** [Black 等，π₀: A Vision-Language-Action Flow Model for General Robot Control（2024）](<https://arxiv.org/html/2410.24164>) — 图 1、附录 A-D Inference，并回看动作专家和训练目标。查架构与训练目标，跟踪视觉语言主干、动作专家、连续动作块和条件流匹配。
+- **原始论文** [Black 等，π₀: A Vision-Language-Action Flow Model for General Robot Control（2024）](<https://arxiv.org/html/2410.24164>) — 图 1、附录 A-D Inference，并回看动作专家和训练目标。查架构与训练目标，跟踪视觉语言Backbone、动作专家、连续动作块和条件流匹配。
 
 - **原始论文** [FAST](<https://arxiv.org/abs/2501.09747?utm_source=chatgpt.com>) — 原文对应：动作编码；P1。
 

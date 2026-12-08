@@ -32,7 +32,7 @@ meter{width:100%;accent-color:var(--bar)}
 <p class="small">时间轴均匀压缩并按上界补齐。以下资源仿真另按因果 VAE 的首帧规则计数。</p></output>
 </section>
 <h2>计算、带宽与显存</h2>
-<fieldset><legend>主干负载与资源预算</legend><div class="controls">
+<fieldset><legend>Backbone负载与资源预算</legend><div class="controls">
 <label>生成路径<select id="scenario">
 <option value="image">图像 · 全 Attention</option>
 <option value="offline">视频 · 全时空</option>
@@ -54,7 +54,7 @@ meter{width:100%;accent-color:var(--bar)}
 <label>请求 Batch<input id="batch" type="number" min="1" max="8" value="1"></label>
 <label>去噪 NFE<input id="nfe" type="number" min="1" max="80" value="20"></label>
 <label>CFG 分支数<select id="cfg"><option value="1">1</option><option value="2" selected>2</option></select></label>
-<label>主干时间预算（秒）<input id="budget" type="number" min=".01" max="120" step="any" value="2"></label>
+<label>Backbone时间预算（秒）<input id="budget" type="number" min=".01" max="120" step="any" value="2"></label>
 <label>可用算力（TFLOP/s）<input id="power" type="number" min="1" max="1000000" value="400"></label>
 <label>可用带宽（GB/s）<input id="bandwidth" type="number" min="1" max="1000000" value="1200"></label>
 <label>可用显存（GiB）<input id="memory" type="number" min="1" max="1024" value="8"></label>
@@ -205,7 +205,7 @@ function render() {
   const result=calculate({...o,scenario,w,h,seconds:Number($('duration').value),cfg:Number($('cfg').value),stride:Number($('stride').value),patch:Number($('patch').value),
     chunk:Number($('chunk').value),historyFrames:Number($('history').value),textBlock:Number($('textBlock').value)});
   $('scope').textContent=result.scope;
-  const entries=[['主干工作量',format(result.F/1e12)+' TFLOP'],['HBM 情景读写',format(result.D/1e9)+' GB'],
+  const entries=[['Backbone工作量',format(result.F/1e12)+' TFLOP'],['HBM 情景读写',format(result.D/1e9)+' GB'],
     ['所需有效算力',format(result.compute)+' TFLOP/s'],['所需有效带宽',format(result.band)+' GB/s'],
     ['峰值驻留估算',format(result.capacity)+' GiB'],['前向次数',format(result.rounds,0)]];
   $('stats').replaceChildren(...entries.map(([name,value])=>{
@@ -221,9 +221,9 @@ function render() {
     row.append(l,m,value); return row;
   }));
   const load=ratios.reduce((x,y)=>y[1]>x[1]?y:x);
-  $('bound').textContent='主干重叠下界 '+format(result.secondsLower,3)+' 秒。占用比最高的是'+load[0]+'。'
+  $('bound').textContent='Backbone重叠下界 '+format(result.secondsLower,3)+' 秒。占用比最高的是'+load[0]+'。'
     +(result.feasible?'三项需求均在给定预算以内。':'至少一项需求超出给定预算。');
-  $('detail').textContent=result.detail+' 仅估主干。HBM 情景假定每次前向读一次权重，并读写各层边界；省略内部溢写及软件额外开销。';
+  $('detail').textContent=result.detail+' 仅估Backbone。HBM 情景假定每次前向读一次权重，并读写各层边界；省略内部溢写及软件额外开销。';
   const lang=scenario==='ar'||scenario==='text';
   $('size').disabled=lang;
   $('duration').disabled=lang||scenario==='image'||scenario==='stream';

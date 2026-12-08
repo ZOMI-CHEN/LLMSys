@@ -1,0 +1,82 @@
+<mxfile host="Electron">
+  <diagram id="system-stack" name="软硬件总览">
+    <mxGraphModel dx="1190" dy="893" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="大模型软硬件系统架构" vertex="1">
+          <mxGeometry height="51" width="706" x="41" y="13" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#657B94;strokeWidth=2.2;fontFamily=Helvetica;fontSize=20;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="394" y="150" as="sourcePoint" />
+            <mxPoint x="394" y="173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n4" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#657B94;strokeWidth=2.2;fontFamily=Helvetica;fontSize=20;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="394" y="234" as="sourcePoint" />
+            <mxPoint x="394" y="261" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n5" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#657B94;strokeWidth=2.2;fontFamily=Helvetica;fontSize=20;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="394" y="503" as="sourcePoint" />
+            <mxPoint x="394" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n6" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7EFFA;" value="&lt;b&gt;模型与算法&lt;/b&gt;&lt;br&gt;Dense / MoE / Multimodal / DiT / World Model" vertex="1">
+          <mxGeometry height="74" width="706" x="41" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7EFFA;" value="训练框架 / 推理引擎" vertex="1">
+          <mxGeometry height="61" width="706" x="41" y="173" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#EEE8F6;" value="" vertex="1">
+          <mxGeometry height="242" width="706" x="41" y="261" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" value="系统软件" vertex="1">
+          <mxGeometry height="34" width="250" x="65" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=none;fillColor=#CFC1E4;" value="AI Compiler · Graph / IR / Kernel" vertex="1">
+          <mxGeometry height="49" width="660" x="64" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=none;fillColor=#CFC1E4;" value="算子库 Kernel Library" vertex="1">
+          <mxGeometry height="47" width="324" x="64" y="376" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=none;fillColor=#CFC1E4;" value="集合通信 Communication" vertex="1">
+          <mxGeometry height="47" width="324" x="400" y="376" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=none;fillColor=#CFC1E4;" value="Runtime / Driver / HAL" vertex="1">
+          <mxGeometry height="46" width="660" x="64" y="439" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#F7EEDB;" value="" vertex="1">
+          <mxGeometry height="338" width="706" x="41" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" value="硬件基础设施" vertex="1">
+          <mxGeometry height="35" width="250" x="65" y="538" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="&lt;b&gt;计算&lt;/b&gt;&lt;br&gt;CPU / GPU&lt;br&gt;NPU / ASIC&lt;br&gt;Matrix Core" vertex="1">
+          <mxGeometry height="157" width="213" x="64" y="582" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="&lt;b&gt;存储&lt;/b&gt;&lt;br&gt;SRAM / HBM&lt;br&gt;DDR / NVMe&lt;br&gt;Distributed FS" vertex="1">
+          <mxGeometry height="157" width="213" x="287" y="582" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="&lt;b&gt;互联&lt;/b&gt;&lt;br&gt;NoC / PCIe&lt;br&gt;Scale-up Fabric&lt;br&gt;Scale-out Network" vertex="1">
+          <mxGeometry height="157" width="213" x="510" y="582" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="服务器" vertex="1">
+          <mxGeometry height="66" width="156" x="64" y="765" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="超节点" vertex="1">
+          <mxGeometry height="66" width="156" x="232" y="765" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="千卡集群" vertex="1">
+          <mxGeometry height="66" width="156" x="400" y="765" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="万卡集群" vertex="1">
+          <mxGeometry height="66" width="156" x="568" y="765" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

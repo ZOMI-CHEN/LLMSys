@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参考模型结构算例</title>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; color:#243447; background:#fff; font:15px/1.5 system-ui,sans-serif; }
+main { border:1px solid #d7e0ea; border-radius:8px; padding:12px 16px; }
+.controls { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; }
+select { color:inherit; font:inherit; border:1px solid #8699af; border-radius:4px; padding:4px; background:white; }
+p { margin:8px 0; }
+svg { width:100%; height:auto; display:block; }
+.seek { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; }
+input { min-width:0; width:100%; accent-color:#1D629A; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th, td { padding:4px 8px; border-top:1px solid #d7e0ea; text-align:left; }
+td:last-child, th:last-child { text-align:right; }
+.swatch { display:inline-block; width:18px; border-top:3px solid; margin-right:8px; vertical-align:middle; }
+@media (max-width:430px) { main { padding:8px; } body { font-size:13px; } }
+</style>
+<main>
+<div class="controls">
+  <label>实验
+    <select id="experiment">
+      <option value="gemm">矩阵乘与权重复用</option>
+      <option value="coverage">专家覆盖</option>
+      <option value="traffic">MoE 往返跨域流量</option>
+      <option value="lookup">N-gram 查表</option>
+    </select>
+  </label>
+  <label id="metric-control" hidden>指标
+    <select id="metric">
+      <option value="capacity">整表容量</option>
+      <option value="bytes">每 token 查表量</option>
+      <option value="projection">每 token 融合投影</option>
+    </select>
+  </label>
+</div>
+<p id="note"></p>
+<svg id="chart" viewBox="0 0 720 270" role="img" aria-labelledby="chart-title">
+ <title id="chart-title"></title><g id="plot"></g>
+</svg>
+<div class="seek">
+  <label for="point" id="point-label"></label>
+  <input type="range" min="0" step="1" id="point">
+</div>
+<table>
+  <thead><tr><th scope="col">配置</th><th scope="col" id="unit"></th></tr></thead>
+  <tbody id="readout" aria-live="polite"></tbody>
+</table>
+</main>
+<script>
+const labs = {"gemm": {"default": {"title": "矩阵乘与权重复用", "x": "矩阵输入行数 M", "y": "FLOP/byte", "samples": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024], "default": 5, "note": "输入与输出用 BF16。权重 1 B/元素只改变理想读权重字节数。虚线采用抽象设备 1.5 PFLOP/s、3 TB/s，分界为 500 FLOP/byte。", "series": [{"label": "Dense · BF16 权重", "values": [0.9998047256395235, 1.9992190550566185, 3.9968774395003903, 7.9875195007800315, 15.950155763239875, 31.801242236024844, 63.20987654320987, 124.8780487804878, 243.8095238095238, 465.45454545454544, 853.3333333333334], "dashed": false}, {"label": "Dense · 1 B 权重", "values": [1.9992190550566185, 3.9968774395003903, 7.9875195007800315, 15.950155763239875, 31.801242236024844, 63.20987654320987, 124.8780487804878, 243.8095238095238, 465.45454545454544, 853.3333333333334, 1462.857142857143], "dashed": true}, {"label": "单专家 · BF16 权重", "values": [0.999378067800178, 1.997513817437702, 3.990067616610001, 7.960368874323604, 15.842256939177917, 31.375187744067286, 61.54861520329994, 118.55618615209988, 220.82029598308668, 388.2825278810409, 625.437125748503], "dashed": false}, {"label": "单专家 · 1 B 权重", "values": [1.997513817437702, 3.990067616610001, 7.960368874323604, 15.842256939177917, 31.375187744067286, 61.54861520329994, 118.55618615209988, 220.82029598308668, 388.2825278810409, 625.437125748503, 900.4137931034483], "dashed": true}, {"label": "Roofline 分界", "values": [500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500], "dashed": true}]}}, "coverage": {"default": {"title": "专家覆盖", "x": "该层 token 数 T", "y": "期望覆盖专家数", "samples": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024], "default": 5, "max": 256, "note": "专家池固定为 256。每个 token 独立、均匀地选择互不重复的专家。共享专家另计。", "series": [{"label": "Top-8", "values": [8.0, 15.75, 30.531005859375, 57.42083078599535, 101.96216232138948, 163.31384595038296, 222.4424876855104, 251.60114596587061, 255.92441438744697, 255.9999776828718, 255.99999999999807], "dashed": false}, {"label": "Top-16", "values": [16.0, 31.0, 58.24609375, 103.23981469869614, 164.84502260434104, 223.54207068748792, 251.88469853415612, 255.9338448978329, 255.99998290430648, 255.99999999999886, 256.0], "dashed": false}, {"label": "Top-32", "values": [32.0, 60.0, 105.9375, 168.03611755371094, 225.7748257225603, 252.43140171835313, 255.9502543215009, 255.99999033346668, 255.99999999999963, 256.0, 256.0], "dashed": false}]}}, "traffic": {"default": {"title": "MoE 往返跨域流量", "x": "该层 token 数 T", "y": "有效载荷 / MB", "samples": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024], "default": 8, "note": "BF16 激活，逐专家发送与返回。实线为 12.5% 跨域，虚线为 50%。按通信组汇总，不含元数据、压缩或目的端去重。", "series": [{"label": "Top-16 · 12.5% 跨域", "values": [0.049152, 0.098304, 0.196608, 0.393216, 0.786432, 1.572864, 3.145728, 6.291456, 12.582912, 25.165824, 50.331648], "dashed": false}, {"label": "Top-16 · 50.0% 跨域", "values": [0.196608, 0.393216, 0.786432, 1.572864, 3.145728, 6.291456, 12.582912, 25.165824, 50.331648, 100.663296, 201.326592], "dashed": true}, {"label": "Top-8 · 12.5% 跨域", "values": [0.024576, 0.049152, 0.098304, 0.196608, 0.393216, 0.786432, 1.572864, 3.145728, 6.291456, 12.582912, 25.165824], "dashed": false}, {"label": "Top-8 · 50.0% 跨域", "values": [0.098304, 0.196608, 0.393216, 0.786432, 1.572864, 3.145728, 6.291456, 12.582912, 25.165824, 50.331648, 100.663296], "dashed": true}]}}, "lookup": {"capacity": {"title": "整表容量", "x": "扩展倍数", "y": "GB", "samples": ["1×", "2×", "4×", "8×"], "default": 1, "note": "四张 BF16 表，每个 token 每表查一行。保持Backbone隐藏宽度 6144，按相同规则增减融合投影输入维度。重合曲线表示两种改法在该指标上结果一致。", "series": [{"label": "表行数扩展", "values": [160.0, 320.0, 640.0, 1280.0], "dashed": false}, {"label": "表行宽扩展", "values": [160.0, 320.0, 640.0, 1280.0], "dashed": true}]}, "bytes": {"title": "每 token 查表量", "x": "扩展倍数", "y": "bytes/token", "samples": ["1×", "2×", "4×", "8×"], "default": 1, "note": "四张 BF16 表，每个 token 每表查一行。保持Backbone隐藏宽度 6144，按相同规则增减融合投影输入维度。重合曲线表示两种改法在该指标上结果一致。", "series": [{"label": "表行数扩展", "values": [4096, 4096, 4096, 4096], "dashed": false}, {"label": "表行宽扩展", "values": [4096, 8192, 16384, 32768], "dashed": true}]}, "projection": {"title": "每 token 融合投影", "x": "扩展倍数", "y": "MFLOP/token", "samples": ["1×", "2×", "4×", "8×"], "default": 1, "note": "四张 BF16 表，每个 token 每表查一行。保持Backbone隐藏宽度 6144，按相同规则增减融合投影输入维度。重合曲线表示两种改法在该指标上结果一致。", "series": [{"label": "表行数扩展", "values": [25.165824, 25.165824, 25.165824, 25.165824], "dashed": false}, {"label": "表行宽扩展", "values": [25.165824, 50.331648, 100.663296, 201.326592], "dashed": true}]}}};
+const colors = ["#1D629A", "#167561", "#9A4C2D", "#734A94", "#475569"];
+const select = id => document.getElementById(id);
+const experiment = select('experiment');
+const metric = select('metric');
+const slider = select('point');
+const initial = new URLSearchParams(location.search).get('experiment');
+if (Object.hasOwn(labs, initial)) experiment.value = initial;
+const initialMetric = new URLSearchParams(location.search).get('metric');
+if (Object.hasOwn(labs.lookup, initialMetric)) metric.value = initialMetric;
+const fmt = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 3});
+let lab;
+
+function draw() {
+    const selected = Number(slider.value);
+    const {samples, series} = lab;
+    const ceiling = lab.max ?? Math.max(...series.flatMap(row => row.values));
+    const step = lab.max ? ceiling / 4 : 10 ** Math.floor(Math.log10(ceiling / 4));
+    const grid = lab.max ? step : Math.ceil(ceiling / (step * 4)) * step;
+    const max = grid * 4;
+    const px = i => 66 + i * 634 / (samples.length - 1);
+    const py = v => 216 - v / max * 180;
+    const parts = [];
+    for (let i = 0; i <= 4; i++) {
+        const tick = i * grid;
+        const y = py(tick);
+        parts.push('<path d="M66 ' + y + 'H700" stroke="#dbe4eb"/>');
+        parts.push('<text x="59" y="' + (y+4) + '" text-anchor="end">' + fmt.format(tick) + '</text>');
+    }
+    samples.forEach((sample, i) => {
+        parts.push('<text x="' + px(i) + '" y="235" text-anchor="middle">' + sample + '</text>');
+    });
+    parts.push('<text x="66" y="18">' + lab.y + '</text>');
+    parts.push('<text x="383" y="259" text-anchor="middle">' + lab.x + '（离散档位）</text>');
+    parts.push('<path d="M'+px(selected)+' 36V216" stroke="#697b8d" stroke-dasharray="3 4"/>');
+    const rows = [];
+    series.forEach((row, i) => {
+        const color = colors[i];
+        const coords = row.values.map((v,j) => px(j)+','+py(v)).join(' ');
+        const dash = row.dashed ? ' stroke-dasharray="8 5"' : '';
+        parts.push('<polyline points="'+coords+'" stroke="'+color+'" stroke-width="2.6" fill="none"'+dash+'/>');
+        row.values.forEach((v,j) => {
+            parts.push('<circle cx="'+px(j)+'" cy="'+py(v)+'" r="'+(j===selected?5:2.5)+'" fill="'+color+'"><title>'+row.label+' · '+samples[j]+' · '+fmt.format(v)+'</title></circle>');
+        });
+        const swatch = '<span class="swatch" style="border-color:'+color+';border-top-style:'+(row.dashed?'dashed':'solid')+'"></span>';
+        rows.push('<tr><td>'+swatch+row.label+'</td><td>'+fmt.format(row.values[selected])+'</td></tr>');
+    });
+    select('plot').innerHTML = '<g fill="#243447" font-size="14" font-family="system-ui">'+parts.join('')+'</g>';
+    select('unit').textContent = lab.y;
+    select('point-label').textContent = lab.x + ' · ' + samples[selected];
+    slider.setAttribute('aria-valuetext', String(samples[selected]));
+    select('readout').innerHTML = rows.join('');
+}
+function change() {
+    const lookup = experiment.value === 'lookup';
+    select('metric-control').hidden = !lookup;
+    lab = labs[experiment.value][lookup ? metric.value : 'default'];
+    slider.max = lab.samples.length - 1;
+    slider.value = lab.default;
+    select('note').textContent = lab.note;
+    select('chart-title').textContent = lab.title;
+    draw();
+}
+experiment.addEventListener('change', change);
+metric.addEventListener('change', change);
+slider.addEventListener('input', draw);
+select('chart').addEventListener('click', event => {
+    const {left, width} = select('chart').getBoundingClientRect();
+    const x = 720 * (event.clientX - left) / width;
+    slider.value = Math.round((x - 66) / 634 * (lab.samples.length - 1));
+    draw();
+});
+change();
+new ResizeObserver(() => {
+    if (window.frameElement) {
+        const height = Math.ceil(document.querySelector('main').getBoundingClientRect().height) + 2;
+        window.frameElement.style.height = height + 'px';
+    }
+}).observe(document.querySelector('main'));
+</script>
+</html>

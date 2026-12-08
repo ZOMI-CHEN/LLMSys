@@ -44,7 +44,7 @@
 ### MoE 稀疏激活的计算负载
 
 - **切入点**　在讲完通用路由后，用 LLMSys-500B-A40B 的一个 MoE 层复走前向流程。沿用 48 层、隐藏宽度 $d=6144$、专家中间宽度 $e=2176$、256 个 routed experts、1 个 shared expert、Top-16。Router 从每 token 的 256 个分数选出 16 个索引。沿用规范的 learned routing、sigmoid、Top-k 归一化、缩放 2.5 和 correction bias。Hash Routing 和 LatentMoE 用独立案例讲解。提供该模型的简单的MOE专家层的模型结构图。
-- **先按层推导，再回到主干**　按贯穿模型锁定的无普通线性层 bias 的 SwiGLU 配置，从专家参数 $X=3de$ 出发，对照单层专家总量 $(256+1)X$ 与每 token 激活专家量 $(16+1)X$。全模型再加公共参数，分别复核主干总量 501,384,950,784 和Activation主干 39,340,422,144。另算专家矩阵前向 FLOPs，采用 MAC 计 2，将 Router 与查表按各自口径处理。
+- **先按层推导，再回到Backbone**　按贯穿模型锁定的无普通线性层 bias 的 SwiGLU 配置，从专家参数 $X=3de$ 出发，对照单层专家总量 $(256+1)X$ 与每 token 激活专家量 $(16+1)X$。全模型再加公共参数，分别复核Backbone总量 501,384,950,784 和ActivationBackbone 39,340,422,144。另算专家矩阵前向 FLOPs，采用 MAC 计 2，将 Router 与查表按各自口径处理。
 - **从单 token 推到Batch**　分别以Prefill和 Decode 为入口，按一次路由所见的有效 token 数定义 $T$，明确所统计的路由Batch范围。用均匀参考分布和同样 $T$、同样 Top-16 的偏斜教学分布，对照 $T_j$ 的均值和尾部，并观察 $\lvert\{j:T_j>0\}\rvert$ 所表示的Batch专家覆盖数。将激活参数、Batch涉及权重、权重读流量作为三个口径。最后引出专家驻留、权重复用与通信的业务需求和负载。
 
 ## 章节边界

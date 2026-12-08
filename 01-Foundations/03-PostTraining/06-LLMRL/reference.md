@@ -498,7 +498,7 @@ arXiv+2
 
 不需要在这里详细展开异步 RL 系统调度，只需要讲清楚其算法上的分布修正机制。
 
-2026 年的 Prefix-Normalized Policy Optimization、COPC 等工作也值得纳入扩展 Reference，作为长轨迹概率修正与异步采样研究的补充，但暂不建议升级为全文主干算法。
+2026 年的 Prefix-Normalized Policy Optimization、COPC 等工作也值得纳入扩展 Reference，作为长轨迹概率修正与异步采样研究的补充，但暂不建议升级为全文Backbone算法。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 

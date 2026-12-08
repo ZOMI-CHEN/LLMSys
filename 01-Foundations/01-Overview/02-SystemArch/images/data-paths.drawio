@@ -1,0 +1,76 @@
+<mxfile host="Electron">
+  <diagram id="data-paths" name="数据路径">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=open;endArrow=open;strokeColor=#657B94;strokeWidth=3;fontFamily=Helvetica;fontSize=23;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="311" y="144" as="sourcePoint" />
+            <mxPoint x="629" y="144" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n3" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="PCIe / DMA" vertex="1">
+          <mxGeometry height="45" width="265" x="337" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#657B94;strokeWidth=3;fontFamily=Helvetica;fontSize=23;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="183" y="241" as="sourcePoint" />
+            <mxPoint x="183" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n5" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#657B94;strokeWidth=3;fontFamily=Helvetica;fontSize=23;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="756" y="241" as="sourcePoint" />
+            <mxPoint x="756" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n6" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#657B94;strokeWidth=3;fontFamily=Helvetica;fontSize=23;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="310" y="422" as="sourcePoint" />
+            <mxPoint x="628" y="422" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n7" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=none;endArrow=none;strokeColor=#9B7538;strokeWidth=3;fontFamily=Helvetica;fontSize=23;dashed=1;dashPattern=6 4;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="300" />
+            </Array>
+            <mxPoint x="265" y="361" as="sourcePoint" />
+            <mxPoint x="672" y="239" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n8" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=23;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;rotation=-15;" value="Direct Storage Access" vertex="1">
+          <mxGeometry height="48" width="283" x="328" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=23;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="RDMA" vertex="1">
+          <mxGeometry height="44" width="105" x="771" y="279" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=23;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7EFFA;" value="" vertex="1">
+          <mxGeometry height="199" width="256" x="55" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=30;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="CPU" vertex="1">
+          <mxGeometry height="53" width="256" x="55" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=none;fillColor=#B4CCE6;" value="Host DRAM" vertex="1">
+          <mxGeometry height="88" width="204" x="81" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=23;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7EFFA;" value="" vertex="1">
+          <mxGeometry height="199" width="256" x="628" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=30;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="NPU" vertex="1">
+          <mxGeometry height="53" width="256" x="628" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=none;fillColor=#B4CCE6;" value="Memory" vertex="1">
+          <mxGeometry height="88" width="204" x="654" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#F7EEDB;" value="&lt;b&gt;NVMe SSD&lt;/b&gt;&lt;br&gt;Local Storage" vertex="1">
+          <mxGeometry height="126" width="256" x="55" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E4F2E9;" value="&lt;b&gt;NIC / DPU&lt;/b&gt;&lt;br&gt;Remote Resources" vertex="1">
+          <mxGeometry height="126" width="256" x="628" y="360" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -62,7 +62,7 @@
 
 ### 理解与生成统一架构
 
-用统一 Tokenizer、AR 与 Diffusion 混合路径及 Thinker-Talker 对照共享主干与模态独立模块。
+用统一 Tokenizer、AR 与 Diffusion 混合路径及 Thinker-Talker 对照共享Backbone与模态独立模块。
 
 - 理解与生成的信息表示差异。
 - Chameleon、Emu3 与统一自回归预测。
@@ -70,15 +70,15 @@
 - Transfusion、Show-o2、BAGEL 与 AR-Diffusion 混合建模。
 - Qwen Omni 系列与 Thinker-Talker。
 - 原生全模态建模与流式生成。
-- 共享主干、模态专属计算与多生成目标。
+- 共享Backbone、模态专属计算与多生成目标。
 
 ### 多模态模型计算分析
 
-沿用 60 秒高分辨率视频问答，核算视频 Token、主干 Prefill、KV Cache 和语音生成。
+沿用 60 秒高分辨率视频问答，核算视频 Token、Backbone Prefill、KV Cache 和语音生成。
 
 - LLMSys-500B-A40 多模态扩展及参数口径。
 - 图像、视频、音频的 Token 数量分析。
-- Encoder、Projector 与主干计算分析。
+- Encoder、Projector 与Backbone计算分析。
 - 多模态 Prefill、KV Cache 与 Indexer Cache。
 - 自回归生成、语音流式生成与扩散生成负载。
 - 不同信息预算下的模型计算与存储权衡。
@@ -198,7 +198,7 @@
 
 **这是整篇文章最重要的小节之一。**
 
-我认为这一部分应该成为多模态架构演进的主干，类似 2.4 中从 MHA 到 MLA 的演进分析。
+我认为这一部分应该成为多模态架构演进的Backbone，类似 2.4 中从 MHA 到 MLA 的演进分析。
 
 重点分析视觉信息在什么地方、以什么方式进入 LLM 。
 
@@ -236,7 +236,7 @@ arXiv
 | ------- | ----------------------- |
 | 在哪里融合？  | 输入层、中间层、多个网络层           |
 | 如何融合？   | Cross-Attention、拼接、特征注入 |
-| 参数是否共享？ | 共享主干、模态专属 FFN、MoT       |
+| 参数是否共享？ | 共享Backbone、模态专属 FFN、MoT       |
 | 序列如何交互？ | 全局交互、跨模态交互、分块或稀疏交互      |
 
 不要把架构演进简单地理解为 Cross-Attention 被 Token Concatenation 淘汰，再被 Early Fusion 淘汰。它们解决的问题不同，现代多模态模型仍然可能混合使用多种机制。
@@ -354,7 +354,7 @@ arXiv+1
 
 代表：Janus、Janus-Pro。
 
-**配图待补**　理解与生成采用不同视觉编码路径，但共享 Transformer 主干，解决语义特征与像素重建需求不一致的问题。
+**配图待补**　理解与生成采用不同视觉编码路径，但共享 Transformer Backbone，解决语义特征与像素重建需求不一致的问题。
 
 [\[Paper Reading\] Transfusion: Predict the Next Token and Diffuse Images with One Multi-Modal Model - fariver - 博客园](https://images.openai.com/static-rsc-4/XXSFixA2BXOF5l3cZoW7-lEy93obMtYENUtm-Q-wPAvkojt12AtHW-2y3WNgZAoa7jugATGwDqjBxDCN8W3uDMYDH7-9kL6zqrLmWCqHgiWwKVzxsMNOrJ6DzSpc6HGKmW8aewldOpgLrdx77soLerrZfCIQp_E1CuXrWRK9uSs?purpose=inline)
 
@@ -370,7 +370,7 @@ arXiv+1
 
 代表：Qwen3-Omni、Qwen3.5-Omni、Qwen3.8-Omni。
 
-**配图待补**　联合处理视觉、音频与文本，通过共享感知、推理主干及专属生成模块实现全模态交互。
+**配图待补**　联合处理视觉、音频与文本，通过共享感知、推理Backbone及专属生成模块实现全模态交互。
 
 上述路线存在交叉，不是严格互斥的分类。Chameleon、Emu3、Transfusion 和 Janus 的公开资料已经展示了不同程度的理解与生成统一方式。
 
@@ -418,7 +418,7 @@ arXiv+1
 
 计算分析分布在各技术小节中，并在本节汇总。
 
-按照全书 V1.2 的规范，继续使用 LLMSys-500B-A40 作为基础模型，增加 Vision Encoder、Audio Encoder、Projector 等独立模块，不修改已经冻结的主干参数规格。
+按照全书 V1.2 的规范，继续使用 LLMSys-500B-A40 作为基础模型，增加 Vision Encoder、Audio Encoder、Projector 等独立模块，不修改已经冻结的Backbone参数规格。
 
 [image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
 
@@ -441,7 +441,7 @@ GitHub
 
 \\[ N_v=\frac{60\times2}{2} \times\frac{448}{14\times2} \times\frac{448}{14\times2} =15,360 \\]
 
-加上文本，最终输入主干模型的序列长度为 16,384，不含特殊 Token 与音频。
+加上文本，最终输入Backbone模型的序列长度为 16,384，不含特殊 Token 与音频。
 
 可以通过下面的计算器直观地理解分辨率、帧率、视频时长和压缩率如何影响大模型的计算负载。
 
@@ -515,7 +515,7 @@ LLMSys-500B-A40 · BF16 · DSA 默认架构 · Batch = 1
 | ---------------------- | ------------------------------- |
 | Visual Encoding        | ViT FLOPs、中间特征、视觉序列长度           |
 | Modality Projector     | 特征映射、压缩比例                       |
-| Multimodal Prefill     | 主干 FLOPs、Attention 与 Indexer 计算 |
+| Multimodal Prefill     | Backbone FLOPs、Attention 与 Indexer 计算 |
 | Text Decode            | KV Cache 读取、专家激活                |
 | Audio Decode           | Codec Token 生成、实时率              |
 | Image/Video Generation | Latent 尺寸、去噪 Step 、迭代计算             |
@@ -637,7 +637,7 @@ arXiv+1
 
 - **原始论文** [Show-o2: Improved Native Unified Multimodal Models](<https://arxiv.org/abs/2506.15564>) — 查统一多模态建模及生成分支，跟踪视觉表示用于理解与生成的路径。
 
-- **原始论文** [Emerging Properties in Unified Multimodal Pretraining（BAGEL）](<https://arxiv.org/abs/2505.14683>) — 查看理解、生成、编辑与共享主干的模块分工。
+- **原始论文** [Emerging Properties in Unified Multimodal Pretraining（BAGEL）](<https://arxiv.org/abs/2505.14683>) — 查看理解、生成、编辑与共享Backbone的模块分工。
 
 - **原始论文** [Mixture-of-Transformers: A Sparse and Scalable Architecture for Multi-Modal Foundation Models](<https://arxiv.org/abs/2411.04996>) — 查共享 Attention 与模态专属参数之间的分工。
 

@@ -291,7 +291,7 @@ Decode 每步每序列只有一个 query，使用 $4Bhat$ 与 $6Bdf$。用 Decod
 
 ### 整模型分项和换算口径
 
-两个模型采用相同的隐宽 $d=6144$。Dense 有 48 个 GDN、16 个 Gated GQA 层，FFN 为各层共享规格的 SwiGLU。MoE 有 48 个 DSA 层、12 个独立 Indexer，每 token 每层执行 16 个 routed experts 和 1 个 shared expert。主干有 50.42B 与 501.38B 个参数，MoE 名义活跃主干为 39.34B。仅比较 FFN 的矩阵运算，每个处理 token 分别为 72.48 与 65.46 GFLOPs。两模型另有各自的 80B N-gram 表，按 BF16 容量各为 160 GB。每 token 有效查表 4096 bytes，融合投影按 $2\cdot2048\cdot6144$ FLOPs 计。
+两个模型采用相同的隐宽 $d=6144$。Dense 有 48 个 GDN、16 个 Gated GQA 层，FFN 为各层共享规格的 SwiGLU。MoE 有 48 个 DSA 层、12 个独立 Indexer，每 token 每层执行 16 个 routed experts 和 1 个 shared expert。Backbone有 50.42B 与 501.38B 个参数，MoE 活跃Backbone为 39.34B。仅比较 FFN 的矩阵运算，每个处理 token 分别为 72.48 与 65.46 GFLOPs。两模型另有各自的 80B N-gram 表，按 BF16 容量各为 160 GB。每 token 有效查表 4096 bytes，融合投影按 $2\cdot2048\cdot6144$ FLOPs 计。
 
 Dense 的 GDN 采用直接递推 [[13]](#ref-13) 作为统一的工作量基线。对参考模型每层 64 个 value head，状态读取的两次矩阵向量乘合计 $4\cdot64\cdot128^2$ FLOPs/token。另计输入、门控与输出的线性投影及因果卷积乘加。状态衰减、外积写回及逐元素工作另列于口径之外。真实 Prefill 可分块执行，分块内核的 FLOPs 和 Workspace 随实现而变。
 
@@ -329,7 +329,7 @@ window.addEventListener("message", (event) => {
 | MoE 显式展开 | 10.17 | 0.52 | 211.11 | 221.80 |
 | MoE 吸收式 | 10.17 | 1.75 | 0.10 | 12.03 |
 
-Dense 的 GDN 递推和卷积状态每序列固定，16 个 Gated GQA 层的 KV 状态随长度线性增长。MoE 的每条原始位置仍保存主 latent KV 和独立 Indexer 的 Key，合计 57 KiB/token。以 $B=128,t=32768$ 为例，两者逻辑状态分别约 280.56 与 228.00 GiB。按同一层布局，两模型的 N-gram 表和主干权重都独立于这些状态。逻辑容量可用来比较部署需求，设备分配峰值仍需加上临时张量、对齐、分页与并行副本。
+Dense 的 GDN 递推和卷积状态每序列固定，16 个 Gated GQA 层的 KV 状态随长度线性增长。MoE 的每条原始位置仍保存主 latent KV 和独立 Indexer 的 Key，合计 57 KiB/token。以 $B=128,t=32768$ 为例，两者逻辑状态分别约 280.56 与 228.00 GiB。按同一层布局，两模型的 N-gram 表和Backbone权重都独立于这些状态。逻辑容量可用来比较部署需求，设备分配峰值仍需加上临时张量、对齐、分页与并行副本。
 
 回到开篇的两种变化。Prefill 从 8K 拉到 32K，Dense 的 GQA 核心和 MoE 的 Indexer 评分都近似增加 16 倍，FFN 增加 4 倍。DSA 主 Attention 在前 2048 个位置之后，每个 query 的有效条目已经封顶，后续总量近似线性，因此必须把主 Attention 和 Indexer 拆开。反过来，固定历史长度把 Decode 并发从 32 提到 128，增加的是独立序列数。每步计算和全批逻辑状态增加 4 倍，每输出 token 的理论计算量不变，同时有更多 token 可以分摊同一次权重读取。
 

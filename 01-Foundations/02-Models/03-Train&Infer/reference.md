@@ -33,7 +33,7 @@
 
 - Next-Token Prediction：单步条件概率预测。
 - Multi-Token Prediction：多偏移未来信息监督。
-- Parallel MTP：共享主干与独立偏移预测。
+- Parallel MTP：共享Backbone与独立偏移预测。
 - Sequential MTP：条件链式预测与辅助模块。
 - MTP 模块的参数共享与辅助损失。
 - 预测跨度、条件依赖与未来表示学习。
@@ -106,7 +106,7 @@ Attention 架构和递推状态分别归入 2.4、2.5 节。
 
 - **原始论文** [Exposure Bias versus Self-Recovery](<https://aclanthology.org/2021.emnlp-main.415.pdf>) — 对应原文「对应 1 训练、推理与学习目标」中的相关机制或论述。
 
-- **原始论文** [Gloeckle 等，Better & Faster Large Language Models via Multi-token Prediction（ICML 2024）](<https://arxiv.org/html/2404.19737>) — §2 与图 1，并对照附录的头部计算和训练速度。定位图 1 和多步预测头的训练目标，单列共享主干、预测头词表计算及推理加速适用条件。
+- **原始论文** [Gloeckle 等，Better & Faster Large Language Models via Multi-token Prediction（ICML 2024）](<https://arxiv.org/html/2404.19737>) — §2 与图 1，并对照附录的头部计算和训练速度。定位图 1 和多步预测头的训练目标，单列共享Backbone、预测头词表计算及推理加速适用条件。
 
 - **原始论文** [ICML 正式记录](<https://proceedings.mlr.press/v235/gloeckle24a.html>) — 对应原文「对应 2 自回归预测与未来信息监督」中的相关机制或论述。
 

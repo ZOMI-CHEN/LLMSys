@@ -1,0 +1,37 @@
+<mxfile host="Electron">
+  <diagram id="storage-hierarchy" name="存储层次">
+    <mxGraphModel dx="984" dy="738" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" value="低延迟&lt;br&gt;高带宽" vertex="1">
+          <mxGeometry height="70" width="145" x="52" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#B4CCE6;" value="&lt;b&gt;Register&lt;/b&gt;&lt;br&gt;计算单元" vertex="1">
+          <mxGeometry height="77" width="214" x="364" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#B4CCE6;" value="&lt;b&gt;SRAM / Cache&lt;/b&gt;&lt;br&gt;芯片内部" vertex="1">
+          <mxGeometry height="77" width="314" x="314" y="137.5" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7EFFA;" value="&lt;b&gt;HBM&lt;/b&gt;&lt;br&gt;设备内存" vertex="1">
+          <mxGeometry height="77" width="414" x="264" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E4F2E9;" value="&lt;b&gt;DDR / LPDDR&lt;/b&gt;&lt;br&gt;主机内存" vertex="1">
+          <mxGeometry height="77" width="514" x="214" y="322.5" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#F7EEDB;" value="&lt;b&gt;Local NVMe&lt;/b&gt;&lt;br&gt;服务器存储" vertex="1">
+          <mxGeometry height="77" width="614" x="164" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7D4AA;" value="&lt;b&gt;Distributed Storage&lt;/b&gt;&lt;br&gt;集群存储" vertex="1">
+          <mxGeometry height="77" width="714" x="114" y="507.5" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#F7EEDB;" value="&lt;b&gt;Object / Archival Storage&lt;/b&gt;&lt;br&gt;长期持久化" vertex="1">
+          <mxGeometry height="77" width="814" x="64" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="容量逐渐增大，访问成本通常提高" vertex="1">
+          <mxGeometry height="49" width="700" x="124" y="693" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

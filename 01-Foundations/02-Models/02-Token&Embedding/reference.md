@@ -16,7 +16,7 @@
 
 Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内容的 token 数。位置机制为这条序列提供顺序和距离信息。同一段原文里的两处内容，切分后的位置间隔可能变化，进而改变 RoPE 相位或 ALiBi 偏置。序列长度还决定注意力工作量、缓存容量和一个窗口能装下多少业务内容。扩窗需要分别检查位置机制的泛化、任务对远距离信息的利用，以及系统可承载的负载。
 
-按「文本如何切分 → 如何缩短主干序列 → token 如何得到表示和局部记忆 → 位置如何进入注意力 → 如何扩窗 → 如何映射到业务负载」展开。分词算法复用同一玩具语料，位置方法复用同一对 query/key。两条路径在 $S$（序列长度）、$V$（词表行数）和证据的 token 位置差上汇合。
+按「文本如何切分 → 如何缩短Backbone序列 → token 如何得到表示和局部记忆 → 位置如何进入注意力 → 如何扩窗 → 如何映射到业务负载」展开。分词算法复用同一玩具语料，位置方法复用同一对 query/key。两条路径在 $S$（序列长度）、$V$（词表行数）和证据的 token 位置差上汇合。
 
 正文主体设六个二级小节。篇末另设「总结与思考」「参考与引用」「本节视频」。总结回扣同一业务内容的序列长度、查表负载和有效上下文。
 
@@ -36,13 +36,13 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 ### 2. Tokenization 技术演进
 
-以主干序列长度为主线，对照固定词表和动态分块。
+以Backbone序列长度为主线，对照固定词表和动态分块。
 
 | 正文三级标题 | 讲解重点 |
 | --- | --- |
-| 词表规模与序列压缩 | 在相同原文、语料分布和词表预算条件下比较切分粒度、原始字节/token 与跨语言差异，解释增加词表行数和缩短主干序列的成本如何交换。 |
+| 词表规模与序列压缩 | 在相同原文、语料分布和词表预算条件下比较切分粒度、原始字节/token 与跨语言差异，解释增加词表行数和缩短Backbone序列的成本如何交换。 |
 | SuperBPE 与跨词合并 | 对照普通 BPE 的预切分边界，解释先学子词、再放宽空白边界以允许跨词合并的两阶段过程。用同词表预算检验压缩增益。 |
-| BLT 与 H-Net 的动态分块 | 分别解释 BLT 按下一字节预测熵确定 patch 边界，H-Net 在端到端目标下学习内容与上下文相关的边界。追踪字节级局部处理、分块后的主干序列和恢复字节分辨率的路径。比较边界如何产生、序列长度如何计量、额外局部计算落在哪里。 |
+| BLT 与 H-Net 的动态分块 | 分别解释 BLT 按下一字节预测熵确定 patch 边界，H-Net 在端到端目标下学习内容与上下文相关的边界。追踪字节级局部处理、分块后的Backbone序列和恢复字节分辨率的路径。比较边界如何产生、序列长度如何计量、额外局部计算落在哪里。 |
 
 ### 3. Embedding 与 N-gram
 
@@ -107,7 +107,7 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - 第 2.1 节承担通用 Embedding、Attention 与张量基础，第 2.3 节承担训练目标、FIM 等序列重排与生成机制。本节关注分词与位置如何改变模型输入及其执行。
 - 第 2.4、2.5 节承担稀疏、压缩、线性和混合注意力结构，第 14.5、14.10 节承担缓存管理及长上下文运行机制。本节引用必要的计算与容量口径。
-- 多模态 Tokenizer 与时空位置编码归第 2.9 节。语料数据工程归第 5 章。动态分块讲到局部路径、主干与边界形成机制。Engram 讲到检索和融合，N-gram 资源估算按冻结规范计量。
+- 多模态 Tokenizer 与时空位置编码归第 2.9 节。语料数据工程归第 5 章。动态分块讲到局部路径、Backbone与边界形成机制。Engram 讲到检索和融合，N-gram 资源估算按冻结规范计量。
 
 ## REFERENCE 资料与阅读定位
 
@@ -145,9 +145,9 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - **原始论文** [Rana et al., MUTANT: A Recipe for Multilingual Tokenizer Design](<https://aclanthology.org/2026.acl-long.2146.pdf>) — — §§3–4 考察语言分布、预切分、跨词学习和逐语言报告方式。以其中 tokenizer 内在指标和等训练算力的外部比较为参考；论文的 Indic 结果限定于其语料、模型与实验设置。
 
-- **原始论文** [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](<https://arxiv.org/html/2412.09871>) — — §§2–3 与图 2，追踪下一字节熵确定边界、局部字节编码器、patch 级全局主干、局部字节 Decode器。看 §7 的分块消融，区分字节级 Step 、patch 数与局部熵模型开销。
+- **原始论文** [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](<https://arxiv.org/html/2412.09871>) — — §§2–3 与图 2，追踪下一字节熵确定边界、局部字节编码器、patch 级全局Backbone、局部字节 Decode器。看 §7 的分块消融，区分字节级 Step 、patch 数与局部熵模型开销。
 
-- **原始论文** [H-Net: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling](<https://arxiv.org/html/2507.07955>) — — §2.2、式（4）、图 1 与推理小节。追踪相邻表示的余弦路由、边界触发的降采样和去分块平滑。从 BLT 的熵规则过渡到 H-Net 的端到端边界学习，区分何时调用主干与何时仍执行局部网络。
+- **原始论文** [H-Net: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling](<https://arxiv.org/html/2507.07955>) — — §2.2、式（4）、图 1 与推理小节。追踪相邻表示的余弦路由、边界触发的降采样和去分块平滑。从 BLT 的熵规则过渡到 H-Net 的端到端边界学习，区分何时调用Backbone与何时仍执行局部网络。
 
 - **开源源码** [PyTorch v2.9.0: Embedding](<https://github.com/pytorch/pytorch/blob/v2.9.0/torch/nn/modules/sparse.py#L14>) — · Press & Wolf, Using the Output Embedding to Improve Language Models — 核对输入 ID 张量追加 embedding_dim 的查表形状，再对照输出词表投影与输入输出权重共享。两套 LLMSys 参考模型的输入表和 LM Head 各有 $Vd$ 个参数。
 

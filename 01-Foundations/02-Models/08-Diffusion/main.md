@@ -6,7 +6,7 @@
 
 沿 @fig-generation-roadmap 的主线从上往下读。DDPM 与 Score-based Model 先回答怎样从噪声生成数据。Latent Diffusion 接着把反复更新的对象移到压缩潜空间。ViT 从侧边接入 DiT，因为它提供了切分和处理 Patch 的方法。接下来，Flow Matching 改写的是训练目标和采样轨迹。图中两个绿色分支对应视频的时空建模与少步生成，底部另列离散扩散的技术方向。
 
-这些选择可以组合。Stable Diffusion 可以在 VAE 潜空间使用 U-Net 与噪声预测，Wan2.1 可以在视频潜空间使用 DiT 与速度预测。压缩方式决定状态怎么表示，主干决定信息怎么交换，预测目标和求解器决定当前状态怎样变成下一状态。
+这些选择可以组合。Stable Diffusion 可以在 VAE 潜空间使用 U-Net 与噪声预测，Wan2.1 可以在视频潜空间使用 DiT 与速度预测。压缩方式决定状态怎么表示，Backbone决定信息怎么交换，预测目标和求解器决定当前状态怎样变成下一状态。
 
 ![沿作者示意图重绘的技术路线。箭头表示章节的阅读顺序，ViT 从侧边接入 DiT，离散扩散在底部单列。](images/generation-roadmap.png){#fig-generation-roadmap .lightbox width=86%}
 
@@ -112,7 +112,7 @@ $$
 
 U-Net 的下采样路径先在 $64\times64$ 做局部计算，再压到 $32\times32$、$16\times16$ 等较粗网格。粗层的一个位置能够汇集更广的图像区域，适合协调物体布局。上采样路径回到较高分辨率时，把早先在相同尺度保存的特征拼回来，保住边界和局部信息。ResBlock 在每个尺度内改变特征而保留残差，并可以接收时间嵌入。@fig-latent-path 从底部的 $z_t$ 往上读。左侧蓝线跨过瓶颈，在右侧两个拼接点接入上采样流。顶部输出预测噪声，交给 @fig-stable-path 里的 Scheduler。
 
-![一次潜空间 U-Net 前向。由下至上经过下采样、瓶颈、上采样，同尺度的特征在蓝线终点拼接。依据 LDM 的主干结构绘制。](images/latent-path.png){#fig-latent-path width=80%}
+![一次潜空间 U-Net 前向。由下至上经过下采样、瓶颈、上采样，同尺度的特征在蓝线终点拼接。依据 LDM 的Backbone结构绘制。](images/latent-path.png){#fig-latent-path width=80%}
 
 把某尺度的空间特征展平为 $X\in\mathbb R^{M\times d_x}$，$M$ 是该层网格位置数。文本编码器将提示词编码成 $C\in\mathbb R^{L_c\times d_c}$。以“红杯子放在蓝桌子上”为例，一处正在形成杯沿的空间位置用自身行向量投影出的 $Q$ 查询文本，从文本投影的 $K,V$ 取得语义线索。Cross Attention 计算 $\mathrm{softmax}(QK^\top/\sqrt{d_h})V$，输出仍有 $M$ 个位置，写回图像特征。@fig-ldm-compvis 中右侧条件编码器向中间多个尺度送入条件。这也解释了为什么同一份文本可以用于不同分辨率的特征。
 
@@ -153,7 +153,7 @@ $$ {#eq-vit-patch}
 
 ### Diffusion Transformer（DiT）
 
-回到上节 $[1,4,64,64]$ 的带噪潜变量。原来的 U-Net 与 DiT [[10]](#ref-10) 都要给采样器提供同一网格上的预测，因此替换主干后，整个扩散目标和采样接口仍可以沿用。Transformer 能替换 U-Net 的原因是：Patch 化后每个空间区域已经有独立的状态行，Self Attention 在一次更新里就能用其他区域的状态；顶部再把每一行恢复成原位置的局部预测。
+回到上节 $[1,4,64,64]$ 的带噪潜变量。原来的 U-Net 与 DiT [[10]](#ref-10) 都要给采样器提供同一网格上的预测，因此替换Backbone后，整个扩散目标和采样接口仍可以沿用。Transformer 能替换 U-Net 的原因是：Patch 化后每个空间区域已经有独立的状态行，Self Attention 在一次更新里就能用其他区域的状态；顶部再把每一行恢复成原位置的局部预测。
 
 这里设 $p=2$。每个 Patch 有 $2\times2\times4=16$ 个分量，网格共有 $32\times32=1024$ 个位置。用 DiT 的 Patch 权重把每行从 16 映射到 $d$，加上二维位置嵌入。时间和条件控制这些行如何更新。最后预测头对每一行输出 16 个数，再按照原 Patch 顺序摆回网格。原始 DiT 的实现 [[11]](#ref-11) 中存在同时预测方差的配置；这里追踪的是只预测与输入同形目标的路径。
 
@@ -165,13 +165,13 @@ $$
 
 现在把 @fig-dit-paper 左半与 ViT 原图并排思考。DiT 底部接收的是带噪潜张量，时间步 $t$ 和类别 $y$ 走独立的 Embed 分支，全部视觉 Patch 逐层通过 DiT Blocks。顶部的 Linear and Reshape 为每个 Patch 生成预测，再恢复到潜网格。原图使用 $32\times32\times4$ 的输入潜张量，且同时画出噪声和方差相关的两个预测头。本节的 $64\times64$ 示例沿同一条路径，只取同形的噪声预测来追踪形状。ViT 的分类头最终只消费一行，DiT 的采样器则需要所有位置的结果才能更新整张网格。原版 DiT 使用二维 sin-cos 位置嵌入保留 Patch 的行列坐标。
 
-![DiT 主干与采用 AdaLN-Zero 的 DiT Block。Peebles 与 Xie，ICCV 2023，截自 arXiv v2 图 3 左侧两个面板。](images/dit-paper-fig3-adaln.png){#fig-dit-paper .lightbox width=88%}
+![DiT Backbone与采用 AdaLN-Zero 的 DiT Block。Peebles 与 Xie，ICCV 2023，截自 arXiv v2 图 3 左侧两个面板。](images/dit-paper-fig3-adaln.png){#fig-dit-paper .lightbox width=88%}
 
 图源及许可见 [DiT 图 3 完整原图](https://arxiv.org/html/2212.09748v2#S1.F3) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-同一主干可以换不同 Patch 切分。对照 @fig-dit-patches ，同一个潜网格如果每维用两倍宽的 Patch，位置数约变为四分之一。原图对比了这些配置的前向计算量。
+同一Backbone可以换不同 Patch 切分。对照 @fig-dit-patches ，同一个潜网格如果每维用两倍宽的 Patch，位置数约变为四分之一。原图对比了这些配置的前向计算量。
 
-![固定潜空间尺寸和 DiT-XL 主干时，Patch 大小改变序列长度和一次前向的计算量。Peebles 与 Xie，arXiv v2 图 4，原图转 PNG。](images/dit-paper-fig4.png){#fig-dit-patches .lightbox width=72%}
+![固定潜空间尺寸和 DiT-XL Backbone时，Patch 大小改变序列长度和一次前向的计算量。Peebles 与 Xie，arXiv v2 图 4，原图转 PNG。](images/dit-paper-fig4.png){#fig-dit-patches .lightbox width=72%}
 
 图源与许可见 [DiT 图 4](https://arxiv.org/html/2212.09748v2#S3.F4) 和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
@@ -202,7 +202,7 @@ FFN 子层接收 $X'$，再用另一组缩放、平移和残差门。AdaLN-Zero 
 
 在 @fig-conditioning-visibility 中先找视觉行到文本列的区域，再找文本行到视觉列的区域。Cross Attention 只有前一个跨模态方向，Joint Attention 两个方向都执行。与自绘图并读的研究架构见 [Stable Diffusion 3，图 2(b)](https://arxiv.org/html/2403.03206v1#S4.F2.sf2)。FLUX 的公开实现 [[13]](#ref-13) 先用双流 Block 保留模态专用的投影与更新方式，同时让两路交流；之后用拼接序列进入单流 Block，在共享子层中继续融合。判断“双流”要看权重和写回哪些行，判断“联合”要看 Attention 能读取哪些行。
 
-DiT-MoE [[14]](#ref-14) 可以在 FFN 位置按 Token 选专家。同一轮里的两个视觉位置可交给不同的 FFN。Wan2.2 的高、低噪声主干采取另一种粒度，根据当前去噪时刻在模型之间切换。前者改变一轮内部怎样分派张量，后者改变这一轮执行哪套主干。第 5 节会把这个区别放回视频的生成路径。
+DiT-MoE [[14]](#ref-14) 可以在 FFN 位置按 Token 选专家。同一轮里的两个视觉位置可交给不同的 FFN。Wan2.2 的高、低噪声Backbone采取另一种粒度，根据当前去噪时刻在模型之间切换。前者改变一轮内部怎样分派张量，后者改变这一轮执行哪套Backbone。第 5 节会把这个区别放回视频的生成路径。
 
 ## 流匹配与生成加速
 
@@ -298,7 +298,7 @@ $$
 
 一张图只需要画出火车的位置。一段视频还要决定几帧之间它移动多远、尾部如何被遮挡。视频模型把单帧潜网格扩成有时间坐标的一叠网格。Sora 的公开说明 [[27]](#ref-27) 用时空 Patch 表示不同形状和时长的内容。CogVideoX [[28]](#ref-28) 展示了时空压缩与视频 Transformer 的具体实现。
 
-Video VAE 的三维卷积核同时覆盖相邻像素和相邻帧，因此一个潜位置可以表示几帧共享的外观和局部变化。下采样决定多久保留一个时间位置，因果填充只允许用当前位置之前的卷积输入。分段 Decode时，把卷积所需的历史特征传到下一段，能在片段边界延续相同的时间依赖。用 $T$ 表示原始帧数，$C$ 表示像素通道，两个网格及其进入主干的关系为
+Video VAE 的三维卷积核同时覆盖相邻像素和相邻帧，因此一个潜位置可以表示几帧共享的外观和局部变化。下采样决定多久保留一个时间位置，因果填充只允许用当前位置之前的卷积输入。分段 Decode时，把卷积所需的历史特征传到下一段，能在片段边界延续相同的时间依赖。用 $T$ 表示原始帧数，$C$ 表示像素通道，两个网格及其进入Backbone的关系为
 
 $$
 x\in\mathbb R^{T\times H\times W\times C}
@@ -334,7 +334,7 @@ $$ {#eq-video-attention}
 
 ![纯文本、首帧、首尾帧及轨迹条件的注入位置，绿色表示有参考的时间位置。](images/video-conditions.png){#fig-video-conditions}
 
-沿 @fig-video-conditions 的额外控制分支读。跟拍需要各时刻的相机姿态以改变全局视点，列车沿给定路线走则需要指定车头的局部轨迹。MotionCtrl [[30]](#ref-30) 分开表示两者。ControlNet [[31]](#ref-31) 展示了另一类注入，将结构条件编码为逐层添加的主干残差。参考拼接、条件 Attention 和附加残差可以同时出现在一条管线中。
+沿 @fig-video-conditions 的额外控制分支读。跟拍需要各时刻的相机姿态以改变全局视点，列车沿给定路线走则需要指定车头的局部轨迹。MotionCtrl [[30]](#ref-30) 分开表示两者。ControlNet [[31]](#ref-31) 展示了另一类注入，将结构条件编码为逐层添加的Backbone残差。参考拼接、条件 Attention 和附加残差可以同时出现在一条管线中。
 
 ### 因果与流式视频生成
 
@@ -380,7 +380,7 @@ LTX-2 [[40]](#ref-40) 给音频和视频各自的 VAE、去噪流和 Decode器�
 
 ### 现代视频生成模型架构
 
-沿 @fig-wan-official 跑一次 Wan2.1 [[44]](#ref-44) 的文生视频。提示词经 UMT5 编码器成为上下文，目标帧数和分辨率决定噪声潜张量形状。主干切成时空 Patch，在时空 Attention 中混合网格信息，在 Cross Attention 中读文本。顶部预测恢复为潜张量形状，交给采样器按预测速度更新。同一潜变量循环更新到末端后，VAE Decoder 才恢复连续帧。可对照报告 [图 9](https://arxiv.org/html/2503.20314v2#S4.F9) 查看单个 Block 内的时空注意力、文本注意力及归一化调制。这里同时用到了潜空间压缩、DiT 和流积分。
+沿 @fig-wan-official 跑一次 Wan2.1 [[44]](#ref-44) 的文生视频。提示词经 UMT5 编码器成为上下文，目标帧数和分辨率决定噪声潜张量形状。Backbone切成时空 Patch，在时空 Attention 中混合网格信息，在 Cross Attention 中读文本。顶部预测恢复为潜张量形状，交给采样器按预测速度更新。同一潜变量循环更新到末端后，VAE Decoder 才恢复连续帧。可对照报告 [图 9](https://arxiv.org/html/2503.20314v2#S4.F9) 查看单个 Block 内的时空注意力、文本注意力及归一化调制。这里同时用到了潜空间压缩、DiT 和流积分。
 
 ![Wan2.1 的文本条件、视频 DiT 和因果 VAE。Wan 团队官方发布原图。](images/wan2-1-official-architecture.jpg){#fig-wan-official .lightbox}
 
@@ -416,7 +416,7 @@ $$
 
 图源见 [Block Diffusion 图 1](https://arxiv.org/html/2503.09573#S1.F1) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
-DiffusionGemma [[55]](#ref-55) 将前缀编码与活动块去噪拆开，活动块经交叉 Attention 读取前缀。Seed Diffusion [[56]](#ref-56) 和 Mercury [[57]](#ref-57) 给出产业实例。LLaDA2.x、iLLaDA [[58]](#ref-58) 与 LLaDA2.0-Uni [[59]](#ref-59) 还探索迭代编辑及共享生成状态。计算时要区分参加主干运算的位置、需要投影到词表的位置和可提交位置。
+DiffusionGemma [[55]](#ref-55) 将前缀编码与活动块去噪拆开，活动块经交叉 Attention 读取前缀。Seed Diffusion [[56]](#ref-56) 和 Mercury [[57]](#ref-57) 给出产业实例。LLaDA2.x、iLLaDA [[58]](#ref-58) 与 LLaDA2.0-Uni [[59]](#ref-59) 还探索迭代编辑及共享生成状态。计算时要区分参加Backbone运算的位置、需要投影到词表的位置和可提交位置。
 
 ## 生成架构的计算开销与仿真
 
@@ -424,7 +424,7 @@ DiffusionGemma [[55]](#ref-55) 将前缀编码与活动块去噪拆开，活动�
 
 上文两秒视频的 $46\,800$ 个 Token 每轮都要进入离线去噪器。保持 720p、24 fps，按同样的因果边界把视频延长到五秒，潜时间位置从 13 增到 31，共 $111\,600$ 个 Token。全时空 Attention 的可见对数增长约 5.69 倍，线性投影的计算只增长约 2.38 倍。交互页的「视频 Token 规模」另有一组均匀时间压缩配置，120 帧对应 30 个潜时间位置、$108\,000$ 个 Token。两组的差值来自首帧处理和补齐规则。
 
-用 $N$ 表示一次评估中的活动位置数，$P$ 表示按头宽归一加权的可见对数。一次乘加计两个 FLOPs。宽度为 $d$ 的 Q/K/V/O 映射用 $8Nd^2$，两次 Attention 矩阵乘用 $4dP$，普通两层 FFN 用 $4Ndd_\mathrm{ff}$。故 $L$ 层主干的一次分支评估约为
+用 $N$ 表示一次评估中的活动位置数，$P$ 表示按头宽归一加权的可见对数。一次乘加计两个 FLOPs。宽度为 $d$ 的 Q/K/V/O 映射用 $8Nd^2$，两次 Attention 矩阵乘用 $4dP$，普通两层 FFN 用 $4Ndd_\mathrm{ff}$。故 $L$ 层Backbone的一次分支评估约为
 
 $$
 C_\mathrm{eval}=L(8Nd^2+4dP+4Ndd_\mathrm{ff}),\qquad
@@ -435,19 +435,19 @@ $$ {#eq-generation-work}
 
 以下在 @eq-generation-work 中取 $d_\mathrm{ff}=4d$。全时空时 $P=N^2$。时空分解将一半头宽给空间、另一半给时间，故 $P=(FS^2+SF^2)/2$。以活动块读取 $H$ 个历史位置为例，因果块的 $P=N(N+H)$。若第 $j$ 个互不重叠窗口有 $N_j$ 个位置，则用 $\sum_jN_j^2$。词表投影另加 $2N_\mathrm{score}dV$，其中 $N_\mathrm{score}$ 是实际投影到 $V$ 类的位置数。音视频双流各自用同一公式。设视频宽度 $d$、音频和两次跨流 Attention 的宽度均为 $d_a$，每层每分支另计双向投影 $8d_a(N_vd+N_ad_a)$ 和双向评分、加权 $8d_aN_vN_a$。
 
-主干总量按实际前向和分支相加，另计文本编码、VAE、采样器操作及可能的上采样。这些公式忽略了归一化、激活和 Softmax 等项。下图固定 $L=24$、$d=1536$、720p 两秒、2 个 CFG 分支。左侧在 20 次评估时比较两种可见性，右侧保持网格和分支数，改变评估次数。
+Backbone总量按实际前向和分支相加，另计文本编码、VAE、采样器操作及可能的上采样。这些公式忽略了归一化、激活和 Softmax 等项。下图固定 $L=24$、$d=1536$、720p 两秒、2 个 CFG 分支。左侧在 20 次评估时比较两种可见性，右侧保持网格和分支数，改变评估次数。
 
 ![两秒 720p 教学视频的 Attention 理论 FLOPs 和 NFE 敏感性。配置来自本节交互仿真。](images/video-cost-comparison.png){#fig-video-cost}
 
-在 @fig-video-cost 左侧，全时空为 15,462.5 TFLOP，头宽各半的时空分解为 3,042.6 TFLOP，主干计算减少约 80.3%。两条曲线都随 NFE 线性增长，斜率差来自可见对数。在本情景中两种布局沿用相同权重和边界张量流量假设。真实算子会有不同的内部读写和重排成本，能达到的质量需要用同一任务评估。
+在 @fig-video-cost 左侧，全时空为 15,462.5 TFLOP，头宽各半的时空分解为 3,042.6 TFLOP，Backbone计算减少约 80.3%。两条曲线都随 NFE 线性增长，斜率差来自可见对数。在本情景中两种布局沿用相同权重和边界张量流量假设。真实算子会有不同的内部读写和重排成本，能达到的质量需要用同一任务评估。
 
 ### 根据交付期限反推算力、带宽和存储
 
-BF16 下教学主干按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全宽 K/V 的单序列历史用 $2LHdb$ 字节（$b=2$），工作区再按每分支 $8Ndb$ 预留，语言路径还计词表缓冲。注意力评分的逻辑数量影响计算，FlashAttention [[60]](#ref-60) 一类算法可避免在 HBM 保存完整评分。据此估算流量时假设每次前向读一次权重，每层读取活动输入并写出结果，各分支读取所需的历史 KV，定稿时写入一次新 KV。跨流层另计两流的边界张量。实际流量、显存峰值可分别用 Nsight Compute [[61]](#ref-61) 和 PyTorch 内存统计 [[62]](#ref-62) 校准。
+BF16 下教学Backbone按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全宽 K/V 的单序列历史用 $2LHdb$ 字节（$b=2$），工作区再按每分支 $8Ndb$ 预留，语言路径还计词表缓冲。注意力评分的逻辑数量影响计算，FlashAttention [[60]](#ref-60) 一类算法可避免在 HBM 保存完整评分。据此估算流量时假设每次前向读一次权重，每层读取活动输入并写出结果，各分支读取所需的历史 KV，定稿时写入一次新 KV。跨流层另计两流的边界张量。实际流量、显存峰值可分别用 Nsight Compute [[61]](#ref-61) 和 PyTorch 内存统计 [[62]](#ref-62) 校准。
 
 时限 $\Delta t$、计算量 $C$ 和 HBM 流量 $D$ 给出有效算力门槛 $C/\Delta t$ 和带宽门槛 $D/\Delta t$。若设备的有效算力 $C_\mathrm{dev}$ 与有效带宽 $B_\mathrm{dev}$ 可完全重叠，阶段时延下界为 $\max(C/C_\mathrm{dev},D/B_\mathrm{dev})$。不能重叠的编 Decode和传输在关键路径上相加。显存按权重、缓存和工作区的同时驻留取峰值。输出存储另按码率和保留期计算，例如 100 路各 8 Mbit/s、保留 60 秒，需约 6 GB 输出容量和 100 MB/s 持续写入，音频与封装另计。
 
-@fig-video-cost 中的两个离线视频方案都给主干 30 秒，在 400 TFLOP/s 的教学设备上，计算时延下界分别约 38.7 秒和 7.6 秒。流式视频的活动块用两个潜时间位置，历史窗口四个位置。稳态交付 8 帧，预留 53 ms  Decode后主干只剩 0.28 秒。四次去噪加一次定稿共 163.6 TFLOP，需约 584.2 TFLOP/s、84.9 GB/s，峰值约 4.40 GiB。同一设备在这段时间只容纳三次前向，其中一次留给定稿。吞吐维度可看实时因子 $\mathrm{RTF}=\text{生成耗时}/\text{视频时长}$。流式服务还需单看首块与块间期限。
+@fig-video-cost 中的两个离线视频方案都给Backbone 30 秒，在 400 TFLOP/s 的教学设备上，计算时延下界分别约 38.7 秒和 7.6 秒。流式视频的活动块用两个潜时间位置，历史窗口四个位置。稳态交付 8 帧，预留 53 ms  Decode后Backbone只剩 0.28 秒。四次去噪加一次定稿共 163.6 TFLOP，需约 584.2 TFLOP/s、84.9 GB/s，峰值约 4.40 GiB。同一设备在这段时间只容纳三次前向，其中一次留给定稿。吞吐维度可看实时因子 $\mathrm{RTF}=\text{生成耗时}/\text{视频时长}$。流式服务还需单看首块与块间期限。
 
 连续视频每轮对潜变量做投影和积分， LLM 还要对词表评分。交互案例中，语言 AR 与块扩散共享 8192 个缓存提示词位置并输出 512 个 Token。块扩散每 16 位四轮去噪加一次定稿，增加计算量（1.39 到 6.88 TFLOP），同时减少该访存假设下的 HBM 读写（1385.2 到 429.9 GB）。这是因权重和前缀被访问的次数从 512 降到 160。并发摊薄权重访问后，相对收益可能变化。联合音视频与先生成视频再配音也可在交互页比较，注意两者更新的活跃流和质量约束不同。所有读数都是理论计算或指定硬件情景估算，需用等质量实验和硬件测量才能确定实际加速。
 

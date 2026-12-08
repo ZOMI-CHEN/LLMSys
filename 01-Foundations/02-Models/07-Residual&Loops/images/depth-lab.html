@@ -137,7 +137,7 @@ function historyMap(result) {
 function roundPlot(model, length, batch, fixedDepth, windowSize, rounds) {
   const samples=[1,2,4].map(r=>loop(model,length,batch,r,fixedDepth,windowSize));
   const series=[
-    ["主干参数","#245abd",q=>q.params/q.baseParams],
+    ["Backbone参数","#245abd",q=>q.params/q.baseParams],
     ["每 token 算量","#966000",q=>q.ops/q.baseOps],
     ["每序列状态","#087447",q=>q.perSequence/q.baselineGiB],
   ];
@@ -195,14 +195,14 @@ function render() {
   setProbe(r,depthProbe);
   const rows = [
     ["独立层 / 执行层", b.baselineLayers+" / "+b.baselineLayers,b.uniqueLayers+" / "+b.executedLayers],
-    ["主干参数 B",fmt(b.baseParams/1e9),fmt(b.params/1e9)],
+    ["Backbone参数 B",fmt(b.baseParams/1e9),fmt(b.params/1e9)],
     ["工作量 TFLOP / token",fmt(b.baseOps/1e12,4),fmt(b.ops/1e12,4)],
     ["每序列状态 GiB",fmt(b.baselineGiB),fmt(b.perSequence)],
     ["全 Batch 状态 GiB",fmt(batch*b.baselineGiB),fmt(b.batchState)],
   ];
   let detail = '<p class="note">状态分项（GiB / 序列） '+Object.entries(b.states).map(([k,value])=>({gqa:"GQA KV",recurrent:"GDN 递归",conv:"GDN 卷积",dsa:"DSA 主 KV",index:"Indexer key"}[k])+" "+fmt(value)).join("，")+'。</p>';
   if (b.hybrid) detail += '<p class="note">独立 DSA 教学布局。逐轮状态 '+fmt(b.hybrid.full)+' GiB，首轮全历史加本轮窗口 '+fmt(b.hybrid.shared)+' GiB。复用首轮 Indexer 省下 '+fmt(b.hybrid.savedIndexOps/1e9,2)+' GFLOP / token 的估算投影与评分。</p>';
-  show("bOut", '<div class="pills"><p>独立主干参数<b>'+fmt(b.params/1e9)+' B</b></p><p>每 token 算量<b>'+fmt(b.ops/1e12,4)+' TFLOP</b></p><p>每序列逻辑状态<b>'+fmt(b.perSequence)+' GiB</b></p></div>'+
+  show("bOut", '<div class="pills"><p>独立Backbone参数<b>'+fmt(b.params/1e9)+' B</b></p><p>每 token 算量<b>'+fmt(b.ops/1e12,4)+' TFLOP</b></p><p>每序列逻辑状态<b>'+fmt(b.perSequence)+' GiB</b></p></div>'+
     layerSketch(model,b,rounds)+roundPlot(model,s,batch,read("mode")==="fixed-depth",Number(read("window")),rounds)+
     table(["计量项","基准","循环变体"],rows)+detail);
   const chooseRound=(round,keepFocus)=>{

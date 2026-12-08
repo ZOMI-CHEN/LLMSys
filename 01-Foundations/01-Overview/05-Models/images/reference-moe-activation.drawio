@@ -5,7 +5,7 @@
         <mxCell id="0" />
         <mxCell id="wire" parent="0" value="Connectors" />
         <mxCell id="shape" parent="0" value="Nodes" />
-        <mxCell id="n1" value="MoE 总参数与名义激活参数" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=22;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#182e50;fontStyle=1;align=left;">
+        <mxCell id="n1" value="MoE 总参数与激活参数" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=22;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#182e50;fontStyle=1;align=left;">
           <mxGeometry x="15" y="10" width="953" height="40" as="geometry" />
         </mxCell>
         <mxCell id="n2" value="总参数" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#536984;fontStyle=0;align=left;">
@@ -14,7 +14,7 @@
         <mxCell id="n3" value="501.38B" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=34;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#7142a5;fontStyle=1;align=left;">
           <mxGeometry x="15" y="95" width="430" height="41" as="geometry" />
         </mxCell>
-        <mxCell id="n4" value="每 Token 名义激活参数" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#536984;fontStyle=0;align=left;">
+        <mxCell id="n4" value="每 Token 激活参数" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#536984;fontStyle=0;align=left;">
           <mxGeometry x="500" y="62" width="470" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n5" value="39.34B" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=34;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#182e50;fontStyle=1;align=left;">
@@ -29,7 +29,7 @@
         <mxCell id="n8" value="约 7.85% 激活" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#536984;fontStyle=0;align=left;">
           <mxGeometry x="15" y="209" width="435" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="n9" value="约 92.15% 未计入单 token 名义激活" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#536984;fontStyle=0;align=right;">
+        <mxCell id="n9" value="约 92.15% 未计入单 token 激活" vertex="1" parent="shape" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#152944;align=center;verticalAlign=middle;text;fillColor=none;strokeColor=none;fontColor=#182e50;fontColor=#536984;fontStyle=0;align=right;">
           <mxGeometry x="493" y="209" width="474" height="32" as="geometry" />
         </mxCell>
         <mxCell id="n10" edge="1" parent="wire" style="html=1;endArrow=none;endFill=1;endSize=5;strokeColor=#d5dce5;strokeWidth=1;rounded=0;">

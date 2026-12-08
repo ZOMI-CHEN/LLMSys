@@ -12,8 +12,8 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 
 | 参数 | LLMSys-50B Dense | LLMSys-500B-A40 |
 |---|---:|---:|
-| 主干（含 N-gram 融合投影） | 50,416,609,280 | 501,384,950,784 |
-| 名义激活主干参数 | 50,416,609,280 | 39,340,422,144 |
+| Backbone（含 N-gram 融合投影） | 50,416,609,280 | 501,384,950,784 |
+| 激活Backbone参数 | 50,416,609,280 | 39,340,422,144 |
 | N-gram 表 | 80,000,000,000 | 80,000,000,000 |
 | 完整参数量 | 130,416,609,280 | 581,384,950,784 |
 | 层数 L | 64 | 48 |
@@ -25,7 +25,7 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 | 残差 | 标准 | 标准 |
 | 上下文目标 | 262144 | 1048576 |
 
-无普通线性层 bias；独立输入 Embedding 与 LM Head；每层两个 RMSNorm、末尾一个 RMSNorm。MoE 全层 learned routing，sigmoid 打分、Top-k 归一化、路由 scale 2.5、每专家 correction bias（逻辑模型状态计入）；不使用 GLM 前三层 Dense FFN。Backbone 的名义激活参数计入完整输入 Embedding，不等于实际矩阵运算量。每 Token 另查2048个 N-gram 表元素，不计整张表为激活参数。上下文仅为系统设计目标。
+无普通线性层 bias；独立输入 Embedding 与 LM Head；每层两个 RMSNorm、末尾一个 RMSNorm。MoE 全层 learned routing，sigmoid 打分、Top-k 归一化、路由 scale 2.5、每专家 correction bias（逻辑模型状态计入）；不使用 GLM 前三层 Dense FFN。Backbone 的激活参数计入完整输入 Embedding，不等于实际矩阵运算量。每 Token 另查2048个 N-gram 表元素，不计整张表为激活参数。上下文仅为系统设计目标。
 
 ### Dense 混合注意力
 
@@ -40,7 +40,7 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 
 ### N-gram 标配（两个模型各自独立）
 
-4 张独立哈希表，各39,062,500行×512维；2-gram/3-gram 各2张表，每 token 各查1行。采用确定性因果 hash（序列边界使用固定 sentinel），拼接2048维，经无 bias 投影 W[2048,6144] 后加到第2个 Transformer block 的输入。参数80B+12,582,912（投影计入 Backbone）。这是教学设计，哈希与融合方式并非 Qwen 官方实现。默认 Host DRAM 驻留，异步预取；HBM热点缓存、CXL、HBF等为部署变量。BF16表160 GB，每token有效查表4096 bytes；FP8 80 GB/2048 bytes；INT4 40 GB/1024 bytes（均不计元数据与传输放大）。投影每token 25,165,824 FLOPs。训练需计表梯度、优化器、更新通信、Host/设备传输；不能套用仅按名义激活参数计算的完整训练成本。查表数据量不等于物理 IO，考虑重复哈希、cache line、 Batch 、NUMA、PCIe 与预取命中。
+4 张独立哈希表，各39,062,500行×512维；2-gram/3-gram 各2张表，每 token 各查1行。采用确定性因果 hash（序列边界使用固定 sentinel），拼接2048维，经无 bias 投影 W[2048,6144] 后加到第2个 Transformer block 的输入。参数80B+12,582,912（投影计入 Backbone）。这是教学设计，哈希与融合方式并非 Qwen 官方实现。默认 Host DRAM 驻留，异步预取；HBM热点缓存、CXL、HBF等为部署变量。BF16表160 GB，每token有效查表4096 bytes；FP8 80 GB/2048 bytes；INT4 40 GB/1024 bytes（均不计元数据与传输放大）。投影每token 25,165,824 FLOPs。训练需计表梯度、优化器、更新通信、Host/设备传输；不能套用仅按激活参数计算的完整训练成本。查表数据量不等于物理 IO，考虑重复哈希、cache line、 Batch 、NUMA、PCIe 与预取命中。
 
 ## 3. 参数量校验
 

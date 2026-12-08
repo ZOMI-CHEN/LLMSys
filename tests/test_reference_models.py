@@ -25,8 +25,8 @@ class ReferenceModels(unittest.TestCase):
     def test_locked_spec_parameters(self):
         spec = (ROOT / 'model-spec.md').read_text()
         for label, key in [
-            (r'主干（含 N-gram 融合投影）', 'backbone_params_including_ngram_projection'),
-            (r'名义激活主干参数', 'nominal_active_backbone_params'),
+            (r'Backbone（含 N-gram 融合投影）', 'backbone_params_including_ngram_projection'),
+            (r'激活Backbone参数', 'nominal_active_backbone_params'),
             (r'完整参数量', 'known_base_params'),
         ]:
             matches = re.search(r'^\| ' + label + r' \| ([\d,]+) \| ([\d,]+) \|$', spec, re.M)

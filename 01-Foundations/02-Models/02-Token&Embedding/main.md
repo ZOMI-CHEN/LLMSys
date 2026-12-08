@@ -8,9 +8,9 @@ By: 张麒宁, ZOMI
 
 同样是「苹果」两个字，不同的词表可以把它表示成一个 token，也可以拆成多个 token。切分结果既决定这段文字需要多少个序列位置，也决定模型看到的两处内容相隔多少步。Tokenizer 决定模型以什么粒度观察信息，Embedding 决定如何表示这些信息，位置编码决定顺序和距离如何参与计算。
 
-@fig-representation 从原始文本追到词表 ID 和输入张量。沿图中央从 Tokenizer 进入固定的 Transformer 主干。绝对位置在投影前加到输入，RoPE 在投影后变换 Q/K，ALiBi 则从旁路加到 Attention Scores。因果掩码单独决定可见范围。
+@fig-representation 从原始文本追到词表 ID 和输入张量。沿图中央从 Tokenizer 进入固定的 Transformer Backbone。绝对位置在投影前加到输入，RoPE 在投影后变换 Q/K，ALiBi 则从旁路加到 Attention Scores。因果掩码单独决定可见范围。
 
-![Tokenizer、Transformer 主干和位置注入点。为突出数据路径，省略层内归一化与残差连接。](images/representation.png){#fig-representation}
+![Tokenizer、Transformer Backbone和位置注入点。为突出数据路径，省略层内归一化与残差连接。](images/representation.png){#fig-representation}
 
 ## Token 与分词算法 {#tokenizer-与分词算法}
 
@@ -94,29 +94,29 @@ SentencePiece [[7]](#ref-7) 可以从原始文本训练 BPE 或 Unigram，也提
 
 ## Tokenization 技术演进
 
-缩短主干序列可以从固定词表的合并边界入手，也可以让模型根据输入动态分块。
+缩短Backbone序列可以从固定词表的合并边界入手，也可以让模型根据输入动态分块。
 
 ### 固定词表与跨词合并 {#superbpe-与跨词合并}
 
 给定原文的字节数 $U$，可用 $U/S$ 衡量每个 token 平均承载的字节数。增大词表可以收录更多常见组合，同时增加输入 Embedding 和 LM Head 的行数。英语、中文、数字和代码对新增词条的受益程度取决于语料及预切分边界。因此「固定词表预算」和「固定可读上下文」是两种不同的对照条件。
 
-两条路线的区别在于主干从哪里得到序列边界。固定词表方案在模型外产生离散 ID，动态分块方案在模型执行中将若干字节映射到连续表示。比较时可固定原文字节数，再分开统计主干长度和局部处理开销。
+两条路线的区别在于Backbone从哪里得到序列边界。固定词表方案在模型外产生离散 ID，动态分块方案在模型执行中将若干字节映射到连续表示。比较时可固定原文字节数，再分开统计Backbone长度和局部处理开销。
 
 SuperBPE [[9]](#ref-9) 先在空白边界内学习子词，达到转折词表规模后放开空白限制，容许高频跨词片段进入固定词表。例如 `New York` 可以成为一个候选单元。论文按相同词表预算和模型条件报告压缩与任务表现。多语言设计 MUTANT [[10]](#ref-10) 同时考察语料分配、预切分和跨词学习，其结果说明对照应分语言与业务类型报告。
 
-两阶段顺序让词内高频组合优先占用名额，跨词组合再竞争剩余容量。固定词表大小比较同一原文中的 token 数，才能量出放宽边界本身的作用。如果同时扩大词表，节省的主干 Step 还需与输入表和 LM Head 多出来的行数一起衡量。
+两阶段顺序让词内高频组合优先占用名额，跨词组合再竞争剩余容量。固定词表大小比较同一原文中的 token 数，才能量出放宽边界本身的作用。如果同时扩大词表，节省的Backbone Step 还需与输入表和 LM Head 多出来的行数一起衡量。
 
 ### 动态字节分块：BLT 与 H-Net {#动态字节分块-blt}
 
-BLT [[11]](#ref-11) 用小型字节模型估计下一字节分布，以 $H_t=-\sum_b p(b\mid x_{<t})\log p(b\mid x_{<t})$ 表示当前位置的不确定性，并按熵信号分块。@fig-blt-paper 中的 Local Encoder 将字节组织成 patch 表示，Latent Transformer 按 patch 更新全局历史，Local Decoder 仍按字节预测。拉长平均 patch 能减少主干 Step ，局部编 Decode和熵模型的工作量仍需单独计入。
+BLT [[11]](#ref-11) 用小型字节模型估计下一字节分布，以 $H_t=-\sum_b p(b\mid x_{<t})\log p(b\mid x_{<t})$ 表示当前位置的不确定性，并按熵信号分块。@fig-blt-paper 中的 Local Encoder 将字节组织成 patch 表示，Latent Transformer 按 patch 更新全局历史，Local Decoder 仍按字节预测。拉长平均 patch 能减少Backbone Step ，局部编 Decode和熵模型的工作量仍需单独计入。
 
-从图底部的熵曲线向上看，Local Encoder 上方的黄色字节格被括入若干组；连线收拢到少量 patch 之后，才进入中央蓝色的 Latent Transformer。上半部的连线重新展开到字节格，所以减少的是全局主干处理的单元，输出仍然逐字节预测。两条路径的 Step 要分别计算。
+从图底部的熵曲线向上看，Local Encoder 上方的黄色字节格被括入若干组；连线收拢到少量 patch 之后，才进入中央蓝色的 Latent Transformer。上半部的连线重新展开到字节格，所以减少的是全局Backbone处理的单元，输出仍然逐字节预测。两条路径的 Step 要分别计算。
 
-![BLT 的字节局部模块与 patch 级主干。Pagnoni 等，论文图 2，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。](images/blt-paper.png){#fig-blt-paper}
+![BLT 的字节局部模块与 patch 级Backbone。Pagnoni 等，论文图 2，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。](images/blt-paper.png){#fig-blt-paper}
 
-H-Net [[12]](#ref-12) 将边界学习纳入端到端训练。路由器比较相邻编码表示，使用 $p_t=(1-\cos(q_t,k_{t-1}))/2$ 估计边界概率。@fig-hnet-paper 右下的 Routing Module 与 Downsampler 决定送入主干的向量，右上的 Smoothing Module 与 Upsampler 将主干输出恢复到输入分辨率。用这张图比较 BLT 时，应先看边界信号来自哪里，再看局部和全局分别更新什么状态。
+H-Net [[12]](#ref-12) 将边界学习纳入端到端训练。路由器比较相邻编码表示，使用 $p_t=(1-\cos(q_t,k_{t-1}))/2$ 估计边界概率。@fig-hnet-paper 右下的 Routing Module 与 Downsampler 决定送入Backbone的向量，右上的 Smoothing Module 与 Upsampler 将Backbone输出恢复到输入分辨率。用这张图比较 BLT 时，应先看边界信号来自哪里，再看局部和全局分别更新什么状态。
 
-看右下的 Downsampler，$b_t=1$ 的位置将编码向量留下，其他位置不新增一个主干输入。主干算完以后，右上的 Smoothing Module 按边界置信度平滑表示，Upsampler 将其分配回更细的序列。BLT 用预测熵触发分组，H-Net 用学到的隐藏表示决定是否更新主干；即使平均压缩率相同，也可能在输入的不同位置分配计算。
+看右下的 Downsampler，$b_t=1$ 的位置将编码向量留下，其他位置不新增一个Backbone输入。Backbone算完以后，右上的 Smoothing Module 按边界置信度平滑表示，Upsampler 将其分配回更细的序列。BLT 用预测熵触发分组，H-Net 用学到的隐藏表示决定是否更新Backbone；即使平均压缩率相同，也可能在输入的不同位置分配计算。
 
 ![H-Net 的分块、降采样、平滑与上采样。Hwang 等，论文图 1，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。](images/hnet-paper.png){#fig-hnet-paper}
 
@@ -141,19 +141,19 @@ m_t&=\mathop{\Vert}_{n\in\{2,3\},\,r\in\{1,2\}}E_{n,r}[H_{n,r}(g_{n,t})],\\
 \end{aligned}
 $$
 
-其中 $m_t\in\mathbb R^{2048}$，$W\in\mathbb R^{2048\times6144}$。箭头在加号处汇合，之后仍是原来的 token 位置。查表维度、token 数和主干层数分别决定不同的资源项。哈希碰撞会共享同一行，访问局部性取决于输入分布和哈希。
+其中 $m_t\in\mathbb R^{2048}$，$W\in\mathbb R^{2048\times6144}$。箭头在加号处汇合，之后仍是原来的 token 位置。查表维度、token 数和Backbone层数分别决定不同的资源项。哈希碰撞会共享同一行，访问局部性取决于输入分布和哈希。
 
-读图时分别跟踪左侧的蓝色主干和右侧的两条哈希支路。每组各取 $2\times512$ 维，两组在 Concat 合并为 2048 维。右侧投影后才与 Block 1 输出同宽并相加。扩大每张表的行数会增加驻留容量；保持取行数和行宽时，一次查表的有效字节数保持不变。
+读图时分别跟踪左侧的蓝色Backbone和右侧的两条哈希支路。每组各取 $2\times512$ 维，两组在 Concat 合并为 2048 维。右侧投影后才与 Block 1 输出同宽并相加。扩大每张表的行数会增加驻留容量；保持取行数和行宽时，一次查表的有效字节数保持不变。
 
 ![LLMSys 的普通 Embedding、四表 N-gram 查找及 Block 2 输入。](images/ngram.png){#fig-ngram}
 
 ### 条件记忆与 Engram
 
-Engram [[14]](#ref-14) 将确定性寻址与上下文融合拆成两条路径。@fig-engram-paper 左侧主干从 Vocab Embedding 进入 Transformer Block，并在指定层依次执行 Engram、Attention 和 MoE；右侧从规范化 ID 构造因果后缀，经多头哈希取向量，再由当前 hidden state 控制门控，最后通过轻量卷积融合。查表地址可由输入 ID 提前计算，门控权重到达当前层后才能求出。这个依赖关系决定了何时能预取、何时必须等主干。论文的 Engram-27B 把模块放在第 2 层和第 15 层，使用 2-gram 和 3-gram；上方 LLMSys 算例则用投影后相加刻画简化的融合路径。
+Engram [[14]](#ref-14) 将确定性寻址与上下文融合拆成两条路径。@fig-engram-paper 左侧Backbone从 Vocab Embedding 进入 Transformer Block，并在指定层依次执行 Engram、Attention 和 MoE；右侧从规范化 ID 构造因果后缀，经多头哈希取向量，再由当前 hidden state 控制门控，最后通过轻量卷积融合。查表地址可由输入 ID 提前计算，门控权重到达当前层后才能求出。这个依赖关系决定了何时能预取、何时必须等Backbone。论文的 Engram-27B 把模块放在第 2 层和第 15 层，使用 2-gram 和 3-gram；上方 LLMSys 算例则用投影后相加刻画简化的融合路径。
 
-盯住图右侧的两条依赖：N-gram 查到的向量进入 Linear 分支，Input Hidden 则进入 Scaled Dot Product。两个位置如果具有相同的后缀，可以查到同一组行，但隐藏状态不同会改变注入权重。也因此，可以预取表行，融合却要等主干产生当前隐藏状态。
+盯住图右侧的两条依赖：N-gram 查到的向量进入 Linear 分支，Input Hidden 则进入 Scaled Dot Product。两个位置如果具有相同的后缀，可以查到同一组行，但隐藏状态不同会改变注入权重。也因此，可以预取表行，融合却要等Backbone产生当前隐藏状态。
 
-![DeepSeek Engram 主干与条件记忆模块。Cheng 等，论文图 1，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。](images/engram-paper.png){#fig-engram-paper}
+![DeepSeek Engram Backbone与条件记忆模块。Cheng 等，论文图 1，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。](images/engram-paper.png){#fig-engram-paper}
 
 @fig-engram-system 展开了上一图省略的搬运。看左侧训练分面，Embedding Table 分片放在不同 GPU，本 rank 先算出查表行，再用 All-to-All 取得其他 rank 持有的行。反向传播还要把相应的梯度送回表的持有方。右侧推理分面改用 Host 侧查表和提前搬运：前一层运行期间，确定性地址已可用于预取；到达 Engram 模块时，设备仍需要等待输入行和当前隐藏状态两者到齐。
 
@@ -165,7 +165,7 @@ Engram [[14]](#ref-14) 将确定性寻址与上下文融合拆成两条路径。
 
 Qwen3 系列中，Qwen3.8-Flash-Next [[15]](#ref-15) 的公开型号使用 48 层，每四层由三层 Gated DeltaNet 和一层 Qwen Sparse Attention 组成。模型卡披露额外约 51B N-gram 参数，使用 bigram、trigram，在 Layer 2 注入。技术报告说明，多头哈希确定查表地址，上下文门控将向量注入 residual stream。将模块置于第 2 层，可以用第 1 层计算覆盖一部分 Host Prefetch。其固定总参数消融还显示，增大 N-gram 表而减少 MoE 专家时，预训练损失和下游任务表现的最优点可以不同。
 
-Qwen4-Max [[16]](#ref-16) 的官方架构说明继续把 N-gram 放在 Layer 2，并列披露 2.4T 主干、71B 每 token 激活参数和额外 328B N-gram 参数。@fig-qwen-ngram 将两款型号共同披露的模块位置画在同一条主干上，表容量分别标注。Qwen4-Max 的哈希槽数、门控细节和内存放置在所引发布说明中没有细化，从 Flash-Next 已公开的实现推到旗舰型号需要更多证据。
+Qwen4-Max [[16]](#ref-16) 的官方架构说明继续把 N-gram 放在 Layer 2，并列披露 2.4T Backbone、71B 每 token 激活参数和额外 328B N-gram 参数。@fig-qwen-ngram 将两款型号共同披露的模块位置画在同一条Backbone上，表容量分别标注。Qwen4-Max 的哈希槽数、门控细节和内存放置在所引发布说明中没有细化，从 Flash-Next 已公开的实现推到旗舰型号需要更多证据。
 
 图中右侧先执行 Token Embedding 和 Layer 1，左侧查表在 Layer 2 接入。这个依赖顺序为 Flash-Next 的 Host Prefetch 提供了与首层计算重叠的时间。图上的 51B 和 328B 是表的参数容量，估算每 token 的成本还需要查行数、行宽、表的放置与实际传输条件。
 
@@ -423,7 +423,7 @@ for template in templates:
 
 [LLMSys V1.2 模型规范](../../../model-spec.md) 中两模型 $d=6144$，Dense 与 MoE 的 $V$ 分别为 248320 和 131072。独立的输入表和 LM Head 共 $2Vd$ 个参数，BF16 下约为 5.68 GiB 和 3.00 GiB。两张矩阵的权重若绑定，驻留容量会变，但每个实际输出位置仍要做 logits 投影。
 
-设基线与对照分别使用 $m_0,m_1$ 个 logits 位置和词表大小 $V_0,V_1$，LM Head 工作量分别为 $2dm_0V_0$ 与 $2dm_1V_1$。当 $S$ 降 25% 且训练阶段在每个位置求 logits 时，$m_1/m_0=0.75$，单看 LM Head 的持平条件为 $V_1/V_0=4/3$。如果 Prefill 只计算最后位置，$m_0=m_1=1$，增大词表会直接增加该项工作量。整体取舍还应加上主干计算节省。交互算例可切换这两种 logits 范围，观察词表预算相同变化下的不同结果。
+设基线与对照分别使用 $m_0,m_1$ 个 logits 位置和词表大小 $V_0,V_1$，LM Head 工作量分别为 $2dm_0V_0$ 与 $2dm_1V_1$。当 $S$ 降 25% 且训练阶段在每个位置求 logits 时，$m_1/m_0=0.75$，单看 LM Head 的持平条件为 $V_1/V_0=4/3$。如果 Prefill 只计算最后位置，$m_0=m_1=1$，增大词表会直接增加该项工作量。整体取舍还应加上Backbone计算节省。交互算例可切换这两种 logits 范围，观察词表预算相同变化下的不同结果。
 
 ### N-gram 计算与访存
 
@@ -452,7 +452,7 @@ Dense 有 16 层 Gated GQA 和 48 层 GDN。GQA 每层的可见因果对数为 $
 
 :::
 
-表中 M 表示百万，交互算例提供逐对计数的完整读数。Dense 的 GQA 对数约降 44%，含固定 GDN 状态的总逻辑缓存约降 23%。MoE 主注意力的对数约降 26%，总逻辑缓存降 25%；索引器的全历史评分条目仍按相应的因果三角增长。将这些变化用于容量规划时，须分别查看主干、查表和缓存这几项。
+表中 M 表示百万，交互算例提供逐对计数的完整读数。Dense 的 GQA 对数约降 44%，含固定 GDN 状态的总逻辑缓存约降 23%。MoE 主注意力的对数约降 26%，总逻辑缓存降 25%；索引器的全历史评分条目仍按相应的因果三角增长。将这些变化用于容量规划时，须分别查看Backbone、查表和缓存这几项。
 
 模型负载算例提供 Dense/MoE 切换、Batch、序列压缩率、词表增量和查表精度等输入。观察序列图中的可见范围、曲线上的 2048 饱和点、固定状态和随序列增长的分量。它计算选定算子与状态的工作量和逻辑容量，整模型延迟、HBM 流量及吞吐需结合部署条件测量。
 
