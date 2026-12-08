@@ -38,7 +38,7 @@
 |  | 1.2 大模型系统架构 | 从芯片到框架，软硬件各层怎样分工 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/02-SystemArch/section.html) | ⭕ |
 |  | 1.3 大模型计算范式 | 训练、推理和 Agent 各执行什么，分别优化哪些指标 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/03-Execution/section.html), [Slides](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/03-Execution/section.html#section-slide-downloads) | ⭕ |
 |  | 1.4 大模型性能建模 | 用算力、访存和通信模型定位瓶颈，验证优化收益 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/04-Performance/section.html) | ⭕ |
-|  | 1.5 参考大模型 | 用 Dense 和 MoE 参考模型统一张量、工作负载与成本口径 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/05-Models/section.html) | ⭕ |
+|  | 1.5 参考大模型 (DONE) | 用 Dense 和 MoE 参考模型统一张量、工作负载与成本口径 | [Ref](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Overview/05-Models/section.html) | ⭕ |
 
 #### [第02章 大模型算法架构](https://zomi-chen.github.io/LLMSys/01-Foundations/02-Models/01-Transformer/section.html)
 

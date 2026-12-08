@@ -18,7 +18,7 @@ python3 scripts/book.py preview
 普通预览优先复用 `_book/`，缺少首页或搜索索引时才构建。更新书稿、课件或模板后，运行下面命令重新构建静态页面并预览：
 
 ```bash
- python3 scripts/book.py preview --rebuild
+python3 scripts/book.py preview --rebuild
 ```
 
 浏览地址为 http://127.0.0.1:4200/。服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。

@@ -51,7 +51,7 @@
 
 | 关联章节 | 本节交接点 | 对方章节展开内容 |
 |---|---|---|
-| [1.5 参考大模型](../../01-Overview/05-Models/reference.md) | 用冻结参数复算 MoE 层和专家分支 | 全模型规格和统一工作负载 |
+| [1.5 参考大模型 (DONE)](../../01-Overview/05-Models/reference.md) | 用冻结参数复算 MoE 层和专家分支 | 全模型规格和统一工作负载 |
 | [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) | 从普通 FFN 接到专家 FFN | Transformer block 与 FFN 基础 |
 | [2.4 Attention 架构演进 (DONE)](../04-AttentionVariants/reference.md)、[2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) | 本节跟踪 token 到 FFN 专家的分配 | Attention 的序列访问、KV 或状态缓存 |
 | [2.7 残差连接与循环计算](../07-Residual&Loops/reference.md) | MoE 输出接回标准残差路径 | 残差拓扑、循环与动态深度 |
@@ -118,7 +118,7 @@
 
 - **内部资料** [LLMSys 参考模型与计算规范](../../../model-spec.md) — 对应原文「MoE 稀疏激活的计算负载」中的相关机制或论述。
 
-- **内部资料** [1.5 参考大模型](../../01-Overview/05-Models/reference.md) — 原文对应：用冻结参数复算 MoE 层和专家分支；全模型规格和统一工作负载。
+- **内部资料** [1.5 参考大模型 (DONE)](../../01-Overview/05-Models/reference.md) — 原文对应：用冻结参数复算 MoE 层和专家分支；全模型规格和统一工作负载。
 
 - **内部资料** [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) — 原文对应：从普通 FFN 接到专家 FFN；Transformer block 与 FFN 基础。
 

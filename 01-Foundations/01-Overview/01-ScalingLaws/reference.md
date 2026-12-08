@@ -109,7 +109,7 @@
 
 图 1：从模型规模扩展到智能系统扩展（建议原创总览图）
 
-![从模型规模扩展到智能系统扩展（建议原创总览图）](images/ScreenShot_2026-12-06_202603_935@2x.png)
+![从模型规模扩展到智能系统扩展（建议原创总览图）](images/overview.png)
 
 这五种扩展范式并不是相互替代的关系，而是相互叠加的关系。
 
@@ -145,9 +145,9 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 #### 从模型扩展到系统扩展
 
-图 2：大模型 Scaling 研究的代表性演进节点，并非各技术的首次出现时间
+图 2：语言模型训练计算量的历史趋势与 Scaling 研究里程碑
 
-![大模型 Scaling 研究的代表性演进节点，并非各技术的首次出现时间](images/ScreenShot_2026-12-06_202622_155@2x.png)
+![语言模型训练计算量的历史趋势与 Scaling 研究里程碑](images/scaling-trend.png)
 
 建议开篇依然使用现有 main 中的 Next Token Prediction 例子，但是只用来解释预训练 Loss 为什么可被量化，而不要过多展开 Tokenization 和生成过程，这些内容在第二章会详细介绍。
 
@@ -235,7 +235,7 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 基于 Chinchilla 参数化 Loss 拟合形式的教学计算
 
-![固定算力下的 Chinchilla 教学拟合，比较 50B 与拟合最优规模](images/ScreenShot_2026-12-06_202721_121@2x.png)
+[交互算例：固定算力下的 Chinchilla 教学拟合，比较 50B 与拟合最优规模](images/scaling-lab.html?mode=pre)
 
 该仿真使用历史拟合系数，不代表现代模型的实际训练结果，不能直接用于 2028 年模型选型。
 
@@ -377,7 +377,7 @@ NeurIPS Papers
 
 #### 仿真：评测指标如何放大能力变化
 
-![20 步任务中单步正确率与全步正确率的关系](images/ScreenShot_2026-12-06_202747_187@2x.png)
+[交互算例：20 步任务中单步正确率与全步正确率的关系](images/scaling-lab.html?mode=metric)
 
 该仿真仅用于说明非线性评价指标的作用，并非对实际模型涌现现象的证明。
 
@@ -436,7 +436,7 @@ OpenAI
 
 这里需要强调二者的本质区别。
 
-![更新模型权重的后训练与固定权重的推理时计算对比](images/ScreenShot_2026-12-06_202812_327@2x.png)
+![更新模型权重的后训练与固定权重的推理时计算对比](images/train-vs-test.png)
 
 **Post-Training Scaling**
 
@@ -474,7 +474,7 @@ GRPO 的具体公式不需要在这里展开，第三章 3.6《大模型 RL 算�
 
 尤其推荐：
 
-[The Art of Scaling Reinforcement Learning Compute for LLMs — ScaleRL](https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com)，发表于 ICLR 2026。该研究累计使用超过 40 万 GPU 小时研究强化学习的计算扩展，并验证了大规模 RL 训练的性能预测方法。
+[The Art of Scaling Reinforcement Learning Compute for LLMs — ScaleRL](https://proceedings.iclr.cc/paper_files/paper/2026/hash/75ea88aca02640cca54c1231db8cacdd-Abstract-Conference.html)，发表于 ICLR 2026。该研究累计使用超过 40 万 GPU 小时研究强化学习的计算扩展，并验证了大规模 RL 训练的性能预测方法。
 
 [image](https://www.google.com/s2/favicons?domain=https://proceedings.iclr.cc\&sz=32)
 
@@ -490,7 +490,7 @@ ICLR 会议资料
 
 | 论文                                                                                                                                                      | 主要写作价值                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| [Scaling Behaviors of LLM Reinforcement Learning Post-Training](https://arxiv.org/abs/2509.25300?utm_source=chatgpt.com)，ACL 2026                       | 模型规模、RL 数据与计算量之间的关系     |
+| [Scaling Behaviors of LLM Reinforcement Learning Post-Training](https://aclanthology.org/2026.acl-long.1444/)，ACL 2026                       | 模型规模、RL 数据与计算量之间的关系     |
 | [IsoCompute Playbook: Optimally Scaling Sampling Compute for LLM RL](https://proceedings.mlr.press/v306/cheng26n.html?utm_source=chatgpt.com)，ICML 2026 | 固定采样计算预算下的 Rollout 资源配置 |
 
 这两篇研究可以让后训练 Scaling 形成类似 Chinchilla 的资源配置讨论，而不再停留于 DeepSeek-R1 现象介绍。
@@ -520,7 +520,7 @@ aclanthology.org+1
 
 图 15：后训练计算从单一训练任务扩展为生成、环境、验证和训练的循环系统。
 
-![后训练计算从单一训练任务扩展为生成、环境、验证和训练的循环系统](images/ScreenShot_2026-12-06_202832_532@2x.png)
+![后训练计算从单一训练任务扩展为生成、环境、验证和训练的循环系统](images/rl-loop.png)
 
 传统预训练中，主要计算资源集中在模型的前向和反向传播。但强化学习后训练需要同时运行推理、环境执行、奖励计算和训练任务。
 
@@ -540,7 +540,7 @@ aclanthology.org+1
 
 图 16：推理时计算扩展的三个基本方向：深度、宽度与搜索。
 
-![推理时计算扩展的三个基本方向：深度、宽度与搜索](images/ScreenShot_2026-12-06_202847_266@2x.png)
+![推理时计算扩展的三个基本方向：深度、宽度与搜索](images/inference-paths.png)
 
 | 扩展方向       | 典型技术                               | 主要代价      |
 | ---------- | ---------------------------------- | --------- |
@@ -583,7 +583,7 @@ aclanthology.org+1
 
 #### 仿真：Best-of-N 的计算投入与理论收益
 
-![独立采样且验证完美时的 Best-of-N 理论成功率](images/ScreenShot_2026-12-06_202906_227@2x.png)
+[交互算例：独立采样且验证完美时的 Best-of-N 理论成功率](images/scaling-lab.html?mode=infer)
 
 假设候选生成独立且验证器完美。真实模型的错误通常具有相关性，实际收益会受到验证能力与采样多样性的限制。
 
@@ -595,7 +595,7 @@ aclanthology.org+1
 
 图 19：生成模型与验证模型的双重计算扩展。
 
-![生成模型与验证模型的双重计算扩展](images/ScreenShot_2026-12-06_202920_421@2x.png)
+![生成模型与验证模型的双重计算扩展](images/verifier-scaling.png)
 
 核心论文继续使用原文中的 [Inference-Time Scaling for Generalist Reward Modeling](https://arxiv.org/abs/2504.02495?utm_source=chatgpt.com)。
 
@@ -636,7 +636,7 @@ aclanthology.org+1
 
 图 22：不同任务难度下的自适应推理预算，机制示意，非实测数据。
 
-![不同任务难度下的自适应推理预算，机制示意，非实测数据](images/ScreenShot_2026-12-06_202937_578@2x.png)
+![不同任务难度下的自适应推理预算，机制示意，非实测数据](images/adaptive-budget.png)
 
 需要引出四个核心概念：Task Difficulty Estimation、Reasoning Budget、Adaptive Thinking 和 Early Exit。
 
@@ -689,7 +689,7 @@ Agentic Scaling 与 Inference-Time Scaling 有一定重叠，但为了建立明�
 
 图 25：从模型内部计算扩展到外部环境交互扩展。
 
-![从模型内部计算扩展到外部环境交互扩展](images/ScreenShot_2026-12-06_202954_744@2x.png)
+![从模型内部计算扩展到外部环境交互扩展](images/agent-loop.png)
 
 这里主要建立四个扩展维度：
 
@@ -792,7 +792,7 @@ metr.substack.com
 
 分解、并行执行、聚合结果
 
-![串行单 Agent 与中心管理的并行 Agent 分工](images/ScreenShot_2026-12-06_203018_535@2x.png)
+![串行单 Agent 与中心管理的并行 Agent 分工](images/parallel-agents.png)
 
 Multi-Agent 与传统 Best-of-N 的差异也需要解释。
 
@@ -874,7 +874,7 @@ Google Research
 
 图 31：五种 Agent 系统的协作拓扑，依据论文研究对象进行简化示意。
 
-![五种 Agent 系统的协作拓扑，依据论文研究对象进行简化示意](images/ScreenShot_2026-12-06_203037_399@2x.png)
+![五种 Agent 系统的协作拓扑，依据论文研究对象进行简化示意](images/agent-topologies.png)
 
 [Towards a Science of Scaling Agent Systems — Read with an AI tutor](https://images.openai.com/static-rsc-4/OlgCZ76nnB0QiIob-hggvcYMUH-ZmSMpmfAoQPyuP0wfY62V8ZcUK2Ke4BhUkYaexYf07HcUiwkWX-Es4-aa6-TMMH_m4HGp3yBOlNebY8PXEZGzbVQ93BYwdD3XKwldzVIxYWpXMd8qYVRMdDH3CTUQgLa04YRblxr7JHnLhTU?purpose=inline)
 
@@ -912,7 +912,7 @@ Google Research
 
 #### 仿真：Multi-Agent 的最优扩展数量
 
-![简化协调开销下 Agent 数量与任务加速比](images/ScreenShot_2026-12-06_203053_079@2x.png)
+[交互算例：简化协调开销下 Agent 数量与任务加速比](images/scaling-lab.html?mode=multi)
 
 原创教学仿真，采用理想并行与简化协调成本假设，只分析时延，不预测真实 Agent 成功率，也不是 Google 论文拟合公式。
 
@@ -962,7 +962,7 @@ MoE Transformer
 
 图 34：五种 Scaling 在模型生命周期中的关系，推理、Agentic 与 Multi-Agent 可以组合使用。
 
-![五种 Scaling 在模型生命周期中的关系，推理、Agentic 与 Multi-Agent 可以组合使用](images/ScreenShot_2026-12-06_203105_758@2x.png)
+![五种 Scaling 在模型生命周期中的关系，推理、Agentic 与 Multi-Agent 可以组合使用](images/scaling-lifecycle.png)
 
 最终应该让读者意识到，大模型系统的优化目标正在从单纯训练出一个更大的模型，转向在整个模型生命周期内优化计算资源与智能产出之间的关系。
 
@@ -1021,9 +1021,9 @@ MoE Transformer
 | Diffusion 推理扩展        | [Inference-Time Scaling for Diffusion Models](https://arxiv.org/abs/2501.09732?utm_source=chatgpt.com)，2025                                                                                | NFE 与搜索质量         |
 | Agentic Scaling       | [METR Time Horizons](https://evals.alignment.org/time-horizons/?utm_source=chatgpt.com)，2025—2026                                                                                          | 长程任务时域            |
 | Multi-Agent 系统        | [Anthropic Research](https://www.anthropic.com/research/multi-agent-research-system?utm_source=chatgpt.com)，2025                                                                           | 工业界真实架构与成本        |
-| RL Scaling            | [The Art of Scaling Reinforcement Learning Compute for LLMs](https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com)，ICLR 2026                                                            | RL 计算扩展           |
+| RL Scaling            | [The Art of Scaling Reinforcement Learning Compute for LLMs](https://proceedings.iclr.cc/paper_files/paper/2026/hash/75ea88aca02640cca54c1231db8cacdd-Abstract-Conference.html)，ICLR 2026                                                            | RL 计算扩展           |
 | RL Compute Allocation | [IsoCompute Playbook](https://proceedings.mlr.press/v306/cheng26n.html?utm_source=chatgpt.com)，ICML 2026                                                                                   | 固定预算的采样配置         |
-| RL Scaling            | [Scaling Behaviors of LLM Reinforcement Learning Post-Training](https://arxiv.org/abs/2509.25300?utm_source=chatgpt.com)，ACL 2026                                                          | 模型、数据、计算关系        |
+| RL Scaling            | [Scaling Behaviors of LLM Reinforcement Learning Post-Training](https://aclanthology.org/2026.acl-long.1444/)，ACL 2026                                                          | 模型、数据、计算关系        |
 | Agent 协作 Scaling      | [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296?utm_source=chatgpt.com)，2025                                                                                 | 协作拓扑与任务适应性        |
 | 多模态 Scaling           | [Scaling Laws for Multimodal Data Mixtures](https://arxiv.org/abs/2610.14423?utm_source=chatgpt.com)，2026                                                                                  | 文本、视觉、音频的数据与模型配比  |
 
@@ -1066,7 +1066,7 @@ arXiv
 | 1.2 大模型系统架构   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
 | 1.3 大模型计算范式 | 五种 Scaling 的计算形态              | 实际执行流程、资源池与执行组织          |
 | 1.4 大模型性能建模 | Scaling 实验中的评价目标              | 指标体系、系统性能建模              |
-| 1.5 参考大模型     | 两类模型的规模对比                     | 模型配置与完整参数校验              |
+| 1.5 参考大模型 (DONE)     | 两类模型的规模对比                     | 模型配置与完整参数校验              |
 | 第二章 模型架构      | Dense、MoE、Diffusion Scaling   | 模型结构与计算原理                |
 | 第三章 后训练       | RL Compute Scaling            | SFT、GRPO、RLVR、Agentic RL |
 | 第四章 Agent     | Agentic 与 Multi-Agent Scaling | 规划、记忆、工具、协作、RSI          |
@@ -1097,11 +1097,11 @@ arXiv
 
 - **官方研究文章** [OpenAI，Learning to Reason with LLMs（2024）](<https://openai.com/index/learning-to-reason-with-llms/>) — 开头的训练时/测试时计算图及 Evals 部分。读训练时与测试时两条计算曲线的图注及任务范围，区分基础模型预训练、后训练优化和单次解题预算。
 
-- **原始论文** [The Art of Scaling Reinforcement Learning Compute for LLMs — ScaleRL](<https://arxiv.org/abs/2510.13786?utm_source=chatgpt.com>) — ，发表于 ICLR 2026。该研究累计使用超过 40 万 GPU 小时研究强化学习的计算扩展，并验证了大规模 RL 训练的性能预测方法。
+- **原始论文** [The Art of Scaling Reinforcement Learning Compute for LLMs — ScaleRL](<https://proceedings.iclr.cc/paper_files/paper/2026/hash/75ea88aca02640cca54c1231db8cacdd-Abstract-Conference.html>) — ICLR 2026。核对图 1 的 GPU 小时外推口径与式 (1) 的验证性能拟合。
 
 - **技术资料** [llmwatch.com](<https://www.llmwatch.com/p/papers-you-should-know-about?utm_source=chatgpt.com>) — 对应原文「RL Scaling Law 与最优 Rollout 配置」中的相关机制或论述。
 
-- **原始论文** [Scaling Behaviors of LLM Reinforcement Learning Post-Training](<https://arxiv.org/abs/2509.25300?utm_source=chatgpt.com>) — 原文对应：模型规模、RL 数据与计算量之间的关系。
+- **原始论文** [Scaling Behaviors of LLM Reinforcement Learning Post-Training](<https://aclanthology.org/2026.acl-long.1444/>) — ACL 2026。§3.1–3.4，模型规模、独立样本数、总题目访问量与重复因子。
 
 - **原始论文** [IsoCompute Playbook: Optimally Scaling Sampling Compute for LLM RL](<https://proceedings.mlr.press/v306/cheng26n.html?utm_source=chatgpt.com>) — 原文对应：固定采样计算预算下的 Rollout 资源配置。
 

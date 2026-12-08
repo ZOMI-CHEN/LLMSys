@@ -16,7 +16,7 @@
 
 1.4 大模型性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
 
-1.5 参考大模型（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
+1.5 参考大模型 (DONE)（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
 
 ### 第 2 章　大模型算法架构
 

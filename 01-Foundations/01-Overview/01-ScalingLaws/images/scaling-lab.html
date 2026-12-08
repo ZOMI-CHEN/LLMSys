@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling Law 教学仿真</title>
+<style>
+  :root { color-scheme: light; color: #182735; background: #fff; font: 15px/1.42 system-ui, sans-serif; }
+  body { margin: 1px; }
+  main { box-sizing: border-box; max-width: 920px; margin: auto; padding: 14px 17px; border: 1px solid #dce5ec; border-radius: 8px; }
+  h1 { font-size: 1.12rem; margin: 0 0 6px; }
+  p { margin: 5px 0; }
+  .note { color: #495d6e; font-size: .84rem; }
+  #controls, #facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px 14px; }
+  #controls { margin: 10px 0; }
+  #facts { margin-top: 6px; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+  label { display: block; font-size: .86rem; }
+  label output { float: right; color: #154779; font-variant-numeric: tabular-nums; }
+  input, select { display: block; width: 100%; accent-color: #28689d; margin: 3px 0 0; }
+  select { padding: 3px; background: white; }
+  .fact { padding: 6px 8px; background: #edf4f8; font-size: .8rem; border-radius: 4px; }
+  .fact b { display: block; color: #154779; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  svg { width: 100%; max-height: 245px; display: block; overflow: visible; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: .83rem; margin: 3px 0; }
+  .swatch { display:inline-block; width: 13px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  #layers { display: flex; align-items: center; gap: 2px; margin: 8px 0; min-height: 23px; }
+  #layers span { height: 21px; flex: 1; border-radius: 2px; }
+  #layers span:nth-of-type(4n + 1) { border-left: 2px solid #fff; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <h1 id="title"></h1>
+  <p id="description" class="note"></p>
+  <div id="controls"></div>
+  <p id="structure"></p>
+  <div id="layers" hidden></div>
+  <svg id="plot" viewBox="0 0 660 245" role="img"></svg>
+  <div id="legend" class="legend"></div>
+  <div id="facts" aria-live="polite"></div>
+  <p id="note" class="note"></p>
+  <noscript>启用 JavaScript 后可以运行仿真。默认数值也列在正文中。</noscript>
+</main>
+<script src="scaling-math.js"></script>
+<script src="scaling-data.js"></script>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const colors = ["#28689d", "#a16e31", "#52766b"];
+const pct = n => (100 * n).toFixed(2) + "%";
+const exp = n => n.toExponential(3);
+const fixed = (n, places = 2) => n.toFixed(places);
+const range = (count, start = 1) => Array.from({ length: count }, (_, i) => start + i);
+
+const modes = {
+  pre: {
+    title: "固定训练预算与 IsoFLOP 曲线",
+    description: "改变预算以切换曲线，改变参数量以沿同一预算的曲线移动。",
+    inputs: [["logC", "训练预算 log₁₀(FLOPs)", 21, 26, 0.001, Math.log10(6e23)],
+      ["logN", "参数量 log₁₀(N)", 9, 12, 0.001, Math.log10(50e9)]],
+    run({ logC, logN }) {
+      const compute = 10 ** logC, n = 10 ** logN;
+      const fit = scaling.chinchilla(compute, n);
+      const xMin = Math.min(9, Math.floor(Math.log10(fit.optimum)));
+      const xMax = Math.max(12, Math.ceil(Math.log10(fit.optimum)));
+      return {
+        axis: ["参数量 N（对数坐标）", "Loss"],
+        lines: [["拟合损失", range(101, 0).map(i => {
+          const x = xMin + (xMax - xMin) * i / 100;
+          return [x, scaling.chinchilla(compute, 10 ** x).loss];
+        })]],
+        markers: [[logN, fit.loss, 0], [Math.log10(fit.optimum), fit.optimumLoss, 2]],
+        formatX: x => fixed(10 ** (x - 9), 0) + "B",
+        facts: [["预算 FLOPs", exp(compute)], ["对应训练 token", fixed(fit.tokens / 1e12) + "T"],
+          ["当前拟合 Loss", fixed(fit.loss, 4)], ["拟合最优参数", fixed(fit.optimum / 1e9) + "B"],
+          ["最优训练 token", fixed(fit.optimumTokens / 1e12) + "T"], ["拟合最优 Loss", fixed(fit.optimumLoss, 4)]],
+        note: "Chinchilla 历史拟合系数。横轴为参数量的对数，纵轴随预算调整。"
+      };
+    },
+  },
+  models: {
+    title: "LLMSys 参考模型的结构与成本",
+    description: "查看层布局、权重容量和训练矩阵乘开销。横条采用相同参数坐标。",
+    inputs: [["model", "参考模型", [["50b", "50B Dense"], ["500b", "500B-A40 MoE"]], "50b"],
+      ["tokens", "训练 token（T）", 1, 20, 1, 10]],
+    run({ model, tokens }) {
+      const m = SCALING_MODELS[model];
+      return {
+        structure: m.structure,
+        layers: model === "50b" ? range(64).map(i => i % 4 ? "#5990b9" : "#36597e")
+          : range(48).map(i => i % 4 === 1 ? "#3f7668" : "#80a596"),
+        bars: [["主干总量", m.backbone / 1e9], ["名义激活", m.active / 1e9],
+          ["矩阵参数", m.matrix / 1e9], ["N-gram 表", m.table / 1e9]],
+        facts: [["理想 BF16 权重容量", fixed(2 * m.complete / 1e9) + " GB"],
+          ["训练矩阵乘近似 FLOPs", exp(6 * m.matrix * tokens * 1e12)],
+          ["W01（固定 1T）算子小计", exp(m.trainW01)]],
+        note: "Dense 深色为 Gated GQA，MoE 深色为产生索引的 DSA 层。两模型均在第 2 层入口融合 N-gram。"
+      };
+    },
+  },
+  metric: {
+    title: "单步正确率与整题正确率",
+    description: "在同一概率模型中改变步骤数与单步质量。",
+    inputs: [["steps", "步骤数", 1, 64, 1, 20], ["p", "当前单步正确率（%）", 0, 100, 1, 95]],
+    run({ p, steps }) {
+      return { axis: ["单步正确率（%）", "正确率"],
+        lines: [["单步正确率", range(101, 0).map(x => [x, x / 100])],
+          ["完整任务正确率", range(101, 0).map(x => [x, scaling.fullSuccess(x / 100, steps)])]],
+        markers: [[p, p / 100, 0], [p, scaling.fullSuccess(p / 100, steps), 1]], boundsY: [0, 1], formatY: pct,
+        facts: [["当前单步正确率", pct(p / 100)], ["完整任务正确率", pct(scaling.fullSuccess(p / 100, steps))]],
+        note: "独立等概率步骤的教学假设。"
+      };
+    },
+  },
+  rl: {
+    title: "固定 Rollout 预算的题目覆盖",
+    description: "比较每题组内出现不同奖励的概率与整批混合奖励组的期望数。",
+    inputs: [["p", "单条轨迹正确率（%）", 0, 100, 1, 20],
+      ["group", "每题轨迹数", 1, 32, 1, 8], ["budget", "总轨迹上限", 32, 512, 1, 64]],
+    run({ p, group, budget }) {
+      const result = scaling.mixedRollout(p / 100, group, budget);
+      return { axis: ["每题轨迹数", "混合奖励组期望数"],
+        lines: [["混合奖励组", range(32).map(x => [x, scaling.mixedRollout(p / 100, x, budget).expected])]],
+        markers: [[group, result.expected, 0]],
+        facts: [["覆盖 prompt 数", result.prompts], ["实际使用轨迹数", result.used],
+          ["当前组混合概率", pct(result.mixed)], ["混合组期望数", fixed(result.expected)]],
+        note: "只计完整分组。奖励为独立二元变量，假定每条轨迹长度相同。"
+      };
+    },
+  },
+  infer: {
+    title: "Best-of-N 和验证器",
+    description: "同时比较候选覆盖率和验证器实际选中正确解的概率。",
+    inputs: [["p", "单候选正确率（%）", 0, 100, 1, 20], ["n", "候选数", 1, 64, 1, 8],
+      ["verify", "有正确候选时选对（%）", 0, 100, 1, 100]],
+    run({ p, n, verify }) {
+      const oracle = x => scaling.bestOf(p / 100, x);
+      const selected = x => scaling.bestOf(p / 100, x, verify / 100);
+      return { axis: ["候选数", "成功概率"], boundsY: [0, 1], formatY: pct,
+        lines: [["候选覆盖", range(64).map(x => [x, oracle(x)])],
+          ["最终选对", range(64).map(x => [x, selected(x)])]],
+        markers: [[n, oracle(n), 0], [n, selected(n), 1]],
+        facts: [["理论候选覆盖", pct(oracle(n))], ["交付正确概率", pct(selected(n))], ["相对采样量", n + "×"]],
+        note: "候选独立，验证器的条件选择率固定。计算倍数只计等成本生成样本。"
+      };
+    },
+  },
+  agent: {
+    title: "交互长链路中的重试",
+    description: "逐阶段验证，通过后才前进。某阶段用尽预算后终止任务。",
+    inputs: [["p", "一次尝试成功率（%）", 0, 100, 1, 80], ["steps", "关键阶段数", 1, 40, 1, 10],
+      ["tries", "每阶段尝试上限", 1, 8, 1, 2]],
+    run({ p, steps, tries }) {
+      const result = scaling.agent(p / 100, steps, tries);
+      return { axis: ["阶段数", "端到端成功概率"], boundsY: [0, 1], formatY: pct,
+        lines: [["单次尝试", range(40).map(x => [x, scaling.agent(p / 100, x, 1).success])],
+          ["允许重试", range(40).map(x => [x, scaling.agent(p / 100, x, tries).success])]],
+        markers: [[steps, result.success, 1]],
+        facts: [["单阶段成功率", pct(result.stage)], ["任务成功率", pct(result.success)],
+          ["到达每阶段的预期尝试", fixed(result.expectedTries)], ["每任务预期总尝试", fixed(result.totalTries)]],
+        note: "假定失败可立即辨认，重试相互独立且无副作用。总尝试包含提前终止的任务。"
+      };
+    },
+  },
+  multi: {
+    title: "多 Agent 的协调开销",
+    description: "改变拓扑和每条潜在关系的串行等效开销，观察峰值与单 Agent 基线。",
+    inputs: [["parallel", "可并行比例（%）", 0, 100, 1, 90],
+      ["cost", "单边时延开销（%）", 0, 15, 0.1, 2],
+      ["topology", "协调拓扑", [["star", "中心式（星型）"], ["mesh", "全互联"]], "star"],
+      ["n", "Agent 数量", 1, 32, 1, 8]],
+    run({ parallel, cost, topology, n }) {
+      const team = x => scaling.team(parallel / 100, cost / 100, topology, x);
+      const current = team(n);
+      const sizes = range(32);
+      const best = sizes.reduce((a, b) => team(a).speedup >= team(b).speedup ? a : b);
+      return { axis: ["Agent 数量（含中心）", "加速比"],
+        lines: [["当前拓扑", sizes.map(x => [x, team(x).speedup])], ["单 Agent 基线", [[1, 1], [32, 1]]]],
+        markers: [[n, current.speedup, 0], [best, team(best).speedup, 2]],
+        facts: [["当前速度", fixed(current.speedup) + "×"], ["当前协调边数", current.edges],
+          ["最优数量", best], ["拟合最高速度", fixed(team(best).speedup) + "×"]],
+        note: "只估算理想并行和简化协调时延。边表示潜在通信关系。"
+      };
+    },
+  },
+};
+
+const requested = new URLSearchParams(location.search).get("mode");
+const mode = Object.hasOwn(modes, requested) ? modes[requested] : modes.pre;
+document.title = mode.title;
+byId("title").textContent = mode.title;
+byId("description").textContent = mode.description;
+const controls = mode.inputs.map(([id, title, min, max, step, initial]) => {
+  const label = document.createElement("label");
+  const value = document.createElement("output");
+  label.htmlFor = id;
+  label.append(title, value);
+  const input = document.createElement(Array.isArray(min) ? "select" : "input");
+  input.id = id;
+  if (Array.isArray(min)) {
+    for (const [key, name] of min) input.add(new Option(name, key));
+    input.value = max;
+  } else {
+    Object.assign(input, { type: "range", min, max, step, value: initial });
+  }
+  label.append(input);
+  byId("controls").append(label);
+  input.addEventListener("input", render);
+  input.addEventListener("change", render);
+  return { input, value, initial, initialPosition: input.value };
+});
+
+function svg(tag, properties, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(properties)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  byId("plot").append(node);
+  return node;
+}
+
+function drawPlot(result) {
+  const plot = byId("plot");
+  plot.replaceChildren();
+  plot.setAttribute("aria-label", result.axis?.join("，") ?? "参数量，十亿参数");
+  if (result.bars) {
+    for (const [i, [label, value]] of result.bars.entries()) {
+      const y = 28 + 50 * i;
+      svg("text", { x: 5, y: y + 15, "font-size": 16 }, label);
+      svg("rect", { x: 110, y, width: 442 * value / 520, height: 22, fill: colors[i % 3] });
+      svg("text", { x: 114 + 442 * value / 520, y: y + 16, "font-size": 15 }, fixed(value) + "B");
+    }
+    return;
+  }
+  const points = result.lines.flatMap(line => line[1]).concat(result.markers ?? []);
+  const min = i => Math.min(...points.map(point => point[i]));
+  const max = i => Math.max(...points.map(point => point[i]));
+  const x0 = min(0), x1 = max(0);
+  const [y0, y1] = result.boundsY ?? [Math.min(0, min(1)), max(1) || 1];
+  const bottom = result.axis[1] === "Loss" ? min(1) : y0;
+  const x = v => 83 + 553 * (v - x0) / (x1 - x0 || 1);
+  const y = v => 188 - 151 * (v - bottom) / (y1 - bottom || 1);
+  svg("text", { x: 6, y: 17, "font-size": 14 }, result.axis[1]);
+  for (let i = 0; i <= 4; i++) {
+    const yy = bottom + (y1 - bottom) * i / 4;
+    const xx = x0 + (x1 - x0) * i / 4;
+    svg("line", { x1: 83, x2: 636, y1: y(yy), y2: y(yy), stroke: "#d8e1e7" });
+    svg("text", { x: 75, y: y(yy) + 4, "text-anchor": "end", "font-size": 14 },
+      result.formatY ? result.formatY(yy) : fixed(yy));
+    svg("text", { x: x(xx), y: 208, "text-anchor": "middle", "font-size": 14 },
+      result.formatX ? result.formatX(xx) : fixed(xx, 0));
+  }
+  svg("text", { x: 359, y: 233, "text-anchor": "middle", "font-size": 15 }, result.axis[0]);
+  for (const [i, [name, series]] of result.lines.entries()) {
+    svg("polyline", { points: series.map(([xx, yy]) => x(xx) + "," + y(yy)).join(" "),
+      fill: "none", stroke: colors[i], "stroke-width": 3, "stroke-dasharray": i ? "6 4" : "none" });
+    const span = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = "swatch";
+    swatch.style.background = colors[i];
+    span.append(swatch, name);
+    byId("legend").append(span);
+  }
+  for (const [xx, yy, color] of result.markers ?? []) {
+    svg("circle", { cx: x(xx), cy: y(yy), r: 5.5, fill: colors[color], stroke: "white", "stroke-width": 1.4 });
+  }
+}
+
+function render() {
+  const values = {};
+  for (const { input, value, initial, initialPosition } of controls) {
+    const number = input.valueAsNumber;
+    // Preserve the exact logarithmic defaults until the range value moves.
+    const setting = Number.isFinite(number) && initial !== undefined &&
+      input.value === initialPosition ? initial : Number.isFinite(number) ? number : input.value;
+    values[input.id] = setting;
+    value.textContent = input.type === "range" ? Number(setting.toFixed(3)) : "";
+  }
+  const result = mode.run(values);
+  byId("legend").replaceChildren();
+  byId("structure").textContent = result.structure ?? "";
+  const layers = byId("layers");
+  layers.replaceChildren();
+  layers.hidden = !result.layers;
+  if (result.layers) {
+    layers.setAttribute("aria-label", result.structure);
+    for (const color of result.layers) {
+      const layer = document.createElement("span");
+      layer.style.background = color;
+      layers.append(layer);
+    }
+  }
+  drawPlot(result);
+  byId("facts").replaceChildren();
+  for (const [label, value] of result.facts) {
+    const fact = document.createElement("div");
+    fact.className = "fact";
+    const bold = document.createElement("b");
+    bold.textContent = value;
+    fact.append(label, bold);
+    byId("facts").append(fact);
+  }
+  byId("note").textContent = result.note;
+}
+render();
+if (window.parent !== window) {
+  new ResizeObserver(() => {
+    window.parent.postMessage({ llmsysScalingHeight: document.querySelector("main").offsetHeight + 4 }, "*");
+  }).observe(document.querySelector("main"));
+}
+</script>
+</html>

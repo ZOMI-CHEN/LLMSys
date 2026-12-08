@@ -1,0 +1,8 @@
+year,available_estimates,model,publication_date,training_flop
+2020,22,GPT-3 175B (davinci),2020-05-28,3.14e+23
+2021,32,FLAN 137B,2021-09-03,2.047e+24
+2022,35,Minerva (540B),2022-06-29,2.7415e+24
+2023,43,Gemini 1.0 Ultra,2023-12-06,5e+25
+2024,38,Llama 3.1-405B,2024-07-23,3.8e+25
+2025,40,Grok 4,2025-07-09,5e+26
+2026,26,GPT-6 Astra,2026-09-03,9.4e+26
