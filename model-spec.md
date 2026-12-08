@@ -40,7 +40,7 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 
 ### N-gram 标配（两个模型各自独立）
 
-4 张独立哈希表，各39,062,500行×512维；2-gram/3-gram 各2张表，每 token 各查1行。采用确定性因果 hash（序列边界使用固定 sentinel），拼接2048维，经无 bias 投影 W[2048,6144] 后加到第2个 Transformer block 的输入。参数80B+12,582,912（投影计入 Backbone）。这是教学设计，哈希与融合方式并非 Qwen 官方实现。默认 Host DRAM 驻留，异步预取；HBM热点缓存、CXL、HBF等为部署变量。BF16表160 GB，每token有效查表4096 bytes；FP8 80 GB/2048 bytes；INT4 40 GB/1024 bytes（均不计元数据与传输放大）。投影每token 25,165,824 FLOPs。训练需计表梯度、优化器、更新通信、Host/设备传输；不能套用仅按名义激活参数计算的完整训练成本。查表数据量不等于物理 IO，考虑重复哈希、cache line、批量、NUMA、PCIe 与预取命中。
+4 张独立哈希表，各39,062,500行×512维；2-gram/3-gram 各2张表，每 token 各查1行。采用确定性因果 hash（序列边界使用固定 sentinel），拼接2048维，经无 bias 投影 W[2048,6144] 后加到第2个 Transformer block 的输入。参数80B+12,582,912（投影计入 Backbone）。这是教学设计，哈希与融合方式并非 Qwen 官方实现。默认 Host DRAM 驻留，异步预取；HBM热点缓存、CXL、HBF等为部署变量。BF16表160 GB，每token有效查表4096 bytes；FP8 80 GB/2048 bytes；INT4 40 GB/1024 bytes（均不计元数据与传输放大）。投影每token 25,165,824 FLOPs。训练需计表梯度、优化器、更新通信、Host/设备传输；不能套用仅按名义激活参数计算的完整训练成本。查表数据量不等于物理 IO，考虑重复哈希、cache line、 Batch 、NUMA、PCIe 与预取命中。
 
 ## 3. 参数量校验
 
@@ -71,7 +71,7 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 | 端边 Decode | Batch 1/4；缓存长度 2048/8192；若模型不能驻留则分析分层或卸载，不假定可部署 |
 | Agent | 示例任务含10次模型调用、每次输入8192、输出512 token；冷缓存按累计输入计 Prefill，复用示例从第 2 次调用起命中 4096 个前缀 token；工具执行与环境等待分别计时 |
 
-Omni 的位置接口为 $[B,S,3]$，文本三轴同进，视觉采用合并后的时空网格，音频按编码后的时间坐标并在三轴复用。W09 整条混合序列关闭 N-gram 及其融合投影。W11 由 Backbone 提供 256 个语义位置，条件投影按分支执行一次，条件与视频 token 在每轮 DiT 评估中拼接。Backbone 编码、Video VAE 及音频 Codec 解码由各自的执行阶段单独核算。
+Omni 的位置接口为 $[B,S,3]$，文本三轴同进，视觉采用合并后的时空网格，音频按编码后的时间坐标并在三轴复用。W09 整条混合序列关闭 N-gram 及其融合投影。W11 由 Backbone 提供 256 个语义位置，条件投影按分支执行一次，条件与视频 token 在每轮 DiT 评估中拼接。Backbone 编码、Video VAE 及音频 Codec  Decode由各自的执行阶段单独核算。
 
 硬件不预设2028年虚构规格。使用具名硬件的已核查规格，注明每设备算力、HBM容量/带宽、互联单向带宽、功耗和软件版本；或使用明确标记的抽象参数。并行配置是分析变量，按模型、硬件、工作负载验证容量、整除、rank 映射与通信域，不强行固定统一卡数。不复制 KV heads 的基础 TP 可优先考察 Dense 的 2/4，MoE 的 2/4/8（latent cache 可能复制，须单列）；EP 考察 8/16/32，需校验专家与设备映射；PP、DP、CP、SP 按需组合，禁止默认将所有并行度简单相乘。
 
@@ -82,7 +82,7 @@ Omni 的位置接口为 $[B,S,3]$，文本三轴同进，视觉采用合并后�
 - MFU=模型有效 FLOPs/s÷对应设备理论峰值合计；明确是否计重计算及额外运算。HFU 另行定义，不与 MFU 混用。
 - TTFT=请求到首 token 的时延；TPOT=(末 token 时刻−首 token 时刻)/(输出 token 数−1)，仅对输出至少2 token 定义；区分 ITL、端到端时延、P99 与吞吐。Goodput 需明确 SLO 与统计单位。单 token 成本与单位产出能耗应同时注明质量、SLO、负载和计费口径。
 - Agent 以任务成功率、端到端任务时延、Cost per Task 和成功任务成本评价；明确失败与重试的计入方式。
-- 沿用行业惯用术语，易混淆的概念在首次出现时定义。区分 Attention/注意力、Activation/激活值、Activated Parameters/激活参数、Expert/专家、Prefill/预填充、Decode/解码、KV Cache/KV 缓存、Scale-Up/Scale-Out/Scale-Across。Runtime 等惯用术语可直接使用。与书内已冻结术语冲突时报告，不自行改全书。
+- 沿用行业惯用术语，易混淆的概念在首次出现时定义。区分 Attention/注意力、Activation/激活值、Activated Parameters/激活参数、Expert/专家、Prefill/预填充、Decode/ Decode、KV Cache/KV 缓存、Scale-Up/Scale-Out/Scale-Across。Runtime 等惯用术语可直接使用。与书内已冻结术语冲突时报告，不自行改全书。
 - 理论、估算、教学示例、仿真与实测严格区分。性能结果不得由峰值直接冒充实测。详细指标以第1.4节为准。
 
 ## 7. 参考来源与校验

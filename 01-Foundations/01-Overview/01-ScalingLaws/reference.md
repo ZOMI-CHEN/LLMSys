@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.1 Scaling Law
+# 1.1 Scaling Law (DONE)
 
 ## 目录大纲
 
@@ -23,7 +23,7 @@
 
 - Kaplan Scaling Law：参数量、数据量与训练计算量。
 - 模型与数据相互制约、样本效率与训练曲线外推。
-- Critical Batch Size、Step Law 与超参数扩展。
+- Critical Batch Size、Step Law 与超参扩展。
 - Chinchilla 定律：训练曲线包络、IsoFLOP、参数化损失函数。
 - Dense 与 MoE Scaling：总参数量、激活参数量、专家数量。
 - 多模态数据配比、Diffusion 与生成模型 Scaling。
@@ -145,9 +145,9 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 #### 从模型扩展到系统扩展
 
-图 2：语言模型训练计算量的历史趋势与 Scaling 研究里程碑
+图 2： LLM 训练计算量的历史趋势与 Scaling 研究里程碑
 
-![语言模型训练计算量的历史趋势与 Scaling 研究里程碑](images/scaling-trend.png)
+![ LLM 训练计算量的历史趋势与 Scaling 研究里程碑](images/scaling-trend.png)
 
 建议开篇依然使用现有 main 中的 Next Token Prediction 例子，但是只用来解释预训练 Loss 为什么可被量化，而不要过多展开 Tokenization 和生成过程，这些内容在第二章会详细介绍。
 
@@ -191,7 +191,7 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 现有 main 中关于模型参数与数据量相互制约、样本效率、训练曲线外推的实验图都值得保留。
 
-![不同训练数据规模下的参数量与测试 Loss](images/01ScalingLaw03.png)
+![Kaplan 等图 9 左与图 4 左。固定数据量与固定模型规模](images/figure-qa/kaplan-boundaries.png)
 
 但 Batch Size、Learning Rate 和上下文位置 Loss 的细节可以适当压缩，特别是 Batch Size 与训练稳定性的具体讨论，可以留给后续训练系统章节。
 
@@ -223,11 +223,9 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 建议引用图 4～5：Chinchilla 的训练曲线包络与 IsoFLOP 实验。保留现有正文中的参数化拟合方法。
 
-![Chinchilla 的训练曲线下包络与最优参数及数据规模](images/01ScalingLaw14.png)
+![Chinchilla 图 2 与图 3。训练曲线包络与 IsoFLOP profiles](images/figure-qa/chinchilla-compute-optimal.png)
 
-![Chinchilla 的固定计算预算切片与最优参数及数据规模](images/01ScalingLaw15.png)
-
-![Chinchilla 的 IsoLoss 等值线与 IsoFLOP 切片](images/01ScalingLaw16.png)
+![Chinchilla 图 4 与表 2。联合 loss 拟合与三种方法的指数](images/figure-qa/chinchilla-fit-exponents.png)
 
 这里建议增加一个可以交互调节的 IsoFLOP 仿真，而不是只展示论文曲线。
 
@@ -323,7 +321,7 @@ MoE
 
 这正是大模型系统区别于单纯模型算法研究的地方。
 
-#### 从语言模型到多模态与生成模型
+#### 从 LLM 到多模态与生成模型
 
 因为 LLMSys 不局限于 LLM，建议增加一个小节介绍不同模型的 Scaling 对象。
 
@@ -343,7 +341,7 @@ MoE
 
 建议引用图 7：DiT 中模型计算规模与生成质量之间的实验关系。
 
-不需要展开 Diffusion 算法，而是让读者理解：Scaling Law 并不是自回归语言模型独有的研究方法。
+不需要展开 Diffusion 算法，而是让读者理解：Scaling Law 并不是自回归 LLM 独有的研究方法。
 
 #### Scaling Law 与涌现能力
 
@@ -764,7 +762,7 @@ metr.substack.com
 
 \\[ C\_{\mathrm{agent}}= \sum\_{i=1}^{H} \left( C\_{\mathrm{model},i} +C\_{\mathrm{tool},i} +C\_{\mathrm{env},i} \right) +C\_{\mathrm{memory}} \\]
 
-其中 \\(H\\) 表示交互步数。不同成本项需要先转换到统一口径，例如货币成本、能耗或者等效资源成本。
+其中 \\(H\\) 表示交互 Step 。不同成本项需要先转换到统一口径，例如货币成本、能耗或者等效资源成本。
 
 这里建议不要再单纯强调增加 Agent 的执行轮数，而应该讨论：
 
@@ -953,7 +951,7 @@ MoE Transformer
 | Pre-Training   | 参数规模、数据量             | 总训练 FLOPs  | IsoFLOP、Loss |
 | Post-Training  | Prompt 数量、Rollout 数量 | RL Compute | 有效轨迹、计算分布    |
 | Inference-Time | Thinking Token、候选数量  | 推理预算或 SLO  | 成功率、计算成本     |
-| Agentic        | 执行步数、工具预算            | 任务与环境      | 任务成功率、时延     |
+| Agentic        | 执行 Step 、工具预算            | 任务与环境      | 任务成功率、时延     |
 | Multi-Agent    | Agent 数量、拓扑          | 任务与总预算     | 并行收益、协调成本    |
 
 其中没有实际训练或任务评测结果的部分，应该使用参数化仿真，不能给两个假想参考模型虚构 Accuracy、Reward 或任务成功率。
@@ -1083,9 +1081,9 @@ arXiv
 
 - **技术资料** [36kr.com](<https://www.36kr.com/p/2863164402174593?utm_source=chatgpt.com>) — 对应原文「交互仿真：固定算力下的最优模型规模」中的相关机制或论述。
 
-- **原始论文** [Scalable Diffusion Models with Transformers](<https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com>) — 对应原文「从语言模型到多模态与生成模型」中的相关机制或论述。
+- **原始论文** [Scalable Diffusion Models with Transformers](<https://arxiv.org/abs/2212.09748?utm_source=chatgpt.com>) — 对应原文「从 LLM 到多模态与生成模型」中的相关机制或论述。
 
-- **技术资料** [mad-sg.github.io](<https://mad-sg.github.io/generative-ai-start-to-surrender/book/chapter7_diffusion/DiT/?utm_source=chatgpt.com>) — 对应原文「从语言模型到多模态与生成模型」中的相关机制或论述。
+- **技术资料** [mad-sg.github.io](<https://mad-sg.github.io/generative-ai-start-to-surrender/book/chapter7_diffusion/DiT/?utm_source=chatgpt.com>) — 对应原文「从 LLM 到多模态与生成模型」中的相关机制或论述。
 
 - **原始论文** [Emergent Abilities of Large Language Models](<https://arxiv.org/abs/2206.07682?utm_source=chatgpt.com>) — ，还应引入 Stanford 的研究 Are Emergent Abilities of Large Language Models a Mirage?。
 
@@ -1153,7 +1151,7 @@ arXiv
 
 - **原文图源** [MoE也有Scaling Law，「百万专家」利用率近100%，DeepMind华人挑战MoE极限-36氪](<https://images.openai.com/static-rsc-4/DwX95RV8Xo32ZTdzePIf-CWOB-ErO_Ba2K7bp_XKPyCvcw-mCa_wDfGKsikonS7j-M17pzLErUpYwiMz2DFB2MVy9ov9YTVH_bY4S-x_Ga-QY4tHWMiVoPbPpId5HqdN-RR3RY4DF6p6pA19Efa0KsB9XOpDNKibaxW1xZLa-ao?purpose=inline>) — 原文「交互仿真：固定算力下的最优模型规模」中的图源或展示入口。
 
-- **原文图源** [Scalable Diffusion Models with Transformers (DiT) - Generative AI: From Start to Surrender](<https://images.openai.com/static-rsc-4/2DF_9jLlSL913y5i62AnETXQWYpCIeh0VUeWwkJpMK25-KXhoET05TxjSNlt42LPl-sYmjhjMzQbG4OXD-byfXUDIK1TRYftS08hoXinSOKU-46cNQNKSWdAM4TaAyYDSldnvlTEf79LE4X4_vkcZ3eejyT7BM5TQPyvKoNHebo?purpose=inline>) — 原文「从语言模型到多模态与生成模型」中的图源或展示入口。
+- **原文图源** [Scalable Diffusion Models with Transformers (DiT) - Generative AI: From Start to Surrender](<https://images.openai.com/static-rsc-4/2DF_9jLlSL913y5i62AnETXQWYpCIeh0VUeWwkJpMK25-KXhoET05TxjSNlt42LPl-sYmjhjMzQbG4OXD-byfXUDIK1TRYftS08hoXinSOKU-46cNQNKSWdAM4TaAyYDSldnvlTEf79LE4X4_vkcZ3eejyT7BM5TQPyvKoNHebo?purpose=inline>) — 原文「从 LLM 到多模态与生成模型」中的图源或展示入口。
 
 - **原文图标链接** [站点图标：https://papers.neurips.cc](<https://www.google.com/s2/favicons?domain=https://papers.neurips.cc&sz=32>) — 原文「Scaling Law 与涌现能力」中的图源或展示入口。
 

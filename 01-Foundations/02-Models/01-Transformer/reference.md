@@ -86,7 +86,7 @@ SwiGLU 用 $(\operatorname{SiLU}(HW_g)\odot HW_u)W_d$ 引入输入相关的逐�
 
 **训练更新尺度。** 以异常逐头最大 logit 为反馈引出 QK-Clip。当前训练步前向记录 $m_j$，反向及优化器更新后，对超过正阈值 $\tau$ 的 head 用 $\gamma_j=\tau/m_j$，分别将无 bias 的 $W_Q^{(j)},W_K^{(j)}$ 乘 $\sqrt{\gamma_j}$。对固定输入和同一对待缩放权重，两路缩放使点积乘 $\gamma_j$。观测值来自更新前的当前 batch，缩放作用于更新后的参数，后续 batch 的 logits 仍由输入与权重共同决定。Kimi K2 的 MLA 例子仅说明共享旋转 Key 保持原状，按 head 调整非共享分支。按控制对象和阶段归纳残差拓扑、隐藏尺度、Q/K 尺度、指数运算与优化器更新。[原始 QK-Norm](https://arxiv.org/abs/2010.04245) · [Kimi K2 §2.1](https://arxiv.org/html/2507.20534#S2.SS1)
 
-先看两幅曲线各自的训练步数与纵轴。左图是中等规模 Muon 实验，右图是 Kimi K2 的 MuonClip 训练记录，用于解释监控逐头最大 logit 的动机。
+先看两幅曲线各自的训练 Step 与纵轴。左图是中等规模 Muon 实验，右图是 Kimi K2 的 MuonClip 训练记录，用于解释监控逐头最大 logit 的动机。
 
 ![Muon 与 MuonClip 条件下的最大 Attention logit。Kimi K2 技术报告图 2，研究审阅用。](images/kimi-qk-clip-fig2.png){#fig-transformer-qk-clip}
 
@@ -141,11 +141,11 @@ Prefill 扫 $S$，绘制两项 FLOPs 及其占比。$S=8192,32768,131072$ 时，
 | 长文档 Prefill | 取 $B=1$，两模型共同扫描 $S=8192,32768,131072$，末位置词表投影。 | 用各层投影、Attention 或递推、Indexer、FFN 的分项曲线解释增长来源。DSA 主 Attention 每个 query 的有效条目为 $\min(t,2048)$，Indexer 评分仍随可见长度 $t$ 增长，Prefill 按各 query 累加。GDN 的持久状态与 chunk Workspace 分列。 |
 | 云端并发 Decode | $B=32,128,256$，$t=8192,32768$，等长独立序列，每步每序列输出 1 token。 | 固定 $t$ 增大 $B$ 时，观察每步计算、逻辑状态和 GEMM token 维的变化。固定 $B$ 增大 $t$ 时，观察历史读取范围与状态增长。Dense 区分 GQA KV、GDN 递推和卷积状态，MoE 区分主 latent KV 与独立 Indexer 缓存。整模型不设硬件或吞吐假定。 |
 
-**Gate 1 校验与待核实项。** 按冻结规范复算，Dense 主干为 50,416,609,280 参数，MoE 主干为 501,384,950,784，实际激活主干为 39,340,422,144，各模型另有 80,000,000,000 个 N-gram 表参数。仅计 FFN 矩阵乘，Dense 与 MoE 分别为 72.48 和 65.46 GFLOPs/token。单序列可见长度 32768 时，Dense 逻辑状态为 2.191895 GiB，MoE 为 1.78125 GiB。Dense 按 BF16 KV、FP32 递推和 BF16 四位置卷积状态计，MoE 按 BF16 主 KV 与 12 个 Indexer 缓存计。四 token 代用权重已做公式级前向核对。取 token ID $[0,2,4,6]$、单位 RMSNorm 增益和 $\epsilon=10^{-5}$，各矩阵采用 $W_{ij}=\sin((i+1)(j+2)+o)/2$（零基索引），按 Embedding、Q、K、V、输出、gate、up、down、词表顺序令 $o=0,\ldots,8$。纯 Python 验证四行各有 8 个 logits，批量按行计算与逐位置复用前缀一致，将末 token 改为 7 只影响第 4 行。本次是共享同一算子路径的公式校验。正文可执行示例与完整场景仿真留待后续。待核实 GDN Prefill 的 chunk 算法及 Workspace、DSA 展开计算与吸收式内核的投影执行口径、临时张量物化与物理流量。公式仿真只采用已明确的计算表示与逻辑容量。
+**Gate 1 校验与待核实项。** 按冻结规范复算，Dense 主干为 50,416,609,280 参数，MoE 主干为 501,384,950,784，实际激活主干为 39,340,422,144，各模型另有 80,000,000,000 个 N-gram 表参数。仅计 FFN 矩阵乘，Dense 与 MoE 分别为 72.48 和 65.46 GFLOPs/token。单序列可见长度 32768 时，Dense 逻辑状态为 2.191895 GiB，MoE 为 1.78125 GiB。Dense 按 BF16 KV、FP32 递推和 BF16 四位置卷积状态计，MoE 按 BF16 主 KV 与 12 个 Indexer 缓存计。四 token 代用权重已做公式级前向核对。取 token ID $[0,2,4,6]$、单位 RMSNorm 增益和 $\epsilon=10^{-5}$，各矩阵采用 $W_{ij}=\sin((i+1)(j+2)+o)/2$（零基索引），按 Embedding、Q、K、V、输出、gate、up、down、词表顺序令 $o=0,\ldots,8$。纯 Python 验证四行各有 8 个 logits， Batch 按行计算与逐位置复用前缀一致，将末 token 改为 7 只影响第 4 行。本次是共享同一算子路径的公式校验。正文可执行示例与完整场景仿真留待后续。待核实 GDN Prefill 的 chunk 算法及 Workspace、DSA 展开计算与吸收式内核的投影执行口径、临时张量物化与物理流量。公式仿真只采用已明确的计算表示与逻辑容量。
 
 ### 总结与思考
 
-回到序列、特征、深度的三项设计问题。以完整前向说明三者如何协作，用单层交叉点与 Decode 批量复用解释为什么处理位置数、可见配对数和存储层读写会给出不同的成本判断，再承接 2.2–2.7 的改动位置与代价。
+回到序列、特征、深度的三项设计问题。以完整前向说明三者如何协作，用单层交叉点与 Decode  Batch 复用解释为什么处理位置数、可见配对数和存储层读写会给出不同的成本判断，再承接 2.2–2.7 的改动位置与代价。
 
 ## REFERENCE 资料与阅读定位
 

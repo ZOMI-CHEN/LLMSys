@@ -134,7 +134,7 @@ UFUSE 客户端基于 libfuse lowlevel api 实现，要求 libfuse 3.16.1 及以
 | **分类** | **实现** | **分析** |
 | :---: | :---: | :---: |
 | POSIX 兼容性 | 不支持文件锁、xattr，其他主流操作均支持 | 文件锁功能对于有多机强一致性要求的业务（如数据库）比较重要。 |
-| 目录遍历 | 实现了 readdirplus 版本的接口。<br><br>一次完整的目录遍历会包含一次 opendir、一次 closedir、多次 readdirplus 调用，其中 opendir 和 closedir 会分别触发一次 FUSE 请求，readdirplus 会触发多次 FUSE 请求。<br><br>第一次调用 readdirplus 时，3FS 分批从 Meta Service 获取到完整的文件列表（不包含文件属性），缓存到内存中。这个缓存会在 closedir 的时候释放。<br><br>每次 readdirplus 时，从缓存中拿到本次要返回的文件列表，向 Meta Service 发送一次 RPC 批量获取到这些文件的属性。 | 该实现对文件属性的获取优化如下：<br>1. 相比 readdir 版本，readdirplus 版本会将文件属性信息一并待会给内核缓存，可以有效减少接下来一段时间的 stat 调用。<br>2. 在获取属性的时候采取了批量方式，比并行多个操作更高效。<br>这个实现对于有着千万级及以上文件的巨型目录不够友好：<br>1. 第一次 readdirplus 调用会卡住非常长时间。<br>2. 缓存住全部文件列表需要的内存较多。<br>以上缺点可通过业务侧的合理控制目录大小来规避。 |
+| 目录遍历 | 实现了 readdirplus 版本的接口。<br><br>一次完整的目录遍历会包含一次 opendir、一次 closedir、多次 readdirplus 调用，其中 opendir 和 closedir 会分别触发一次 FUSE 请求，readdirplus 会触发多次 FUSE 请求。<br><br>第一次调用 readdirplus 时，3FS 分批从 Meta Service 获取到完整的文件列表（不包含文件属性），缓存到内存中。这个缓存会在 closedir 的时候释放。<br><br>每次 readdirplus 时，从缓存中拿到本次要返回的文件列表，向 Meta Service 发送一次 RPC  Batch 获取到这些文件的属性。 | 该实现对文件属性的获取优化如下：<br>1. 相比 readdir 版本，readdirplus 版本会将文件属性信息一并待会给内核缓存，可以有效减少接下来一段时间的 stat 调用。<br>2. 在获取属性的时候采取了 Batch 方式，比并行多个操作更高效。<br>这个实现对于有着千万级及以上文件的巨型目录不够友好：<br>1. 第一次 readdirplus 调用会卡住非常长时间。<br>2. 缓存住全部文件列表需要的内存较多。<br>以上缺点可通过业务侧的合理控制目录大小来规避。 |
 | 预读 | FUSE readahead 参数默认调整到 16MB。 | 16MB readahead 参数对于顺序读场景（如模型加载）比较友好。 |
 | 读写缓存 | dio 写直接落到后端。<br>buffered IO 启用了 page cache。 每个文件的写只有单路并发，会维护一个 1MB（可调整） write bufffer，顺序写积累到某一阈值再往下刷写。 | write buffer 的设计是一个面向写吞吐优化的设计，对顺序写比较友好。 |
 | 文件长度延迟更新 | 数据下刷后不会马上向 Meta Service 更新文件 size，而是由后台任务周期（默认 30s ）或者 close、fsync 触发更新。 | 该设计是可降低 Meta Service 的写压力，但是相对地松懈了写数据的一致性。 |
@@ -197,7 +197,7 @@ FFRecord
 FFRecord 文件格式具有以下特点：
 
 - 合并多个小文件，减少了训练时打开大量小文件的开销；
-- 支持随机批量读取，提升读取速度；
+- 支持随机 Batch 读取，提升读取速度；
 - 包含数据校验，保证读取的数据完整可靠。
 
 以下是 FFRecord 文件格式的存储布局：
@@ -218,7 +218,7 @@ FFRecord 文件格式具有以下特点：
 
 利用 FoundationDB SSI 隔离级别的事务能力，目录树操作串行化，冲突处理、一致性问题等都交由 FoundationDB 解决。元数据服务只用在事务内实现元数据操作语义到 KV 操作的转换，降低了语义实现复杂度。
 
-存算分离架构下，各元数据服务节点无状态，客户端请求可打到任意节点。但元数据服务内部通过 inode id hash，保证同目录下创建、同一文件更新等请求转发到固定元数据节点上累积批量处理，以减少事务冲突，提升吞吐。计算、存储具备独立扩展能力。
+存算分离架构下，各元数据服务节点无状态，客户端请求可打到任意节点。但元数据服务内部通过 inode id hash，保证同目录下创建、同一文件更新等请求转发到固定元数据节点上累积 Batch 处理，以减少事务冲突，提升吞吐。计算、存储具备独立扩展能力。
 
 ### 数据模型
 
@@ -239,7 +239,7 @@ FFRecord 文件格式具有以下特点：
 
 | **分类** | **实现** | **分析** |
 | :---: | :--- | :--- |
-| 文件创建 | 同一个读写事务内：写目标文件的 dentry、inode、file session（写打开创建）；将父目录 inode、目标 dentry 加入读冲突列表。<br><br>创建文件时，根据父目录配置的条带（stripe）配置，从 chain table 中选取复制链（replication chains）。创建目录时则继承自父目录的条带配置。<br><br>1. 孤儿节点<br>文件创建和父目录删除并发的场景，可能导致孤儿节点的产生。3FS 通过在同一读写事务中把父目录 inode 加入读写冲突列表（addConflictRange），避免父目录被删除导致孤儿节点产生；<br><br>2. inode_id 分配<br>元数据服务以积累批量处理（一次 4096 个）的方式分配 inode_id，并通过拆解 key（默认 32），进一步减少事务冲突。 | 1. 元数据内部通过 parent inode_id hash 保证同目录下创建请求发到固定的元数据节点上，并在元数据点上对这些请求进行合并处理，减少事务冲突和提高吞吐量；<br><br>2. 依靠 FoundationDB 的事务能力使文件创建操作变得简单，但没有元数据缓存，每次都需要先从底层读取父目录 inode 信息，不能进一步减少延迟；<br><br>3. 标准的 POSIX 语义创建文件、目录时是需要更新父目录的属性（nlink、atime/ctime）的，3FS 为了减少冲突，并没有更新父目录属性，这样的裁剪型做法，更偏向于特定场景的性能极致优化，忽略通用文件语义的需求；<br><br>4. 每个节点批量分配 inode_id，提升了文件创建性能。 |
+| 文件创建 | 同一个读写事务内：写目标文件的 dentry、inode、file session（写打开创建）；将父目录 inode、目标 dentry 加入读冲突列表。<br><br>创建文件时，根据父目录配置的条带（stripe）配置，从 chain table 中选取复制链（replication chains）。创建目录时则继承自父目录的条带配置。<br><br>1. 孤儿节点<br>文件创建和父目录删除并发的场景，可能导致孤儿节点的产生。3FS 通过在同一读写事务中把父目录 inode 加入读写冲突列表（addConflictRange），避免父目录被删除导致孤儿节点产生；<br><br>2. inode_id 分配<br>元数据服务以积累 Batch 处理（一次 4096 个）的方式分配 inode_id，并通过拆解 key（默认 32），进一步减少事务冲突。 | 1. 元数据内部通过 parent inode_id hash 保证同目录下创建请求发到固定的元数据节点上，并在元数据点上对这些请求进行合并处理，减少事务冲突和提高吞吐量；<br><br>2. 依靠 FoundationDB 的事务能力使文件创建操作变得简单，但没有元数据缓存，每次都需要先从底层读取父目录 inode 信息，不能进一步减少延迟；<br><br>3. 标准的 POSIX 语义创建文件、目录时是需要更新父目录的属性（nlink、atime/ctime）的，3FS 为了减少冲突，并没有更新父目录属性，这样的裁剪型做法，更偏向于特定场景的性能极致优化，忽略通用文件语义的需求；<br><br>4. 每个节点 Batch 分配 inode_id，提升了文件创建性能。 |
 
 ## 存储服务
 
@@ -335,7 +335,7 @@ Chunk Engine 由 chunk data files、Allocator、LevelDB/RocksDB 组成。其中 
 | Open/Close | 初始化 Engine，从 RocksDB 中加载元数据 |
 | Get | 通过 hash map cache 获取元数据引用计数 |
 | Update | 采用 Copy On Write（COW） 机制，以整块的方式进行更新，旧块可读，知道无引用才释放回收 |
-| Commit | 批量提交的方式写入 RocksDB/LevelDB |
+| Commit |  Batch 提交的方式写入 RocksDB/LevelDB |
 
 **5.Chunk 相关：**
 
@@ -358,7 +358,7 @@ Chunk 大小范围为 64KiB - 64MiB，按照 2 的幂次递增，共 11 种，Al
 
 **2.流程：**
 
-数据恢复过程整体分成为两个大步骤：**取回远端元数据（Fetch Remote Meta）**、**同步数据（Sync Data）**。其中 Local node 代表前继正常节点，Remote node 为恢复节点。
+数据恢复过程整体分成为两个大步骤：**取回远端元数据（Fetch Remote Meta）**、**同 Step 据（Sync Data）**。其中 Local node 代表前继正常节点，Remote node 为恢复节点。
 
 ![取回远端元数据流程](images/08Deepseek3FS13.png)
 
@@ -370,7 +370,7 @@ Chunk 大小范围为 64KiB - 64MiB，按照 2 的幂次递增，共 11 种，Al
 - 步骤 4：Remote Node 单边读取 Local Node chunk 内存数据；
 - 步骤 5：Remote Node 申请新 chunk， 并把数据写入新 chunk。
 
-同步数据的原则：
+同 Step 据的原则：
 
 - 如果 chunk Local Node 存在 Remote Node 不存在时，需要同步；
 - 如果 Remto Node 存在 Local Node 不存在时，需要删除；

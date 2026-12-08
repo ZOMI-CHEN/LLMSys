@@ -28,7 +28,7 @@ Fixed Workflow、Conditional Workflow、Dynamic Execution、Event-driven Executi
 
 ### 多模态与异构 Agent
 
-结合视频创作案例，追踪语言模型、视觉模型和生成模块之间的异步数据交接。
+结合视频创作案例，追踪 LLM 、视觉模型和生成模块之间的异 Step 据交接。
 
 LLM、VLM、Diffusion、Audio LM、World Model 与 VLA 的组合执行，比较数字环境、生成环境与物理环境下的 Agent 计算负载。
 
@@ -233,11 +233,11 @@ Anthropic+1
 
 ### 多模态与异构 Agent
 
-**核心问题：当 Agent 不再仅仅调用语言模型时，其计算范式会发生什么变化？**
+**核心问题：当 Agent 不再仅仅调用 LLM 时，其计算范式会发生什么变化？**
 
 这是原大纲中最明显缺失的部分。
 
-《大模型系统》不是《大语言模型系统》，所以这里必须把 Agent 从 LLM + Tool 的传统定义扩展出去。
+《大模型系统》不是《大 LLM 系统》，所以这里必须把 Agent 从 LLM + Tool 的传统定义扩展出去。
 
 #### 主要知识点
 
@@ -351,7 +351,7 @@ Anthropic+1
 | Agent Step 级 | Step Latency、工具调用时间、状态读写量                                          |
 | Task 级       | Task Success Rate、Task Latency、Cost per Success、Energy per Success |
 
-最重要的是，不要把 Agent 的性能简单等价于它所使用的语言模型的性能。
+最重要的是，不要把 Agent 的性能简单等价于它所使用的 LLM 的性能。
 
 ## 贯穿模型与仿真可视化设计
 
@@ -373,7 +373,7 @@ Anthropic+1
 
 Coding Agent 是主要定量案例，方便将两种参考模型的计算成本进行严格对比。
 
-视频生成 Agent 则是扩展案例，用来证明上述统一计算抽象并不局限于语言模型。
+视频生成 Agent 则是扩展案例，用来证明上述统一计算抽象并不局限于 LLM 。
 
 ### 仿真实验一：Agent Step 与上下文增长
 
@@ -604,7 +604,7 @@ Control
 
 可调整 Diffusion 计算量与生成尝试次数，观察任务瓶颈迁移。
 
-Diffusion 去噪步数
+Diffusion 去噪 Step 
 
 30
 
@@ -624,7 +624,7 @@ Diffusion 时间占比
 
 **76.2%**
 
-语言模型决策
+ LLM 决策
 
 4.0 s
 
@@ -652,7 +652,7 @@ Diffusion 生成
 
 **图 12：异构模型 Agent 的计算负载与瓶颈变化。**
 
-正式文章中，建议增加去噪步数与尝试次数的二维热力图，以及不同模型组件的执行时间轴。
+正式文章中，建议增加去噪 Step 与尝试次数的二维热力图，以及不同模型组件的执行时间轴。
 
 对于语音 Agent，则可以采用相同抽象，但把重点转向首包音频延迟、流式处理、用户打断和实时交互约束。
 

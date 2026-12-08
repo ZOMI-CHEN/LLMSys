@@ -38,7 +38,7 @@
 ### ExecuTorch、QNN、Streaming Audio 与 VLM
 
 - **技术博客** [Qwen2.5-Omni: See, Hear, Talk, Write](<https://qwenlm.github.io/blog/qwen2.5-omni/>) — 读 Thinker–Talker 架构图、流式语音与混合输入输出，画出多模态请求时序。
-- **技术博客** [Hugging Face: Vision Language Models in 2025](<https://huggingface.co/blog/vlms-2025>) — 以视觉编码器、projector 和语言模型的交互说明图文任务和推理开销。
+- **技术博客** [Hugging Face: Vision Language Models in 2025](<https://huggingface.co/blog/vlms-2025>) — 以视觉编码器、projector 和 LLM 的交互说明图文任务和推理开销。
 - **官方资料** [PyTorch ExecuTorch](<https://docs.pytorch.org/executorch/stable/index.html>) — 官方文档。了解 export、backend delegate、量化及端侧部署。
 - **官方资料** [Qualcomm AI Engine Direct](<https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk>) — 官方入口。看异构 backend、性能与设备支持。
 - **论文** [Qwen2.5-Omni Technical Report](<https://arxiv.org/abs/2503.20215>) — 技术报告。定位 Thinker–Talker、交错编码与流式语音输出。

@@ -56,6 +56,6 @@
 ### Encode-Prefill-Decode 与 Vision Encoder Pool
 
 - **技术博客** [NVIDIA: How Dynamo 1.0 Powers Multi-Node Inference](<https://developer.nvidia.com/blog/?p=113961>) — 用生产部署图示串起分离服务、流量路由、KV 管理与资源度量。
-- **技术博客** [Hugging Face: Vision Language Models in 2025](<https://huggingface.co/blog/vlms-2025>) — 以视觉编码器、projector 和语言模型的交互说明图文任务和推理开销。
+- **技术博客** [Hugging Face: Vision Language Models in 2025](<https://huggingface.co/blog/vlms-2025>) — 以视觉编码器、projector 和 LLM 的交互说明图文任务和推理开销。
 - **工程教程** [TensorRT-LLM: Disaggregated Serving](<https://nvidia.github.io/TensorRT-LLM/features/disagg-serving.html>) — 跟读 context/generation worker、KV transfer 和请求到达策略。
 - **官方资料** [NVIDIA Dynamo: When to Use EPD Disaggregation for Multimodal Serving](<https://docs.dynamo.nvidia.com/dynamo/dev/digest/epd-disaggregation-multimodal>) — 官方文档。核对 encoder 独立池的适用负载、带宽与路由成本。

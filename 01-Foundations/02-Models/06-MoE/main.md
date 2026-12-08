@@ -124,7 +124,7 @@ $$
 
 ### Expert Capacity 限制专家输入
 
-Expert capacity 是一次路由中每个专家最多接收的分配数。以 Switch 的 Top-1 为例，路由组有 $T$ 个 token 和 $E$ 个专家，平均每个专家会接到 $T/E$ 个 token。实现用这个均值乘以 capacity factor，再按实现的取整规则给每个专家预留固定 slots。固定 shape 便于预分配分发缓冲并批量执行。如果某个专家收到的请求超过 slots，多出的分配就是 token overflow。提高 capacity factor 可以减少丢弃，但也会给冷门专家留下更多 padding。@fig-moe-capacity 左侧红色虚线标的是 overflow，右侧白色空槽是 padding [[5]](#ref-5)。
+Expert capacity 是一次路由中每个专家最多接收的分配数。以 Switch 的 Top-1 为例，路由组有 $T$ 个 token 和 $E$ 个专家，平均每个专家会接到 $T/E$ 个 token。实现用这个均值乘以 capacity factor，再按实现的取整规则给每个专家预留固定 slots。固定 shape 便于预分配分发缓冲并 Batch 执行。如果某个专家收到的请求超过 slots，多出的分配就是 token overflow。提高 capacity factor 可以减少丢弃，但也会给冷门专家留下更多 padding。@fig-moe-capacity 左侧红色虚线标的是 overflow，右侧白色空槽是 padding [[5]](#ref-5)。
 
 设 $S_t$ 是 token $t$ 的 Top-k 结果。施加 capacity 之前，专家 $j$ 收到的请求数为 $T_j=\sum_t\mathbf{1}[j\in S_t]$。对 $T$ 个 token 分配 $k$ 次，总请求数 $\sum_j T_j=Tk$，因此平均负载为 $Tk/E$。平均数只能告诉我们要处理多少分配，溢出要逐专家计算。
 
@@ -186,11 +186,11 @@ LLMSys-500B-A40B [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 s
 
 Prefill 一次把 8192 个 prompt token 交给这层，Decode 则取 128 条活跃序列，每条在当前迭代提供一个 token。假定 Top-16 的分配在 256 个专家间均匀轮换，单个 routed expert 分别收到 512 行和 8 行。它的输入投影是 $[M,6144]\times[6144,2176]$，输出投影是 $[M,2176]\times[2176,6144]$，$M$ 就是它收到的行数。
 
-以输出 tile 为 $64\times128$ 的教学 kernel 为例。输入投影的 2176 列刚好铺满 17 个列 tile。Prefill 的 512 行还能铺满 8 个行 tile，每次输入投影有 $8\times17=136$ 个完整输出 tile。Decode 的 8 行只有一个行 tile，行方向仅有 $8/64=12.5\%$ 有效。Grouped GEMM 可以把多个专家的小矩阵放进同一个 kernel，增加能同时调度的工作块。选较短的行 tile 则能减少单个专家的空算。要让同一份权重多服务几行，还得让更多 token 命中这个专家。例如按均匀轮换，要让 256 个专家各有 64 行，Decode Batch 得达到 $256\cdot64/16=1024$ 个 token。在线服务能否凑到这批量，要看还有多少排队时间可用 [[17]](#ref-17)。
+以输出 tile 为 $64\times128$ 的教学 kernel 为例。输入投影的 2176 列刚好铺满 17 个列 tile。Prefill 的 512 行还能铺满 8 个行 tile，每次输入投影有 $8\times17=136$ 个完整输出 tile。Decode 的 8 行只有一个行 tile，行方向仅有 $8/64=12.5\%$ 有效。Grouped GEMM 可以把多个专家的小矩阵放进同一个 kernel，增加能同时调度的工作块。选较短的行 tile 则能减少单个专家的空算。要让同一份权重多服务几行，还得让更多 token 命中这个专家。例如按均匀轮换，要让 256 个专家各有 64 行，Decode Batch 得达到 $256\cdot64/16=1024$ 个 token。在线服务能否凑到这 Batch ，要看还有多少排队时间可用 [[17]](#ref-17)。
 
 ### 从 50 tokens/s 反推算力
 
-50 tokens/s 指**单请求**速率。没有推测解码时，每条活跃序列每步产出一个 token，因此整个模型要平均每秒完成 50 步。先算 Batch 1，再看 128 条并发请求各自保持同样速率会怎样。后一种情况每步产出 128 个 token，服务总吞吐是 $128\times50=6400$ tokens/s。
+50 tokens/s 指**单请求**速率。没有推测 Decode时，每条活跃序列每步产出一个 token，因此整个模型要平均每秒完成 50 步。先算 Batch 1，再看 128 条并发请求各自保持同样速率会怎样。后一种情况每步产出 128 个 token，服务总吞吐是 $128\times50=6400$ tokens/s。
 
 @fig-moe-batch 从每份专家权重出发，在图上分开算计算量、读带宽和容量。每个 token 在每层执行 17 个专家，一个专家的三次矩阵乘共 $2X$ FLOPs。48 层合计 $48\times17\times2X=65.46$ GFLOPs/token。于是单请求要有 $65.46\times50=3.27$ TFLOP/s **有效专家算力**。128 条请求同时达标，要处理 6400 tokens/s，专家部分至少要提供约 419 TFLOP/s。
 

@@ -12,7 +12,7 @@
 
 - **技术博客** [NVIDIA: Network I/O in the Modern Data Center](<https://developer.nvidia.com/blog/accelerating-io-in-the-modern-data-center-network-io/>) — 按 host、NIC、DPU 和设备数据路径解释吞吐受限的位置及卸载。
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
-- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
+- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异 Step 据移动章节查 CUDA 语义。
 - **官方资料** [Huawei CANN](<https://www.hiascend.com/document/detail/en/CANNCommunityEdition/900/index/index.html>) — 厂商栈入口。查看图引擎、算子库、编译器和运行时的层次。
 
 ### Compiler、Kernel Library 与 Framework
@@ -31,7 +31,7 @@
 
 - **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
-- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
+- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异 Step 据移动章节查 CUDA 语义。
 - **官方资料** [NVIDIA PTX ISA](<https://docs.nvidia.com/cuda/parallel-thread-execution/>) — 官方 ISA。查 cp.async、bulk tensor copy、barrier 和 tensor 指令。
 
 ### HIP、Ascend C、Stream 与 Event
@@ -50,7 +50,7 @@
 
 - **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
-- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
+- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异 Step 据移动章节查 CUDA 语义。
 - **官方资料** [NVIDIA Blackwell Architecture](<https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/>) — 厂商架构页。核对 Tensor Core、显存、低精度和互联口径。
 
 ### Tiling、Shared Memory 与 GEMM

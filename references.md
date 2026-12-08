@@ -2,7 +2,7 @@
 
 按作者确认的[全书大纲](outline.md)排列。各节的 `reference.md` 记录写作范围、资料及研究线索，跨章节分工见[写作导航](outline.md#写作导航与跨章节边界skill-执行附录)。
 
-[参考模型规格](model-spec.md)统一记录 50B Dense Transformer 和 500B-A40 MoE Transformer 的工作负载和模型配置。引用性能数据时请注明硬件拓扑、软件版本、精度、批量、序列长度和测量口径。
+[参考模型规格](model-spec.md)统一记录 50B Dense Transformer 和 500B-A40 MoE Transformer 的工作负载和模型配置。引用性能数据时请注明硬件拓扑、软件版本、精度、 Batch 、序列长度和测量口径。
 
 ## 第一篇 大模型基础
 
@@ -234,7 +234,7 @@
 
 - [14.6 Attention 加速](03-Software/14-Inference/06-AttentionAcceleration/reference.md)
 - [14.7 MoE 推理加速](03-Software/14-Inference/07-MoEInference/reference.md)
-- [14.8 推测解码与并行生成](03-Software/14-Inference/08-SpecDec/reference.md)
+- [14.8 推测 Decode与并行生成](03-Software/14-Inference/08-SpecDec/reference.md)
 - [14.9 模型转换与推理量化](03-Software/14-Inference/09-QuantInference/reference.md)
 - [14.10 长上下文与混合架构推理](03-Software/14-Inference/10-LongContext/reference.md)
 

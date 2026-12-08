@@ -560,7 +560,7 @@ ACL Anthology
 
 #### 多模态条件策略
 
-以视觉语言模型为例：
+以视觉 LLM 为例：
 
 \\[ \pi\_\theta(y|x\_{\rm text},x\_{\rm image}, x\_{\rm video},x\_{\rm audio}) \\]
 
@@ -616,7 +616,7 @@ arXiv
 
 这是我认为需要重点增加的内容。
 
-如果《大模型系统》只讲 GRPO、DAPO、GSPO 等语言模型强化学习算法，实际上还不能完整覆盖基础大模型领域。
+如果《大模型系统》只讲 GRPO、DAPO、GSPO 等 LLM 强化学习算法，实际上还不能完整覆盖基础大模型领域。
 
 Diffusion RL 在近几年已经形成两条比较清晰的技术路线。
 
@@ -722,7 +722,7 @@ arXiv
 | 额外计算   | Token Decode        | 多步模型求值                  |
 | 优化机制   | Token / Sequence PG | Denoising PG / Matching |
 
-不需要为 Diffusion 新增全书统一的参数规模模型，但需要通过一个实际 Latent Shape 和去噪步数的仿真案例讲清楚计算差异。
+不需要为 Diffusion 新增全书统一的参数规模模型，但需要通过一个实际 Latent Shape 和去噪 Step 的仿真案例讲清楚计算差异。
 
 ## 统一贯穿模型与数学案例
 

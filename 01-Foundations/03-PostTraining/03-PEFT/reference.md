@@ -650,7 +650,7 @@ Hugging Face
 
 #### 统一数学认知
 
-对于典型的视觉语言模型：
+对于典型的视觉 LLM ：
 
 \\[ z_v=E_v(I;\theta_v) \\]
 
@@ -658,7 +658,7 @@ Hugging Face
 
 \\[ y=F([h_v,h_t];\theta_l) \\]
 
-分别定义视觉编码器、跨模态投影和语言模型参数：
+分别定义视觉编码器、跨模态投影和 LLM 参数：
 
 \\[ \theta=\\{\theta_v,\theta_p,\theta_l\\} \\]
 
@@ -698,7 +698,7 @@ Hugging Face
 
 #### 贯穿案例
 
-建议使用一个 LLMSys-VLM 辅助结构，以全书的 LLMSys-50B 或 LLMSys-500B-A40 为语言模型 Backbone，增加 Vision Encoder 与 Projector。
+建议使用一个 LLMSys-VLM 辅助结构，以全书的 LLMSys-50B 或 LLMSys-500B-A40 为 LLM  Backbone，增加 Vision Encoder 与 Projector。
 
 不额外冻结新的全书模型参数规范，仅在本节分析：
 
@@ -820,7 +820,7 @@ Flow Matching 模型：
 | Transformer Diffusion | DiT、Stable Diffusion 3  |
 | Flow Matching         | FLUX、FLUX.2             |
 | 视频生成                  | Wan、HunyuanVideo        |
-| 离散 Diffusion 语言模型     | LLaDA                   |
+| 离散 Diffusion  LLM      | LLaDA                   |
 | 动作生成                  | π0 等 VLA 模型             |
 | 世界模型                  | Latent Dynamics 与视频预测模型 |
 
@@ -1002,7 +1002,7 @@ GitHub
 | SIM-05 | MoE 专家微调                | 专家数、Top-K、Rank        | 总参数、激活参数                  |
 | SIM-06 | MoE 分布式通信               | DP、TP、EP              | 梯度与 Token 通信字节            |
 | SIM-07 | 多模态微调                   | 分辨率、帧数、冻结策略           | Token、激活、计算量              |
-| SIM-08 | Diffusion / Flow 微调     | Latent Token、采样步数     | 训练与 Rollout 成本            |
+| SIM-08 | Diffusion / Flow 微调     | Latent Token、采样 Step      | 训练与 Rollout 成本            |
 | SIM-09 | 多 Adapter 部署            | Adapter 数量、Rank       | 权重存储与加载量                  |
 
 所有仿真均明确标注为理论计算或合成仿真，不作为实际模型 Benchmark。
@@ -1148,7 +1148,7 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 
 - **原始论文** [An Empirical Study of PEFT for MoE LLMs](<https://arxiv.org/abs/2610.26370?utm_source=chatgpt.com>) — 原文对应：MoE 微调实证分析。
 
-- **原始论文** [LLaVA](<https://arxiv.org/abs/2304.08485?utm_source=chatgpt.com>) — 原文对应：视觉编码器与语言模型适配。
+- **原始论文** [LLaVA](<https://arxiv.org/abs/2304.08485?utm_source=chatgpt.com>) — 原文对应：视觉编码器与 LLM 适配。
 
 - **原始论文** [BLIP-2](<https://arxiv.org/abs/2301.12597?utm_source=chatgpt.com>) — 原文对应：冻结基座与跨模态学习。
 
@@ -1178,7 +1178,7 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 
 - **原始论文** [IP-Adapter](<https://arxiv.org/abs/2308.06721?utm_source=chatgpt.com>) — 原文对应：图像条件适配。
 
-- **原始论文** [LLaDA](<https://arxiv.org/abs/2502.09992?utm_source=chatgpt.com>) — 原文对应：Diffusion 语言模型。
+- **原始论文** [LLaDA](<https://arxiv.org/abs/2502.09992?utm_source=chatgpt.com>) — 原文对应：Diffusion  LLM 。
 
 - **原始论文** [DDPO](<https://arxiv.org/abs/2305.13301?utm_source=chatgpt.com>) — 原文对应：Diffusion 强化学习。
 

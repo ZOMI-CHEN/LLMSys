@@ -85,7 +85,7 @@
 
 ## 章节定位与写作思路
 
-我建议将《大模型系统》的 **2.9 多模态大模型**定位为第二章从语言模型走向通用多模态模型的架构演进章节，而不是单纯介绍 CLIP、LLaVA、Qwen-VL 等经典模型。
+我建议将《大模型系统》的 **2.9 多模态大模型**定位为第二章从 LLM 走向通用多模态模型的架构演进章节，而不是单纯介绍 CLIP、LLaVA、Qwen-VL 等经典模型。
 
 这一节最应该回答的核心技术问题是：
 
@@ -102,7 +102,7 @@
 
 ## **一、2.9 在全书中的定位**
 
-我不建议重新详细介绍 ViT、DiT、Diffusion 和 Flow Matching 的基础原理，因为这些内容已经规划在 2.8 中。2.9 应该重点讲述它们如何与语言模型进行结合，以及结合后产生了哪些新的架构问题。
+我不建议重新详细介绍 ViT、DiT、Diffusion 和 Flow Matching 的基础原理，因为这些内容已经规划在 2.8 中。2.9 应该重点讲述它们如何与 LLM 进行结合，以及结合后产生了哪些新的架构问题。
 
 图 2.9-1：多模态模型的技术主线，从异构信息输入到统一理解与生成。
 
@@ -168,7 +168,7 @@
 
 这是多模态大模型最基础、也最容易被忽略的算法问题。
 
-为什么语言模型已经具备很强的文本理解能力，但是不能直接把 ViT 的输出送进去，就让它理解图像？
+为什么 LLM 已经具备很强的文本理解能力，但是不能直接把 ViT 的输出送进去，就让它理解图像？
 
 原因是特征维度相同，并不意味着语义空间已经对齐。
 
@@ -200,7 +200,7 @@
 
 我认为这一部分应该成为多模态架构演进的主干，类似 2.4 中从 MHA 到 MLA 的演进分析。
 
-重点分析视觉信息在什么地方、以什么方式进入语言模型。
+重点分析视觉信息在什么地方、以什么方式进入 LLM 。
 
 ### **架构 A：Cross-Attention 融合**
 
@@ -210,7 +210,7 @@
 
 ### **架构 B：Token Concatenation**
 
-图 2.9-3 下半部分展示视觉 Token 投影后与文本 Token 组成统一序列，由语言模型直接处理。典型代表：LLaVA、Qwen-VL 系列的相关架构。
+图 2.9-3 下半部分展示视觉 Token 投影后与文本 Token 组成统一序列，由 LLM 直接处理。典型代表：LLaVA、Qwen-VL 系列的相关架构。
 
 ### **架构 C：多层视觉特征注入**
 
@@ -518,7 +518,7 @@ LLMSys-500B-A40 · BF16 · DSA 默认架构 · Batch = 1
 | Multimodal Prefill     | 主干 FLOPs、Attention 与 Indexer 计算 |
 | Text Decode            | KV Cache 读取、专家激活                |
 | Audio Decode           | Codec Token 生成、实时率              |
-| Image/Video Generation | Latent 尺寸、去噪步数、迭代计算             |
+| Image/Video Generation | Latent 尺寸、去噪 Step 、迭代计算             |
 
 特别注意，LLMSys-500B-A40 默认采用 DSA，不能简单地把整个 Prefill Attention 计算量按照标准 Full Attention 的 \\(O(S^2)\\) 公式来计算，也不能因为 Attention 是稀疏的，就假设 KV Cache 只需要保存 Top-K 个 Token。
 
@@ -549,7 +549,7 @@ LLMSys-500B-A40 · BF16 · DSA 默认架构 · Batch = 1
 
 **趋势一：从外挂 Encoder 到原生多模态预训练**
 
-视觉信息不再只是语言模型的补充输入，而是逐步成为模型预训练、知识获取和推理的组成部分。独立 Encoder 并不会因此必然消失。
+视觉信息不再只是 LLM 的补充输入，而是逐步成为模型预训练、知识获取和推理的组成部分。独立 Encoder 并不会因此必然消失。
 
 **趋势二：从单向理解到理解与生成统一**
 
@@ -617,7 +617,7 @@ arXiv+1
 
 - **原始论文** [Flamingo: a Visual Language Model for Few-Shot Learning](<https://arxiv.org/abs/2204.14198>) — Perceiver Resampler 与 Gated Cross-Attention，关注视觉特征进入语言层的路径。
 
-- **原始论文** [BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models](<https://arxiv.org/abs/2301.12597>) — Q-Former 与两阶段训练，核对查询 token、冻结视觉编码器和冻结语言模型。
+- **原始论文** [BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models](<https://arxiv.org/abs/2301.12597>) — Q-Former 与两阶段训练，核对查询 token、冻结视觉编码器和冻结 LLM 。
 
 - **原始论文** [Visual Instruction Tuning（LLaVA）](<https://arxiv.org/abs/2304.08485>) — 图 1 与模型架构段，定位视觉投影接入与视觉指令数据。
 

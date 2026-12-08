@@ -26,9 +26,9 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 | 正文三级标题 | 讲解重点 |
 | --- | --- |
-| Token 形态、Unicode 与 UTF-8 | 区分字符、Unicode 码点、UTF-8 字节、子词、词表及 token ID。通过单字节、多字节字符和一个可被拆开编码的字节序列，解释 Token 长什么样、为何需要先拼接字节片段再解码。 |
+| Token 形态、Unicode 与 UTF-8 | 区分字符、Unicode 码点、UTF-8 字节、子词、词表及 token ID。通过单字节、多字节字符和一个可被拆开编码的字节序列，解释 Token 长什么样、为何需要先拼接字节片段再 Decode。 |
 | Token 在模型中的作用 | 说明 token 如何成为训练目标、推理计量单位和 Embedding 索引。 |
-| Tokenization 流程 | 从原文或模板入手，追踪规范化、预切分、编码、ID 映射与反向解码。说明位置 ID 怎样由序列布局确定。 |
+| Tokenization 流程 | 从原文或模板入手，追踪规范化、预切分、编码、ID 映射与反向 Decode。说明位置 ID 怎样由序列布局确定。 |
 | BPE 分词算法与 Byte-level BPE | 手算训练期的相邻对计数与合并，再用 merge rank 复算编码。解释 UTF-8 字节作为底层符号、正则预切分约束及 byte fallback 的条件式回退。 |
 | WordPiece 与 Unigram | WordPiece 区分词表学习口径与 BERT 的最长前缀匹配、续接标记和未知词行为；Unigram 展开候选词表、语料似然剪枝和 Viterbi 切分。 |
 | SentencePiece 与工程实现 | 说明原始文本训练、空格元符号、可配置规范化及 BPE/Unigram 后端。用公开 tiktoken 编码作为第二个工程实例，定位预切分、merge ranks 和 ID 映射。 |
@@ -113,9 +113,9 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - **原始论文** [锁定模型规范](../../../model-spec.md) — ，Engram 的门控、卷积和论文性能用于机制对照。
 
-- **技术资料** [The Unicode Standard 17.0.0，Chapter 3](<https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/>) — · RFC 3629: UTF-8 — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独解码。
+- **技术资料** [The Unicode Standard 17.0.0，Chapter 3](<https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/>) — · RFC 3629: UTF-8 — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独 Decode。
 
-- **技术资料** [RFC 3629: UTF-8](<https://datatracker.ietf.org/doc/html/rfc3629#section-3>) — — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独解码。
+- **技术资料** [RFC 3629: UTF-8](<https://datatracker.ietf.org/doc/html/rfc3629#section-3>) — — 读 Unicode §3.4、§3.9 和 RFC §3 的字节格式表，区分码点、编码单元、UTF-8 字节与模型词表 ID。用 ASCII、汉字和 emoji 构造可复算例子；单个 token 的字节片段可能无法单独 Decode。
 
 - **大学教材** [Jurafsky & Martin, Speech and Language Processing，Chapter 2: Words and Tokens](<https://web.stanford.edu/~jurafsky/slp3/2.pdf>) — — 读 2026-08-19 稿的 §§2.1–2.4，区分词与子词，隔开 Unicode 表示和子词编码两个层次。§2.4 的手算可用于本节分词流程，比较训练词表和编码新输入两个过程。
 
@@ -145,7 +145,7 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - **原始论文** [Rana et al., MUTANT: A Recipe for Multilingual Tokenizer Design](<https://aclanthology.org/2026.acl-long.2146.pdf>) — — §§3–4 考察语言分布、预切分、跨词学习和逐语言报告方式。以其中 tokenizer 内在指标和等训练算力的外部比较为参考；论文的 Indic 结果限定于其语料、模型与实验设置。
 
-- **原始论文** [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](<https://arxiv.org/html/2412.09871>) — — §§2–3 与图 2，追踪下一字节熵确定边界、局部字节编码器、patch 级全局主干、局部字节解码器。看 §7 的分块消融，区分字节级步数、patch 数与局部熵模型开销。
+- **原始论文** [Pagnoni et al., Byte Latent Transformer: Patches Scale Better Than Tokens](<https://arxiv.org/html/2412.09871>) — — §§2–3 与图 2，追踪下一字节熵确定边界、局部字节编码器、patch 级全局主干、局部字节 Decode器。看 §7 的分块消融，区分字节级 Step 、patch 数与局部熵模型开销。
 
 - **原始论文** [H-Net: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling](<https://arxiv.org/html/2507.07955>) — — §2.2、式（4）、图 1 与推理小节。追踪相邻表示的余弦路由、边界触发的降采样和去分块平滑。从 BLT 的熵规则过渡到 H-Net 的端到端边界学习，区分何时调用主干与何时仍执行局部网络。
 
@@ -197,6 +197,6 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - **同一资料的原文链接** [Kudo & Richardson, SentencePiece](<https://aclanthology.org/D18-2012.pdf>) — · SentencePiece v0.2.0 模型定义 · 处理器 — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
 
-- **同一资料的原文链接** [Peng et al., YaRN: Efficient Context Window Extension of Large Language Models，v3](<https://arxiv.org/html/2309.00071v3>) — — §§3.1–3.4，顺序读 base 重标定、by-parts 频率过渡、YaRN 的注意力温度和 Dynamic NTK。与上节版本化 RoPE 源码中的 _compute_dynamic_ntk_parameters、_compute_yarn_parameters 和 _compute_llama3_parameters 对读，核对插值/外推的 ramp 方向、attention_factor 作用位置与原始窗口字段。对照固定 Q/K 的结果时，把频率变化和幅度变化分开；若解码中频率改变，已旋转的历史 K 需要一致的处理策略。
+- **同一资料的原文链接** [Peng et al., YaRN: Efficient Context Window Extension of Large Language Models，v3](<https://arxiv.org/html/2309.00071v3>) — — §§3.1–3.4，顺序读 base 重标定、by-parts 频率过渡、YaRN 的注意力温度和 Dynamic NTK。与上节版本化 RoPE 源码中的 _compute_dynamic_ntk_parameters、_compute_yarn_parameters 和 _compute_llama3_parameters 对读，核对插值/外推的 ramp 方向、attention_factor 作用位置与原始窗口字段。对照固定 Q/K 的结果时，把频率变化和幅度变化分开；若 Decode中频率改变，已旋转的历史 K 需要一致的处理策略。
 
 - **编写说明** [算例与证据核对](../../../model-spec.md) — 按当前六个小节排列。论文支持机制、公式和指定实验口径。源码依据所列版本作静态核对。技术文章用于组织讲解。图号用于定位机制和比较条件。正文使用的论文图在图注中标有图号及许可。 位置对照证据 复用第 4–5 小节的 RoFormer、PI、YaRN 和版本化源码。固定 $L_0$、Q/K、mask 和 token 序列，对照 $\Delta\omega_k$ 与 logits，单独切换 YaRN 尺度因子。长度与证据偏移用 RULER 的设计作参照。参考模型的 256K/1M 是设计目标，$L_0$ 用独立的教学假设。 计数口径核对 独立输入表和输出投影共 $2Vd$ 个参数，LM Head 前向对 $m$ 个位置计 $2mVd$ FLOPs。Dense 的 16 层 GQA KV 合计每序列每 token 64 KiB（BF16），GDN 固定状态单列；MoE 的 $2[48(512+64)+12(128)]$ B 为每 token 57 KiB。DSA 使用 $k=\min(S,2048)$ 时，单层主注意力可见对数为 $k(k+1)/2+(S-k)k$，12 个执行索引的层另计全历史评分。 N-gram 核对 每模型 $4\times39{,}062{,}500\times512=80$B 个表元素。BF16/FP8/INT4 的理想表占用分别为 160/80/40 GB，每 token 有效查表为 4096/2048/1024 B，融合投影为 $2\times2048\times6144=25{,}165{,}824$ FLOPs/token。驻留、有效访问与物理传输需分项统计。Engram 的预取和卸载实验复用第 3 小节来源，并单列论文测试条件。 验证边界 以上为公式及源码静态核对。正文阶段的仿真仍采用已确认的两组控制变量与 N-gram 专项；正文以三组 768 行合成工单复算两套词表，分别报告压缩率，并将中文工单映射到 Dense GQA 对数与 KV 容量。真实业务样本上的压缩分布、实际内存流量、服务性能与任务准确率需要对应实验。

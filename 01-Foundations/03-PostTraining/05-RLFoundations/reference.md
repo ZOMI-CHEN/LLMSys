@@ -16,7 +16,7 @@
 
 ### 强化学习与决策建模
 
-用同一条生成轨迹把状态、动作、奖励、回报以及部分可观测性对应到语言模型。
+用同一条生成轨迹把状态、动作、奖励、回报以及部分可观测性对应到 LLM 。
 
 从预训练、SFT 与在线强化学习的区别切入，介绍策略驱动的数据生成和学习闭环。建立 MDP、POMDP、State、Observation、Action、Policy、Transition、Reward、Return、Trajectory、Episode 等基本概念，定义轨迹概率与期望累计奖励优化目标。
 

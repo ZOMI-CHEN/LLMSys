@@ -195,7 +195,7 @@
 
 \\[ \tau=(o_0,a_0,r_0,o_1,a_1,r_1,\ldots,o_T) \\]
 
-每个语言模型动作又可以分解成一系列 Token：
+每个 LLM 动作又可以分解成一系列 Token：
 
 \\[ a_t=(y\_{t,1},y\_{t,2},\ldots,y\_{t,L_t}) \\]
 
@@ -418,7 +418,7 @@ arXiv+1
 
 arXiv+1
 
-**Agent0（2025—2026）**：将自演进学习进一步扩展到工具集成推理，其相关研究还覆盖视觉语言模型。
+**Agent0（2025—2026）**：将自演进学习进一步扩展到工具集成推理，其相关研究还覆盖视觉 LLM 。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 

@@ -6,7 +6,7 @@
 
 **大纲范围**　知识表示：Logit KD、Feature KD、Sequence KD、White-box / Black-box Distillation、Forward / Reverse KL； 能力迁移：Response Distillation、Reasoning Distillation、Preference Distillation、Agent Trajectory Distillation； 轨迹学习：Exposure Bias、Distribution Shift、MiniLLM、GKD、On-Policy Distillation； 教师机制：Multi-Teacher Distillation、MOPD、Self-Distillation、OPSD、SDFT、SDPO、Privileged Information； 跨架构迁移：Dense、MoE、Hybrid、Cross-Tokenizer Distillation、Multimodal Distillation、Diffusion / Flow Distillation； 系统认知：Teacher Serving、Student Rollout、Logit Storage、Teacher Routing、蒸馏与强化学习的计算及数据成本。
 
-**贯穿模型写作切入点**　沿用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，比较教师完整 Logits、Top-K Logits、教师生成序列以及学生在线轨迹的计算、存储与传输代价。统一计算教师前向 FLOPs、权重容量、监督 Token 数、Logit Cache 容量与学生训练成本。 在多教师蒸馏中分析不同专业教师的资源需求，在多模态与 Diffusion 蒸馏中补充特征数据和采样步数成本。
+**贯穿模型写作切入点**　沿用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，比较教师完整 Logits、Top-K Logits、教师生成序列以及学生在线轨迹的计算、存储与传输代价。统一计算教师前向 FLOPs、权重容量、监督 Token 数、Logit Cache 容量与学生训练成本。 在多教师蒸馏中分析不同专业教师的资源需求，在多模态与 Diffusion 蒸馏中补充特征数据和采样 Step 成本。
 
 **章节定位**
 
@@ -138,7 +138,7 @@ Anthropic+2
 
 实际上并非如此。
 
-因为对于一个自回归大模型，教师的每一次输出，都是从其条件概率分布中采样或解码得到的行为结果。给定输入 \\(x\\)，教师模型输出：
+因为对于一个自回归大模型，教师的每一次输出，都是从其条件概率分布中采样或 Decode得到的行为结果。给定输入 \\(x\\)，教师模型输出：
 
 \\[ y\sim p_T(y\mid x) \\]
 
@@ -152,7 +152,7 @@ Anthropic+2
 
 由于教师分布的熵与学生参数无关，因此学习教师生成的文本，本质上也可以近似实现对教师序列分布的拟合。
 
-如果教师使用贪心解码、Top-p 或经过额外筛选的输出，学生实际拟合的则是相应的输出数据分布，而不一定是教师原始概率分布。
+如果教师使用贪心 Decode、Top-p 或经过额外筛选的输出，学生实际拟合的则是相应的输出数据分布，而不一定是教师原始概率分布。
 
 **这就是黑盒知识蒸馏（Black-box Distillation）的数学基础。**
 
@@ -453,7 +453,7 @@ Google DeepMind+1
 
 #### 不同基础模型的知识迁移路径
 
-![MoE、语言模型、VLM 与 Diffusion 的跨架构迁移路径](images/ScreenShot_2026-12-06_001221_481@2x.png)
+![MoE、 LLM 、VLM 与 Diffusion 的跨架构迁移路径](images/ScreenShot_2026-12-06_001221_481@2x.png)
 
 | 模型类型                 | 蒸馏重点       | 系统收益        |
 | -------------------- | ---------- | ----------- |
@@ -463,7 +463,7 @@ Google DeepMind+1
 | MoE → MoE            | 整体行为、专家知识  | 优化专家规模与部署成本 |
 | Transformer → Hybrid | 输出分布、特征关系  | 支持混合架构迁移    |
 | VLM → VLM            | 视觉特征、跨模态语义 | 降低视觉编码和生成开销 |
-| Diffusion / Flow     | 去噪轨迹、生成分布  | 减少采样步数与推理延迟 |
+| Diffusion / Flow     | 去噪轨迹、生成分布  | 减少采样 Step 与推理延迟 |
 
 其中有两个需要特别补充的知识点。
 
@@ -503,7 +503,7 @@ Diffusion 蒸馏与 LLM 蒸馏的共同点是教师指导学生学习，但其�
 
 | 论文                                                                                            | 主要内容         |
 | --------------------------------------------------------------------------------------------- | ------------ |
-| [Progressive Distillation](https://arxiv.org/abs/2202.00512?utm_source=chatgpt.com)           | 逐步减少采样步数     |
+| [Progressive Distillation](https://arxiv.org/abs/2202.00512?utm_source=chatgpt.com)           | 逐步减少采样 Step      |
 | [Consistency Models](https://arxiv.org/abs/2303.01469?utm_source=chatgpt.com)                 | 学习跨时间状态的一致映射 |
 | [Distribution Matching Distillation](https://arxiv.org/abs/2311.18828?utm_source=chatgpt.com) | 对齐教师与学生生成分布  |
 | [DMD2](https://arxiv.org/abs/2405.14867?utm_source=chatgpt.com)                               | 改进分布匹配蒸馏方法   |
@@ -664,7 +664,7 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 
 - **原始论文** [Universal Logit Distillation Loss](<https://arxiv.org/abs/2402.12030?utm_source=chatgpt.com>) — 对应原文「Cross-Tokenizer Distillation」中的相关机制或论述。
 
-- **原始论文** [Progressive Distillation](<https://arxiv.org/abs/2202.00512?utm_source=chatgpt.com>) — 原文对应：逐步减少采样步数。
+- **原始论文** [Progressive Distillation](<https://arxiv.org/abs/2202.00512?utm_source=chatgpt.com>) — 原文对应：逐步减少采样 Step 。
 
 - **原始论文** [Consistency Models](<https://arxiv.org/abs/2303.01469?utm_source=chatgpt.com>) — 原文对应：学习跨时间状态的一致映射。
 

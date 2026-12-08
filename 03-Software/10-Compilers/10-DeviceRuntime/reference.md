@@ -10,7 +10,7 @@
 
 - **技术博客** [PyTorch: Accelerating PyTorch with CUDA Graphs](<https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/>) — 用 capture 和 replay 示例说明 CPU launch 开销、静态地址与迭代速度。
 - **代码教程** [PyTorch: Using non_blocking and pin_memory](<https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html>) — 通过 profiler 对照 pageable/pinned 缓冲、异步 H2D 和 CUDA stream。
-- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
+- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异 Step 据移动章节查 CUDA 语义。
 - **官方资料** [PyTorch CUDA semantics: CUDA Graphs](<https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-graphs>) — 官方文档。查 capture、静态地址、replay 和 allocator pool。
 - **官方资料** [PyTorch Distributed Checkpoint](<https://docs.pytorch.org/docs/stable/distributed.checkpoint.html>) — 官方文档。查并行读写、resharding、异步保存和恢复接口。
 

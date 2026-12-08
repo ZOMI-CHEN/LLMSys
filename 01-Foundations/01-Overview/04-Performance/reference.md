@@ -594,7 +594,7 @@ verl documentation+1
 - 用户希望自己的生成速度足够快。
 - 调度系统需要满足 TTFT、TPOT 和尾延迟约束。
 
-vLLM 的 Speculators 性能分析文档已经将 Throughput–Interactivity 曲线用于评价推测解码在不同负载下的生产收益，而不是仅报告峰值吞吐。
+vLLM 的 Speculators 性能分析文档已经将 Throughput–Interactivity 曲线用于评价推测 Decode在不同负载下的生产收益，而不是仅报告峰值吞吐。
 
 [image](https://www.google.com/s2/favicons?domain=https://docs.vllm.ai\&sz=32)
 
@@ -664,7 +664,7 @@ NVIDIA AIPerf Documentation
 
 需要注意，如果服务端没有暴露内部推理 Token，客户端不能凭空得到精确的 Reasoning Token 数量，应明确指标的可观测性。
 
-另外建议简要加入推测解码的 Acceptance Rate、Accepted Tokens per Verification Step，以及 Prefix Cache 的 Token-level Hit Rate、实际节省的 Prefill 计算量。
+另外建议简要加入推测 Decode的 Acceptance Rate、Accepted Tokens per Verification Step，以及 Prefix Cache 的 Token-level Hit Rate、实际节省的 Prefill 计算量。
 
 这些属于推理优化的辅助性能指标，算法原理留到第 14 章展开。
 
@@ -816,7 +816,7 @@ $0.20
 
 \\[ E=\int_0^T P(t)\\,dt \\]
 
-对语言模型：
+对 LLM ：
 
 \\[ \eta\_{\mathrm{token}} = \frac{N\_{\mathrm{output}}}{E} \\]
 

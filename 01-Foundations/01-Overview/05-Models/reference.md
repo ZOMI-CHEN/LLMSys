@@ -34,7 +34,7 @@ LLMSys-Omni 的图像、视频、音频 Encoder 与 Projector；空间与时间 
 
 ### 视频生成与世界模型
 
-LLMSys-Video 的LLM Backbone、语义条件、Video DiT、Flow Matching、时空 Latent 与 Video VAE；视频分辨率、帧率、时长、压缩倍率和去噪步数的计算关系；LLMSys-World 的状态表示、未来状态预测、动作生成及环境反馈。
+LLMSys-Video 的LLM Backbone、语义条件、Video DiT、Flow Matching、时空 Latent 与 Video VAE；视频分辨率、帧率、时长、压缩倍率和去噪 Step 的计算关系；LLMSys-World 的状态表示、未来状态预测、动作生成及环境反馈。
 
 ### 统一工作负载与计算口径
 
@@ -46,9 +46,9 @@ LLMSys-Video 的LLM Backbone、语义条件、Video DiT、Flow Matching、时空
 
 两个基础模型在全书保持稳定，其他模型通过增加 Encoder、Projector、Generation Head、Diffusion Transformer 等模块进行扩展。
 
-图 1.5-1：LLMSys 参考大模型家族。两个基础语言模型承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展。
+图 1.5-1：LLMSys 参考大模型家族。两个基础 LLM 承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展。
 
-![LLMSys 参考大模型家族。两个基础语言模型承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展](images/ScreenShot_2026-12-06_142750_462@2x.png)
+![LLMSys 参考大模型家族。两个基础 LLM 承担共享的语义理解与推理功能，其他模态通过专用计算模块进行扩展](images/ScreenShot_2026-12-06_142750_462@2x.png)
 
 建议全书统一使用以下命名：
 
@@ -301,7 +301,7 @@ MoE 模型不应该只是将 Dense 模型的 FFN 换成 MoE FFN。
 
 ![LLMSys-Omni 全模态参考模型，使用 Dense 或 MoE Backbone，并通过专用 Encoder、Projector 和 Generator 支持多种模态](images/ScreenShot_2026-12-06_142614_000@2x.png)
 
-这类架构可以参考 JanusFlow、BAGEL 和 Cosmos 3 等公开研究。JanusFlow 探索自回归语言模型与 Rectified Flow 的结合；BAGEL 探索统一多模态理解与生成；Cosmos 3 则采用理解与扩散生成并行的 Mixture-of-Transformers 架构。
+这类架构可以参考 JanusFlow、BAGEL 和 Cosmos 3 等公开研究。JanusFlow 探索自回归 LLM 与 Rectified Flow 的结合；BAGEL 探索统一多模态理解与生成；Cosmos 3 则采用理解与扩散生成并行的 Mixture-of-Transformers 架构。
 
 [image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
 
@@ -321,7 +321,7 @@ GitHub+2
 | Video Encoder       | 共享 Vision Encoder + Temporal Module | 额外 1B  |
 | Audio Encoder       | Mel / Codec + Transformer           | 1B     |
 | Audio Talker        | 自回归音频 Token 生成                      | 3B     |
-| Audio Codec Decoder | 音频解码与波形重建                           | 单独计算   |
+| Audio Codec Decoder | 音频 Decode与波形重建                           | 单独计算   |
 | Position Encoding   | Multimodal RoPE                     | —      |
 
 这些扩展模块的参数量目前是预算值，尚未达到 Dense 和 MoE Backbone 那样的张量级校验程度。后续需要根据各自的层数和宽度冻结。
@@ -364,9 +364,9 @@ GitHub+2
 
 ### LLMSys-Video 参考架构
 
-图 1.5-6：LLM-conditioned Video DiT。基础语言模型提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频。
+图 1.5-6：LLM-conditioned Video DiT。基础 LLM 提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频。
 
-![LLM-conditioned Video DiT。基础语言模型提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频](images/ScreenShot_2026-12-06_142545_878@2x.png)
+![LLM-conditioned Video DiT。基础 LLM 提供语义条件，视频 DiT 通过多步迭代生成连续时空 Latent，最后由 Video VAE 重建视频](images/ScreenShot_2026-12-06_142545_878@2x.png)
 
 ### 视频生成模型的拟定规格
 
@@ -416,7 +416,7 @@ GitHub+2
 
 20B 级 DiT · VAE 4×8×8 压缩 · Latent Patch 1×2×2
 
-![Video DiT 的潜变量网格、去噪步数与理论 FLOPs](images/ScreenShot_2026-12-06_142514_438@2x.png)
+![Video DiT 的潜变量网格、去噪 Step 与理论 FLOPs](images/ScreenShot_2026-12-06_142514_438@2x.png)
 
 这是公式驱动的理论计算仿真，不是实际模型性能测试。忽略 VAE、LLM 条件生成、通信、CFG 额外分支及算子效率；采用全局 Attention 作为计算参考，实际时空稀疏或分解 Attention 会改变曲线。
 

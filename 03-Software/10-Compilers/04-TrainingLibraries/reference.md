@@ -6,7 +6,7 @@
 
 ## 高性能算子库与 Attention Kernel
 
-**贯穿模型写作切入点**　按 head 维度、序列、精度和 token 分布选择算子，并记录小批量下的性能拐点。
+**贯穿模型写作切入点**　按 head 维度、序列、精度和 token 分布选择算子，并记录小 Batch量下的性能拐点。
 
 ### cuBLASLt、CUTLASS、DeepGEMM 与 Grouped GEMM
 

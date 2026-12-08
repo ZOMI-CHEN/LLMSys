@@ -232,11 +232,11 @@
 | 推理调度与存储 | 14.5 KV Cache 管理 | 通过分页、前缀复用和驱逐控制 KV 占用 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/05-KVCache/section.html), [Slide](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/05-KVCache/section.html#section-slide-downloads) | ⭕ |
 | 推理加速算法 | 14.6 Attention 加速 | 用分块和融合减少 Attention 的显存读写 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/06-AttentionAcceleration/section.html) | ⭕ |
 | 推理加速算法 | 14.7 MoE 推理加速 | 优化 Token 派发、专家计算和回收的执行流水 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/07-MoEInference/section.html) | ⭕ |
-| 推理加速算法 | 14.8 推测解码与并行生成 | 并行提出和验证候选 Token，权衡接受率与验证开销 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/08-SpecDec/section.html) | ⭕ |
+| 推理加速算法 | 14.8 推测 Decode与并行生成 | 并行提出和验证候选 Token，权衡接受率与验证开销 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/08-SpecDec/section.html) | ⭕ |
 | 推理加速算法 | 14.9 模型转换与推理量化 | 把模型权重和算子转换到设备支持的布局与精度 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/09-QuantInference/section.html) | ⭕ |
 | 推理加速算法 | 14.10 长上下文与混合架构推理 | 在长上下文中组合稀疏访问、KV 压缩和递归状态 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/10-LongContext/section.html) | ⭕ |
-| 多模态与新型模型推理 | 14.11 多模态大模型推理 | 协调视觉、音频编码与语言模型，复用编码结果并流式输出 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/11-MultimodalInference/section.html) | ⭕ |
-| 多模态与新型模型推理 | 14.12 迭代生成与动作推理 | 调度扩散迭代和动作生成，平衡步数、延迟与实时性 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/12-IterativeInference/section.html) | ⭕ |
+| 多模态与新型模型推理 | 14.11 多模态大模型推理 | 协调视觉、音频编码与 LLM ，复用编码结果并流式输出 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/11-MultimodalInference/section.html) | ⭕ |
+| 多模态与新型模型推理 | 14.12 迭代生成与动作推理 | 调度扩散迭代和动作生成，平衡 Step 、延迟与实时性 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/12-IterativeInference/section.html) | ⭕ |
 | 并行推理 | 14.13 并行推理 | 按请求、阶段和模型维度组织推理并行，核算同步开销 | [Ref](https://zomi-chen.github.io/LLMSys/03-Software/14-Inference/13-ParallelInference/section.html) | ⭕ |
 
 #### [第15章 分布式推理与 Agentic Infra](https://zomi-chen.github.io/LLMSys/03-Software/15-DistributedServing/01-DistributedModel/section.html)

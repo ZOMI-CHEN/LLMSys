@@ -33,7 +33,7 @@ import time
 其中：
 
 - `AutoTokenizer`：将文本转成模型能懂的“token（词元）”；
-- `AutoModelForCausalLM`：加载因果语言模型（MOE 属于此类）；
+- `AutoModelForCausalLM`：加载因果 LLM （MOE 属于此类）；
 - `torch`：处理张量计算和 GPU 调用；
 - `time`：统计推理时间。
 
@@ -157,7 +157,7 @@ print(f"估算每 token 激活参数量: {int(active_params_per_token):,}")
 
 ### 推理流程
 
-推理流程为：`文本→Tokenizer 编码→模型生成→Tokenizer 解码→输出文本`，其中`with torch.no_grad()`用于关闭梯度计算。代码实现：
+推理流程为：`文本→Tokenizer 编码→模型生成→Tokenizer  Decode→输出文本`，其中`with torch.no_grad()`用于关闭梯度计算。代码实现：
 
 这里推荐使用 max_new_tokens 而不是 max_length， 因为后者包含了输入长度，前者 api 语义更加明确。
 
@@ -180,7 +180,7 @@ def generate_text(prompt, max_new_tokens=200, temperature=0.7, top_p=0.9):
         "max_new_tokens": max_new_tokens,
         "temperature": temperature,
         "top_p": top_p,
-        "do_sample": True,  # 启用采样（否则是贪心解码，结果单一）
+        "do_sample": True,  # 启用采样（否则是贪心 Decode，结果单一）
         "pad_token_id": tokenizer.eos_token_id  # 避免生成时 pad 符警告
     }
 
@@ -194,7 +194,7 @@ def generate_text(prompt, max_new_tokens=200, temperature=0.7, top_p=0.9):
     # 5. 计算耗时
     generation_time = time.time() - start_time
 
-    # 6. 解码：将模型输出的 token 转成文本（skip_special_tokens：去掉<eos>等特殊符）
+    # 6.  Decode：将模型输出的 token 转成文本（skip_special_tokens：去掉<eos>等特殊符）
     generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
 
     return generated_text, generation_time
@@ -424,7 +424,7 @@ def process_long_document_tokenwise(
     if verbose:
         print(f"分块完成：{len(chunks)} 块，每块≤{max_tokens_per_chunk} tokens，重叠 {overlap_tokens}")
 
-    # 3) 逐块摘要（仅解码新增 token），收集到列表
+    # 3) 逐块摘要（仅 Decode新增 token），收集到列表
     device = getattr(model, "device", "cpu")
     summaries = []
     for i, chunk_ids in enumerate(chunks, 1):
@@ -450,7 +450,7 @@ def process_long_document_tokenwise(
             pad_token_id=tokenizer.eos_token_id,
         )
 
-        # ✅ 只解码“新增”的那部分：去掉 prompt 的前 input_len 个 token
+        # ✅ 只 Decode“新增”的那部分：去掉 prompt 的前 input_len 个 token
         gen_only = outputs[0, input_len:]
         summary_text = tokenizer.decode(gen_only, skip_special_tokens=True).strip()
         summaries.append(summary_text)
@@ -464,7 +464,7 @@ def process_long_document_tokenwise(
 long_doc = """
 混合专家模型(Mixture of Experts, MOE)是一种神经网络架构，它将多个专门化的子网络(称为"专家")与一个门控网络结合。门控网络根据输入数据动态选择最相关的专家进行处理。这种设计允许模型在保持计算效率的同时大幅增加参数数量。
 
-在自然语言处理领域，MOE 架构已被应用于大规模语言模型，如 Google 的 Switch Transformer 和 Mistral AI 的 Mixtral。这些模型通过稀疏激活机制，仅对每个输入激活部分专家，从而实现更高的计算效率。
+在自然语言处理领域，MOE 架构已被应用于大规模 LLM ，如 Google 的 Switch Transformer 和 Mistral AI 的 Mixtral。这些模型通过稀疏激活机制，仅对每个输入激活部分专家，从而实现更高的计算效率。
 
 此外，MOE 在长文本理解任务中表现突出：由于专家网络可专注于不同段落的特征，门控网络能根据文本内容动态切换专家，相比稠密模型更擅长捕捉长距离依赖关系。例如，在文档摘要任务中，MOE 可通过不同专家分别处理“背景介绍”“核心观点”“结论”等段落，再由门控网络整合结果，生成更精准的摘要。
 """

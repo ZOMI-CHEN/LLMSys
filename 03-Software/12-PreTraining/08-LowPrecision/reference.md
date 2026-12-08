@@ -16,7 +16,7 @@
 
 ## AdamW、Muon、MuonClip 与 QK-Clip
 
-- **课程讲义** [UC Berkeley Scalable AI, Lecture 10: Modern Optimizers and Architectures](<https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture10.pdf>) — 对照 AdamW、Muon、训练稳定性和实验比较中的超参数条件。
+- **课程讲义** [UC Berkeley Scalable AI, Lecture 10: Modern Optimizers and Architectures](<https://scalable-ai.eecs.berkeley.edu/F2026/assets/lecture_slides/lecture10.pdf>) — 对照 AdamW、Muon、训练稳定性和实验比较中的超参条件。
 - **课程讲义** [UC Berkeley Scalable AI, Lecture 2: All About Performance](<https://scalable-ai.eecs.berkeley.edu/S2026/assets/lecture_slides/lecture2.pdf>) — 从峰值算力、带宽和实际吞吐建立 roofline，再把 Transformer 算子落到图上。
 - **论文** [Decoupled Weight Decay Regularization](<https://arxiv.org/abs/1711.05101>) — 原始论文。读 AdamW 参数更新和 weight decay 解耦。
 - **论文** [Kimi K2: Open Agentic Intelligence](<https://arxiv.org/abs/2507.20534>) — 技术报告。查 MuonClip、QK-Clip、梯度和训练稳定性讨论。

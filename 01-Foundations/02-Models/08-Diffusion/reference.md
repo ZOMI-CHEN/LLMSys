@@ -22,7 +22,7 @@
 
 ### 潜空间扩散与图像生成
 
-- 对照像素空间与 VAE 潜空间。追踪输入、空间压缩、潜变量、去噪及解码的形状，解释压缩怎样减少主干处理量，以及过强压缩如何损失纹理、细节或可编辑性。区分文生图从潜变量噪声初始化与图生图对编码结果加噪。
+- 对照像素空间与 VAE 潜空间。追踪输入、空间压缩、潜变量、去噪及 Decode的形状，解释压缩怎样减少主干处理量，以及过强压缩如何损失纹理、细节或可编辑性。区分文生图从潜变量噪声初始化与图生图对编码结果加噪。
 - 用 Latent Diffusion 和 Stable Diffusion 的代表版本追踪文本编码器、U-Net 的多尺度路径和 Cross Attention。标出潜变量查询与文本条件键值的来源，并解释条件投影哪些可跨轮复用。[Latent Diffusion](https://arxiv.org/abs/2112.10752)
 - 对照有条件与无条件预测，说明 Classifier-Free Guidance 的组合、引导强度与画质取舍。区分两分支分别执行和合并成一次加倍 Batch 的前向，并把计算口径传给第 7 小节。
 
@@ -40,16 +40,16 @@
 
 ### 视频生成与时空建模
 
-- **表示与主干**　从帧数、分辨率和 Video VAE 的时空压缩推到时空 Patch 网格，解释 Causal VAE 的时间感受野、首帧边界和分段解码的衔接。说明独立时间/空间位置与 3D RoPE 如何编码坐标，再比较全时空、分解式及局部窗口 Attention 的可见性、计算规模与跨帧一致性。
+- **表示与主干**　从帧数、分辨率和 Video VAE 的时空压缩推到时空 Patch 网格，解释 Causal VAE 的时间感受野、首帧边界和分段 Decode的衔接。说明独立时间/空间位置与 3D RoPE 如何编码坐标，再比较全时空、分解式及局部窗口 Attention 的可见性、计算规模与跨帧一致性。
 - **条件与控制**　追踪 Video DiT 如何用文本、图像/首帧或参考视频建立条件。以图生视频和一种运动或镜头控制对照约束进入潜变量、附加 Token 或条件分支的位置，说明不同注入路径控制什么、增加哪些主干计算。
-- **因果与流式**　对照整段双向去噪、因果分块去噪与流式交付。Diffusion Forcing 用各时间位置的噪声等级表达不同可用历史，CausVid 用双向教师蒸馏少步因果学生，Self Forcing 用训练中的自生成历史缩小训练与推理条件差异。把编解码因果性、生成 Attention 因果性与输出提交时点分别画出，说明已定稿历史在何种可见性下可以复用，以及滚动窗口怎样影响长期一致性。Rolling Forcing 与 Causal Forcing 各作一个近期机制补充，2026 年 11 月的条件偏移蒸馏只作候选前沿旁注。[CausVid](https://openaccess.thecvf.com/content/CVPR2025/html/Yin_From_Slow_Bidirectional_to_Fast_Autoregressive_Video_Diffusion_Models_CVPR_2025_paper.html) · [Self Forcing](https://arxiv.org/abs/2506.08009) · [Rolling Forcing](https://arxiv.org/abs/2509.25161) · [Causal Forcing](https://arxiv.org/abs/2602.02214) · [条件偏移预印本](https://arxiv.org/abs/2611.14033)
-- **音视频联合生成**　以 LTX-2 追踪双模态潜变量、不同 Token 时间尺度、双流间交互与同步输出。对照联合去噪和视频生成后再配音，关注视听条件如何相互影响，以及双模态状态、对齐与解码开销。视频流的因果性和音视频联合流式交付能力分别取证。[LTX-2 官方实现](https://github.com/Lightricks/LTX-2/blob/main/packages/ltx-core/README.md)
+- **因果与流式**　对照整段双向去噪、因果分块去噪与流式交付。Diffusion Forcing 用各时间位置的噪声等级表达不同可用历史，CausVid 用双向教师蒸馏少步因果学生，Self Forcing 用训练中的自生成历史缩小训练与推理条件差异。把编 Decode因果性、生成 Attention 因果性与输出提交时点分别画出，说明已定稿历史在何种可见性下可以复用，以及滚动窗口怎样影响长期一致性。Rolling Forcing 与 Causal Forcing 各作一个近期机制补充，2026 年 11 月的条件偏移蒸馏只作候选前沿旁注。[CausVid](https://openaccess.thecvf.com/content/CVPR2025/html/Yin_From_Slow_Bidirectional_to_Fast_Autoregressive_Video_Diffusion_Models_CVPR_2025_paper.html) · [Self Forcing](https://arxiv.org/abs/2506.08009) · [Rolling Forcing](https://arxiv.org/abs/2509.25161) · [Causal Forcing](https://arxiv.org/abs/2602.02214) · [条件偏移预印本](https://arxiv.org/abs/2611.14033)
+- **音视频联合生成**　以 LTX-2 追踪双模态潜变量、不同 Token 时间尺度、双流间交互与同步输出。对照联合去噪和视频生成后再配音，关注视听条件如何相互影响，以及双模态状态、对齐与 Decode开销。视频流的因果性和音视频联合流式交付能力分别取证。[LTX-2 官方实现](https://github.com/Lightricks/LTX-2/blob/main/packages/ltx-core/README.md)
 
 | 代表模型 | 在正文中说明的机制 |
 | --- | --- |
 | Sora | 用公开资料解释视频潜空间中的时空 Patch 与变长、变分辨率序列组织。内部配置只引用披露项。[Sora 技术报告](https://openai.com/index/video-generation-models-as-world-simulators/) |
 | HunyuanVideo | 用公开实现串联因果 3D VAE、时空 Token 和双流到单流主干，回扣第 3 小节。[HunyuanVideo 官方实现](https://github.com/Tencent-Hunyuan/HunyuanVideo) |
-| Wan2.x | 用 Wan2.1 说明基础视频链路，再按具体 Wan2.2 配置解释高低噪声专家或编解码器变化。配置按版本分别取证。[Wan2.1](https://github.com/Wan-Video/Wan2.1) · [Wan2.2](https://github.com/Wan-Video/Wan2.2) |
+| Wan2.x | 用 Wan2.1 说明基础视频链路，再按具体 Wan2.2 配置解释高低噪声专家或编 Decode器变化。配置按版本分别取证。[Wan2.1](https://github.com/Wan-Video/Wan2.1) · [Wan2.2](https://github.com/Wan-Video/Wan2.2) |
 | LTX-2 | 用不对称双流与跨模态交互解释同步音视频生成，LTX-2.3 作为版本演进旁注。[LTX-2 官方实现](https://github.com/Lightricks/LTX-2) · [LTX-2.3 模型卡](https://huggingface.co/Lightricks/LTX-2.3) |
 
 ### 离散扩散与语言生成
@@ -59,20 +59,20 @@
 
 ### 生成架构的计算开销与仿真
 
-**问题**　分辨率、帧数和少步策略各自怎样影响总成本？何时可以靠局部或因果 Attention 与历史复用降低计算，何时每轮主干投影、重复访问或解码成本会抵消收益？连续媒体与离散语言各自在哪些阶段反复计算、保留状态和交付输出？
+**问题**　分辨率、帧数和少步策略各自怎样影响总成本？何时可以靠局部或因果 Attention 与历史复用降低计算，何时每轮主干投影、重复访问或 Decode成本会抵消收益？连续媒体与离散语言各自在哪些阶段反复计算、保留状态和交付输出？
 
 | 负载 | 受控对照 | 输出指标 |
 | --- | --- | --- |
-| 图像创作 | 教学分辨率 512² / 1024² / 2048²，Batch 1 与 8。固定同一 DiT 宽度和层数，扫描空间压缩、Patch 大小、NFE 和 CFG 执行方式 | 图像 Token、每次与总 FLOPs、峰值显存、生成及解码时延估计 |
-| 离线视频和流式视频 | 以 720p、24 fps、2 秒与 5 秒为教学输入，Batch 1。固定输出尺寸、时长和主干，分别对照整段全 Attention、整段时空分解和因果分块。因果路径单独扫描块长、历史窗口与每块 NFE | 时空 Token、Attention 可见对数、首个可播放块时间、段间隔、总 FLOPs、KV 及解码状态 |
-| 音视频联合 | 延用视频场景，增加独立音频 Token 率、双流宽度与跨流 Attention 的开关。保留分阶段视频后配音作为执行路径对照 | 两流 Token 数、跨流注意力开销、解码与首个同步片段时间 |
+| 图像创作 | 教学分辨率 512² / 1024² / 2048²，Batch 1 与 8。固定同一 DiT 宽度和层数，扫描空间压缩、Patch 大小、NFE 和 CFG 执行方式 | 图像 Token、每次与总 FLOPs、峰值显存、生成及 Decode时延估计 |
+| 离线视频和流式视频 | 以 720p、24 fps、2 秒与 5 秒为教学输入，Batch 1。固定输出尺寸、时长和主干，分别对照整段全 Attention、整段时空分解和因果分块。因果路径单独扫描块长、历史窗口与每块 NFE | 时空 Token、Attention 可见对数、首个可播放块时间、段间隔、总 FLOPs、KV 及 Decode状态 |
+| 音视频联合 | 延用视频场景，增加独立音频 Token 率、双流宽度与跨流 Attention 的开关。保留分阶段视频后配音作为执行路径对照 | 两流 Token 数、跨流注意力开销、 Decode与首个同步片段时间 |
 | 离散语言对照 | 用书内 Agent 的 8K Prompt 和 512 Token 输出做单次调用对照，比较因果 AR 与块去噪。扫块宽和每块轮数，分别记录主干及实际词表评分位置 | 前向数、每次参与位置数、总 FLOPs、KV、TTFT 和提交间隔 |
 
-- **统一口径**　先按具体编解码器的压缩、首帧与补齐规则得到潜网格 $(T_z,H_z,W_z)$，再按时空 Patch 对补齐后的网格计数。每次前向以实际查询数和可见 query-key 对数核算 Attention，另计投影、FFN 和跨流层。沿采样或分块轨迹累加实际模型评估及 CFG 分支，单列条件编码、缓存写入、VAE 音视频解码和上采样。有独立音频流时分别计 Token 和跨流可见对数。
-- **业务目标与时间预算**　图像按首图时延和图/秒，离线视频按交付时限和每秒生成的视频秒数，流式视频按首个可播放块时限与稳态帧率，联合生成按首个同步片段和稳态同步交付，语言对照按 TTFT 和连续提交间隔。对 24 fps 的流式视频，若每次实际交付 $k$ 帧，稳态平均每 $k/24$ 秒需交付一块。首块另计条件编码和启动开销。将生成、解码、传输及可以重叠的阶段放到同一时间线上，按业务目标反推关键阶段的时间预算。
-- **有效算力要求**　按阶段汇总实际 FLOPs，包括 CFG 分支、去噪重算、编解码器与上采样。对阶段 $i$，把可用时间记为 $\Delta t_i$，用 $F_i/\Delta t_i$ 给出有效 FLOP/s 需求，区分单请求关键路径和并发服务的汇总负载。按精度、批大小和阶段扫描有效算力参数，判断目标时延下每块可容纳的模型评估次数。
-- **有效带宽要求**　分别估算权重读取、KV 和潜变量读写、编解码器与工作区流量。根据驻留、缓存命中、融合和分块假设给出各数据路径的物理流量估计区间。用 $D_{i,j}/\Delta t_i$ 反推数据路径 $j$ 的有效带宽要求，HBM 读写单列。仅在卸载、跨设备或落盘的配置中加入相应的主机内存、设备互联或存储 I/O，并区分链路方向及可重叠时间。逻辑张量字节单独报告，Attention 评分矩阵的流量按内核是否物化建模。
-- **存储容量要求**　按执行时间线计算常驻权重和同一时刻的潜变量、条件状态、历史 KV、活动块激活、编解码器状态与采样工作区，取峰值作为设备显存下限。分别报告总容量和按设备分片后的峰值。若采用卸载或分阶段加载，另计主机内存峰值与模型权重落盘容量。输出介质按并发任务数、编码码率和保留时长另算，视频与音频分别计量。提高并发时同步扫容量和带宽，识别从可驻留转向卸载时新增的搬运成本。
+- **统一口径**　先按具体编 Decode器的压缩、首帧与补齐规则得到潜网格 $(T_z,H_z,W_z)$，再按时空 Patch 对补齐后的网格计数。每次前向以实际查询数和可见 query-key 对数核算 Attention，另计投影、FFN 和跨流层。沿采样或分块轨迹累加实际模型评估及 CFG 分支，单列条件编码、缓存写入、VAE 音视频 Decode和上采样。有独立音频流时分别计 Token 和跨流可见对数。
+- **业务目标与时间预算**　图像按首图时延和图/秒，离线视频按交付时限和每秒生成的视频秒数，流式视频按首个可播放块时限与稳态帧率，联合生成按首个同步片段和稳态同步交付，语言对照按 TTFT 和连续提交间隔。对 24 fps 的流式视频，若每次实际交付 $k$ 帧，稳态平均每 $k/24$ 秒需交付一块。首块另计条件编码和启动开销。将生成、 Decode、传输及可以重叠的阶段放到同一时间线上，按业务目标反推关键阶段的时间预算。
+- **有效算力要求**　按阶段汇总实际 FLOPs，包括 CFG 分支、去噪重算、编 Decode器与上采样。对阶段 $i$，把可用时间记为 $\Delta t_i$，用 $F_i/\Delta t_i$ 给出有效 FLOP/s 需求，区分单请求关键路径和并发服务的汇总负载。按精度、批大小和阶段扫描有效算力参数，判断目标时延下每块可容纳的模型评估次数。
+- **有效带宽要求**　分别估算权重读取、KV 和潜变量读写、编 Decode器与工作区流量。根据驻留、缓存命中、融合和分块假设给出各数据路径的物理流量估计区间。用 $D_{i,j}/\Delta t_i$ 反推数据路径 $j$ 的有效带宽要求，HBM 读写单列。仅在卸载、跨设备或落盘的配置中加入相应的主机内存、设备互联或存储 I/O，并区分链路方向及可重叠时间。逻辑张量字节单独报告，Attention 评分矩阵的流量按内核是否物化建模。
+- **存储容量要求**　按执行时间线计算常驻权重和同一时刻的潜变量、条件状态、历史 KV、活动块激活、编 Decode器状态与采样工作区，取峰值作为设备显存下限。分别报告总容量和按设备分片后的峰值。若采用卸载或分阶段加载，另计主机内存峰值与模型权重落盘容量。输出介质按并发任务数、编码码率和保留时长另算，视频与音频分别计量。提高并发时同步扫容量和带宽，识别从可驻留转向卸载时新增的搬运成本。
 - **资源可行性**　每类业务分别给出“交付目标、有效算力、有效带宽、峰值容量”结果表。在抽象设备上用各阶段计算时间与数据移动时间的最大值作为可重叠情况下的下界，将串行阶段、不能重叠的搬运和固定开销沿关键路径计入。先检查容量可行性，再比较算力和带宽瓶颈如何随分辨率、块长、并发及采样次数变化。结果按估算区间呈现，待版本和测量条件确认后才与具名硬件规格对照。
 - **可复算的判据**　固定 Token 化扫描 NFE，固定评估次数扫描 Token 与 Attention 可见性，最后叠加两者找 FLOPs 或时延交叉点。视觉和语言的单 Token 语义不同，跨模态按完整交付物或请求比较总量，并同时给出各自的业务指标。以假设轨迹设计仿真，质量对齐与最终参数按版本另取证。图像、视频与音频按独立教学扩展核算，语言对照沿用书内负载与计算口径。本阶段核对输入依据与计数口径，数值仿真在后续阶段执行。
 
@@ -94,9 +94,9 @@
 
 - **原始论文** [Ho 与 Salimans，Classifier-Free Diffusion Guidance](<https://arxiv.org/html/2207.12598#S3>) — 算法 1–2 分别查训练时随机丢弃条件、生成时组合两路预测。API guidance scale 与论文引导权重须按组合公式换算。
 
-- **官方文档** [Diffusers v0.35.1，Stable Diffusion Text-to-Image](<https://huggingface.co/docs/diffusers/v0.35.1/en/api/pipelines/stable_diffusion/text2img>) — · Stable Diffusion 采样循环。从 StableDiffusionPipeline.__call__ 跟到提示编码、潜变量初始化、Denoising loop、U-Net、CFG 合并、scheduler.step 和 VAE 解码。按实际批维计算工作量，另计 Python 前向调用数。
+- **官方文档** [Diffusers v0.35.1，Stable Diffusion Text-to-Image](<https://huggingface.co/docs/diffusers/v0.35.1/en/api/pipelines/stable_diffusion/text2img>) — · Stable Diffusion 采样循环。从 StableDiffusionPipeline.__call__ 跟到提示编码、潜变量初始化、Denoising loop、U-Net、CFG 合并、scheduler.step 和 VAE  Decode。按实际批维计算工作量，另计 Python 前向调用数。
 
-- **开源源码** [Stable Diffusion 采样循环](<https://raw.githubusercontent.com/huggingface/diffusers/v0.35.1/src/diffusers/pipelines/stable_diffusion/pipeline_stable_diffusion.py#L939>) — 从 StableDiffusionPipeline.__call__ 跟到提示编码、潜变量初始化、Denoising loop、U-Net、CFG 合并、scheduler.step 和 VAE 解码。按实际批维计算工作量，另计 Python 前向调用数。
+- **开源源码** [Stable Diffusion 采样循环](<https://raw.githubusercontent.com/huggingface/diffusers/v0.35.1/src/diffusers/pipelines/stable_diffusion/pipeline_stable_diffusion.py#L939>) — 从 StableDiffusionPipeline.__call__ 跟到提示编码、潜变量初始化、Denoising loop、U-Net、CFG 合并、scheduler.step 和 VAE  Decode。按实际批维计算工作量，另计 Python 前向调用数。
 
 - **原始论文** [Peebles、Xie，Scalable Diffusion Models with Transformers（ICCV 2023）](<https://arxiv.org/html/2212.09748>) — 读 §3.2 DiT Design Space 和图 3 的结构对照，再用图 5 核对各条件注入方案的消融结果，并从潜变量 Patch 推算 Token 数。
 
@@ -170,7 +170,7 @@
 
 - **原始论文** [Arriola 等，Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models（ICLR 2025）](<https://arxiv.org/html/2503.09573>) — 读 §3 与块去噪采样伪代码，从块间自回归和块内迭代两层追踪 KV 写入、复用与可见区域。
 
-- **原始论文** [LLaDA2.1](<https://arxiv.org/html/2602.08676v3#S4.SS3>) — Block Diffusion 图 1、§3 和算法 2 定位块间分解、块内去噪、定稿后缓存写入。LLaDA2.1 §4.3 查阈值解码、块内填充与编辑、多块回访。缓存依赖按实际 Attention mask 复算。
+- **原始论文** [LLaDA2.1](<https://arxiv.org/html/2602.08676v3#S4.SS3>) — Block Diffusion 图 1、§3 和算法 2 定位块间分解、块内去噪、定稿后缓存写入。LLaDA2.1 §4.3 查阈值 Decode、块内填充与编辑、多块回访。缓存依赖按实际 Attention mask 复算。
 
 - **原始论文** [Chang 等，MaskGIT](<https://arxiv.org/html/2202.04200#S3>) — §3 的 mask scheduling 与图 2 查离散图像码本中并行预测、置信度保留、下一轮掩码与定稿顺序。
 
@@ -220,7 +220,7 @@
 
 - **同一资料的原文链接** [Block Diffusion](<https://arxiv.org/abs/2503.09573>) — 原文所列的同一资料入口。
 
-- **同一资料的原文链接** [Arriola 等，Block Diffusion](<https://arxiv.org/html/2503.09573#S3>) — · LLaDA2.1。Block Diffusion 图 1、§3 和算法 2 定位块间分解、块内去噪、定稿后缓存写入。LLaDA2.1 §4.3 查阈值解码、块内填充与编辑、多块回访。缓存依赖按实际 Attention mask 复算。
+- **同一资料的原文链接** [Arriola 等，Block Diffusion](<https://arxiv.org/html/2503.09573#S3>) — · LLaDA2.1。Block Diffusion 图 1、§3 和算法 2 定位块间分解、块内去噪、定稿后缓存写入。LLaDA2.1 §4.3 查阈值 Decode、块内填充与编辑、多块回访。缓存依赖按实际 Attention mask 复算。
 
 - **同一资料的原文链接** [LLaDA2.1](<https://arxiv.org/abs/2602.08676>) — 原文所列的同一资料入口。
 

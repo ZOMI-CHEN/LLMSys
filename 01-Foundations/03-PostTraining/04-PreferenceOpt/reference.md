@@ -689,7 +689,7 @@ arXiv
 
 - **官方文档** [NVIDIA NeMo RL Environments](<https://docs.nvidia.com/nemo/rl/latest/guides/environments.html?utm_source=chatgpt.com>) — 原文对应：Verifier、环境及奖励接口。
 
-- **原始论文** [Mahan 等，Generative Reward Models（2024）](<https://arxiv.org/html/2410.12832>) — §4 生成式奖励方法、§5.2 推理任务实验。方法段核对用语言模型生成判断的反馈形式，以及候选输入、生成长度与打分开销。
+- **原始论文** [Mahan 等，Generative Reward Models（2024）](<https://arxiv.org/html/2410.12832>) — §4 生成式奖励方法、§5.2 推理任务实验。方法段核对用 LLM 生成判断的反馈形式，以及候选输入、生成长度与打分开销。
 
 - **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「从 Scalar Reward Model 到 Reasoning Reward Model」中的图源或展示入口。
 

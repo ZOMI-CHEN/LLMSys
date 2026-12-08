@@ -12,9 +12,9 @@
 
 ### 多模态数据组成与数据流
 
-沿原始媒体、解码、采样、Token 及 Latent 建立数据流，并区分配对、交错与同步输入。
+沿原始媒体、 Decode、采样、Token 及 Latent 建立数据流，并区分配对、交错与同步输入。
 
-从一维文本序列扩展到图文 Pair、编辑 Triplet、Interleaved Sequence、Synchronized Streams、Multi-view 和 Observation-Action Trajectory。介绍原始媒体、解码数据、采样数据、模型 Token 和连续 Latent 等不同表示层次，建立统一的多模态数据结构。
+从一维文本序列扩展到图文 Pair、编辑 Triplet、Interleaved Sequence、Synchronized Streams、Multi-view 和 Observation-Action Trajectory。介绍原始媒体、 Decode数据、采样数据、模型 Token 和连续 Latent 等不同表示层次，建立统一的多模态数据结构。
 
 ### 图像与交错文档数据
 
@@ -79,9 +79,9 @@
 
 ## 多模态数据组成与数据流
 
-**核心问题：多模态模型的数据，与传统语言模型的数据究竟有什么本质区别？**
+**核心问题：多模态模型的数据，与传统 LLM 的数据究竟有什么本质区别？**
 
-语言模型的数据通常可以组织为一维 Token 序列，但是多模态数据同时具有空间、时间、语义以及不同模态之间的对应关系。
+ LLM 的数据通常可以组织为一维 Token 序列，但是多模态数据同时具有空间、时间、语义以及不同模态之间的对应关系。
 
 建议开篇直接展示不同类型的数据流，而不是重复介绍多模态模型的发展历史。
 
@@ -89,7 +89,7 @@
 
 **图文交错数据流（Interleaved Data）**
 
-**音视频同步数据流**
+**音视频同 Step 据流**
 
 **物理世界数据流**
 
@@ -134,14 +134,14 @@
 | 表示层次  | 图像            | 视频           | 音频             |
 | ----- | ------------- | ------------ | -------------- |
 | 原始媒体  | JPEG / PNG    | MP4          | WAV / FLAC     |
-| 解码数据  | RGB Tensor    | Frame Tensor | Waveform       |
+|  Decode数据  | RGB Tensor    | Frame Tensor | Waveform       |
 | 采样数据  | Crop / Resize | Frame / Clip | Chunk          |
 | 模型表示  | Visual Tokens | Video Tokens | Audio Tokens   |
 | 生成式表示 | VAE Latent    | Video Latent | Codec / Latent |
 
 不同模型可能使用连续特征、离散 Token 或 Latent，不能把它们简单视为完全相同的表示。
 
-这里要让读者理解，原始文件容量、解码后的 Tensor 容量、模型 Token 数量和训练计算量，是四个不同的概念。
+这里要让读者理解，原始文件容量、 Decode后的 Tensor 容量、模型 Token 数量和训练计算量，是四个不同的概念。
 
 例如，一张 1024×1024 RGB 图像：
 
@@ -355,7 +355,7 @@ Text Segment 4
 
 **20**
 
-原始解码 RGB8 容量
+原始 Decode RGB8 容量
 
 **663.6 MB**
 
@@ -371,7 +371,7 @@ Text Segment 4
 
 **18,400 Tokens**
 
-假设 Patch Size=16、Spatial Merge=2×2，Padding 补齐，无时间压缩。原始容量指解码后的 RGB8 数据，而非 MP4 文件大小。所有参数为教学假设。
+假设 Patch Size=16、Spatial Merge=2×2，Padding 补齐，无时间压缩。原始容量指 Decode后的 RGB8 数据，而非 MP4 文件大小。所有参数为教学假设。
 
 对于视频生成模型，还需要介绍 Video VAE Latent 的数据表示。
 

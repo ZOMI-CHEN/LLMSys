@@ -330,7 +330,7 @@
 
 14.7 MoE 推理加速（EP/TP/DP、Grouped GEMM、Fused MoE、DeepGEMM、DeepEP；Expert Residency、Expert Cache、Weight Prefetch；专家负载均衡、Dispatch/Compute/Combine Pipeline；大 Batch 专家计算聚合、小 Batch 稀疏专家执行、专家激活覆盖率与权重复用；专家执行优化）
 
-14.8 推测解码与并行生成（Draft Model、Self-Speculation、Speculative Sampling、EAGLE、MTP；Tree Verification、Token Acceptance、状态回滚；动态推测长度、接受率、验证开销与单 Token 成本优化）
+14.8 推测 Decode与并行生成（Draft Model、Self-Speculation、Speculative Sampling、EAGLE、MTP；Tree Verification、Token Acceptance、状态回滚；动态推测长度、接受率、验证开销与单 Token 成本优化）
 
 14.9 模型转换与推理量化（模型结构转换、权重 Layout、目标硬件适配；量化工具架构：QuantTool、Calibration、精度选择与量化策略；量化算法：PTQ、QAT、GPTQ、AWQ、SmoothQuant；量化对象：Weight-only、Weight-Activation、KV Cache Quantization；FP8、NVFP4、MXFP4、INT4；混合精度、已有量化模型适配、权重打包、低精度计算与量化精度验证）
 

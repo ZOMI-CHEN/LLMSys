@@ -154,7 +154,7 @@ def evaluate_model(model, tokenizer, test_dataset,max_new_tokens=1,
     total_t, correct, total = 0.0, 0, 0
 
     for batch in batch_iter(samples, batch_size):
-        # —— 若走 FP8，为避免解码阶段 S=1 导致 B×S 不是 8 的倍数，这里把最后批次凑齐到 8 ——
+        # —— 若走 FP8，为避免 Decode阶段 S=1 导致 B×S 不是 8 的倍数，这里把最后批次凑齐到 8 ——
         valid_len = len(batch)
         if use_te_fp8 and fp8_recipe is not None:
             batch, valid_len = pad_batch_to_multiple(batch, multiple=8)

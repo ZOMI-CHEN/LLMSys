@@ -359,7 +359,7 @@ Conditional Plan、Replanning
 
 其中 ReAct 本身不是树搜索算法，而是一种推理与行动交替的决策模式。应该明确区分。
 
-ToT 原始论文主要研究中间推理状态的探索；LATS 则进一步将语言模型搜索与环境行动结合。这两者适合用同一个任务案例进行对比。
+ToT 原始论文主要研究中间推理状态的探索；LATS 则进一步将 LLM 搜索与环境行动结合。这两者适合用同一个任务案例进行对比。
 
 [image](https://www.google.com/s2/favicons?domain=https://doi.org\&sz=32)
 
@@ -532,7 +532,7 @@ Anthropic+1
 | ------ | ------------------- | --------------------- |
 | 推理深度   | 增加 Reasoning Tokens | Decode 长度增加           |
 | 推理宽度   | 增加候选数量              | 并行生成请求增加              |
-| 规划深度   | 增加未来行动步数            | 长轨迹与状态搜索增加            |
+| 规划深度   | 增加未来行动 Step             | 长轨迹与状态搜索增加            |
 | 验证频率   | 增加 Verifier 调用      | 额外模型计算                |
 | 重新规划   | 修改或重建任务计划           | Prefill 与 Decode 重复发生 |
 
@@ -619,7 +619,7 @@ MoE Transformer
 | World Model            | 可选的未来状态与行动效果预测 |
 | Verifier               | 评价结果、检查约束、触发修正 |
 
-这能够体现 LLMSys 并不是一本仅仅讲语言模型的书。
+这能够体现 LLMSys 并不是一本仅仅讲 LLM 的书。
 
 #### 统一性能建模
 
@@ -647,7 +647,7 @@ MoE Transformer
 | ----------- | ----------------- | ------------------- | ----------- |
 | 任务分解        | 子任务粒度、依赖关系        | 延迟、关键路径             | DAG + 甘特图   |
 | 搜索空间        | 搜索宽度、深度           | 节点数、模型调用量           | 搜索树 + 对数曲线  |
-| 长程决策        | 行动步数、单步错误率        | 任务成功率               | 多组衰减曲线      |
+| 长程决策        | 行动 Step 、单步错误率        | 任务成功率               | 多组衰减曲线      |
 | 验证与修复       | Verifier 准确率、验证频率 | 重试率、错误恢复率           | 曲线 + 热力图    |
 | 动态计算        | 计算预算、任务难度         | 成功率、单位成功成本          | Pareto 前沿   |
 | Dense 与 MoE | 模型类型、规划策略         | Prefill、Decode、资源开销 | 堆叠柱状图 + 时序图 |
@@ -679,7 +679,7 @@ MoE Transformer
 | 推理搜索   | 文本推理树         | 多候选图像与视频        | 未来行动轨迹搜索      |
 | 验证反馈   | 单元测试、答案验证     | 视觉质量与语义验证       | 动作安全与状态验证     |
 | 长程规划   | 长任务推理         | 跨镜头一致性与局部重生成    | Lookahead、MPC |
-| 计算仿真   | Token、模型调用    | 去噪步数、生成帧数       | 预测时域、候选轨迹数    |
+| 计算仿真   | Token、模型调用    | 去噪 Step 、生成帧数       | 预测时域、候选轨迹数    |
 
 尤其需要区分：Diffusion 的迭代去噪过程不等同于 Agent 的任务规划过程。
 
@@ -705,7 +705,7 @@ MoE Transformer
 
 - **原始论文** [Graph of Thoughts](<https://arxiv.org/abs/2308.09687?utm_source=chatgpt.com>) — 原文对应：2023；图结构推理。
 
-- **原始论文** [Zhou 等，Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models（ICML 2024）](<https://arxiv.org/html/2310.04406>) — §3.2「Monte Carlo Tree Search」及搜索图。读选择、扩展、评价与回传，辨认外部环境反馈与语言模型自评的角色。
+- **原始论文** [Zhou 等，Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models（ICML 2024）](<https://arxiv.org/html/2310.04406>) — §3.2「Monte Carlo Tree Search」及搜索图。读选择、扩展、评价与回传，辨认外部环境反馈与 LLM 自评的角色。
 
 - **原始论文** [Scaling LLM Test-Time Compute Optimally](<https://arxiv.org/abs/2408.03314?utm_source=chatgpt.com>) — 原文对应：2024；推理计算预算分配。
 

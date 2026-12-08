@@ -22,7 +22,7 @@
 - **官方资料** [AscendNPU IR compiler: Introduction](<https://www.hiascend.com/document/detail/en/CANNCommunityEdition/910/compiler/AscendNPUIR/docs/source/en/introduction/introduction.md>) — 官方文档。核对 Ascend 编译层次、IR 目标和后端集成。
 - **论文** [MLIR: A Compiler Infrastructure for the End of Moore's Law](<https://arxiv.org/abs/2002.11054>) — 原始论文。理解可组合 IR、dialect 与 lowering。
 
-## 异步数据通路与 Kernel Pipeline
+## 异 Step 据通路与 Kernel Pipeline
 
 **贯穿模型写作切入点**　分别比较 dense 与较小 expert tile 上异步搬运、计算重叠及寄存器压力。
 
@@ -31,7 +31,7 @@
 - **工程教程** [Colfax: Mastering the Tensor Memory Accelerator](<https://research.colfax-intl.com/tutorial-hopper-tma/>) — 用张量描述符和共享内存示例解释异步搬运、同步以及布局选择。
 - **工程教程** [NVIDIA CUTLASS: CuTe DSL Pipeline Types](<https://docs.nvidia.com/cutlass/latest/media/docs/pythonDSL/ts_general/ts_pipelines.html>) — 用生产者、消费者和 barrier 的状态变化解释异步 kernel pipeline。
 - **官方资料** [NVIDIA PTX ISA](<https://docs.nvidia.com/cuda/parallel-thread-execution/>) — 官方 ISA。查 cp.async、bulk tensor copy、barrier 和 tensor 指令。
-- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异步数据移动章节查 CUDA 语义。
+- **官方资料** [CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>) — 官方手册。按执行模型、内存模型和异 Step 据移动章节查 CUDA 语义。
 
 ### Warp Specialization 与 Double Buffering
 

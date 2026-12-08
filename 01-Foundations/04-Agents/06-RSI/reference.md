@@ -481,7 +481,7 @@ Research - AI at Meta+1
 
 arXiv
 
-另外，2026 年 11 月 29 日发布的 [How Far Can a Robot Agent Recursively Improve Its Own Harness?](https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com)，将相关研究延伸至冻结语言模型下的机器人 Harness 改进。这比纯 Coding Agent 的研究更适合体现《大模型系统》的广泛定位。
+另外，2026 年 11 月 29 日发布的 [How Far Can a Robot Agent Recursively Improve Its Own Harness?](https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com)，将相关研究延伸至冻结 LLM 下的机器人 Harness 改进。这比纯 Coding Agent 的研究更适合体现《大模型系统》的广泛定位。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -623,7 +623,7 @@ RRSI 正文应该深入解释其具体约束机制、候选评价、评估泄漏
 | 评价集合           | 用途           |
 | -------------- | ------------ |
 | Evolution Set  | 评价候选并指导搜索    |
-| Validation Set | 选择方法与调整超参数   |
+| Validation Set | 选择方法与调整超参   |
 | Held-out Set   | 最终独立测试       |
 | OOD Set        | 评价不同任务分布上的泛化 |
 

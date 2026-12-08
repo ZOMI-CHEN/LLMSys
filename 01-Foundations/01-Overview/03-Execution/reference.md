@@ -382,7 +382,7 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 这里 \\(T'\\)、\\(H'\\)、\\(W'\\) 是压缩后的时空维度。
 
-因此视频生成负载通常与视频长度、空间分辨率、Latent 压缩率、采样步数、模型架构密切相关。
+因此视频生成负载通常与视频长度、空间分辨率、Latent 压缩率、采样 Step 、模型架构密切相关。
 
 本节应覆盖 Diffusion、Flow Matching、多步生成、少步生成，以及分块或自回归结合扩散的混合视频生成机制，但不深入求解器和训练目标。
 
@@ -1276,7 +1276,7 @@ arXiv+1
 | AF 分离        | Attention、FFN          | Hidden Activation          |
 | AE 分离        | Attention、Expert       | Routed Token、Expert Output |
 | Wide-EP      | 专家之间                   | Token Dispatch / Combine   |
-| DiT / VAE 分离 | Latent 生成、媒体解码         | Latent Tensor              |
+| DiT / VAE 分离 | Latent 生成、媒体 Decode         | Latent Tensor              |
 | 模型与工具分离      | 模型推理、外部执行              | Action、Observation         |
 
 其中 AE（Attention–Expert）在不少工程语境下属于 AF 分离在 MoE 专家计算上的具体形式，不需要人为将其定义为完全独立的技术范式。EPD、AF、AE 等术语在不同系统中的具体定义也需要以其原始架构为准。
@@ -1693,7 +1693,7 @@ V4.0 应该避免仅仅增加更多的图，而是增加更有系统价值的图
 
 - **原始论文** [Narayanan 等，Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM（SC 2021）](<https://arxiv.org/pdf/2104.04473#page=3>) — 图 4 以及 Interleaved 1F1B 相邻的调度与通信分析。跟踪流水线调度中 Stage、微批和多维并行的依赖，核对流水线气泡与通信成本的口径。
 
-- **原始论文** [Zhong 等，DistServe（OSDI 2024）](<https://arxiv.org/html/2401.09670>) — §2–4 对照预填充和解码干扰、跨池 KV 传输、阶段 SLO 与资源放置。
+- **原始论文** [Zhong 等，DistServe（OSDI 2024）](<https://arxiv.org/html/2401.09670>) — §2–4 对照预填充和 Decode干扰、跨池 KV 传输、阶段 SLO 与资源放置。
 
 - **原文图标链接** [站点图标：https://docs.vllm.ai](<https://www.google.com/s2/favicons?domain=https://docs.vllm.ai&sz=32>) — 原文「多模态模型：多阶段组合计算」中的图源或展示入口。
 
