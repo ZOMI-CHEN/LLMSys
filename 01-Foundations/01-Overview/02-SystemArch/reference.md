@@ -50,7 +50,9 @@
 
 图 1.2-1　大模型软硬件系统的总体架构
 
-![大模型软硬件系统的总体架构](images/ScreenShot_2026-12-06_200115_483@2x.png)
+![大模型软硬件系统的总体架构](images/system-stack.png)
+
+[draw.io 源图](images/system-stack.drawio)
 
 这里强调硬件系统的三个基本组成：**计算、存储、互联**。系统软件则负责抽象、管理和使用这些硬件资源。
 
@@ -80,15 +82,19 @@
 
 图 1.2-2　不同计算架构的设计侧重（概念示意，非真实芯片面积比例）
 
-![不同计算架构的设计侧重（概念示意，非真实芯片面积比例）](images/ScreenShot_2026-12-06_200133_915@2x.png)
+![不同计算架构的设计侧重（概念示意，非真实芯片面积比例）](images/compute-architectures.png)
+
+[draw.io 源图](images/compute-architectures.drawio)
 
 #### AI 芯片的内部组成
 
 建议建立一个统一的抽象 AI 芯片架构，后续 GPU、NPU、存算芯片章节都可以引用。
 
-图 1.2-3　通用 AI NPU的逻辑组成
+图 1.2-3　AI 加速器的封装级逻辑组成
 
-![通用 AI NPU的逻辑组成](images/ScreenShot_2026-12-06_200148_769@2x.png)
+![AI 加速器的封装级逻辑组成](images/accelerator-layout.png)
+
+[draw.io 源图](images/accelerator-layout.drawio)
 
 技术点包括矩阵计算单元、向量计算单元、标量控制单元、片上存储、NoC、DMA、存储控制器和设备互联接口。
 
@@ -125,7 +131,9 @@
 
 图 1.2-4　从片上存储到数据中心的存储层次
 
-![从片上存储到数据中心的存储层次](images/ScreenShot_2026-12-06_200200_962@2x.png)
+![从片上存储到数据中心的存储层次](images/storage-hierarchy.png)
+
+[draw.io 源图](images/storage-hierarchy.drawio)
 
 #### 存储层次与访问特征
 
@@ -145,7 +153,9 @@
 
 图 1.2-5　典型硬件数据移动路径，具体路径依赖平台支持
 
-![典型硬件数据移动路径，具体路径依赖平台支持](images/ScreenShot_2026-12-06_200211_609@2x.png)
+![典型硬件数据移动路径，具体路径依赖平台支持](images/data-paths.png)
+
+[draw.io 源图](images/data-paths.drawio)
 
 #### 大模型对存储架构的影响
 
@@ -197,7 +207,9 @@
 
 图 1.2-6　从服务器级互联向大规模高速互联域扩展
 
-![从服务器级互联向大规模高速互联域扩展](images/ScreenShot_2026-12-06_200234_833@2x.png)
+![从服务器级互联向大规模高速互联域扩展](images/server-to-supernode.png)
+
+[draw.io 源图](images/server-to-supernode.drawio)
 
 这里建议采用两个实际案例进行对比，而不是只介绍 NVIDIA。
 
@@ -227,7 +239,9 @@ NVIDIA Technical Blog+1
 
 图 1.2-7　超节点内部与集群外部的两级互联
 
-![超节点内部与集群外部的两级互联](images/ScreenShot_2026-12-06_200255_481@2x.png)
+![超节点内部与集群外部的两级互联](images/fabric-tiers.png)
+
+[draw.io 源图](images/fabric-tiers.drawio)
 
 主要介绍两类互联各自的目标、拓扑、带宽、延迟、通信语义和扩展范围。
 
@@ -247,7 +261,9 @@ UALink Consortium+2
 
 图 1.2-8　大规模 AI 集群的硬件基础设施
 
-![大规模 AI 集群的硬件基础设施](images/ScreenShot_2026-12-06_200314_407@2x.png)
+![大规模 AI 集群的硬件基础设施](images/cluster-infrastructure.png)
+
+[draw.io 源图](images/cluster-infrastructure.drawio)
 
 主要介绍计算节点、存储节点、管理节点、交换网络、NIC、DPU、供电和散热系统。
 
@@ -267,11 +283,13 @@ NVIDIA Reference Architectures+2
 
 我认为系统软件应该重点讲四件事情：**编译器、算子库、运行时、集合通信。**
 
-图 1.2-9　大模型系统软件与底层硬件的逻辑关系
+图 1.2-9　Linear + GELU 的直接执行和编译执行路径
 
-![大模型系统软件与底层硬件的逻辑关系](images/ScreenShot_2026-12-06_200326_674@2x.png)
+![Linear + GELU 的直接执行和编译执行路径](images/software-stack.png)
 
-这是可并存的调用路径。成书图补充 Eager、编译、库分派、自定义内核和集合通信入口。
+[draw.io 源图](images/software-stack.drawio)
+
+两条路径分别展示 Eager 调用已有算子，以及编译器生成或选择计算程序。它们都由运行时与驱动提交到加速器。自定义内核和集合通信的入口在本节正文中另行说明。
 
 #### AI 编译器
 
@@ -321,7 +339,9 @@ NVIDIA Reference Architectures+2
 
 图 1.2-10　通信软件到物理互联的抽象关系
 
-![通信软件到物理互联的抽象关系](images/ScreenShot_2026-12-06_200340_208@2x.png)
+![通信软件到物理互联的抽象关系](images/communication-stack.png)
+
+[draw.io 源图](images/communication-stack.drawio)
 
 这里交代 AllReduce、AllGather、ReduceScatter、All-to-All 和 P2P 的基本功能即可。至于 Ring、Tree、通信流水线、拥塞控制算法等，全部留给后续专门章节。
 
@@ -354,7 +374,9 @@ NVIDIA Reference Architectures+2
 
 图 1.2-11　低精度计算的软硬件协同
 
-![低精度计算的软硬件协同](images/ScreenShot_2026-12-06_200359_140@2x.png)
+![低精度计算的软硬件协同](images/low-precision-stack.png)
+
+[draw.io 源图](images/low-precision-stack.drawio)
 
 低精度算法需要相应的数值格式、编译支持、算子实现与硬件计算单元，任何一层缺失都可能无法获得预期收益。
 
@@ -362,7 +384,9 @@ NVIDIA Reference Architectures+2
 
 图 1.2-12　MoE 算法对系统软件和硬件架构的影响
 
-![MoE 算法对系统软件和硬件架构的影响](images/ScreenShot_2026-12-06_200408_197@2x.png)
+![MoE 算法对系统软件和硬件架构的影响](images/moe-system-mapping.png)
+
+[draw.io 源图](images/moe-system-mapping.drawio)
 
 这个案例重点解释 MoE 为什么会推动大容量存储、高速互联、专家算子以及通信库的发展。
 
@@ -380,7 +404,7 @@ NVIDIA Reference Architectures+2
 
 这个例子比单纯介绍 GPU 与 NPU 的优缺点更有技术意义，因为它建立了模型特征与硬件架构之间的因果关系。
 
-成书正文保留低精度、MoE 与 Embedding 三个架构案例。通用算术强度及网络切面推导见 1.4，参考模型的专家覆盖、跨域载荷、查表敏感度和交互算例见 1.5。截图中旧图号为底稿标识，书页图号以 Quarto 自动生成结果为准。
+成书正文保留低精度、MoE 与 Embedding 三个架构案例。通用算术强度及网络切面推导见 1.4，参考模型的专家覆盖、跨域载荷、查表敏感度和交互算例见 1.5。Reference 图号用于索引写作材料，书页图号以 Quarto 自动生成结果为准。
 
 ## 贯穿全文的参考模型如何融入
 
@@ -465,3 +489,49 @@ NVIDIA Reference Architectures+2
 - **核对说明** [资料核对与适用边界](#目录大纲) — 本轮核实了超节点、现代集群和开放互联技术的主要参考资料，其余软件官方文档作为后续 reference.md 的检索入口，尚未逐篇完成审查。
 
 - **技术文章** Yuzong Chen，[Quantization for LLM: A HW/SW Co-Design Perspective](<https://yc2367.github.io/blog/2026/quant-codesign/>)，2026，§II.3、§III，对照低精度 GEMM、块缩放和设备指令
+
+## 公开硬件图、原始出处与授权
+
+| 图源 | 本地原图 | 类型及用途 | 许可 |
+| --- | --- | --- | --- |
+| [Zuo 等，论文图 3](https://arxiv.org/html/2506.12708v3#S3.F3) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-1-a3-final.svg) | [ascend-910-package.svg](images/ascend-910-package.svg) | 昇腾 910 双裸片封装结构，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 4](https://arxiv.org/html/2506.12708v3#S3.F4) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-2-a3-server-new.svg) | [cloudmatrix-compute-node.svg](images/cloudmatrix-compute-node.svg) | 真实计算节点的设备连接图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 2](https://arxiv.org/html/2506.12708v3#S3.F2) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-0-cm384-new.svg) | [cloudmatrix384-topology.svg](images/cloudmatrix384-topology.svg) | 超节点三网络平面结构图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 5](https://arxiv.org/html/2506.12708v3#S3.F5) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-3-a3-switch-system.svg) | [cloudmatrix-ub-switch.svg](images/cloudmatrix-ub-switch.svg) | 两级 UB 交换系统结构图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### 原理示意图
+
+| 正文锚点 | 正文导出图 | 可编辑图源 | 技术用途 |
+| --- | --- | --- | --- |
+| fig-accelerator-layout | [accelerator-layout.png](images/accelerator-layout.png) | [draw.io](images/accelerator-layout.drawio) | 通用封装级逻辑示意，解释 HBM、内存控制器、NoC 与片上存储的关系。独立 I/O 裸片是可选实现 |
+| fig-physical-hardware-layers | [physical-hardware-layers.png](images/physical-hardware-layers.png) | [draw.io](images/physical-hardware-layers.drawio) | 对照各层的安装接口、托盘与底板的关系以及机柜设施。DGX B200 的 10U 尺寸及 Vera Rubin NVL72 的托盘配置以各自硬件手册为依据 |
+
+### 本地预览组合图
+
+正文图号以 Quarto 构建结果为准，引用使用稳定锚点。以下组合图中的官方产品素材、手册渲染及媒体图片仅用于本地预览。整组图未获得公开再分发许可，文件由 Git 忽略。含 CC 图片的分图仍适用各自原许可，作者及许可链接见本节正文末尾的「硬件配图来源」。八张硬件组图的 draw.io 源文件内嵌独立图像，与边框、编号、标题和说明一起组成可移动的分图。可在 draw.io 中进入分组替换图像或修改文字。原始照片、产品渲染及原图中的文字随图像保留。图片保持原比例，CDU 为原页局部截图。编辑后导出并替换对应的 WebP 文件即可更新正文预览。
+
+| 正文锚点 | 本地预览图 | 可编辑图源 | 采用来源与适用范围 |
+| --- | --- | --- | --- |
+| fig-package-comparison | package-comparison-local.webp | [draw.io](images/package-comparison-local.drawio) | NVIDIA Rubin 产品图、SK hynix 新闻室 HBM4 展示模型、Zuo 等图 3 |
+| fig-physical-equipment-gallery | physical-hardware-local.webp | [draw.io](images/physical-hardware-local.drawio) | Fiji 封装、AMD MI300 模组产品图、DGX B200 底板照片与整机手册图、Vera Rubin NVL72 产品图、Colossus 通道报道照片。六幅来自不同系统 |
+| fig-storage-equipment | storage-equipment-local.webp | [draw.io](images/storage-equipment-local.drawio) | HBM4 产品图、DDR5 实物、U.2 NVMe SSD 实物 |
+| fig-network-equipment | network-equipment-local.webp | [draw.io](images/network-equipment-local.drawio) | HGX 官方手册的 ConnectX-8 和 BlueField-3、Quantum-X800 产品页、QSFP 拆解实物与 InnoLight 有源光缆产品图 |
+| fig-b200-chassis-views | b200-chassis-local.webp | DGX B200 手册的整机、GPU 托盘、主板托盘和后部模块四幅原图 |
+| fig-supernode-products | supernode-products-local.webp | [draw.io](images/supernode-products-local.drawio) | NVL72 官方机柜、计算托盘、交换托盘与 WAIC 展出的 Atlas 900 A3 SuperPoD |
+| fig-supernode-connections | supernode-connections-local.webp | [draw.io](images/supernode-connections-local.drawio) | NVIDIA Rubin 平台柜内拓扑与 Zuo 等图 2、4、5 |
+| fig-cooling-equipment | cooling-infrastructure-local.webp | [draw.io](images/cooling-infrastructure-local.drawio) | Meta 工程冷板实物、NVL72 手册歧管与母排、Boyd CDU 原页截图、CSCS 设施侧实物 |
+| fig-software-stack | software-stack.png | [draw.io](images/software-stack.drawio) | 作者截图指导，按正文的 PyTorch 权重布局使用转置符号 |
+
+### 指定资料核对
+
+- [NVIDIA Rubin 技术博客](https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/)的封装产品图和 NVLink 拓扑已使用。
+- [SK hynix HBM4 产品页](https://product.skhynix.com/products/dram/hbm/hbm4.go)在本机访问时返回厂商防火墙提示。封装组图采用 [SK hynix 官方新闻室的 HBM4 展示模型照片](https://news.skhynix.com/en/tsmc-technology-symposium-2026/)。器件组图保留作者提供的 HBM4 产品图。
+- [AMD MI300 官方博客](https://www.amd.com/en/blogs/2023/introducing-the-amd-instinct-mi300-series-acceler.html)在本机请求返回 HTTP/2 错误。采用作者附件里来自 AMD MI300 发布资料的图面。OAM 的型式、尺寸及板间连接器使用 [OCP OAM 2.0](https://www.opencompute.org/documents/oai-oam-base-specification-r2-0-v1-0-20230919-pdf/)核对。
+- [DGX B200 硬件总览](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html)与其 [GPU 托盘](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html#gpu-tray-components)、[主板托盘](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html#motherboard-tray-components)、[后部模块](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html#rear-panel-modules)均纳入组合图。
+- [Vera Rubin NVL72 硬件](https://docs.nvidia.com/dgx/dgxvr-user-guide/hardware.html)与[计算托盘](https://docs.nvidia.com/dgx/dgxvr-user-guide/hardware.html#compute-trays)用于机柜、托盘、母排和歧管图。[Atlas 900 A3 官方页](https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod)用于型号核对，组图采用对应产品的 WAIC 实物照片。[CloudMatrix384 论文](https://arxiv.org/html/2506.12708v3)用于封装与跨柜连接原图及规模核对。
+- [HGX AI Factory Networking Hardware](https://docs.nvidia.com/reference-architectures/hgx-ai-factory/networking-hardware)用于 NIC 与 DPU。[Quantum-X800](https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/)使用可访问的美国地区官方版本，取交换机产品图。光缆取作者附件中的独立实物形态图。
+- [Meta 冷却工程资料](https://about.fb.com/news/2026/08/closed-loop-cooling-explained-the-plumbing-behind-metas-ai/)用于冷板照片。原页设施视频采用动画说明，设施侧实物改用 CSCS 的站房照片。CDU 采用 [Boyd 原始产品资料的局部](https://info.boydcorp.com/hubfs/Thermal/Liquid-Cooling/Boyd-Coolant-Distribution-Units.pdf#page=2)。[Lenovo GB300 NVL72 指南](https://lenovopress.lenovo.com/lp2357-lenovo-nvidia-gb300-nvl72-rack-scale-ai)用于交叉核对母排、歧管与 CDU 的关系，正文机柜图采用示例对应的 NVL72 官方图。
+
+### 章节边界
+
+保留主干权重容量算例、对照表、数据路径、设备组织及软件职责。详细执行流程见 1.3，GEMM 算术强度、Roofline、切面带宽及通信时间见 1.4，参考模型规格、专家覆盖、路由敏感性及查表流量见 1.5。
