@@ -10,6 +10,8 @@
 
 ## 大模型计算抽象 {#sec-execution-abstraction}
 
+从一次矩阵乘法到一项多步任务，计算都受输入、状态和依赖约束。下面先定义这些对象，再看它们怎样映射到集群。
+
 ### 从张量计算到任务计算
 
 GPU 上的一次矩阵乘法只消费输入张量和权重。模型运行时把矩阵乘法、归一化、注意力和通信组织成前向或反向过程。模型编排再决定执行几次前向、何时采样、什么时候更新参数。到任务层，系统还要把模型调用与文件读取、工具执行和环境反馈连起来。一次工具调用引起的计算，最终仍会经由模型运行时落到这一层层依赖上。
@@ -81,6 +83,8 @@ $$
 | 优化目标 | 达到目标质量所需时间 | SLO 下有效吞吐与成本 | 单位时间可用学习信号 | 成功率、任务时延和成功任务成本 |
 
 ## 大模型训练 {#sec-execution-training}
+
+训练的基本单位是一次参数更新。沿着前向、反向和更新这条路径，可以看出参数与激活占用，以及集群中的同步与恢复成本。
 
 ### 一次 Training Step
 
@@ -335,6 +339,8 @@ $$
 
 ## 训推融合 {#sec-execution-rl}
 
+强化学习把生成轨迹和更新策略连成一个循环。采样和训练并行后，资源配比、等待时间与权重版本都会影响更新能用到哪些轨迹。
+
 ### Rollout、Reward 与 Policy Update
 
 预训练读取准备好的训练样本。强化学习和部分在线蒸馏的样本在运行中生成。设第 $v$ 版策略为 $\pi_{\theta_v}$，提示或任务集合为 $\mathcal P$，则一次理想的同步更新可以写作
@@ -384,6 +390,8 @@ $a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。生产者
 
 ## 任务与基础设施 {#sec-execution-agent}
 
+Agent 把模型调用、工具执行和环境反馈连成任务图。运行时需要保存任务进度、调度不同资源，并从失败步骤继续执行。
+
 ### 从模型调用到动态任务图
 
 给定目标 $g$、观测 $o_t$、上下文与记忆 $m_t$，一个 Agent 迭代可写为
@@ -399,10 +407,6 @@ $$
 动作可能是检索、运行测试、生成媒体、返回答案或等待确认。执行期间的控制流可以有循环，将某次实际运行的每一次动作和返回各记为一个节点，再按先后依赖连接，就得到该次运行的有向无环图。运行前可以确定任务模板和约束，实际分支长度要等环境反馈。这里的 $\mathcal G$ 是模型和工具依赖，$\mathcal S$ 保存上下文与任务进度，$\mathcal L$ 推进观察、行动及更新，$\mathcal C$ 用目标、反馈与调用预算控制继续、重试或停止。
 
 以修复普通功能回归为例。Agent 读问题和仓库，选择最相关的实现及现有测试，生成修改，在 Sandbox 运行回归测试。测试通过后保存结果，失败则把失败信息写回任务状态，读取相关代码并决定修订或结束。给重试设置上限，能在测试持续失败时及时交付已知状态。第一次测试失败后，补丁生成与测试重新进入任务的关键路径，已经读入且版本一致的文件则可以复用。在任务图中提高重试次数，GPU/NPU 的修订节点与 Sandbox 测试节点会成对增加。
-
-<iframe title="功能回归修复的动态任务图" src="images/execution-lab.html?view=trace" loading="lazy" style="width:100%;height:510px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[单独打开功能回归修复仿真](images/execution-lab.html?view=trace)
 
 ### Harness、持久状态和异构调度
 
@@ -436,19 +440,31 @@ $$
 
 ## 参考与引用 {.unnumbered}
 
-1. []{#ref-1}**官方规格** NVIDIA，[GB200 NVL72](<https://www.nvidia.com/en-us/data-center/gb200-nvl72/>)，72 GPU NVLink 互联域。另见 [IMEX Overview 图 1-4](<https://docs.nvidia.com/multi-node-nvlink-systems/imex-guide/overview.html#nvidia-gb200-nvl72>)，单机柜计算与交换托盘
-2. []{#ref-2}**本书规范** LLMSys，[参考大模型](<../05-Models/section.qmd>)，V1.2 冻结配置、状态与统一工作负载
-3. []{#ref-3}**官方文档** NVIDIA，[Using FP8 and FP4 with Transformer Engine](<https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html>)，缩放与量化格式
-4. []{#ref-4}**原始论文** Jiang 等，[MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs](<https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng>)，NSDI 2024，图 2 与 12,288 GPU 训练实验
-5. []{#ref-5}**原始论文** Kwon 等，[Efficient Memory Management for Large Language Model Serving with PagedAttention](<https://arxiv.org/abs/2309.06180>)，SOSP 2023，分页与缓存共享。正文原图为 [arXiv v1 图 6](<https://arxiv.org/html/2309.06180v1#S4.F6>)，原样转载，[CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>)
-6. []{#ref-6}**原始论文** Lipman 等，[Flow Matching for Generative Modeling](<https://arxiv.org/abs/2210.02747>)，ICLR 2023，向量场与流积分
-7. []{#ref-7}**原始论文** Peebles 与 Xie，[Scalable Diffusion Models with Transformers](<https://arxiv.org/abs/2212.09748>)，ICCV 2023，Latent Patch 与 DiT 结构。正文节选 [arXiv v2 图 3 左侧两个面板](<https://arxiv.org/html/2212.09748v2#S1.F3>)，[CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>)
-8. []{#ref-8}**官方文档** vLLM-Omni，[Architecture Overview](<https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/design/architecture_overview/>)，v0.34.0，Orchestrator、StageRuntime 与 OmniConnector。原图 [Data Flow Between Stages](<https://github.com/vllm-project/vllm-omni/blob/v0.34.0/docs/source/architecture/vllm-omni-dataflow-between-stages.png>)，随附 [Apache-2.0 许可证](images/omni-stage-dataflow-LICENSE.txt)
-9. []{#ref-9}**原始论文** Snell 等，[Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](<https://arxiv.org/abs/2408.03314>)，ICLR 2025，候选搜索、修改与预算分配
-10. []{#ref-10}**工程实测** vLLM，[Driving vLLM WideEP and Large-Scale Serving Toward Maturity on Blackwell (Part I)](<https://vllm.ai/blog/2026-02-03-dsr1-gb200-part1>)，2026，GB200 的 DP、EP 和分离部署对照
-11. []{#ref-11}**原始论文** Zhong 等，[DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](<https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin>)，OSDI 2024，阶段拆分与带宽感知放置。正文转载 [arXiv v3 图 6](<https://arxiv.org/html/2401.09670v3#S4.F6>)，[CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0/>)
-12. []{#ref-12}**开源源码** vLLM，[AFD Plugin Configuration](<https://github.com/vllm-project/afd-plugin/blob/main/docs/configuration.md>)，角色、连接器、路由位置和硬件约束
-13. []{#ref-13}**系统报告** Zuo 等，[Serving Large Language Models on Huawei CloudMatrix384](<https://arxiv.org/html/2506.12708v3>)，arXiv:2506.12708v3。正文图源为 [图 5](<https://arxiv.org/html/2506.12708v3#S3.F5>)、[图 9](<https://arxiv.org/html/2506.12708v3#S4.F9>) 与 [图 20(b)](<https://arxiv.org/html/2506.12708v3#S5.F20.sf2>)，原样转载，[CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>)
-14. []{#ref-14}**官方文档** NVIDIA，[Train with Async GRPO](<https://docs.nvidia.com/nemo/rl/latest/guides/async-grpo.html>)，以及 [Train with Single-Controller](<https://docs.nvidia.com/nemo/rl/latest/guides/single-controller.html>)，策略并发、版本与轨迹传输
-15. []{#ref-15}**官方工程文章** Anthropic，[Effective Harnesses for Long-Running Agents](<https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents>)，初始化、跨会话任务记录与恢复执行。另见 [Harness Design for Long-Running Apps](<https://www.anthropic.com/research/harness-design-long-running-apps>)，规划、生成与验收角色
+以下资料对应正文的模型执行、集群部署和任务调度实例。
 
+1. []{#ref-1}**官方规格** NVIDIA，[**GB200 NVL72**](https://www.nvidia.com/en-us/data-center/gb200-nvl72/)、[**IMEX Overview**](https://docs.nvidia.com/multi-node-nvlink-systems/imex-guide/overview.html#nvidia-gb200-nvl72)
+2. []{#ref-2}**本书规范** LLMSys，[**参考大模型**](../05-Models/section.qmd)，V1.2
+3. []{#ref-3}**官方文档** NVIDIA，[**Using FP8 and FP4 with Transformer Engine**](https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html)
+4. []{#ref-4}**原始论文** Jiang 等，[**MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs**](https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng)，NSDI 2024
+5. []{#ref-5}**原始论文** Kwon 等，[**Efficient Memory Management for Large Language Model Serving with PagedAttention**](https://arxiv.org/abs/2309.06180)，SOSP 2023
+6. []{#ref-6}**原始论文** Lipman 等，[**Flow Matching for Generative Modeling**](https://arxiv.org/abs/2210.02747)，ICLR 2023
+7. []{#ref-7}**原始论文** Peebles 与 Xie，[**Scalable Diffusion Models with Transformers**](https://arxiv.org/abs/2212.09748)，ICCV 2023
+8. []{#ref-8}**官方文档** vLLM-Omni，[**Architecture Overview**](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/design/architecture_overview/)，v0.34.0
+9. []{#ref-9}**原始论文** Snell 等，[**Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters**](https://arxiv.org/abs/2408.03314)，ICLR 2025
+10. []{#ref-10}**工程实测** vLLM，[**Driving vLLM WideEP and Large-Scale Serving Toward Maturity on Blackwell (Part I)**](https://vllm.ai/blog/2026-02-03-dsr1-gb200-part1)，2026
+11. []{#ref-11}**原始论文** Zhong 等，[**DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving**](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin)，OSDI 2024
+12. []{#ref-12}**开源源码** vLLM，[**AFD Plugin Configuration**](https://github.com/vllm-project/afd-plugin/blob/main/docs/configuration.md)
+13. []{#ref-13}**系统报告** Zuo 等，[**Serving Large Language Models on Huawei CloudMatrix384**](https://arxiv.org/html/2506.12708v3)，arXiv:2506.12708v3
+14. []{#ref-14}**官方文档** NVIDIA，[**Train with Async GRPO**](https://docs.nvidia.com/nemo/rl/latest/guides/async-grpo.html)、[**Train with Single-Controller**](https://docs.nvidia.com/nemo/rl/latest/guides/single-controller.html)
+15. []{#ref-15}**官方工程文章** Anthropic，[**Effective Harnesses for Long-Running Agents**](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)、[**Harness Design for Long-Running Apps**](https://www.anthropic.com/research/harness-design-long-running-apps)
+
+<details>
+<summary>配图来源与授权</summary>
+
+- Kwon 等，[PagedAttention，arXiv v1 图 6](https://arxiv.org/html/2309.06180v1#S4.F6)，原图，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Peebles 与 Xie，[DiT，arXiv v2 图 3](https://arxiv.org/html/2212.09748v2#S1.F3)，截取左侧两个面板，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- vLLM-Omni，[Data Flow Between Stages，v0.34.0](https://github.com/vllm-project/vllm-omni/blob/v0.34.0/docs/source/architecture/vllm-omni-dataflow-between-stages.png)，原图，[Apache-2.0](images/omni-stage-dataflow-LICENSE.txt)
+- Zhong 等，[DistServe，arXiv v3 图 6](https://arxiv.org/html/2401.09670v3#S4.F6)，原图，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Zuo 等，CloudMatrix384 [图 5](https://arxiv.org/html/2506.12708v3#S3.F5)、[图 9](https://arxiv.org/html/2506.12708v3#S4.F9) 与 [图 20(b)](https://arxiv.org/html/2506.12708v3#S5.F20.sf2)，原图，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+</details>

@@ -447,11 +447,13 @@ python3 01-Foundations/01-Overview/05-Models/images/architecture_lab.py
 
 ## 参考与引用
 
-1. []{#ref-1}**技术报告** Qwen Team，[On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability](https://arxiv.org/html/2608.30320)，arXiv:2608.30320，2026，§2.1
-2. []{#ref-2}**官方配置** Z.ai，[GLM-5.3 config.json](https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json)，DSA 索引组与 MoE 字段
-3. []{#ref-3}**原始论文** DeepSeek-AI，[Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](https://arxiv.org/html/2601.07372)，arXiv:2601.07372，2026，§2
-4. []{#ref-4}**架构资料** Hugging Face Transformers，[DeepSeek-V4](https://huggingface.co/docs/transformers/model_doc/deepseek_v4)，混合 Attention 与 KV 压缩
-5. []{#ref-5}**技术报告** Qwen Team，[Qwen2.5-Omni Technical Report](https://arxiv.org/html/2503.20215)，arXiv:2503.20215，2025，§2
-6. []{#ref-6}**原始论文** Peebles 和 Xie，[Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748)，ICCV 2023，§3
-7. []{#ref-7}**原始论文** Assran 等，[V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning](https://arxiv.org/abs/2506.09985)，arXiv:2506.09985，2025，动作条件预测
-8. []{#ref-8}**技术资料** Nanotron Team，[The Ultra-Scale Playbook](https://nanotron-ultrascale-playbook.static.hf.space/index.html)，训练 FLOPs 与显存口径
+以下来源提供参考模型选用的架构、配置与工作负载口径。
+
+1. []{#ref-1}**技术报告** Qwen Team，[**On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability**](https://arxiv.org/html/2608.30320)，arXiv:2608.30320，2026
+2. []{#ref-2}**官方配置** Z.ai，[**GLM-5.3 config.json**](https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json)
+3. []{#ref-3}**原始论文** DeepSeek-AI，[**Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models**](https://arxiv.org/html/2601.07372)，arXiv:2601.07372，2026
+4. []{#ref-4}**架构资料** Hugging Face Transformers，[**DeepSeek-V4**](https://huggingface.co/docs/transformers/model_doc/deepseek_v4)
+5. []{#ref-5}**技术报告** Qwen Team，[**Qwen2.5-Omni Technical Report**](https://arxiv.org/html/2503.20215)，arXiv:2503.20215，2025
+6. []{#ref-6}**原始论文** Peebles 和 Xie，[**Scalable Diffusion Models with Transformers**](https://arxiv.org/abs/2212.09748)，ICCV 2023
+7. []{#ref-7}**原始论文** Assran 等，[**V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning**](https://arxiv.org/abs/2506.09985)，arXiv:2506.09985，2025
+8. []{#ref-8}**技术资料** Nanotron Team，[**The Ultra-Scale Playbook**](https://nanotron-ultrascale-playbook.static.hf.space/index.html)

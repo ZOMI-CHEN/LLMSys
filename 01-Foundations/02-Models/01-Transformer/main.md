@@ -10,6 +10,8 @@ By ZOMI
 
 ## Transformer 架构
 
+从序列张量的三个轴出发，跟踪信息如何沿 token 位置、特征维度和网络深度流动。
+
 ### 序列、特征与深度
 
 @fig-transformer-three-axes 将三个计算维度并排放在一起。**Token Mixing** 通过 Attention 选择每个位置可以接收的信息。**Channel Mixing** 通过 FFN 逐位置变换特征。**Residual Stream** 沿深度承载表示，子层读取当前表示，并将更新加回去。三个维度描述的是计算职责。Attention 的投影也会变换特征，FFN 接收的则是已经包含上下文的表示。
@@ -40,6 +42,8 @@ $W_{\mathrm{LM}}$ 的形状为 $[d,V]$，全序列投影时 $Z$ 的形状为 $[B
 ![原始 Transformer 的 Encoder–Decoder 架构。Vaswani 等 [[1]](#ref-1) 图 1，署名复用。](images/vaswani-transformer-fig1.png){#fig-transformer-original width="62%" .lightbox fig-alt="左侧 Encoder 输出接入右侧 Decoder 的 cross-attention，Decoder 底部单独做 masked self-attention"}
 
 ## 多头注意力机制
+
+注意力先按 Query 和 Key 计算位置之间的联系，再用这些权重汇总 Value。多头把这套计算分到多个表示子空间。
 
 ### 从信息混合到 Q、K、V
 
@@ -80,6 +84,8 @@ $$
 四 token 算例中，第 3 行加回 Attention 更新后得到 $U_0[3]\approx(0.046,0.258,0.356,0.236)$。归一化后，SwiGLU 的第一个中间通道在 gate 和 up 支路上的投影分别约为 $-0.241$ 和 $-0.105$。对前者施加 SiLU 得到 $-0.106$，相乘约为 $+0.011$，再通过 down 投影的第一行影响残差宽度上的各输出特征。这个通道的计算读取的是同一行里的特征，跨位置的信息已包含在 $U_0[3]$ 中。无 bias 时，普通 FFN 的两次投影使用 $2df$ 个权重，SwiGLU 的三次投影使用 $3df$。同预算比较可将 SwiGLU 的中间宽度取为普通 FFN 的 $2/3$，实际实现再考虑维度对齐和逐元素操作。2.6 从这个逐位置接口引出专家路由，把总参数容量与每个 token 的活跃计算分开。
 
 ## 残差流与数值稳定性
+
+两个子层把各自的输出作为增量写回残差流。归一化的位置决定它如何约束各子层的输入和深层网络中的信号。
 
 ### 两次增量更新与归一化位置
 
@@ -123,6 +129,8 @@ $$
 
 ## Transformer 计算模型
 
+用一组四 token 输入贯穿整个前向，把 Attention、FFN、归一化和残差更新对应到具体张量。
+
 ### 四个 Token 的完整前向 {#sec-transformer-four-token}
 
 取 $B=1,S=4,d=4,L=1,h=2,a=2,f=8,V=8$，输入 ID 为 $[0,2,4,6]$。使用独立输入表和 LM Head，两处子层和末端都用 RMSNorm，增益为 1，$\epsilon=10^{-5}$。把位置变换设为恒等，独立观察因果 mask。所有矩阵采用确定性的 $W_{ij}=\sin((i+1)(j+2)+o)/2$，$i,j$ 从 0 开始，偏移 $o$ 按 Embedding、Q、K、V、输出、gate、up、down、词表的顺序从 0 到 8。
@@ -138,6 +146,8 @@ $$
 
 ::: {.callout-note collapse="true"}
 ## 四 Token 前向的可执行复算
+
+下面的 Python 代码复算四 token 前向，可逐步核对张量形状与中间结果。
 
 ~~~{.python}
 from math import exp, isclose, sin, sqrt
@@ -270,6 +280,8 @@ print("All vocabulary logits:", full)
 
 ## LLMSys 模型负载分析
 
+同一层 Transformer 在不同序列长度和 Batch 下会遇到不同瓶颈。下面用冻结规格比较权重复用与算子开销。
+
 ### 同一单层的交叉点与权重复用
 
 按 LLMSys 模型规范 V1.2 [[12]](#ref-12)，取 50B Dense 中一个 Gated GQA block，固定 $d=6144,f=30720,h=32,a=256$，KV head 数为 4。此时 $ha=8192$，Attention 投影、输出门控投影和 Q/K RMSNorm 合计 163,578,368 个参数。下面只比较 Attention 的两次核心矩阵乘与 SwiGLU 的三次投影。
@@ -339,6 +351,8 @@ Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示�
 
 ## 本节视频
 
+视频回顾 Transformer 中注意力、前馈网络和残差连接的组织方式。
+
 <iframe title="Transformer 结构" data-poster="https://i2.hdslb.com/bfs/archive/60c82a97d44628a8bcfc6103dbe8af3906153480.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=1801208097&bvid=BV1rt421476q&cid=1455010750&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 
 <iframe title="Tokenizer 核心算法" data-poster="https://i0.hdslb.com/bfs/archive/a6de2d4e15b43e5cfda5e095f424d58e8e155278.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=114625194497651&bvid=BV16pTJz9EV4&cid=30319903448&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
@@ -347,18 +361,27 @@ Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示�
 
 ## 参考与引用
 
-1. []{#ref-1}**原始论文** [Vaswani 等. Attention Is All You Need. 2017，arXiv v7.](<https://arxiv.org/pdf/1706.03762>) · §3–4，图 1–2。
-2. []{#ref-2}**教材** [Jurafsky 和 Martin. Speech and Language Processing，第 7 章.](<https://web.stanford.edu/~jurafsky/slp3/7.pdf>) · §7.1–7.3。
-3. []{#ref-3}**教材** [Zhang、Lipton、Li 和 Smola. Dive into Deep Learning. Transformer Block，图 11.1.1.](<https://d2l.ai/chapter_transformers/transformer-block.html>) · [Decoder-Only Language Models，图 11.2.1](<https://d2l.ai/chapter_transformers/gpt.html>)。原图以 [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0/>) 授权。
-4. []{#ref-4}**原始论文** [Shazeer. GLU Variants Improve Transformer. 2020.](<https://arxiv.org/pdf/2002.05202>) · §1–3。
-5. []{#ref-5}**原始论文** [Xiong 等. On Layer Normalization in the Transformer Architecture. ICML 2020.](<https://proceedings.mlr.press/v119/xiong20b.html>) · 图 1，§3–4。
-6. []{#ref-6}**原始论文** [Zhang 和 Sennrich. Root Mean Square Layer Normalization. NeurIPS 2019.](<https://arxiv.org/html/1910.07467>) · §3–4。
-7. []{#ref-7}**原始论文** [Henry 等. Query-Key Normalization for Transformers. Findings of EMNLP 2020.](<https://aclanthology.org/2020.findings-emnlp.379/>)
-8. []{#ref-8}**技术报告** [Qwen Team. Qwen3 Technical Report. arXiv:2505.09388.](<https://arxiv.org/html/2505.09388#S2>) · §2。
-9. []{#ref-9}**源码** [Hugging Face. Transformers v4.51.3，Qwen3 实现.](<https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py>)
-10. []{#ref-10}**技术报告** [Kimi Team. Kimi K2: Open Agentic Intelligence. v2. arXiv:2507.20534v2.](<https://arxiv.org/html/2507.20534v2#S2.SS1>) · §2.1，Algorithm 1、图 2。
-11. []{#ref-11}**原始论文** [Dao 等. FlashAttention. NeurIPS 2022.](<https://arxiv.org/html/2205.14135>) · §2.2、§3.1–3.2。
-12. []{#ref-12}**项目规范** [LLMSys. 参考模型与计算规范 V1.2.](<../../../model-spec.md>) · §2–5。
-13. []{#ref-13}**技术报告** [Qwen Team. On the Design of Qwen3.8-Next Architecture. arXiv:2608.30320.](<https://arxiv.org/html/2608.30320>) · §2.1.1。
-14. []{#ref-14}**技术报告** [DeepSeek-AI. DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models. arXiv:2512.02556.](<https://arxiv.org/html/2512.02556>) · §2.1，附录 A。
-15. []{#ref-15}**技术报告** [DeepSeek-AI. DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv:2405.04434.](<https://arxiv.org/html/2405.04434#S2.SS1>) · §2.1.2–2.1.3，式 (9)–(19)。
+以下资料对应 Transformer 的原始设计、关键变体和参考实现。
+
+1. []{#ref-1}**原始论文** Vaswani 等，[**Attention Is All You Need**](https://arxiv.org/pdf/1706.03762)，2017，arXiv v7
+2. []{#ref-2}**教材** Jurafsky 和 Martin，[**Speech and Language Processing，第 7 章**](https://web.stanford.edu/~jurafsky/slp3/7.pdf)
+3. []{#ref-3}**教材** Zhang、Lipton、Li 和 Smola，[**Dive into Deep Learning: Transformer Block**](https://d2l.ai/chapter_transformers/transformer-block.html)、[**Decoder-Only Language Models**](https://d2l.ai/chapter_transformers/gpt.html)
+4. []{#ref-4}**原始论文** Shazeer，[**GLU Variants Improve Transformer**](https://arxiv.org/pdf/2002.05202)，2020
+5. []{#ref-5}**原始论文** Xiong 等，[**On Layer Normalization in the Transformer Architecture**](https://proceedings.mlr.press/v119/xiong20b.html)，ICML 2020
+6. []{#ref-6}**原始论文** Zhang 和 Sennrich，[**Root Mean Square Layer Normalization**](https://arxiv.org/html/1910.07467)，NeurIPS 2019
+7. []{#ref-7}**原始论文** Henry 等，[**Query-Key Normalization for Transformers**](https://aclanthology.org/2020.findings-emnlp.379/)，Findings of EMNLP 2020
+8. []{#ref-8}**技术报告** Qwen Team，[**Qwen3 Technical Report**](https://arxiv.org/html/2505.09388#S2)，arXiv:2505.09388
+9. []{#ref-9}**源码** Hugging Face，[**Qwen3 实现**](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py)，Transformers v4.51.3
+10. []{#ref-10}**技术报告** Kimi Team，[**Kimi K2: Open Agentic Intelligence**](https://arxiv.org/html/2507.20534v2#S2.SS1)，arXiv:2507.20534v2
+11. []{#ref-11}**原始论文** Dao 等，[**FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness**](https://arxiv.org/html/2205.14135)，NeurIPS 2022
+12. []{#ref-12}**项目规范** LLMSys，[**参考模型与计算规范**](../../../model-spec.md)，V1.2
+13. []{#ref-13}**技术报告** Qwen Team，[**On the Design of Qwen3.8-Next Architecture**](https://arxiv.org/html/2608.30320)，arXiv:2608.30320
+14. []{#ref-14}**技术报告** DeepSeek-AI，[**DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models**](https://arxiv.org/html/2512.02556)，arXiv:2512.02556
+15. []{#ref-15}**技术报告** DeepSeek-AI，[**DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model**](https://arxiv.org/html/2405.04434#S2.SS1)，arXiv:2405.04434
+
+<details>
+<summary>配图来源与授权</summary>
+
+- Dive into Deep Learning，Transformer Block 和 Decoder-Only Language Models 的原图，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+</details>

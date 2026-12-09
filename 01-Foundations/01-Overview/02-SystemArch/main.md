@@ -337,32 +337,32 @@ HBM 适合放经常访问的行，DDR 可以为整表提供主机侧容量。支
 
 以下资料支撑本节的模型配置、硬件规格和软件实现，硬件配图另附来源与许可记录。
 
-1. []{#ref-1}**模型规范** LLMSys，[参考模型与计算规范](../../../model-spec.md)，V1.2，§2–4
-2. []{#ref-2}**官方参考架构** NVIDIA，[Vera Rubin NVL72 AI Factory: System Hardware](<https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware>)，表 2、计算托盘与设备互联
-3. []{#ref-3}**标准资料** UCIe Consortium，[UCIe](<https://www.uciexpress.org/>)，封装内芯粒互联
-4. []{#ref-4}**官方文档** NVIDIA，[CUDA Programming Guide](<https://docs.nvidia.com/cuda/cuda-programming-guide/>)，§2.5–2.6、§3.3、§4.3
-5. []{#ref-5}**官方文档** NVIDIA，[GPUDirect Storage Overview Guide](<https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html>)，Functional Overview
-6. []{#ref-6}**标准资料** CXL Consortium，[Compute Express Link](<https://computeexpresslink.org/>)，CXL 设备与一致性内存接口
-7. []{#ref-7}**标准资料** UALink Consortium，[UALink 200G 1.0 Specification Overview](<https://ualinkconsortium.org/blog/ualink-200g-1-0-specification-overview-802/>)，2025
-8. []{#ref-8}**标准资料** Ultra Ethernet Consortium，[Ultra Ethernet Specification](<https://ultraethernet.org/>)，规模化 AI/HPC 网络
-9. []{#ref-9}**官方手册** NVIDIA，[Introduction to NVIDIA DGX B200 Systems](<https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html>)，Hardware Overview 与托盘部件图
-10. []{#ref-10}**原始论文** Zuo 等，[Serving Large Language Models on Huawei CloudMatrix384](<https://arxiv.org/html/2506.12708v3#S3.SS2>)，arXiv:2506.12708v3，2025，§3.2、图 2
-11. []{#ref-11}**官方产品资料** 华为，[Atlas 900 A3 SuperPoD](<https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod>)，超节点产品及组件
-12. []{#ref-12}**原始论文** An 等，[Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning](<https://arxiv.org/html/2408.14158>)，arXiv:2408.14158v2，2024，§III、§VI–VII
-13. []{#ref-13}**开源项目** DeepSeek，[3FS](<https://github.com/deepseek-ai/3fs>)，分布式文件系统
-14. []{#ref-14}**官方文档** PyTorch，[Introduction to torch.compile](<https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html>)，图中断、重编译
-15. []{#ref-15}**官方文档** Triton，[Triton Language](<https://triton-lang.org/>)，张量内核编程
-16. []{#ref-16}**官方文档** LLVM，[MLIR](<https://mlir.llvm.org/>)，多层中间表示基础设施
-17. []{#ref-17}**原始论文** Dao 等，[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](<https://arxiv.org/abs/2205.14135>)，NeurIPS 2022，§3
-18. []{#ref-18}**官方文档** NVIDIA，[NCCL Collective Operations](<https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html>)，集合操作语义
-19. []{#ref-19}**开源项目** NVIDIA Dynamo，[NVIDIA Inference Xfer Library](<https://github.com/ai-dynamo/nixl>)，缓冲区传输抽象
-20. []{#ref-20}**开源项目** DeepSeek，[DeepEP](<https://github.com/deepseek-ai/DeepEP>)，专家并行通信
-21. []{#ref-21}**技术文章** Yuzong Chen，[Quantization for LLM: A HW/SW Co-Design Perspective](<https://yc2367.github.io/blog/2026/quant-codesign/>)，2026，§II.3、§III
-22. []{#ref-22}**原始论文** DeepSeek-AI，[DeepSeek-V3 Technical Report](<https://arxiv.org/html/2412.19437#S3.SS2>)，arXiv:2412.19437，2024，§3.2.2
-23. []{#ref-23}**原始论文** Cheng 等，[Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](<https://arxiv.org/abs/2601.07372>)，arXiv:2601.07372，2026
-24. []{#ref-24}**官方手册** NVIDIA，[DGX Vera Rubin NVL72 Hardware](https://docs.nvidia.com/dgx/dgxvr-user-guide/hardware.html)，机柜、计算托盘和交换托盘。
-25. []{#ref-25}**官方产品资料** [NVIDIA Rubin 平台](https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/)、[SK hynix HBM4](https://product.skhynix.com/products/dram/hbm/hbm4.go)、[AMD Instinct MI300](https://www.amd.com/en/blogs/2023/introducing-the-amd-instinct-mi300-series-acceler.html)。
-26. []{#ref-26}**开放规范** OCP，[OAM Base Specification R2.0](https://www.opencompute.org/documents/oai-oam-base-specification-r2-0-v1-0-20230919-pdf/)，机械尺寸及连接器。
-27. []{#ref-27}**官方参考架构** NVIDIA，[HGX AI Factory Networking Hardware](https://docs.nvidia.com/reference-architectures/hgx-ai-factory/networking-hardware)、[Quantum-X800](https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/)。
-28. []{#ref-28}**厂商发布** 华为，[Huawei Connect 2025](https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech)，CloudMatrix384 的服务命名。
-29. []{#ref-29}**工程资料** Meta，[Closed-loop cooling](https://about.fb.com/news/2026/08/closed-loop-cooling-explained-the-plumbing-behind-metas-ai/)。
+1. []{#ref-1}**模型规范** LLMSys，[**参考模型与计算规范**](../../../model-spec.md)，V1.2
+2. []{#ref-2}**官方参考架构** NVIDIA，[**Vera Rubin NVL72 AI Factory: System Hardware**](https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware)
+3. []{#ref-3}**标准资料** UCIe Consortium，[**UCIe**](https://www.uciexpress.org/)
+4. []{#ref-4}**官方文档** NVIDIA，[**CUDA Programming Guide**](https://docs.nvidia.com/cuda/cuda-programming-guide/)
+5. []{#ref-5}**官方文档** NVIDIA，[**GPUDirect Storage Overview Guide**](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html)
+6. []{#ref-6}**标准资料** CXL Consortium，[**Compute Express Link**](https://computeexpresslink.org/)
+7. []{#ref-7}**标准资料** UALink Consortium，[**UALink 200G 1.0 Specification Overview**](https://ualinkconsortium.org/blog/ualink-200g-1-0-specification-overview-802/)，2025
+8. []{#ref-8}**标准资料** Ultra Ethernet Consortium，[**Ultra Ethernet Specification**](https://ultraethernet.org/)
+9. []{#ref-9}**官方手册** NVIDIA，[**Introduction to NVIDIA DGX B200 Systems**](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html)
+10. []{#ref-10}**系统报告** Zuo 等，[**Serving Large Language Models on Huawei CloudMatrix384**](https://arxiv.org/html/2506.12708v3#S3.SS2)，arXiv:2506.12708v3
+11. []{#ref-11}**官方产品资料** 华为，[**Atlas 900 A3 SuperPoD**](https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod)
+12. []{#ref-12}**原始论文** An 等，[**Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning**](https://arxiv.org/html/2408.14158)，arXiv:2408.14158v2，2024
+13. []{#ref-13}**开源项目** DeepSeek，[**3FS**](https://github.com/deepseek-ai/3fs)
+14. []{#ref-14}**官方文档** PyTorch，[**Introduction to torch.compile**](https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html)
+15. []{#ref-15}**官方文档** Triton，[**Triton Language**](https://triton-lang.org/)
+16. []{#ref-16}**官方文档** LLVM，[**MLIR**](https://mlir.llvm.org/)
+17. []{#ref-17}**原始论文** Dao 等，[**FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness**](https://arxiv.org/abs/2205.14135)，NeurIPS 2022
+18. []{#ref-18}**官方文档** NVIDIA，[**NCCL Collective Operations**](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html)
+19. []{#ref-19}**开源项目** NVIDIA Dynamo，[**NVIDIA Inference Xfer Library**](https://github.com/ai-dynamo/nixl)
+20. []{#ref-20}**开源项目** DeepSeek，[**DeepEP**](https://github.com/deepseek-ai/DeepEP)
+21. []{#ref-21}**技术文章** Yuzong Chen，[**Quantization for LLM: A HW/SW Co-Design Perspective**](https://yc2367.github.io/blog/2026/quant-codesign/)，2026
+22. []{#ref-22}**原始论文** DeepSeek-AI，[**DeepSeek-V3 Technical Report**](https://arxiv.org/html/2412.19437#S3.SS2)，arXiv:2412.19437，2024
+23. []{#ref-23}**原始论文** Cheng 等，[**Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models**](https://arxiv.org/abs/2601.07372)，arXiv:2601.07372，2026
+24. []{#ref-24}**官方手册** NVIDIA，[**DGX Vera Rubin NVL72 Hardware**](https://docs.nvidia.com/dgx/dgxvr-user-guide/hardware.html)
+25. []{#ref-25}**官方产品资料** [**NVIDIA Rubin 平台**](https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/)、[**SK hynix HBM4**](https://product.skhynix.com/products/dram/hbm/hbm4.go)、[**AMD Instinct MI300**](https://www.amd.com/en/blogs/2023/introducing-the-amd-instinct-mi300-series-acceler.html)
+26. []{#ref-26}**开放规范** OCP，[**OAM Base Specification R2.0**](https://www.opencompute.org/documents/oai-oam-base-specification-r2-0-v1-0-20230919-pdf/)
+27. []{#ref-27}**官方参考架构** NVIDIA，[**HGX AI Factory Networking Hardware**](https://docs.nvidia.com/reference-architectures/hgx-ai-factory/networking-hardware)、[**Quantum-X800**](https://www.nvidia.com/en-us/networking/products/infiniband/quantum-x800/)
+28. []{#ref-28}**厂商发布** 华为，[**Huawei Connect 2025**](https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech)
+29. []{#ref-29}**工程资料** Meta，[**Closed-loop cooling**](https://about.fb.com/news/2026/08/closed-loop-cooling-explained-the-plumbing-behind-metas-ai/)

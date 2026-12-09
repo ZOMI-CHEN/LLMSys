@@ -472,40 +472,40 @@ Tokenizer 将相同业务内容映射到具体的 token 数和位置跨度，Emb
 
 引文按正文首次出现顺序排列，原论文图版的图号和许可见对应图注。
 
-1. []{#ref-1}**教材** [Jurafsky, D., Martin, J. H. Speech and Language Processing: Words and Tokens.](<https://web.stanford.edu/~jurafsky/slp3/2.pdf>)
-2. []{#ref-2}**官方规范** [Unicode Consortium. The Unicode Standard, Version 17.0, Chapter 3. IETF.](<https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/>) · [RFC 3629: UTF-8](<https://datatracker.ietf.org/doc/html/rfc3629>).
-3. []{#ref-3}**源码** [OpenAI. tiktoken 0.8.0.](<https://github.com/openai/tiktoken/tree/0.8.0>)
-4. []{#ref-4}**原始论文** [Sennrich, R. et al. Neural Machine Translation of Rare Words with Subword Units.](<https://aclanthology.org/P16-1162/>)
-5. []{#ref-5}**原始论文** [Song, X. et al. Fast WordPiece Tokenization. Google Research.](<https://aclanthology.org/2021.emnlp-main.160/>) · [BERT Tokenizer 源码](<https://github.com/google-research/bert/blob/master/tokenization.py>).
-6. []{#ref-6}**原始论文** [Kudo, T. Subword Regularization.](<https://aclanthology.org/P18-1007/>)
-7. []{#ref-7}**原始论文** [Kudo, T., Richardson, J. SentencePiece.](<https://aclanthology.org/D18-2012/>) · [模型定义 v0.2.0](<https://github.com/google/sentencepiece/blob/v0.2.0/src/sentencepiece_model.proto>).
-8. []{#ref-8}**官方文档** [Hugging Face. Chat templates, Transformers v4.57.1.](<https://huggingface.co/docs/transformers/v4.57.1/en/chat_templating>)
-9. []{#ref-9}**原始论文** [Liu, S. et al. SuperBPE: Space Travel for Language Models. arXiv:2503.13423.](<https://arxiv.org/html/2503.13423>)
-10. []{#ref-10}**原始论文** [Rana, S. et al. MUTANT: A Recipe for Multilingual Tokenizer Design.](<https://aclanthology.org/2026.acl-long.2146/>)
-11. []{#ref-11}**原始论文** [Pagnoni, A. et al. Byte Latent Transformer.](<https://aclanthology.org/2025.acl-long.453/>)
-12. []{#ref-12}**原始论文** [Dynamic Chunking for End-to-End Hierarchical Sequence Modeling. arXiv:2507.07955.](<https://arxiv.org/html/2507.07955>)
-13. []{#ref-13}**原始论文** [Press, O., Wolf, L. Using the Output Embedding to Improve Language Models. arXiv:1608.05859.](<https://arxiv.org/abs/1608.05859>)
-14. []{#ref-14}**原始论文** [Cheng, X. et al. Conditional Memory via Scalable Lookup. arXiv:2601.07372.](<https://arxiv.org/html/2601.07372>)
-15. []{#ref-15}**模型卡** [Qwen Team. Qwen3.8-Flash-Next 模型卡.](<https://huggingface.co/Qwen/Qwen3.8-Flash-Next>) · [On the Design of Qwen3.8-Next Architecture](<https://arxiv.org/html/2608.30320>).
-16. []{#ref-16}**技术文章** [Qwen Team. Qwen4-Max: Your New Teammate Has Arrived.](<https://qwen.ai/blog?id=qwen4-max>) · [Alibaba Cloud 架构说明](<https://www.alibabacloud.com/blog/qwen4-max-explained-what-alibaba-clouds-new-flagship-model-can-do_603825>).
-17. []{#ref-17}**原始论文** [Vaswani, A. et al. Attention Is All You Need. arXiv:1706.03762.](<https://arxiv.org/html/1706.03762>)
-18. []{#ref-18}**原始论文** [Shaw, P. et al. Self-Attention with Relative Position Representations.](<https://aclanthology.org/N18-2074/>)
-19. []{#ref-19}**源码** [Hugging Face. T5Attention, Transformers v4.57.1.](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/t5/modeling_t5.py>)
-20. []{#ref-20}**原始论文** [Press, O. et al. Train Short, Test Long. arXiv:2108.12409.](<https://arxiv.org/html/2108.12409>)
-21. []{#ref-21}**原始论文** [Su, J. et al. RoFormer. arXiv:2104.09864.](<https://arxiv.org/html/2104.09864>)
-22. []{#ref-22}**原始论文** [Barbero, F. et al. Round and Round We Go! What makes Rotary Positional Encodings useful?. arXiv:2410.06205v3.](<https://arxiv.org/html/2410.06205v3>)
-23. []{#ref-23}**原始论文** [Gopalakrishnan, A. et al. Decoupling the “What” and “Where” with Polar Coordinate Positional Embedding. arXiv:2509.10534v3.](<https://arxiv.org/html/2509.10534v3>)
-24. []{#ref-24}**原始论文** [Hua, Z. et al. Fourier Position Embedding.](<https://proceedings.mlr.press/v267/hua25b.html>)
-25. []{#ref-25}**技术文章** [Meta. The Llama 4 herd.](<https://ai.meta.com/blog/llama-4-multimodal-intelligence/>)
-26. []{#ref-26}**源码** [Hugging Face. LlamaAttention v4.57.1.](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama/modeling_llama.py>)
-27. []{#ref-27}**原始论文** [Chen, S. et al. Extending Context Window of Large Language Models via Positional Interpolation. arXiv:2306.15595.](<https://arxiv.org/html/2306.15595>)
-28. []{#ref-28}**原始论文** [Peng, B. et al. YaRN. arXiv:2309.00071v3.](<https://arxiv.org/html/2309.00071v3>)
-29. []{#ref-29}**源码** [Hugging Face. RoPE utilities v4.57.1.](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_rope_utils.py>)
-30. []{#ref-30}**原始论文** [Ding, Y. et al. LongRoPE.](<https://proceedings.mlr.press/v235/ding24i.html>)
-31. []{#ref-31}**原始论文** [LongRoPE2. arXiv:2502.20082.](<https://arxiv.org/html/2502.20082>)
-32. []{#ref-32}**原始论文** [Zhang, Z. et al. Found in the Middle.](<https://proceedings.neurips.cc/paper_files/paper/2024/file/6ffdbbe354893979367f93e2121e37dd-Paper-Conference.pdf>)
-33. []{#ref-33}**原始论文** [AdaRoPE. arXiv:2607.19363.](<https://arxiv.org/html/2607.19363>)
-34. []{#ref-34}**原始论文** [Hsieh, C.-P. et al. RULER. arXiv:2404.06654.](<https://arxiv.org/html/2404.06654>)
+1. []{#ref-1}**教材** Jurafsky 和 Martin，[**Speech and Language Processing: Words and Tokens**](https://web.stanford.edu/~jurafsky/slp3/2.pdf)
+2. []{#ref-2}**官方规范** Unicode Consortium，[**The Unicode Standard, Chapter 3**](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)、[**RFC 3629: UTF-8**](https://datatracker.ietf.org/doc/html/rfc3629)，Version 17.0
+3. []{#ref-3}**源码** OpenAI，[**tiktoken**](https://github.com/openai/tiktoken/tree/0.8.0)，0.8.0
+4. []{#ref-4}**原始论文** Sennrich 等，[**Neural Machine Translation of Rare Words with Subword Units**](https://aclanthology.org/P16-1162/)
+5. []{#ref-5}**原始论文** Song 等，[**Fast WordPiece Tokenization**](https://aclanthology.org/2021.emnlp-main.160/)、[**BERT Tokenizer 源码**](https://github.com/google-research/bert/blob/master/tokenization.py)，Google Research
+6. []{#ref-6}**原始论文** Kudo，[**Subword Regularization**](https://aclanthology.org/P18-1007/)
+7. []{#ref-7}**原始论文** Kudo 和 Richardson，[**SentencePiece**](https://aclanthology.org/D18-2012/)、[**模型定义 v0.2.0**](https://github.com/google/sentencepiece/blob/v0.2.0/src/sentencepiece_model.proto)
+8. []{#ref-8}**官方文档** Hugging Face，[**Chat templates**](https://huggingface.co/docs/transformers/v4.57.1/en/chat_templating)，Transformers v4.57.1
+9. []{#ref-9}**原始论文** Liu 等，[**SuperBPE: Space Travel for Language Models**](https://arxiv.org/html/2503.13423)，arXiv:2503.13423
+10. []{#ref-10}**原始论文** Rana 等，[**MUTANT: A Recipe for Multilingual Tokenizer Design**](https://aclanthology.org/2026.acl-long.2146/)
+11. []{#ref-11}**原始论文** Pagnoni 等，[**Byte Latent Transformer**](https://aclanthology.org/2025.acl-long.453/)
+12. []{#ref-12}**原始论文** [**Dynamic Chunking for End-to-End Hierarchical Sequence Modeling**](https://arxiv.org/html/2507.07955)，arXiv:2507.07955
+13. []{#ref-13}**原始论文** Press 和 Wolf，[**Using the Output Embedding to Improve Language Models**](https://arxiv.org/abs/1608.05859)，arXiv:1608.05859
+14. []{#ref-14}**原始论文** Cheng 等，[**Conditional Memory via Scalable Lookup**](https://arxiv.org/html/2601.07372)，arXiv:2601.07372
+15. []{#ref-15}**模型卡** Qwen Team，[**Qwen3.8-Flash-Next 模型卡**](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)、[**On the Design of Qwen3.8-Next Architecture**](https://arxiv.org/html/2608.30320)
+16. []{#ref-16}**技术文章** Qwen Team，[**Qwen4-Max: Your New Teammate Has Arrived**](https://qwen.ai/blog?id=qwen4-max)、[**Alibaba Cloud 架构说明**](https://www.alibabacloud.com/blog/qwen4-max-explained-what-alibaba-clouds-new-flagship-model-can-do_603825)
+17. []{#ref-17}**原始论文** Vaswani 等，[**Attention Is All You Need**](https://arxiv.org/html/1706.03762)，arXiv:1706.03762
+18. []{#ref-18}**原始论文** Shaw 等，[**Self-Attention with Relative Position Representations**](https://aclanthology.org/N18-2074/)
+19. []{#ref-19}**源码** Hugging Face，[**T5Attention**](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/t5/modeling_t5.py)，Transformers v4.57.1
+20. []{#ref-20}**原始论文** Press 等，[**Train Short, Test Long**](https://arxiv.org/html/2108.12409)，arXiv:2108.12409
+21. []{#ref-21}**原始论文** Su 等，[**RoFormer**](https://arxiv.org/html/2104.09864)，arXiv:2104.09864
+22. []{#ref-22}**原始论文** Barbero 等，[**Round and Round We Go! What makes Rotary Positional Encodings useful?**](https://arxiv.org/html/2410.06205v3)，arXiv:2410.06205v3
+23. []{#ref-23}**原始论文** Gopalakrishnan 等，[**Decoupling the “What” and “Where” with Polar Coordinate Positional Embedding**](https://arxiv.org/html/2509.10534v3)，arXiv:2509.10534v3
+24. []{#ref-24}**原始论文** Hua 等，[**Fourier Position Embedding**](https://proceedings.mlr.press/v267/hua25b.html)
+25. []{#ref-25}**技术文章** Meta，[**The Llama 4 herd**](https://ai.meta.com/blog/llama-4-multimodal-intelligence/)
+26. []{#ref-26}**源码** Hugging Face，[**LlamaAttention**](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/llama/modeling_llama.py)，v4.57.1
+27. []{#ref-27}**原始论文** Chen 等，[**Extending Context Window of Large Language Models via Positional Interpolation**](https://arxiv.org/html/2306.15595)，arXiv:2306.15595
+28. []{#ref-28}**原始论文** Peng 等，[**YaRN**](https://arxiv.org/html/2309.00071v3)，arXiv:2309.00071v3
+29. []{#ref-29}**源码** Hugging Face，[**RoPE utilities**](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/modeling_rope_utils.py)，v4.57.1
+30. []{#ref-30}**原始论文** Ding 等，[**LongRoPE**](https://proceedings.mlr.press/v235/ding24i.html)
+31. []{#ref-31}**原始论文** [**LongRoPE2**](https://arxiv.org/html/2502.20082)，arXiv:2502.20082
+32. []{#ref-32}**原始论文** Zhang 等，[**Found in the Middle**](https://proceedings.neurips.cc/paper_files/paper/2024/file/6ffdbbe354893979367f93e2121e37dd-Paper-Conference.pdf)
+33. []{#ref-33}**原始论文** [**AdaRoPE**](https://arxiv.org/html/2607.19363)，arXiv:2607.19363
+34. []{#ref-34}**原始论文** Hsieh 等，[**RULER**](https://arxiv.org/html/2404.06654)，arXiv:2404.06654
 
 ## 本节视频
 

@@ -137,6 +137,8 @@ $$
 
 ## 并行、递推与分块计算
 
+同一条状态更新规则可以按序列并行计算、逐 token 递推，或按块处理。三种执行方式的差别在于中间结果和状态依赖怎样组织。
+
 ### 同一段输入的三种计算形式
 
 @fig-la-compute-forms 用同一段六 token 序列对照三种形式。第一行把可见位置的配对放进一个矩阵。第二行每来一个 token 就更新一次状态。第三行采用分块计算 [[3]](#la-ref-gla)，把序列拆成三个块，块内并行，块间传递边界状态。训练和 Prefill 已知整段输入，可以按块组织矩阵运算。Decode 一步只有一个新 token，可以直接递推。
@@ -222,6 +224,8 @@ Kimi Linear 的消融实验 [[6]](#la-ref-kimi) 用相同训练 FLOPs 预算和�
 
 ## State Cache 与 KV Cache 区别
 
+逐 token 保存 KV 与维护定长递推状态，在历史访问、缓存增长和更新带宽上各有代价。
+
 ### KV 追加与状态更新
 
 @fig-la-cache 依据 Transformers 的 Qwen3-Next 实现 [[10]](#la-ref-hf) 绘制。左侧是 Prefill 完成时留下的东西。全局层保留每个位置的 KV，GDN 留下前缀末端的状态矩阵和短卷积历史。看右侧生成一个 token 后的变化：KV 多一条，递推层的两份状态换成更新后的版本。
@@ -294,17 +298,19 @@ $$
 
 ## 参考与引用
 
-1. []{#la-ref-kath}**原始论文** [Katharopoulos et al., Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention. ICML 2020.](<https://proceedings.mlr.press/v119/katharopoulos20a/katharopoulos20a.pdf>)
-2. []{#la-ref-fast}**原始论文** [Schlag et al., Linear Transformers Are Secretly Fast Weight Programmers. ICML 2021.](<https://proceedings.mlr.press/v139/schlag21a/schlag21a.pdf>)
-3. []{#la-ref-gla}**原始论文** [Yang et al., Gated Linear Attention Transformers with Hardware-Efficient Training. ICML 2024.](<https://arxiv.org/html/2312.06635>)
-4. []{#la-ref-delta}**原始论文** [Yang et al., Parallelizing Linear Transformers with the Delta Rule over Sequence Length. NeurIPS 2024.](<https://arxiv.org/html/2406.06484>)
-5. []{#la-ref-gdn}**原始论文** [Yang et al., Gated Delta Networks: Improving Mamba2 with Delta Rule. ICLR 2025.](<https://arxiv.org/html/2412.06464v3>)
-6. []{#la-ref-kimi}**技术报告** [Kimi Team, Kimi Linear: An Expressive, Efficient Attention Architecture. arXiv v2. arXiv:2510.26692v2.](<https://arxiv.org/html/2510.26692v2>)
-7. []{#la-ref-retnet}**原始论文** [Sun et al., Retentive Network: A Successor to Transformer for Large Language Models. arXiv:2307.08621.](<https://arxiv.org/pdf/2307.08621>)
-8. []{#la-ref-fla}**源码** [Flash Linear Attention v0.4.0，KDA 层实现.](<https://github.com/fla-org/flash-linear-attention/blob/v0.4.0/fla/layers/kda.py>)
-9. []{#la-ref-gdn2}**原始论文** [Hatamizadeh, Choi & Kautz, Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention. arXiv v2. arXiv:2605.22791v2.](<https://arxiv.org/html/2605.22791v2>)
-10. []{#la-ref-hf}**源码** [Transformers v4.57.1，Qwen3-Next 实现.](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/qwen3_next/modeling_qwen3_next.py>)
-11. []{#la-ref-qwen}**模型卡** [Qwen3-Next-80B-A3B-Thinking 官方模型卡.](<https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking#model-overview>)
-12. []{#la-ref-gate}**原始论文** [Qiu et al., Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free. arXiv:2505.06708.](<https://arxiv.org/html/2505.06708>)
-13. []{#la-ref-vllm}**官方文档** [vLLM v0.12.0，Qwen3-Next 实现.](<https://docs.vllm.ai/en/v0.12.0/api/vllm/model_executor/models/qwen3_next/>)
-14. []{#la-ref-spec}**项目规范** [LLMSys 参考模型与计算规范 V1.2.](<../../../model-spec.md>)
+以下资料对应线性注意力的状态更新规则、混合架构与参考实现。
+
+1. []{#la-ref-kath}**原始论文** Katharopoulos 等，[**Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention**](https://proceedings.mlr.press/v119/katharopoulos20a/katharopoulos20a.pdf)，ICML 2020
+2. []{#la-ref-fast}**原始论文** Schlag 等，[**Linear Transformers Are Secretly Fast Weight Programmers**](https://proceedings.mlr.press/v139/schlag21a/schlag21a.pdf)，ICML 2021
+3. []{#la-ref-gla}**原始论文** Yang 等，[**Gated Linear Attention Transformers with Hardware-Efficient Training**](https://arxiv.org/html/2312.06635)，ICML 2024
+4. []{#la-ref-delta}**原始论文** Yang 等，[**Parallelizing Linear Transformers with the Delta Rule over Sequence Length**](https://arxiv.org/html/2406.06484)，NeurIPS 2024
+5. []{#la-ref-gdn}**原始论文** Yang 等，[**Gated Delta Networks: Improving Mamba2 with Delta Rule**](https://arxiv.org/html/2412.06464v3)，ICLR 2025
+6. []{#la-ref-kimi}**技术报告** Kimi Team，[**Kimi Linear: An Expressive, Efficient Attention Architecture**](https://arxiv.org/html/2510.26692v2)，arXiv:2510.26692v2
+7. []{#la-ref-retnet}**原始论文** Sun 等，[**Retentive Network: A Successor to Transformer for Large Language Models**](https://arxiv.org/pdf/2307.08621)，arXiv:2307.08621
+8. []{#la-ref-fla}**源码** Flash Linear Attention，[**KDA 层实现**](https://github.com/fla-org/flash-linear-attention/blob/v0.4.0/fla/layers/kda.py)，v0.4.0
+9. []{#la-ref-gdn2}**原始论文** Hatamizadeh、Choi 和 Kautz，[**Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention**](https://arxiv.org/html/2605.22791v2)，arXiv:2605.22791v2
+10. []{#la-ref-hf}**源码** Hugging Face Transformers，[**Qwen3-Next 实现**](https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/qwen3_next/modeling_qwen3_next.py)，v4.57.1
+11. []{#la-ref-qwen}**模型卡** Qwen Team，[**Qwen3-Next-80B-A3B-Thinking**](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking#model-overview)
+12. []{#la-ref-gate}**原始论文** Qiu 等，[**Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free**](https://arxiv.org/html/2505.06708)，arXiv:2505.06708
+13. []{#la-ref-vllm}**官方文档** vLLM，[**Qwen3-Next 实现**](https://docs.vllm.ai/en/v0.12.0/api/vllm/model_executor/models/qwen3_next/)，v0.12.0
+14. []{#la-ref-spec}**项目规范** LLMSys，[**参考模型与计算规范**](../../../model-spec.md)，V1.2
