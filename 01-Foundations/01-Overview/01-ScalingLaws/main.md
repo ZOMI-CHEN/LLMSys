@@ -53,13 +53,13 @@ L(C_{\min})&\approx (C_c/C_{\min})^{\alpha_C}, &\alpha_C&\approx0.050,\quad C_c\
 \end{aligned}
 $$
 
-![Kaplan 等图 1。有效计算量、训练数据集大小与非嵌入参数量的单因素拟合](images/01ScalingLaw01.png){#fig-kaplan}
+![Kaplan 等图 1。有效计算量、训练数据集大小与非嵌入参数量的单因素拟合](images/paper-kaplan-scaling-laws.png){#fig-kaplan}
 
 @fig-kaplan 从左到右改变有效计算量、数据集大小和参数量。纵轴是 WebText2 上的交叉熵。对 $L=Ax^{-\alpha}$ 取对数，得到 $\log L=\log A-\alpha\log x$，所以双对数坐标上的斜率是 $-\alpha$。以参数为例，翻倍后 loss 约为原来的 $2^{-0.076}\approx0.949$。每次翻倍带来的相对改善近似相同，所需新增参数却越来越多。若模型写成 $L=E+Ax^{-\alpha}$，取对数的对象是超出常数项的 $L-E$。
 
 同时改变参数和数据时，就要找当前的瓶颈。@fig-kaplan-fixed-data 固定数据集大小，横轴是非嵌入参数，纵轴是测试 loss。21M token 那条曲线很快趋平，22B token 那条曲线在 $10^9$ 参数附近仍下降。论文图 4 反过来固定参数量，同样观察到小模型继续增加数据时收益变小。论文图 2 还表明，在该实验中，大模型达到同一 loss 所需的训练 token 较少；但每个 token 更贵。图 8 的跨语料验证也显示，换语料后 loss 会偏移。这些条件决定了单因素曲线能外推多远。
 
-![Kaplan 等图 9 左。不同训练集大小下，测试 loss 随模型参数量变化](images/01ScalingLaw03.png){#fig-kaplan-fixed-data}
+![Kaplan 等图 9 左。不同训练集大小下，测试 loss 随模型参数量变化](images/paper-kaplan-data-bottleneck.png){#fig-kaplan-fixed-data}
 
 ### Chinchilla 固定训练资源
 
@@ -67,11 +67,11 @@ $$
 
 Hoffmann 等 [[4]](#ref-4) 用三种方法找这个最低点，实验覆盖 400 多次训练。**IsoFLOP** 直接固定预算，试不同的模型大小，并相应调整训练 token 数。@fig-chin-isoflop 左图横轴是参数，纵轴是训练 loss。每条 U 形曲线对应一个 FLOPs 预算。中图和右图分别用各预算的谷底拟合最优参数量和 token 数。
 
-![Hoffmann 等图 3。IsoFLOP 曲线及各计算预算的最优参数量、训练 token 数](images/01ScalingLaw15.png){#fig-chin-isoflop}
+![Hoffmann 等图 3。IsoFLOP 曲线及各计算预算的最优参数量、训练 token 数](images/paper-chinchilla-isoflop.png){#fig-chin-isoflop}
 
 **训练曲线包络**从另一批训练轨迹找同一个问题的答案。@fig-chin-envelope 左图在共享的 FLOPs 横轴上比较不同规模的训练曲线，同一预算下取最低 loss。中图和右图再用最低点对应的参数与 token 数拟合前沿。两种方法对训练点的取样方式不同。比较时需要让 learning rate 的衰减周期与各自训练长度配合，避免把训练进度的差异计成参数或数据的影响。
 
-![Hoffmann 等图 2。训练曲线包络与由包络得到的最优参数、token 数](images/01ScalingLaw14.png){#fig-chin-envelope}
+![Hoffmann 等图 2。训练曲线包络与由包络得到的最优参数、token 数](images/paper-chinchilla-training-envelope.png){#fig-chin-envelope}
 
 **联合拟合**给出可以直接求导的模型。令 $L(N,D)=E+A N^{-\alpha}+B D^{-\beta}$，$E$ 是拟合中的不可约项，后两项分别表示参数、数据有限带来的额外 loss。用 $D=C/(6N)$ 消去数据量：
 
@@ -152,7 +152,7 @@ $$
 
 训练 loss 可以平滑下降，下游得分却可能在某处突然上升。Wei 等 [[10]](#ref-10) 报告了多项 few-shot 任务中出现的转折。@fig-emergence-tasks 按训练规模和模型系列对比分数。要先核对任务的随机基线，再看模型是在少数规模点上跨过基线，还是在多个点上逐渐改善。
 
-![Wei 等的涌现能力实验。不同模型规模、模型系列与任务随机基线](images/01ScalingLaw19.png){#fig-emergence-tasks}
+![Wei 等的涌现能力实验。不同模型规模、模型系列与任务随机基线](images/paper-emergent-abilities.png){#fig-emergence-tasks}
 
 Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage-metrics 左图按严格匹配计分，右图使用负 token 编辑距离。横轴仍是模型规模，变的是纵轴怎样给接近正确的答案计分。严格评分下看似突然出现的能力，可以在连续指标上呈现渐进变化。这组实验说明评分规则能够制造或放大转折，判断其他任务仍要回到各自的实验。
 
@@ -234,13 +234,13 @@ OpenAI 的 o1 报告 [[13]](#ref-13) 把 RL 训练与测试时计算的效果放
 
 对需要多步演算的题，模型可能要列中间结果、检查约束，再修订答案。Chain-of-Thought [[18]](#ref-18) 用带过程的示例，让模型更可能显式生成这些中间步骤。@fig-cot 把直接作答和带推导的示例放在一起，展示提示怎样改变输出方式。生成更长的推导会增加串行 decode 工作量，也会延长必须等待的关键路径。新增 token 是否有用，取决于它们能否补上推导或检查，而非简单重复已得结论。
 
-![Wei 等图 1。直接回答与带中间推导的 CoT 提示示例](images/02TTScaling01.png){#fig-cot}
+![Wei 等图 1。直接回答与带中间推导的 CoT 提示示例](images/paper-cot-prompting-example.png){#fig-cot}
 
 ### 宽度扩展：生成候选、搜索与验证
 
 若同一题可能有多种解法，一条路径走错时，可以重新采样或在中途分支。Best-of-N 生成多份完整解答，再根据验证或评分选一份。Self-Consistency 用最终答案的一致性投票，依赖足够多独立且可归一化的答案。Beam Search 在每一步保留少量得分较高的部分路径。过程奖励模型（PRM）给中间步骤打分，可以及早剪掉低质量分支。Snell 等 [[19]](#ref-19) 也比较了向前生成一小段再评价当前分支的做法。@fig-prm 对照完整路径筛选与逐步保留路径，读图时要看评分发生在什么时候、每次评分后有哪些路径还可继续。
 
-![Snell 等。Best-of-N、Beam 与 Lookahead 在不同位置展开和筛选推理路径](images/02TTScaling02.png){#fig-prm}
+![Snell 等。Best-of-N、Beam 与 Lookahead 在不同位置展开和筛选推理路径](images/paper-snell-prm-search-paths.png){#fig-prm}
 
 用 $p$ 表示一个候选正确的概率。如果 $n$ 个候选独立，至少出现一个正确答案的概率为
 
@@ -267,7 +267,7 @@ $$
 
 验证器本身也可以从增加计算中获益。DeepSeek-GRM [[20]](#ref-20) 为同一个输入采样多组评价原则和评语，再投票或用 Meta RM 筛选。@fig-grm-performance 横轴是采样的评分结果数 $k$，纵轴是基准分数。Pointwise GRM 从 1 次增加到 32 次时，投票和 Meta RM 聚合分别改善约 3 分和 5 分。在这类配置中，系统要给评语生成与 Meta RM 的评分分别计费。SPCT 用于训练这种 Verifier，RFT、规则强化学习与奖励建模细节见 [3.4《奖励建模与偏好优化》](../../03-PostTraining/04-PreferenceOpt/section.qmd)。
 
-![DeepSeek-GRM。评分样本数量与投票、Meta RM 聚合的收益](images/02TTScaling06.png){#fig-grm-performance}
+![DeepSeek-GRM。评分样本数量与投票、Meta RM 聚合的收益](images/paper-deepseek-grm-sampling.png){#fig-grm-performance}
 
 Diffusion 也有相同的预算选择。单纯增加去噪步骤，把计算用在一条路径上。随机搜索从多个初始噪声生成样本，Zero-Order Search 在已有噪声附近试探，轨迹搜索还可以在去噪中途分支。Novikov 等 [[21]](#ref-21) 与后续的 Noise Trajectory Search [[22]](#ref-22) 都考察了这些机制，但需要分开核算各自实验使用的评分器和预算。@fig-diffusion-nfe 横轴是合计的去噪函数评估次数（NFE），上排观察 ImageNet 的 FID 与 IS，下排观察 DrawBench 的 CLIPScore 和美学分数。对齐 NFE 才能比较计算花在去噪还是搜索上。同一 NFE 在模型、分辨率或引导方式改变后未必对应同样 FLOPs，外部评分还要单独计费。
 
@@ -307,7 +307,7 @@ Diffusion 也有相同的预算选择。单纯增加去噪步骤，把计算用�
 
 例如在写技术报告时，一条性能结论缺少原始实验条件，系统可以把它拆成“找原论文、定位实验、核对坐标和单位”三个检查。TTD-DR [[25]](#ref-25) 把类似反馈分到两个粒度。**报告级修订**先生成初稿和研究计划，从未覆盖的事实里提出下一条搜索问题，用检索回答修改整份报告，再根据新稿决定下一轮查什么。**组件级修订**针对同一输入并行生成几个答案、计划或搜索问题，评审模型指出缺口，各候选据此修订并汇总，产物随后交给下一阶段。
 
-![TTD-DR 图 2。研究计划、检索与报告修订形成的反馈过程](images/02TTScaling08.png){#fig-ttd-dr}
+![TTD-DR 图 2。研究计划、检索与报告修订形成的反馈过程](images/paper-ttd-dr-research-loop.png){#fig-ttd-dr}
 
 @fig-ttd-dr 的外层状态是整份报告，内部状态是某个组件的候选。检索带来的新证据和模型对已有证据的重新整理都消耗预算，评估时应区分。有独立的证据缺口可以并行补查，同一结论依赖前面的验证时则必须等它完成。这种依赖结构决定了多 Agent 分工有没有意义。
 

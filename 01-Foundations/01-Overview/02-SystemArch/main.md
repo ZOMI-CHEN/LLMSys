@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.2 大模型系统架构
+# 1.2 大模型系统架构 (DONE)
 
 同样是让加速器执行一次前向计算，50B Dense 和 500B-A40 MoE 在大模型系统架构上的要求差别很大。Dense 层反复使用同一组权重。MoE 层为每个 token 选出少量专家，但不同 token 可能用到不同专家，因此大模型系统仍要为整套专家分配存储。如果目标专家位于另一块加速器，还要把激活传过去。**一个 token 要算多少、整个大模型要存多少、每次计算要移动什么数据，分别决定了对算力、存储容量与互联的要求。** 这三类需求共同决定大模型系统架构如何分层。
 
@@ -50,7 +50,7 @@
 
 具体产品采用的封装布局各有取舍。Rubin GPU 将计算裸片与 HBM4 共同集成 [[2]](#ref-2) [[25]](#ref-25)。CloudMatrix384 使用的昇腾 910 采用两颗计算裸片，通过封装内互联交换数据 [[10]](#ref-10)。在 @fig-package-comparison 中，(a) 可辨认 Rubin 封装上并排布置的计算部分和 HBM，(b) 用放大的展品展示 HBM DRAM 的垂直堆叠，(c) 则画出了昇腾 910 两颗计算裸片之间的连接。
 
-![Rubin GPU 封装、SK hynix HBM4 展示模型与昇腾 910 双裸片结构](images/package-comparison-local.webp){#fig-package-comparison}
+![Rubin GPU 封装、SK hynix HBM4 展示模型与昇腾 910 双裸片结构](images/package-comparison-local.png){#fig-package-comparison}
 
 同一个矩阵乘可以用 BF16 存储输入、用支持低精度乘法的矩阵指令计算、再用较高精度的累加器保存部分和。输入和权重的存储格式、矩阵指令的输入格式、累加精度以及输出格式都可以不同。FP8 和 FP4 通常需要缩放，INT8 和 INT4 的实现还要根据方案处理缩放因子和可能的零点。权重以 INT4 存放，在加载时反量化为 BF16 供内核计算，仍可以减少读取权重的数据量。原生低精度算力则取决于芯片指令是否支持这套数据格式和布局。BF16、FP8 和更低位宽的格式在数值范围和表示精度之间有不同的取舍。选择格式时，还需验证模型输出的精度。
 
@@ -72,7 +72,7 @@
 
 一台服务器要安装多块高功耗模组时，计算底板（Baseboard）为各模组提供安装位置，并通过板上布线接入设备交换芯片。计算托盘（Tray）可以承载一块或多块电路板，导轨和固定结构使其能够装入或抽出机箱。以 DGX B200 [[9]](#ref-9) 为例，八块 GPU 和 NVSwitch 装在 GPU 托盘，CPU 和 DDR 内存位于主板托盘。底板负责连接器件，托盘是装配和维护的单位。在 @fig-physical-hardware-layers 的 (c) 和 (d) 中，可顺着底板上的 GPU 模组找到机箱中的 GPU 托盘。对照 @fig-physical-equipment-gallery 的 (c) 和 (d)，能分别看到底板上加速器的散热器，以及完整服务器的前面板。
 
-![AI 计算硬件的六种物理尺度。各子图来自不同系统，独立缩放](images/physical-hardware-local.webp){#fig-physical-equipment-gallery}
+![AI 计算硬件的六种物理尺度。各子图来自不同系统，独立缩放](images/physical-hardware-local.png){#fig-physical-equipment-gallery}
 
 如 @fig-physical-hardware-layers 的 (e) 和 (f) 所示，机柜内可由供电母排、液冷歧管和背板统一连接多个托盘，多个机柜再接入机房的交换网络、配电和冷却水路。机柜规定设备装在哪里、怎样供电和冷却。超节点的边界则由哪些设备接入同一高速互联域决定，可以覆盖一个机柜，也可以跨越多个计算柜和通信柜。扩展到机房时，交换机端口、配电容量和冷却能力都要跟随计算设备增加。更换一个托盘通常只涉及机箱或机柜内的维护，增加一排机柜则需要重新核对机房侧的端口、供电和冷却容量。
 
@@ -102,7 +102,7 @@
 
 安装位置决定了器件与谁交换数据。如 @fig-storage-equipment 所示，(a) 的 HBM 堆栈与计算裸片集成在同一封装内，通过宽接口传输数据。(b) 的 DDR 内存条沿长边有一排触点，通过主板内存插槽连接主机。(c) 的 U.2 NVMe SSD 可以插入匹配的盘位，经背板接入 PCIe。
 
-![HBM4 堆栈、DDR5 内存条与 U.2 NVMe SSD](images/storage-equipment-local.webp){#fig-storage-equipment}
+![HBM4 堆栈、DDR5 内存条与 U.2 NVMe SSD](images/storage-equipment-local.png){#fig-storage-equipment}
 
 参考模型规格 V1.2 [[1]](#ref-1) 给出主干参数量。理想权重容量为 $C_w=Nb_w$，其中 $N$ 为参数数目，BF16 和 FP8 每元素分别按 2 字节和 1 字节计。
 
@@ -145,7 +145,7 @@ PCIe 和 CXL [[6]](#ref-6) 可以从接口及协议语义理解，Scale-up 和 S
 
 沿一次跨服务器传输看 @fig-network-equipment，(a) 的 HCA 负责收发，线缆把网络端点接到 (c) 的交换机。光链路可以用 (d) 这类独立光模块配合光纤，也可以用 (e) 的有源光缆，把两端的光电模块和光纤做成一体。(b) 的 DPU 则用于需要额外卸载处理的场景。
 
-![主机网卡、DPU、交换机、可插拔光模块与连接线缆](images/network-equipment-local.webp){#fig-network-equipment}
+![主机网卡、DPU、交换机、可插拔光模块与连接线缆](images/network-equipment-local.png){#fig-network-equipment}
 
 网卡、线缆和交换机共同构成服务器之间的数据传输路径。如果一组加速器需要频繁交换中间结果，还要看它们能否使用同一套设备级交换网络。
 
@@ -153,7 +153,7 @@ PCIe 和 CXL [[6]](#ref-6) 可以从接口及协议语义理解，Scale-up 和 S
 
 以八路 DGX B200 为例，NVLink 把同一机箱内的八块 B200 GPU 接到两颗 NVSwitch。GPU 和交换芯片在 GPU 托盘上，CPU 和 DIMM 归主板托盘。机箱前部可接触本地数据盘，后部提供网络、电源与管理连接。10U 机箱约高 44 厘米、深 90 厘米，实际部署还要给电源线和网线留出空间 [[9]](#ref-9)。在 @fig-b200-chassis-views 的 (b) 可以找到 GPU 和 NVSwitch，(c) 可辨认主板托盘上的 CPU 与内存插槽，(d) 则能看到这两个托盘从机箱后部维护时的相对位置。
 
-![DGX B200 整机、GPU 托盘、主板托盘与后部模块。NVIDIA 硬件手册](images/b200-chassis-local.webp){#fig-b200-chassis-views}
+![DGX B200 整机、GPU 托盘、主板托盘与后部模块。NVIDIA 硬件手册](images/b200-chassis-local.png){#fig-b200-chassis-views}
 
 这台服务器的 NVLink 域止于机箱。两块 GPU 在同一机箱内时可以由 NVSwitch 转发；如果目标 GPU 位于另一台 DGX B200，数据就要经网卡和外部交换网络传输。超节点将更多计算托盘接入同一设备互联域，跨托盘交换可以继续使用这套高速互联。
 
@@ -163,7 +163,7 @@ PCIe 和 CXL [[6]](#ref-6) 可以从接口及协议语义理解，Scale-up 和 S
 
 @fig-supernode-products 的 (a) 可辨认 NVL72 单柜上的计算托盘和交换托盘，(c) 和 (d) 展示了这两类托盘。(b) 的 Atlas 实物则展示跨柜部署的外观。
 
-![Vera Rubin NVL72 官方机柜与托盘图，以及 Atlas 900 A3 SuperPoD 展出实物](images/supernode-products-local.webp){#fig-supernode-products}
+![Vera Rubin NVL72 官方机柜与托盘图，以及 Atlas 900 A3 SuperPoD 展出实物](images/supernode-products-local.png){#fig-supernode-products}
 
 把两种系统按同一组问题并排看，机柜提供的是安装、供电与冷却边界，高速域提供的是设备之间的通信边界。跨柜系统还要单独维护计算柜到通信柜的光连接。确定各设备属于哪个高速互联域后，就能判断哪些张量可以在域内交换，哪些需要跨域传输。
 
@@ -177,7 +177,7 @@ PCIe 和 CXL [[6]](#ref-6) 可以从接口及协议语义理解，Scale-up 和 S
 
 判断一次张量交换是否跨出超节点，可以沿 @fig-supernode-connections 追踪连接。(a) 中的 GPU 通过 NVLink 交换芯片在同一机柜内互通。(c) 和 (d) 中的 NPU 经计算节点上的第一级 UB 交换接入通信柜的第二级交换，这条路径跨机柜但仍属于同一个 UB 域。(b) 另画出跨超节点的 RDMA 网络和承担管理、存储及服务接入的 VPC 平面。
 
-![Vera Rubin NVL72 的柜内 NVLink 拓扑与 CloudMatrix384 的节点、UB 交换和网络平面](images/supernode-connections-local.webp){#fig-supernode-connections}
+![Vera Rubin NVL72 的柜内 NVLink 拓扑与 CloudMatrix384 的节点、UB 交换和网络平面](images/supernode-connections-local.png){#fig-supernode-connections}
 
 ### Scale-up 与 Scale-out
 
@@ -207,7 +207,7 @@ Scale-up 扩大紧耦合的设备域，Scale-out 把设备域或服务器接入�
 
 服务器增加时，机房供电和排热也要随之扩容。以 @fig-cooling-equipment 为例，(a) 中托盘里的冷板把芯片热量传给冷却液。回液由 (b) 的机柜歧管汇集，该分图也能辨认出为各托盘供电的母排。(c) 的冷却液分配单元（Coolant Distribution Unit，CDU）维持设备侧流量与压力。采用液对液 CDU 时，热量经内部换热器传到设施侧，由 (d) 这类机房管路送往后续冷却设备 [[24]](#ref-24) [[29]](#ref-29)。电力和冷却的可用容量都会影响还可以安装多少计算和交换设备。
 
-![冷板与托盘、机柜供电与歧管、CDU 及机房设施侧液冷管路](images/cooling-infrastructure-local.webp){#fig-cooling-equipment}
+![冷板与托盘、机柜供电与歧管、CDU 及机房设施侧液冷管路](images/cooling-infrastructure-local.png){#fig-cooling-equipment}
 
 这些硬件为多块加速器协作提供了路径。一次实际的模型调用还要明确在哪个设备分配内存、什么时刻启动矩阵乘、何时才可传送结果，以及哪些设备要一起参加归约。这些依赖由系统软件落实。
 

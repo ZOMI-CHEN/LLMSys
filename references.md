@@ -9,7 +9,7 @@
 ### 第01章 大模型系统概述
 
 - [1.1 Scaling Law](01-Foundations/01-Overview/01-ScalingLaws/reference.md)
-- [1.2 大模型系统架构](01-Foundations/01-Overview/02-SystemArch/reference.md)
+- [1.2 大模型系统架构 (DONE)](01-Foundations/01-Overview/02-SystemArch/reference.md)
 - [1.3 大模型计算范式](01-Foundations/01-Overview/03-Execution/reference.md)
 - [1.4 大模型性能建模](01-Foundations/01-Overview/04-Performance/reference.md)
 - [1.5 参考大模型 (DONE)](01-Foundations/01-Overview/05-Models/reference.md)

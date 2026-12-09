@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.2 大模型系统架构
+# 1.2 大模型系统架构 (DONE)
 
 ## 目录大纲
 
@@ -492,12 +492,12 @@ NVIDIA Reference Architectures+2
 
 ## 公开硬件图、原始出处与授权
 
-| 图源 | 本地原图 | 类型及用途 | 许可 |
+| 图源 | 本节组图及分图 | 类型及用途 | 许可 |
 | --- | --- | --- | --- |
-| [Zuo 等，论文图 3](https://arxiv.org/html/2506.12708v3#S3.F3) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-1-a3-final.svg) | [ascend-910-package.svg](images/ascend-910-package.svg) | 昇腾 910 双裸片封装结构，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [Zuo 等，论文图 4](https://arxiv.org/html/2506.12708v3#S3.F4) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-2-a3-server-new.svg) | [cloudmatrix-compute-node.svg](images/cloudmatrix-compute-node.svg) | 真实计算节点的设备连接图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [Zuo 等，论文图 2](https://arxiv.org/html/2506.12708v3#S3.F2) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-0-cm384-new.svg) | [cloudmatrix384-topology.svg](images/cloudmatrix384-topology.svg) | 超节点三网络平面结构图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [Zuo 等，论文图 5](https://arxiv.org/html/2506.12708v3#S3.F5) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-3-a3-switch-system.svg) | [cloudmatrix-ub-switch.svg](images/cloudmatrix-ub-switch.svg) | 两级 UB 交换系统结构图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 3](https://arxiv.org/html/2506.12708v3#S3.F3) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-1-a3-final.svg) | [(c) 双裸片封装](images/package-comparison-local.drawio) | 昇腾 910 双裸片封装结构，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 4](https://arxiv.org/html/2506.12708v3#S3.F4) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-2-a3-server-new.svg) | [(c) 计算节点](images/supernode-connections-local.drawio) | 真实计算节点的设备连接图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 2](https://arxiv.org/html/2506.12708v3#S3.F2) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-0-cm384-new.svg) | [(b) 三类网络](images/supernode-connections-local.drawio) | 超节点三网络平面结构图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Zuo 等，论文图 5](https://arxiv.org/html/2506.12708v3#S3.F5) · [原始 SVG](https://arxiv.org/html/2506.12708v3/2-3-a3-switch-system.svg) | [(d) 两级 UB 交换](images/supernode-connections-local.drawio) | 两级 UB 交换系统结构图，矢量原图 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ### 原理示意图
 
@@ -506,20 +506,20 @@ NVIDIA Reference Architectures+2
 | fig-accelerator-layout | [accelerator-layout.png](images/accelerator-layout.png) | [draw.io](images/accelerator-layout.drawio) | 通用封装级逻辑示意，解释 HBM、内存控制器、NoC 与片上存储的关系。独立 I/O 裸片是可选实现 |
 | fig-physical-hardware-layers | [physical-hardware-layers.png](images/physical-hardware-layers.png) | [draw.io](images/physical-hardware-layers.drawio) | 对照各层的安装接口、托盘与底板的关系以及机柜设施。DGX B200 的 10U 尺寸及 Vera Rubin NVL72 的托盘配置以各自硬件手册为依据 |
 
-### 本地预览组合图
+### 产品与工程组合图
 
-正文图号以 Quarto 构建结果为准，引用使用稳定锚点。以下组合图中的官方产品素材、手册渲染及媒体图片仅用于本地预览。整组图未获得公开再分发许可，文件由 Git 忽略。含 CC 图片的分图仍适用各自原许可，作者及许可链接见本节正文末尾的「硬件配图来源」。八张硬件组图的 draw.io 源文件内嵌独立图像，与边框、编号、标题和说明一起组成可移动的分图。可在 draw.io 中进入分组替换图像或修改文字。原始照片、产品渲染及原图中的文字随图像保留。图片保持原比例，CDU 为原页局部截图。编辑后导出并替换对应的 WebP 文件即可更新正文预览。
+正文图号由 Quarto 生成，引用使用稳定锚点。八张硬件组图以 draw.io 源稿为准，正文直接引用同名 PNG 导出图。源稿中可独立编辑照片、分图编号和文字。原始照片、产品渲染及原图中的文字随图像保留，CDU 来自原页局部截图。第三方素材的作者、原始出处和许可见正文末尾；对外再分发仍须核对各素材的使用条件。
 
-| 正文锚点 | 本地预览图 | 可编辑图源 | 采用来源与适用范围 |
+| 正文锚点 | PNG 导出图 | 可编辑图源 | 采用来源与适用范围 |
 | --- | --- | --- | --- |
-| fig-package-comparison | package-comparison-local.webp | [draw.io](images/package-comparison-local.drawio) | NVIDIA Rubin 产品图、SK hynix 新闻室 HBM4 展示模型、Zuo 等图 3 |
-| fig-physical-equipment-gallery | physical-hardware-local.webp | [draw.io](images/physical-hardware-local.drawio) | Fiji 封装、AMD MI300 模组产品图、DGX B200 底板照片与整机手册图、Vera Rubin NVL72 产品图、Colossus 通道报道照片。六幅来自不同系统 |
-| fig-storage-equipment | storage-equipment-local.webp | [draw.io](images/storage-equipment-local.drawio) | HBM4 产品图、DDR5 实物、U.2 NVMe SSD 实物 |
-| fig-network-equipment | network-equipment-local.webp | [draw.io](images/network-equipment-local.drawio) | HGX 官方手册的 ConnectX-8 和 BlueField-3、Quantum-X800 产品页、QSFP 拆解实物与 InnoLight 有源光缆产品图 |
-| fig-b200-chassis-views | b200-chassis-local.webp | DGX B200 手册的整机、GPU 托盘、主板托盘和后部模块四幅原图 |
-| fig-supernode-products | supernode-products-local.webp | [draw.io](images/supernode-products-local.drawio) | NVL72 官方机柜、计算托盘、交换托盘与 WAIC 展出的 Atlas 900 A3 SuperPoD |
-| fig-supernode-connections | supernode-connections-local.webp | [draw.io](images/supernode-connections-local.drawio) | NVIDIA Rubin 平台柜内拓扑与 Zuo 等图 2、4、5 |
-| fig-cooling-equipment | cooling-infrastructure-local.webp | [draw.io](images/cooling-infrastructure-local.drawio) | Meta 工程冷板实物、NVL72 手册歧管与母排、Boyd CDU 原页截图、CSCS 设施侧实物 |
+| fig-package-comparison | [package-comparison-local.png](images/package-comparison-local.png) | [draw.io](images/package-comparison-local.drawio) | NVIDIA Rubin 产品图、SK hynix 新闻室 HBM4 展示模型、Zuo 等图 3 |
+| fig-physical-equipment-gallery | [physical-hardware-local.png](images/physical-hardware-local.png) | [draw.io](images/physical-hardware-local.drawio) | Fiji 封装、AMD MI300 模组产品图、DGX B200 底板照片与整机手册图、Vera Rubin NVL72 产品图、Colossus 通道报道照片。六幅来自不同系统 |
+| fig-storage-equipment | [storage-equipment-local.png](images/storage-equipment-local.png) | [draw.io](images/storage-equipment-local.drawio) | HBM4 产品图、DDR5 实物、U.2 NVMe SSD 实物 |
+| fig-network-equipment | [network-equipment-local.png](images/network-equipment-local.png) | [draw.io](images/network-equipment-local.drawio) | HGX 官方手册的 ConnectX-8 和 BlueField-3、Quantum-X800 产品页、QSFP 拆解实物与 InnoLight 有源光缆产品图 |
+| fig-b200-chassis-views | [b200-chassis-local.png](images/b200-chassis-local.png) | [draw.io](images/b200-chassis-local.drawio) | DGX B200 手册的整机、GPU 托盘、主板托盘和后部模块四幅原图 |
+| fig-supernode-products | [supernode-products-local.png](images/supernode-products-local.png) | [draw.io](images/supernode-products-local.drawio) | NVL72 官方机柜、计算托盘、交换托盘与 WAIC 展出的 Atlas 900 A3 SuperPoD |
+| fig-supernode-connections | [supernode-connections-local.png](images/supernode-connections-local.png) | [draw.io](images/supernode-connections-local.drawio) | NVIDIA Rubin 平台柜内拓扑与 Zuo 等图 2、4、5 |
+| fig-cooling-equipment | [cooling-infrastructure-local.png](images/cooling-infrastructure-local.png) | [draw.io](images/cooling-infrastructure-local.drawio) | Meta 工程冷板实物、NVL72 手册歧管与母排、Boyd CDU 原页截图、CSCS 设施侧实物 |
 | fig-software-stack | software-stack.png | [draw.io](images/software-stack.drawio) | 作者截图指导，按正文的 PyTorch 权重布局使用转置符号 |
 
 ### 指定资料核对

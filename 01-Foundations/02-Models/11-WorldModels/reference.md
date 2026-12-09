@@ -1148,3 +1148,34 @@ Flow Matching 函数求值次数
 - **编写说明** [选材与写作说明](#目录大纲) — P0 为必须精读并融入正文，P1 为技术演进与补充资料，P2 为工程拓展阅读。
 
 - **核对说明** [资料核对与适用边界](#目录大纲) — 另外，在 Reference 阶段应继续核实 Dreamer 后续版本、Genie 后续版本、Cosmos Policy、LingBot-VA、JEPA-WAM 等研究的原始论文及最新进展，不直接依据综述或者宣传材料确定具体架构。
+
+## 正文配图来源
+
+本节 14 张作者参考截图均保留在原路径，并按原图中的节点、分组和相对版式重绘。以下文件名对应同名 draw.io 源稿及 PNG 导出。RSSM 另依据 PlaNet 图 2 独立绘制。
+
+| 截图时间 | 正文图文件名 |
+| --- | --- |
+| 19:14:38 | `world-roadmap` |
+| 19:16:23 | `world-functions` |
+| 19:16:35 | `world-loop` |
+| 19:17:39 | `world-representations` |
+| 19:19:38 | `world-action-heads` |
+| 19:20:10 | `world-pi` |
+| 19:20:26 | `world-objectives` |
+| 19:20:49 | `world-fusion` |
+| 19:21:30 | `world-nvidia` |
+| 19:21:50 | `world-pretraining` |
+| 19:22:18 | `world-data` |
+| 19:22:33 | `world-timing` |
+| 19:22:44 | `world-timescales` |
+| 19:23:01 | `world-cup` |
+
+| 正文图文件 | 原始出处 | 使用情况 |
+| --- | --- | --- |
+| `vjepa2-figure1.png` | Assran 等，[V-JEPA 2，图 1](https://arxiv.org/html/2506.09985v1#S1.F1) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
+| `dreamzero-figure4-reference.jpg` | Ye 等，[World Action Models are Zero-shot Policies，图 4](https://arxiv.org/html/2602.15922v1#S2.F4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图内的两个面板及原图注 |
+| `cosmos3-figure1-reference.jpg` | NVIDIA，[Cosmos 3: Omnimodal World Models for Physical AI，图 1](https://arxiv.org/html/2606.02800v4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图及原图注 |
+| `rtc-figure3.svg` | Black、Galliker 与 Levine，[Real-Time Execution of Action Chunking Flow Policies，图 3](https://arxiv.org/html/2506.07339v2#S2.F3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
+| `world-sweep.svg` | `images/world-lab.js` | 从交互仿真共用的函数生成，教学假设 |
+
+Reference 正文链接中的图片已保存到本地学习资料目录，公开书页使用上表的论文图片和重绘图。第三方站点图标仅用于辨认来源。

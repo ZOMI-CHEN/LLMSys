@@ -278,7 +278,7 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 建议引用图 3：Kaplan et al., Scaling Laws for Neural Language Models，Figure 1。使用论文原始实验曲线。
 
-![Kaplan 等论文的计算量、数据量、参数量与 Loss 幂律曲线](images/01ScalingLaw01.png)
+![Kaplan 等论文的计算量、数据量、参数量与 Loss 幂律曲线](images/paper-kaplan-scaling-laws.png)
 
 这里需要重点解释为什么使用 Log-Log 坐标，以及幂律指数代表什么，而不只是告诉读者模型越大越好。
 
@@ -468,7 +468,7 @@ NeurIPS Papers
 
 建议引用图 8～9：将两篇论文的实验图并列展示，而不是只呈现支持涌现现象的一方。
 
-![多项任务在不同训练规模下的涌现能力曲线](images/01ScalingLaw19.png)
+![多项任务在不同训练规模下的涌现能力曲线](images/paper-emergent-abilities.png)
 
 下面可以增加一个简单的数学解释。
 
@@ -563,7 +563,7 @@ OpenAI
 
 建议引用图 12～13：DeepSeek-R1-Zero 强化学习期间的任务表现和生成长度变化。
 
-![DeepSeek-R1-Zero 强化学习时的平均回答长度](images/02TTScaling03.png)
+![DeepSeek-R1-Zero 强化学习时的平均回答长度](images/paper-r1-zero-response-length.png)
 
 但注意，推理轨迹变长不意味着推理质量一定变高。应该同时观察 Reward、正确率、Token 成本以及不同难度任务上的表现。
 
@@ -652,7 +652,7 @@ aclanthology.org+1
 
 原文中的 CoT 可以作为 Sequential Scaling 的起点，原文中的 Best-of-N、Beam Search 和 Lookahead Search 则放在 Parallel 和 Search Scaling 下。
 
-![Best-of-N、Beam Search 与 Lookahead Search 的候选探索过程](images/02TTScaling02.png)
+![Best-of-N、Beam Search 与 Lookahead Search 的候选探索过程](images/paper-snell-prm-search-paths.png)
 
 #### Test-Time Compute 的最优分配
 
@@ -710,9 +710,9 @@ aclanthology.org+1
 
 建议引用图 20～21：SPCT 框架和不同 Reward Model 的推理计算扩展实验。
 
-![SPCT 的生成式奖励训练和推理流程](images/02TTScaling07.png)
+![SPCT 的生成式奖励训练和推理流程](images/paper-deepseek-spct-workflow.png)
 
-![不同奖励模型的采样预算与评审性能](images/02TTScaling06.png)
+![不同奖励模型的采样预算与评审性能](images/paper-deepseek-grm-sampling.png)
 
 正文保留以下内容：
 
@@ -849,7 +849,7 @@ metr.substack.com
 
 建议引用图 28：TTD-DR 的检索增强、报告迭代和流程优化框架。
 
-![TTD-DR 迭代研究计划、检索和报告改写的流程](images/02TTScaling08.png)
+![TTD-DR 迭代研究计划、检索和报告改写的流程](images/paper-ttd-dr-research-loop.png)
 
 以这篇论文为例，说明 Agent 的计算并不仅仅是生成更长的 Token，而是：
 
@@ -947,7 +947,7 @@ Token 使用量
 
 建议引用图 30：TUMIX 多 Agent 工具使用、信息共享与迭代优化框架。
 
-![TUMIX 在多轮中组合工具 Agent 并改进答案的流程](images/02TTScaling09.png)
+![TUMIX 在多轮中组合工具 Agent 并改进答案的流程](images/paper-tumix-tool-agent-loop.png)
 
 这里重点说明三种扩展机制：
 
@@ -1164,7 +1164,7 @@ arXiv
 
 | 关联章节          | 1.1 主要介绍                      | 后续章节详细介绍                 |
 | ------------- | ----------------------------- | ------------------------ |
-| 1.2 大模型系统架构   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
+| 1.2 大模型系统架构 (DONE)   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
 | 1.3 大模型计算范式 | 五种 Scaling 的计算形态              | 实际执行流程、资源池与执行组织          |
 | 1.4 大模型性能建模 | Scaling 实验中的评价目标              | 指标体系、系统性能建模              |
 | 1.5 参考大模型 (DONE)     | 两类模型的规模对比                     | 模型配置与完整参数校验              |

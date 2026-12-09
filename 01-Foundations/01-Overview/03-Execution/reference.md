@@ -1,18 +1,8 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.3 大模型计算范式
+# 1.3 大模型计算范式 (DONE)
 
 ## 目录大纲
-
-### V3.0
-
-- 大模型计算抽象与数据流
-- 大模型训练计算
-- 大模型生成与推理计算
-- 训练与推理融合计算
-- 任务计算与基础设施
-
-### V4.0
 
 - 大模型计算抽象与数据流
 - 大模型训练计算
@@ -21,7 +11,7 @@
 - 任务计算与基础设施
 - 本节小结
 
-## V3.0 详细规划
+## 详细规划
 
 ### 章节定位与核心技术主线
 
@@ -29,13 +19,14 @@
 
 **同样是一套大模型参数，为什么在预训练、推理生成、强化学习和 Agent 任务执行过程中，会产生截然不同的计算过程、数据流、资源需求和系统架构？**
 
-建议建立三条相互关联的技术主线。
+本节沿四条技术主线展开。每个主题先建立模型或单任务的执行过程，再说明该过程如何映射到多设备、超节点和集群。
 
-| 技术主线   | 核心内容                                                  |
-| ------ | ----------------------------------------------------- |
-| 计算抽象层级 | Tensor → Model Execution → Model Orchestration → Task |
-| 计算动态性  | 规则计算、条件计算、迭代计算、自适应计算、环境驱动计算                           |
-| 计算执行过程 | 训练计算、生成与推理计算、训练推理融合、任务计算                              |
+| 技术主线          | 核心内容                                                  |
+| ------------- | ----------------------------------------------------- |
+| 计算抽象          | Tensor → Model Execution → Model Orchestration → Task |
+| 计算动态性         | 规则、条件、迭代、自适应、环境驱动计算                                   |
+| 计算执行过程        | 训练、生成与推理、训练推理融合、任务计算                                  |
+| **计算规模与资源组织** | **单卡 → 服务器 → 超节点 → 千卡集群 → 万卡集群**                      |
 
 #### 从张量计算到任务计算
 
@@ -43,7 +34,7 @@
 
 ![大模型系统的计算抽象层级。上层不断组合、调用和编排下层计算能力](images/ScreenShot_2026-12-06_152953_390@2x.png)
 
-这里不再使用严格的 Tensor → Model → Token → Task 单线关系，因为 Token 是信息表示与计算粒度，而 Model 是计算主体，两者并不属于同一个抽象维度。
+Token 描述信息表示与计算粒度，Model Execution 描述模型执行层级。
 
 #### 从规则计算到环境驱动计算
 
@@ -146,29 +137,99 @@ Token AToken BToken C
 
 #### 模型数据与计算状态的生命周期
 
-这一部分保留第一版的完整数据生命周期表，并进一步增加数据访问方式。
+将数据的生命周期、访问方式和集群内的放置与传输放在一起对照。
 
-| 数据类型             | 生命周期            | 访问方式       | 系统需求       |
-| ---------------- | --------------- | ---------- | ---------- |
-| Weight           | 跨计算步骤           | 重复读取、训练时更新 | 参数存储、分布式加载 |
-| Activation       | 单次计算或前反向过程      | 写入、读取、释放   | 临时存储、重计算   |
-| Gradient         | Backward 至参数更新  | 生成、累积、同步   | 梯度通信       |
-| Optimizer State  | 跨训练迭代           | 读取、更新      | 大容量训练存储    |
-| KV Cache         | 跨自回归步骤          | 追加、读取、可能淘汰 | 缓存管理       |
-| Recurrent State  | 跨序列步骤           | 递归更新       | 状态复用       |
-| Diffusion Latent | 跨去噪步骤           | 迭代读取与更新    | 张量计算、显存管理  |
-| Trajectory       | 跨 Rollout 与学习步骤 | 生成、筛选、消费   | 轨迹缓冲区      |
-| Task State       | 跨模型调用与任务步骤      | 更新、持久化、恢复  | 任务状态管理     |
+| 数据类型 | 生命周期 | 访问方式 | 系统需求 | 集群级计算行为 |
+| --- | --- | --- | --- | --- |
+| Weight | 跨计算步骤 | 重复读取、训练时更新 | 参数存储、分布式加载 | 参数分片、复制、同步 |
+| Activation | 单次计算或前反向过程 | 写入、读取、释放 | 临时存储、重计算 | 跨设备传输、流水线传递 |
+| Gradient | Backward 至参数更新 | 生成、累积、同步 | 梯度通信 | AllReduce、ReduceScatter |
+| Optimizer State | 跨训练迭代 | 读取、更新 | 大容量训练存储 | 分片、聚合、Checkpoint |
+| KV Cache | 跨自回归步骤 | 追加、读取、可能淘汰 | 缓存管理 | 跨设备分布、迁移、共享 |
+| Recurrent State | 跨序列步骤 | 递归更新 | 状态复用 | 状态分片、迁移 |
+| Diffusion Latent | 跨去噪步骤 | 迭代读取与更新 | 张量计算、显存管理 | 时空切分、跨阶段传输 |
+| Expert Token | 从 MoE 层内路由到专家输出聚合 | 路由、派发、聚合 | 专家负载均衡 | All-to-All、Dispatch、Combine |
+| Trajectory | 跨 Rollout 与学习步骤 | 生成、筛选、消费 | 轨迹缓冲区 | 跨训练推理资源池传递 |
+| Task State | 跨模型调用与任务步骤 | 更新、持久化、恢复 | 任务状态管理 | 分布式任务恢复与迁移 |
 
 #### 数据生命周期交互仿真
-
-训练自回归DiffusionAgent
 
 图 5：计算数据的逻辑生命周期。未考虑显存卸载、缓存淘汰、梯度累积等特殊策略；色块不代表实际容量。
 
 ![计算数据的逻辑生命周期。未考虑显存卸载、缓存淘汰、梯度累积等特殊策略；色块不代表实际容量](images/ScreenShot_2026-12-06_153132_502@2x.png)
 
 **本小节需要建立的系统认知：** 不同计算状态的生命周期和访问模式，决定了后续存储系统、编译器、Runtime 和调度器需要管理什么。
+
+#### 从单卡计算到数据中心级计算
+
+图 6：从计算设备、服务器、超节点到大规模集群的资源层次。图中设备数量为结构示意，不对应具体硬件产品。
+
+![从计算设备、服务器、超节点到大规模集群的资源层次。图中设备数量为结构示意，不对应具体硬件产品](images/ScreenShot_2026-12-06_190423_720@2x.png)
+
+这一张图很重要，因为随着计算资源规模扩大，系统需要处理的问题也发生变化。
+
+| 计算规模  | 主要系统问题     | 核心技术                  |
+| ----- | ---------- | --------------------- |
+| 单卡    | 算力、访存、显存容量 | Kernel、量化、算子融合        |
+| 多卡服务器 | 模型与状态分片    | TP、EP、P2P             |
+| 超节点   | 大规模紧耦合计算   | Scale-up、Wide-EP、拓扑感知 |
+| 千卡集群  | 模型服务与资源池组织 | PD、AF、DP、负载均衡         |
+| 万卡集群  | 全局训练吞吐与可靠性 | 多维并行、Scale-out、容错     |
+| 数据中心  | 多任务与异构资源协同 | 集群调度、弹性、能效、TCO        |
+
+这里的规模不是固定的使用边界。超节点可以用于训练，万卡集群也可以用于推理。表格表达的是不同规模下典型的系统关注点。
+
+#### Scale-up 与 Scale-out
+
+承接 1.2 的互联和超节点架构，关注执行过程如何利用不同的通信域。
+
+![高带宽域内 Scale-up 与节点间 Scale-out](images/ScreenShot_2026-12-06_190443_473@2x.png)
+
+**Scale-up：纵向紧耦合扩展**
+
+扩大高带宽、低延迟互联域，支持紧耦合模型并行和高频通信。
+
+例如 NVLink、NVSwitch、超节点互联。
+
+**Scale-out：横向集群扩展**
+
+通过跨节点网络扩大计算规模，组织大量模型副本、分片和资源池。
+
+例如 InfiniBand、RoCE 等网络体系。
+
+现实中的 NVIDIA GB200 NVL72 将 72 张 GPU 连接在一个 NVLink 域内；华为 CloudMatrix384 则是另一种大规模超节点设计。这些体系结构都说明，紧耦合计算的边界已经从传统单服务器逐步扩展到更大的互联域。
+
+[image](https://www.google.com/s2/favicons?domain=https://www.nvidia.com\&sz=32)
+
+NVIDIA+1
+
+**超节点的意义不是单纯增加卡数，而是扩大能够高效执行紧耦合分布式计算的资源域。**
+
+#### 从逻辑计算图到分布式执行图
+
+沿用前面的逻辑计算过程 $\mathcal E$，用资源映射描述其分布式执行。
+
+\\[ \mathcal X=\operatorname{Mapping}(\mathcal E,\mathcal R) \\]
+
+其中：
+
+- \\(\mathcal E\\)：逻辑计算过程。
+- \\(\mathcal R\\)：物理计算资源与互联拓扑。
+- \\(\mathcal X\\)：实际分布式执行过程。
+
+这里是 LLMSys 的教学抽象，不是行业标准数学定义。
+
+图 7：相同的逻辑模型计算图，可以通过不同的切分和设备映射方式形成完全不同的分布式执行图。
+
+![相同的逻辑模型计算图，可以通过不同的切分和设备映射方式形成完全不同的分布式执行图](images/ScreenShot_2026-12-06_190455_043@2x.png)
+
+这张图需要让读者理解一个非常重要的区别：
+
+**模型架构决定需要执行什么计算，分布式系统决定这些计算在哪里执行、如何交换数据以及如何协调执行顺序。**
+
+例如，同一个 LLMSys-500B-A40 模型，可以使用不同的 TP、EP、DP 组合，在传统八卡服务器、超节点和多机集群中部署。
+
+模型数学结构没有发生变化，但实际的通信路径、显存分布和执行效率完全不同。
 
 ### 大模型训练计算
 
@@ -186,7 +247,7 @@ Token AToken BToken C
 
 \\[ \theta\_{t+1}=\operatorname{Optimizer}(\theta_t,g_t) \\]
 
-图 6：训练计算流程。模型参数持续更新，Forward 激活被保存或重计算以支持 Backward。
+图 8：训练计算流程。模型参数持续更新，Forward 激活被保存或重计算以支持 Backward。
 
 ![训练计算流程。模型参数持续更新，Forward 激活被保存或重计算以支持 Backward](images/ScreenShot_2026-12-06_153155_250@2x.png)
 
@@ -195,7 +256,7 @@ Token AToken BToken C
 | 计算阶段            | 主要计算                 | 产生的数据      | 系统特征      |
 | --------------- | -------------------- | ---------- | --------- |
 | Forward         | MatMul、Attention、FFN | Activation | 大规模并行计算   |
-| Loss            | 损失计算、归约              | Loss       | 学习目标计算    |
+| Loss            | 根据 Logits 与 Label 计算损失并归约 | Loss       | 学习目标计算    |
 | Backward        | 梯度传播                 | Gradient   | 激活读取与梯度计算 |
 | Synchronization | AllReduce 等集合通信      | 聚合梯度       | 计算通信耦合    |
 | Optimizer       | 参数与状态更新              | 新 Weight   | 状态访存      |
@@ -204,13 +265,13 @@ Token AToken BToken C
 
 ![50B Dense 与 500B-A40 MoE 的规则与条件参数访问](images/ScreenShot_2026-12-06_153208_920@2x.png)
 
-建议保留第一版的参考模型对比，而且适当加入基础定量分析。
+以下按模型名称中的近似 Backbone 规模作教学比较。冻结参数及两种模型各自标配的 80B N-gram 表见 1.5。
 
 **LLMSys-50B Dense**
 
 **50B**
 
-总参数 / 实际激活参数
+近似 Backbone 总参数 / 激活参数
 
 主要计算路径一致，负载相对规则。
 
@@ -218,16 +279,16 @@ Token AToken BToken C
 
 **500B / 40B**
 
-总参数 / 实际激活参数
+近似 Backbone 总参数 / 激活参数
 
 专家路由决定激活计算与通信路径。
 
 | 比较维度    | 50B Dense | 500B-A40 MoE |
 | ------- | --------- | ------------ |
-| 总参数     | 50B       | 500B         |
-| 实际激活参数  | 50B       | 40B          |
+| Backbone 总参数 | 50B       | 500B         |
+| 激活参数  | 50B       | 40B          |
 | 参数规模比   | 1×        | 10×          |
-| 实际激活参数比 | 1×        | 0.8×         |
+| 激活参数比 | 1×        | 0.8×         |
 | 计算路径    | 规则        | 输入相关         |
 | 负载分布    | 相对均匀      | 专家负载动态变化     |
 | 通信      | 依赖并行策略    | 还可能包含专家分发与聚合 |
@@ -247,7 +308,7 @@ Token AToken BToken C
 
 这组数据放在本节是有价值的，因为它能够解释为什么一个总参数量大十倍的 MoE 模型，其单 Token 计算量却可能小于 Dense 模型。
 
-完整计算与存储模型放在 1.5 和 1.6 中展开。
+完整负载建模见 1.4，参考模型规格见 1.5。
 
 #### FP8 混合精度训练
 
@@ -265,7 +326,7 @@ Token AToken BToken C
 | Optimizer State   | FP32、BF16 或压缩表示    |
 | Softmax、Reduction | 按数值稳定性要求采用适当精度     |
 
-图 7：FP8 混合精度训练的概念数据流。具体数据格式、缩放方式与累加精度依硬件和训练框架而定。
+图 9：FP8 混合精度训练的概念数据流。具体数据格式、缩放方式与累加精度依硬件和训练框架而定。
 
 ![FP8 混合精度训练的概念数据流。具体数据格式、缩放方式与累加精度依硬件和训练框架而定](images/ScreenShot_2026-12-06_153226_055@2x.png)
 
@@ -290,6 +351,132 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 最终从训练计算推导出 Training Infra 的主要能力：计算图执行、自动微分、混合精度、分布式通信、内存管理、Checkpoint 与故障恢复。
 
+#### 万卡集群中的多维并行
+
+沿用前文的 Training Step，跟踪参数、激活和梯度如何随并行方式分布到设备上。以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 构造两套教学部署方案。
+
+以 10,240 张NPU为例，假设集群由 80 个包含 128 张NPU的高速互联域组成。这里的 128 卡超节点是面向 2028 年的假想配置，不对应具体产品。
+
+图 10：万卡集群的假想教学配置。每个小方框代表一个 128 卡高速互联域。
+
+![万卡集群的假想教学配置。每个小方框代表一个 128 卡高速互联域](images/ScreenShot_2026-12-06_190507_736@2x.png)
+
+建议给出以下两套并行维度示例。
+
+| 并行维度                 | LLMSys-50B Dense | LLMSys-500B-A40 MoE |
+| -------------------- | ---------------- | ------------------- |
+| 集群设备总数               | 10,240           | 10,240              |
+| Tensor Parallelism   | 8                | 8                   |
+| Pipeline Parallelism | 2                | 4                   |
+| Context Parallelism  | 2                | 2                   |
+| Data Parallelism     | 320              | 160                 |
+| Expert Parallelism   | 不适用              | 16                  |
+| 总设备数校验               | 8×2×2×320        | 8×4×2×160           |
+
+这里假设 MoE 的 EP=16 划分于 DP 域内部，而不是一个独立乘入总卡数的维度。因此：
+
+\\[ N\_{\mathrm{device}} =N\_{\mathrm{TP}}N\_{\mathrm{PP}}N\_{\mathrm{CP}}N\_{\mathrm{DP}} \\]
+
+MoE 的专家数据并行度在该假设下为：
+
+\\[ N\_{\mathrm{EDP}}=\frac{160}{16}=10 \\]
+
+这是一个用于解释并行组织的示例，并不是已经验证过的最优训练配置。最终还需要结合 1.5 的层数、专家数、隐藏维度、硬件显存与框架并行约束校验。
+
+#### 并行策略与硬件拓扑映射
+
+万卡集群并不是一个完全均匀的计算资源池。
+
+不同设备之间具有不同的互联带宽、延迟和网络竞争关系。因此，逻辑并行策略需要匹配实际硬件拓扑。
+
+图 11：拓扑感知的并行映射。高频通信通常优先放置在高速互联域内，但具体映射取决于模型与硬件。
+
+![拓扑感知的并行映射。高频通信通常优先放置在高速互联域内，但具体映射取决于模型与硬件](images/ScreenShot_2026-12-06_190517_591@2x.png)
+
+| 并行方式        | 典型通信                    | 拓扑映射关注点      |
+| ----------- | ----------------------- | ------------ |
+| TP          | AllReduce、AllGather     | 高频通信，优先高速互联域 |
+| EP          | All-to-All              | 专家分布、带宽与负载均衡 |
+| PP          | P2P                     | 相邻阶段通信与流水线   |
+| DP          | AllReduce、ReduceScatter | 跨副本带宽与通信重叠   |
+| CP          | P2P、AllGather 等         | 长序列数据交换      |
+| FSDP / ZeRO | AllGather、ReduceScatter | 参数聚合与状态分片    |
+
+这正是超节点的重要应用价值之一。
+
+高速互联域扩大之后，原本需要跨服务器通信的部分 TP、EP 或 CP，可以尽量在域内完成，从而改变模型的最优并行策略。
+
+现实案例可以使用 Meta 2026 年公开的 Prometheus 超级集群工程实践。其技术文章明确讨论了模型副本内部与副本之间不同的网络通信需求，并介绍了建筑级 20,736 GPU 网络以及更大规模集群的网络组织。
+
+[image](https://www.google.com/s2/favicons?domain=https://engineering.fb.com\&sz=32)
+
+Engineering at Meta
+
+#### 万卡训练中的流水线与通信重叠
+
+图 12：流水线训练与通信重叠概念图。表达多阶段训练组织，不代表特定框架的精确调度时间表。
+
+![流水线训练与通信重叠概念图。表达多阶段训练组织，不代表特定框架的精确调度时间表](images/ScreenShot_2026-12-06_190526_411@2x.png)
+
+在这个计算过程中，需要逐步解释万卡训练产生的额外系统问题：
+
+| 系统问题                   | 具体原因               | 典型解决方向                |
+| ---------------------- | ------------------ | --------------------- |
+| Pipeline Bubble        | 不同阶段计算存在依赖         | Microbatch、流水线调度      |
+| Communication Overhead | 跨设备传输大量数据          | Collective 优化、Overlap |
+| Expert Imbalance       | Token 动态路由导致专家负载差异 | Load Balance、专家放置     |
+| Straggler              | 个别设备或节点执行缓慢        | 性能诊断、负载协调             |
+| Input Starvation       | 数据生产速度不足           | 分布式数据加载、预取            |
+| Memory Fragmentation   | 动态分配及中间状态复杂        | 内存规划与复用               |
+| Network Congestion     | 多种通信同时竞争网络         | 拓扑映射、拥塞控制             |
+| Hardware Failure       | 大规模设备故障累积          | Checkpoint、自动恢复       |
+| Checkpoint Storm       | 大量设备同时读写存储         | 异步、分布式 Checkpoint     |
+
+这样才真正体现万卡训练系统的复杂性。
+
+#### 万卡训练的可靠性与有效计算
+
+大规模训练不再只是追求单卡 MFU，也要考虑整个训练任务能否长期持续运行。
+
+假设单个设备平均故障间隔为 \\(M\\)，有 \\(N\\) 个独立设备，并假设任一设备故障都会中断整个任务，则集群的平均中断间隔可以粗略表示为：
+
+\\[ M\_{\mathrm{cluster}}\approx\frac{M}{N} \\]
+
+这个模型虽然非常简化，但可以帮助读者建立规模与可靠性的关系。
+
+#### 集群规模与故障中断仿真
+
+![计算设备规模、故障间隔和 Checkpoint 回滚损失仿真](images/ScreenShot_2026-12-06_190535_899@2x.png)
+
+教学仿真：假设设备故障独立、故障率恒定、任一设备故障均导致任务中断、故障发生时刻相对 Checkpoint 均匀分布。忽略修复时间及 Checkpoint 写入开销，不代表实际设备故障统计。
+
+这个仿真非常适合放在第一章，因为它能直观说明为什么规模越大，可靠性越重要。
+
+真实工程案例推荐 MegaScale。该系统在 12,288 张 GPU 上进行 175B 模型训练，报告了 55.2% 的 MFU，并重点讨论全栈性能优化、稳定性与万卡集群运行经验。
+
+[image](https://www.google.com/s2/favicons?domain=https://www.usenix.org\&sz=32)
+
+USENIX
+
+也可以增加 2026 年微软 Azure 的 MLPerf Training 案例：使用 8,192 张 GB200 GPU 进行 Llama 3.1 405B 的 NVFP4 基准训练，重点参考其拓扑感知映射，而不是将基准训练时间等同于完整预训练周期。
+
+[image](https://www.google.com/s2/favicons?domain=https://techcommunity.microsoft.com\&sz=32)
+
+Microsoft Community Hub
+
+#### FP8 混合精度与万卡训练
+
+除了单设备的 FP8 GEMM，还需要考虑：
+
+- 分布式训练中的 Quantization Scale 管理。
+- FP8 Activation 与高精度梯度的存储和传输。
+- 低精度专家 Dispatch / Combine。
+- 计算精度、通信精度和参数更新精度之间的区别。
+- 不同设备之间的数值一致性与训练稳定性。
+- MXFP8、MXFP4、NVFP4 等低精度训练技术的发展。
+
+不能因为使用 FP8 计算，就假定所有集群通信的数据量都自动减半。不同 Collective 使用什么数据格式，仍然需要由训练框架、模型和硬件决定。
+
 ### 大模型生成与推理计算
 
 这是本节内容最丰富的部分。
@@ -300,15 +487,13 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 #### 自回归生成：Prefill 与 Decode
 
-保留第一版的 Prefill、Decode、KV Cache 技术细节。
-
 自回归模型的生成概率可以表示为：
 
 \\[ p\_\theta(y\_{1:T}\mid x) =\prod\_{t=1}^{T}p\_\theta(y_t\mid x,y\_{\<t}) \\]
 
 这一计算依赖关系决定了标准自回归生成无法一次性并行获得全部未来 Token。
 
-图 8：标准自回归 Transformer 的 Prefill 与 Decode。使用完整历史 KV Cache 时，缓存随生成过程增长。
+图 13：标准自回归 Transformer 的 Prefill 与 Decode。使用完整历史 KV Cache 时，缓存随生成过程增长。
 
 ![标准自回归 Transformer 的 Prefill 与 Decode。使用完整历史 KV Cache 时，缓存随生成过程增长](images/ScreenShot_2026-12-06_153244_258@2x.png)
 
@@ -352,7 +537,7 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 **4,096 Tokens**
 
-图 9：完整历史 KV Cache 与固定维度递归状态的增长趋势。两图的纵轴各自独立。
+图 14：完整历史 KV Cache 与固定维度递归状态的增长趋势。两图的纵轴各自独立。
 
 ![完整历史 KV Cache 随上下文增长，固定维度的递归状态保持恒定](images/sequence-state-growth.svg)
 
@@ -372,7 +557,7 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 其核心区别是，每次模型计算可以对整块 Latent Tensor 进行预测与更新，而不是每次只生成一个离散 Token。
 
-图 10：典型 Latent Diffusion 生成计算。Latent 图案为状态更新示意，并非实际模型生成结果。
+图 15：典型 Latent Diffusion 生成计算。Latent 图案为状态更新示意，并非实际模型生成结果。
 
 ![典型 Latent Diffusion 生成计算。Latent 图案为状态更新示意，并非实际模型生成结果](images/ScreenShot_2026-12-06_153309_170@2x.png)
 
@@ -396,7 +581,7 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 \\[ \hat s\_{t+1}=F\_\theta(s_t,a_t) \\]
 
-图 11：动作条件世界模型的状态转移计算。世界模型也可以基于自回归、Diffusion 或其他预测机制实现。
+图 16：动作条件世界模型的状态转移计算。世界模型也可以基于自回归、Diffusion 或其他预测机制实现。
 
 ![从当前观测和动作预测下一时刻的环境状态](images/action-conditioned-world-model.svg)
 
@@ -411,11 +596,11 @@ FP4、MXFP8、MXFP4 等更低精度或微缩放技术可以作为技术演进方
 
 #### 多模态模型：多阶段组合计算
 
-结合 1.6 中计划建立的多模态参考模型，将 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 作为语言与语义理解 Backbone，组合视觉、音频和生成模块。
+结合 1.5 中的多模态扩展配置，将 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 作为语言与语义理解 Backbone，组合视觉、音频和生成模块。
 
-图 12：多模态、多阶段计算的假想参考架构。具体连接方式与模型参数配置由 1.6 统一定义。
+图 17：多模态、多阶段计算的假想参考架构。具体连接方式与模型参数配置见 1.5 及配套配置。
 
-![多模态、多阶段计算的假想参考架构。具体连接方式与模型参数配置由 1.6 统一定义](images/ScreenShot_2026-12-06_153332_229@2x.png)
+![多模态、多阶段计算的假想参考架构。具体连接方式与模型参数配置见 1.5 及配套配置](images/ScreenShot_2026-12-06_153332_229@2x.png)
 
 这一部分非常适合引入实际的工程案例：vLLM-Omni。
 
@@ -439,15 +624,13 @@ vLLM-Omni+2
 
 #### Test-Time Scaling 与自适应推理计算
 
-这是第二版新增的内容，必须完整保留。
-
 推理阶段的计算量不仅由模型结构决定，还受到推理长度、候选分支数、搜索深度、验证次数和终止策略影响。
 
 \\[ \mathcal C\_{\mathrm{inference}} \approx \sum\_{i=1}^{N\_{\mathrm{calls}}}C_i \\]
 
 在自适应推理中，模型调用次数及单次调用成本可能随任务变化。
 
-图 13：直接生成、串行推理扩展与并行推理扩展。实际模型可能结合多种计算组织方式。
+图 18：直接生成、串行推理扩展与并行推理扩展。实际模型可能结合多种计算组织方式。
 
 ![直接生成、串行推理扩展与并行推理扩展。实际模型可能结合多种计算组织方式](images/ScreenShot_2026-12-06_153714_781@2x.png)
 
@@ -467,671 +650,24 @@ vLLM-Omni+2
 
 #### 不同推理计算范式的统一对比
 
-| 计算模式             | 计算粒度           | 核心状态              | 计算循环              | 终止条件    |
-| ---------------- | -------------- | ----------------- | ----------------- | ------- |
-| Autoregressive   | Token          | KV Cache          | Decode            | EOS、预算  |
-| Recurrent        | State / Token  | Recurrent State   | State Update      | 序列或生成终止 |
-| Diffusion / Flow | Latent Tensor  | Latent            | Sampling          | 采样完成    |
-| World Model      | State / Action | World State       | Prediction        | 预测跨度    |
-| Multi-stage      | Model Stage    | Intermediate Data | Pipeline          | 阶段完成    |
-| Reasoning        | Token / Branch | Context、Candidate | Search / Revision | 预算或验证   |
+| 计算模式 | 计算粒度 | 核心状态 | 计算循环 | 终止条件 | 集群组织 |
+| --- | --- | --- | --- | --- | --- |
+| Autoregressive | Token | KV Cache | Decode | EOS、预算 | PD 资源池、分布式 KV |
+| Recurrent | State / Token | Recurrent State | State Update | 序列或生成终止 | 状态迁移与混合缓存 |
+| Diffusion / Flow | Latent Tensor | Latent | Sampling | 采样完成 | DiT 资源池、时空并行 |
+| World Model | State / Action | World State | Prediction | 预测跨度 | 交互式推理、闭环时延约束 |
+| Multi-stage | Model Stage | Intermediate Data | Pipeline | 阶段完成 | EPD、跨阶段流水线 |
+| Reasoning | Token / Branch | Context、Candidate | Search / Revision | 预算或验证 | 动态预算、多模型服务调度 |
 
 这张表需要说明各类计算模式的组合关系，而不是把它们定义为互斥的模型分类。例如，一个世界模型完全可以采用自回归结合 Diffusion 的计算机制。
 
-### 训练与推理融合计算
-
-#### 从离线数据学习到在线反馈学习
-
-传统监督训练使用预先准备好的训练样本：
-
-\\[ \mathcal D\rightarrow\operatorname{Training} \\]
-
-而强化学习和部分在线蒸馏过程，模型生成本身就参与训练数据的生产。
-
-\\[ \mathcal D_t= \operatorname{Rollout}(\pi\_{\theta_t},\mathcal P) \\]
-
-\\[ \mathcal R_t= \operatorname{Reward}(\mathcal D_t) \\]
-
-\\[ \theta\_{t+1}= \operatorname{Update}(\theta_t,\mathcal D_t,\mathcal R_t) \\]
-
-这里不需要展开 GRPO 或 PPO 的具体数学推导，而是让读者理解训练系统为何开始包含推理引擎、奖励系统与环境执行系统。
-
-#### Rollout、Reward 与 Policy Update
-
-图 14：训练推理融合计算的数据闭环与权重闭环。两个逻辑资源池可以独立部署，也可以共享硬件。
-
-![训练推理融合计算的数据闭环与权重闭环。两个逻辑资源池可以独立部署，也可以共享硬件](images/ScreenShot_2026-12-06_153737_937@2x.png)
-
-建议区分两个闭环。
-
-| 闭环   | 传输内容                                    | 核心系统问题      |
-| ---- | --------------------------------------- | ----------- |
-| 数据闭环 | Token、Log Probability、Reward、Trajectory | 轨迹生产消费、数据版本 |
-| 权重闭环 | Policy Weight、Weight Version            | 权重同步、策略一致性  |
-
-在一个完整的 RL 计算系统中，还可能存在 Reward Model、Reference Model、Critic、Verifier 等计算组件，具体组成取决于学习算法。
-
-| 计算组件            | 主要工作负载                  |
-| --------------- | ----------------------- |
-| Actor / Policy  | 自回归或其他生成计算              |
-| Rollout Engine  | 大规模并发采样                 |
-| Reward Model    | 前向评分计算                  |
-| Verifier        | 规则、程序、模型或环境验证           |
-| Reference Model | 参考策略概率计算，按算法需要          |
-| Critic          | 价值估计，按算法需要              |
-| Trainer         | Forward、Backward、Update |
-
-这部分保留第一版的技术扎实度，同时明确并不是所有 RL 算法都需要上述全部模型。
-
-#### 同步 RL 与异步 RL
-
-同步执行的主要问题是 Rollout 过程的生成长度、工具调用和环境响应时间往往不一致，容易造成资源等待。
-
-异步执行则允许轨迹生成与参数学习重叠，但引入策略版本滞后。
-
-#### 同步与异步训练推理执行仿真
-
-图 15：理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark。
-
-![理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark](images/ScreenShot_2026-12-06_153759_027@2x.png)
-
-进一步引入策略版本的概念：
-
-\\[ \Delta v=v\_{\mathrm{trainer}}-v\_{\mathrm{rollout}} \\]
-
-当 Rollout 所使用的模型权重与当前训练权重存在版本差异时，需要考虑轨迹有效性、Off-policy 偏差、版本控制以及训练稳定性。
-
-NeMo RL 的 Async GRPO 已经支持轨迹生成与策略训练并发执行；其 Single-Controller 架构也提供了独立生成与训练循环、共享数据传输和权重版本协调机制。
-
-[image](https://www.google.com/s2/favicons?domain=https://docs.nvidia.com\&sz=32)
-
-NeMo-RL+2
-
-这是非常适合本节的真实工程案例，因为它直接证明训练推理融合不仅是学习算法变化，更是系统计算组织方式的变化。
-
-#### 训练推理融合的资源组织
-
-建议介绍三种典型部署模式。
-
-**资源共享**
-
-同一资源池分时或混合使用。
-
-**独立资源池**
-
-资源隔离，支持阶段并发。
-
-**异构资源池**
-
-按计算特征匹配不同硬件。
-
-![训练与生成共享、独占及异构资源池的对比](images/ScreenShot_2026-12-06_153818_414@2x.png)
-
-最后引出在线蒸馏、Reasoning RL、Agentic RL、Environment Scaling 等技术带来的资源协同问题。
-
-不需要在本节介绍具体的 RL Framework 实现和并行策略，而是讲清为什么会形成新的 RL Infra。
-
-### 任务计算与基础设施
-
-#### 从模型计算到任务计算
-
-传统推理请求往往围绕一次模型生成展开，而 Agent 任务可能包含多次模型调用、工具执行、环境反馈以及任务状态维护。
-
-可以统一表示为：
-
-\\[ a_t=\pi\_\theta(o_t,m_t,g) \\]
-
-\\[ o\_{t+1}=\operatorname{Environment}(a_t) \\]
-
-\\[ m\_{t+1}=\operatorname{Update}(m_t,o\_{t+1},a_t) \\]
-
-其中 \\(g\\) 表示任务目标，\\(m_t\\) 表示当前任务上下文与记忆。
-
-Agent 计算具有动态分支、循环、反馈和不确定执行长度。它的完整运行轨迹可以展开为计算任务 DAG，但其控制流程本身可能包含循环。
-
-#### 使用真实任务理解 Agent 计算
-
-建议继续采用第一版的代码修复 Agent 作为主要案例。
-
-例如，用户提出：
-
-> 找出代码库中导致模型推理显存持续增长的问题，修复并运行测试，确认修改有效。
-
-这个任务不是单次模型推理，而是一组相互依赖的计算过程。
-
-#### 代码修复 Agent 动态任务图
-
-图 16：简化的动态任务图。调整反馈和重试次数，观察计算路径的变化。假设最终一次测试通过，不是实际 Agent 运行记录。
-
-![简化的动态任务图。调整反馈和重试次数，观察计算路径的变化。假设最终一次测试通过，不是实际 Agent 运行记录](images/ScreenShot_2026-12-06_153837_884@2x.png)
-
-结合这个例子说明任务计算与模型计算的差异。
-
-| 执行步骤    | 计算负载             | 主要资源        |
-| ------- | ---------------- | ----------- |
-| 理解任务    | Prefill          | GPU / NPU   |
-| 分析和制定计划 | Reasoning Decode | GPU / NPU   |
-| 搜索代码    | 文件检索             | CPU、存储      |
-| 修改代码    | 模型生成、文件写入        | GPU、CPU     |
-| 编译与测试   | 外部程序             | CPU、Sandbox |
-| 根据反馈修正  | 上下文更新、再次推理       | GPU / NPU   |
-| 保存状态与结果 | 状态持久化            | 数据库、存储      |
-
-这里的核心不是介绍代码 Agent，而是利用这个容易理解的例子，说明为什么一个 Agent 系统的计算资源不再局限于 GPU，为什么执行路径也不能完全在启动时确定。
-
-#### Agent Harness 与任务状态管理
-
-在上述案例的基础上，再引出原始大纲中的 Agent Harness、Sandbox、Gateway 和 Observability。
-
-图 17：Agent 任务级计算架构。模型调用、工具调用、任务状态和环境反馈由 Harness 组织管理。
-
-![Agent 任务级计算架构。模型调用、工具调用、任务状态和环境反馈由 Harness 组织管理](images/ScreenShot_2026-12-06_153857_356@2x.png)
-
-| 基础设施组件                | 解决的问题           |
-| --------------------- | --------------- |
-| Agent Harness         | 组织任务计算循环与模型工具调用 |
-| Sandbox               | 隔离外部程序执行与环境操作   |
-| Session               | 维护跨模型调用的任务会话    |
-| Memory                | 保存与检索任务相关信息     |
-| Model Gateway         | 模型选择、路由与调用管理    |
-| Tool Gateway          | 工具访问、权限和执行接口    |
-| Task Scheduler        | 并发任务、依赖与资源调度    |
-| Observability         | 跨模型和工具调用的 Trace |
-| Checkpoint / Recovery | 任务中断恢复与进度保存     |
-
-真实技术案例建议选用 Anthropic 的长任务 Agent Harness。
-
-其公开工程实践通过初始化 Agent、持续执行的 Coding Agent、进度记录和跨上下文恢复来支持长周期任务；后续 Harness 研究还讨论了更复杂编排带来的额外 Token 开销和延迟。
-
-[image](https://www.google.com/s2/favicons?domain=https://www.anthropic.com\&sz=32)
-
-Anthropic+1
-
-这些实践能够直接支撑本节的核心观点：Agent 的能力不仅取决于模型，也取决于任务计算如何被组织。
-
-**5.4 从 AI Infra 到 Agentic Infra**
-
-最终将 Training Infra、Inference Infra、RL Infra 和 Agentic Infra 放到统一架构中。
-
-这里需要修正第二版的一点：Agentic Infra 不应该被画成严格建立在 RL Infra 之上。普通 Agent 并不需要 RL Training，而 Agentic RL 可以调用 Agent 执行系统生产轨迹。
-
-图 18：统一大模型计算基础设施。Agentic Infra 和 RL Infra 分别组织任务执行与反馈学习，并复用底层训练、推理和通用计算资源。
-
-![统一大模型计算基础设施。Agentic Infra 和 RL Infra 分别组织任务执行与反馈学习，并复用底层训练、推理和通用计算资源](images/ScreenShot_2026-12-06_153937_646@2x.png)
-
-最后用一张全节核心对比表完成总结。
-
-| 比较维度   | Training Infra     | Inference Infra     | RL Infra                  | Agentic Infra       |
-| ------ | ------------------ | ------------------- | ------------------------- | ------------------- |
-| 计算目标   | 学习模型参数             | 生成与预测               | 反馈驱动学习                    | 完成任务                |
-| 基本计算单元 | Training Step      | Request / Stage     | Rollout / Update          | Task                |
-| 计算拓扑   | 前反向计算图             | 序列、迭代、流水线           | 生产消费闭环                    | 动态任务图               |
-| 核心状态   | Gradient、Optimizer | KV、Latent、State     | Trajectory、Policy Version | Context、Memory      |
-| 计算控制   | Batch、训练计划         | 采样、预算、终止            | 奖励、策略更新                   | 目标、环境反馈             |
-| 权重变化   | 持续更新               | 通常固定                | 多版本更新                     | 通常固定                |
-| 资源组织   | NPU集群              | 模型服务资源池             | 训练推理资源池                   | 异构任务资源池             |
-| 调度对象   | Step、Microbatch    | Request、Token、Stage | Rollout、Update            | Task、Action、Session |
-| 主要瓶颈   | 算力、显存、通信           | 访存、计算、排队            | 长尾、等待、策略滞后                | 工具等待、任务依赖           |
-| 优化目标   | Time to Quality    | SLO 下的吞吐与成本         | 有效学习效率                    | 任务成功率与成本            |
-
-这一张表应该成为 LLMSys 后续系统篇的重要索引。
-
-### 全节统一数学认知
-
-正文虽然会介绍多种计算范式，但是数学表达不宜过多。建议通过下面一张表，将所有计算过程放回统一的 Graph、State、Loop、Control 抽象。
-
-| 计算范式           | Graph   | State             | Loop              | Control |
-| -------------- | ------- | ----------------- | ----------------- | ------- |
-| Dense Training | 前反向计算图  | Weight、Gradient   | Training Step     | 训练计划    |
-| MoE Training   | 条件专家计算  | Expert、Gradient   | Training Step     | Router  |
-| Autoregressive | 自回归计算图  | KV Cache          | Decode            | EOS     |
-| Recurrent      | 递归计算图   | Recurrent State   | State Update      | 序列推进    |
-| Diffusion      | 迭代生成计算图 | Latent            | Sampling          | 采样计划    |
-| World Model    | 状态预测计算图 | World State       | Prediction        | 预测跨度    |
-| Reasoning      | 动态分支计算图 | Context、Candidate | Search / Revision | 计算预算    |
-| RL             | 训练推理耦合图 | Trajectory、Policy | Rollout-Update    | 奖励反馈    |
-| Agent          | 动态任务图   | Task State、Memory | Agent Loop        | 环境反馈    |
-
-其价值在于后续介绍新的模型、新的推理框架、新的 Agent 架构时，不需要重新发明一套系统分析方法。
-
-### 贯穿模型的定量仿真
-
-第一版中的两个性能相关仿真也不应该完全删除。
-
-我的建议是保留轻量版本作为直观案例，但将完整的性能分析放到 1.5。
-
-#### 仿真 A：参数容量与激活计算的差异
-
-![Dense 与 MoE 的参数存储与单 Token 参数相关计算](images/ScreenShot_2026-12-06_190350_506@2x.png)
-
-只计算理想权重容量和近似参数相关 FLOPs，不包含完整 Attention、量化元数据、训练状态等开销。
-
-#### 仿真 B：模型推理与任务计算的差异
-
-![模型推理与工具执行的任务时延分解](images/ScreenShot_2026-12-06_190402_464@2x.png)
-
-假设串行执行，每次模型调用具有固定 0.5 秒非 Decode 开销，不计并发、排队和动态上下文变化。
-
-这两个定量案例在 1.4 中只用于解释计算范式的差异，在 1.5 再展开完整性能公式。
-
-### 图示与仿真整体规划
-
-上面提供的图比较多，但是正式写作时没有必要全部放进去。建议选择约 10～12 张核心图，以及 3～4 个主要交互仿真，避免第一章内容过重。
-
-| 图示主题                       | 优先级 | 主要作用     |
-| -------------------------- | --- | -------- |
-| 计算抽象层级                     | P0  | 建立全局系统认知 |
-| 计算动态性演进                    | P0  | 建立技术主线   |
-| 统一模型计算数据流                  | P0  | 建立数学认知   |
-| Dense 与 MoE 动态路由           | P1  | 解释条件计算   |
-| 数据生命周期                     | P0  | 理解存储与状态  |
-| Training Step              | P0  | 理解训练数据流  |
-| FP8 混合精度数据流                | P1  | 理解精度分工   |
-| Prefill / Decode           | P0  | 理解自回归计算  |
-| KV Cache / Recurrent State | P1  | 理解状态机制差异 |
-| Diffusion 生成过程             | P0  | 覆盖非自回归模型 |
-| 世界模型状态转移                   | P1  | 理解预测式计算  |
-| 多模态多阶段执行                   | P0  | 理解模型组合   |
-| Test-Time Scaling          | P0  | 理解计算预算   |
-| RL 数据与权重闭环                 | P0  | 理解训练推理融合 |
-| 同步与异步执行                    | P0  | 理解计算组织   |
-| Agent 动态任务图                | P0  | 理解任务计算   |
-| Agent Harness              | P1  | 理解任务基础设施 |
-| 统一大模型 Infra 架构             | P0  | 建立全书系统索引 |
-
-P0 是正文优先考虑的图，可以进一步合并，例如将世界模型、Diffusion、自回归计算放在同一张对比图中。
-
-正式图形风格建议统一为白色或透明背景、矢量图、少装饰性 Icon、统一字体与计算数据流配色。
-
-### 与后续章节的内容边界
-
-| 章节            | 1.3 负责        | 后续章节负责                         |
-| ------------- | ------------- | ------------------------------ |
-| 1.4 大模型性能建模 | 计算负载的形成       | FLOPs、Roofline、MFU、Goodput、TCO |
-| 1.5 参考大模型 (DONE)     | 使用模型作为案例      | 完整模型规格、Config、参数校验             |
-| 第 2 章 模型架构    | 计算路径与状态差异     | 模型结构和数学原理                      |
-| 第 3 章 后训练     | 训练推理计算闭环      | RL、蒸馏、学习算法                     |
-| 第 4 章 Agent   | 任务计算与系统需求     | 规划、记忆、协同、Agent 算法              |
-| 第 11 章 编译器    | 计算图和控制抽象      | 图优化、编译、算子生成                    |
-| 第 12 章 预训练    | Training Step | 分布式训练实现                        |
-| 第 14 章 推理引擎   | 生成计算模式        | Runtime、缓存、调度、优化               |
-| 第 15 章 分布式服务  | 资源池和任务组织      | 解耦、异构、分布式服务架构                  |
-
-**1.3 的边界应该始终是计算如何发生、如何组织，以及为什么产生不同的系统需求。**
-
-### V3.0 写作要点
-
-**大纲范围**　计算抽象：Tensor、Token、Latent、State、Model、Task，Computation Graph、State、Loop、Control；计算范式：规则计算、条件计算、迭代计算、自适应计算与环境驱动计算；数据生命周期：Weight、Activation、Gradient、Optimizer State、KV Cache、Recurrent State、Latent、Trajectory、Task State；训练计算：Forward、Backward、Parameter Update、FP8 Mixed Precision、Distributed Computing；生成与推理计算：Prefill、Decode、Autoregressive、Recurrent、Diffusion、Flow Matching、World Model、Multi-stage Execution、Test-Time Scaling；训练推理融合：Rollout、Reward、Policy Update、Weight Synchronization、Async RL；任务计算：Agent Loop、Dynamic Task Graph、Harness、Sandbox、Session、Gateway、Observability；Training Infra、Inference Infra、RL Infra 与 Agentic Infra。
-
-**核心技术主线**　从规则张量计算、条件模型计算、迭代状态计算、自适应推理计算到环境驱动任务计算，分析不同计算范式中的计算图、数据流、状态生命周期、执行循环、控制条件以及资源组织方式，建立全书统一的计算系统认知。
-
-**贯穿模型写作切入点**　以 LLMSys-50B Dense、LLMSys-500B-A40 MoE 及其多模态扩展为参考模型，对比规则计算与条件计算、训练与推理、状态缓存与迭代生成、Rollout 与 Policy Update，并通过一个代码修复 Agent 案例解释模型计算向任务计算的扩展。
-
-#### 大模型计算抽象与数据流
-
-- 从 Tensor、Model Execution 到 Model Orchestration 与 Task。
-- 从规则计算到条件计算、迭代计算、自适应计算和环境驱动计算。
-- 统一计算表达与 Graph、State、Loop、Control 抽象。
-- Token、Latent、State 等不同模型表示与计算粒度。
-- Dense 与 MoE 的计算路径差异。
-- Weight、Activation、Gradient、Optimizer State、KV Cache、Latent、Trajectory 和 Task State 的生命周期。
-
-**图示与仿真**　计算抽象层级、计算动态性演进、统一模型数据流、MoE 动态路由、数据生命周期。
-
-#### 大模型训练计算
-
-- Forward、Loss、Backward、Gradient Synchronization 与 Parameter Update。
-- 训练过程中 Weight、Activation、Gradient 与 Optimizer State 的生命周期。
-
-## V4.0 详细规划
-
-作为《LLMSys》第一章，需要让读者从一开始就建立一个认知：现在的大模型计算，已经不只是将一个模型放到一张 GPU 或者一台服务器上执行，而是将整个模型的计算、状态、数据和任务映射到超节点、千卡集群乃至万卡集群上。
-
-因此，V4.0 不应该只是增加一个分布式计算小节，而是将**计算范式、计算规模、资源组织、系统解耦**四个维度贯穿整篇文章。
-
-同时，需要补齐以下关键技术：
-
-- Scale-up、Scale-out 与超节点计算。
-- 万卡训练中的多维并行、拓扑映射、通信与故障恢复。
-- 超节点与千卡推理中的 Wide-EP、模型副本、分布式调度。
-- PD 分离、AF 分离、EPD 分离及其组合。
-- 大规模 RL 中训练、推理、奖励与环境资源池的协同。
-- Agentic Infra 中异构资源组织与任务级调度。
-
-V3.0 的数学表达、数据生命周期、Diffusion、世界模型、Test-Time Scaling、Agent 等内容全部保留。
-
-### 重新建立全节的技术主线
-
-我建议在 V3.0 原有三条技术主线之外，增加第四条：**计算资源组织与规模扩展**。
-
-| 技术主线          | 核心内容                                                  |
-| ------------- | ----------------------------------------------------- |
-| 计算抽象          | Tensor → Model Execution → Model Orchestration → Task |
-| 计算动态性         | 规则、条件、迭代、自适应、环境驱动计算                                   |
-| 计算执行过程        | 训练、生成与推理、训练推理融合、任务计算                                  |
-| **计算规模与资源组织** | **单卡 → 服务器 → 超节点 → 千卡集群 → 万卡集群**                      |
-
-#### 从单卡计算到数据中心级计算
-
-图 1：从计算设备、服务器、超节点到大规模集群的资源层次。图中设备数量为结构示意，不对应具体硬件产品。
-
-![从计算设备、服务器、超节点到大规模集群的资源层次。图中设备数量为结构示意，不对应具体硬件产品](images/ScreenShot_2026-12-06_190423_720@2x.png)
-
-这一张图很重要，因为随着计算资源规模扩大，系统需要处理的问题也发生变化。
-
-| 计算规模  | 主要系统问题     | 核心技术                  |
-| ----- | ---------- | --------------------- |
-| 单卡    | 算力、访存、显存容量 | Kernel、量化、算子融合        |
-| 多卡服务器 | 模型与状态分片    | TP、EP、P2P             |
-| 超节点   | 大规模紧耦合计算   | Scale-up、Wide-EP、拓扑感知 |
-| 千卡集群  | 模型服务与资源池组织 | PD、AF、DP、负载均衡         |
-| 万卡集群  | 全局训练吞吐与可靠性 | 多维并行、Scale-out、容错     |
-| 数据中心  | 多任务与异构资源协同 | 集群调度、弹性、能效、TCO        |
-
-这里的规模不是固定的使用边界。超节点可以用于训练，万卡集群也可以用于推理。表格表达的是不同规模下典型的系统关注点。
-
-**1.2 Scale-up 与 Scale-out**
-
-这两个概念需要在第一章提前建立，否则读者后续很难理解为什么大模型系统越来越强调超节点。
-
-![高带宽域内 Scale-up 与节点间 Scale-out](images/ScreenShot_2026-12-06_190443_473@2x.png)
-
-**Scale-up：纵向紧耦合扩展**
-
-扩大高带宽、低延迟互联域，支持紧耦合模型并行和高频通信。
-
-例如 NVLink、NVSwitch、超节点互联。
-
-**Scale-out：横向集群扩展**
-
-通过跨节点网络扩大计算规模，组织大量模型副本、分片和资源池。
-
-例如 InfiniBand、RoCE 等网络体系。
-
-现实中的 NVIDIA GB200 NVL72 将 72 张 GPU 连接在一个 NVLink 域内；华为 CloudMatrix384 则是另一种大规模超节点设计。这些体系结构都说明，紧耦合计算的边界已经从传统单服务器逐步扩展到更大的互联域。
-
-[image](https://www.google.com/s2/favicons?domain=https://www.nvidia.com\&sz=32)
-
-NVIDIA+1
-
-**超节点的意义不是单纯增加卡数，而是扩大能够高效执行紧耦合分布式计算的资源域。**
-
-其中第三小节需要重点扩充，因为当前大模型推理架构的变化，已经不仅是模型内部计算优化，而是整个分布式推理系统的重新组织。
-
-### 大模型计算抽象与数据流
-
-这一部分完整保留 V3.0 中的内容，并增加从模型计算图到物理集群执行图的映射。
-
-#### 保留 V3.0 的技术内容
-
-| 技术内容                           | 写作重点                                     |
-| ------------------------------ | ---------------------------------------- |
-| 统一模型计算表达                       | 输入、参数、状态与输出                              |
-| Graph、State、Loop、Control       | 统一描述不同计算范式                               |
-| Tensor、Token、Latent、State、Task | 不同层次的计算粒度                                |
-| Dense 与 MoE                    | 规则计算与条件计算                                |
-| 数据生命周期                         | Weight、Activation、Gradient、KV、Trajectory |
-| 计算动态性                          | 从规则计算到环境驱动计算                             |
-
-统一的模型计算表达保持不变：
-
-\\[ (y_t,s\_{t+1})=F\_\theta(x_t,s_t) \\]
-
-但是，这个表达只描述了模型的逻辑计算过程，并没有描述计算如何在万卡集群中执行。
-
-因此，在原有四元组的基础上，建议增加资源映射。
-
-\\[ \mathcal E=(\mathcal G,\mathcal S,\mathcal L,\mathcal C) \\]
-
-\\[ \mathcal X=\operatorname{Mapping}(\mathcal E,\mathcal R) \\]
-
-其中：
-
-- \\(\mathcal E\\)：逻辑计算过程。
-- \\(\mathcal R\\)：物理计算资源与互联拓扑。
-- \\(\mathcal X\\)：实际分布式执行过程。
-
-这里是 LLMSys 的教学抽象，不是行业标准数学定义。
-
-#### 从逻辑计算图到分布式执行图
-
-图 2：相同的逻辑模型计算图，可以通过不同的切分和设备映射方式形成完全不同的分布式执行图。
-
-![相同的逻辑模型计算图，可以通过不同的切分和设备映射方式形成完全不同的分布式执行图](images/ScreenShot_2026-12-06_190455_043@2x.png)
-
-这张图需要让读者理解一个非常重要的区别：
-
-**模型架构决定需要执行什么计算，分布式系统决定这些计算在哪里执行、如何交换数据以及如何协调执行顺序。**
-
-例如，同一个 LLMSys-500B-A40 模型，可以使用不同的 TP、EP、DP 组合，在传统八卡服务器、超节点和多机集群中部署。
-
-模型数学结构没有发生变化，但实际的通信路径、显存分布和执行效率完全不同。
-
-#### 从模型数据流到集群数据流
-
-V3.0 中的数据生命周期表，也应该进一步增加分布式系统的视角。
-
-| 数据类型             | 单模型计算行为 | 集群级计算行为                     |
-| ---------------- | ------- | --------------------------- |
-| Weight           | 读取、更新   | 参数分片、复制、同步                  |
-| Activation       | 生成、保存   | 跨设备传输、流水线传递                 |
-| Gradient         | 反向传播生成  | AllReduce、ReduceScatter     |
-| Optimizer State  | 更新模型参数  | 分片、聚合、Checkpoint            |
-| KV Cache         | 持续读取与追加 | 跨设备分布、迁移、共享                 |
-| Recurrent State  | 递归更新    | 状态分片、迁移                     |
-| Diffusion Latent | 迭代更新    | 时空切分、跨阶段传输                  |
-| Expert Token     | 路由与聚合   | All-to-All、Dispatch、Combine |
-| Trajectory       | 生成与消费   | 跨训练推理资源池传递                  |
-| Task State       | 更新与持久化  | 分布式任务恢复与迁移                  |
-
-建议将这张表作为全书理解集合通信、编译器、训练引擎和推理引擎的基础索引。
-
-### 大模型训练计算：从 Training Step 到万卡集群
-
-这一小节不能只停留在 Forward、Backward 和 Optimizer Update。
-
-应该让读者看到，**一次逻辑 Training Step 在万卡集群中究竟如何执行。**
-
-#### 保留单模型训练计算过程
-
-继续使用 V3.0 中的数学表达：
-
-\\[ \hat y=F\_{\theta_t}(x) \\]
-
-\\[ \mathcal L=\ell(\hat y,y) \\]
-
-\\[ g_t=\nabla\_{\theta_t}\mathcal L \\]
-
-\\[ \theta\_{t+1}=\operatorname{Optimizer}(\theta_t,g_t) \\]
-
-保留以下技术细节：
-
-| 计算环节                     | 核心数据                   | 系统需求      |
-| ------------------------ | ---------------------- | --------- |
-| Forward                  | Weight、Activation      | 大规模矩阵计算   |
-| Loss                     | Logits、Label           | 归约与学习目标计算 |
-| Backward                 | Activation、Gradient    | 激活读取与梯度计算 |
-| Gradient Synchronization | Gradient               | 分布式集合通信   |
-| Optimizer Update         | Weight、Optimizer State | 参数与状态更新   |
-
-继续保留 Dense 与 MoE 的实际激活参数和计算量对比，以及 FP8 Mixed Precision Training 的完整数据流。
-
-但接下来需要从单模型执行自然扩展到分布式集群。
-
-#### 万卡集群中的多维并行
-
-建议使用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 构造两个实际规模的教学部署方案。
-
-以 10,240 张NPU为例，假设集群由 80 个包含 128 张NPU的高速互联域组成。这里的 128 卡超节点是面向 2028 年的假想配置，不对应具体产品。
-
-图 3：万卡集群的假想教学配置。每个小方框代表一个 128 卡高速互联域。
-
-![万卡集群的假想教学配置。每个小方框代表一个 128 卡高速互联域](images/ScreenShot_2026-12-06_190507_736@2x.png)
-
-建议给出以下两套并行维度示例。
-
-| 并行维度                 | LLMSys-50B Dense | LLMSys-500B-A40 MoE |
-| -------------------- | ---------------- | ------------------- |
-| 集群设备总数               | 10,240           | 10,240              |
-| Tensor Parallelism   | 8                | 8                   |
-| Pipeline Parallelism | 2                | 4                   |
-| Context Parallelism  | 2                | 2                   |
-| Data Parallelism     | 320              | 160                 |
-| Expert Parallelism   | 不适用              | 16                  |
-| 总设备数校验               | 8×2×2×320        | 8×4×2×160           |
-
-这里假设 MoE 的 EP=16 划分于 DP 域内部，而不是一个独立乘入总卡数的维度。因此：
-
-\\[ N\_{\mathrm{device}} =N\_{\mathrm{TP}}N\_{\mathrm{PP}}N\_{\mathrm{CP}}N\_{\mathrm{DP}} \\]
-
-MoE 的专家数据并行度在该假设下为：
-
-\\[ N\_{\mathrm{EDP}}=\frac{160}{16}=10 \\]
-
-这是一个用于解释并行组织的示例，并不是已经验证过的最优训练配置。最终还需要结合 1.6 的层数、专家数、隐藏维度、硬件显存与框架并行约束校验。
-
-#### 并行策略与硬件拓扑映射
-
-万卡集群并不是一个完全均匀的计算资源池。
-
-不同设备之间具有不同的互联带宽、延迟和网络竞争关系。因此，逻辑并行策略需要匹配实际硬件拓扑。
-
-图 4：拓扑感知的并行映射。高频通信通常优先放置在高速互联域内，但具体映射取决于模型与硬件。
-
-![拓扑感知的并行映射。高频通信通常优先放置在高速互联域内，但具体映射取决于模型与硬件](images/ScreenShot_2026-12-06_190517_591@2x.png)
-
-| 并行方式        | 典型通信                    | 拓扑映射关注点      |
-| ----------- | ----------------------- | ------------ |
-| TP          | AllReduce、AllGather     | 高频通信，优先高速互联域 |
-| EP          | All-to-All              | 专家分布、带宽与负载均衡 |
-| PP          | P2P                     | 相邻阶段通信与流水线   |
-| DP          | AllReduce、ReduceScatter | 跨副本带宽与通信重叠   |
-| CP          | P2P、AllGather 等         | 长序列数据交换      |
-| FSDP / ZeRO | AllGather、ReduceScatter | 参数聚合与状态分片    |
-
-这正是超节点的重要应用价值之一。
-
-高速互联域扩大之后，原本需要跨服务器通信的部分 TP、EP 或 CP，可以尽量在域内完成，从而改变模型的最优并行策略。
-
-现实案例可以使用 Meta 2026 年公开的 Prometheus 超级集群工程实践。其技术文章明确讨论了模型副本内部与副本之间不同的网络通信需求，并介绍了建筑级 20,736 GPU 网络以及更大规模集群的网络组织。
-
-[image](https://www.google.com/s2/favicons?domain=https://engineering.fb.com\&sz=32)
-
-Engineering at Meta
-
-#### 万卡训练中的实际执行过程
-
-Forward
-
-Backward
-
-Communication
-
-图 5：流水线训练与通信重叠概念图。表达多阶段训练组织，不代表特定框架的精确调度时间表。
-
-![流水线训练与通信重叠概念图。表达多阶段训练组织，不代表特定框架的精确调度时间表](images/ScreenShot_2026-12-06_190526_411@2x.png)
-
-在这个计算过程中，需要逐步解释万卡训练产生的额外系统问题：
-
-| 系统问题                   | 具体原因               | 典型解决方向                |
-| ---------------------- | ------------------ | --------------------- |
-| Pipeline Bubble        | 不同阶段计算存在依赖         | Microbatch、流水线调度      |
-| Communication Overhead | 跨设备传输大量数据          | Collective 优化、Overlap |
-| Expert Imbalance       | Token 动态路由导致专家负载差异 | Load Balance、专家放置     |
-| Straggler              | 个别设备或节点执行缓慢        | 性能诊断、负载协调             |
-| Input Starvation       | 数据生产速度不足           | 分布式数据加载、预取            |
-| Memory Fragmentation   | 动态分配及中间状态复杂        | 内存规划与复用               |
-| Network Congestion     | 多种通信同时竞争网络         | 拓扑映射、拥塞控制             |
-| Hardware Failure       | 大规模设备故障累积          | Checkpoint、自动恢复       |
-| Checkpoint Storm       | 大量设备同时读写存储         | 异步、分布式 Checkpoint     |
-
-这样才真正体现万卡训练系统的复杂性。
-
-#### 万卡训练的可靠性与有效计算
-
-这是之前几个版本都没有充分涉及的内容。
-
-大规模训练不再只是追求单卡 MFU，也要考虑整个训练任务能否长期持续运行。
-
-假设单个设备平均故障间隔为 \\(M\\)，有 \\(N\\) 个独立设备，并假设任一设备故障都会中断整个任务，则集群的平均中断间隔可以粗略表示为：
-
-\\[ M\_{\mathrm{cluster}}\approx\frac{M}{N} \\]
-
-这个模型虽然非常简化，但可以帮助读者建立规模与可靠性的关系。
-
-#### 集群规模与故障中断仿真
-
-![计算设备规模、故障间隔和 Checkpoint 回滚损失仿真](images/ScreenShot_2026-12-06_190535_899@2x.png)
-
-教学仿真：假设设备故障独立、故障率恒定、任一设备故障均导致任务中断、故障发生时刻相对 Checkpoint 均匀分布。忽略修复时间及 Checkpoint 写入开销，不代表实际设备故障统计。
-
-这个仿真非常适合放在第一章，因为它能直观说明为什么规模越大，可靠性越重要。
-
-真实工程案例推荐 MegaScale。该系统在 12,288 张 GPU 上进行 175B 模型训练，报告了 55.2% 的 MFU，并重点讨论全栈性能优化、稳定性与万卡集群运行经验。
-
-[image](https://www.google.com/s2/favicons?domain=https://www.usenix.org\&sz=32)
-
-USENIX
-
-也可以增加 2026 年微软 Azure 的 MLPerf Training 案例：使用 8,192 张 GB200 GPU 进行 Llama 3.1 405B 的 NVFP4 基准训练，重点参考其拓扑感知映射，而不是将基准训练时间等同于完整预训练周期。
-
-[image](https://www.google.com/s2/favicons?domain=https://techcommunity.microsoft.com\&sz=32)
-
-Microsoft Community Hub
-
-#### FP8 混合精度与万卡训练
-
-V3.0 的 FP8 内容保留，但应进一步扩展到分布式场景。
-
-除了单设备的 FP8 GEMM，还需要考虑：
-
-- 分布式训练中的 Quantization Scale 管理。
-- FP8 Activation 与高精度梯度的存储和传输。
-- 低精度专家 Dispatch / Combine。
-- 计算精度、通信精度和参数更新精度之间的区别。
-- 不同设备之间的数值一致性与训练稳定性。
-- MXFP8、MXFP4、NVFP4 等低精度训练技术的发展。
-
-不能因为使用 FP8 计算，就假定所有集群通信的数据量都自动减半。不同 Collective 使用什么数据格式，仍然需要由训练框架、模型和硬件决定。
-
-### 大模型生成与推理计算：超节点与千卡推理
-
-这是 V4.0 最需要强化的内容。
-
-在 V3.0 中已经讲解了不同模型如何执行生成计算，但还需要解释：当数千、数万甚至更多并发请求同时进入推理集群时，系统如何组织这些计算。
-
-#### 保留原有模型计算技术
-
-原有技术内容不删除。
-
-| 计算模式                      | 保留的技术细节                          | 新增集群级视角       |
-| ------------------------- | -------------------------------- | ------------- |
-| 自回归生成                     | Prefill、Decode、KV Cache          | PD 资源池、分布式 KV |
-| 递归状态计算                    | Linear Attention、Recurrent State | 状态迁移与混合缓存     |
-| Diffusion / Flow Matching | Latent、Denoising Step            | DiT 资源池、时空并行  |
-| 世界模型                      | Observation、Action、State         | 交互式推理、实时控制    |
-| 多模态生成                     | Encoder、Backbone、Decoder         | EPD、跨阶段流水线    |
-| Test-Time Scaling         | Reasoning、Search、Verification    | 动态预算、多模型服务调度  |
-
-数学表达、张量形状与 V3.0 的数据流图也应该完整保留。
-
-例如自回归 Prefill 与 Decode：
-
-\\[ X\_{\mathrm{prefill}}\in\mathbb R^{B\times L\times d} \\]
-
-\\[ X\_{\mathrm{decode}}\in\mathbb R^{B\times1\times d} \\]
-
-视频 Diffusion 的 Latent：
-
-\\[ z_k\in\mathbb R^{B\times T'\times H'\times W'\times C} \\]
-
-但是讲完这些计算形状之后，需要将它们映射到不同的集群资源上。
+上述生成机制决定了各类工作负载要保留的状态。集群再根据请求规模和数据依赖组织模型副本、缓存与阶段资源池。
 
 #### 超节点推理与 Wide Expert Parallelism
 
 对于大规模 MoE 模型，超节点最典型的推理应用之一就是 Wide-EP。
 
-以 LLMSys-500B-A40 为例，其理想 FP8 权重存储约为：
+以 LLMSys-500B-A40 的近似 Backbone 参数量为例，其理想 FP8 权重存储约为：
 
 \\[ M\_{\mathrm{weights}}=500\times10^9\times1 =500\ \mathrm{GB} \\]
 
@@ -1139,7 +675,7 @@ FP4 理想权重存储约为 250 GB。
 
 虽然在拥有大容量 HBM 的设备上，模型可以使用相对少量的卡实现存储，但**能够放下模型，与能够高效服务大规模并发请求，是完全不同的两个问题。**
 
-图 6：Wide-EP 计算示意。将专家计算分布到更大的高速互联域内，多路 Token 通过路由共享专家资源。
+图 19：Wide-EP 计算示意。将专家计算分布到更大的高速互联域内，多路 Token 通过路由共享专家资源。
 
 ![Wide-EP 计算示意。将专家计算分布到更大的高速互联域内，多路 Token 通过路由共享专家资源](images/ScreenShot_2026-12-06_190548_243@2x.png)
 
@@ -1167,7 +703,7 @@ NVIDIA Technical Blog
 
 PD Disaggregation 将 Prefill 和 Decode 分配到不同的计算资源池。
 
-图 7：PD 分离。以生成阶段为边界进行资源解耦，主要跨池传输 KV Cache 或其他生成状态。
+图 20：PD 分离。以生成阶段为边界进行资源解耦，主要跨池传输 KV Cache 或其他生成状态。
 
 ![PD 分离。以生成阶段为边界进行资源解耦，主要跨池传输 KV Cache 或其他生成状态](images/ScreenShot_2026-12-06_190558_199@2x.png)
 
@@ -1196,7 +732,7 @@ PD 分离需要解决：
 
 #### AF 分离：模型层内部的算子级解耦
 
-**AF Disaggregation（Attention–FFN Disaggregation，简称 AFD）应该是 V4.0 的重要新增内容。**
+AF 分离（Attention–FFN Disaggregation，简称 AFD）以 Transformer 层内的计算组件为部署边界。
 
 AF 与 PD 有本质区别。
 
@@ -1210,7 +746,7 @@ PD 分离的是一次生成请求中的不同阶段；AF 分离的是 Transforme
 | Expert FFN | Expert GEMM              | 专家权重     | 稀疏计算、Token 聚合 |
 | Router     | Top-K Routing            | 路由结果     | 动态负载分布        |
 
-图 8：AF 分离的基本计算架构。Attention 资源池与专家资源池可以独立配置，但需要进行频繁的层间激活传输。
+图 21：AF 分离的基本计算架构。Attention 资源池与专家资源池可以独立配置，但需要进行频繁的层间激活传输。
 
 ![AF 分离的基本计算架构。Attention 资源池与专家资源池可以独立配置，但需要进行频繁的层间激活传输](images/ScreenShot_2026-12-06_190608_341@2x.png)
 
@@ -1263,7 +799,7 @@ arXiv+1
 
 将前面的多模态生成和集群资源组织结合起来。
 
-图 9：多模态推理中的 EPD、PD、AF 与媒体生成阶段组合部署示意。不同任务可以只经过其中部分资源池，并非必须经过全部组件。
+图 22：多模态推理中的 EPD、PD、AF 与媒体生成阶段组合部署示意。不同任务可以只经过其中部分资源池，并非必须经过全部组件。
 
 ![多模态推理中的 EPD、PD、AF 与媒体生成阶段组合部署示意。不同任务可以只经过其中部分资源池，并非必须经过全部组件](images/ScreenShot_2026-12-06_190620_008@2x.png)
 
@@ -1285,13 +821,13 @@ arXiv+1
 
 **大模型推理正从模型实例级部署，扩展到阶段级、算子级和任务级资源组织。**
 
-#### 千卡推理集群的实际部署案例
+#### 千卡推理集群的教学部署案例
 
 建议使用 LLMSys-500B-A40，设计一套 1,024 卡推理集群的假想参考架构。
 
 假设整个集群由 8 个 128 卡高速互联域组成。
 
-图 10：假想千卡推理集群。Prefill 使用独立超节点，Decode 超节点内部可以进一步采用 AF 与 Wide-EP 组合。
+图 23：假想千卡推理集群。Prefill 使用独立超节点，Decode 超节点内部可以进一步采用 AF 与 Wide-EP 组合。
 
 ![假想千卡推理集群。Prefill 使用独立超节点，Decode 超节点内部可以进一步采用 AF 与 Wide-EP 组合](images/ScreenShot_2026-12-06_190630_163@2x.png)
 
@@ -1307,10 +843,6 @@ arXiv+1
 在这个教学配置中，每个 Decode 超节点内部包含 32 张 Attention 卡与 96 张 FFN 卡。
 
 这里特别需要说明，这是一种用来讲解资源组织的假想配置，而不是根据实际吞吐、延迟和模型专家数求解出来的最优比例。实际部署可能选择完全不进行 AF 分离，或者采用不同比例和专家复制策略。
-
-#### 千卡推理资源配比仿真
-
-这一部分很适合做成可交互的集群架构图。读者调整 P:D 和 A:F 的比例，直接观察资源池结构和简化吞吐瓶颈的变化。
 
 #### 1,024 卡 PD + AF 推理集群仿真
 
@@ -1328,7 +860,7 @@ arXiv+1
 
 #### Test-Time Scaling 与集群级推理计算
 
-保留 V3.0 中串行推理扩展、并行推理扩展、Verification、Early Exit 和 Recurrent Depth 等技术。
+前面的串行推理、候选分支和验证会进一步改变请求在集群中占用的资源。
 
 但需要进一步说明：大规模在线推理中，Test-Time Scaling 会使传统的请求调度变成动态计算预算管理。
 
@@ -1348,13 +880,15 @@ arXiv+1
 
 这也为后续 Agentic Infra 的任务级调度做了铺垫。
 
-### 训练与推理融合计算：大规模 RL 集群
+### 训练与推理融合计算
 
-V3.0 已经讲清了 RL 的数据闭环和权重闭环。
+#### 从离线数据学习到在线反馈学习
 
-V4.0 需要将这些逻辑计算组件进一步映射为一个实际的大规模训练推理集群。
+传统监督训练使用预先准备好的训练样本：
 
-#### 保留 Rollout、Reward 与 Policy Update
+\\[ \mathcal D\rightarrow\operatorname{Training} \\]
+
+而强化学习和部分在线蒸馏过程，模型生成本身就参与训练数据的生产。
 
 \\[ \mathcal D_t= \operatorname{Rollout}(\pi\_{\theta_t},\mathcal P) \\]
 
@@ -1362,20 +896,81 @@ V4.0 需要将这些逻辑计算组件进一步映射为一个实际的大规模
 
 \\[ \theta\_{t+1}= \operatorname{Update}(\theta_t,\mathcal D_t,\mathcal R_t) \\]
 
-继续保留：
+这里不需要展开 GRPO 或 PPO 的具体数学推导，而是让读者理解训练系统为何开始包含推理引擎、奖励系统与环境执行系统。
 
-| 计算组件              | 工作负载                    |
-| ----------------- | ----------------------- |
-| Actor / Policy    | 模型生成                    |
-| Rollout Engine    | 大规模并发采样                 |
-| Reward Model      | 模型评分                    |
-| Verifier          | 程序、规则或模型验证              |
-| Reference Model   | 参考策略概率计算                |
-| Critic            | 价值估计                    |
-| Trainer           | Forward、Backward、Update |
-| Trajectory Buffer | 轨迹生产与消费                 |
+#### Rollout、Reward 与 Policy Update
 
-Reference Model 与 Critic 按具体算法选择，不是所有 RL 系统的必需组件。
+图 24：训练推理融合计算的数据闭环与权重闭环。两个逻辑资源池可以独立部署，也可以共享硬件。
+
+![训练推理融合计算的数据闭环与权重闭环。两个逻辑资源池可以独立部署，也可以共享硬件](images/ScreenShot_2026-12-06_153737_937@2x.png)
+
+建议区分两个闭环。
+
+| 闭环   | 传输内容                                    | 核心系统问题      |
+| ---- | --------------------------------------- | ----------- |
+| 数据闭环 | Token、Log Probability、Reward、Trajectory | 轨迹生产消费、数据版本 |
+| 权重闭环 | Policy Weight、Weight Version            | 权重同步、策略一致性  |
+
+在一个完整的 RL 计算系统中，还可能存在 Reward Model、Reference Model、Critic、Verifier 等计算组件，具体组成取决于学习算法。
+
+| 计算组件            | 主要工作负载                  |
+| --------------- | ----------------------- |
+| Actor / Policy  | 自回归或其他生成计算              |
+| Rollout Engine  | 大规模并发采样                 |
+| Reward Model    | 前向评分计算                  |
+| Verifier        | 规则、程序、模型或环境验证           |
+| Reference Model | 参考策略概率计算，按算法需要          |
+| Critic          | 价值估计，按算法需要              |
+| Trainer         | Forward、Backward、Update |
+| Trajectory Buffer | 缓存轨迹，衔接采样与训练消费 |
+
+#### 同步 RL 与异步 RL
+
+同步执行的主要问题是 Rollout 过程的生成长度、工具调用和环境响应时间往往不一致，容易造成资源等待。
+
+异步执行则允许轨迹生成与参数学习重叠，但引入策略版本滞后。
+
+#### 同步与异步训练推理执行仿真
+
+图 25：理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark。
+
+![理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark](images/ScreenShot_2026-12-06_153759_027@2x.png)
+
+进一步引入策略版本的概念：
+
+\\[ \Delta v=v\_{\mathrm{trainer}}-v\_{\mathrm{rollout}} \\]
+
+当 Rollout 所使用的模型权重与当前训练权重存在版本差异时，需要考虑轨迹有效性、Off-policy 偏差、版本控制以及训练稳定性。
+
+NeMo RL 的 Async GRPO 已经支持轨迹生成与策略训练并发执行；其 Single-Controller 架构也提供了独立生成与训练循环、共享数据传输和权重版本协调机制。
+
+[image](https://www.google.com/s2/favicons?domain=https://docs.nvidia.com\&sz=32)
+
+NeMo-RL+2
+
+这是非常适合本节的真实工程案例，因为它直接证明训练推理融合不仅是学习算法变化，更是系统计算组织方式的变化。
+
+#### 训练推理融合的资源组织
+
+建议介绍三种典型部署模式。
+
+**资源共享**
+
+同一资源池分时或混合使用。
+
+**独立资源池**
+
+资源隔离，支持阶段并发。
+
+**异构资源池**
+
+按计算特征匹配不同硬件。
+
+![训练与生成共享、独占及异构资源池的对比](images/ScreenShot_2026-12-06_153818_414@2x.png)
+
+最后引出在线蒸馏、Reasoning RL、Agentic RL、Environment Scaling 等技术带来的资源协同问题。
+
+不需要在本节介绍具体的 RL Framework 实现和并行策略，而是讲清为什么会形成新的 RL Infra。
 
 #### 万卡 RL 集群的资源组织
 
@@ -1383,7 +978,7 @@ Reference Model 与 Critic 按具体算法选择，不是所有 RL 系统的必�
 
 与预训练不同，大规模 RL 集群可能不再是一个统一执行 Forward 和 Backward 的资源池，而是由不同工作负载构成。
 
-图 11：万卡 RL 集群的假想资源组织。GPU 数量用于说明资源池划分，不代表推荐的实际配比；CPU 和环境资源单独配置。
+图 26：万卡 RL 集群的假想资源组织。GPU 数量用于说明资源池划分，不代表推荐的实际配比；CPU 和环境资源单独配置。
 
 ![万卡 RL 集群的假想资源组织。GPU 数量用于说明资源池划分，不代表推荐的实际配比；CPU 和环境资源单独配置](images/ScreenShot_2026-12-06_190706_465@2x.png)
 
@@ -1403,11 +998,11 @@ Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用
 
 #### 大规模 RL 的权重同步
 
-对于 LLMSys-500B-A40，假设需要同步整个模型的 BF16 权重，则逻辑数据规模约为：
+以 LLMSys-500B-A40 的近似 Backbone 权重为例，假设本次同步的载荷仅包含 BF16 Backbone，则逻辑数据规模约为：
 
 \\[ V\_{\mathrm{weight}} =500\times10^9\times2 =1\ \mathrm{TB} \\]
 
-若同步的是完整 FP8 权重，则理想载荷为 500 GB。
+同一 Backbone 采用理想 FP8 存储时约为 500 GB。若还需同步 N-gram 表，按其实际格式另计。
 
 这里的逻辑数据规模不是实际网络总流量，也不代表全部权重都必须经过一个网络瓶颈。实际流量取决于模型分片、复制数量、同步算法、量化转换和增量更新方式。
 
@@ -1422,11 +1017,9 @@ Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用
 | Environment Scaling  | 环境执行资源不足             |
 | Resource Rebalancing | 不同训练阶段的负载比例变化        |
 
-#### 同步与异步 RL 的集群级资源仿真
-
-原有 V3.0 的时间轴仿真保留，并增加可调节的资源池规模。
-
 #### 万卡 RL 资源分配与流水线仿真
+
+在前面的同步与异步时间轴之上增加资源池规模变量。
 
 固定 1,024 卡 Reward 资源池，其余 9,216 卡在 Rollout 和 Training 之间分配。
 
@@ -1436,11 +1029,13 @@ Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用
 
 这样，就不再是简单地介绍 Async RL，而是能够解释为什么大规模 RL 系统需要动态平衡训练与生成资源。
 
-### 任务计算与基础设施：数据中心级 Agentic Infra
+### 任务计算与基础设施
 
-#### 保留 Agent 计算原理
+#### 从模型计算到任务计算
 
-继续保留 V3.0 的 Agent 计算闭环：
+传统推理请求往往围绕一次模型生成展开，而 Agent 任务可能包含多次模型调用、工具执行、环境反馈以及任务状态维护。
+
+可以统一表示为：
 
 \\[ a_t=\pi\_\theta(o_t,m_t,g) \\]
 
@@ -1448,13 +1043,73 @@ Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用
 
 \\[ m\_{t+1}=\operatorname{Update}(m_t,o\_{t+1},a_t) \\]
 
-以及代码修复案例、动态任务图、Harness、Sandbox、Session 和 Memory 等技术内容。
+其中 \\(g\\) 表示任务目标，\\(m_t\\) 表示当前任务上下文与记忆。
 
-但是，不能只讨论一个 Agent 如何完成任务，还需要讨论一个数据中心如何同时运行大量 Agent 任务。
+Agent 计算具有动态分支、循环、反馈和不确定执行长度。它的完整运行轨迹可以展开为计算任务 DAG，但其控制流程本身可能包含循环。
+
+#### 使用真实任务理解 Agent 计算
+
+以代码修复 Agent 为例，跟踪模型、工具与测试反馈之间的依赖。
+
+例如，用户提出：
+
+> 找出代码库中导致模型推理显存持续增长的问题，修复并运行测试，确认修改有效。
+
+这个任务不是单次模型推理，而是一组相互依赖的计算过程。
+
+#### 代码修复 Agent 动态任务图
+
+图 27：简化的动态任务图。调整反馈和重试次数，观察计算路径的变化。假设最终一次测试通过，不是实际 Agent 运行记录。
+
+![简化的动态任务图。调整反馈和重试次数，观察计算路径的变化。假设最终一次测试通过，不是实际 Agent 运行记录](images/ScreenShot_2026-12-06_153837_884@2x.png)
+
+结合这个例子说明任务计算与模型计算的差异。
+
+| 执行步骤    | 计算负载             | 主要资源        |
+| ------- | ---------------- | ----------- |
+| 理解任务    | Prefill          | GPU / NPU   |
+| 分析和制定计划 | Reasoning Decode | GPU / NPU   |
+| 搜索代码    | 文件检索             | CPU、存储      |
+| 修改代码    | 模型生成、文件写入        | GPU、CPU     |
+| 编译与测试   | 外部程序             | CPU、Sandbox |
+| 根据反馈修正  | 上下文更新、再次推理       | GPU / NPU   |
+| 保存状态与结果 | 状态持久化            | 数据库、存储      |
+
+这里的核心不是介绍代码 Agent，而是利用这个容易理解的例子，说明为什么一个 Agent 系统的计算资源不再局限于 GPU，为什么执行路径也不能完全在启动时确定。
+
+#### Agent Harness 与任务状态管理
+
+在上述案例的基础上，再引出原始大纲中的 Agent Harness、Sandbox、Gateway 和 Observability。
+
+图 28：Agent 任务级计算架构。模型调用、工具调用、任务状态和环境反馈由 Harness 组织管理。
+
+![Agent 任务级计算架构。模型调用、工具调用、任务状态和环境反馈由 Harness 组织管理](images/ScreenShot_2026-12-06_153857_356@2x.png)
+
+| 基础设施组件                | 解决的问题           |
+| --------------------- | --------------- |
+| Agent Harness         | 组织任务计算循环与模型工具调用 |
+| Sandbox               | 隔离外部程序执行与环境操作   |
+| Session               | 维护跨模型调用的任务会话    |
+| Memory                | 保存与检索任务相关信息     |
+| Model Gateway         | 模型选择、路由与调用管理    |
+| Tool Gateway          | 工具访问、权限和执行接口    |
+| Task Scheduler        | 并发任务、依赖与资源调度    |
+| Observability         | 跨模型和工具调用的 Trace |
+| Checkpoint / Recovery | 任务中断恢复与进度保存     |
+
+真实技术案例建议选用 Anthropic 的长任务 Agent Harness。
+
+其公开工程实践通过初始化 Agent、持续执行的 Coding Agent、进度记录和跨上下文恢复来支持长周期任务；后续 Harness 研究还讨论了更复杂编排带来的额外 Token 开销和延迟。
+
+[image](https://www.google.com/s2/favicons?domain=https://www.anthropic.com\&sz=32)
+
+Anthropic+1
+
+这些实践能够直接支撑本节的核心观点：Agent 的能力不仅取决于模型，也取决于任务计算如何被组织。
 
 #### 大规模 Agent 的异构计算资源
 
-图 12：数据中心级 Agentic Infra。多个任务共同使用模型、媒体生成、Sandbox、存储和外部环境资源池。
+图 29：数据中心级 Agentic Infra。多个任务共同使用模型、媒体生成、Sandbox、存储和外部环境资源池。
 
 ![数据中心级 Agentic Infra。多个任务共同使用模型、媒体生成、Sandbox、存储和外部环境资源池](images/ScreenShot_2026-12-06_190730_207@2x.png)
 
@@ -1485,7 +1140,7 @@ Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需�
 
 例如，用户要求生成一段 30 秒的视频，并根据视频内容进行分析、修改和重新生成。
 
-图 13：多模态 Agent 在不同计算资源池之间形成动态任务流水线。
+图 30：多模态 Agent 在不同计算资源池之间形成动态任务流水线。
 
 ![多模态 Agent 在不同计算资源池之间形成动态任务流水线](images/ScreenShot_2026-12-06_190741_855@2x.png)
 
@@ -1493,139 +1148,126 @@ Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需�
 
 最终，读者会看到未来大模型系统面对的并不是一种统一的 GPU 工作负载，而是一组计算特征差异很大的工作负载的组合。
 
-### 最终统一的大模型计算基础设施
+### 本节小结
 
-这一张图应该作为全节最后的核心总结图，也是 LLMSys 后续各篇章的系统架构索引。
+#### 统一的大模型计算基础设施
 
-图 14：统一大模型计算基础设施。上层计算范式复用共同的软件和硬件底座，通过不同的并行策略、资源池及解耦方式完成不同计算目标。
+四类基础设施共享训练、推理与通用计算资源。Agentic Infra 组织任务执行，RL Infra 组织反馈学习并可调用 Agent 执行系统生成轨迹。
+
+图 31：四种基础设施的逻辑关系。Agentic Infra 和 RL Infra 分别组织任务执行与反馈学习，并复用底层训练、推理和通用计算资源。
+
+![统一大模型计算基础设施。Agentic Infra 和 RL Infra 分别组织任务执行与反馈学习，并复用底层训练、推理和通用计算资源](images/ScreenShot_2026-12-06_153937_646@2x.png)
+
+图 32：四种基础设施的资源组织。上层计算范式复用共同的软件和硬件底座，通过不同的并行策略、资源池及解耦方式完成不同计算目标。
 
 ![统一大模型计算基础设施。上层计算范式复用共同的软件和硬件底座，通过不同的并行策略、资源池及解耦方式完成不同计算目标](images/ScreenShot_2026-12-06_190752_198@2x.png)
 
-#### 四种 Infra 的统一系统对比
+| 比较维度 | Training Infra | Inference Infra | RL Infra | Agentic Infra |
+| ------ | ------------------ | ------------------- | ------------------------- | ------------------- |
+| 计算目标 | 学习模型参数 | 生成与预测 | 反馈驱动学习 | 完成任务 |
+| 基本计算单元 | Training Step | Request / Stage | Rollout / Update | Task |
+| 计算拓扑 | 前反向计算图 | 序列、迭代、流水线 | 生产消费闭环 | 动态任务图 |
+| 核心状态 | Gradient、Optimizer | KV、Latent、State | Trajectory、Policy Version | Context、Memory |
+| 计算控制 | Batch、训练计划 | 采样、预算、终止 | 奖励、策略更新 | 目标、环境反馈 |
+| 权重变化 | 持续更新 | 通常固定 | 多版本更新 | 通常固定 |
+| 典型规模案例 | 万卡 | 超节点、千卡 | 千卡、万卡 | 数据中心资源池 |
+| 资源组织 | 集群多维并行 | 模型副本、专家并行、解耦资源池 | 训练、推理、奖励与环境资源协同 | 异构任务资源池 |
+| 域内紧耦合执行 | TP、EP、CP 等 | Wide-EP、AF 等 | 训练或生成模型的域内执行 | 底层模型服务 |
+| 跨域资源协同 | DP、PP 等 | 模型副本、资源池协同 | 权重与轨迹交换 | 跨服务任务执行 |
+| 调度对象 | Step、Microbatch | Request、Token、Stage | Rollout、Update | Task、Action、Session |
+| 主要瓶颈 | 算力、显存、通信、可靠性 | 计算、访存、排队、通信 | 负载不均、等待、策略滞后 | 工具等待、任务依赖 |
+| 优化目标 | Time to Quality | SLO 下的吞吐与成本 | 有效学习效率 | 任务成功率与成本 |
 
-| 比较维度      | Training           | Inference     | RL                | Agentic             |
-| --------- | ------------------ | ------------- | ----------------- | ------------------- |
-| 核心目标      | 学习参数               | 生成预测          | 反馈学习              | 完成任务                |
-| 计算粒度      | Training Step      | Token / Stage | Rollout / Update  | Task                |
-| 典型规模案例    | 万卡                 | 超节点、千卡        | 千卡、万卡             | 数据中心资源池             |
-| 核心状态      | Gradient、Optimizer | KV、Latent     | Trajectory、Policy | Context、Memory      |
-| 计算拓扑      | 分布式前反向             | 迭代、流水线        | 生产消费闭环            | 动态任务图               |
-| 资源组织      | 多维并行               | DP、EP、PD、AF   | 训练推理协同            | 异构资源编排              |
-| Scale-up  | TP、EP、CP           | Wide-EP、AF    | 模型执行              | 底层模型服务              |
-| Scale-out | DP、PP 等            | 副本、资源池        | 权重与轨迹交换           | 跨服务任务执行             |
-| 关键瓶颈      | 通信、算力、可靠性          | 访存、排队、通信      | 负载不均、版本滞后         | 外部等待、任务依赖           |
-| 优化目标      | Time to Quality    | SLO 下吞吐与成本    | 有效学习效率            | Task Success / Cost |
+#### 全节统一数学认知
+
+正文虽然会介绍多种计算范式，但是数学表达不宜过多。建议通过下面一张表，将所有计算过程放回统一的 Graph、State、Loop、Control 抽象。
+
+| 计算范式           | Graph   | State             | Loop              | Control |
+| -------------- | ------- | ----------------- | ----------------- | ------- |
+| Dense Training | 前反向计算图  | Weight、Gradient   | Training Step     | 训练计划    |
+| MoE Training   | 条件专家计算  | Expert、Gradient   | Training Step     | Router  |
+| Autoregressive | 自回归计算图  | KV Cache          | Decode            | EOS     |
+| Recurrent      | 递归计算图   | Recurrent State   | State Update      | 序列推进    |
+| Diffusion      | 迭代生成计算图 | Latent            | Sampling          | 采样计划    |
+| World Model    | 状态预测计算图 | World State       | Prediction        | 预测跨度    |
+| Reasoning      | 动态分支计算图 | Context、Candidate | Search / Revision | 计算预算    |
+| RL             | 训练推理耦合图 | Trajectory、Policy | Rollout-Update    | 奖励反馈    |
+| Agent          | 动态任务图   | Task State、Memory | Agent Loop        | 环境反馈    |
+
+其价值在于后续介绍新的模型、新的推理框架、新的 Agent 架构时，不需要重新发明一套系统分析方法。
+
+从逻辑模型计算、分布式执行到数据中心级任务计算，统一理解不同大模型计算范式中的计算图、数据流、状态生命周期、执行循环、通信依赖与资源组织。建立从单设备、超节点、千卡集群到万卡集群的大模型计算认知，为后续性能建模、硬件设计、编译优化、分布式训练、推理引擎与 Agentic Infra 奠定基础。
+
+### 贯穿模型的定量仿真
+
+保留两个轻量算例，用于比较参考模型的计算负载和 Agent 任务的时延构成。
+
+#### 仿真 A：参数容量与激活计算的差异
+
+![Dense 与 MoE 的参数存储与单 Token 参数相关计算](images/ScreenShot_2026-12-06_190350_506@2x.png)
+
+只计算理想权重容量和近似参数相关 FLOPs，不包含完整 Attention、量化元数据、训练状态等开销。
+
+#### 仿真 B：模型推理与任务计算的差异
+
+![模型推理与工具执行的任务时延分解](images/ScreenShot_2026-12-06_190402_464@2x.png)
+
+假设串行执行，每次模型调用具有固定 0.5 秒非 Decode 开销，不计并发、排队和动态上下文变化。
+
+两例在本节用于解释计算范式的差异。完整性能模型见 1.4，参考模型规格见 1.5。
 
 ### 图示与仿真整体规划
 
-V4.0 应该避免仅仅增加更多的图，而是增加更有系统价值的图。
+保留两类视角的候选图和仿真。正文优先考虑 P0，可组合呈现模型数据流与对应的集群映射。
 
-| 图示与仿真                    | 优先级 | 建议表现形式     |
-| ------------------------ | --- | ---------- |
-| 从 Tensor 到 Task 的计算抽象    | P0  | 层级架构图      |
-| 规则到环境驱动计算                | P0  | 计算动态性演进图   |
-| 单卡到万卡集群                  | P0  | 物理资源层次图    |
-| Scale-up 与 Scale-out     | P0  | 互联拓扑对比图    |
-| Dense / MoE 动态计算         | P1  | 交互式路由图     |
-| 数据生命周期                   | P0  | 动态时间轴      |
-| Training Step 与 FP8      | P0  | 计算数据流图     |
-| 万卡多维并行                   | P0  | 集群映射图      |
-| 集群规模与可靠性                 | P1  | 可调参数曲线     |
-| AR、Diffusion、World Model | P0  | 多种计算过程对比图  |
-| KV / Recurrent State     | P1  | 状态变化仿真     |
-| 超节点 Wide-EP              | P0  | 专家部署拓扑图    |
-| PD、AF 分离                 | P0  | 资源池与数据流对比  |
-| 千卡推理资源配比                 | P0  | 动态集群图与吞吐曲线 |
-| Test-Time Scaling        | P0  | 串行、并行计算图   |
-| RL 数据与权重闭环               | P0  | 双向数据流图     |
-| 万卡 RL 资源池                | P0  | 异构集群架构图    |
-| 同步与异步 RL                 | P0  | 交互式流水线仿真   |
-| Agent 动态任务               | P1  | 动态 DAG     |
-| 统一大模型 Infra              | P0  | 全书系统架构图    |
+| 图示与仿真 | 优先级 | 主要作用 |
+| --- | --- | --- |
+| 计算抽象层级 | P0 | 建立全局系统认知 |
+| 计算动态性演进 | P0 | 建立技术主线 |
+| 统一模型计算数据流 | P0 | 建立数学认知 |
+| Dense 与 MoE 动态路由 | P1 | 解释条件计算 |
+| 数据生命周期 | P0 | 理解存储与状态 |
+| Training Step | P0 | 理解训练数据流 |
+| FP8 混合精度数据流 | P1 | 理解精度分工 |
+| Prefill / Decode | P0 | 理解自回归计算 |
+| KV Cache / Recurrent State | P1 | 理解状态机制差异 |
+| Diffusion 生成过程 | P0 | 覆盖非自回归模型 |
+| 世界模型状态转移 | P1 | 理解预测式计算 |
+| 多模态多阶段执行 | P0 | 理解模型组合 |
+| Test-Time Scaling | P0 | 理解计算预算 |
+| RL 数据与权重闭环 | P0 | 理解训练推理融合 |
+| 同步与异步执行 | P0 | 理解计算组织 |
+| Agent 动态任务图 | P0 | 理解任务计算 |
+| Agent Harness | P1 | 理解任务基础设施 |
+| 统一大模型 Infra 架构 | P0 | 建立全书系统索引 |
+| 计算资源层次与 Scale-up / Scale-out | P0 | 解释高带宽域与跨节点扩展 |
+| 逻辑计算图到分布式执行图 | P0 | 解释计算切分、设备映射与通信 |
+| 万卡训练拓扑与多维并行 | P0 | 解释通信域与并行策略的映射 |
+| 训练流水线与通信重叠 | P0 | 解释 Microbatch、依赖与等待 |
+| 集群规模与故障中断仿真 | P1 | 解释故障和回滚对有效训练的影响 |
+| 超节点 Wide-EP | P0 | 解释专家放置与 Token 路由 |
+| PD、AF、EPD 与多阶段资源解耦 | P0 | 对比跨资源池状态和激活传输 |
+| 千卡推理资源配比仿真 | P0 | 解释负载如何改变资源配比 |
+| 万卡 RL 资源池与异步流水线仿真 | P0 | 解释阶段供需与资源配比 |
+| 数据中心级 Agent 与跨资源池任务 | P0 | 解释多任务共享异构资源 |
 
-正式正文建议合并部分相关图示，最终控制在 12～16 张核心图、4～5 个主要交互仿真。所有仿真应当具有明确的数学模型与可复现代码，不使用没有数据依据的虚拟性能曲线。
+正式图形风格建议统一为白色或透明背景、矢量图、少装饰性 Icon、统一字体与计算数据流配色。
 
-### V4.0 写作要点
+### 与后续章节的内容边界
 
-**大纲范围**　统一计算抽象：Tensor、Token、Latent、State、Model、Task，Graph、State、Loop、Control；计算范式：规则计算、条件计算、迭代计算、自适应计算与环境驱动计算；计算资源组织：Scale-up、Scale-out、Supernode、Cluster；数据生命周期：Weight、Activation、Gradient、Optimizer State、KV Cache、Recurrent State、Latent、Trajectory 与 Task State；训练计算：Forward、Backward、Parameter Update、FP8 Mixed Precision、多维并行与万卡集群；生成与推理计算：Prefill、Decode、Autoregressive、Recurrent、Diffusion、Flow Matching、World Model、Multi-stage Execution、Test-Time Scaling；超节点与千卡推理：Wide-EP、PD、AF、EPD 分离、分布式缓存与资源池；训练推理融合：Rollout、Reward、Policy Update、Weight Resharding、Async RL；任务计算：Agent Loop、Dynamic Task Graph、Harness、Sandbox、Session、Gateway 与 Observability；统一 Training Infra、Inference Infra、RL Infra 与 Agentic Infra。
+| 章节            | 1.3 负责        | 后续章节负责                         |
+| ------------- | ------------- | ------------------------------ |
+| 1.4 大模型性能建模 | 计算负载的形成       | FLOPs、Roofline、MFU、Goodput、TCO |
+| 1.5 参考大模型       | 使用模型作为案例      | 完整模型规格、Config、参数校验             |
+| 第 2 章 模型架构    | 计算路径与状态差异     | 模型结构和数学原理                      |
+| 第 3 章 后训练     | 训练推理计算闭环      | RL、蒸馏、学习算法                     |
+| 第 4 章 Agent   | 任务计算与系统需求     | 规划、记忆、协同、Agent 算法              |
+| 第 10 章 编译器    | 计算图和控制抽象      | 图优化、编译、算子生成                    |
+| 第 12 章 预训练    | Training Step | 分布式训练实现                        |
+| 第 14 章 推理引擎   | 生成计算模式        | Runtime、缓存、调度、优化               |
+| 第 15 章 分布式服务  | 资源池和任务组织      | 解耦、异构、分布式服务架构                  |
 
-**核心技术主线**　从模型逻辑计算到物理集群执行，从规则张量计算、条件模型计算、迭代状态计算、自适应推理计算到环境驱动任务计算，分析不同计算范式中的计算图、数据流、状态生命周期、执行循环、控制机制、分布式通信与资源组织，建立从单卡、超节点、千卡到万卡集群的统一计算认知。
-
-**贯穿模型写作切入点**　以 LLMSys-50B Dense、LLMSys-500B-A40 MoE 及其多模态扩展为参考，构建单模型计算、10,240 卡训练、128 卡超节点、1,024 卡推理、10,240 卡 RL 资源池及数据中心级 Agent 执行的教学案例。统一分析模型计算、分布式执行、通信依赖、状态管理与资源组织。
-
-#### 大模型计算抽象与数据流
-
-- 从 Tensor、Model Execution、Model Orchestration 到 Task 的计算抽象。
-- 从规则计算到条件计算、迭代计算、自适应计算与环境驱动计算。
-- Graph、State、Loop、Control 的统一计算表达。
-- Token、Latent、State 等信息表示与计算粒度。
-- Dense 与 MoE 的计算路径差异。
-- Weight、Activation、Gradient、Optimizer State、KV Cache、Recurrent State、Latent、Trajectory 和 Task State 的生命周期。
-- 从逻辑计算图到物理分布式执行图。
-- 从单卡、服务器、超节点到千卡与万卡集群。
-- Scale-up、Scale-out 与拓扑感知资源映射。
-- 模型数据流、分布式数据流与集合通信。
-
-#### 大模型训练计算
-
-- Forward、Loss、Backward、Gradient Synchronization 与 Parameter Update。
-- Dense 与 MoE 的训练计算、参数容量与激活参数差异。
-- FP8 Mixed Precision、计算精度、存储精度与通信精度。
-- DP、TP、PP、EP、CP 与 FSDP / ZeRO 的计算组织。
-- LLMSys 参考模型的万卡训练配置与并行映射。
-- 超节点内紧耦合计算与跨超节点通信。
-- Microbatch、Pipeline、Collective 与 Compute–Communication Overlap。
-- Expert Imbalance、Straggler、Network Congestion 与数据供给。
-- 大规模训练的 Checkpoint、故障恢复与可靠性。
-- Training Infra 的计算资源组织。
-
-#### 大模型生成与推理计算
-
-- 自回归生成、Prefill、Decode 与 KV Cache。
-- Linear Attention、Recurrent State 与混合架构状态计算。
-- Diffusion / Flow Matching、Latent 与迭代生成。
-- 世界模型的状态预测与环境交互。
-- 多模态模型的 Encoder、Backbone、DiT 与 Media Decoder 多阶段组合计算。
-- 超节点推理与 Wide Expert Parallelism。
-- PD 分离：Prefill 与 Decode 的资源池、KV Transfer 和独立调度。
-- AF 分离：Attention 与 FFN / Expert 的算子级资源解耦、Activation Transfer。
-- EPD 分离、AE 分离与多阶段资源组织。
-- 千卡推理集群的模型副本、资源池、Cache 与全局路由。
-- PD、AF、Wide-EP 与异构资源池的组合部署。
-- Test-Time Scaling、Sequential / Parallel Scaling、Verification 与动态计算预算。
-- 不同生成和推理计算范式的统一对比。
-
-#### 训练与推理融合计算
-
-- 从离线数据学习到在线反馈学习。
-- Rollout、Reward、Trajectory 与 Policy Update。
-- Actor、Reward Model、Verifier、Reference Model 与 Critic 的计算负载。
-- 数据闭环与权重闭环。
-- Training Pool、Rollout Pool、Reward Pool 与 Environment Pool。
-- 万卡 RL 集群中的资源组织与训练推理并行布局差异。
-- Weight Synchronization、Weight Resharding 与 Policy Version。
-- 同步、异步与流水线 RL 执行。
-- Trajectory Staleness、队列积压与资源动态平衡。
-- Agentic RL、Environment Scaling 与异构计算。
-- RL Infra 的计算与资源组织。
-
-#### 任务计算与基础设施
-
-- 从单次模型调用到动态任务计算。
-- Agent Loop、Task Graph、Environment 与反馈控制。
-- Agent Harness、Sandbox、Context、Memory 与 Session。
-- Model Gateway、Tool Gateway 与任务调度。
-- 代码修复 Agent 的计算路径与动态任务图。
-- 多模态 Agent 的跨资源池生成、理解与验证。
-- 数据中心级 Agent 任务资源组织与异构调度。
-- 模型级调度与任务级调度的区别。
-- 持久状态、任务恢复与端到端 Observability。
-- 统一 Training Infra、Inference Infra、RL Infra 与 Agentic Infra。
-- 计算范式、计算规模、资源组织与系统目标的统一对比。
-
-#### 本节小结
-
-从逻辑模型计算、分布式执行到数据中心级任务计算，统一理解不同大模型计算范式中的计算图、数据流、状态生命周期、执行循环、通信依赖与资源组织。建立从单设备、超节点、千卡集群到万卡集群的大模型计算认知，为后续性能建模、硬件设计、编译优化、分布式训练、推理引擎与 Agentic Infra 奠定基础。
+**1.3 的边界应该始终是计算如何发生、如何组织，以及为什么产生不同的系统需求。**
 
 ## REFERENCE 资料与阅读定位
 
@@ -1720,3 +1362,51 @@ V4.0 应该避免仅仅增加更多的图，而是增加更有系统价值的图
 - **核对说明** [资料核对与适用边界](#目录大纲) — 本轮重新检索核实了 vLLM-Omni、NeMo RL 和 Anthropic Harness 的最新可获取工程资料。其他经典资料及原始大纲中的参考文献仍需在正式撰写 reference.md 时逐篇审阅。
 
 - **编写说明** [算例与证据核对](#目录大纲) — 本轮重点检索了万卡训练、超节点、Wide-EP 和 2026 年 AF 分离的工程与研究资料。正式撰写 reference.md 时，仍需逐篇核对论文实验条件、硬件拓扑以及具体性能数据。
+
+## 正文图源与复现
+
+截图重绘以本节原有例图为底稿。对应的 .drawio 文件和同名 PNG 保存在 images/。世界模型与序列状态增长沿用原有 SVG。仿真以独立 HTML 子页交付，计算脚本读取本书锁定配置。
+
+| 底图时间标识 | 正文图源或仿真 |
+| --- | --- |
+| [152953](images/ScreenShot_2026-12-06_152953_390@2x.png) | [可编辑图源](images/execution-levels.drawio) |
+| [153025](images/ScreenShot_2026-12-06_153025_521@2x.png) | [可编辑图源](images/execution-dynamics.drawio) |
+| [153043](images/ScreenShot_2026-12-06_153043_272@2x.png) | [可编辑图源](images/execution-state.drawio) |
+| [153103](images/ScreenShot_2026-12-06_153103_518@2x.png) | [可编辑图源](images/execution-routing.drawio) · [交互仿真](images/execution-lab.html?view=routing) |
+| [153132](images/ScreenShot_2026-12-06_153132_502@2x.png) | [可编辑图源](images/execution-lifecycle.drawio) · [交互仿真](images/execution-lab.html?view=lifetime) |
+| [153155](images/ScreenShot_2026-12-06_153155_250@2x.png) | [可编辑图源](images/execution-training-step.drawio) |
+| [153208](images/ScreenShot_2026-12-06_153208_920@2x.png) | [可编辑图源](images/execution-weights.drawio) |
+| [153226](images/ScreenShot_2026-12-06_153226_055@2x.png) | [可编辑图源](images/execution-fp8.drawio) |
+| [153244](images/ScreenShot_2026-12-06_153244_258@2x.png) | [可编辑图源](images/execution-prefill.drawio) |
+| [153309](images/ScreenShot_2026-12-06_153309_170@2x.png) | [可编辑图源](images/execution-diffusion.drawio) |
+| [153332](images/ScreenShot_2026-12-06_153332_229@2x.png) | [可编辑图源](images/execution-omni.drawio) |
+| [153714](images/ScreenShot_2026-12-06_153714_781@2x.png) | [可编辑图源](images/execution-scaling.drawio) |
+| [153737](images/ScreenShot_2026-12-06_153737_937@2x.png) | [可编辑图源](images/execution-rl-loop.drawio) |
+| [153759](images/ScreenShot_2026-12-06_153759_027@2x.png) | [交互仿真](images/execution-lab.html?view=rl) |
+| [153818](images/ScreenShot_2026-12-06_153818_414@2x.png) | [可编辑图源](images/execution-rl-placement.drawio) |
+| [153837](images/ScreenShot_2026-12-06_153837_884@2x.png) | [可编辑图源](images/execution-agent-task.drawio) · [交互仿真](images/execution-lab.html?view=trace) |
+| [153857](images/ScreenShot_2026-12-06_153857_356@2x.png) | [可编辑图源](images/execution-harness.drawio) |
+| [153937](images/ScreenShot_2026-12-06_153937_646@2x.png) | [可编辑图源](images/execution-infra-logical.drawio) |
+| [190350](images/ScreenShot_2026-12-06_190350_506@2x.png) | [交互仿真](images/execution-lab.html?view=weights) |
+| [190402](images/ScreenShot_2026-12-06_190402_464@2x.png) | [交互仿真](images/execution-lab.html?view=task) |
+| [190423](images/ScreenShot_2026-12-06_190423_720@2x.png) | [可编辑图源](images/execution-resources.drawio) |
+| [190443](images/ScreenShot_2026-12-06_190443_473@2x.png) | [可编辑图源](images/execution-scale.drawio) |
+| [190455](images/ScreenShot_2026-12-06_190455_043@2x.png) | [可编辑图源](images/execution-mapping.drawio) |
+| [190507](images/ScreenShot_2026-12-06_190507_736@2x.png) | [可编辑图源](images/execution-training-cluster.drawio) |
+| [190517](images/ScreenShot_2026-12-06_190517_591@2x.png) | [可编辑图源](images/execution-topology.drawio) |
+| [190526](images/ScreenShot_2026-12-06_190526_411@2x.png) | [可编辑图源](images/execution-pipeline.drawio) |
+| [190535](images/ScreenShot_2026-12-06_190535_899@2x.png) | [交互仿真](images/execution-lab.html?view=failure) |
+| [190548](images/ScreenShot_2026-12-06_190548_243@2x.png) | [可编辑图源](images/execution-wide.drawio) |
+| [190558](images/ScreenShot_2026-12-06_190558_199@2x.png) | [可编辑图源](images/execution-pd.drawio) |
+| [190608](images/ScreenShot_2026-12-06_190608_341@2x.png) | [可编辑图源](images/execution-af.drawio) |
+| [190620](images/ScreenShot_2026-12-06_190620_008@2x.png) | [可编辑图源](images/execution-epd.drawio) |
+| [190630](images/ScreenShot_2026-12-06_190630_163@2x.png) | [可编辑图源](images/execution-inference-cluster.drawio) |
+| [190654](images/ScreenShot_2026-12-06_190654_441@2x.png) | [交互仿真](images/execution-lab.html?view=serving) |
+| [190706](images/ScreenShot_2026-12-06_190706_465@2x.png) | [可编辑图源](images/execution-rl-cluster.drawio) |
+| [190719](images/ScreenShot_2026-12-06_190719_040@2x.png) | [交互仿真](images/execution-lab.html?view=pools) |
+| [190730](images/ScreenShot_2026-12-06_190730_207@2x.png) | [可编辑图源](images/execution-agent-cluster.drawio) |
+| [190741](images/ScreenShot_2026-12-06_190741_855@2x.png) | [可编辑图源](images/execution-video-agent.drawio) |
+| [190752](images/ScreenShot_2026-12-06_190752_198@2x.png) | [可编辑图源](images/execution-infra.drawio) |
+
+- vLLM-Omni 的 Stage 数据流图采用 [v0.34.0 官方原图](<https://github.com/vllm-project/vllm-omni/blob/v0.34.0/docs/source/architecture/vllm-omni-dataflow-between-stages.png>)，本地文件 [omni-stage-dataflow-official.png](images/omni-stage-dataflow-official.png) 按原样保存。适用 [Apache-2.0](images/omni-stage-dataflow-LICENSE.txt)
+- 模型结构曲线读取 V1.2 参考配置。视频曲线单独改变 Latent 长度和采样步数，用来区分逐位置计算与全局 Attention 配对增长。模型数据由 [build-execution-data.py](images/build-execution-data.py) 导出，仿真与命令行校验共用 [execution-lab.js](images/execution-lab.js)

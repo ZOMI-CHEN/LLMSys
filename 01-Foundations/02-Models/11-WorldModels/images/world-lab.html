@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>具身策略与闭环控制仿真</title>
+<style>
+:root{font:15px system-ui,"PingFang SC",sans-serif;color:#24354b;background:#fff}
+*{box-sizing:border-box}
+body{max-width:1160px;margin:0 auto;padding:12px;border:1px solid #cfdbe8;border-radius:10px}
+h1{font-size:1.28rem;margin:.2rem 0 .5rem}
+p{margin:.7rem 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px 14px;margin:.6rem 0}
+label{display:block}
+label output{font-variant-numeric:tabular-nums;float:right;font-weight:650}
+input,select,button{font:inherit;accent-color:#286399}
+input[type=range],select{width:100%}
+input[type=range]{display:block;margin:.3rem 0}
+button{border:1px solid #a8bfd5;border-radius:6px;background:#edf4fa;color:#234d74;padding:5px 10px;align-self:end;cursor:pointer}
+#structure{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:.65rem 0}
+#structure span{background:#e7f0f9;border:1px solid #b3c9df;border-radius:6px;padding:.35rem .55rem}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:5px 10px;margin:.6rem 0}
+dl div{padding:.4rem .5rem;background:#f3f7fa;border-radius:5px}
+dt{font-size:.83rem}dd{margin:.15rem 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+#charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:8px}
+#charts svg{width:100%;display:block;border:1px solid #dce6f0;border-radius:6px}
+#inspect{align-items:end;grid-template-columns:1fr 1fr}
+#inspect output{grid-column:1 / -1}
+small{display:block;line-height:1.6}
+</style>
+<script src="world-lab.js" defer></script>
+</head>
+<body>
+<h1>具身策略与闭环控制仿真</h1>
+<form id="parameters" aria-label="仿真参数">
+<label>动作生成结构<select name="architecture"><option value="flow">流匹配专家</option><option value="regression">连续回归</option><option value="joint">世界动作联合生成</option></select></label>
+<label>控制频率 (Hz)<select name="controlHz"><option>20</option><option selected>50</option><option>100</option></select></label>
+<label>预测时域 <var>Hₐ</var> <output></output><input name="horizon" type="range" min="4" max="100" value="50"></label>
+<label>执行步数 <var>K</var> <output></output><input name="executeSteps" type="range" min="1" max="50" value="10"></label>
+<label>专家求值次数 <output></output><input name="expertEvals" type="range" min="1" max="20" value="10"></label>
+<label>单次动作头 (ms) <output></output><input name="expertMs" type="range" min="2" max="25" value="8"></label>
+<label>世界 token <output></output><input name="worldTokens" type="range" min="0" max="300" step="10" value="200"></label>
+<label>候选数 <var>M</var> <output></output><input name="candidates" type="range" min="1" max="32" value="16"></label>
+<label>世界时域 <var>H𝑤</var> <output></output><input name="worldHorizon" type="range" min="2" max="32" value="16"></label>
+<button type="reset">恢复默认</button>
+</form>
+<section id="structure" aria-label="当前动作生成路径"></section>
+<dl id="readings" aria-live="polite"></dl>
+<p id="deadline" role="status"></p>
+<div id="charts"></div>
+<form id="inspect" aria-label="读取曲线采样值">
+<label>曲线<select name="chart"><option value="0">动作供给余量</option><option value="1">显式轨迹搜索</option><option value="2">目标移动后的跟踪</option></select></label>
+<label>横坐标<input name="sample" type="range" min="20" max="100" value="50"></label>
+<output aria-live="polite"></output>
+</form>
+<small>教学参数。视觉、骨干与调度固定 80 ms。回归按一次动作头计算，联合生成每轮额外假设 4 ms。查询配对倍率只比较块内注意力，参考值为纯动作块。跟踪实验单独研究观测节拍，竖虚线为第 23 步的目标移动。</small>
+</body>
+</html>
