@@ -4,11 +4,11 @@
 
 同一个模型在预训练时反复更新参数，在推理时保留生成状态，在强化学习时一边生成轨迹一边更新策略。进入 Agent 系统后，模型调用只是任务的一步。测试、检索或用户反馈返回后，任务才有条件继续。
 
-这四种系统可以共享计算设备、存储和互联，却必须为不同的依赖安排执行。训练等待梯度归约，Decode 等待上一轮的生成状态，强化学习等待可用轨迹，Agent 等待环境反馈。@fig-execution-overview 从这些循环和状态出发，把模型执行连接到上一节介绍的系统软件与硬件。下文沿着同一条路径，从单个计算步骤讲到集群部署。
+这四种系统可以共享计算设备、存储和互联，却必须为不同的依赖安排执行。训练等待梯度归约，Decode 等待上一轮的生成状态，强化学习等待可用轨迹，Agent 等待环境反馈。@fig-execution-overview 从这些循环和状态出发，把模型执行连接到上一节介绍的系统软件与硬件。下文从张量、模型与任务的计算粒度讲起，再说明计算如何映射到集群，以及四种范式如何使用共同的基础设施。
 
 ![训练、推理、强化学习与 Agent 的执行循环及共享底座](images/execution-overview.png){#fig-execution-overview width="82%" fig-alt="训练、推理、强化学习与 Agent 的执行循环及共享底座"}
 
-## 大模型计算抽象与数据流 {#sec-execution-abstraction}
+## 大模型计算抽象 {#sec-execution-abstraction}
 
 ### 从张量计算到任务计算
 
@@ -36,60 +36,6 @@ $$
 \mathcal E=(\mathcal G,\mathcal S,\mathcal L,\mathcal C).
 $$
 
-| 粒度 | 举例 | 决定什么 |
-| --- | --- | --- |
-| Tensor | 矩阵、激活块、归约缓冲区 | 算子形状、读写与设备间数据量 |
-| Token | 文本位置、量化后的媒体符号 | 批处理、路由和生成步 |
-| Patch / Latent | 图像块、视频潜变量 | 一次并行更新的时空范围 |
-| State | KV、递归状态、世界状态 | 历史如何进入下一次计算 |
-| Stage | Encoder、Backbone、DiT、VAE | 模型组件之间交接的数据 |
-| Task | 多轮调用、工具、分支与重试 | 调度、持久化和恢复的边界 |
-
-### Dense 与 MoE 的计算路径
-
-对于输入 $X\in\mathbb R^{T\times d}$，Dense FFN 对每一行使用同一组矩阵。以 SwiGLU 为例，令 $W_g,W_u\in\mathbb R^{d\times f}$，$W_d\in\mathbb R^{f\times d}$，则
-
-$$
-Y=[\operatorname{SiLU}(XW_g)\odot (XW_u)]W_d.
-$$
-
-MoE 在 FFN 前增加路由器。令 $I(x)$ 为 Token $x$ 选中的专家集合，$\alpha_i(x)$ 为对应权重，$E_i$ 为专家变换，则
-
-$$
-y=\sum_{i\in I(x)}\alpha_i(x)E_i(x).
-$$
-
-始终执行的共享专家可以单独加在上式右侧。一批 Token 到达后，系统按专家重排输入，做专家矩阵乘，再按 Token 恢复顺序并按权重聚合。若专家放在不同设备，重排就变成跨设备派发与回传。
-
-对 $E$ 个专家做均匀且相互独立的 Token 路由，每个 Token 选择 $k$ 个不同专家，$T$ 个 Token 触及的专家数期望为 $E[1-(1-k/E)^T]$。设 $E=256,k=16$，当 $T=1$ 时只触及 16 个专家，当 $T=32$ 时已触及约 224 个。下方先用六个专家演示路由，再用 256 个专家估算批次覆盖。切换 Token 会改变高亮的派发和聚合路径，调整 Batch 大小则会移动覆盖曲线上的标记。Top-16 曲线在小批次时上升很快，随后逐渐接近 256。每个 Token 只激活少数专家，一个批次却可能需要访问大部分专家权重。与此同时，多个 Token 汇入同一个专家也能提高矩阵乘中的权重复用。专家覆盖个数只回答访问范围，最忙专家的 Token 数、实际 HBM 读取量以及跨卡派发字节分别受路由分布、权重驻留和设备放置影响。后面的 Wide-EP 与 AF 会再次遇到这三个约束。
-
-<iframe title="批次大小与专家覆盖" src="images/execution-lab.html?view=routing" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[单独打开批次大小与专家覆盖仿真](images/execution-lab.html?view=routing)
-
-### 数据生命周期
-
-计算图决定数据何时产生和被读取，存活区间决定这些数据会在显存中重叠多久。如果下一次消费发生在另一台设备，还要在数据释放前完成复制或迁移。
-
-| 数据 | 保留到什么时候 | 访问方式 | 集群中的处理 |
-| --- | --- | --- | --- |
-| Weight | 跨步骤或跨请求 | 重复读取，训练时更新 | 分片、复制、版本同步 |
-| Activation | 单次前向或前向至反向之间 | 写入、读取、释放或重算 | 流水线传递、按层卸载 |
-| Gradient | 反向至参数更新 | 生成、累积、规约 | AllReduce 或 ReduceScatter |
-| Optimizer State | 跨训练迭代 | 读取、更新、保存 | 分片和 Checkpoint |
-| KV Cache | 跨自回归步骤，直到请求结束或缓存淘汰 | 追加和历史读取 | 分布式驻留、共享前缀、跨池迁移 |
-| Recurrent State | 跨序列步骤 | 递推写回 | 状态分片或迁移 |
-| Diffusion Latent | 跨采样步骤 | 迭代读取和写回 | 时空切分、交给媒体解码器 |
-| Expert Token | 路由完成到专家输出聚合 | 派发、专家计算、回传 | All-to-All 或定制 Dispatch / Combine |
-| Trajectory | Rollout 生成到学习消费 | 写入、筛选、批组装 | 跨资源池传输，携带策略版本 |
-| Task State | 跨模型调用、工具执行与会话 | 更新、持久化、恢复 | 故障恢复和任务迁移 |
-
-权重与优化器状态跨越多个训练循环。一次前向的激活保留至反向消费，梯度则保留到累积、同步和更新结束。同样的记账方法也适用于生成与任务执行。Decode 跨步持有 KV Cache，Agent 则在工具等待期间持有可恢复的任务状态。时间条只描述数据何时可用，容量还取决于张量规模及同时存活的副本数。
-
-<iframe title="训练、生成与任务状态的生命周期" src="images/execution-lab.html?view=lifetime" loading="lazy" style="width:100%;height:365px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[单独打开数据生命周期仿真](images/execution-lab.html?view=lifetime)
-
 ### 从逻辑计算图到分布式执行图
 
 资源层级决定一次张量交换要经过哪段链路。单卡首先受算力、HBM 带宽和容量限制。多卡服务器能分摊参数和状态。超节点把高带宽互联域延伸到更多设备，适合频繁交换数据的模型内并行。跨节点网络把副本、流水线阶段和不同资源池组织起来。@fig-execution-resources 中的设备数用于说明层次与连线。
@@ -100,13 +46,9 @@ $$
 
 ![数据中心内的集群分区、超节点、域内互联与跨域网络](images/execution-resources.png){#fig-execution-resources fig-alt="数据中心内的集群分区、超节点、域内互联与跨域网络"}
 
-集群图里的高速域后来会用于放置频繁通信的 TP 和 EP。CloudMatrix384 的计算节点把加速器、CPU 与 DPU 接到不同的路径上。一次算子间数据交换走哪条路，取决于源和目的设备。下面是 Zuo 等系统论文的计算节点原图。
+以 CloudMatrix384 为例，计算节点的 UB 接口进入两级交换网络。训练组跨越的节点与机架范围，决定它需要经过几级交换。
 
-![CloudMatrix384 的 Ascend 910 计算节点。Zuo 等，论文图 4，CC BY 4.0 原图](images/cloudmatrix-compute-node-paper.svg){#fig-execution-paper-cloudmatrix-node fig-alt="CloudMatrix384 计算节点中的 CPU、NPU、DPU 以及节点互联接口"}
-
-将视角移到机架，计算节点的 UB 接口进入下面的两级交换网络。训练组放在哪些节点上，决定它需要跨过几级交换。
-
-![Zuo 等，CloudMatrix384 v3 图 5，两级 UB 交换与交换托盘，CC BY 4.0 原图](images/cloudmatrix-switch-trays-paper.svg){#fig-execution-paper-cloudmatrix-switch-trays fig-alt="CloudMatrix384 机架内和跨机架的 UB 交换结构，以及真实交换托盘的结构"}
+![CloudMatrix384 的两级 UB 交换网络与交换托盘](images/cloudmatrix-switch-trays-paper.svg){#fig-execution-paper-cloudmatrix-switch-trays fig-alt="CloudMatrix384 机架内和跨机架的 UB 交换结构，以及真实交换托盘的结构"}
 
 设 $\mathcal R$ 为设备、存储和互联拓扑。模型的逻辑执行过程可映射为具体执行计划 $\mathcal X$：
 
@@ -118,7 +60,27 @@ $$
 
 ![从逻辑模型图映射到模型副本、流水线阶段与设备间通信](images/execution-mapping.png){#fig-execution-mapping fig-alt="从逻辑模型图映射到模型副本、流水线阶段与设备间通信"}
 
-## 大模型训练计算 {#sec-execution-training}
+### 统一的计算基础设施 {#sec-execution-infrastructure}
+
+执行计划确定后，集群还要安排运行时启动算子、通信库传输张量、存储系统保留状态，以及调度器分配设备。训练、推理、RL 和 Agent 共用这些设施，调度的对象却各不相同。Agentic Infra 管理任务执行，RL Infra 管理反馈学习。在 Agentic RL 中，RL 可以调用 Agent 执行设施生成训练轨迹。
+
+@fig-execution-infra 把四种范式的调度对象与系统软件、超节点和跨域资源对应起来。前面以模型副本和流水线为例说明了设备放置，同一套设施也可以把推理请求送往副本，或把 Agent 的模型调用和工具调用派给不同资源池。
+
+![四类计算基础设施、共享系统软件与超节点资源](images/execution-infra.png){#fig-execution-infra fig-alt="四类计算基础设施、共享系统软件与超节点资源"}
+
+下表用相同的维度对照四种范式，重点看系统调度什么、跨步保留什么，以及什么会阻塞下一步。
+
+| 比较维度 | Training Infra | Inference Infra | RL Infra | Agentic Infra |
+| --- | --- | --- | --- | --- |
+| 基本单元 | Training Step、Microbatch | Request、Token、Stage | Rollout、Update | Task、Action、Session |
+| 计算图与循环 | 前反向图、梯度归约与更新 | 序列、迭代或多阶段执行 | 轨迹生产消费与权重循环 | 动态任务图与反馈循环 |
+| 需要跨步保存的状态 | 权重、梯度、优化器状态 | KV、Latent、递归状态 | 轨迹、权重与策略版本 | Context、Memory、任务进度 |
+| 控制条件 | 批次、训练计划 | 采样、预算、终止条件 | 奖励、队列与版本约束 | 目标、环境反馈、任务预算 |
+| 调度与放置 | 多维并行、流水线 | 副本、PD、AF、Wide-EP | 训练、采样、奖励和环境资源池 | 模型、媒体、工具与持久状态 |
+| 主要等待 | 梯度同步、输入、恢复 | 历史状态、传输、排队 | 长尾轨迹、权重交接、版本滞后 | 工具、分支依赖、恢复 |
+| 优化目标 | 达到目标质量所需时间 | SLO 下有效吞吐与成本 | 单位时间可用学习信号 | 成功率、任务时延和成功任务成本 |
+
+## 大模型训练 {#sec-execution-training}
 
 ### 一次 Training Step
 
@@ -160,14 +122,6 @@ $$
 <iframe title="权重精度与驻留容量" src="images/execution-lab.html?view=weights" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
 [单独打开权重精度与驻留容量仿真](images/execution-lab.html?view=weights)
-
-### FP8 混合精度
-
-FP8 训练让适合低精度的 GEMM 使用更紧凑的输入。若尺度为 $s$，将高精度张量 $X$ 量化为 $X_q=Q(X/s)$，近似还原值为 $sX_q$。以张量尺度为例，两个量化输入的矩阵乘结果乘回 $s_Xs_W$。分块尺度要按块累加各自缩放后的部分积。更新权重、维护优化器状态、梯度累加和 GEMM 输入可以各用相应格式。Transformer Engine [[3]](#ref-3) 的 FP8 说明给出了尺度管理和缩放方案。
-
-![FP8 GEMM 的输入转换、高精度累加和优化器更新](images/execution-fp8.png){#fig-execution-fp8 fig-alt="FP8 GEMM 的输入转换、高精度累加和优化器更新"}
-
-同一线性层的 Forward、Dgrad 与 Wgrad 所读的矩阵分别是 $(X,W)$、$(G,W^\top)$ 与 $(X^\top,G)$。块缩放格式若依赖向量方向，转置后需要得到相应方向的低精度表示，分布式派发还要决定尺度何时生成、跟随哪些数据传输。低精度专家派发可以降低载荷，却可能增加量化、尺度元数据和误差。一次 FP8 GEMM 的输入精度不足以确定梯度归约、参数 AllGather 或 Checkpoint 的数据格式。
 
 ### 万卡集群中的并行与拓扑
 
@@ -225,7 +179,7 @@ $$
 
 [单独打开设备规模与 Checkpoint仿真](images/execution-lab.html?view=failure)
 
-## 大模型生成与推理计算 {#sec-execution-inference}
+## 大模型推理 {#sec-execution-inference}
 
 推理的共同任务是读入条件、运行模型并产生结果。生成机制决定一次更新的对象，自适应推理决定一个请求要执行多少轮、开多少分支。系统要分别识别这两种变化。
 
@@ -245,7 +199,7 @@ Prefill 一次处理已知的 $L$ 个上下文位置，输入形状为 $[B,L,d]$
 
 块表还决定哪些物理块需要随生成追加。PagedAttention 论文图 6 中，七个输入位置占两块，第二块的最后一个槽位可以容纳下一次 Decode 写入的 KV。它写满后才分配第三块。逻辑连续性保留在块表中，物理块可以来自显存中互不相邻的位置。
 
-![Kwon 等，PagedAttention 图 6，块表和物理 KV 块，CC BY 4.0 原图](images/pagedattention-block-table-paper.svg){#fig-execution-paper-paged-block-table fig-alt="七个 Prompt Token 填入物理块 7 与 1，后续写满后分配物理块 3"}
+![PagedAttention 的逻辑 KV 块与物理块映射](images/pagedattention-block-table-paper.svg){#fig-execution-paper-paged-block-table fig-alt="七个 Prompt Token 填入物理块 7 与 1，后续写满后分配物理块 3"}
 
 递归结构用固定形状的状态汇总历史。以一个教学式为例，$S_t=\lambda_t S_{t-1}+k_tv_t^\top$，$y_t=q_t^\top S_t$。$k_t,q_t\in\mathbb R^{d_k}$，$v_t\in\mathbb R^{d_v}$，则 $S_t$ 有 $d_kd_v$ 个元素，跨步递推只需保存最新状态。逐步 Decode、训练中的分块并行，以及门控或纠错项的实际实现分别计量。
 
@@ -269,7 +223,7 @@ $$
 
 在单次去噪评估里，DiT 先把 Latent 切成 Patch，再让这些 Patch 经过同一组 Transformer Block。时间步和类别条件在 AdaLN-Zero 路径上调节 Block，最终把输出还原成空间排列。由此可以把一次 Block 的计算成本与采样器重复调用的次数分开。
 
-![Peebles 与 Xie，DiT 论文图 3 左侧两个面板。潜变量分块与 AdaLN-Zero，CC BY 4.0，原图节选](images/dit-architecture-paper.png){#fig-execution-paper-dit fig-alt="DiT 把潜变量切成 Patch，时间步与类别条件经 AdaLN-Zero 调节各 Transformer Block"}
+![DiT 的潜变量分块与 AdaLN-Zero 条件注入](images/dit-architecture-paper.png){#fig-execution-paper-dit fig-alt="DiT 把潜变量切成 Patch，时间步与类别条件经 AdaLN-Zero 调节各 Transformer Block"}
 
 视频 Latent 的示意形状为 $[B,T',H',W',C]$，$T',H',W'$ 分别为压缩后的时空长度。以 $p_t\times p_h\times p_w$ 的 Patch 划分时，可整除条件下序列长度为 $n=T'H'W'/(p_tp_hp_w)$。将 $T'$ 翻倍会让逐位置矩阵计算约翻倍，采用全局注意力时其配对数约变为四倍。若请求同时把采样轮数从 20 增至 40，重复评估次数也会翻倍。在该假设下，两项分别达到基准的 4 倍和 8 倍。分块、因果化或稀疏注意力改变配对范围，模型质量需要另行验证。片末还可能有独立的 VAE 解码和输出编码开销。
 
@@ -295,7 +249,7 @@ $$
 
 通用结构里的每个输出分支在实际系统中有自己的完成条件。以语音为例，文本可以先返回，语音码还要经过下一阶段生成和解码，因此两路输出需要可独立推进。
 
-![vLLM-Omni 的 Thinker、Talker 与 Code2wav 数据流。vLLM-Omni v0.34.0 官方原图，Apache-2.0，未修改](images/omni-stage-dataflow-official.png){#fig-execution-omni-source width="72%" fig-alt="vLLM-Omni 的 Thinker、Talker 与 Code2wav 数据流。vLLM-Omni v0.34.0 官方原图，Apache-2.0，未修改"}
+![vLLM-Omni 的 Thinker、Talker 与 Code2wav 数据流](images/omni-stage-dataflow-official.png){#fig-execution-omni-source width="72%" fig-alt="Thinker 可直接返回文本，或把结果交给 Talker 和 Code2wav 生成音频"}
 
 ### Test-Time Scaling 与动态预算
 
@@ -328,7 +282,7 @@ Prefill 能在处理多个已知位置时复用权重，小批量 Decode 则频�
 
 DistServe 的运行时把这次交接做成拉取。Prefill 完成后先保留 KV，等 Decode 端有容量时再由它取走。中央控制器分派请求，两边的实例可以按各自的队列推进。论文原图把请求调度、执行实例与 KV 路径画在同一个部署图中。
 
-![DistServe 的运行时架构。Zhong 等，论文图 6，CC BY-SA 4.0 原图](images/distserve-runtime-paper.svg){#fig-execution-pd fig-alt="DistServe 中的中央控制器、Prefill 与 Decode 实例，以及实例之间的 KV Cache 传输路径"}
+![DistServe 的请求分派与 Prefill、Decode 实例之间的 KV 传输](images/distserve-runtime-paper.svg){#fig-execution-pd fig-alt="DistServe 中的中央控制器、Prefill 与 Decode 实例，以及实例之间的 KV Cache 传输路径"}
 
 AF 分离发生在 Transformer 层内。Attention 池通常保存 KV，FFN 或专家池保存相应权重。前向流程跨池发送激活，专家计算后再送回 Attention 端以合并输出或进入下层。若路由和合并在 Attention 侧执行，$T$ 个 Token、每个选择 $k$ 个专家、隐藏维度 $d$、每元素 $b$ 字节时，全部路由条目的派发逻辑载荷约为 $Tkdb$，回传同阶。$T=128,k=16,d=6144,b=2$ 时单向为 24 MiB。先向 FFN 侧发送一份原始隐藏状态再在其中派发，跨池边界的载荷可能降为 $Tdb$，专家子网的流量另计。PD 通常为请求转移一次状态，AF 则每经过一个解耦层就要派发并回传，链路启动时间也会反复进入逐 Token 的关键路径。
 
@@ -351,11 +305,11 @@ vLLM AFD 插件的配置和连接器约束 [[12]](#ref-12) 说明，Attention �
 
 CloudMatrix384 [[13]](#ref-13) 将 Prefill、Decode 和缓存访问组织为 PDC。读取 KV 的计算节点共享 UB 后端的缓存池，Decode 中又利用分批重叠 Attention 和 MoE 路径。共享缓存解决的是哪些节点能访问状态，微批重叠解决的是激活派发能否藏在另一批计算之后。
 
-![Zuo 等，CloudMatrix384 v3 图 9，PDC 服务架构，CC BY 4.0 原图](images/cloudmatrix-serving-paper.png){#fig-execution-paper-cloudmatrix-serving fig-alt="Prefill 与 Decode 角色通过 UB 连接共享缓存池，前端请求由路由器分发"}
+![CloudMatrix384 的 Prefill、Decode 与共享缓存池](images/cloudmatrix-serving-paper.png){#fig-execution-paper-cloudmatrix-serving fig-alt="Prefill 与 Decode 角色通过 UB 连接共享缓存池，前端请求由路由器分发"}
 
 作者将 KV 上下文固定为 4,096 Token，在批次 96 的对照中，微批流水线通过重叠两批工作减少了约 10% 的层时延。单独看 Gating、Dispatch 或 MoE 计算，它们甚至可能因为计算资源重新分配而变慢。缩短的是重叠之后的关键路径，这也是下一小节检查逐 Token 时延时需要单列通信依赖的原因。
 
-![Zuo 等，CloudMatrix384 v3 图 20(b)，有无微批流水线的 Decode 层时延，CC BY 4.0 原图](images/cloudmatrix-decode-latency-paper.svg){#fig-execution-paper-cloudmatrix-decode-latency fig-alt="对照显示重叠两个微批后总体层时延缩短，部分单算子时延上升" width="85%"}
+![微批重叠前后的 Decode 层时延分解](images/cloudmatrix-decode-latency-paper.svg){#fig-execution-paper-cloudmatrix-decode-latency fig-alt="对照显示重叠两个微批后总体层时延缩短，部分单算子时延上升" width="85%"}
 
 ### 千卡推理资源配比
 
@@ -379,7 +333,7 @@ $$
 
 [单独打开千卡推理资源配比仿真](images/execution-lab.html?view=serving)
 
-## 训练与推理融合计算 {#sec-execution-rl}
+## 训推融合 {#sec-execution-rl}
 
 ### Rollout、Reward 与 Policy Update
 
@@ -428,7 +382,7 @@ $a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。生产者
 
 [单独打开万卡 RL 的资源配比与流水线仿真](images/execution-lab.html?view=pools)
 
-## 任务计算与基础设施 {#sec-execution-agent}
+## 任务与基础设施 {#sec-execution-agent}
 
 ### 从模型调用到动态任务图
 
@@ -476,26 +430,6 @@ $$
 
 [单独打开Decode 速度与 Agent 任务时延仿真](images/execution-lab.html?view=task)
 
-## 统一的计算基础设施 {#sec-execution-infrastructure}
-
-训练、推理、RL 和 Agentic Infra 共享编译器、运行时、通信、存储与调度设施。它们在上层各自管理不同的循环和状态。Agentic Infra 管理任务执行，RL Infra 管理反馈学习。在 Agentic RL 中，RL 可以调用 Agent 执行设施生成训练轨迹。
-
-将这些职责放到集群上，模型内通信频繁的部分可以留在同一高速域，同类请求或任务由跨域网络分发到副本。@fig-execution-infra 把逻辑上的服务调用展开为系统软件、超节点与跨域资源组织。
-
-![四类计算基础设施、共享系统软件与超节点资源](images/execution-infra.png){#fig-execution-infra fig-alt="四类计算基础设施、共享系统软件与超节点资源"}
-
-物理资源可以共享，每类系统仍需明确故障、排队或反馈会阻塞哪个调度对象。下表以基本单元和主要等待对照四种系统。
-
-| 比较维度 | Training Infra | Inference Infra | RL Infra | Agentic Infra |
-| --- | --- | --- | --- | --- |
-| 基本单元 | Training Step、Microbatch | Request、Token、Stage | Rollout、Update | Task、Action、Session |
-| 计算图与循环 | 前反向图、梯度归约与更新 | 序列、迭代或多阶段执行 | 轨迹生产消费与权重循环 | 动态任务图与反馈循环 |
-| 需要跨步保存的状态 | 权重、梯度、优化器状态 | KV、Latent、递归状态 | 轨迹、权重与策略版本 | Context、Memory、任务进度 |
-| 控制条件 | 批次、训练计划 | 采样、预算、终止条件 | 奖励、队列与版本约束 | 目标、环境反馈、任务预算 |
-| 调度与放置 | 多维并行、流水线 | 副本、PD、AF、Wide-EP | 训练、采样、奖励和环境资源池 | 模型、媒体、工具与持久状态 |
-| 主要等待 | 梯度同步、输入、恢复 | 历史状态、传输、排队 | 长尾轨迹、权重交接、版本滞后 | 工具、分支依赖、恢复 |
-| 优化目标 | 达到目标质量所需时间 | SLO 下有效吞吐与成本 | 单位时间可用学习信号 | 成功率、任务时延和成功任务成本 |
-
 ## 总结与思考
 
 计算图决定一步能执行什么，状态决定数据要保留多久，循环与控制条件决定下一步何时发生。四种范式共享底层资源，因而能够复用编译器、运行时和通信设施。它们等待的对象不同，优化也就需要落在各自的关键路径上。下一节 [大模型性能建模](../04-Performance/section.qmd) 将这些依赖进一步转成可估算、可测量的指标。
@@ -514,7 +448,7 @@ $$
 10. []{#ref-10}**工程实测** vLLM，[Driving vLLM WideEP and Large-Scale Serving Toward Maturity on Blackwell (Part I)](<https://vllm.ai/blog/2026-02-03-dsr1-gb200-part1>)，2026，GB200 的 DP、EP 和分离部署对照
 11. []{#ref-11}**原始论文** Zhong 等，[DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](<https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin>)，OSDI 2024，阶段拆分与带宽感知放置。正文转载 [arXiv v3 图 6](<https://arxiv.org/html/2401.09670v3#S4.F6>)，[CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0/>)
 12. []{#ref-12}**开源源码** vLLM，[AFD Plugin Configuration](<https://github.com/vllm-project/afd-plugin/blob/main/docs/configuration.md>)，角色、连接器、路由位置和硬件约束
-13. []{#ref-13}**系统报告** Zuo 等，[Serving Large Language Models on Huawei CloudMatrix384](<https://arxiv.org/html/2506.12708v3>)，arXiv:2506.12708v3。正文原图为 [图 4](<https://arxiv.org/html/2506.12708v3#S3.F4>)、[图 5](<https://arxiv.org/html/2506.12708v3#S3.F5>)、[图 9](<https://arxiv.org/html/2506.12708v3#S4.F9>) 与 [图 20(b)](<https://arxiv.org/html/2506.12708v3#S5.F20.sf2>)，原样转载，[CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>)
+13. []{#ref-13}**系统报告** Zuo 等，[Serving Large Language Models on Huawei CloudMatrix384](<https://arxiv.org/html/2506.12708v3>)，arXiv:2506.12708v3。正文图源为 [图 5](<https://arxiv.org/html/2506.12708v3#S3.F5>)、[图 9](<https://arxiv.org/html/2506.12708v3#S4.F9>) 与 [图 20(b)](<https://arxiv.org/html/2506.12708v3#S5.F20.sf2>)，原样转载，[CC BY 4.0](<https://creativecommons.org/licenses/by/4.0/>)
 14. []{#ref-14}**官方文档** NVIDIA，[Train with Async GRPO](<https://docs.nvidia.com/nemo/rl/latest/guides/async-grpo.html>)，以及 [Train with Single-Controller](<https://docs.nvidia.com/nemo/rl/latest/guides/single-controller.html>)，策略并发、版本与轨迹传输
 15. []{#ref-15}**官方工程文章** Anthropic，[Effective Harnesses for Long-Running Agents](<https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents>)，初始化、跨会话任务记录与恢复执行。另见 [Harness Design for Long-Running Apps](<https://www.anthropic.com/research/harness-design-long-running-apps>)，规划、生成与验收角色
 
