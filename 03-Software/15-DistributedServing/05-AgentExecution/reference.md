@@ -69,7 +69,7 @@
 
 ## 关联章节
 
-- [4.1 Agent 计算范式](../../../01-Foundations/04-Agents/01-AgentWorkload/reference.md)
-- [4.3 上下文与知识增强](../../../01-Foundations/04-Agents/03-ContextEngineering/reference.md)
-- [4.4 Memory 与 Experience](../../../01-Foundations/04-Agents/04-AgentMemory/reference.md)
+- [4.1 Agent 计算范式](../../../01-Foundations/03-Agents/01-AgentWorkload/reference.md)
+- [4.3 上下文与知识增强](../../../01-Foundations/03-Agents/03-ContextEngineering/reference.md)
+- [4.4 Memory 与 Experience](../../../01-Foundations/03-Agents/04-AgentMemory/reference.md)
 - [15.6 Agent 计算环境](../06-AgentEnvironment/reference.md)

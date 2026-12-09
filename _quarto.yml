@@ -5,6 +5,7 @@ project:
     - index.qmd
     - about.qmd
     - config.md
+    - "00-Overview/*/section.qmd"
     - "0[1-3]-*/*/*/section.qmd"
   output-dir: _book
   resources:
@@ -13,10 +14,15 @@ project:
     - assets/navigation.js
     - model-spec.md
     - LICENSE-AIInfra
+    - "00-Overview/*/images/**"
     - "0[1-3]-*/*/*/images/**"
+    - "00-Overview/*/*.ppt"
     - "0[1-3]-*/*/*/*.ppt"
+    - "00-Overview/*/*.pptx"
     - "0[1-3]-*/*/*/*.pptx"
+    - "00-Overview/*/slides/**"
     - "0[1-3]-*/*/*/slides/**"
+    - "00-Overview/*/media/**"
     - "0[1-3]-*/*/*/media/**"
 
 lang: zh-Hans
@@ -54,7 +60,7 @@ website:
     title: ""
     logo: assets/logo-wordmark.png
     logo-alt: LLMSys
-    collapse-level: 1
+    collapse-level: 2
     style: docked
     tools:
       - icon: github
@@ -73,56 +79,56 @@ website:
         target: _blank
         rel: noopener
     contents:
+      - section: "概述：大模型系统"
+        contents:
+          - 00-Overview/01-ScalingLaws/section.qmd
+          - 00-Overview/02-SystemArch/section.qmd
+          - 00-Overview/03-Execution/section.qmd
+          - 00-Overview/04-Performance/section.qmd
+          - 00-Overview/05-Models/section.qmd
       - section: "第一篇 大模型基础"
         contents:
-          - section: "第01章 大模型系统概述"
-            contents:
-              - 01-Foundations/01-Overview/01-ScalingLaws/section.qmd
-              - 01-Foundations/01-Overview/02-SystemArch/section.qmd
-              - 01-Foundations/01-Overview/03-Execution/section.qmd
-              - 01-Foundations/01-Overview/04-Performance/section.qmd
-              - 01-Foundations/01-Overview/05-Models/section.qmd
           - section: "第02章 大模型算法架构"
             contents:
-              - 01-Foundations/02-Models/01-Transformer/section.qmd
-              - 01-Foundations/02-Models/02-Token&Embedding/section.qmd
-              - 01-Foundations/02-Models/03-Train&Infer/section.qmd
-              - 01-Foundations/02-Models/04-AttentionVariants/section.qmd
-              - 01-Foundations/02-Models/05-LinearAttention/section.qmd
-              - 01-Foundations/02-Models/06-MoE/section.qmd
-              - 01-Foundations/02-Models/07-Residual&Loops/section.qmd
-              - 01-Foundations/02-Models/08-Diffusion/section.qmd
-              - 01-Foundations/02-Models/09-Multimodal/section.qmd
-              - 01-Foundations/02-Models/10-Predictive/section.qmd
-              - 01-Foundations/02-Models/11-WorldModels/section.qmd
+              - 01-Foundations/01-Models/01-Transformer/section.qmd
+              - 01-Foundations/01-Models/02-Token&Embedding/section.qmd
+              - 01-Foundations/01-Models/03-Train&Infer/section.qmd
+              - 01-Foundations/01-Models/04-AttentionVariants/section.qmd
+              - 01-Foundations/01-Models/05-LinearAttention/section.qmd
+              - 01-Foundations/01-Models/06-MoE/section.qmd
+              - 01-Foundations/01-Models/07-Residual&Loops/section.qmd
+              - 01-Foundations/01-Models/08-Diffusion/section.qmd
+              - 01-Foundations/01-Models/09-Multimodal/section.qmd
+              - 01-Foundations/01-Models/10-Predictive/section.qmd
+              - 01-Foundations/01-Models/11-WorldModels/section.qmd
           - section: "第03章 后训练与微调算法"
             contents:
-              - 01-Foundations/03-PostTraining/01-PostTrainingFlow/section.qmd
-              - 01-Foundations/03-PostTraining/02-InstructionTuning/section.qmd
-              - 01-Foundations/03-PostTraining/03-PEFT/section.qmd
-              - 01-Foundations/03-PostTraining/04-PreferenceOpt/section.qmd
-              - 01-Foundations/03-PostTraining/05-RLFoundations/section.qmd
-              - 01-Foundations/03-PostTraining/06-LLMRL/section.qmd
-              - 01-Foundations/03-PostTraining/07-RLStability/section.qmd
-              - 01-Foundations/03-PostTraining/08-AgenticRL/section.qmd
-              - 01-Foundations/03-PostTraining/09-Distillation/section.qmd
-              - 01-Foundations/03-PostTraining/10-ContinualLearning/section.qmd
+              - 01-Foundations/02-PostTraining/01-PostTrainingFlow/section.qmd
+              - 01-Foundations/02-PostTraining/02-InstructionTuning/section.qmd
+              - 01-Foundations/02-PostTraining/03-PEFT/section.qmd
+              - 01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd
+              - 01-Foundations/02-PostTraining/05-RLFoundations/section.qmd
+              - 01-Foundations/02-PostTraining/06-LLMRL/section.qmd
+              - 01-Foundations/02-PostTraining/07-RLStability/section.qmd
+              - 01-Foundations/02-PostTraining/08-AgenticRL/section.qmd
+              - 01-Foundations/02-PostTraining/09-Distillation/section.qmd
+              - 01-Foundations/02-PostTraining/10-ContinualLearning/section.qmd
           - section: "第04章 大模型应用与 Agent"
             contents:
-              - 01-Foundations/04-Agents/01-AgentWorkload/section.qmd
-              - 01-Foundations/04-Agents/02-AgentPlanning/section.qmd
-              - 01-Foundations/04-Agents/03-ContextEngineering/section.qmd
-              - 01-Foundations/04-Agents/04-AgentMemory/section.qmd
-              - 01-Foundations/04-Agents/05-MultiAgent/section.qmd
-              - 01-Foundations/04-Agents/06-RSI/section.qmd
+              - 01-Foundations/03-Agents/01-AgentWorkload/section.qmd
+              - 01-Foundations/03-Agents/02-AgentPlanning/section.qmd
+              - 01-Foundations/03-Agents/03-ContextEngineering/section.qmd
+              - 01-Foundations/03-Agents/04-AgentMemory/section.qmd
+              - 01-Foundations/03-Agents/05-MultiAgent/section.qmd
+              - 01-Foundations/03-Agents/06-RSI/section.qmd
           - section: "第05章 数据工程与模型评估"
             contents:
-              - 01-Foundations/05-Data/01-DataPipeline/section.qmd
-              - 01-Foundations/05-Data/02-DataMix/section.qmd
-              - 01-Foundations/05-Data/03-DataDistillation/section.qmd
-              - 01-Foundations/05-Data/04-MultimodalData/section.qmd
-              - 01-Foundations/05-Data/05-ModelEval/section.qmd
-      - section: "第二篇 计算硬件"
+              - 01-Foundations/04-Data/01-DataPipeline/section.qmd
+              - 01-Foundations/04-Data/02-DataMix/section.qmd
+              - 01-Foundations/04-Data/03-DataDistillation/section.qmd
+              - 01-Foundations/04-Data/04-MultimodalData/section.qmd
+              - 01-Foundations/04-Data/05-ModelEval/section.qmd
+      - section: "第二篇 大模型计算硬件"
         contents:
           - section: "第06章 AI 芯片与计算架构"
             contents:
@@ -182,7 +188,7 @@ website:
               - 02-Hardware/09-Clusters/07-ClusterDelivery/section.qmd
               - 02-Hardware/09-Clusters/08-HardwareBenchmarks/section.qmd
               - 02-Hardware/09-Clusters/09-ModelBenchmarks/section.qmd
-      - section: "第三篇 系统软件"
+      - section: "第三篇 大模型系统软件"
         contents:
           - section: "第10章 AI 编译器与运行时"
             contents:

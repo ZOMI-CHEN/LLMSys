@@ -52,12 +52,67 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const sidebar = document.querySelector("#quarto-sidebar");
-  const title = document.querySelector("#title-block-header");
-  const navbar = document.querySelector("#quarto-header .navbar-container");
-  if (!sidebar || !title || !navbar) return;
+  if (!sidebar) return;
+
+  const activeLink = sidebar.querySelector("a.sidebar-item-text.active");
+  function revealActiveLink() {
+    if (!activeLink?.getClientRects().length) return;
+    const link = activeLink.getBoundingClientRect();
+    const viewport = sidebar.getBoundingClientRect();
+    if (link.bottom > viewport.bottom) {
+      sidebar.scrollTop += link.bottom - viewport.bottom + 12;
+    } else if (link.top < viewport.top) {
+      sidebar.scrollTop += link.top - viewport.top - 12;
+    }
+  }
+
+  window.addEventListener("pageshow", () => requestAnimationFrame(revealActiveLink));
+  sidebar.addEventListener("shown.bs.collapse", event => {
+    if (event.target === sidebar) revealActiveLink();
+  });
+
+  const overviewRow = Array.from(sidebar.querySelectorAll(
+    ".sidebar-menu-container > ul > li > .sidebar-item-container"
+  )).find(row => row.querySelector(".menu-text")?.textContent.trim() === "概述：大模型系统");
+  const overviewToggle = overviewRow?.querySelector(".sidebar-item-toggle");
+  const overview = overviewToggle && document.getElementById(overviewToggle.getAttribute("aria-controls"));
+  if (overview && !overview.contains(activeLink)) {
+    overview.classList.remove("show");
+    overviewToggle.classList.add("collapsed");
+    overviewToggle.setAttribute("aria-expanded", "false");
+  }
+
+  for (const label of sidebar.querySelectorAll(
+    ".sidebar-section.depth1 > .sidebar-item-section > .sidebar-item-container .menu-text"
+  )) {
+    const text = label.firstChild;
+    const chapter = text?.nodeType === Node.TEXT_NODE && text.data.match(/^(第\d+章)\s+/u);
+    if (!chapter) continue;
+    const number = document.createElement("span");
+    number.className = "llmsys-chapter-number";
+    number.textContent = chapter[1];
+    text.replaceWith(number, " " + text.data.slice(chapter[0].length));
+  }
 
   for (const link of sidebar.querySelectorAll(".sidebar-item:not(.sidebar-item-section) a.sidebar-item-text")) {
-    link.classList.toggle("llmsys-draft-link", !/\bDONE\b/i.test(link.textContent));
+    const suffix = link.querySelector(".menu-text")?.lastChild;
+    const done = suffix?.nodeType === Node.TEXT_NODE && /\s+\(DONE\)\s*$/u.test(suffix.data);
+    link.classList.toggle("llmsys-draft-link", !done);
+    if (link === activeLink) link.setAttribute("aria-current", "page");
+    if (!done) continue;
+
+    suffix.data = suffix.data.replace(/\s+\(DONE\)\s*$/u, "");
+    const status = document.createElement("span");
+    status.className = "llmsys-completion";
+    status.title = "已完成";
+    const check = document.createElement("span");
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    const statusText = document.createElement("span");
+    statusText.className = "visually-hidden";
+    statusText.textContent = "，已完成";
+    status.append(check, statusText);
+    link.append(status);
   }
 
   function expandChapterGroups(chapter) {
@@ -89,6 +144,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const chapter = document.getElementById(toggle.getAttribute("aria-controls"));
     if (chapter?.matches(".sidebar-section.depth2")) expandChapterGroups(chapter);
   }, true);
+
+  const title = document.querySelector("#title-block-header");
+  const navbar = document.querySelector("#quarto-header .navbar-container");
+  if (!title || !navbar) return;
 
   for (const credit of document.querySelectorAll("#quarto-document-content .source-credit")) {
     const icon = document.createElement("i");
@@ -124,7 +183,12 @@ document.addEventListener("DOMContentLoaded", () => {
     sessionStorage.setItem("llmsys-sidebar-hidden", String(hidden));
   }
   setHidden(sessionStorage.getItem("llmsys-sidebar-hidden") === "true");
-  toggle.addEventListener("click", () => setHidden(toggle.getAttribute("aria-expanded") === "true"));
+  requestAnimationFrame(revealActiveLink);
+  toggle.addEventListener("click", () => {
+    const hidden = toggle.getAttribute("aria-expanded") === "true";
+    setHidden(hidden);
+    if (!hidden) revealActiveLink();
+  });
 
   const search = iconButton("llmsys-top-search", "search", "Search");
   search.setAttribute("aria-haspopup", "dialog");

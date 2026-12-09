@@ -13,7 +13,7 @@ from estimate_multimodal_workload import estimate as omni
 from estimate_video_workload import estimate as video
 from llmsys_common import ROOT, backbone, cache_components, compressed_cache_components, load_config, require, run
 
-TARGET = ROOT / '01-Foundations/01-Overview/05-Models/images/reference-model-data.js'
+TARGET = ROOT / '00-Overview/05-Models/images/reference-model-data.js'
 
 
 def cache_series(dense, moe, w):

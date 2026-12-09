@@ -1,0 +1,49 @@
+<mxfile host="Electron">
+  <diagram id="263jtPfFtkennx_Xk6E2" name="第 1 页">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="560" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="item-4" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=23;fontColor=#213248;spacing=3;" value="&lt;b&gt;Level 0 · 静态模型&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:19px;&quot;&gt;参数量、张量形状、FP8 / FP4 存储字节&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="634" x="143" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="item-5" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=none;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="89" as="sourcePoint" />
+            <mxPoint x="460" y="119" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-6" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=23;fontColor=#213248;spacing=3;" value="&lt;b&gt;Level 1 · 算子模型&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:19px;&quot;&gt;运算量、访存量与 Roofline&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="634" x="143" y="119" as="geometry" />
+        </mxCell>
+        <mxCell id="item-7" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=none;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="189" as="sourcePoint" />
+            <mxPoint x="460" y="219" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-8" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=23;fontColor=#213248;spacing=3;" value="&lt;b&gt;Level 2 · 执行模型&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:19px;&quot;&gt;计算、并行、通信与关键路径&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="634" x="143" y="219" as="geometry" />
+        </mxCell>
+        <mxCell id="item-9" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=none;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="289" as="sourcePoint" />
+            <mxPoint x="460" y="319" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-10" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=23;fontColor=#213248;spacing=3;" value="&lt;b&gt;Level 3 · 服务模型&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:19px;&quot;&gt;请求到达率、Batch、队列与 SLO&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="634" x="143" y="319" as="geometry" />
+        </mxCell>
+        <mxCell id="item-11" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=none;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="389" as="sourcePoint" />
+            <mxPoint x="460" y="419" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-12" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=23;fontColor=#213248;spacing=3;" value="&lt;b&gt;Level 4 · 价值模型&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:19px;&quot;&gt;质量、成功率、能耗与成本&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="634" x="143" y="419" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

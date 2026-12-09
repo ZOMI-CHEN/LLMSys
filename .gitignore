@@ -1,7 +1,9 @@
 /_book/
 /.quarto/
 /_freeze/
+/00-Overview/*/section.qmd
 /0[1-3]-*/*/*/section.qmd
+/00-Overview/*/section.html
 /0[1-3]-*/*/*/section.html
 /index.html
 /about.html
@@ -10,12 +12,11 @@
 __pycache__/
 .DS_Store
 prompt
+/_home-content.md
 
 **/*.quarto_ipynb
 **/*.**.bkp
 
-/_home-content.md
-
 # 本地预览使用的第三方硬件截图
-/01-Foundations/01-Overview/02-SystemArch/images/*-local.webp
-/01-Foundations/01-Overview/02-SystemArch/images/*-local.drawio
+**/*-local.webp
+**/*-local.drawio

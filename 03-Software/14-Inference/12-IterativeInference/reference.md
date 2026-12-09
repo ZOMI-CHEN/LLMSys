@@ -8,7 +8,7 @@
 
 ## 关联章节
 
-- [2.8 扩散模型与生成架构 (DONE)](../../../01-Foundations/02-Models/08-Diffusion/reference.md)
-- [2.9 多模态大模型](../../../01-Foundations/02-Models/09-Multimodal/reference.md)
-- [2.11 世界模型与具身智能](../../../01-Foundations/02-Models/11-WorldModels/reference.md)
+- [2.8 扩散模型与生成架构 (DONE)](../../../01-Foundations/01-Models/08-Diffusion/reference.md)
+- [2.9 多模态大模型](../../../01-Foundations/01-Models/09-Multimodal/reference.md)
+- [2.11 世界模型与具身智能](../../../01-Foundations/01-Models/11-WorldModels/reference.md)
 - [14.11 多模态大模型推理](../11-MultimodalInference/reference.md)

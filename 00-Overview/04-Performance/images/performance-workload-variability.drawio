@@ -1,0 +1,97 @@
+<mxfile host="Electron">
+  <diagram id="Dx-KVKabOEGOhSPrll7J" name="第 1 页">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="517" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="item-4" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=20;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="Dense / CNN" vertex="1">
+          <mxGeometry height="37" width="850" x="34" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="item-5" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#8091a8;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="50" x="34" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="item-6" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#a2adbc;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="50" x="91" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="item-7" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#8091a8;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="50" x="148" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="item-8" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#8091a8;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="50" x="205" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="item-9" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#a2adbc;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="50" x="262" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="item-10" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#8091a8;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="50" x="319" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="item-11" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=16;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="固定形状下相对确定的计算路径" vertex="1">
+          <mxGeometry height="29" width="850" x="34" y="119" as="geometry" />
+        </mxCell>
+        <mxCell id="item-12" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=20;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="MoE / Adaptive Computation" vertex="1">
+          <mxGeometry height="37" width="850" x="34" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="item-13" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#527be6;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="42" x="34" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="item-14" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#82a5fa;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="78" x="83" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="item-15" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#527be6;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="51" x="168" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="item-16" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#527be6;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="94" x="226" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="item-17" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#82a5fa;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="43" x="327" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="item-18" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#527be6;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="108" x="377" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="item-19" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=16;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="输入决定专家路由与实际执行路径" vertex="1">
+          <mxGeometry height="29" width="850" x="34" y="247" as="geometry" />
+        </mxCell>
+        <mxCell id="item-20" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=20;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="Reasoning / Agent / Diffusion" vertex="1">
+          <mxGeometry height="37" width="850" x="34" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="item-21" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#4c9f97;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="34" x="34" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-22" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#84c3b9;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="68" x="75" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-23" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#4c9f97;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="40" x="150" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-24" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#4c9f97;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="82" x="197" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-25" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#84c3b9;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="55" x="286" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-26" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=none;fillColor=#4c9f97;fontSize=20;fontColor=#ffffff;spacing=3;" value="" vertex="1">
+          <mxGeometry height="37" width="108" x="348" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-27" parent="1" style="html=1;rounded=1;dashed=1;dashPattern=6 4;strokeColor=#4c9f97;strokeWidth=1.7;fillColor=#ffffff;fontSize=16;fontFamily=Helvetica;fontColor=#27695d;" value="运行时确定" vertex="1">
+          <mxGeometry height="37" width="174" x="471" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="item-28" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=16;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="生成长度、迭代次数与任务轨迹动态变化" vertex="1">
+          <mxGeometry height="29" width="850" x="34" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="WrqnHen916IfaXb084rX-1" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="30" y="285" as="sourcePoint" />
+            <mxPoint x="780" y="285" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WrqnHen916IfaXb084rX-2" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;sketch=1;curveFitting=1;jiggle=2;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="30" y="156" as="sourcePoint" />
+            <mxPoint x="780" y="156" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,109 @@
+<mxfile host="Electron">
+  <diagram id="6FU18fTTtDydcGqVcyJh" name="第 1 页">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="561" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="item-4" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=22;fontColor=#213248;spacing=3;" value="" vertex="1">
+          <mxGeometry height="79.87692307692308" width="562" x="69" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="item-5" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=23;fontColor=#527be6;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="01" vertex="1">
+          <mxGeometry height="26.323076923076922" width="52" x="88" y="25.26153846153846" as="geometry" />
+        </mxCell>
+        <mxCell id="item-6" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="模型负载" vertex="1">
+          <mxGeometry height="19.96923076923077" width="448" x="153" y="24.353846153846153" as="geometry" />
+        </mxCell>
+        <mxCell id="item-7" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="模型需要完成多少工作？" vertex="1">
+          <mxGeometry height="26.323076923076922" width="448" x="153" y="44.323076923076925" as="geometry" />
+        </mxCell>
+        <mxCell id="item-8" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="FLOPs · Footprint · Traffic" vertex="1">
+          <mxGeometry height="18.153846153846153" width="448" x="153" y="71.55384615384615" as="geometry" />
+        </mxCell>
+        <mxCell id="item-9" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=classic;endSize=7;startArrow=none;endFill=1;sketch=1;curveFitting=1;jiggle=2;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="97.87692307692308" as="sourcePoint" />
+            <mxPoint x="350" y="116.03076923076922" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-10" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=22;fontColor=#213248;spacing=3;" value="" vertex="1">
+          <mxGeometry height="79.87692307692308" width="562" x="69" y="116.03076923076922" as="geometry" />
+        </mxCell>
+        <mxCell id="item-11" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=23;fontColor=#527be6;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="02" vertex="1">
+          <mxGeometry height="26.323076923076922" width="52" x="88" y="123.29230769230769" as="geometry" />
+        </mxCell>
+        <mxCell id="item-12" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="资源约束" vertex="1">
+          <mxGeometry height="19.96923076923077" width="448" x="153" y="122.38461538461539" as="geometry" />
+        </mxCell>
+        <mxCell id="item-13" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="硬件最快能够执行多快？" vertex="1">
+          <mxGeometry height="26.323076923076922" width="448" x="153" y="142.35384615384615" as="geometry" />
+        </mxCell>
+        <mxCell id="item-14" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="Roofline · Memory Wall · Communication" vertex="1">
+          <mxGeometry height="18.153846153846153" width="448" x="153" y="169.58461538461538" as="geometry" />
+        </mxCell>
+        <mxCell id="item-15" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=classic;endSize=7;startArrow=none;endFill=1;sketch=1;curveFitting=1;jiggle=2;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="195.90769230769232" as="sourcePoint" />
+            <mxPoint x="350" y="214.06153846153845" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-16" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=22;fontColor=#213248;spacing=3;" value="" vertex="1">
+          <mxGeometry height="79.87692307692308" width="562" x="69" y="214.06153846153845" as="geometry" />
+        </mxCell>
+        <mxCell id="item-17" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=23;fontColor=#4c9f97;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="03" vertex="1">
+          <mxGeometry height="26.323076923076922" width="52" x="88" y="221.3230769230769" as="geometry" />
+        </mxCell>
+        <mxCell id="item-18" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="实际执行" vertex="1">
+          <mxGeometry height="19.96923076923077" width="448" x="153" y="220.41538461538462" as="geometry" />
+        </mxCell>
+        <mxCell id="item-19" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="为什么实际速度低于理论上限？" vertex="1">
+          <mxGeometry height="26.323076923076922" width="448" x="153" y="240.3846153846154" as="geometry" />
+        </mxCell>
+        <mxCell id="item-20" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="Critical Path · Overlap · Scaling" vertex="1">
+          <mxGeometry height="18.153846153846153" width="448" x="153" y="267.61538461538464" as="geometry" />
+        </mxCell>
+        <mxCell id="item-21" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=classic;endSize=7;startArrow=none;endFill=1;sketch=1;curveFitting=1;jiggle=2;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="293.9384615384615" as="sourcePoint" />
+            <mxPoint x="350" y="312.0923076923077" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-22" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=22;fontColor=#213248;spacing=3;" value="" vertex="1">
+          <mxGeometry height="79.87692307692308" width="562" x="69" y="312.0923076923077" as="geometry" />
+        </mxCell>
+        <mxCell id="item-23" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=23;fontColor=#4c9f97;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="04" vertex="1">
+          <mxGeometry height="26.323076923076922" width="52" x="88" y="319.3538461538462" as="geometry" />
+        </mxCell>
+        <mxCell id="item-24" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="系统服务" vertex="1">
+          <mxGeometry height="19.96923076923077" width="448" x="153" y="318.44615384615383" as="geometry" />
+        </mxCell>
+        <mxCell id="item-25" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="为什么吞吐越高不一定越好？" vertex="1">
+          <mxGeometry height="26.323076923076922" width="448" x="153" y="338.4153846153846" as="geometry" />
+        </mxCell>
+        <mxCell id="item-26" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="Queueing · Latency · Interactivity · Goodput" vertex="1">
+          <mxGeometry height="18.153846153846153" width="448" x="153" y="365.6461538461538" as="geometry" />
+        </mxCell>
+        <mxCell id="item-27" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=classic;endSize=7;startArrow=none;endFill=1;sketch=1;curveFitting=1;jiggle=2;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="391.96923076923076" as="sourcePoint" />
+            <mxPoint x="350" y="410.1230769230769" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-28" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#8091a8;fillColor=#edf0f5;fontSize=22;fontColor=#213248;spacing=3;" value="" vertex="1">
+          <mxGeometry height="79.87692307692308" width="562" x="69" y="410.1230769230769" as="geometry" />
+        </mxCell>
+        <mxCell id="item-29" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=23;fontColor=#8091a8;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="05" vertex="1">
+          <mxGeometry height="26.323076923076922" width="52" x="88" y="417.38461538461536" as="geometry" />
+        </mxCell>
+        <mxCell id="item-30" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="有效产出" vertex="1">
+          <mxGeometry height="19.96923076923077" width="448" x="153" y="416.4769230769231" as="geometry" />
+        </mxCell>
+        <mxCell id="item-31" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=1;" value="完成目标究竟需要多少资源？" vertex="1">
+          <mxGeometry height="26.323076923076922" width="448" x="153" y="436.44615384615383" as="geometry" />
+        </mxCell>
+        <mxCell id="item-32" parent="1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontColor=#213248;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="Quality · Time · Energy · Cost" vertex="1">
+          <mxGeometry height="18.153846153846153" width="448" x="153" y="463.67692307692306" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

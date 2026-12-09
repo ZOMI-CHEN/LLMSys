@@ -4,61 +4,61 @@
 
 [参考模型规格](model-spec.md)统一记录 50B Dense Transformer 和 500B-A40 MoE Transformer 的工作负载和模型配置。引用性能数据时请注明硬件拓扑、软件版本、精度、 Batch 、序列长度和测量口径。
 
+## 概述：大模型系统
+
+- [1.1 Scaling Law (DONE)](00-Overview/01-ScalingLaws/reference.md)
+- [1.2 大模型系统架构 (DONE)](00-Overview/02-SystemArch/reference.md)
+- [1.3 大模型计算范式 (DONE)](00-Overview/03-Execution/reference.md)
+- [1.4 大模型性能建模 (DONE)](00-Overview/04-Performance/reference.md)
+- [1.5 参考大模型 (DONE)](00-Overview/05-Models/reference.md)
+
 ## 第一篇 大模型基础
-
-### 第01章 大模型系统概述
-
-- [1.1 Scaling Law](01-Foundations/01-Overview/01-ScalingLaws/reference.md)
-- [1.2 大模型系统架构 (DONE)](01-Foundations/01-Overview/02-SystemArch/reference.md)
-- [1.3 大模型计算范式](01-Foundations/01-Overview/03-Execution/reference.md)
-- [1.4 大模型性能建模](01-Foundations/01-Overview/04-Performance/reference.md)
-- [1.5 参考大模型 (DONE)](01-Foundations/01-Overview/05-Models/reference.md)
 
 ### 第02章 大模型算法架构
 
-- [2.1 Transformer 基本原理 (DONE)](01-Foundations/02-Models/01-Transformer/reference.md)
-- [2.2 Tokenization 与位置编码 (DONE)](01-Foundations/02-Models/02-Token&Embedding/reference.md)
-- [2.3 大模型生成范式 (DONE)](01-Foundations/02-Models/03-Train&Infer/reference.md)
-- [2.4 Attention 架构演进 (DONE)](01-Foundations/02-Models/04-AttentionVariants/reference.md)
-- [2.5 Linear Attention 与混合架构 (DONE)](01-Foundations/02-Models/05-LinearAttention/reference.md)
-- [2.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/02-Models/06-MoE/reference.md)
-- [2.7 残差连接与循环 Transformer (DONE)](01-Foundations/02-Models/07-Residual&Loops/reference.md)
-- [2.8 扩散模型与生成架构 (DONE)](01-Foundations/02-Models/08-Diffusion/reference.md)
-- [2.9 多模态大模型](01-Foundations/02-Models/09-Multimodal/reference.md)
-- [2.10 超越传统 Transformer](01-Foundations/02-Models/10-Predictive/reference.md)
-- [2.11 世界模型与具身智能](01-Foundations/02-Models/11-WorldModels/reference.md)
+- [2.1 Transformer 基本原理 (DONE)](01-Foundations/01-Models/01-Transformer/reference.md)
+- [2.2 Tokenization 与位置编码 (DONE)](01-Foundations/01-Models/02-Token&Embedding/reference.md)
+- [2.3 大模型生成范式 (DONE)](01-Foundations/01-Models/03-Train&Infer/reference.md)
+- [2.4 Attention 架构演进 (DONE)](01-Foundations/01-Models/04-AttentionVariants/reference.md)
+- [2.5 Linear Attention 与混合架构 (DONE)](01-Foundations/01-Models/05-LinearAttention/reference.md)
+- [2.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/01-Models/06-MoE/reference.md)
+- [2.7 残差连接与循环 Transformer (DONE)](01-Foundations/01-Models/07-Residual&Loops/reference.md)
+- [2.8 扩散模型与生成架构](01-Foundations/01-Models/08-Diffusion/reference.md)
+- [2.9 多模态大模型](01-Foundations/01-Models/09-Multimodal/reference.md)
+- [2.10 超越传统 Transformer](01-Foundations/01-Models/10-Predictive/reference.md)
+- [2.11 世界模型与具身智能](01-Foundations/01-Models/11-WorldModels/reference.md)
 
 ### 第03章 后训练与微调算法
 
-- [3.1 后训练与学习范式](01-Foundations/03-PostTraining/01-PostTrainingFlow/reference.md)
-- [3.2 监督微调与指令学习](01-Foundations/03-PostTraining/02-InstructionTuning/reference.md)
-- [3.3 参数高效微调](01-Foundations/03-PostTraining/03-PEFT/reference.md)
-- [3.4 奖励建模与偏好优化](01-Foundations/03-PostTraining/04-PreferenceOpt/reference.md)
-- [3.5 强化学习基础](01-Foundations/03-PostTraining/05-RLFoundations/reference.md)
-- [3.6 大模型 RL 算法](01-Foundations/03-PostTraining/06-LLMRL/reference.md)
-- [3.7 RL 稳定性与探索](01-Foundations/03-PostTraining/07-RLStability/reference.md)
-- [3.8 Agentic RL 与长轨迹学习](01-Foundations/03-PostTraining/08-AgenticRL/reference.md)
-- [3.9 知识蒸馏与能力迁移](01-Foundations/03-PostTraining/09-Distillation/reference.md)
-- [3.10 持续学习与能力演进](01-Foundations/03-PostTraining/10-ContinualLearning/reference.md)
+- [3.1 后训练与学习范式](01-Foundations/02-PostTraining/01-PostTrainingFlow/reference.md)
+- [3.2 监督微调与指令学习](01-Foundations/02-PostTraining/02-InstructionTuning/reference.md)
+- [3.3 参数高效微调](01-Foundations/02-PostTraining/03-PEFT/reference.md)
+- [3.4 奖励建模与偏好优化](01-Foundations/02-PostTraining/04-PreferenceOpt/reference.md)
+- [3.5 强化学习基础](01-Foundations/02-PostTraining/05-RLFoundations/reference.md)
+- [3.6 大模型 RL 算法](01-Foundations/02-PostTraining/06-LLMRL/reference.md)
+- [3.7 RL 稳定性与探索](01-Foundations/02-PostTraining/07-RLStability/reference.md)
+- [3.8 Agentic RL 与长轨迹学习](01-Foundations/02-PostTraining/08-AgenticRL/reference.md)
+- [3.9 知识蒸馏与能力迁移](01-Foundations/02-PostTraining/09-Distillation/reference.md)
+- [3.10 持续学习与能力演进](01-Foundations/02-PostTraining/10-ContinualLearning/reference.md)
 
 ### 第04章 大模型应用与 Agent
 
-- [4.1 Agent 计算范式](01-Foundations/04-Agents/01-AgentWorkload/reference.md)
-- [4.2 Planng 与 Decision](01-Foundations/04-Agents/02-AgentPlanning/reference.md)
-- [4.3 上下文与知识增强](01-Foundations/04-Agents/03-ContextEngineering/reference.md)
-- [4.4 Memory 与 Experience](01-Foundations/04-Agents/04-AgentMemory/reference.md)
-- [4.5 Multi Agent](01-Foundations/04-Agents/05-MultiAgent/reference.md)
-- [4.6 RSI 自我进化](01-Foundations/04-Agents/06-RSI/reference.md)
+- [4.1 Agent 计算范式](01-Foundations/03-Agents/01-AgentWorkload/reference.md)
+- [4.2 Planng 与 Decision](01-Foundations/03-Agents/02-AgentPlanning/reference.md)
+- [4.3 上下文与知识增强](01-Foundations/03-Agents/03-ContextEngineering/reference.md)
+- [4.4 Memory 与 Experience](01-Foundations/03-Agents/04-AgentMemory/reference.md)
+- [4.5 Multi Agent](01-Foundations/03-Agents/05-MultiAgent/reference.md)
+- [4.6 RSI 自我进化](01-Foundations/03-Agents/06-RSI/reference.md)
 
 ### 第05章 数据工程与模型评估
 
-- [5.1 数据流水线 Pipeline](01-Foundations/05-Data/01-DataPipeline/reference.md)
-- [5.2 训练数据](01-Foundations/05-Data/02-DataMix/reference.md)
-- [5.3 合成与蒸馏](01-Foundations/05-Data/03-DataDistillation/reference.md)
-- [5.4 多模态数据](01-Foundations/05-Data/04-MultimodalData/reference.md)
-- [5.5 模型评测](01-Foundations/05-Data/05-ModelEval/reference.md)
+- [5.1 数据流水线 Pipeline](01-Foundations/04-Data/01-DataPipeline/reference.md)
+- [5.2 训练数据](01-Foundations/04-Data/02-DataMix/reference.md)
+- [5.3 合成与蒸馏](01-Foundations/04-Data/03-DataDistillation/reference.md)
+- [5.4 多模态数据](01-Foundations/04-Data/04-MultimodalData/reference.md)
+- [5.5 模型评测](01-Foundations/04-Data/05-ModelEval/reference.md)
 
-## 第二篇 计算硬件
+## 第二篇 大模型计算硬件
 
 ### 第06章 AI 芯片与计算架构
 
@@ -125,7 +125,7 @@
 - [9.8 集群硬件压测](02-Hardware/09-Clusters/08-HardwareBenchmarks/reference.md)
 - [9.9 大模型压测与集群评估](02-Hardware/09-Clusters/09-ModelBenchmarks/reference.md)
 
-## 第三篇 系统软件
+## 第三篇 大模型系统软件
 
 ### 第10章 AI 编译器与运行时
 

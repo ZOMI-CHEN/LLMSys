@@ -1,0 +1,58 @@
+<mxfile host="Electron">
+  <diagram id="x7nar5jTRK2h5UImaHLy" name="第 1 页">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="830" pageHeight="566" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="item-4" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=22;fontColor=#213248;spacing=3;" value="Tensor Core / MAC" vertex="1">
+          <mxGeometry height="58" width="282" x="274" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="item-5" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=open;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="80" as="sourcePoint" />
+            <mxPoint x="415" y="106" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-6" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=22;fontColor=#213248;spacing=3;" value="Register / SRAM / L1" vertex="1">
+          <mxGeometry height="58" width="368" x="231" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="item-7" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=open;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="164" as="sourcePoint" />
+            <mxPoint x="415" y="190" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-8" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=22;fontColor=#213248;spacing=3;" value="L2 / On-chip Cache" vertex="1">
+          <mxGeometry height="58" width="452" x="189" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="item-9" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=open;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="248" as="sourcePoint" />
+            <mxPoint x="415" y="274" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-10" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#8091a8;fillColor=#edf0f5;fontSize=22;fontColor=#213248;spacing=3;" value="HBM / Device Memory" vertex="1">
+          <mxGeometry height="58" width="560" x="135" y="274" as="geometry" />
+        </mxCell>
+        <mxCell id="item-11" edge="1" parent="1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=open;endSize=7;startArrow=open;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="332" as="sourcePoint" />
+            <mxPoint x="415" y="358" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-12" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#8091a8;fillColor=#edf0f5;fontSize=22;fontColor=#213248;spacing=3;" value="PCIe / CXL / Network Interconnect" vertex="1">
+          <mxGeometry height="58" width="686" x="72" y="358" as="geometry" />
+        </mxCell>
+        <mxCell id="host-memory" parent="1" style="html=1;rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;fontSize=22;fontColor=#213248;fillColor=#edf0f5;strokeColor=#8091a8;strokeWidth=1.5;" value="Host DRAM / Remote Memory" vertex="1">
+          <mxGeometry height="58" width="748" x="41" y="442" as="geometry" />
+        </mxCell>
+        <mxCell id="host-link" edge="1" parent="1" style="html=1;startArrow=open;endArrow=open;strokeColor=#6b7b91;strokeWidth=1.6;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="415" y="416" as="sourcePoint" />
+            <mxPoint x="415" y="442" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

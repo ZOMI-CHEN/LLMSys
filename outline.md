@@ -4,19 +4,19 @@
 
 定位为面向2028年计算需求的两种代表性假想参考模型，而非未来模型规模预测。统一模型规格、张量形状、计算量、存储量、通信量、并行配置及性能分析口径。按章节需要选用参考模型及统一工作负载；对于多模态、扩散模型、世界模型与 VLA，可使用独立补充案例。
 
-## 第一篇　大模型基础
+## 概述：大模型系统
 
-### 第 1 章　大模型系统概述
-
-1.1 Scaling Law（Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能）
+1.1 Scaling Law (DONE)（Pre-Training Scaling：参数、数据、训练计算量、Compute-Optimal Scaling；Post-Training Scaling：后训练数据、Rollout、RL计算量；Inference-Time Scaling：推理计算预算；Agentic Scaling：任务时域与环境交互；Multi-Agent Scaling：Agent 数量、专业化分工、协作拓扑与集体智能）
 
 1.2 大模型系统架构 (DONE)（硬件体系：芯片、存储、互联、服务器、超节点与集群；软件体系：编译器、算子库、集合通信、运行时、训练框架、推理引擎；软硬件分层与协同）
 
-1.3 大模型计算范式（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
+1.3 大模型计算范式 (DONE)（Training Infra、Inference Infra、Agentic Infra；从 Tensor、Model、Token 到 Task 的计算抽象；训练、推理与 Agent 的工作负载、资源组织与优化目标；系统执行范式对比）
 
-1.4 大模型性能建模（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
+1.4 大模型性能建模 (DONE)（负载建模：FLOPs、Memory Footprint、Memory Access、Communication Volume；性能建模：Arithmetic Intensity、Roofline、Memory Wall、α-β Model、Amdahl's Law、Little's Law；训练指标：MFU、HFU、Scaling Efficiency；推理指标：Tokens/s、TTFT、TPOT、Goodput、P99；Agent 指标：Task Success、Cost per Task；能效与 TCO；端到端性能分析：理论上限、执行时间分解、瓶颈定位、Profiler/Execution Trace/Hardware Counter、优化收益验证；理论、估算、仿真与实测口径）
 
 1.5 参考大模型 (DONE)（面向2028年计算需求的代表性假想模型：50B Dense Transformer、500B-A40 MoE Transformer；模型规格、张量形状、总参数与激活参数校验；统一工作负载：预训练、RL 后训练、长上下文 Prefill、云端大 Batch Decode、边缘小 Batch Decode、Agent 任务轨迹；计算量、存储量、通信量、硬件配置与系统映射）
+
+## 第一篇　大模型基础
 
 ### 第 2 章　大模型算法架构
 
@@ -34,7 +34,7 @@
 
 2.7 残差连接与循环 Transformer (DONE)（残差演进：Hyper-Connections、mHC、Attention Residuals；循环计算：Loop Transformer、Recurrent Depth、Adaptive Computation；参数共享与动态深度）
 
-2.8 扩散模型与生成架构 (DONE)（扩散模型基本原理：DDPM、DDIM、Score Matching、SDE；潜空间扩散与图像生成：VAE、U-Net、Latent Diffusion、Stable Diffusion、CFG；从 ViT 到 Diffusion Transformer：Patch Embedding、DiT、AdaLN-Zero、MMDiT、MoE DiT；流匹配与生成加速：Flow Matching、Rectified Flow、ODE Solver、Consistency Models、DMD、MeanFlow；视频生成与时空建模：Video VAE、Video DiT、时空 Attention、因果与流式生成、音视频联合生成，Sora、HunyuanVideo、Wan2.x、LTX-2；离散扩散与语言生成：D3PM、MaskGIT、MDLM、LLaDA、Block Diffusion；生成架构的计算开销与仿真：时空 Token、模型调用、FLOPs、显存与访存）
+2.8 扩散模型与生成架构（扩散模型基本原理：DDPM、DDIM、Score Matching、SDE；潜空间扩散与图像生成：VAE、U-Net、Latent Diffusion、Stable Diffusion、CFG；从 ViT 到 Diffusion Transformer：Patch Embedding、DiT、AdaLN-Zero、MMDiT、MoE DiT；流匹配与生成加速：Flow Matching、Rectified Flow、ODE Solver、Consistency Models、DMD、MeanFlow；视频生成与时空建模：Video VAE、Video DiT、时空 Attention、因果与流式生成、音视频联合生成，Sora、HunyuanVideo、Wan2.x、LTX-2；离散扩散与语言生成：D3PM、MaskGIT、MDLM、LLaDA、Block Diffusion；生成架构的计算开销与仿真：时空 Token、模型调用、FLOPs、显存与访存）
 
 2.9 多模态大模型（多模态理解：CLIP、ViT、Q-Former、VLM；统一建模：Multimodal Tokenizer、Native Multimodal Modeling；多模态生成：DiT、Flow Matching；Omni、Speech-to-Speech）
 
@@ -90,7 +90,7 @@
 
 5.5 模型评测（评价机制：规则验证、Human Evaluation、LLM-as-Judge；评价方法：Pass\@k、Pass^k、Pairwise Comparison、Arena/Elo；代表性评测：GPQA、HLE、SWE-bench、τ²-bench、MMMU、Video-MME、MMAU；评测可信度、质量与性能成本联合评价）
 
-## 第二篇　计算硬件
+## 第二篇　大模型计算硬件
 
 ### 第 6 章　AI 芯片与计算架构
 
@@ -192,7 +192,7 @@
 
 9.9 大模型压测与集群评估（50B Dense、500B-A40 MoE 的预训练、后训练与推理压测；MFU、Tokens/s、TTFT、TPOT、Goodput、Scaling Efficiency；MLPerf、集群有效算力、模型扩展线性度、能效与 TCO）
 
-## 第三篇　系统软件
+## 第三篇　大模型系统软件
 
 ### 第 10 章　AI 编译器与运行时
 

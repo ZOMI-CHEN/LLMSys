@@ -1,0 +1,85 @@
+<mxfile host="Electron">
+  <diagram id="mroEHTsDVHBLWLVnwC_m" name="第 1 页">
+    <mxGraphModel dx="1321" dy="990" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1284" pageHeight="389" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;fontColor=#203248;fontStyle=0;fontSize=26;" value="性能建模公式" vertex="1">
+          <mxGeometry height="42" width="1120" x="88" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="card0" parent="1" style="html=1;fontFamily=Helvetica;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=1.8;strokeColor=#ad97d0;fillColor=#eae3f5;" value="" vertex="1">
+          <mxGeometry height="139" width="349" x="88" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="label0" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=22;fontStyle=1;fontColor=#654099;" value="计算量" vertex="1">
+          <mxGeometry height="30" width="335" x="95" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="equation0" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#203248;" value="\(F_{\mathrm{GEMM}}=2MNK\)" vertex="1">
+          <mxGeometry height="51" width="335" x="95" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="note0" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#52667c;" value="矩阵乘的乘加按 2 FLOPs 计" vertex="1">
+          <mxGeometry height="28" width="335" x="95" y="171" as="geometry" />
+        </mxCell>
+        <mxCell id="card1" parent="1" style="html=1;fontFamily=Helvetica;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=1.8;strokeColor=#ad97d0;fillColor=#eae3f5;" value="" vertex="1">
+          <mxGeometry height="139" width="349" x="474" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="label1" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=22;fontStyle=1;fontColor=#654099;" value="数据搬运" vertex="1">
+          <mxGeometry height="30" width="335" x="481" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="equation1" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#203248;" value="\(I_i=\frac{F}{Q_i}\)" vertex="1">
+          <mxGeometry height="51" width="335" x="481" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="note1" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#52667c;" value="按第 i 层边界的字节数计算" vertex="1">
+          <mxGeometry height="28" width="335" x="481" y="171" as="geometry" />
+        </mxCell>
+        <mxCell id="card2" parent="1" style="html=1;fontFamily=Helvetica;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=1.8;strokeColor=#ad97d0;fillColor=#eae3f5;" value="" vertex="1">
+          <mxGeometry height="139" width="349" x="859" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="label2" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=22;fontStyle=1;fontColor=#654099;" value="设备通信" vertex="1">
+          <mxGeometry height="30" width="335" x="866" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="equation2" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#203248;" value="\(T_{\mathrm{comm}}\approx\alpha+\frac{D}{B_{\mathrm{eff}}}\)" vertex="1">
+          <mxGeometry height="51" width="335" x="866" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#52667c;" value="单阶段启动与传输时间" vertex="1">
+          <mxGeometry height="28" width="335" x="866" y="171" as="geometry" />
+        </mxCell>
+        <mxCell id="card3" parent="1" style="html=1;fontFamily=Helvetica;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=1.8;strokeColor=#a4b3c8;fillColor=#f1f5f9;" value="" vertex="1">
+          <mxGeometry height="139" width="349" x="88" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="label3" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=22;fontStyle=1;fontColor=#304157;" value="训练性能" vertex="1">
+          <mxGeometry height="30" width="335" x="95" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="equation3" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#203248;" value="\(\mathrm{MFU}=\frac{F_{\mathrm{model}}}{T_{\mathrm{step}}P_{\mathrm{fleet}}}\)" vertex="1">
+          <mxGeometry height="51" width="335" x="95" y="266" as="geometry" />
+        </mxCell>
+        <mxCell id="note3" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#52667c;" value="模型有效计算量占峰值预算的比例" vertex="1">
+          <mxGeometry height="28" width="335" x="95" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="card4" parent="1" style="html=1;fontFamily=Helvetica;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=1.8;strokeColor=#a4b3c8;fillColor=#f1f5f9;" value="" vertex="1">
+          <mxGeometry height="139" width="349" x="474" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="label4" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=22;fontStyle=1;fontColor=#304157;" value="推理性能" vertex="1">
+          <mxGeometry height="30" width="335" x="481" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="equation4" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#203248;" value="\(G_{\mathrm{req}}=\frac{N_{\mathrm{SLO}}}{T_{\mathrm{win}}}\)" vertex="1">
+          <mxGeometry height="51" width="335" x="481" y="266" as="geometry" />
+        </mxCell>
+        <mxCell id="note4" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#52667c;" value="每秒完成且满足 SLO 的请求" vertex="1">
+          <mxGeometry height="28" width="335" x="481" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="card5" parent="1" style="html=1;fontFamily=Helvetica;rounded=1;absoluteArcSize=1;arcSize=19;strokeWidth=1.8;strokeColor=#a4b3c8;fillColor=#f1f5f9;" value="" vertex="1">
+          <mxGeometry height="139" width="349" x="859" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="label5" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=22;fontStyle=1;fontColor=#304157;" value="任务性能" vertex="1">
+          <mxGeometry height="30" width="335" x="866" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="equation5" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=24;fontColor=#203248;" value="\(C_{\mathrm{success}}=\frac{\sum_i C_i}{N_{\mathrm{success}}}\)" vertex="1">
+          <mxGeometry height="51" width="335" x="866" y="266" as="geometry" />
+        </mxCell>
+        <mxCell id="note5" parent="1" style="html=1;fontFamily=Helvetica;text;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#52667c;" value="总成本含失败尝试与重试" vertex="1">
+          <mxGeometry height="28" width="335" x="866" y="325" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

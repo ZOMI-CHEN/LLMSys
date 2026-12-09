@@ -12,7 +12,7 @@
 
 ## 关联章节
 
-- [1.4 大模型性能建模](../../../01-Foundations/01-Overview/04-Performance/reference.md)
+- [1.4 大模型性能建模](../../../00-Overview/04-Performance/reference.md)
 - [9.8 集群硬件压测](../08-HardwareBenchmarks/reference.md)
 - [12.12 大规模预训练实践](../../../03-Software/12-PreTraining/12-TrainingCases/reference.md)
 - [14.1 大模型推理执行流程](../../../03-Software/14-Inference/01-InferenceFlow/reference.md)

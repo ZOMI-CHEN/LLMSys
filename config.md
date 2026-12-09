@@ -15,7 +15,7 @@ quarto --version
 python3 scripts/book.py preview
 ```
 
-普通预览优先复用 `_book/`，缺少首页或搜索索引时才构建。更新书稿、课件或模板后，运行下面命令重新构建静态页面并预览：
+普通预览优先复用 `_book/`。缺少构建产物，或目录、节标题、完成状态有变化时，脚本会重新构建全书。更新书稿、课件或模板后，可运行下面的命令重新构建静态页面并预览：
 
 ```bash
 python3 scripts/book.py preview --rebuild
@@ -23,12 +23,7 @@ python3 scripts/book.py preview --rebuild
 
 浏览地址为 http://127.0.0.1:4200/。服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。
 
-编辑一个小节时，优先在保存后运行下方的单页构建命令，再刷新预览。小节有 `main.md` 就显示正文，否则显示 `reference.md`。`prepare` 只同步到 `section.qmd`。Quarto 实时预览监听生成的构建输入，在预览已经启动后修改正文时，需要再次执行 `prepare` 才会把改动传给它。需要在启动实时预览时就强制构建，可运行：
-
-```bash
-python3 scripts/book.py prepare
-quarto preview --render html
-```
+编辑一个小节时，优先在保存后运行下方的单页构建命令，再刷新预览。小节有 `main.md` 就显示正文，否则显示 `reference.md`。`prepare` 只同步到 `section.qmd`。
 
 只构建整站时，运行 `python3 scripts/book.py render`，输出位于 `_book/`。
 
@@ -38,14 +33,14 @@ quarto preview --render html
 python3 scripts/book.py render 03-Software/14-Inference/02-GPUInference/section.qmd
 ```
 
-命令参数是 `section.qmd`，输出是 `_book/03-Software/14-Inference/02-GPUInference/section.html`。已有本地预览时刷新该页即可，也可用 `python3 scripts/book.py preview` 打开已生成的 HTML。
+命令参数是 `section.qmd`，输出是 `_book/03-Software/14-Inference/02-GPUInference/section.html`。若目录发生变化，例如正文标题增删 `(DONE)`，同一命令会自动重建全书，更新每页的侧栏。已有本地预览时刷新即可。
 
 ### 写一节正文
 
 下面是 2.1 的目录布局。
 
 ```text
-01-Foundations/02-Models/01-Transformer/
+01-Foundations/01-Models/01-Transformer/
 ├── reference.md            # 分类参考资料
 ├── main.md                 # 开始写正文时新建
 ├── media/                  # 可选，图片和本地视频

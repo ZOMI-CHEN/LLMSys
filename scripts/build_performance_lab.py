@@ -10,7 +10,7 @@ from performance_model import (
     resources, serve, time_to_quality,
 )
 
-LAB = ROOT / '01-Foundations/01-Overview/04-Performance/images/performance-lab.html'
+LAB = ROOT / '00-Overview/04-Performance/images/performance-lab.html'
 PRECISIONS = {
     'bf16': 2,
     'fp8': 1,

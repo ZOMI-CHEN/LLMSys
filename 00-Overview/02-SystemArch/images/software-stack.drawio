@@ -1,0 +1,97 @@
+<mxfile host="Electron">
+  <diagram id="linear-gelu" name="Linear + GELU">
+    <mxGraphModel dx="1134" dy="2020" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="91.10834371108344" as="sourcePoint" />
+            <mxPoint x="500" y="115.81569115815691" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c3" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="115.81569115815691" as="sourcePoint" />
+            <mxPoint x="750" y="115.81569115815691" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c4" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="115.81569115815691" as="sourcePoint" />
+            <mxPoint x="250" y="139.75093399750935" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c5" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="750" y="115.81569115815691" as="sourcePoint" />
+            <mxPoint x="750" y="139.75093399750935" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c6" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="237.03611457036115" as="sourcePoint" />
+            <mxPoint x="250" y="267.14819427148194" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c7" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="750" y="237.03611457036115" as="sourcePoint" />
+            <mxPoint x="750" y="267.14819427148194" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c8" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="359.02864259028644" as="sourcePoint" />
+            <mxPoint x="250" y="386.052303860523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c9" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="750" y="359.02864259028644" as="sourcePoint" />
+            <mxPoint x="750" y="386.052303860523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c10" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250" y="386.052303860523" as="sourcePoint" />
+            <mxPoint x="750" y="386.052303860523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c11" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;sketch=1;curveFitting=1;jiggle=2;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="386.052303860523" as="sourcePoint" />
+            <mxPoint x="500" y="410.7596513075965" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c12" edge="1" parent="1" style="strokeColor=#8296AA;strokeWidth=2.4;endArrow=none;fontSize=16;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="498.77957658779576" as="sourcePoint" />
+            <mxPoint x="500" y="530.4358655043586" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c13" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#2C4056;fillColor=#E4EDF7;strokeColor=#9AAFC7;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;模型与框架&lt;/b&gt;&lt;br&gt;Z = GELU(XW&lt;sup&gt;T&lt;/sup&gt;)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="91.10834371108344" width="870" x="65" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#2C4056;fillColor=#E4EDF7;strokeColor=#9AAFC7;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;直接执行 Eager&lt;/b&gt;&lt;br&gt;依次调用已有算子&lt;/div&gt;" vertex="1">
+          <mxGeometry height="97.2851805728518" width="476" x="12" y="139.75093399750935" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#54416B;fillColor=#EDE8F6;strokeColor=#AD9BC7;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;编译执行 Compile&lt;/b&gt;&lt;br&gt;分析计算依赖并优化实现&lt;/div&gt;" vertex="1">
+          <mxGeometry height="97.2851805728518" width="476" x="512" y="139.75093399750935" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#305746;fillColor=#DFEFE7;strokeColor=#91B5A3;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;已有算子实现&lt;/b&gt;&lt;br&gt;矩阵乘与 GELU Kernel&lt;/div&gt;" vertex="1">
+          <mxGeometry height="91.88044831880448" width="476" x="12" y="267.14819427148194" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#305746;fillColor=#DFEFE7;strokeColor=#91B5A3;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;生成或选择计算程序&lt;/b&gt;&lt;br&gt;可以调用库，也可能融合&lt;/div&gt;" vertex="1">
+          <mxGeometry height="91.88044831880448" width="476" x="512" y="267.14819427148194" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#305746;fillColor=#DFEFE7;strokeColor=#91B5A3;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;运行时与驱动&lt;/b&gt;&lt;br&gt;分配内存、安排队列、向硬件提交任务&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88.01992528019925" width="976" x="12" y="410.7596513075965" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#6C5024;fillColor=#F7ECD8;strokeColor=#C8AC78;rounded=1;absoluteArcSize=1;arcSize=22;strokeWidth=2.5;" value="&lt;div style=&quot;line-height:1.5&quot;&gt;&lt;b style=&quot;font-size: 20px;&quot;&gt;GPU / NPU&lt;/b&gt;&lt;br&gt;读取数据，执行矩阵乘与逐元素计算&lt;/div&gt;" vertex="1">
+          <mxGeometry height="89.56413449564134" width="976" x="12" y="530.4358655043586" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,25 @@
+<mxfile host="Electron">
+  <diagram id="PaGPUh4wx_AjApHcbfhk" name="第 1 页">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="493" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="item-4" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#8091a8;fillColor=#edf0f5;fontSize=22;fontColor=#213248;spacing=3;" value="&lt;b&gt;硬件理论计算预算&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:18px;&quot;&gt;Peak Computing Capacity&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="680" x="70" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="item-5" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=22;fontColor=#213248;spacing=3;" value="&lt;b&gt;实际执行计算&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:18px;&quot;&gt;Executed FLOPs&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="588" x="116" y="103" as="geometry" />
+        </mxCell>
+        <mxCell id="item-6" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=22;fontColor=#213248;spacing=3;" value="&lt;b&gt;模型有效计算&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:18px;&quot;&gt;Model FLOPs&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="496" x="162" y="188" as="geometry" />
+        </mxCell>
+        <mxCell id="item-7" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=22;fontColor=#213248;spacing=3;" value="&lt;b&gt;满足服务约束的产出&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:18px;&quot;&gt;SLO-qualified Outputs&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="404" x="208" y="273" as="geometry" />
+        </mxCell>
+        <mxCell id="item-8" parent="1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=22;fontColor=#213248;spacing=3;" value="&lt;b&gt;满足质量目标的结果&lt;/b&gt;&lt;div style=&quot;margin-top:4px;font-size:18px;&quot;&gt;Successful Outcomes&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="312" x="254" y="358" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

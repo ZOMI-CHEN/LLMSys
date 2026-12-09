@@ -1,0 +1,74 @@
+<mxfile host="Electron">
+  <diagram id="_EvK06dFCRKKyef31j_S" name="第 1 页">
+    <mxGraphModel dx="974" dy="730" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="875" pageHeight="690" background="#ffffff" math="1" shadow="0" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="SUXswgIs23WbEw2uhCbr-1" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="531" width="716" x="101" y="19" as="geometry" />
+        </mxCell>
+        <mxCell id="item-4" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=18;fontColor=#213248;spacing=3;" value="&lt;div style=&quot;font-size:22px;font-weight:700&quot;&gt;确定评价目标与主指标&lt;/div&gt;&lt;div style=&quot;font-size:17px;margin-top:4px&quot;&gt;按场景选择 Time-to-Quality、Goodput 或成功任务成本&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67.71140939597315" width="610" as="geometry" />
+        </mxCell>
+        <mxCell id="item-5" edge="1" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=block;endFill=1;endSize=7;startArrow=none;fontSize=18;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="67.71140939597315" as="sourcePoint" />
+            <mxPoint x="305" y="92.65771812080537" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-6" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=18;fontColor=#213248;spacing=3;" value="&lt;div style=&quot;font-size:22px;font-weight:700&quot;&gt;固定负载与对照条件&lt;/div&gt;&lt;div style=&quot;font-size:17px;margin-top:4px&quot;&gt;统一模型、精度、拓扑、样本、质量门槛和 SLO&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67.71140939597315" width="610" y="92.65771812080537" as="geometry" />
+        </mxCell>
+        <mxCell id="item-7" edge="1" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=block;endFill=1;endSize=7;startArrow=none;fontSize=18;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="160.36912751677852" as="sourcePoint" />
+            <mxPoint x="305" y="185.31543624161074" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-8" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#527be6;fillColor=#e9effc;fontSize=18;fontColor=#213248;spacing=3;" value="&lt;div style=&quot;font-size:22px;font-weight:700&quot;&gt;选择测试层次与计量边界&lt;/div&gt;&lt;div style=&quot;font-size:17px;margin-top:4px&quot;&gt;微基准、模型基准或服务与任务基准&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67.71140939597315" width="610" y="185.31543624161074" as="geometry" />
+        </mxCell>
+        <mxCell id="item-9" edge="1" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=block;endFill=1;endSize=7;startArrow=none;fontSize=18;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="253.0268456375839" as="sourcePoint" />
+            <mxPoint x="305" y="277.9731543624161" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-10" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=18;fontColor=#213248;spacing=3;" value="&lt;div style=&quot;font-size:22px;font-weight:700&quot;&gt;采集基线与诊断证据&lt;/div&gt;&lt;div style=&quot;font-size:17px;margin-top:4px&quot;&gt;分开测基线与剖析，记录时序、计数器和失败请求&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67.71140939597315" width="610" y="277.9731543624161" as="geometry" />
+        </mxCell>
+        <mxCell id="item-11" edge="1" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=block;endFill=1;endSize=7;startArrow=none;fontSize=18;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="345.6845637583893" as="sourcePoint" />
+            <mxPoint x="305" y="370.6308724832215" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-12" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=18;fontColor=#213248;spacing=3;" value="&lt;div style=&quot;font-size:22px;font-weight:700&quot;&gt;联合解读并定位瓶颈&lt;/div&gt;&lt;div style=&quot;font-size:17px;margin-top:4px&quot;&gt;先看目标指标，再用时间线验证资源约束与等待位置&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67.71140939597315" width="610" y="370.6308724832215" as="geometry" />
+        </mxCell>
+        <mxCell id="item-13" edge="1" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;strokeColor=#6b7b91;strokeWidth=1.6;rounded=0;endArrow=block;endFill=1;endSize=7;startArrow=none;fontSize=18;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="305" y="438.3422818791946" as="sourcePoint" />
+            <mxPoint x="305" y="463.28859060402687" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-14" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;fontFamily=Helvetica;strokeWidth=1.5;strokeColor=#4c9f97;fillColor=#e4f2ef;fontSize=18;fontColor=#213248;spacing=3;" value="&lt;div style=&quot;font-size:22px;font-weight:700&quot;&gt;在相同条件下验证优化收益&lt;/div&gt;&lt;div style=&quot;font-size:17px;margin-top:4px&quot;&gt;复测有效产出、质量、时延、能耗与成本&lt;/div&gt;" vertex="1">
+          <mxGeometry height="67.71140939597315" width="610" y="463.28859060402687" as="geometry" />
+        </mxCell>
+        <mxCell id="item-15" edge="1" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;strokeColor=#4c9f97;strokeWidth=1.6;rounded=0;endArrow=block;endFill=1;endSize=7;startArrow=none;dashed=1;dashPattern=5 4;fontSize=18;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="716" y="498.9261744966443" />
+              <mxPoint x="716" y="127.40436241610739" />
+            </Array>
+            <mxPoint x="610" y="498.9261744966443" as="sourcePoint" />
+            <mxPoint x="610" y="127.40436241610739" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-16" parent="SUXswgIs23WbEw2uhCbr-1" style="html=1;text;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=18;fontColor=#4c9f97;align=center;verticalAlign=middle;spacing=0;fontStyle=0;" value="同口径&lt;br&gt;复测" vertex="1">
+          <mxGeometry height="53.45637583892618" width="99" x="614" y="296.68288590604027" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
