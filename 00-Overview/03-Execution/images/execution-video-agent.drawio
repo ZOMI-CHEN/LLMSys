@@ -1,2 +1,88 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net"><diagram id="video-agent" name="video-agent"><mxGraphModel math="1" background="#FFFFFF" grid="1" page="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="2" value="理解任务与生成规划" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#ECF1F8;strokeColor=#7C98BE;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="16" y="17" width="374" height="46" /></mxCell><mxCell id="3" value="LLM Reasoning Pool" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#ECF1F8;strokeColor=#7C98BE;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="491" y="17" width="374" height="46" /></mxCell><mxCell id="4" value="" edge="1" source="2" target="3" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="5" value="检索素材与外部信息" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FAF0DE;strokeColor=#CEA460;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="16" y="76" width="374" height="46" /></mxCell><mxCell id="6" value="CPU / Network / Storage" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#F0F3F6;strokeColor=#95A3B0;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="491" y="76" width="374" height="46" /></mxCell><mxCell id="7" value="" edge="1" source="5" target="6" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="8" value="" edge="1" source="2" target="5" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="9" value="生成视频内容" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#E9F3EF;strokeColor=#75A597;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="16" y="135" width="374" height="46" /></mxCell><mxCell id="10" value="DiT / Video Generation Pool" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#E9F3EF;strokeColor=#75A597;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="491" y="135" width="374" height="46" /></mxCell><mxCell id="11" value="" edge="1" source="9" target="10" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="12" value="" edge="1" source="5" target="9" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="13" value="视频理解与质量评估" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#ECF1F8;strokeColor=#7C98BE;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="16" y="194" width="374" height="46" /></mxCell><mxCell id="14" value="VLM / Reward Pool" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#ECF1F8;strokeColor=#7C98BE;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="491" y="194" width="374" height="46" /></mxCell><mxCell id="15" value="" edge="1" source="13" target="14" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="16" value="" edge="1" source="9" target="13" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="17" value="根据反馈重新规划" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#F1EDF7;strokeColor=#A595BA;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="16" y="253" width="374" height="46" /></mxCell><mxCell id="18" value="Agent Harness + LLM" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#F1EDF7;strokeColor=#A595BA;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="491" y="253" width="374" height="46" /></mxCell><mxCell id="19" value="" edge="1" source="17" target="18" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="20" value="" edge="1" source="13" target="17" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="21" value="保存最终视频与任务状态" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#E9F3EF;strokeColor=#75A597;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="16" y="312" width="374" height="46" /></mxCell><mxCell id="22" value="Media Decoder / Storage" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#ECF1F8;strokeColor=#7C98BE;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;"><mxGeometry as="geometry" x="491" y="312" width="374" height="46" /></mxCell><mxCell id="23" value="" edge="1" source="21" target="22" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="24" value="" edge="1" source="17" target="21" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell><mxCell id="25" value="重试片段" edge="1" source="17" target="9" parent="1" style="rounded=0;curved=0;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#A595BA;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;dashed=1;exitX=1;exitY=0.7;entryX=1;entryY=0.7;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;"><mxGeometry as="geometry" relative="1" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram id="video-agent" name="video-agent">
+    <mxGraphModel dx="956" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="#FFFFFF" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;" value="理解任务与生成规划" vertex="1">
+          <mxGeometry height="46" width="320" x="50" y="17" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;" value="LLM Reasoning Pool" vertex="1">
+          <mxGeometry height="46" width="200" x="491" y="17" as="geometry" />
+        </mxCell>
+        <mxCell id="4" edge="1" parent="1" source="2" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#F4EDE4;strokeColor=#C6A578;" value="检索素材与外部信息" vertex="1">
+          <mxGeometry height="46" width="320" x="50" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#EEF0F2;strokeColor=#8A99AD;" value="CPU / Network / Storage" vertex="1">
+          <mxGeometry height="46" width="200" x="491" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="7" edge="1" parent="1" source="5" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8" edge="1" parent="1" source="2" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;" value="生成视频内容" vertex="1">
+          <mxGeometry height="46" width="320" x="50" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;" value="DiT / Video Generation Pool" vertex="1">
+          <mxGeometry height="46" width="200" x="491" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="11" edge="1" parent="1" source="9" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="12" edge="1" parent="1" source="5" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="9" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;" value="视频理解与质量评估" vertex="1">
+          <mxGeometry height="46" width="320" x="50" y="194" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;" value="VLM / Reward Pool" vertex="1">
+          <mxGeometry height="46" width="200" x="491" y="194" as="geometry" />
+        </mxCell>
+        <mxCell id="15" edge="1" parent="1" source="13" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" source="9" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#EEEAF5;strokeColor=#A697C5;" value="根据反馈重新规划" vertex="1">
+          <mxGeometry height="46" width="320" x="50" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#EEEAF5;strokeColor=#A697C5;" value="Agent Harness + LLM" vertex="1">
+          <mxGeometry height="46" width="200" x="491" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="19" edge="1" parent="1" source="17" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="13" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="17" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;" value="保存最终视频与任务状态" vertex="1">
+          <mxGeometry height="46" width="320" x="50" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;" value="Media Decoder / Storage" vertex="1">
+          <mxGeometry height="46" width="200" x="491" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="23" edge="1" parent="1" source="21" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="22" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="24" edge="1" parent="1" source="17" style="rounded=0;curved=0;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;edgeStyle=orthogonalEdgeStyle;" target="21" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" source="17" style="rounded=0;curved=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#A595BA;fontSize=14;labelBackgroundColor=#ffffff;html=1;dashed=1;exitX=1;exitY=0.7;entryX=1;entryY=0.7;edgeStyle=orthogonalEdgeStyle;fontFamily=Arial;fontColor=#151515;curveGeometry=1;" target="9" value="重试片段">
+          <mxGeometry relative="1" x="0.3201" y="-3" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="430" y="285.2" />
+              <mxPoint x="430" y="167.2" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

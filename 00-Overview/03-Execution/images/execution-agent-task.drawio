@@ -1,81 +1,83 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net">
+<mxfile host="Electron">
   <diagram id="agent-task" name="agent-task">
-    <mxGraphModel math="1" background="#FFFFFF" grid="1" page="0">
+    <mxGraphModel dx="956" dy="1123" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="#FFFFFF" math="1" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" value="用户任务：修复普通功能回归" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#F1EDF7;strokeColor=#A595BA;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="14" width="467" height="41" />
+        <mxCell id="2" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#EEEAF5;strokeColor=#A697C5;" value="用户任务：修复普通功能回归" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="14" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="模型分析与任务规划" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#EEF3FA;strokeColor=#6681B6;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="70" width="467" height="41" />
+        <mxCell id="3" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#EEF3FA;strokeColor=#6681B6;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;" value="模型分析与任务规划" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="4" value="" edge="1" source="2" target="3" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="4" edge="1" parent="1" source="2" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="3" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="5" value="GPU / NPU" vertex="1" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#46659B;fontStyle=0;">
-          <mxGeometry as="geometry" x="16" y="70" width="189" height="40" />
+        <mxCell id="5" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontColor=#46659B;fontStyle=0;fontFamily=Arial;" value="GPU / NPU" vertex="1">
+          <mxGeometry height="40" width="189" x="16" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="6" value="文件搜索与代码读取" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FFF4E5;strokeColor=#BE8B47;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="126" width="467" height="41" />
+        <mxCell id="6" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FFF4E5;strokeColor=#BE8B47;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;" value="文件搜索与代码读取" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="126" as="geometry" />
         </mxCell>
-        <mxCell id="7" value="" edge="1" source="3" target="6" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="7" edge="1" parent="1" source="3" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="6" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="8" value="CPU / Storage" vertex="1" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#9B6928;fontStyle=0;">
-          <mxGeometry as="geometry" x="16" y="126" width="189" height="40" />
+        <mxCell id="8" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontColor=#9B6928;fontStyle=0;fontFamily=Arial;" value="CPU / Storage" vertex="1">
+          <mxGeometry height="40" width="189" x="16" y="126" as="geometry" />
         </mxCell>
-        <mxCell id="9" value="模型生成代码修改" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#EEF3FA;strokeColor=#6681B6;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="182" width="467" height="41" />
+        <mxCell id="9" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#EEF3FA;strokeColor=#6681B6;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;" value="模型生成代码修改" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="182" as="geometry" />
         </mxCell>
-        <mxCell id="10" value="" edge="1" source="6" target="9" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="10" edge="1" parent="1" source="6" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="9" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="11" value="GPU / NPU" vertex="1" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#46659B;fontStyle=0;">
-          <mxGeometry as="geometry" x="16" y="182" width="189" height="40" />
+        <mxCell id="11" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontColor=#46659B;fontStyle=0;fontFamily=Arial;" value="GPU / NPU" vertex="1">
+          <mxGeometry height="40" width="189" x="16" y="182" as="geometry" />
         </mxCell>
-        <mxCell id="12" value="Sandbox 执行测试" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FFF4E5;strokeColor=#BE8B47;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="238" width="467" height="41" />
+        <mxCell id="12" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FFF4E5;strokeColor=#BE8B47;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;" value="Sandbox 执行测试" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="238" as="geometry" />
         </mxCell>
-        <mxCell id="13" value="" edge="1" source="9" target="12" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="13" edge="1" parent="1" source="9" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="12" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="14" value="CPU / Sandbox" vertex="1" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#9B6928;fontStyle=0;">
-          <mxGeometry as="geometry" x="16" y="238" width="189" height="40" />
+        <mxCell id="14" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontColor=#9B6928;fontStyle=0;fontFamily=Arial;" value="CPU / Sandbox" vertex="1">
+          <mxGeometry height="40" width="189" x="16" y="238" as="geometry" />
         </mxCell>
-        <mxCell id="15" value="读取失败反馈并修订一次" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#EEF3FA;strokeColor=#6681B6;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="294" width="467" height="41" />
+        <mxCell id="15" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#EEF3FA;strokeColor=#6681B6;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;" value="读取失败反馈并修订一次" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="294" as="geometry" />
         </mxCell>
-        <mxCell id="16" value="" edge="1" source="12" target="15" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="16" edge="1" parent="1" source="12" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="15" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="17" value="GPU / NPU" vertex="1" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#46659B;fontStyle=0;">
-          <mxGeometry as="geometry" x="16" y="294" width="189" height="40" />
+        <mxCell id="17" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontColor=#46659B;fontStyle=0;fontFamily=Arial;" value="GPU / NPU" vertex="1">
+          <mxGeometry height="40" width="189" x="16" y="294" as="geometry" />
         </mxCell>
-        <mxCell id="18" value="Sandbox 重新执行测试" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FFF4E5;strokeColor=#BE8B47;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="350" width="467" height="41" />
+        <mxCell id="18" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#FFF4E5;strokeColor=#BE8B47;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;" value="Sandbox 重新执行测试" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="350" as="geometry" />
         </mxCell>
-        <mxCell id="19" value="" edge="1" source="15" target="18" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="19" edge="1" parent="1" source="15" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="18" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="20" value="CPU / Sandbox" vertex="1" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#9B6928;fontStyle=0;">
-          <mxGeometry as="geometry" x="16" y="350" width="189" height="40" />
+        <mxCell id="20" parent="1" style="text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=16;html=1;whiteSpace=wrap;fontColor=#9B6928;fontStyle=0;fontFamily=Arial;" value="CPU / Sandbox" vertex="1">
+          <mxGeometry height="40" width="189" x="16" y="350" as="geometry" />
         </mxCell>
-        <mxCell id="21" value="测试通过 · 保存最终结果" vertex="1" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fillColor=#E9F3EF;strokeColor=#75A597;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263445;fontStyle=0;">
-          <mxGeometry as="geometry" x="213" y="406" width="467" height="41" />
+        <mxCell id="21" parent="1" style="rounded=1;roundedPerimeter=1;strokeWidth=1.5;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;" value="测试通过 · 保存最终结果" vertex="1">
+          <mxGeometry height="41" width="467" x="213" y="406" as="geometry" />
         </mxCell>
-        <mxCell id="22" value="" edge="1" source="18" target="21" parent="1" style="rounded=1;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;strokeWidth=1;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;">
-          <mxGeometry as="geometry" relative="1" />
+        <mxCell id="22" edge="1" parent="1" source="18" style="rounded=1;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;" target="21" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="metric-0" parent="1" value="模型调用次数：3" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#263447;strokeColor=none;fillColor=none;">
-          <mxGeometry x="50" y="475" width="205" height="30" as="geometry" />
+        <mxCell id="metric-0" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#263447;strokeColor=none;fillColor=none;fontFamily=Arial;" value="模型调用次数：3" vertex="1">
+          <mxGeometry height="30" width="205" x="14" y="458" as="geometry" />
         </mxCell>
-        <mxCell id="metric-1" parent="1" value="测试执行次数：2" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#263447;strokeColor=none;fillColor=none;">
-          <mxGeometry x="280" y="475" width="205" height="30" as="geometry" />
+        <mxCell id="metric-1" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#263447;strokeColor=none;fillColor=none;fontFamily=Arial;" value="测试执行次数：2" vertex="1">
+          <mxGeometry height="30" width="205" x="244" y="458" as="geometry" />
         </mxCell>
-        <mxCell id="metric-2" parent="1" value="文件检索阶段：1" vertex="1" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#263447;strokeColor=none;fillColor=none;">
-          <mxGeometry x="510" y="475" width="205" height="30" as="geometry" />
+        <mxCell id="metric-2" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#263447;strokeColor=none;fillColor=none;fontFamily=Arial;" value="文件检索阶段：1" vertex="1">
+          <mxGeometry height="30" width="205" x="474" y="458" as="geometry" />
+        </mxCell>
+        <mxCell id="shot-title" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=0;fontFamily=Arial;fontSize=19;fontColor=#171717;strokeColor=none;fillColor=none;" value="&lt;b&gt;代码修复 Agent 动态任务图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="665" x="16" y="-24" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
