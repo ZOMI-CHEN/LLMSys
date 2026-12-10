@@ -66,17 +66,15 @@
 
 ### 第 4 章　大模型应用与 Agent
 
-4.1 Agent 计算范式（Workflow 与 Agent、Agentic Reasoning；感知、推理、决策、行动与反馈；自主性、环境交互、长周期任务与计算负载）
+4.1 Agent 循环与决策（Workflow 与 Agent 的控制权；观察、决策、动作与验证；ReAct 与 Plan-and-Execute；失败恢复、重规划与停止；搜索预算、工具调用预算和任务级时延）
 
-4.2 Planng 与 Decision（任务规划：Task Decomposition、Plan-and-Execute；推理与行动：ReAct、Action Selection；推理搜索：Tree of Thoughts、LATS、Best-of-N；反馈决策：Verification、Replanning；长程规划与动态计算预算）
+4.2 Agent 知识与记忆（任务状态、外部知识与跨会话记忆；信息缺口与主动检索；证据装配、预算、压缩与按需回读；写入、召回、冲突更新、过期与遗忘）
 
-4.3 上下文与知识增强（信息选择、Context Budget、Context Compaction、Context Isolation；知识增强：RAG、Agentic Retrieval；长上下文与动态知识获取）
+4.3 Agent Harness（Harness 职责与接口；Manus 的沙箱、文件外置、前缀与产物；Meta Muse 的持续委托、专用 VM、授权、确认与回执；日志、经验、Skill 与按需加载）
 
-4.4 Memory 与 Experience（记忆层次：Working、Episodic、Semantic、Procedural Memory；记忆机制：Write、Retrieve、Consolidate、Forget；经验反思、经验迁移、Skill Abstraction 与个性化适应）
+4.4 多 Agent 协作（任务依赖与分解；主 Agent 与子 Agent 编排；单 Agent 串行、工具并发与多 Agent 并行；上下文隔离、MCP 能力接入、A2A 委托与独立验证；关键路径和协调成本）
 
-4.5 Multi Agent（任务分解与角色分工、Dynamic Delegation；协同推理、知识共享、Negotiation、Arbitration；Collective Intelligence、Multi-Agent Scaling、协调成本与能力边界）
-
-4.6 RSI 自我进化（反馈改进：Self-Rewarding、Self-Refine、Reflexion；能力进化：Memory/Skill Evolution；进化搜索：AlphaEvolve；自我修改：Darwin Gödel Machine、Harness Evolution；Recursive Self-Improvement、能力增长与验证边界）
+4.5 RSI 递归自改进（改进对象与递归条件；GEPA 候选生成、DGM 版本归档与分支搜索；反馈集、验证集与最终留出集；评测过拟合、回退和累计改进预算）
 
 ### 第 5 章　数据工程与模型评估
 

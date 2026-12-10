@@ -22,5 +22,5 @@
 
 ## 关联章节
 
-- [4.4 Memory 与 Experience](../../../01-Foundations/03-Agents/04-AgentMemory/reference.md)
+- [4.2 Agent 知识与记忆](../../../01-Foundations/03-Agents/02-ContextEngineering/reference.md)
 - [15.6 Agent 计算环境](../../../03-Software/15-DistributedServing/06-AgentEnvironment/reference.md)

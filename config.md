@@ -23,6 +23,8 @@ python3 scripts/book.py preview --rebuild
 
 浏览地址为 http://127.0.0.1:4200/。服务启动后，按 Ctrl+C 或 Ctrl+Z 都会退出并释放端口。
 
+同一个工作区一次只运行一个构建命令。Quarto 先在各节目录生成 HTML，再移动到 `_book/`。并发运行构建会争用同一个临时 HTML 文件，可能在移动时报告 `NotFound`。优先通过 `scripts/book.py` 构建，脚本会拦截第二个构建。静态预览可以继续打开，构建完成后刷新即可。
+
 编辑一个小节时，优先在保存后运行下方的单页构建命令，再刷新预览。小节有 `main.md` 就显示正文，否则显示 `reference.md`。`prepare` 只同步到 `section.qmd`。
 
 只构建整站时，运行 `python3 scripts/book.py render`，输出位于 `_book/`。

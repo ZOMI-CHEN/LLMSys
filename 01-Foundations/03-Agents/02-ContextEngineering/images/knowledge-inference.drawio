@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="knowledge-inference" id="knowledge-inference">
+    <mxGraphModel page="1" pageWidth="800" pageHeight="560" grid="0" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="112" as="sourcePoint" />
+            <mxPoint x="400" y="153" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="210" y="153" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="589" y="112" as="sourcePoint" />
+            <mxPoint x="400" y="153" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="589" y="153" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="153" as="sourcePoint" />
+            <mxPoint x="400" y="183" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="270" as="sourcePoint" />
+            <mxPoint x="400" y="311" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" value="&lt;b&gt;外部知识&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;文档 / 数据 / 网页&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="42" y="20" width="336" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="&lt;b&gt;历史记忆&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;事实 / 偏好 / 经验&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#f4e9cf;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="421" y="20" width="336" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="&lt;b&gt;Working Context&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;指令 + 任务状态 + 知识 + 记忆&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="42" y="183" width="715" height="87" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#f0f5fa;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="42" y="311" width="715" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="Foundation Model" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" vertex="1">
+          <mxGeometry x="120" y="327" width="560" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="Model Layers" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#c6d9ed;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="56" y="367" width="533" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="Model Layers" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#c6d9ed;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="56" y="415" width="533" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="Model Layers" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#c6d9ed;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="56" y="463" width="533" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="模型&lt;br&gt;参数知识" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#b4c9de;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="613" y="367" width="127" height="135" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

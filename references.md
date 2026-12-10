@@ -43,12 +43,12 @@
 
 ### 第04章 大模型应用与 Agent
 
-- [4.1 Agent 计算范式](01-Foundations/03-Agents/01-AgentWorkload/reference.md)
-- [4.2 Planng 与 Decision](01-Foundations/03-Agents/02-AgentPlanning/reference.md)
-- [4.3 上下文与知识增强](01-Foundations/03-Agents/03-ContextEngineering/reference.md)
-- [4.4 Memory 与 Experience](01-Foundations/03-Agents/04-AgentMemory/reference.md)
-- [4.5 Multi Agent](01-Foundations/03-Agents/05-MultiAgent/reference.md)
-- [4.6 RSI 自我进化](01-Foundations/03-Agents/06-RSI/reference.md)
+- [4.1 Agent 循环与决策](01-Foundations/03-Agents/01-AgentWorkload/reference.md)
+- [4.2 Agent 知识与记忆](01-Foundations/03-Agents/02-ContextEngineering/reference.md)
+- [4.3 Agent Harness](01-Foundations/03-Agents/03-AgentApplications/reference.md)
+- [4.4 多 Agent 协作](01-Foundations/03-Agents/04-MultiAgent/reference.md)
+- [4.5 RSI 递归自改进](01-Foundations/03-Agents/05-RSI/reference.md)
+
 
 ### 第05章 数据工程与模型评估
 

@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="agent-workspace" id="agent-workspace">
+    <mxGraphModel page="1" pageWidth="800" pageHeight="617" grid="0" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=#788fa3;strokeWidth=2;dashed=1;dashPattern=5 4;" vertex="1">
+          <mxGeometry x="27" y="20" width="746" height="575" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="&lt;b&gt;Agent Workspace&lt;/b&gt;" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="60" y="37" width="540" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="233" as="sourcePoint" />
+            <mxPoint x="262" y="260" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="220" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;startArrow=block;startFill=1;startSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="579" y="233" as="sourcePoint" />
+            <mxPoint x="538" y="260" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="579" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;startArrow=block;startFill=1;startSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="389" as="sourcePoint" />
+            <mxPoint x="262" y="362" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="220" y="362" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;startArrow=block;startFill=1;startSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="579" y="389" as="sourcePoint" />
+            <mxPoint x="538" y="362" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="579" y="362" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" parent="1" value="&lt;b&gt;Evidence&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;报告 A / B、网页、表格&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="60" y="86" width="320" height="147" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="&lt;b&gt;Task State&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;进度、缺失项、约束&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#e6edf5;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="419" y="86" width="320" height="147" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="&lt;b&gt;Agent Model&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;有限工作上下文&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#c7daee;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="262" y="252" width="276" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="&lt;b&gt;Memory&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;偏好、可复用经验&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#f4e9cf;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="60" y="389" width="320" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="&lt;b&gt;Artifacts&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;规格表、引用清单&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="419" y="389" width="320" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="Filesystem · Search · Compaction · Memory" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" vertex="1">
+          <mxGeometry x="70" y="548" width="660" height="32" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

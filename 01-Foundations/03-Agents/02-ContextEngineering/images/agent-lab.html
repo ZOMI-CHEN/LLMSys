@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 知识与记忆实验</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #22384b; background: #fff; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1040px; padding: 14px 17px; margin: auto; }
+  h1 { margin: 0 0 10px; font-size: 1.25rem; }
+  p { margin: 9px 0; }
+  .controls, .readouts, .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .controls label { flex: 1 1 175px; min-width: 0; }
+  .controls output { float: right; font-variant-numeric: tabular-nums; }
+  input[type=range], select { display: block; width: 100%; accent-color: #386787; margin: 3px 0 7px; }
+  select { background: #fff; color: inherit; font: inherit; border: 1px solid #abbdcc; border-radius: 5px; padding: 4px; }
+  .readouts { margin: 7px 0 10px; border-block: 1px solid #dae2e9; padding: 8px 0; }
+  .readouts div { flex: 1 1 150px; }
+  .readouts strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .legend { font-size: .85rem; margin: 8px 0; gap: 4px 13px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 2px; }
+  .bar { display: flex; min-height: 29px; background: #edf1f5; outline: 1px solid #c2cfda; }
+  .bar div { flex-shrink: 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis { font-size: 12px; fill: #3e5365; }
+  .panel { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); }
+  .panel h2 { font-size: .99rem; margin: 8px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid #dae2e9; overflow-wrap: anywhere; }
+  th { color: #304c60; }
+  .hit, .miss { display: inline-block; padding: 0 4px; border-radius: 3px; }
+  .hit { background: #deeee5; }
+  .miss { background: #f2e7d8; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; padding: 8px; background: #edf3f8; }
+  .hint { font-size: .85rem; color: #40576a; }
+  .error { color: #9a3d30; }
+  @media (max-width: 540px) { main { padding: 10px; } th, td { padding: 4px; } .axis { font-size: 14px; } }
+</style>
+<script defer src="agent-lab.js"></script>
+</head>
+<body><main id="lab"><p>载入实验…</p></main></body>
+</html>

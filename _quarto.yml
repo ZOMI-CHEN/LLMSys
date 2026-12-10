@@ -116,11 +116,10 @@ website:
           - section: "第04章 大模型应用与 Agent"
             contents:
               - 01-Foundations/03-Agents/01-AgentWorkload/section.qmd
-              - 01-Foundations/03-Agents/02-AgentPlanning/section.qmd
-              - 01-Foundations/03-Agents/03-ContextEngineering/section.qmd
-              - 01-Foundations/03-Agents/04-AgentMemory/section.qmd
-              - 01-Foundations/03-Agents/05-MultiAgent/section.qmd
-              - 01-Foundations/03-Agents/06-RSI/section.qmd
+              - 01-Foundations/03-Agents/02-ContextEngineering/section.qmd
+              - 01-Foundations/03-Agents/03-AgentApplications/section.qmd
+              - 01-Foundations/03-Agents/04-MultiAgent/section.qmd
+              - 01-Foundations/03-Agents/05-RSI/section.qmd
           - section: "第05章 数据工程与模型评估"
             contents:
               - 01-Foundations/04-Data/01-DataPipeline/section.qmd

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Harness 工程仿真</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#193653;font:15px/1.5 system-ui,sans-serif}
+main{border:1px solid #cedae5;border-radius:12px;padding:clamp(12px,3vw,24px)}h1{margin:0;font-size:22px}p{margin:8px 0 14px}
+.controls,.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:15px 0}
+label,.read{background:#f2f6fa;border-radius:7px;padding:9px 12px}output,strong{font-weight:700}output{float:right}
+input,select{display:block;width:100%;margin:7px 0 2px;accent-color:#365e87}select{padding:5px;background:#fff;color:inherit;border:1px solid #aab9c7;border-radius:4px}
+svg{width:100%;height:auto;display:block;margin:10px 0}small{display:block;color:#41546a}.topology{background:#eaf4ec;padding:10px;border-radius:7px}
+.legend{display:flex;gap:16px;flex-wrap:wrap}.key:before{content:"";display:inline-block;width:12px;height:4px;vertical-align:middle;margin-right:5px;background:var(--ink)}
+.layers{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}.layers span{border:1px solid #a6bacb;border-radius:4px;padding:3px 7px;background:white}.layers .attention{background:#e7f2fd}.layers .ffn{background:#faf0dd}
+.heat{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}caption{text-align:left;font-weight:bold}th,td{padding:4px;border:2px solid white;white-space:nowrap}
+footer{font-size:13px;color:#41546a}a{color:#235783}section[hidden],nav[hidden]{display:none}
+nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+</style>
+<main>
+<nav aria-label="仿真实验"><a href="?view=cache">文件外置与缓存</a><a href="?view=checkpoint">检查点恢复</a><a href="?view=retry">视频局部重试</a></nav>
+<section id="cache" hidden>
+<h1>文件外置、Prefix Cache 与模型结构</h1>
+<p>用五次报告核对调用复算逻辑输入和新计算量，再增加文件回读开销，观察何时越过全文回填的计算成本。</p>
+<div class="controls">
+<label>全文回填前缀利用率<output for="full">100%</output><input id="full" type="range" min="0" max="100" value="100"></label>
+<label>文件外置前缀利用率<output for="external">50%</output><input id="external" type="range" min="0" max="100" value="50"></label>
+<label>额外回读输入<output for="extra">0 token</output><input id="extra" type="range" min="0" max="14000" step="50" value="0"></label>
+<label>参考模型<select id="model"><option value="dense">LLMSys-50B Dense</option><option value="moe">LLMSys-500B-A40 MoE</option></select></label>
+</div>
+<div class="topology" id="topology"></div><div class="reads" id="cache-read"></div>
+<div id="cache-bars"></div><div id="cache-legend" class="legend"></div>
+<div id="logical-chart"></div>
+<div id="cache-chart"></div>
+<footer>首轮冷启动，后续共享前缀最多为相邻两次输入的较短长度。前缀利用率作用于该上界。额外回读输入按未命中计。FLOP 为参数量近似。</footer>
+</section>
+<section id="checkpoint" hidden>
+<h1>Checkpoint 间隔与任务恢复</h1>
+<p>每个任务步骤最多保留到最近一次已确认的保存点。调节中断概率与保存开销，对照固定周期和从头重跑的期望成本。</p>
+<div class="controls">
+<label>单步中断概率<output for="probability">5%</output><input id="probability" type="range" min="0" max="15" step="0.5" value="5"></label>
+<label>单次保存开销<output for="save">0.5</output><input id="save" type="range" min="0" max="6" step="0.1" value="0.5"></label>
+<label>任务步数<select id="steps"><option>60</option><option>32</option><option>120</option></select></label>
+</div>
+<div class="reads" id="checkpoint-read"></div><div id="checkpoint-chart"></div>
+<div id="checkpoint-legend" class="legend"></div><div class="heat" id="checkpoint-heat"></div>
+<footer>失败步骤消耗一个步骤单位，区段从上一次保存点重试。保存成功且耗时固定。热力图格内为最优候选间隔（步）。</footer>
+</section>
+<section id="retry" hidden>
+<h1>多镜头局部重试与资源并行度</h1>
+<p>所有镜头生成并逐项验收后，对照重跑全部镜头和只重跑失效镜头。两种策略使用相同的生成资源。</p>
+<div class="controls">
+<label>镜头数<output for="shots">4</output><input id="shots" type="range" min="1" max="16" value="4"></label>
+<label>失效镜头数<output for="failed">1</output><input id="failed" type="range" min="0" max="4" value="1"></label>
+<label>并行生成资源<select id="workers"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>8</option></select></label>
+<label>单镜头用时<output for="seconds">30 秒</output><input id="seconds" type="range" min="5" max="90" step="5" value="30"></label>
+</div>
+<div class="reads" id="retry-read"></div><div id="retry-bars"></div><div id="retry-legend" class="legend"></div><div id="retry-chart"></div>
+<footer>镜头独立、资源同构，所有失效镜头一次重试即通过。统计生成阶段，规划、编码、验收、排队及共享条件失效需另计。</footer>
+</section>
+</main>
+<script src="harness-lab.js"></script><script src="harness-view.js"></script>
+</html>

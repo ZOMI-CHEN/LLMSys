@@ -1,0 +1,181 @@
+experiment,policy,x,metric,value
+routing,固定角色,Dense,jobs,4
+routing,固定角色,Vision,jobs,2
+routing,固定角色,all,makespan_s,8
+routing,固定角色,all,cost,8
+routing,规则,Dense,jobs,2
+routing,规则,Vision,jobs,2
+routing,规则,MoE,jobs,2
+routing,规则,all,makespan_s,8
+routing,规则,all,cost,12
+routing,评分,Dense,jobs,3
+routing,评分,Vision,jobs,2
+routing,评分,MoE,jobs,1
+routing,评分,all,makespan_s,6
+routing,评分,all,cost,10
+matching,Dense,文本 A,score_empty_queue,0.74
+matching,Vision,文本 A,score_empty_queue,0.605
+matching,MoE,文本 A,score_empty_queue,0.62
+matching,Vision,扫描 B,score_empty_queue,0.705
+matching,Dense,数值 C,score_empty_queue,0.7
+matching,Vision,数值 C,score_empty_queue,0.345
+matching,MoE,数值 C,score_empty_queue,0.63
+matching,Dense,文本 D,score_empty_queue,0.76
+matching,Vision,文本 D,score_empty_queue,0.585
+matching,MoE,文本 D,score_empty_queue,0.64
+matching,Vision,扫描 E,score_empty_queue,0.695
+matching,Dense,数值 F,score_empty_queue,0.59
+matching,Vision,数值 F,score_empty_queue,0.355
+matching,MoE,数值 F,score_empty_queue,0.6
+agreement,1,0,analytic_probability,0.7
+agreement,1,0,monte_carlo_probability,0.6945
+agreement,1,0.25,analytic_probability,0.7
+agreement,1,0.25,monte_carlo_probability,0.7037
+agreement,1,0.5,analytic_probability,0.7
+agreement,1,0.5,monte_carlo_probability,0.6983
+agreement,1,0.75,analytic_probability,0.7
+agreement,1,0.75,monte_carlo_probability,0.7036
+agreement,1,1,analytic_probability,0.7
+agreement,1,1,monte_carlo_probability,0.7083
+agreement,3,0,analytic_probability,0.7839999999999999
+agreement,3,0,monte_carlo_probability,0.7863
+agreement,3,0.25,analytic_probability,0.7629999999999999
+agreement,3,0.25,monte_carlo_probability,0.7608
+agreement,3,0.5,analytic_probability,0.742
+agreement,3,0.5,monte_carlo_probability,0.7395
+agreement,3,0.75,analytic_probability,0.7209999999999999
+agreement,3,0.75,monte_carlo_probability,0.717
+agreement,3,1,analytic_probability,0.7
+agreement,3,1,monte_carlo_probability,0.6973
+agreement,5,0,analytic_probability,0.8369199999999999
+agreement,5,0,monte_carlo_probability,0.8416
+agreement,5,0.25,analytic_probability,0.8026899999999999
+agreement,5,0.25,monte_carlo_probability,0.8023
+agreement,5,0.5,analytic_probability,0.7684599999999999
+agreement,5,0.5,monte_carlo_probability,0.7664
+agreement,5,0.75,analytic_probability,0.7342299999999999
+agreement,5,0.75,monte_carlo_probability,0.7325
+agreement,5,1,analytic_probability,0.7
+agreement,5,1,monte_carlo_probability,0.6998
+agreement,9,0,analytic_probability,0.90119134
+agreement,9,0,monte_carlo_probability,0.9034
+agreement,9,0.25,analytic_probability,0.8508935049999999
+agreement,9,0.25,monte_carlo_probability,0.8524
+agreement,9,0.5,analytic_probability,0.80059567
+agreement,9,0.5,monte_carlo_probability,0.7992
+agreement,9,0.75,analytic_probability,0.7502978349999999
+agreement,9,0.75,monte_carlo_probability,0.75
+agreement,9,1,analytic_probability,0.7
+agreement,9,1,monte_carlo_probability,0.6957
+transport,文本,1,fanout_bytes,50
+transport,文本,1,receive_ms,2.05
+transport,JSON,1,fanout_bytes,70
+transport,JSON,1,receive_ms,2.07
+transport,引用,1,fanout_bytes,27
+transport,引用,1,receive_ms,4.0969999999999995
+transport,文本,2,fanout_bytes,100
+transport,文本,2,receive_ms,2.05
+transport,JSON,2,fanout_bytes,140
+transport,JSON,2,receive_ms,2.07
+transport,引用,2,fanout_bytes,54
+transport,引用,2,receive_ms,4.0969999999999995
+transport,文本,4,fanout_bytes,200
+transport,文本,4,receive_ms,2.05
+transport,JSON,4,fanout_bytes,280
+transport,JSON,4,receive_ms,2.07
+transport,引用,4,fanout_bytes,108
+transport,引用,4,receive_ms,4.0969999999999995
+transport,文本,8,fanout_bytes,400
+transport,文本,8,receive_ms,2.05
+transport,JSON,8,fanout_bytes,560
+transport,JSON,8,receive_ms,2.07
+transport,引用,8,fanout_bytes,216
+transport,引用,8,receive_ms,4.0969999999999995
+transport,文本,16,fanout_bytes,800
+transport,文本,16,receive_ms,2.05
+transport,JSON,16,fanout_bytes,1120
+transport,JSON,16,receive_ms,2.07
+transport,引用,16,fanout_bytes,432
+transport,引用,16,receive_ms,4.0969999999999995
+topology,4,1,directed_edges,6
+topology,4,1,max_hops,2
+topology,4,2,directed_edges,10
+topology,4,2,max_hops,2
+topology,4,3,directed_edges,12
+topology,4,3,max_hops,1
+topology,6,1,directed_edges,10
+topology,6,1,max_hops,2
+topology,6,2,directed_edges,16
+topology,6,2,max_hops,2
+topology,6,3,directed_edges,22
+topology,6,3,max_hops,2
+topology,6,4,directed_edges,28
+topology,6,4,max_hops,2
+topology,6,5,directed_edges,30
+topology,6,5,max_hops,1
+topology,8,1,directed_edges,14
+topology,8,1,max_hops,2
+topology,8,2,directed_edges,22
+topology,8,2,max_hops,2
+topology,8,3,directed_edges,30
+topology,8,3,max_hops,2
+topology,8,4,directed_edges,38
+topology,8,4,max_hops,2
+topology,8,5,directed_edges,46
+topology,8,5,max_hops,2
+topology,8,6,directed_edges,54
+topology,8,6,max_hops,2
+topology,8,7,directed_edges,56
+topology,8,7,max_hops,1
+topology,12,1,directed_edges,22
+topology,12,1,max_hops,2
+topology,12,2,directed_edges,34
+topology,12,2,max_hops,2
+topology,12,3,directed_edges,46
+topology,12,3,max_hops,2
+topology,12,4,directed_edges,58
+topology,12,4,max_hops,2
+topology,12,5,directed_edges,70
+topology,12,5,max_hops,2
+topology,12,6,directed_edges,82
+topology,12,6,max_hops,2
+topology,12,7,directed_edges,94
+topology,12,7,max_hops,2
+topology,12,8,directed_edges,106
+topology,12,8,max_hops,2
+topology,12,9,directed_edges,118
+topology,12,9,max_hops,2
+topology,12,10,directed_edges,130
+topology,12,10,max_hops,2
+topology,12,11,directed_edges,132
+topology,12,11,max_hops,1
+state,INT32 token IDs,128,bytes,512
+state,GQA · BF16,128,bytes,33554432
+state,GQA · 25% layers,128,bytes,8388608
+state,GQA · INT8,128,bytes,16777216
+state,V4-style · BF16,128,bytes,7257088
+state,INT32 token IDs,512,bytes,2048
+state,GQA · BF16,512,bytes,134217728
+state,GQA · 25% layers,512,bytes,33554432
+state,GQA · INT8,512,bytes,67108864
+state,V4-style · BF16,512,bytes,10153984
+state,INT32 token IDs,2048,bytes,8192
+state,GQA · BF16,2048,bytes,536870912
+state,GQA · 25% layers,2048,bytes,134217728
+state,GQA · INT8,2048,bytes,268435456
+state,V4-style · BF16,2048,bytes,21741568
+state,INT32 token IDs,8192,bytes,32768
+state,GQA · BF16,8192,bytes,2147483648
+state,GQA · 25% layers,8192,bytes,536870912
+state,GQA · INT8,8192,bytes,1073741824
+state,V4-style · BF16,8192,bytes,68091904
+state,INT32 token IDs,32768,bytes,131072
+state,GQA · BF16,32768,bytes,8589934592
+state,GQA · 25% layers,32768,bytes,2147483648
+state,GQA · INT8,32768,bytes,4294967296
+state,V4-style · BF16,32768,bytes,253493248
+state,INT32 token IDs,131072,bytes,524288
+state,GQA · BF16,131072,bytes,34359738368
+state,GQA · 25% layers,131072,bytes,8589934592
+state,GQA · INT8,131072,bytes,17179869184
+state,V4-style · BF16,131072,bytes,995098624

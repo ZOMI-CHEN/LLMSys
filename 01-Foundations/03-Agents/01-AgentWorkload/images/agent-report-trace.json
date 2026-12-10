@@ -1,0 +1,318 @@
+{
+  "source": "local fixture, measured process clock",
+  "rounds": [
+    {
+      "round": 1,
+      "request": {
+        "instructions": "Audit total and active parameters. Accept only matching version and provenance.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "read_page",
+            "strict": true,
+            "description": "Read a page from a versioned report.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "report": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "report",
+                "page"
+              ]
+            }
+          },
+          {
+            "type": "function",
+            "name": "search_report",
+            "strict": true,
+            "description": "Find a versioned supplement to a report.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "report": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "report",
+                "version"
+              ]
+            }
+          }
+        ],
+        "input": [
+          {
+            "role": "user",
+            "content": "Audit Report B v2 active parameters, page 12.",
+            "type": "message"
+          }
+        ]
+      },
+      "action": {
+        "type": "function_call",
+        "call_id": "call_1",
+        "name": "read_page",
+        "arguments": "{\"page\":12,\"report\":\"report-b\"}"
+      },
+      "input_lexical_units": 273,
+      "output_lexical_units": 59,
+      "reusable_prefix_units": 0,
+      "provider_cached_tokens": null,
+      "receipt": {
+        "type": "function_call_output",
+        "call_id": "call_1",
+        "output": "{\"page\":12,\"status\":\"PAGE_MISSING\"}"
+      }
+    },
+    {
+      "round": 2,
+      "request": {
+        "instructions": "Audit total and active parameters. Accept only matching version and provenance.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "read_page",
+            "strict": true,
+            "description": "Read a page from a versioned report.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "report": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "report",
+                "page"
+              ]
+            }
+          },
+          {
+            "type": "function",
+            "name": "search_report",
+            "strict": true,
+            "description": "Find a versioned supplement to a report.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "report": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "report",
+                "version"
+              ]
+            }
+          }
+        ],
+        "input": [
+          {
+            "role": "user",
+            "content": "Audit Report B v2 active parameters, page 12.",
+            "type": "message"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "read_page",
+            "arguments": "{\"page\":12,\"report\":\"report-b\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_1",
+            "output": "{\"page\":12,\"status\":\"PAGE_MISSING\"}"
+          }
+        ]
+      },
+      "action": {
+        "type": "function_call",
+        "call_id": "call_2",
+        "name": "search_report",
+        "arguments": "{\"report\":\"report-b\",\"version\":\"v2\"}"
+      },
+      "input_lexical_units": 382,
+      "output_lexical_units": 64,
+      "reusable_prefix_units": 273,
+      "provider_cached_tokens": null,
+      "receipt": {
+        "type": "function_call_output",
+        "call_id": "call_2",
+        "output": "{\"evidence\":{\"field\":\"active_parameters\",\"source\":\"fixture:report-b-v2/supplement#p3\",\"unit\":\"B\",\"value\":40,\"version\":\"v2\"},\"status\":\"OK\"}"
+      }
+    },
+    {
+      "round": 3,
+      "request": {
+        "instructions": "Audit total and active parameters. Accept only matching version and provenance.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "read_page",
+            "strict": true,
+            "description": "Read a page from a versioned report.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "report": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "report",
+                "page"
+              ]
+            }
+          },
+          {
+            "type": "function",
+            "name": "search_report",
+            "strict": true,
+            "description": "Find a versioned supplement to a report.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "report": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "report",
+                "version"
+              ]
+            }
+          }
+        ],
+        "input": [
+          {
+            "role": "user",
+            "content": "Audit Report B v2 active parameters, page 12.",
+            "type": "message"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "read_page",
+            "arguments": "{\"page\":12,\"report\":\"report-b\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_1",
+            "output": "{\"page\":12,\"status\":\"PAGE_MISSING\"}"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_2",
+            "name": "search_report",
+            "arguments": "{\"report\":\"report-b\",\"version\":\"v2\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_2",
+            "output": "{\"evidence\":{\"field\":\"active_parameters\",\"source\":\"fixture:report-b-v2/supplement#p3\",\"unit\":\"B\",\"value\":40,\"version\":\"v2\"},\"status\":\"OK\"}"
+          }
+        ]
+      },
+      "action": {
+        "type": "answer",
+        "evidence": {
+          "field": "active_parameters",
+          "source": "fixture:report-b-v2/supplement#p3",
+          "unit": "B",
+          "value": 40,
+          "version": "v2"
+        }
+      },
+      "input_lexical_units": 565,
+      "output_lexical_units": 67,
+      "reusable_prefix_units": 382,
+      "provider_cached_tokens": null
+    }
+  ],
+  "events": [
+    {
+      "name": "Assemble context",
+      "kind": "harness",
+      "start_ns": 1708,
+      "end_ns": 4458
+    },
+    {
+      "name": "Fixture decision",
+      "kind": "policy",
+      "start_ns": 72417,
+      "end_ns": 76625
+    },
+    {
+      "name": "read_page",
+      "kind": "tool",
+      "start_ns": 86292,
+      "end_ns": 95625
+    },
+    {
+      "name": "Assemble context",
+      "kind": "harness",
+      "start_ns": 99292,
+      "end_ns": 100167
+    },
+    {
+      "name": "Fixture decision",
+      "kind": "policy",
+      "start_ns": 177917,
+      "end_ns": 186417
+    },
+    {
+      "name": "search_report",
+      "kind": "tool",
+      "start_ns": 199750,
+      "end_ns": 204667
+    },
+    {
+      "name": "Assemble context",
+      "kind": "harness",
+      "start_ns": 210625,
+      "end_ns": 211333
+    },
+    {
+      "name": "Fixture decision",
+      "kind": "policy",
+      "start_ns": 295375,
+      "end_ns": 300083
+    },
+    {
+      "name": "Independent check",
+      "kind": "verify",
+      "start_ns": 312500,
+      "end_ns": 313542
+    }
+  ]
+}

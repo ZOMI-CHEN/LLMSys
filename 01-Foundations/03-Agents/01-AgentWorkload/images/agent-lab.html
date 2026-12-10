@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 执行与模型结构算例</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.55 system-ui, "PingFang SC", sans-serif; color: #17263a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; }
+  main { max-width: 960px; margin: auto; padding: 16px 18px 20px; border: 1px solid #d8e1e7; border-radius: 8px; }
+  main { display: grid; gap: 22px; border: 0; padding: 0; }
+  section { padding: 16px 18px 18px; border: 1px solid #d8e1e7; border-radius: 12px; min-width: 0; }
+  section > h2 { margin: 0 0 14px; font-size: 1.22rem; }
+  h3 { font-size: 1.04rem; margin: 16px 0 6px; }
+  .chart { border: 1px solid #e0e5e9; border-radius: 14px; margin: 14px 0 0; padding: 12px 13px 8px; }
+  .chart h3 { margin-top: 0; }
+  .chart canvas { display: block; width: 100%; height: 238px; touch-action: pan-y; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding: 4px 0; font-size: .86rem; }
+  .legend span::before { content: ""; display: inline-block; margin-right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--series-color); }
+  .readout { color: #47586d; font-size: .83rem; margin: 3px 0 5px; text-align: center; }
+  label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; }
+  select, input { width: 100%; padding: 6px 8px; background: #fff; border: 1px solid #aabac8; border-radius: 4px; font: inherit; color: #17263a; }
+  :focus-visible { outline: 2px solid #1269a0; outline-offset: 2px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 10px; margin: 0 0 15px; }
+  .hint { color: #47586d; font-size: .87rem; margin: 9px 0; }
+  h2 { font-size: 1.04rem; margin: 16px 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: end; padding: 6px 7px; border-bottom: 1px solid #dce4eb; }
+  th:first-child, td:first-child { text-align: start; }
+  thead { background: #eef3f6; }
+  tr.active { background: #e9f5f2; }
+  .path { display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px 13px; list-style: none; padding: 0; margin: 9px 0 12px; }
+  .path li { position: relative; padding: 4px 9px; border-radius: 4px; border: 1px solid #90b2ce; background: #eff6fc; font-size: .87rem; }
+  .path li[data-kind="tool"] { border-color: #a9bbb5; background: #edf6f2; }
+  .path li[data-kind="blocked"] { border-color: #cea292; background: #fbf0ea; color: #7f3421; }
+  .path li:not(:last-child)::after { content: "›"; position: absolute; left: calc(100% + 4px); color: #5e7589; }
+  .layers { display: grid; grid-template-columns: repeat(16, minmax(0,1fr)); gap: 4px; margin: 9px 0; }
+  .layers > div { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 2px; padding: 3px; border: 1px solid #94aabc; border-radius: 4px; }
+  .layers span, .experts span { background: #e7eff6; min-height: 16px; border-radius: 2px; }
+  .layers .gqa, .layers .index { background: #127a73; }
+  .layers .dsa { background: #b9d8d4; }
+  .experts { display: grid; grid-template-columns: repeat(32, minmax(0,1fr)); gap: 2px; margin: 8px 0; }
+  .experts span { min-height: 9px; }
+  .experts span.selected { background: #296f9d; }
+  .shared { display: inline-block; background: #fff0d9; border-left: 3px solid #9c6618; padding: 3px 7px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 580px) {
+    section { padding: 11px; }
+    .layers { grid-template-columns: repeat(8, minmax(0,1fr)); }
+    td, th { padding: 5px 3px; }
+  }
+</style>
+<script src="agent-lab-data.js" defer></script>
+</head>
+<body>
+<main>
+  <section id="execution" aria-labelledby="execution-heading">
+    <h2 id="execution-heading">执行预算</h2>
+    <div class="controls">
+      <label>待核验字段<select id="task"><option value="simple">简单 · 1 项</option><option value="medium" selected>中等 · 2 项</option><option value="long">长任务 · 4 项</option></select></label>
+      <label>代理策略<select id="policy"><option>NB-small</option><option selected>NB-expanded</option></select></label>
+      <label>扫描预算<select id="axis"><option value="calls">模型调用</option><option value="tools">工具调用</option><option value="tokens">词法单位</option></select></label>
+      <label>预算上限<select id="budget"></select></label>
+    </div>
+    <table aria-label="同一预算下的 240 个配对任务">
+      <thead><tr><th scope="col">Harness</th><th scope="col">验收率</th><th scope="col">模型调用</th><th scope="col">工具调用</th><th scope="col">成本单位</th></tr></thead>
+      <tbody id="comparison"></tbody>
+    </table>
+    <h3>样例执行路径</h3>
+    <div class="controls">
+      <label>Harness<select id="harness"><option value="A">A · 基础循环</option><option value="B">B · 上下文与尝试记录</option><option value="C">C · 显式 Planner</option><option value="D" selected>D · 独立验证与恢复</option></select></label>
+    </div>
+    <p class="hint">字段 1 返回过期附件。步骤来自脚本在当前预算下的仿真轨迹。</p>
+    <ol id="path" class="path"></ol>
+    <p id="outcome" role="status"></p>
+    <p class="hint">表格统计同一预算下的 240 个配对任务。调用量与成本均取平均值。</p>
+    <div class="chart" id="budget-chart">
+      <h3>预算上限与验收率</h3>
+      <canvas tabindex="0" aria-label="Harness A 到 D 的预算扫描。用左右方向键比较相邻档位。"></canvas>
+      <div class="legend"></div><p class="readout"></p>
+      <p class="hint">横轴为离散预算档位，线段连接样本点。点击曲线区域可切换表格与样例路径的预算。</p>
+    </div>
+  </section>
+  <section id="model" aria-labelledby="model-heading">
+    <h2 id="model-heading">参考模型结构</h2>
+    <div class="controls">
+      <label>查看结构<select id="architecture"><option value="dense">50B Dense</option><option value="moe" selected>500B-A40 MoE</option></select></label>
+      <label>上下文（Ki Token）<select id="length"><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option><option>256</option></select></label>
+      <label>MoE 索引<select id="indexes"><option value="12">每四层复用索引</option><option value="48">每层独立索引</option></select></label>
+      <label>MoE 路由 Top-k<select id="topk"><option>4</option><option>8</option><option>12</option><option selected>16</option><option>18</option><option>24</option></select></label>
+    </div>
+    <h3 id="structure-heading"></h3>
+    <div id="layers" class="layers"></div>
+    <p id="layer-caption" class="hint"></p>
+    <div id="routing">
+      <h3>单层路由专家</h3>
+      <div id="experts" class="experts"></div>
+      <span class="shared">共享专家 × 1</span>
+      <p id="expert-caption" class="hint"></p>
+    </div>
+    <table aria-label="单序列缓存与每 Token FFN 开销">
+      <thead><tr><th scope="col">配置</th><th scope="col">长度相关缓存</th><th scope="col">固定状态</th><th scope="col">逻辑缓存合计</th><th scope="col">GFLOP/Token</th></tr></thead>
+      <tbody id="mapping"></tbody>
+    </table>
+    <p class="hint">缓存按未分片的单序列计，单位 GiB。计算量计入 FFN 矩阵乘。独立索引和可变 Top-k 用于结构敏感性对照。</p>
+    <div class="chart" id="cache-chart">
+      <h3>上下文长度与逻辑缓存容量</h3>
+      <canvas tabindex="0" aria-label="Dense 与两种 MoE 索引方式的逻辑缓存容量。用左右方向键切换上下文长度。"></canvas>
+      <div class="legend"></div><p class="readout"></p>
+      <p class="hint">横轴为离散上下文档位。展开两种 MoE 索引配置以对照缓存交点。</p>
+    </div>
+    <div class="chart" id="ffn-chart">
+      <h3>路由 Top-k 与 FFN 计算量</h3>
+      <canvas tabindex="0" aria-label="Dense 和 MoE 的每 Token FFN 计算量。用左右方向键切换 Top-k。"></canvas>
+      <div class="legend"></div><p class="readout"></p>
+      <p class="hint">横轴为离散路由档位。MoE 另含 1 个始终执行的共享专家。</p>
+    </div>
+  </section>
+  <noscript>需要 JavaScript 才能切换算例参数。</noscript>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const byId = id => document.getElementById(id);
+  const value = id => byId(id).value;
+  const data = window.agentLabData;
+  if (!data) {
+    byId('outcome').textContent = '算例数据加载失败。请确认 agent-lab-data.js 与本页位于同一目录。';
+    return;
+  }
+  const numeric = new Intl.NumberFormat('zh-Hans', { maximumFractionDigits: 1 });
+  const percent = new Intl.NumberFormat('zh-Hans', { style: 'percent', maximumFractionDigits: 1 });
+  const allowed = [...new Set(data.rows.map(row => row.axis))].reduce((axes, axis) => {
+    axes[axis] = [...new Set(data.rows.filter(row => row.axis === axis).map(row => row.budget))];
+    return axes;
+  }, {});
+  function tableRow(name, metrics, active) {
+    const row = document.createElement('tr');
+    const head = document.createElement('th');
+    head.scope = 'row';
+    head.textContent = name;
+    row.append(head);
+    for (const metric of metrics) row.insertCell().textContent = metric;
+    row.classList.toggle('active', active);
+    return row;
+  }
+  function setBudget() {
+    const axis = value('axis');
+    byId('budget').replaceChildren(...allowed[axis].map(n => new Option(numeric.format(n), String(n))));
+    byId('budget').value = String({ calls: 5, tools: 4, tokens: 2500 }[axis]);
+  }
+  function updateExecution() {
+    const task = value('task');
+    const policy = value('policy');
+    const harness = value('harness');
+    const axis = value('axis');
+    const limit = Number(value('budget'));
+    const matching = data.rows.filter(row => row.task === task && row.policy === policy && row.axis === axis && row.budget === limit);
+    byId('comparison').replaceChildren(...matching.map(row => tableRow(row.harness, [
+      percent.format(row.success_rate), numeric.format(row.model_calls), numeric.format(row.tool_calls),
+      numeric.format(row.cost_units)
+    ], row.harness === harness)));
+    const path = data.paths[[task, policy, harness, axis, limit].join('/')];
+    byId('path').replaceChildren(...path.events.map(event => {
+      const item = document.createElement('li');
+      item.dataset.kind = event.kind;
+      item.textContent = event.reason ? event.stage + '（' + event.reason + '超限）' : event.stage;
+      return item;
+    }));
+    byId('outcome').textContent = path.accepted ? '样例通过验收' : '样例未完成验收';
+    updateBudgetChart();
+  }
+  const gib = bytes => (bytes / 2**30).toFixed(3);
+  const ffn = work => (work / 1e9).toFixed(2);
+  function updateModel() {
+    const denseView = value('architecture') === 'dense';
+    const length = Number(value('length')) * 1024;
+    const indexes = Number(value('indexes'));
+    const topk = Number(value('topk'));
+    const groups = denseView ? 16 : 12;
+    byId('structure-heading').textContent = denseView ? '64 层 · 16 组 GDN／GQA' : '48 层 DSA · 12 个四层组';
+    byId('layers').replaceChildren(...Array.from({ length: groups }, (_, group) => {
+      const cell = document.createElement('div');
+      cell.title = '层 ' + (group * 4 + 1) + '–' + (group * 4 + 4);
+      for (let layer = 0; layer < 4; layer++) {
+        const node = document.createElement('span');
+        node.className = denseView ? (layer === 3 ? 'gqa' : 'gdn') : (indexes === 48 || layer === 0 ? 'index' : 'dsa');
+        node.title = { gqa: 'Gated GQA · 随长度增长的 KV', gdn: 'GDN · 递归和卷积状态',
+                       index: 'DSA · 主 KV 与独立 Indexer', dsa: 'DSA · 主 KV 与组内复用索引位置' }[node.className];
+        cell.append(node);
+      }
+      return cell;
+    }));
+    byId('layer-caption').textContent = denseView
+      ? '每组前三层以 GDN 维护固定状态，末层 Gated GQA 持有随序列增长的 KV。'
+      : '每层都有主 KV。深色层各维护一份索引，共 ' + indexes + ' 份。';
+    byId('routing').hidden = denseView;
+    if (!denseView) {
+      byId('experts').replaceChildren(...Array.from({ length: 256 }, (_, expert) => {
+        const cell = document.createElement('span');
+        if (expert < topk) cell.className = 'selected';
+        return cell;
+      }));
+      byId('expert-caption').textContent = '深色格表示 256 个路由专家中激活的 ' + topk +
+        ' 个，位置仅用于计数。另计 1 个始终执行的共享专家。';
+    }
+    const denseCache = data.dense.kvBytes * length;
+    const moeCache = (data.moe.kvBytes + indexes * data.moe.indexBytes) * length;
+    byId('mapping').replaceChildren(
+      tableRow('Dense', [gib(denseCache), gib(data.dense.fixedBytes),
+        gib(denseCache + data.dense.fixedBytes), ffn(data.dense.ffn)], denseView),
+      tableRow('MoE', [gib(moeCache), gib(0), gib(moeCache),
+        ffn(data.moe.expertFfn * (topk + 1))], !denseView)
+    );
+    updateModelCharts();
+  }
+  const colors = ['#498ff0', '#5ab878', '#ee8955', '#8a67bc'];
+  const charts = new Map();
+
+  function draw(chart, hover = chart.selected) {
+    const { canvas, labels: ticks, series, unit, maximum } = chart;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w < 60 || h < 60) return;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    const l = 53, r = w - 14, top = 12, bottom = h - 32;
+    const x = i => l + (r - l) * i / (ticks.length - 1);
+    const y = v => bottom - (bottom - top) * v / maximum;
+    ctx.font = '12px system-ui';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 4; i++) {
+      const value = maximum * i / 4;
+      const py = y(value);
+      ctx.beginPath();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = '#dce3e9';
+      ctx.moveTo(l, py);
+      ctx.lineTo(r, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#52616d';
+      ctx.fillText(numeric.format(value) + unit, l - 8, py);
+    }
+    ctx.textAlign = 'center';
+    ticks.forEach((tick, i) => ctx.fillText(tick, x(i), bottom + 16));
+    ctx.beginPath();
+    ctx.strokeStyle = '#ccd4de';
+    ctx.moveTo(x(hover), top);
+    ctx.lineTo(x(hover), bottom);
+    ctx.stroke();
+    series.forEach(({ values, color }) => {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.25;
+      values.forEach((value, i) => i ? ctx.lineTo(x(i), y(value)) : ctx.moveTo(x(i), y(value)));
+      ctx.stroke();
+      values.forEach((value, i) => {
+        ctx.beginPath();
+        ctx.arc(x(i), y(value), i === hover ? 5 : 3.5, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      });
+    });
+    chart.readout.textContent = ticks[hover] + ' · ' +
+      series.map(item => item.label + ' ' + numeric.format(item.values[hover]) + unit).join(' / ');
+    chart.nearest = point => Math.max(0, Math.min(ticks.length - 1, Math.round((point - l) / (r - l) * (ticks.length - 1))));
+  }
+
+  function chart(id, select, ticks, series, unit, maximum, formatTick = numeric.format) {
+    const owner = byId(id);
+    let state = charts.get(id);
+    if (!state) {
+      const canvas = owner.querySelector('canvas');
+      state = { canvas, readout: owner.querySelector('.readout') };
+      charts.set(id, state);
+      new ResizeObserver(() => draw(state)).observe(canvas);
+      const nearest = e => state.nearest(e.clientX - canvas.getBoundingClientRect().left);
+      const selectPoint = i => {
+        const control = byId(select);
+        control.value = String(state.ticks[i]);
+        control.dispatchEvent(new Event('change'));
+      };
+      canvas.addEventListener('pointermove', e => draw(state, nearest(e)));
+      canvas.addEventListener('pointerleave', () => draw(state));
+      canvas.addEventListener('click', e => selectPoint(nearest(e)));
+      canvas.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const next = state.selected + (e.key === 'ArrowRight' ? 1 : -1);
+        selectPoint(Math.min(state.ticks.length - 1, Math.max(0, next)));
+      });
+    }
+    Object.assign(state, { selected: ticks.indexOf(Number(value(select))), series, unit, maximum,
+                           ticks, labels: ticks.map(formatTick) });
+    owner.querySelector('.legend').replaceChildren(...series.map(item => {
+      const label = document.createElement('span');
+      label.textContent = item.label;
+      label.style.setProperty('--series-color', item.color);
+      return label;
+    }));
+    draw(state);
+  }
+
+  function updateBudgetChart() {
+    const axis = value('axis');
+    const ticks = allowed[axis];
+    const groupRows = data.rows.filter(row => row.task === value('task') &&
+      row.policy === value('policy') && row.axis === axis);
+    const series = Array.from('ABCD', (name, i) => ({
+      label: name, color: colors[i],
+      values: ticks.map(budget => groupRows.find(row => row.harness === name && row.budget === budget).success_rate * 100)
+    }));
+    chart('budget-chart', 'budget', ticks, series, '%', 100);
+  }
+
+  function updateModelCharts() {
+    const options = id => Array.from(byId(id).options, option => Number(option.value));
+    const lens = options('length');
+    const ks = options('topk');
+    const toGiB = bytes => bytes / 2**30;
+    const indexCount = Number(value('indexes'));
+    const moeWork = k => data.moe.expertFfn * (k + 1) / 1e9;
+    const cacheSeries = [
+      { label: '50B Dense', color: colors[0], values: lens.map(n => toGiB(data.dense.kvBytes * n * 1024 + data.dense.fixedBytes)) },
+      ...[12, 48].map((count, i) => ({
+        label: (count === 12 ? 'MoE · 四层复用' : 'MoE · 每层独立') + (count === indexCount ? '（当前）' : ''),
+        color: colors[i + 1],
+        values: lens.map(n => toGiB((data.moe.kvBytes + count * data.moe.indexBytes) * n * 1024))
+      }))
+    ];
+    chart('cache-chart', 'length', lens, cacheSeries, ' GiB', 20, n => n + 'K');
+    chart('ffn-chart', 'topk', ks, [
+      { label: '50B Dense', color: colors[0], values: ks.map(() => data.dense.ffn / 1e9) },
+      { label: '500B-A40 MoE', color: colors[1], values: ks.map(moeWork) }
+    ], ' G', 100);
+  }
+  byId('axis').addEventListener('change', () => { setBudget(); updateExecution(); });
+  for (const id of ['task', 'policy', 'budget', 'harness']) byId(id).addEventListener('change', updateExecution);
+  for (const id of ['architecture', 'length', 'indexes', 'topk']) byId(id).addEventListener('change', updateModel);
+  setBudget();
+  updateExecution();
+  updateModel();
+
+  if (window.parent !== window) {
+    const reportHeight = () => window.parent.postMessage({
+      type: 'agent-lab-height',
+      height: Math.ceil(document.querySelector('main').getBoundingClientRect().height)
+    }, '*');
+    new ResizeObserver(reportHeight).observe(document.querySelector('main'));
+    window.addEventListener('message', event => {
+      if (event.source === window.parent && event.data === 'agent-lab-measure') reportHeight();
+    });
+  }
+});
+</script>
+</body>
+</html>
