@@ -1,4 +1,4 @@
-import {budget, defaults, objective, search, selection, workflow} from "./rsi-lab.mjs";
+import {budget, decodeTraffic, defaults, objective, search, selection, workflow} from "./rsi-lab.mjs";
 
 const colors = ["#1c6684", "#9d551d", "#6f4197", "#397159"];
 const count = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 2});
@@ -28,8 +28,15 @@ function chart(series, xName, yName, yMax) {
 }
 const line = (name, length, f) => ({name, points: Array.from({length}, (_, i) => f(i))});
 
+const selectedPanel = new URLSearchParams(window.location.search).get("panel");
+const availablePanels = new Set(["search", "graph", "noise", "cost"]);
+
 function mount(id, fields, draw) {
     const section = document.getElementById(id);
+    if (availablePanels.has(selectedPanel) && selectedPanel !== id) {
+        section.hidden = true;
+        return;
+    }
     const plot = document.createElement("div");
     const read = new Map();
     for (const [key, title, min, max] of fields) {
@@ -62,6 +69,15 @@ mount("search", [
         + chart([line("双峰目标函数", 101, i => [i, objective(i)])], "整数位置", "目标值", 1.01)
         + chart(result, "评价次数", "平均历史最优目标值", 1.01);
 });
+function structure(fanout, output, slow) {
+    const branches = Array.from({length: fanout}, (_, i) => "Generate " + (i + 1)).join(" · ");
+    return '<figure class="structure"><figcaption>当前拓扑与节点间数据</figcaption>'
+        + '<div><strong>条件修订</strong>　Generate → Review → Revise（' + slow + '% 任务）</div>'
+        + '<div><strong>并行聚合</strong>　' + branches + ' → Aggregate</div>'
+        + '<div>每条分支边 ' + output + ' Token，聚合输入因分支额外增加 ' + fanout * output
+        + ' Token</div></figure>';
+}
+
 function timeline(fanout, slots, finish) {
     const concurrent = Math.min(fanout, slots);
     const x = seconds => 80 + seconds * 575 / finish;
@@ -98,7 +114,7 @@ mount("graph", [
     return "<output>" + readout + "</output>" + chart(
         Object.entries(keys).map(([key, name]) => line(name, 12, i => [i + 1, get(i + 1)[key].seconds])),
         "执行槽位", "完成时间 (s)", Math.max(5, get(1).parallel.seconds)
-    ) + timeline(fanout, slots, get(slots).parallel.seconds);
+    ) + structure(fanout, output, slow) + timeline(fanout, slots, get(slots).parallel.seconds);
 });
 mount("noise", [
     ["samples", "每候选样本", 5, 300], ["candidates", "候选数", 1, 300], ["rate", "真实成功率 %", 1, 99]
@@ -113,10 +129,38 @@ mount("noise", [
             return [m, 100 * selection(n, m, p)];
         })), {name: "独立集期望", points: [[1, rate], [300, rate]]}], "候选数", "准确率 (%)", 100);
 });
+function decodeView(traffic) {
+    const bars = [
+        ["Dense 权重读取", traffic.denseMs],
+        ["MoE 权重读取", traffic.moeMs],
+        ["MoE 派发", traffic.dispatchMs],
+        ["MoE 合并", traffic.dispatchMs]
+    ];
+    const max = Math.max(...bars.map(([, ms]) => ms));
+    const activated = Math.round(traffic.expectedExperts);
+    const experts = Array.from({length: 256}, (_, i) =>
+        '<span class="' + (i < activated ? "active" : "") + '"></span>').join("");
+    const row = ([label, ms]) => '<div class="traffic-row"><span>' + label
+        + '</span><meter min="0" max="' + max + '" value="' + ms + '" aria-label="' + label
+        + '"></meter><span>' + number(ms, 3) + ' ms</span></div>';
+    return '<figure class="structure"><figcaption>Decode 单步的数据路径与传输时间下界</figcaption>'
+        + '<div class="data-path"><b>Dense</b><span>HBM</span> → <span>Dense FFN</span> → <span>输出</span></div>'
+        + '<div class="data-path"><b>MoE</b><span>Router</span> → <span>Dispatch</span> → <span>Experts</span>'
+        + ' → <span>Combine</span> → <span>输出</span></div>'
+        + '<p>每层期望触达 ' + number(traffic.expectedExperts, 1) + ' / 256 个路由专家（色块表示期望规模）</p>'
+        + '<div class="expert-grid" aria-hidden="true">' + experts + '</div>'
+        + '<p>权重流量：Dense ' + number(traffic.denseBytes / 1e9) + ' GB，MoE '
+        + number(traffic.moeBytes / 1e9) + ' GB。派发和合并各 '
+        + number(traffic.dispatchBytes / 1e6) + ' MB。</p>'
+        + bars.map(row).join("") + '</figure>';
+}
+
 mount("cost", [
     ["rounds", "轮次", 1, 100], ["proposals", "每轮候选", 1, 64], ["tasks", "任务/候选", 1, 500],
-    ["tokens", "Token/任务", 1, 65536], ["rollouts", "重复执行", 1, 8], ["proposal", "提案 Token", 0, 32768]
-], ({rounds, proposals, tasks, tokens, rollouts, proposal}) => {
+    ["tokens", "Token/任务", 1, 65536], ["rollouts", "重复执行", 1, 8], ["proposal", "提案 Token", 0, 32768],
+    ["batch", "Decode 批大小", 1, 128], ["hbm", "聚合 HBM GB/s", 100, 100000],
+    ["fabric", "跨卡链路 GB/s", 1, 2000], ["remote", "跨卡路由 %", 0, 100]
+], ({rounds, proposals, tasks, tokens, rollouts, proposal, batch, hbm, fabric, remote}) => {
     const get = candidates => budget(rounds, candidates, tasks, tokens, rollouts, proposal);
     const current = get(proposals);
     return "<output>" + count.format(current.runs) + " 次任务执行 · 评价 "
@@ -124,5 +168,6 @@ mount("cost", [
         + " Token<br>Dense " + number(current.dense / 1e18, 4) + " EFLOP · MoE "
         + number(current.moe / 1e18, 4) + " EFLOP</output>"
         + chart(["dense", "moe"].map(key => line(key, 64, i => [i + 1, get(i + 1)[key] / 1e18])),
-            "每轮候选", "前向计算代理 (EFLOP)", get(64).dense / 1e18);
+            "每轮候选", "前向计算代理 (EFLOP)", get(64).dense / 1e18)
+        + decodeView(decodeTraffic(batch, hbm, fabric, remote));
 });

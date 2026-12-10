@@ -56,6 +56,29 @@ function chart(id, title, labels, series) {
   ${labels.map((s,i)=>`<text x="${x(i)}" y="230" text-anchor="middle">${s}</text>`).join("")}</svg>`;
 }
 
+function restore(model) {
+  const tokens = number("prefix-tokens"), sequences = number("restore-sequences");
+  const bandwidth = number("restore-bandwidth"), budget = number("restore-budget");
+  label("restore-sequences", sequences);
+  label("restore-bandwidth", bandwidth+" GB/s");
+  label("restore-budget", budget+" ms");
+  const snapshot = lab.restoreTransfer(model,tokens,sequences,bandwidth,budget);
+  const colors = [ink.blue,ink.green,ink.gold];
+  const gib = bytes => (bytes / 2**30).toFixed(3)+" GiB";
+  const overdue = snapshot.milliseconds > budget;
+  select("restore-flow").innerHTML = `<span>主机内存 · 前缀快照</span> → <span class="${overdue?"alert":""}">${bandwidth} GB/s · ${overdue?"超出传输窗口":"满足传输窗口"}</span> → <span>GPU · ${lab.architectures[model].name}</span>`;
+  select("restore-components").innerHTML = `<div class="component-bar" aria-hidden="true">${snapshot.components.map((c,i) =>
+    `<span style="width:${100*c.bytes/snapshot.bytes}%;background:${colors[i]}"></span>`).join("")}</div><div class="component-list">${snapshot.components.map((c,i) =>
+    `<span class="key" style="--ink:${colors[i]}">${c.name} · ${gib(c.bytes)}</span>`).join("")}</div>`;
+  reads("restore-read",[["本批逻辑数据量",gib(snapshot.bytes)],["传输时间下界",lf(snapshot.milliseconds)+" ms"],
+    ["限时完成所需带宽",lf(snapshot.requiredGBs)+" GB/s"]]);
+  const links = [4,8,12,16,20,24,32,48,64];
+  chart("restore-chart","主机到 GPU 带宽（GB/s）与恢复时间（ms）",links,[
+    {name:"传输时间下界",color:ink.blue,values:links.map(link => snapshot.bytes/(link*1e6)),dot:links.indexOf(bandwidth)},
+    {name:"传输窗口",color:ink.gold,values:links.map(()=>budget)}]);
+  legend("restore-legend",[["传输时间下界",ink.blue],["传输窗口",ink.gold]]);
+}
+
 function cache() {
   const a = number("full") / 100, b = number("external") / 100, extra = number("extra");
   label("full", percent(a)); label("external", percent(b)); label("extra", format(extra) + " token");
@@ -81,6 +104,7 @@ function cache() {
   chart("cache-chart","额外回读输入与新计算 Token",points.map(x=>x/1000+"k"),[
     {name:"全文回填",color:ink.blue,values:points.map(()=>f.fresh)},
     {name:"文件外置",color:ink.green,values:points.map(x=>lab.tokenCost(lab.external,b,x).fresh)}]);
+  restore(model);
 }
 function checkpoint() {
   const p = number("probability")/100, save = number("save"), steps = number("steps");
@@ -90,6 +114,8 @@ function checkpoint() {
   const best = values => values.indexOf(Math.min(...values));
   const baseline = curve(p,save), idx = best(baseline);
   const sample = lab.monteCarlo(steps,candidates[idx],p,save,3000,43);
+  const interval = candidates[idx], commits = Math.ceil(steps/interval), saving = commits*save;
+  select("checkpoint-flow").innerHTML = `<span>执行 ${interval} 步一段</span> → <span>提交 ${commits} 次 · ${lf(saving)} 成本单位</span> → <span>中断后回到最近保存点 · 期望额外执行 ${lf(Math.max(0,baseline[idx]-steps-saving))} 步</span>`;
   reads("checkpoint-read",[["最优候选",candidates[idx]+" 步"],["解析期望成本",lf(baseline[idx])],
     ["故障注入均值 · 3,000 次",lf(sample.mean)+" ± "+(1.96*sample.standardError).toFixed(2)]]);
   chart("checkpoint-chart","离散候选间隔与期望成本",candidates,[
@@ -103,6 +129,27 @@ function checkpoint() {
     const k = candidates[best(curve(prob,c))];
     return `<td style="background:hsl(210 48% ${97-Math.min(k,32)}%)">${k}</td>`;
   }).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function schedule(shots, failed, workers, seconds, result) {
+  const initial = lab.scheduleBatches(shots,workers,seconds);
+  const total = Math.max(result.full,1), startX = 85, axisWidth = 560;
+  const failedStart = Math.max(1, shots - failed);
+  const plans = [
+    ["全量重试",failed ? lab.scheduleBatches(shots,workers,seconds,result.initial) : []],
+    ["局部重试",lab.scheduleBatches(failed,workers,seconds,result.initial).map(job => ({...job,shot:job.shot+failedStart-1}))]
+  ];
+  const groupHeight = workers*21+37;
+  const timeX = time => startX+axisWidth*time/total;
+  select("retry-schedule").innerHTML = `<svg viewBox="0 0 690 ${groupHeight*2+19}" role="img" aria-label="逐资源镜头调度时间线，局部策略只重试失效镜头" font-size="12" fill="#193653">${plans.map(([title,retries],i) => {
+    const base = 17+i*groupHeight;
+    const rows = Array.from({length:workers},(_,j)=>`<text x="78" y="${base+28+j*21}" text-anchor="end">资源 ${j+1}</text><path d="M${startX} ${base+33+j*21}H${startX+axisWidth}" stroke="#e4ebf0"/>`).join("");
+    const cells = [...initial.map(job=>({...job,color:ink.blue})),...retries.map(job=>({...job,color:ink.gold}))].map(job=>{
+      const x = timeX(job.start), y = base+15+job.worker*21, width = axisWidth*seconds/total;
+      return `<rect x="${x+1}" y="${y}" width="${width-2}" height="17" fill="${job.color}"><title>镜头 ${job.shot} · ${job.start}–${job.start+seconds} 秒</title></rect>${width>24?`<text x="${x+width/2}" y="${y+13}" text-anchor="middle" fill="#fff">${job.shot}</text>`:""}`;
+    }).join("");
+    return `<text x="${startX}" y="${base}" font-weight="bold">${title}</text>${rows}${cells}<path d="M${timeX(result.initial)} ${base+13}v${workers*21}" stroke="#193653" stroke-dasharray="3 3"/>`;
+  }).join("")}<text x="${startX}" y="${groupHeight*2+10}">0 秒</text><text x="${startX+axisWidth}" y="${groupHeight*2+10}" text-anchor="end">${total} 秒</text></svg>`;
 }
 function retry() {
   const shots = number("shots"), workers = number("workers"), seconds = number("seconds");
@@ -119,6 +166,7 @@ function retry() {
   chart("retry-chart","并行生成资源与生成时间（秒）",candidates,[
     {name:"全量重试",color:ink.blue,values:series.map(x=>x.full),dot:workers-1},
     {name:"局部重试",color:ink.green,values:series.map(x=>x.local),dot:workers-1}]);
+  schedule(shots,failed,workers,seconds,r);
 }
 const render = {cache, checkpoint, retry};
 render[active]();

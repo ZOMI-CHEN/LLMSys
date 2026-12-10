@@ -46,7 +46,6 @@ with (ROOT/"curves.csv").open("w", newline="") as file:
                 points.append(f"{x0+340*(x-xs[0])/(xs[-1]-xs[0]):.2f},{y0-140*y/peak:.2f}")
             add("polyline",points=" ".join(points),fill="none",stroke=color,**{"stroke-width":3})
             label(x0+j*110,y0-154,name,color)
-ET.ElementTree(svg).write(ROOT/"curves.svg", encoding="utf-8")
 
 for name, view in {
     "scaling-errors": "0 0 900 290",

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {budget, defaults, objective, search, selection, workflow} from "./rsi-lab.mjs";
+import {budget, decodeTraffic, defaults, objective, search, selection, workflow} from "./rsi-lab.mjs";
 
 const curves = search(defaults);
 assert.deepEqual(curves, search(defaults));
@@ -18,6 +18,15 @@ assert.ok(selection(50, 100, 0.6) > selection(100, 100, 0.6));
 const resources = budget(20, 8, 50, 4096, 1, 0);
 assert.equal(resources.runs, 8000);
 assert.equal(resources.evaluated, 32768000);
+const single = decodeTraffic(1, 24000, 80, 75);
+const batched = decodeTraffic(16, 24000, 80, 75);
+assert.equal(single.expectedExperts, 16);
+assert.ok(batched.expectedExperts > single.expectedExperts && batched.expectedExperts < 256);
+assert.ok(batched.moeBytes > single.moeBytes);
+assert.equal(batched.denseBytes, single.denseBytes);
+assert.equal(decodeTraffic(16, 48000, 160, 75).denseMs, batched.denseMs / 2);
+assert.equal(decodeTraffic(16, 48000, 160, 75).dispatchMs, batched.dispatchMs / 2);
+assert.equal(decodeTraffic(16, 24000, 80, 0).dispatchMs, 0);
 console.log(JSON.stringify({
     search: curves.map(({name, points, hits}) => ({name, finalMean: points.at(-1)[1], hits})),
     selection: selection(50, 100, 0.6), resources

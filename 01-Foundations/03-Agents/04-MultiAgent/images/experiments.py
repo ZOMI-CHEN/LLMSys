@@ -164,7 +164,6 @@ chart(0,"agreement","analytic_probability","多数票正确概率 · 条件模�
 chart(1,"transport","fanout_bytes","每轮逻辑发送量 · bytes","接收方数量")
 chart(2,"topology","directed_edges","连通图中的有向边数","增加外圈边的档位")
 chart(3,"state","bytes","不同状态格式的逻辑尺寸 · log₁₀(bytes)","长度 · log₂(tokens)",lambda x:x.bit_length()-1,log10)
-ET.ElementTree(svg).write(HERE/"experiments.svg",encoding="utf-8")
 
 for index, name in enumerate(("agreement", "fanout", "topology-edges", "state-transfer")):
     left, top = 450*(index%2), 320*(index//2)

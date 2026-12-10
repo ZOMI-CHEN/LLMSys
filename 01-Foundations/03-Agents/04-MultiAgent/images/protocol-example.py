@@ -41,7 +41,7 @@ def lookup(message):
         return result(message["id"], {"isError": True,
                                       "content": [{"type": "text", "text": "Unknown field or report"}]})
     return result(message["id"], {
-        "content": [{"type": "text", "text": f'{args["document"]} {spec["version"]} p.{spec["page"]}: {spec["value"]} {spec["unit"]}'}],
+        "content": [{"type": "text", "text": json.dumps(spec, separators=(",", ":"))}],
         "structuredContent": spec,
     })
 

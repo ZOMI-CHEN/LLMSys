@@ -13,6 +13,7 @@ svg{width:100%;height:auto;display:block;margin:10px 0}small{display:block;color
 .heat{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}caption{text-align:left;font-weight:bold}th,td{padding:4px;border:2px solid white;white-space:nowrap}
 footer{font-size:13px;color:#41546a}a{color:#235783}section[hidden],nav[hidden]{display:none}
 nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;background:#eef5fb;border-radius:6px}.flow span{background:#fff;padding:5px 8px;border:1px solid #b5c8d8;border-radius:4px}.flow .alert{background:#fff4db;border-color:#bc944a}.resource-path{margin-top:20px;border-top:1px solid #d7e0e8;padding-top:12px}.resource-path h2{font-size:17px;margin:0}.component-bar{display:flex;height:22px;border-radius:4px;overflow:hidden;margin:10px 0}.component-list{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
 </style>
 <main>
 <nav aria-label="仿真实验"><a href="?view=cache">文件外置与缓存</a><a href="?view=checkpoint">检查点恢复</a><a href="?view=retry">视频局部重试</a></nav>
@@ -30,6 +31,20 @@ nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 <div id="logical-chart"></div>
 <div id="cache-chart"></div>
 <footer>首轮冷启动，后续共享前缀最多为相邻两次输入的较短长度。前缀利用率作用于该上界。额外回读输入按未命中计。FLOP 为参数量近似。</footer>
+<div class="resource-path">
+<h2>冷前缀恢复的带宽预算</h2>
+<p>在同一模型上模拟从主机内存恢复一批完整前缀状态。层组决定数据量，传输窗口决定所需带宽。</p>
+<div class="controls">
+<label>前缀长度<select id="prefix-tokens"><option>4096</option><option selected>32768</option><option>65536</option><option>131072</option></select></label>
+<label>同批序列数<output for="restore-sequences">1</output><input id="restore-sequences" type="range" min="1" max="8" value="1"></label>
+<label>主机到设备带宽<output for="restore-bandwidth">24 GB/s</output><input id="restore-bandwidth" type="range" min="4" max="64" step="4" value="24"></label>
+<label>传输窗口<output for="restore-budget">100 ms</output><input id="restore-budget" type="range" min="20" max="240" step="10" value="100"></label>
+</div>
+<div id="restore-flow" class="flow"></div>
+<div id="restore-components"></div><div id="restore-read" class="reads"></div>
+<div id="restore-chart"></div><div id="restore-legend" class="legend"></div>
+<footer>教学假设为完整快照、无跨序列去重及压缩。带宽为主机到设备链路的假设有效值。仅算单向传输下界，排队、同步、拷贝开销与 GPU HBM 流量另计。GPU 侧已有可用状态时，这条恢复路径不传输数据。</footer>
+</div>
 </section>
 <section id="checkpoint" hidden>
 <h1>Checkpoint 间隔与任务恢复</h1>
@@ -39,7 +54,7 @@ nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 <label>单次保存开销<output for="save">0.5</output><input id="save" type="range" min="0" max="6" step="0.1" value="0.5"></label>
 <label>任务步数<select id="steps"><option>60</option><option>32</option><option>120</option></select></label>
 </div>
-<div class="reads" id="checkpoint-read"></div><div id="checkpoint-chart"></div>
+<div class="reads" id="checkpoint-read"></div><div id="checkpoint-flow" class="flow"></div><div id="checkpoint-chart"></div>
 <div id="checkpoint-legend" class="legend"></div><div class="heat" id="checkpoint-heat"></div>
 <footer>失败步骤消耗一个步骤单位，区段从上一次保存点重试。保存成功且耗时固定。热力图格内为最优候选间隔（步）。</footer>
 </section>
@@ -53,6 +68,7 @@ nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 <label>单镜头用时<output for="seconds">30 秒</output><input id="seconds" type="range" min="5" max="90" step="5" value="30"></label>
 </div>
 <div class="reads" id="retry-read"></div><div id="retry-bars"></div><div id="retry-legend" class="legend"></div><div id="retry-chart"></div>
+<div id="retry-schedule"></div>
 <footer>镜头独立、资源同构，所有失效镜头一次重试即通过。统计生成阶段，规划、编码、验收、排队及共享条件失效需另计。</footer>
 </section>
 </main>

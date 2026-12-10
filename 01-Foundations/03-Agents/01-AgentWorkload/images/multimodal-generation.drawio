@@ -1,2 +1,91 @@
-<?xml version='1.0' encoding='utf-8'?>
-<mxfile><diagram name="Page-1"><mxGraphModel background="#ffffff"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="t" value="Multimodal Task" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#fafbfd;strokeColor=#8494a7;"><mxGeometry x="245" y="10" width="270" height="57" as="geometry" /></mxCell><mxCell id="m" value="&lt;b&gt;Agent Decision Model · LLM&lt;/b&gt;&lt;br&gt;Planning / Action selection" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#edf3ff;strokeColor=#285ed4;"><mxGeometry x="190" y="94" width="380" height="57" as="geometry" /></mxCell><mxCell id="v" value="&lt;b&gt;VLM&lt;/b&gt;&lt;br&gt;视觉理解" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#fff6e5;strokeColor=#ad7119;"><mxGeometry x="16" y="202" width="215" height="57" as="geometry" /></mxCell><mxCell id="d" value="&lt;b&gt;Video DiT&lt;/b&gt;&lt;br&gt;视频生成" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#fff6e5;strokeColor=#ad7119;"><mxGeometry x="274" y="202" width="215" height="57" as="geometry" /></mxCell><mxCell id="a" value="&lt;b&gt;Audio Model&lt;/b&gt;&lt;br&gt;音频生成" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#fff6e5;strokeColor=#ad7119;"><mxGeometry x="532" y="202" width="215" height="57" as="geometry" /></mxCell><mxCell id="q" value="Multimodal Evaluation" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#eaf6f3;strokeColor=#11857c;"><mxGeometry x="190" y="311" width="380" height="57" as="geometry" /></mxCell><mxCell id="f" value="Final Artifact" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=18;fontColor=#26394d;strokeWidth=2;fillColor=#fafbfd;strokeColor=#8494a7;"><mxGeometry x="245" y="410" width="270" height="57" as="geometry" /></mxCell><mxCell id="p0" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="380" y="67" as="sourcePoint" /><mxPoint x="380" y="94" as="targetPoint" /></mxGeometry></mxCell><mxCell id="p1" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="380" y="151" as="sourcePoint" /><mxPoint x="380" y="202" as="targetPoint" /></mxGeometry></mxCell><mxCell id="p2" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="300" y="151" as="sourcePoint" /><mxPoint x="123" y="202" as="targetPoint" /><Array as="points"><mxPoint x="300" y="176" /><mxPoint x="123" y="176" /></Array></mxGeometry></mxCell><mxCell id="p3" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="460" y="151" as="sourcePoint" /><mxPoint x="640" y="202" as="targetPoint" /><Array as="points"><mxPoint x="460" y="176" /><mxPoint x="640" y="176" /></Array></mxGeometry></mxCell><mxCell id="p4" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="380" y="259" as="sourcePoint" /><mxPoint x="380" y="311" as="targetPoint" /></mxGeometry></mxCell><mxCell id="p5" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="123" y="259" as="sourcePoint" /><mxPoint x="300" y="311" as="targetPoint" /><Array as="points"><mxPoint x="123" y="280" /><mxPoint x="300" y="280" /></Array></mxGeometry></mxCell><mxCell id="p6" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="640" y="259" as="sourcePoint" /><mxPoint x="460" y="311" as="targetPoint" /><Array as="points"><mxPoint x="640" y="280" /><mxPoint x="460" y="280" /></Array></mxGeometry></mxCell><mxCell id="p7" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="190" y="339" as="sourcePoint" /><mxPoint x="190" y="122" as="targetPoint" /><Array as="points"><mxPoint x="4" y="339" /><mxPoint x="4" y="122" /></Array></mxGeometry></mxCell><mxCell id="p8" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="380" y="368" as="sourcePoint" /><mxPoint x="380" y="410" as="targetPoint" /></mxGeometry></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="Page-1" id="0">
+    <mxGraphModel dx="918" dy="689" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#fafbfd;strokeColor=#8494a7;" value="Multimodal Task" vertex="1">
+          <mxGeometry height="57" width="380" x="256" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="m" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#edf3ff;strokeColor=#285ed4;" value="&lt;b&gt;Agent Decision Model · LLM&lt;/b&gt;&lt;br&gt;Planning / Action selection" vertex="1">
+          <mxGeometry height="57" width="380" x="256" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="O3K-SgixiV1eNJzNzWEg-3" edge="1" parent="1" source="v" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;strokeColor=#666666;curveGeometry=1;curved=1;fontSize=15;" target="q">
+          <mxGeometry relative="1" x="-0.0018" as="geometry" />
+        </mxCell>
+        <mxCell id="v" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#fff6e5;strokeColor=#ad7119;" value="&lt;b&gt;VLM&lt;/b&gt;&lt;br&gt;视觉理解" vertex="1">
+          <mxGeometry height="57" width="215" x="82" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="d" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#fff6e5;strokeColor=#ad7119;" value="&lt;b&gt;Video DiT&lt;/b&gt;&lt;br&gt;视频生成" vertex="1">
+          <mxGeometry height="57" width="215" x="340" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="O3K-SgixiV1eNJzNzWEg-2" edge="1" parent="1" source="a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;strokeColor=#666666;curveGeometry=1;curved=1;fontSize=15;" target="q">
+          <mxGeometry relative="1" x="0.0018" as="geometry" />
+        </mxCell>
+        <mxCell id="a" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#fff6e5;strokeColor=#ad7119;" value="&lt;b&gt;Audio Model&lt;/b&gt;&lt;br&gt;音频生成" vertex="1">
+          <mxGeometry height="57" width="215" x="598" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="q" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#eaf6f3;strokeColor=#11857c;" value="Multimodal Evaluation" vertex="1">
+          <mxGeometry height="57" width="380" x="256" y="331" as="geometry" />
+        </mxCell>
+        <mxCell id="f" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=15;fontColor=#26394d;strokeWidth=2;fillColor=#fafbfd;strokeColor=#8494a7;" value="Final Artifact" vertex="1">
+          <mxGeometry height="57" width="380" x="256" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="p0" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="446" y="87" as="sourcePoint" />
+            <mxPoint x="446" y="114" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;curved=1;curveGeometry=1;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="446" y="171" as="sourcePoint" />
+            <mxPoint x="446" y="222" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2" edge="1" parent="1" source="m" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;curved=1;curveGeometry=1;fontSize=15;">
+          <mxGeometry relative="1" x="0.2597" as="geometry">
+            <Array as="points">
+              <mxPoint x="446" y="200" />
+              <mxPoint x="189" y="200" />
+            </Array>
+            <mxPoint x="450" y="180" as="sourcePoint" />
+            <mxPoint x="189" y="222" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3" edge="1" parent="1" source="m" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;curved=1;curveGeometry=1;fontSize=15;">
+          <mxGeometry relative="1" x="0.2605" as="geometry">
+            <Array as="points">
+              <mxPoint x="446" y="200" />
+              <mxPoint x="706" y="200" />
+            </Array>
+            <mxPoint x="526" y="171" as="sourcePoint" />
+            <mxPoint x="706" y="222" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p4" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;curveGeometry=1;curved=1;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="446" y="279" as="sourcePoint" />
+            <mxPoint x="446" y="331" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p7" edge="1" parent="1" style="rounded=1;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;curved=0;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="359" />
+              <mxPoint x="70" y="142" />
+            </Array>
+            <mxPoint x="256" y="359" as="sourcePoint" />
+            <mxPoint x="256" y="142" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p8" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;fontSize=15;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="446" y="388" as="sourcePoint" />
+            <mxPoint x="446" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -91,6 +91,8 @@ Manus 报告核对与 Muse 四周会议协调属于依据公开产品能力设�
 
 ## **Harness 基本原理**
 
+从缺页的报告任务引出模型、工具、策略门与验收器的职责。
+
 ### **正文内容：从 Manus 的实际工作任务引入**
 
 沿用原稿中的三份技术报告核对任务。
@@ -113,6 +115,8 @@ Manus 报告核对与 Muse 四周会议协调属于依据公开产品能力设�
 **Harness 是组织模型调用、工具执行、环境交互、任务状态、执行约束和验收反馈的运行系统。**
 
 ### **Fig 4.3-01：三份报告核对任务的执行时序**
+
+[重绘图](images/harness-report-sequence.png) · [Draw.io 源图](images/harness-report-sequence.drawio)
 
 保留 V7 原创时序图。
 
@@ -164,6 +168,8 @@ Fig 4.3-01：三份报告核对任务的教学时序，突出模型、Harness、
 
 ### **Fig 4.3-02：Agent Harness 统一架构**
 
+[重绘图](images/harness-architecture.png) · [Draw.io 源图](images/harness-architecture.drawio)
+
 **完整继承最近确认的 Fig 4.3-02 编号优化版，不使用早期复杂连线版本替代。**
 
 核心模块继续保留：
@@ -193,6 +199,8 @@ Fig 4.3-01：三份报告核对任务的教学时序，突出模型、Harness、
 
 ### **Prompt、Context 与 Harness Engineering**
 
+[重绘图](images/harness-engineering-levels.png) · [Draw.io 源图](images/harness-engineering-levels.drawio)
+
 保留 V7 Fig 4.3-05 的工程范式组合图。
 
 Fig 4.3-05：三种工程范式的优化对象。三者是相互补充的关系，而不是简单替代。
@@ -208,6 +216,8 @@ Fig 4.3-05：三种工程范式的优化对象。三者是相互补充的关系�
 正文在此建立从模型输入优化到任务级系统优化的技术认知。
 
 ## **Harness 系统架构**
+
+以 Codex App Server 说明核心 Harness 如何复用给不同客户端。
 
 ### **正文内容：OpenAI Codex App Server**
 
@@ -248,6 +258,8 @@ Fig 4.3-03(b)：多个客户端接入同一个 Codex Harness，官方架构图�
 进一步融入 OpenAI 的 [Codex as a platform: build on the open agent harness](https://developers.openai.com/blog/codex-as-a-platform?utm_source=chatgpt.com)，解释 Harness 从应用内部组件走向独立服务的技术趋势。
 
 ## **Harness 执行接口**
+
+结合 Thread、Turn 和 Item，说明会话与工具审批如何组织成流式协议。
 
 ### **正文内容：从 Model API 到 Harness API**
 
@@ -307,6 +319,8 @@ Fig 4.3-04：Codex Tool Execution with Optional Approval，官方协议时序图
 
 ## **执行环境与工作区**
 
+以 Manus 说明任务环境、原始证据和交付文件的存储边界。
+
 ### **正文内容：Agent 为什么需要一台计算机**
 
 一个只能生成 Python 代码的大模型，与能够实际执行 Python、读取报错、修改代码并交付文件的 Agent，具有不同的任务执行能力。
@@ -363,6 +377,8 @@ workspace/
 
 ## **控制面与执行面解耦**
 
+用 Brain–Hands–Session 对照共置与分离的部署、故障域和恢复方式。
+
 ### **正文内容：Anthropic Brain–Hands–Session 架构**
 
 采用 Anthropic 的《Scaling Managed Agents: Decoupling the brain from the hands》作为本小节主要技术依据。
@@ -410,6 +426,8 @@ execute(name, input)    # 请求执行工具provision(resources)    # 创建或�
 
 ### **Fig 4.3-08：Harness 部署方式与故障域**
 
+[重绘图](images/harness-deployment.png) · [Draw.io 源图](images/harness-deployment.drawio)
+
 保留 V7 原创组合图，用于解释实际厂商架构背后的共同部署机制。
 
 Fig 4.3-08：两种 Harness 部署模式与故障域。模型推理服务不一定与 Harness 共置。
@@ -450,6 +468,8 @@ Anthropic 强调 Brain、Hands、Session 解耦；OpenAI 提供独立执行环�
 Brain–Hands 解耦带来的 TTFT 改善数据在4.3.5继续进行定量分析，此处只建立架构与启动路径的关系。
 
 ## **工具调度与动作空间**
+
+用结构化调用和解码掩码说明模型提议如何进入真实工具执行。
 
 ### **正文内容：结构化 Action 与 Observation**
 
@@ -535,6 +555,8 @@ Fig 4.3-10：Manus Tool Masking，官方原图定位。
 
 ## **任务生命周期与持久状态**
 
+沿持续委托看触发、等待、资源释放与任务状态留存。
+
 ### **正文内容：Meta Muse 持续委托案例**
 
 保留原稿的四周会议协调任务。
@@ -545,6 +567,8 @@ Fig 4.3-10：Manus Tool Masking，官方原图定位。
 
 ### **Fig 4.3-12(a)：Muse 持续任务与审批交互**
 
+[组图预览](images/harness-muse-product.png) · [Draw.io 源图](images/harness-muse-product.drawio)
+
 [Meta Muse 미국 출시…권한·승인 장치와 한국 이용 여부](https://images.openai.com/static-rsc-4/Ti3_T2HDT8CXG7ja5kLJEAUIOgF6XJRQkbpbXKbw9Ram5V6Is4JXg4ZKqP1yQ7A5woINAv-8YHObm5_j9OBTs6jJNybetfk1g-s0PvMqfLai3noof0k0VzoNke9N7z3zjPcfSRraTk9mQW4Wrz34PLtUFMAWV9VoPPFYgCd_DxI?purpose=inline)
 
 [quasa.io](https://quasa.io/ko/media/meta-museneun-migugeseoman-sijaghandameilgyeolje-matgigi-jeon-bol-anjeonjangci?utm_source=chatgpt.com)
@@ -554,6 +578,8 @@ Fig 4.3-10：Manus Tool Masking，官方原图定位。
 采用官方材料中与持续委托、后台任务、用户审批有关的实际截图。
 
 ### **Fig 4.3-12(b)：长任务资源生命周期**
+
+[重绘图](images/harness-lifecycle.png) · [Draw.io 源图](images/harness-lifecycle.drawio)
 
 完整保留 V7 原创时序图。
 
@@ -593,6 +619,8 @@ Gateway 负责接收来自不同渠道的任务、管理会话和触发执行，
 **一个 Agent 可以持续在线，但基础模型不需要持续占用推理资源。**
 
 ## **跨上下文执行与恢复**
+
+通过 Claude 工程文件和任务检查点对比摘要、重置及外部状态交接。
 
 ### **正文内容：Anthropic 长任务 Harness**
 
@@ -634,6 +662,8 @@ Anthropic 的工程实践采用初始化 Agent 和后续 Coding Agent，通过�
 Compaction 主要解决当前信息工作集持续增长的问题；Context Reset 则通过新的模型上下文重新接续任务。
 
 ### **Fig 4.3-11：Compaction、Reset 与 Checkpoint Barrier**
+
+[重绘图](images/harness-handoff.png) · [Draw.io 源图](images/harness-handoff.drawio)
 
 Fig 4.3-11：保留 V7 的跨窗口恢复结构，并沿用①保存、②确认、③重置、④恢复的阅读顺序。
 
@@ -684,6 +714,8 @@ Fig 4.3-11：保留 V7 的跨窗口恢复结构，并沿用①保存、②确认
 
 ## **事件驱动与可靠执行**
 
+从 ADK 的事件提交顺序进入状态机、中断恢复与保存成本分析。
+
 ### **正文内容：Google ADK 事件驱动 Runtime**
 
 Google ADK 提供了 Runner、InvocationContext、Event、SessionService、ArtifactService 和 Callback 等实际工程接口。
@@ -707,6 +739,8 @@ Google ADK 提供了 Runner、InvocationContext、Event、SessionService、Artif
 
 ### **Fig 4.3-13(b)：Event 提交与 Agent 恢复时序**
 
+[重绘图](images/harness-event-loop.png) · [Draw.io 源图](images/harness-event-loop.drawio)
+
 Fig 4.3-13(b)：ADK 的 yield–commit–resume 教学时序。实际耐久性及事务保证取决于 SessionService 后端。
 
 统一事件表达：
@@ -718,6 +752,8 @@ Fig 4.3-13(b)：ADK 的 yield–commit–resume 教学时序。实际耐久性�
 这里需要区分模型上下文、Session 状态及长期 Task 状态，不能将它们直接等同。
 
 ### **长任务状态机**
+
+[重绘图](images/harness-task-state.png) · [Draw.io 源图](images/harness-task-state.drawio)
 
 完整保留 Fig 4.3-15，不因为采用 Google ADK 官方架构而删除。
 
@@ -759,6 +795,8 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 4.3-16(a)：Checkpoint 间隔与恢复成本**
 
+[重绘图](images/harness-checkpoint-cost.png) · [Draw.io 源图](images/harness-checkpoint-cost.drawio)
+
 60步任务 · 解析概率模型
 
 单步中断概率
@@ -781,6 +819,8 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 4.3-16(b)：最优 Checkpoint 间隔热力图**
 
+[重绘图](images/harness-checkpoint-heatmap.png) · [Draw.io 源图](images/harness-checkpoint-heatmap.drawio)
+
 由解析公式计算，不是实际 Agent 产品 Benchmark。
 
 通过这一组仿真解释：Checkpoint 过于频繁会增加保存开销，间隔过长则会增加失败后的重复计算。
@@ -796,6 +836,8 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 首先明确验收与安全之间的区别：验收关注任务结果是否正确，安全控制关注执行行为是否被允许。动作获得授权不代表执行结果正确，结果正确也不代表产生结果的过程符合授权。
 
 ## **可执行约束与环境反馈**
+
+用 Codex 的工程实践说明约束、可观察证据和修复反馈如何接起来。
 
 ### **正文内容：OpenAI Codex Harness Engineering**
 
@@ -878,6 +920,8 @@ Harness 不仅需要提供执行工具，还需要使模型能够读取工具产
 
 ### **Fig 4.3-34：环境可观测性与修复闭环**
 
+[重绘图](images/harness-observability.png) · [Draw.io 源图](images/harness-observability.drawio)
+
 保留 V7 原创综合图，原图号不变，内容归置到当前小节。
 
 Fig 4.3-34：环境观测、信息转换、上下文构建、模型决策与授权执行的闭环。
@@ -906,6 +950,8 @@ Fig 4.3-34：环境观测、信息转换、上下文构建、模型决策与授�
 
 ## **任务验收与质量保证**
 
+沿实际应用的产物验证说明验收成本、通过率与重复执行可靠性。
+
 ### **正文内容：从生成成功到任务成功**
 
 | 成功层次              | 判断依据        |
@@ -921,6 +967,8 @@ Fig 4.3-34：环境观测、信息转换、上下文构建、模型决策与授�
 因此，Harness 需要相对独立的任务验收机制。
 
 ### **Fig 4.3-19：Generator–Evaluator–Feedback**
+
+[重绘图](images/harness-verification.png) · [Draw.io 源图](images/harness-verification.drawio)
 
 Fig 4.3-19：独立验收与失败修复反馈。验收标准来自任务定义，验收器检查实际产物，由 Controller 决定交付、修复或终止。
 
@@ -957,6 +1005,8 @@ Generator 与 Evaluator 不一定必须使用不同基础模型，关键是验�
 | Evaluator | 通过浏览器及实际操作检查功能、视觉与质量 |
 
 ### **Fig 4.3-20：Solo Agent 与 Full Harness 实际产物**
+
+[组图预览](images/harness-app-eval.png) · [Draw.io 源图](images/harness-app-eval.drawio)
 
 [AI 코딩 에이전트의 천장을 깨는 법: Anthropic의 멀티 에이전트 하네스 설계         - 박재홍의 실리콘밸리](https://images.openai.com/static-rsc-4/-7oKlNwdFR4Lju5glvSnDSTQ7a9KVfDQfaL3OYfjHr1YDCFYuKq0DSaM00r1RK48cxZONdwq6Z-UpxSlIsILI_wIva9F5RxB17sUzUvGVqaD-cHXnC1GnlofYEa4g4uPcUJu6gm-w62q1VHJtXkBCT13OiiMxUGzrLvHCjaAP1A?purpose=inline)
 
@@ -1050,6 +1100,8 @@ V7 引用的官方工程案例：完整 Harness 的时间约为18倍，成本约
 
 ## **权限控制与安全边界**
 
+从产品隔离、审批和凭证路径说明策略如何落到外部动作。
+
 ### **正文内容：Meta Muse Hatch Harness**
 
 保留 V7 中信息量最大的 Meta Muse 官方系统架构原图。
@@ -1088,6 +1140,8 @@ V7 引用的官方工程案例：完整 Harness 的时间约为18倍，成本约
 回到 Muse 四周会议协调案例，说明 Agent 提出会议安排、用户批准以及实际发送邀请并不是同一个动作阶段。
 
 ### **Fig 4.3-23：外部动作授权与系统信任边界**
+
+[重绘图](images/harness-trust.png) · [Draw.io 源图](images/harness-trust.drawio)
 
 完整保留 V7 原创通用安全架构图。它不是 Muse 原图的替代，而是解释不同厂商共同的授权语义。
 
@@ -1175,6 +1229,8 @@ priority = 100
 
 ### **Google Agent Identity 与 Agent Gateway**
 
+[重绘图](images/harness-gateway.png) · [Draw.io 源图](images/harness-gateway.drawio)
+
 保留 Google Agent Identity、Registry、Gateway 的工程架构，并使用 V7 已修正主数据流的 Fig 4.3-25。
 
 Fig 4.3-25：Agent Gateway 主数据流与控制流。原创逻辑图，不代表 Google 实际网络拓扑。
@@ -1208,7 +1264,11 @@ Fig 4.3-25：Agent Gateway 主数据流与控制流。原创逻辑图，不代�
 
 ## **上下文与执行效率**
 
+对比全文回填与文件外置，分别计量逻辑输入、缓存命中、重算和传输。
+
 ### **正文内容：Manus 文件外置与知识工作集**
+
+[重绘图](images/harness-working-set.png) · [Draw.io 源图](images/harness-working-set.drawio)
 
 完整保留 Manus 工程文章中五项具有系统价值的实践。
 
@@ -1276,6 +1336,8 @@ Fig 4.3-26(b)：Harness 的知识工作集。外部资源实际访问仍需要�
 
 ### **Fig 4.3-28(a)：全文回填与文件外置**
 
+[重绘图](images/harness-input-structure.png) · [Draw.io 源图](images/harness-input-structure.drawio)
+
 完整保留 V7 的信息结构对照图。
 
 Fig 4.3-28(a)：全文回填与文件外置的模型输入结构变化。
@@ -1296,6 +1358,8 @@ Fig 4.3-28(a)：全文回填与文件外置的模型输入结构变化。
 | **累计输入 Token** | **41,000** | **6,950** |
 
 ### **Fig 4.3-28(b)：累计逻辑输入量**
+
+[重绘图](images/harness-cumulative-input.png) · [Draw.io 源图](images/harness-cumulative-input.drawio)
 
 全文回填
 
@@ -1358,6 +1422,8 @@ LLMSys-500B-A40 MoE
 上述上界假设相邻调用的较短输入部分完全一致。
 
 ### **Fig 4.3-28(c)：文件外置与前缀复用联合仿真**
+
+[重绘图](images/harness-cache-replay.png) · [Draw.io 源图](images/harness-cache-replay.drawio)
 
 冷启动、相邻调用输入前缀复用模型。
 
@@ -1467,6 +1533,8 @@ LLMSys-500B-A40 MoE
 
 ## **Model–Harness 适配**
 
+结合厂商案例与 Harness-Bench，分析模型更换后哪些机制值得保留和验证。
+
 ### **正文内容：OpenAI Codex Harness 能力优化**
 
 采用此前选定的 OpenAI 官方工程文章：
@@ -1510,6 +1578,8 @@ Anthropic 在特定长任务实践中，针对 Sonnet 4.5 接近上下文限制�
 换用 Opus 4.5 后，该案例中的问题不再明显，原有补偿机制可能成为额外负担。
 
 ### **Fig 4.3-31：Model–Harness Fit**
+
+[重绘图](images/harness-adaptation.png) · [Draw.io 源图](images/harness-adaptation.drawio)
 
 Fig 4.3-31：基础模型升级与 Harness 简化。仅表达特定补偿机制的变化，不意味着新模型不需要上下文管理。
 
@@ -1599,6 +1669,8 @@ Harness-Bench 说明不同 Harness 存在差异，而 LLMSys 消融实验需要�
 
 ### **Fig 4.3-33：Harness 功能逐级增强**
 
+[重绘图](images/harness-ablation.png) · [Draw.io 源图](images/harness-ablation.drawio)
+
 Fig 4.3-33：Harness 逐级增强实验。虚线模块表示未启用相应机制。
 
 | 配置 | 上下文管理 | 持久状态 | 自动恢复 | 执行时验收 |
@@ -1645,6 +1717,8 @@ Agent 多次核对技术报告时出现脚注遗漏、参数单位混淆或模�
 | 同类错误反复出现     | 增加回归测试      |
 
 ### **Fig 4.3-35：失败轨迹与 Harness 工程改进**
+
+[重绘图](images/harness-skill.png) · [Draw.io 源图](images/harness-skill.drawio)
 
 Fig 4.3-35：执行轨迹、失败诊断、候选机制、回归验证与 Harness 版本更新。
 
@@ -1696,6 +1770,8 @@ OpenClaw 已在4.3.3介绍常驻 Gateway 与任务生命周期，本部分集中
 
 ### **Fig 4.3-36(b)：可插拔软件分层**
 
+[重绘图](images/harness-middleware.png) · [Draw.io 源图](images/harness-middleware.drawio)
+
 Fig 4.3-36(b)：Deep Agents、LangChain、LangGraph 软件分层。省略属于4.4的多 Agent 协同组件。
 
 正文重点解释 Middleware、Hook、Backend 与 Model Profile 如何成为可替换的 Harness 能力。
@@ -1705,6 +1781,8 @@ Middleware 可以在模型调用前调整输入、在工具执行前检查权限
 这使 Model–Harness Fit 不只是一种理论认知，也具有实际的软件实现基础。
 
 ## **异构执行与系统演进**
+
+以多镜头生成说明计算、局部重试与全局验收，并连接持久运行基础设施。
 
 ### **正文内容：异构基础模型 Harness**
 
@@ -1723,6 +1801,8 @@ Harness 需要管理不同基础模型的实际输入、输出、计算成本及
 
 ### **Fig 4.3-37(a)：异构模型 Harness**
 
+[重绘图](images/harness-video.png) · [Draw.io 源图](images/harness-video.drawio)
+
 Fig 4.3-37(a)：LLM、Video DiT、VLM 的异构模型 Harness，继承 V7 的模型计算、局部重试及全局验收结构。①～⑦为阅读顺序，③④可以并行执行。
 
 正式绘图继续保持镜头3失败后返回指定镜头的修复及重新调度路径。已通过验收的其他镜头保留在 Artifact Store，不进行无必要的重新生成。
@@ -1732,6 +1812,8 @@ Fig 4.3-37(a)：LLM、Video DiT、VLM 的异构模型 Harness，继承 V7 的模
 这是一种教学架构，并非某个商业视频 Agent 未公开的内部模型结构。
 
 ### **Fig 4.3-37(b)：局部重试与全量重试**
+
+[重绘图](images/harness-video-retry.png) · [Draw.io 源图](images/harness-video-retry.drawio)
 
 完整保留 V7 的解析仿真。
 
@@ -1816,6 +1898,8 @@ Google Agent Executor 将持久执行、事件日志、状态恢复及生命周�
 从前文 Codex App Server 的 Harness 服务化、Anthropic Brain–Hands–Session 解耦，再到 Google 独立 Agent Runtime，形成完整的系统架构演进主线。
 
 ### **Fig 4.3-38(b)：Harness–Runtime–Compute 系统分层**
+
+[重绘图](images/harness-runtime.png) · [Draw.io 源图](images/harness-runtime.drawio)
 
 Fig 4.3-38(b)：Agent Harness、Runtime 与执行基础设施的系统分层。模型推理服务可以独立接入 Harness，图中不展开模型部署。
 

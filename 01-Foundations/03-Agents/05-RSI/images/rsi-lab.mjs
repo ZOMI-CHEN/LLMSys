@@ -87,9 +87,30 @@ export function budget(rounds, candidates, tasks, tokens, repeats, proposal) {
     };
 }
 
+export function decodeTraffic(batch, hbmGBs, fabricGBs, remotePercent) {
+    const denseActive = 50_416_609_280;
+    const moeActive = 39_340_422_144;
+    const layers = 48, hidden = 6144, expertWidth = 2176, experts = 256, topK = 16;
+    const bf16 = 2;
+    const perExpert = 3 * hidden * expertWidth * layers;
+    const expectedExperts = experts * (1 - (1 - topK / experts) ** batch);
+    const denseBytes = bf16 * denseActive;
+    const moeBytes = bf16 * (moeActive + (expectedExperts - topK) * perExpert);
+    const dispatchBytes = bf16 * hidden * topK * layers * batch * remotePercent / 100;
+    return {
+        expectedExperts,
+        denseBytes,
+        moeBytes,
+        dispatchBytes,
+        denseMs: denseBytes / (hbmGBs * 1e6),
+        moeMs: moeBytes / (hbmGBs * 1e6),
+        dispatchMs: dispatchBytes / (fabricGBs * 1e6)
+    };
+}
+
 export const defaults = {
     start: 10, bins: 12, step: 8, budget: 300, seed: 42, repeats: 24,
     fanout: 3, slots: 2, input: 1024, output: 256, slow: 20,
     samples: 50, candidates: 100, rate: 60,
-    rounds: 20, proposals: 8, tasks: 50, tokens: 4096, rollouts: 1, proposal: 0
+    rounds: 20, proposals: 8, tasks: 50, tokens: 4096, rollouts: 1, proposal: 0, batch: 16, hbm: 24000, fabric: 80, remote: 75
 };

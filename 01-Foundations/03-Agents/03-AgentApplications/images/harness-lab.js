@@ -15,6 +15,27 @@
     return { logical, ceiling, hit, fresh: logical - hit };
   }
 
+  // One logical prefix snapshot per sequence, using the frozen model-spec layouts.
+  function prefixSnapshot(model, tokens, sequences = 1) {
+    if (model === "dense") {
+      return [
+        {name: "Gated GQA · KV", bytes: sequences * tokens * 16 * 2 * 4 * 256 * 2},
+        {name: "GDN · Recurrent state", bytes: sequences * 48 * 64 * 128 * 128 * 4},
+        {name: "GDN · Conv1D state", bytes: sequences * 48 * 12288 * 4 * 2}
+      ];
+    }
+    return [
+      {name: "DSA · Latent KV", bytes: sequences * tokens * 48 * (512 + 64) * 2},
+      {name: "DSA · Indexer key", bytes: sequences * tokens * 12 * 128 * 2}
+    ];
+  }
+
+  function restoreTransfer(model, tokens, sequences, bandwidthGBs, budgetMs) {
+    const components = prefixSnapshot(model, tokens, sequences);
+    const bytes = components.reduce((total, item) => total + item.bytes, 0);
+    return { components, bytes, milliseconds: bytes / (bandwidthGBs * 1e6), requiredGBs: bytes / (budgetMs * 1e6) };
+  }
+
   function checkpoint(steps, interval, probability, save) {
     const segment = k => probability === 0 ? k : Math.expm1(-k * Math.log1p(-probability)) / probability;
     const fullSegments = Math.floor(steps / interval);
@@ -52,7 +73,15 @@
       fullJobs: shots + (failed ? shots : 0), localJobs: shots + failed};
   }
 
-  const api = {full, external, candidates, architectures, tokenCost, checkpoint, monteCarlo, retry};
+  function scheduleBatches(count, workers, seconds, offset = 0) {
+    return Array.from({length: count}, (_,i) => ({
+      shot: i + 1,
+      worker: i % workers,
+      start: offset + Math.floor(i / workers) * seconds
+    }));
+  }
+
+  const api = {full, external, candidates, architectures, tokenCost, restoreTransfer, checkpoint, monteCarlo, retry, scheduleBatches};
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.HarnessLab = api;
 })(globalThis);

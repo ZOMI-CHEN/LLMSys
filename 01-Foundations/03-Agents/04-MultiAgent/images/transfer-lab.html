@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>状态传输与本地 Prefill</title>
+<style>
+body{margin:0;padding:12px;color:#233747;font:15px/1.5 system-ui,sans-serif;background:white}
+fieldset{border:1px solid #ccd7e0;border-radius:6px;margin:0 0 12px;padding:10px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label,small{display:block} select,input{max-width:100%;accent-color:#25728c}
+.path{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;align-items:center}
+.node{background:#e8f2f7;padding:9px;border:1px solid #bdd0dd;border-radius:5px}
+#link{text-align:center;color:#295473;font-weight:600}
+#parts{margin:8px 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+#parts li{padding:4px 8px;background:#eff5ef;border:1px solid #c6d9cc;border-radius:4px}
+.row{display:grid;grid-template-columns:125px 1fr 105px;align-items:center;gap:8px;margin:8px 0}
+.track{background:#edf2f6;border-radius:4px;height:14px}.bar{height:100%;border-radius:4px;background:#24758b}
+#local-bar{background:#9c6328} output{font-variant-numeric:tabular-nums}
+p{margin:8px 0}
+</style>
+<fieldset>
+  <legend>配置</legend>
+  <div class="controls">
+    <label>接收端兼容的状态
+      <select id="model"><option value="dense">LLMSys-50B Dense</option><option value="dsa">LLMSys-500B-A40 DSA</option><option value="v4">V4-style Attention</option></select>
+    </label>
+    <label>共享前缀长度
+      <select id="length"><option>512</option><option>8192</option><option selected>32768</option><option>131072</option></select> token
+    </label>
+    <label for="bandwidth">有效单向带宽 <output id="bandwidth-value"></output>
+      <input id="bandwidth" type="range" min="1" max="200" value="25" step="1">
+    </label>
+    <label for="prefill">估计本地 Prefill <output id="prefill-value"></output>
+      <input id="prefill" type="range" min="1" max="200" value="50" step="1">
+    </label>
+  </div>
+</fieldset>
+<div class="path">
+  <div class="node"><strong>发送端</strong><small>形成完整逻辑状态快照</small></div>
+  <div id="link">→<small>单向互联</small></div>
+  <div class="node"><strong>接收端</strong><small>解包并装载兼容状态</small></div>
+</div>
+<ul id="parts" aria-label="参与传输的状态分量"></ul>
+<div class="row"><span>传输并装载</span><div class="track"><div id="wire-bar" class="bar"></div></div><output id="wire-time"></output></div>
+<div class="row"><span>本地重算</span><div class="track"><div id="local-bar" class="bar"></div></div><output id="local-time"></output></div>
+<p id="result" aria-live="polite"></p>
+<small>使用完整 BF16 快照，Dense 另含 FP32 递归状态。固定打包、链路和装载开销合计假设为 0.35 ms。速度为参数给定的有效载荷带宽，未计传输与重算重叠、缓存命中、排队和压缩器中间量。</small>
+<script>
+function stateParts(model, s) {
+  if (model === "dense") return [
+    ["16 层 GQA", 16*2*4*256*s*2],
+    ["48 层 GDN 递归", 48*64*128**2*4],
+    ["48 层 GDN 卷积", 48*12288*4*2],
+  ];
+  if (model === "dsa") return [
+    ["48 层潜向量与位置分量", 48*(512+64)*s*2],
+    ["12 份独立索引", 12*128*s*2],
+  ];
+  return [
+    ["48 层近邻窗口", 48*Math.min(s,128)*512*2],
+    ["23 层 CSA", 23*Math.floor(s/4)*(512+128)*2],
+    ["23 层 HCA", 23*Math.floor(s/128)*512*2],
+  ];
+}
+function compare(model, length, bandwidth, prefill) {
+  const parts = stateParts(model, length);
+  const bytes = parts.reduce((sum, [,n]) => sum+n, 0);
+  const fixed = 0.35;
+  return {parts, bytes, transfer: fixed + bytes/(bandwidth*1e6),
+          threshold: bytes/((prefill-fixed)*1e6)};
+}
+const get = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("zh-Hans",{maximumFractionDigits:2});
+function update() {
+  const prefill = Number(get("prefill").value);
+  const bandwidth = Number(get("bandwidth").value);
+  const {parts, bytes, transfer, threshold} = compare(get("model").value, Number(get("length").value), bandwidth, prefill);
+  get("bandwidth-value").textContent = bandwidth+" GB/s";
+  get("prefill-value").textContent = prefill+" ms";
+  get("parts").replaceChildren(...parts.map(([name,size]) => {
+    const li = document.createElement("li");
+    li.textContent = name+" · "+fmt(size/2**20)+" MiB";
+    return li;
+  }));
+  const extent = Math.max(transfer,prefill);
+  get("wire-bar").style.width = 100*transfer/extent+"%";
+  get("local-bar").style.width = 100*prefill/extent+"%";
+  get("wire-time").textContent = fmt(transfer)+" ms";
+  get("local-time").textContent = fmt(prefill)+" ms";
+  get("result").textContent = "总载荷 "+fmt(bytes/2**20)+" MiB。与给定 Prefill 持平需 "+
+    fmt(threshold)+" GB/s。当前"+(transfer < prefill ? "传输更快。" : transfer > prefill ? "本地重算更快。" : "两条路径耗时相同。");
+}
+document.querySelectorAll("select,input").forEach(control => control.addEventListener("input",update));
+update();
+</script>
+</html>

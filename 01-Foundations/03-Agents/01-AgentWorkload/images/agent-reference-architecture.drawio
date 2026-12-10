@@ -1,7 +1,6 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="Electron">
   <diagram name="agent-reference-architecture" id="agent-reference-architecture">
-    <mxGraphModel dx="2077" dy="1268" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1568" pageHeight="1284" background="#ffffff" math="1" shadow="0">
+    <mxGraphModel dx="2007" dy="1205" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1568" pageHeight="1284" background="#ffffff" math="1" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -111,7 +110,17 @@
         <mxCell id="28" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#334155;fillColor=#f5f7fa;strokeColor=#94a3b8;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size:29px&quot;&gt;Accepted → Deliver and stop&lt;/span&gt;" vertex="1">
           <mxGeometry height="84" width="793" x="374.5" y="1099" as="geometry" />
         </mxCell>
-      <mxCell id="memory" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="700" y="265" as="sourcePoint" /><mxPoint x="425" y="360" as="targetPoint" /><Array as="points"><mxPoint x="700" y="331" /><mxPoint x="425" y="331" /></Array></mxGeometry></mxCell></root>
+        <mxCell id="memory" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=4;endArrow=block;endFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="10">
+          <mxGeometry relative="1" x="-0.2181" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="310" />
+              <mxPoint x="296" y="310" />
+            </Array>
+            <mxPoint x="700" y="265" as="sourcePoint" />
+            <mxPoint x="425" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

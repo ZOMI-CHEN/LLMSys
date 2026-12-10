@@ -26,7 +26,9 @@
 
 这六个层次不是严格的智能等级，而是不同的技术研究对象。
 
-![自我进化技术体系](images/ScreenShot_2026-12-10_194858_498@2x.png)
+![自我进化技术体系](images/rsi-roadmap.png)
+
+[可编辑 draw.io 源图](images/rsi-roadmap.drawio)
 
 图 4.6-1：从反馈改进到递归自我改进的技术知识体系。进化稳定性与独立验证贯穿所有层次。
 
@@ -107,9 +109,13 @@
 
 ### 统一的进化计算闭环
 
-![任务执行与改进搜索](images/ScreenShot_2026-12-10_194559_906@2x.png)
+![任务执行与改进搜索](images/rsi-two-levels.png)
 
-![自我进化计算闭环](images/ScreenShot_2026-12-10_194846_581@2x.png)
+[可编辑 draw.io 源图](images/rsi-two-levels.drawio)
+
+![自我进化计算闭环](images/rsi-loop.png)
+
+[可编辑 draw.io 源图](images/rsi-loop.drawio)
 
 图 4.6-2：自我进化的通用计算闭环。不同论文主要在候选表示、搜索机制、评价方法和变化对象上存在区别。
 
@@ -149,7 +155,9 @@ ICLR 会议录+1
 
 
 
-![GEPA 反思与候选选择](images/ScreenShot_2026-12-10_194839_414@2x.png)
+![GEPA 反思与候选选择](images/rsi-gepa.png)
+
+[可编辑 draw.io 源图](images/rsi-gepa.drawio)
 
 图 4.6-3：GEPA 核心算法流程的教学简化图。
 
@@ -186,7 +194,9 @@ P1、P2 和 P3 的平均分相同，但具有不同的任务表现。P4 则被�
 
 建议从 FunSearch 简要过渡到 AlphaEvolve，重点介绍大模型如何成为程序候选的生成器，而外部评价系统如何判断这些候选是否真正有效。
 
-![AlphaEvolve 程序搜索](images/ScreenShot_2026-12-10_194830_496@2x.png)
+![AlphaEvolve 程序搜索](images/rsi-alphaevolve.png)
+
+[可编辑 draw.io 源图](images/rsi-alphaevolve.drawio)
 
 图 4.6-5：AlphaEvolve 类程序进化搜索的简化计算架构。
 
@@ -261,7 +271,9 @@ arXiv+1
 
 **简单例子：计算图如何发生变化。**
 
-![Agent 结构搜索空间](images/ScreenShot_2026-12-10_194822_801@2x.png)
+![Agent 结构搜索空间](images/rsi-topologies.png)
+
+[可编辑 draw.io 源图](images/rsi-topologies.drawio)
 
 图 4.6-6：Agent 结构搜索空间示意。不同拓扑具有不同的计算成本，任务质量仍需实际评价。
 
@@ -293,7 +305,9 @@ arXiv+1
 | 结构变化范围 | 较小      | 中等       | 更广           |
 | 基础模型   | 通常冻结    | 通常冻结     | 通常冻结         |
 
-![可编辑 Harness](images/ScreenShot_2026-12-10_194814_212@2x.png)
+![可编辑 Harness](images/rsi-harness.png)
+
+[可编辑 draw.io 源图](images/rsi-harness.drawio)
 
 图 4.6-7：Harness 作为整体优化对象的教学架构。
 
@@ -343,7 +357,9 @@ sakana.ai+1
 
 **第三，Empirical Evaluation。** 通过实际任务评价候选版本，但需要区分搜索集表现和独立测试集表现。
 
-![DGM 历史版本谱系](images/ScreenShot_2026-12-10_194806_714@2x.png)
+![DGM 历史版本谱系](images/rsi-lineage.png)
+
+[可编辑 draw.io 源图](images/rsi-lineage.drawio)
 
 图 4.6-8：历史版本谱系与线性优化的区别，非原论文实际实验谱系。
 
@@ -393,7 +409,9 @@ Research - AI at Meta+1
 
 
 
-![DGM 与 Hyperagents](images/ScreenShot_2026-12-10_194757_504@2x.png)
+![DGM 与 Hyperagents](images/rsi-hyperagents.png)
+
+[可编辑 draw.io 源图](images/rsi-hyperagents.drawio)
 
 图 4.6-10：DGM 与 Hyperagents 的关键技术区别。此图突出元层可修改表示，并非完整论文架构。
 
@@ -403,7 +421,9 @@ Research - AI at Meta+1
 
 \\[ Q(H)=\mathbb E\_{x\sim\mathcal D} [\operatorname{Score}(H,x)] \\]
 
-![任务能力与改进能力](images/ScreenShot_2026-12-10_194632_460@2x.png)
+![任务能力与改进能力](images/rsi-metrics.png)
+
+[可编辑 draw.io 源图](images/rsi-metrics.drawio)
 
 固定预算下的改进能力：
 
@@ -466,7 +486,9 @@ arXiv+1
 
 
 
-![SEAL 内外层优化](images/ScreenShot_2026-12-10_194749_781@2x.png)
+![SEAL 内外层优化](images/rsi-seal.png)
+
+[可编辑 draw.io 源图](images/rsi-seal.drawio)
 
 图 4.6-11：SEAL 的内层模型适配与外层 Self-Edit 学习。
 
@@ -494,7 +516,9 @@ arXiv
 
 
 
-![模型与 Harness 联合演进](images/ScreenShot_2026-12-10_194742_012@2x.png)
+![模型与 Harness 联合演进](images/rsi-joint.png)
+
+[可编辑 draw.io 源图](images/rsi-joint.drawio)
 
 图 4.6-12：模型与 Harness 联合演进的教学概念图。交叉连接表示潜在的相互影响，并不预设收益。
 
@@ -682,7 +706,9 @@ x = 25
 
 **Agent Workflow 执行成本仿真**
 
-![三种 Agent Workflow 拓扑](images/ScreenShot_2026-12-10_194617_371@2x.png)
+![三种 Agent Workflow 拓扑](images/rsi-workflows.png)
+
+[可编辑 draw.io 源图](images/rsi-workflows.drawio)
 
 输入 Token
 
@@ -808,7 +834,9 @@ Decode 速率（Token/s）
 
 **LLMSys 进化评价计算量**
 
-![Autoresearch 的受限实验与资源记录](images/ScreenShot_2026-12-10_194644_928@2x.png)
+![Autoresearch 的受限实验与资源记录](images/rsi-autoresearch.png)
+
+[可编辑 draw.io 源图](images/rsi-autoresearch.drawio)
 
 冻结模型权重 · 简化前向矩阵乘法 FLOPs 模型
 
@@ -1037,3 +1065,39 @@ LLMSys-500B-A40 MoE
 ## 正式写作前的工作
 
 目前还有三个需要在正式写作前完成的工作：逐篇核验核心论文的算法细节和实验数据；将上述交互仿真落实为可重复执行的 Python 代码；核对最新 GitHub 目录与第三、第四章的完整正文边界。本次主要核验了公开论文资料，尚未完成全部源码复现。
+
+## 4.5 正文修订使用的一手资料与配图许可
+
+正文保留六节主线和开篇案例。以下为本轮实际核验的图源与补充证据。论文原图保留作者署名，许可按所列**论文版本**核对。原图链接供读者回到原作者站点查看。
+
+| 研究与版本 | 原始图源、证据定位 | 许可与使用方式 |
+|---|---|---|
+| [TextGrad v1](https://arxiv.org/abs/2406.07496v1) | [Fig. 1](https://arxiv.org/html/2406.07496v1/figure_1.png)，[官方实现](https://github.com/zou-group/textgrad) | CC BY 4.0，正文使用原图 |
+| [GEPA v2](https://arxiv.org/abs/2507.19457v2) | [Fig. 3](https://arxiv.org/html/2507.19457v2/FullGepa.png)，Fig. 1 [HotpotQA](https://arxiv.org/html/2507.19457v2/HotpotQABench_qwen3-8b_True_rollout_vs_score.svg)、[IFBench](https://arxiv.org/html/2507.19457v2/IFBench_qwen3-8b_True_rollout_vs_score.svg)，Fig. 2 与附录 D/G/K，[Artifact](https://github.com/gepa-ai/gepa-artifact) | arXiv 非独占分发许可，正文链接到原图 |
+| [AlphaEvolve 官方文章](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | [官方架构图](https://lh3.googleusercontent.com/mUd0dQneyWkX6ohzKGk0dE4-vJaSgvgYGPFjWC2krhVWILtIiMFkSxz8OWA3ug17ZzUd61rKPuHFWafiuVJ2j9IVFzHSlklrd5ykNk3t_AZno9gXBfU=w1440)，48 次复数标量乘法及 Gemini Kernel 加速案例 | 官方图复用授权待核验，正文使用直链 |
+| [Dream-RSI v2](https://arxiv.org/abs/2609.14858v2) | [Fig. 1](https://arxiv.org/html/2609.14858v2/Dream-RSI-latest.png)，[Fig. 2](https://arxiv.org/html/2609.14858v2/HRS-latest.png)，[项目主页](https://dream-rsi.com/) | arXiv 非独占分发许可，正文链接到原图 |
+| [AFlow v4](https://arxiv.org/abs/2410.10762v4) | [Fig. 2](https://arxiv.org/html/2410.10762v4/FORMULATION.png)，[Fig. 6](https://arxiv.org/html/2410.10762v4/case_study.png)，§3 与附录 A.6/C | arXiv 非独占分发许可，正文链接到原图 |
+| [Meta-Harness v1](https://arxiv.org/abs/2603.28052v1) | [论文 Fig. 2](https://arxiv.org/html/2603.28052v1/autoharness_v3.png)，[官方 WebP](https://yoonholee.com/meta-harness/static/images/method.webp)，[早期 Demo 数据](https://yoonholee.com/meta-harness/static/data/evo.js)，[最终实验 Artifact](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact) | 论文 CC BY 4.0，正文采用论文版原图。19 任务 Demo 与最终全量实验分别引用 |
+| [DGM v3](https://arxiv.org/abs/2505.22954v3) | [Fig. 1](https://arxiv.org/html/2505.22954v3/conceptual.png)，Fig. 3 [Archive](https://arxiv.org/html/2505.22954v3/dgm_archive.png)、[进程](https://arxiv.org/html/2505.22954v3/dgm_progress.png)，[Sakana AI 官方动画](https://sakana.ai/assets/dgm/dgm-animation.gif) | 论文 CC BY 4.0，正文使用 [draw.io 组合图源](images/dgm-results.drawio) 和 [导出图](images/dgm-results.png)，源图中的两个面板纵向排列。官方动画独立许可待核验，正文链接 |
+| [Hyperagents v2](https://arxiv.org/abs/2603.19461v2) | [Fig. 1](https://arxiv.org/pdf/2603.19461v2#page=4)，[Table 4](https://arxiv.org/pdf/2603.19461v2#page=39)，[官方源码](https://github.com/facebookresearch/HyperAgents) | CC BY 4.0，从 PDF 第 4 页裁出原图，保留两个面板 |
+| [SEAL v2](https://arxiv.org/abs/2506.10943v2) | [论文 Fig. 1](https://arxiv.org/html/2506.10943v2/main_fig.svg)，[MIT 作者主页](https://jyopari.github.io/posts/seal) | 论文 CC BY 4.0，使用论文矢量图 |
+| [RSI-Env v1](https://arxiv.org/abs/2611.01736v1) | [Fig. 1](https://arxiv.org/html/2611.01736v1/framework.svg)，分离沙箱研究环境与 Host Controller | arXiv 非独占分发许可，正文链接到原图 |
+| [CoEvo-RSI（2026-10）v1](https://arxiv.org/abs/2610.25078v1) | [§3.1 TIMR、Fig. 8](https://arxiv.org/html/2610.25078v1)，接口违例计数 | CC BY 4.0，本节引用方法 |
+| [CoEvo-RSI（2026-12）v1](https://arxiv.org/abs/2612.06756v1) | [Fig. 1](https://arxiv.org/html/2612.06756v1/fig_main.svg)、[Fig. 2](https://arxiv.org/html/2612.06756v1/fig_compat.png)、附录 N/O；40 轮留出曲线与 Terminal-Bench 2 兼容矩阵 | CC BY 4.0，使用两张原图。第 0/13 轮交互项为 3.6 个百分点 |
+| [RRSI v3](https://arxiv.org/abs/2609.24972v3) | [Fig. 2](https://arxiv.org/html/2609.24972v3/pipeline.png)、[Fig. 3](https://arxiv.org/html/2609.24972v3/main_results.svg)、Table 2 与附录 D | arXiv 非独占分发许可，正文链接到原图，引用实际消融数据 |
+
+CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。保留的作者图为开篇知识地图、任务执行与搜索的统一闭环、工作流结构变化，旧版图源仍在 images 中供查阅。
+
+### 待核验微信资料
+
+评审附件仅有以下文章 ID，缺少可访问的正文或完整链接，主题和对应论文均待核验。
+
+| 序号 | 文章 ID |
+|---|---|
+| 1 | 2247485654 |
+| 2 | 2651076001 |
+| 3 | 2652814567 |
+| 4 | 2247483788 |
+| 5 | 2247489294 |
+| 6 | 2652734902 |
+| 7 | 2247720064 |

@@ -1318,3 +1318,52 @@ Gate 1
 后续不建议再大幅修改章节结构。重点应该转向把已经确定的技术内容讲扎实、把官方图片处理清楚、把仿真程序真正运行起来。
 
 **V3 是正文骨架，V2 是技术深度，V1 是系统分析，业界原图与案例是技术实践。四者融合，而不是相互替换。**
+## 第一稿修订后的图源与实验核对
+
+原图随各自许可使用。Apache-2.0 仓库许可不覆盖这些第三方图。图中文字和原图署名保留，中文分图说明由 Quarto 排版。
+
+| 来源及定位 | 图片或正文位置 | 许可或处置 |
+| --- | --- | --- |
+| [Du 等，Multiagent Debate v1，Figure 2](https://arxiv.org/html/2305.14325v1#S2.F2) | [原始矢量图](images/original/multiagent-debate.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (a) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原始 SVG |
+| [Wang 等，Mixture-of-Agents v1，Figure 2](https://arxiv.org/html/2406.04692v1#S1.F2) | [原始矢量图](images/original/moa-layered.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (b) | CC BY 4.0，原始 SVG |
+| [Fourney 等，Magentic-One，Figure 2，技术报告第 5 页](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5) | `images/original/magentic-one-ledgers.png`，双层循环独立图 | [arXiv 版本许可](https://arxiv.org/abs/2411.04468)为 CC BY 4.0，从 Microsoft 发布的同图以 300 dpi 提取，仅裁到图边界 |
+| [Zou 等，LatentMAS v4，Figure 3](https://arxiv.org/html/2511.20639v4#S2.F3) | `images/original/latentmas-method.png`，潜状态机制 | CC BY 4.0，原始 PNG |
+| [Zhang 等，G-Designer v3，Figure 3](https://arxiv.org/html/2410.11782v3#S3.F3) | `images/original/g-designer-framework.png`，任务感知拓扑生成 | CC BY 4.0，原始 PNG |
+| Anthropic Research、Codex、Claude Code Agent Teams、DeerFlow | 开篇官方案例和动态委派小节 | 产品或架构图的转载授权未核实，入口保留官方链接 |
+| [Google Cloud 四种执行模式](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) 与 [实际系统参考架构](https://docs.cloud.google.com/architecture/multiagent-ai-system) | 组织拓扑与协议联合实现小节 | 官方 SVG 下载未成功，保留生成在先的教材图及参考架构原页链接 |
+| [MCP Architecture](https://modelcontextprotocol.io/docs/learn/architecture) 与 [A2A 0.3.0](https://a2a-protocol.org/v0.3.0/specification/) | MCP、A2A、联合实现 | 使用已有教材图和规范链接，消息示例锁定 MCP 2025-06-18 与 A2A 0.3.0 JSON-RPC |
+| [DyLAN](https://arxiv.org/html/2310.02170#S3)、[GPTSwarm](https://arxiv.org/abs/2402.16823)、[AgentPrune](https://arxiv.org/html/2410.02506)、[MaAS](https://arxiv.org/html/2502.04180)、[KVCOMM](https://github.com/FastMAS/KVCOMM) | 相应算法小节 | 保留原图入口。arXiv 非独占分发许可或项目授权未核实的资产仅链接 |
+| [Agent Scaling v3](https://arxiv.org/html/2512.08296v3)、[MAST Figure 1](https://arxiv.org/html/2503.13657) | Multi-Agent Scaling | 前者为 arXiv 非独占分发许可，后者为 CC BY-NC-ND 4.0。用原图链接和论文实测数据，不将论文结果重画成假设曲线 |
+
+调度与路由图保留在原位置。共享答案、消息扇出、状态传输、拓扑变化及扩展曲线分别随其技术问题排版。协议示例的工具返回来自固定输入数据，性能和质量结论来自已标注的概率仿真、解析值或外部研究。缺测的是本章工作负载在同预算下的真实模型成功率及质量—成本前沿。
+
+## 教材图及实验输出
+
+技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。两项原仿真截图分别由 [拓扑与邻接矩阵](images/topology.svg)、[每轮通信负载](images/topology-volume.svg) 替代。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
+
+- [三种组织拓扑](images/redrawn/2026-12-10_120158_211@2x.png)
+- [能力感知路由](images/redrawn/2026-12-10_120216_061@2x.png)
+- [四类推理机制](images/redrawn/2026-12-10_120227_364@2x.png)
+- [通信五维](images/redrawn/2026-12-10_120237_249@2x.png)
+- [MCP 与 A2A 架构](images/redrawn/2026-12-10_120245_866@2x.png)
+- [离散与潜状态流水线](images/redrawn/2026-12-10_120253_147@2x.png)
+- [组织变化](images/redrawn/2026-12-10_120303_058@2x.png)
+- [六个技术问题](images/redrawn/2026-12-10_120332_827@2x.png)
+- [单 Agent 与多 Agent](images/redrawn/2026-12-10_120405_170@2x.png)
+- [六种组织拓扑](images/redrawn/2026-12-10_120414_043@2x.png)
+- [任务图与协作图](images/redrawn/2026-12-10_120422_528@2x.png)
+- [同构与异构 Agent](images/redrawn/2026-12-10_120431_908@2x.png)
+- [任务路由](images/redrawn/2026-12-10_120443_827@2x.png)
+- [委派与控制交接](images/redrawn/2026-12-10_120451_665@2x.png)
+- [四类协同推理](images/redrawn/2026-12-10_120502_317@2x.png)
+- [协商与提交](images/redrawn/2026-12-10_120511_767@2x.png)
+- [通信维度](images/redrawn/2026-12-10_120521_760@2x.png)
+- [共享工作区](images/redrawn/2026-12-10_120529_750@2x.png)
+- [A2A 长任务](images/redrawn/2026-12-10_120540_446@2x.png)
+- [MCP 与 A2A 联用](images/redrawn/2026-12-10_120551_658@2x.png)
+- [异构多模态协作](images/redrawn/2026-12-10_120559_226@2x.png)
+- [文本与潜空间协作](images/redrawn/2026-12-10_120608_447@2x.png)
+- [动态协作机制](images/redrawn/2026-12-10_120620_064@2x.png)
+- [Agentic Supernet](images/redrawn/2026-12-10_120627_587@2x.png)
+- [验证阻断错误](images/redrawn/2026-12-10_120711_858@2x.png)
+- [执行时序](images/redrawn/2026-12-10_120725_925@2x.png)
