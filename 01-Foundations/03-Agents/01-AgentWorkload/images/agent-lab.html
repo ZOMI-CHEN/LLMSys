@@ -50,6 +50,11 @@
     .layers { grid-template-columns: repeat(8, minmax(0,1fr)); }
     td, th { padding: 5px 3px; }
   }
+  .traffic { display:flex; height:20px; gap:2px; margin:4px 0 8px; }
+  .traffic span { border-radius:3px; min-width:0; }
+  .traffic-kv { background:#377dc1; }
+  .traffic-index { background:#188077; }
+  .traffic-state { background:#af7030; }
 </style>
 <script src="agent-lab-data.js" defer></script>
 </head>
@@ -104,6 +109,15 @@
       <tbody id="mapping"></tbody>
     </table>
     <p class="hint">缓存按未分片的单序列计，单位 GiB。计算量计入 FFN 矩阵乘。独立索引和可变 Top-k 用于结构敏感性对照。</p>
+    <h3>逻辑状态访存量与带宽</h3>
+    <div class="controls">
+      <label>目标扫描频率<select id="sweep-rate"><option>30</option><option selected>60</option><option>120</option><option>500</option></select> 次/秒</label>
+      <label>有效带宽<select id="effective-bandwidth"><option>200</option><option selected>800</option><option>1600</option><option>3200</option></select> GB/s</label>
+    </div>
+    <p id="traffic-legend" class="hint"></p>
+    <div id="traffic" class="traffic" aria-hidden="true"></div>
+    <output id="bandwidth-result" aria-live="polite"></output>
+    <p class="hint">解析算例，假设每轮各段完整读取一次。实际 DSA 访问位置和运行时传输量取决于具体实现。</p>
     <div class="chart" id="cache-chart">
       <h3>上下文长度与逻辑缓存容量</h3>
       <canvas tabindex="0" aria-label="Dense 与两种 MoE 索引方式的逻辑缓存容量。用左右方向键切换上下文长度。"></canvas>
@@ -123,6 +137,9 @@
 document.addEventListener('DOMContentLoaded', () => {
   const byId = id => document.getElementById(id);
   const value = id => byId(id).value;
+  const view = new URLSearchParams(location.search).get('view');
+  byId('execution').hidden = view === 'model';
+  byId('model').hidden = view === 'execution';
   const data = window.agentLabData;
   if (!data) {
     byId('outcome').textContent = '算例数据加载失败。请确认 agent-lab-data.js 与本页位于同一目录。';
@@ -212,6 +229,24 @@ document.addEventListener('DOMContentLoaded', () => {
       tableRow('MoE', [gib(moeCache), gib(0), gib(moeCache),
         ffn(data.moe.expertFfn * (topk + 1))], !denseView)
     );
+    const components = denseView
+      ? [['KV', 'kv', denseCache], ['GDN 状态', 'state', data.dense.fixedBytes]]
+      : [['主 KV', 'kv', data.moe.kvBytes * length], ['索引', 'index', indexes * data.moe.indexBytes * length]];
+    const bytes = components.reduce((sum, [, , size]) => sum + size, 0);
+    const bandwidth = Number(value('effective-bandwidth'));
+    const required = bytes * Number(value('sweep-rate')) / 1e9;
+    byId('traffic').replaceChildren(...components.map(([label, role, size]) => {
+      const segment = document.createElement('span');
+      segment.className = 'traffic-' + role;
+      segment.style.flex = String(size / bytes);
+      segment.title = label + ' ' + gib(size) + ' GiB';
+      return segment;
+    }));
+    byId('traffic-legend').textContent = components.map(([label, role, size]) =>
+      ({kv:'蓝色', index:'绿色', state:'棕色'})[role] + ' ' + label + ' ' + gib(size) + ' GiB').join('　');
+    byId('bandwidth-result').textContent = '每轮读 ' + gib(bytes) + ' GiB · 所需 ' + required.toFixed(2) +
+      ' GB/s · 单轮理想传输 ' + (bytes / (bandwidth * 1e6)).toFixed(2) + ' ms · ' +
+      (required > bandwidth ? '超过带宽预算' : '在带宽预算内');
     updateModelCharts();
   }
   const colors = ['#498ff0', '#5ab878', '#ee8955', '#8a67bc'];
@@ -344,19 +379,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   byId('axis').addEventListener('change', () => { setBudget(); updateExecution(); });
   for (const id of ['task', 'policy', 'budget', 'harness']) byId(id).addEventListener('change', updateExecution);
-  for (const id of ['architecture', 'length', 'indexes', 'topk']) byId(id).addEventListener('change', updateModel);
-  setBudget();
-  updateExecution();
-  updateModel();
+  for (const id of ['architecture', 'length', 'indexes', 'topk', 'sweep-rate', 'effective-bandwidth']) byId(id).addEventListener('change', updateModel);
+  if (view !== 'model') { setBudget(); updateExecution(); }
+  if (view !== 'execution') updateModel();
 
   if (window.parent !== window) {
     const reportHeight = () => window.parent.postMessage({
       type: 'agent-lab-height',
       height: Math.ceil(document.querySelector('main').getBoundingClientRect().height)
-    }, '*');
+    }, location.origin);
     new ResizeObserver(reportHeight).observe(document.querySelector('main'));
     window.addEventListener('message', event => {
-      if (event.source === window.parent && event.data === 'agent-lab-measure') reportHeight();
+      if (event.source === window.parent && event.origin === location.origin && event.data === 'agent-lab-measure') reportHeight();
     });
   }
 });

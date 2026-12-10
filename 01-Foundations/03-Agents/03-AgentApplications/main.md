@@ -16,6 +16,18 @@
 
 ![三份报告核对的执行时序。模型提出动作，Harness 按授权执行，工具和工作区提供原文及验收证据。](images/harness-report-sequence.png){#fig-harness-report-sequence}
 
+沿报告缺页这一步区分五个对象。模型决定去哪里补证，循环把新观测带入下一轮，Harness 保存已确认的字段并依据验收规则决定是否交付。若承载它的进程退出，Runtime 负责让后续执行接上已提交的状态。报告下载和 PDF 读取发生在 Sandbox 中。
+
+| 对象 | 系统职责 |
+| --- | --- |
+| Foundation Model | 理解证据、推理并产生动作或完成提议 |
+| Agent Loop | 循环组织模型决策、工具调用和环境反馈 |
+| Agent Harness | 组织模型、工具、上下文、状态、授权和验收 |
+| Agent Runtime | 提供运行生命周期、事件处理、持久化和故障恢复 |
+| Sandbox | 提供受约束的执行环境及文件、进程与网络边界 |
+
+不同框架可以把 Harness 和 Runtime 实现在同一进程，也可以让多个 Harness 接入同一 Runtime。表中划分的是逻辑职责，组件接口由具体实现定义。
+
 把任务写成 $(G,P,V)$，其中 $G$ 是目标，$P$ 是动作与资源约束，$V$ 是验收标准。第 $t$ 步的任务状态 $S_t$ 包括已核验字段、尚未核验的页码和等待中的动作，$W_t$ 是报告、证据索引及对照表所在的工作区。一次运行转移可写为
 
 $$
@@ -32,6 +44,20 @@ $$
 
 ![Harness 的控制平面、执行平面、持久状态与工作区。绿色路径将观测和验收结论返回控制器。](images/harness-architecture.png){#fig-harness-architecture}
 
+沿 @fig-harness-architecture 阅读一次完整执行：
+
+| 阶段 | 谁在做什么 |
+| --- | --- |
+| ① 任务进入 | Controller 接收目标、策略和验收标准，建立任务或定位已提交的检查点。 |
+| ② 上下文装配 | Context Builder 根据最新状态装入任务与证据，恢复时由 Controller 先从 Durable State 读出进度。 |
+| ③ 模型决策 | Foundation Model 产生下一步动作，或提交候选产物与完成提议。 |
+| ④ 策略裁决 | Policy Gate 校验动作、目标资源和授权。拒绝或等待审批会返回 Controller，批准后按当前状态重新检查。 |
+| ⑤ 工具分派 | Dispatcher 仅接收已放行的动作，选择执行端及调用参数。 |
+| ⑥ 环境执行 | 沙箱、浏览器或连接器执行，必要时读取或写入工作区。 |
+| ⑦ 状态更新 | 观测形成状态增量和动作回执，实例可先提交持久状态再推进下一轮。 |
+| ⑧ 任务验收 | 完成提议触发 Verifier 读取真实产物，返回通过或带证据的失败结果。 |
+| ⑨ 交付和终止 | Controller 依据验收结论与预算交付、调度修复，或记录失败、取消及部分交付。 |
+
 Prompt Engineering 调整一次模型调用的指令。Context Engineering 调整当前调用可见的状态、工具和证据。Harness Engineering 把这些调用放进可运行的环境，并建立策略、恢复与验收闭环。@fig-harness-engineering-levels 从左到右扩大优化对象。同一句提示和同一段证据可以被多个 Harness 复用，能否在中断后恢复交付取决于外部状态和执行规则。
 
 ![Prompt、Context 与 Harness Engineering 的优化对象。右栏的反馈路径连接环境、恢复与验收。](images/harness-engineering-levels.png){#fig-harness-engineering-levels}
@@ -44,11 +70,31 @@ Codex App Server [[1]](#ref-1) 把运行能力封装为可接入的服务。编�
 
 ![Codex App Server 的进程结构。图据 OpenAI 的 App Server 工程文章重新绘制。](images/harness-codex.png){#fig-harness-codex}
 
+请求先通过 Stdio Reader 进入 App Server，再由 Message Processor 把外部 JSON-RPC 消息翻译成核心操作。Thread Manager 负责定位或创建 Core Thread。工作提交后，Message Processor 可以与对应的 Core Thread 直接通信，并订阅它产生的内部事件。一次代码修改请求可以产生多个文件变更、命令输出和审批事件，协议层将这些细粒度事件转换成稳定的通知。只负责渲染 UI 的客户端无需重现模型与工具的内部循环。
+
+客户端接入方式由部署决定。本机 IDE 可以由客户端启动 App Server 进程并通过 stdio 通信，托管界面则可由服务端持有运行环境和连接。由同一个 Harness 承载代码修改和测试的好处是，接入方可以复用工具、状态与审批准则。传输服务需要处理独立的连接生命周期，任务持久性也要由运行环境和会话存储保证。OpenAI 将这种能力进一步开放给第三方客户端和工作流，平台化实例见后文的 Codex 工程案例。
+
 其会话模型 [[2]](#ref-2) 有三个粒度。**Thread** 是多轮会话及其历史。**Turn** 是对一次用户输入的工作过程，可以包含多个模型与工具步骤。**Item** 是客户端可观察的工作单元，诸如代理消息、命令执行或文件修改。客户端订阅事件来更新界面，能直接知道命令何时开始和结束。App Server 同时处理客户端请求、服务端通知和需要客户端响应的服务端请求，审批属于最后一种。
 
 ### Harness 执行接口
 
 Model API 的一次调用接受输入并产生文本或工具提议。Harness API 需要表达跨调用状态，以及动作何时开始、由谁确认、最终是否完成。以 Codex App Server 协议为例，客户端先用 thread/start 或 thread/resume 建立会话，再用 turn/start 提交输入。服务端发出的 item/started 和 item/completed 描述工作单元的起止，输出增量通知用于实时显示。若命令需要许可，item/commandExecution/requestApproval 由服务端向客户端发出，客户端用对应的 JSON-RPC 请求 ID 回应。用户端的“允许本次运行”和工具端的“命令退出为 0”是两条不同事件。
+
+将两种接口抽象为
+
+$$
+y=F_	heta(x),\qquad (S_{t+1},E_t)=H(S_t,I_t).
+$$
+
+前式中 $x$ 和 $y$ 是一次模型请求与响应。后式中 $I_t$ 可以是用户输入、审批答复或环境事件，$S_t$ 是 Harness 会话状态，$E_t$ 是该次推进产生的有序事件序列。一个输入可以触发多次模型调用，同一 Turn 也可以跨越多个这样的状态转移。
+
+| 对象 | 生命周期 | 可观察信息 |
+| --- | --- | --- |
+| Thread | 多轮工作，客户端可以恢复或重新接入 | 会话 ID、历史与当前状态 |
+| Turn | 一次用户输入引发的工作，可等待审批或取消 | 状态、错误和所含 Item |
+| Item | Turn 中可单独观察的对象 | 模型消息、文件修改、命令或工具结果 |
+
+协议连接建立时先执行初始化握手。通知没有待回复的请求 ID，审批请求则必须用同一 JSON-RPC ID 应答。客户端重连应读取持久状态，再接续增量事件，避免把同一条命令输出误认成新的工具执行。
 
 @fig-harness-codex-approval 沿被批准的分支走一遍。客户端的批准对应指定请求，工具完成后还要单独上报 Item 结果。
 
@@ -70,6 +116,27 @@ Manus 的任务隔离示意 @fig-harness-manus-sandbox 将任务画在独立的�
 
 Manus Cloud Computer [[4]](#ref-4) 提供另一种生命周期，文件、应用和环境可跨任务保留。一次报告交付可以只保存产物和证据副本。每周执行的固定流程则可能需要保留模板、依赖和配置。两种环境都需要明确工具的执行位置、状态的保存位置及用户拿到产物的位置。报告若只写在旧执行进程的临时目录，恢复后的路径便可能已经无效。
 
+| 执行对象 | 边界与生命周期 |
+| --- | --- |
+| Sandbox | 隔离策略所包围的实际执行域，可以由进程、容器或 VM 承载 |
+| VM | 提供虚拟硬件和独立客体内核，启动和内存成本取决于实现 |
+| Container | 使用宿主内核，通过命名空间、资源限制等隔离，镜像可用于重建 |
+| Workspace | 任务文件的逻辑目录，可以独立于执行环境挂载、保留与交换 |
+| Snapshot | 特定时点的文件系统、卷或运行环境状态，恢复范围取决于快照类型 |
+| Browser Runtime | 提供网页渲染、DOM、截图和交互，可拥有独立的会话生命周期 |
+| Connector Runtime | 承载服务接口及其身份与权限，交付事件用回执定位真实结果 |
+
+三份报告的工作区可以采用以下文件契约。原文按版本保留，证据索引引用原页，提取结果可重算，两个交付物从验收后的字段生成。
+
+~~~text
+workspace/
+├── reports/          # 原始文档、版本和内容哈希
+├── evidence/         # 页码、原文片段及对应的文档标识
+├── extracted_data/   # 解析和归一化后的记录
+├── comparison.csv
+└── final_report.md
+~~~
+
 ### 控制面与执行面解耦
 
 Claude Managed Agents [[5]](#ref-5) 将 Harness、Sandbox 和 Session 拆为稳定的接口。Harness 调用模型并路由工具，Sandbox 提供文件和执行环境，Session 使用追加式日志记录事件。在共置架构中，控制进程、工具运行时与本地状态可能共享一个故障域。把会话状态和工作区放到独立服务后，运行环境可以重新创建，控制器可以用已知的会话位置和产物引用恢复。@fig-harness-deployment 的两栏展示这两种逻辑部署，推理服务可以从外部接入。
@@ -80,7 +147,27 @@ Anthropic 的 @fig-harness-managed-agents 将 Harness 放在中间，分别连�
 
 ![Claude Managed Agents 的组件接口。Anthropic 官方原图。](images/managed-agents.png){#fig-harness-managed-agents width="65%"}
 
+稳定接口把资源分配、环境执行和事件提交分开。下列签名是 Anthropic 公开接口思想的简化表达：
+
+~~~text
+execute(name, input)
+provision(resources)
+emitEvent(id, event)
+getSession(id)
+wake(sessionId)
+~~~
+
+当 Harness 进程故障时，编排器唤起新实例，实例读取已持久化 Session，按事件顺序重建当时的工作进度，检查悬而未决的动作后继续。若丢失的是 Sandbox，就重新 provision 环境、挂载已保存产物及依赖清单，再按需要运行验证。日志能告诉新执行者“工作到了哪里”，但一条“写入文件成功”的事件无法还原未保存的文件内容，也不会恢复进程堆、打开的连接或 GPU 状态。文件版本和环境快照应单独保存。
+
 解耦还改变冷启动的依赖。控制器可以先开始模型调用，到首次执行文件或命令工具时再启动 Sandbox。Anthropic 在其系统上报告 P50 TTFT 约下降 60%，P95 下降超过 90% [[5]](#ref-5)。首次工具调用和最终交付仍需分别计时。若任务的首步必然访问 Sandbox，启动成本可能移到首 token 之后。OpenAI Agents API [[6]](#ref-6) 同样把托管执行作为服务能力暴露，应用通过运行接口使用隔离环境。各自的会话、环境和权限接口取决于产品协议。
+
+| OpenAI Agents API 环境 | 运行边界与接入方式 |
+| --- | --- |
+| none | 不附接 Sandbox，应用提供函数工具或虚拟 Shell，托管 Harness 可接入远程 MCP |
+| openai_hosted | 由 OpenAI 为 Session 创建和管理 Sandbox，应用配置预置文件、包或网络要求 |
+| self_hosted | 应用管理计算和生命周期，Sandbox 通过相应连接接口接入托管 Harness |
+
+前三者改变的是执行资源的归属和接入边界。Session、任务和事件接口仍可由托管 Harness 提供。自托管 Sandbox 的退出、凭证和产物保留需要应用方负责。
 
 ### 工具调度与动作空间
 
@@ -103,6 +190,21 @@ Manus 的 Mask, Don't Remove [[7]](#ref-7) 用状态依赖的解码约束选择�
 
 ![Manus 的 Mask, Don't Remove。Manus 官方原图。](images/manus-tool-mask.png){#fig-harness-manus-mask}
 
+令 $u$ 为工具名称在当前步骤已经生成的 Token 前缀，$\mathcal V(S_t,u)$ 为当前状态允许的下一 Token，$z_v$ 为原始 logit。约束解码可以写成
+
+$$
+	ilde z_v =
+egin{cases}
+z_v,&v\in \mathcal V(S_t,u),\
+-\infty,&v
+otin \mathcal V(S_t,u),
+\end{cases}
+\qquad
+p(v\mid S_t,u) = \operatorname{Softmax}(	ilde z)_v.
+$$
+
+多个合法工具名可以共享若干 Token。将各个允许名称的 Token 序列组成前缀树，模型每生成一个 Token 就更新前缀，并只开放当前节点可走的边。到达一个完整工具名才开放相应的结构分隔符。图中可见的工具定义仍能作为上下文的稳定前缀，并保留对过去事件的解释。工具实际执行前，策略门独立校验已生成的结构化调用，掩码本身没有授权效力。
+
 ## 长任务状态与持续执行
 
 持续任务还要管理触发器、待审批动作、跨环境引用和执行回执。这些状态需要在下一次模型调用之前就能被找到。
@@ -115,6 +217,17 @@ Manus 的 Mask, Don't Remove [[7]](#ref-7) 用状态依赖的解码约束选择�
 
 ![长周期任务中执行、等待、工作区、任务状态与 KV Cache 的资源生命周期。](images/harness-lifecycle.png){#fig-harness-lifecycle}
 
+持续任务的入口可以是调度器到点、外部系统投递事件，或客户端回送审批。周期任务先持久化规则、时区、下一次触发、授权范围及本次运行标识。外部事件携带资源版本和关联 ID，能定位具体任务和待回复动作。人工批准到达后，Harness 重新装配必要上下文和权限状态；以会议为例，审批针对既定参与者与时段，日历变化可使旧批准失效。产品展示可以验证后台任务和审批界面的交互，四周规则及恢复记录仍是本节为解释机制而设定的流程。
+
+| 时间对象 | 哪些阶段活跃 | 等待时保留什么 |
+| --- | --- | --- |
+| Model Inference | 模型调用发生时 | 可释放推理计算和 KV Cache |
+| Execution Environment | 执行工具和操作产物时 | 可休眠或释放，恢复依赖重建条件 |
+| Agent Task | 从触发到终止，也包括等待 | 任务 ID、状态、权限和待处理事件 |
+| Persistent Data | 跨模型轮次、进程和会话 | 规则、事件、回执、工作区和产物 |
+
+OpenClaw Gateway 是常驻入口，协调渠道、会话和客户端事件。具体运行由会话路由与队列推进，模型请求只在任务继续时发起。同一会话内串行的队列可避免两个运行同时写入一条事件轨迹；来自不同会话的消息仍可由各自运行处理。网关存活、会话活动与推理占用是独立的运维指标。
+
 ### 跨上下文执行与恢复
 
 Anthropic 的长任务 Harness [[10]](#ref-10) 让初始化阶段建立功能清单、启动脚本和进度文件。后续窗口读取交接状态、运行最小验证，再推进一项任务。报告核对的交接记录应包含已经查证的单元格、未披露和待核验项、文档版本、页码、工具调用位置及最近一次验收。“还剩第二份报告”会丢掉已证实的字段和导致缺页的文档版本。
@@ -123,6 +236,46 @@ Anthropic 的长任务 Harness [[10]](#ref-10) 让初始化阶段建立功能清
 
 ![上下文压缩与结构化交接。重置路径依次经过保存、确认、重置及恢复。](images/harness-handoff.png){#fig-harness-handoff}
 
+| Anthropic 工程对象 | 跨窗口的作用 |
+| --- | --- |
+| init.sh | 建立依赖并启动应用，供后续窗口重建开发环境 |
+| claude-progress.txt | 写明已完成步骤、最近失败与下一次切入点 |
+| Feature List | 用可单独验收的功能与步骤保存剩余工作 |
+| Git History | 持久化代码变更，允许检查或回退具体版本 |
+| Test Results | 用最近一次真实测试验证已验收产物，恢复时可重新运行 |
+
+Anthropic 的 Feature List 示例使用 JSON 将用户操作及通过状态放在同一条记录中。下面的字段沿用其结构，步骤以报告证据验收为例。只有真实跑过检查才更新 passes。
+
+~~~json
+{
+  "category": "functional",
+  "description": "The comparison cites the applicable footnote",
+  "steps": ["Read the source page", "Match the parameter scope", "Check the cited page and unit"],
+  "passes": false
+}
+~~~
+
+报告核对任务的检查点应能直接定位任务、未完成项和验收状态：
+
+~~~json
+{
+  "task_id": "report_comparison",
+  "checkpoint": 7,
+  "completed": ["extract_report_a", "extract_report_b"],
+  "pending": ["verify_report_b_footnotes", "extract_report_c"],
+  "artifacts": ["workspace/report_a.pdf", "evidence/report_b.json"],
+  "verification": {"passed": 18, "failed": 2}
+}
+~~~
+
+| 恢复机制 | 恢复所用输入 | 适用边界 |
+| --- | --- | --- |
+| History Replay | 原始会话消息和工具事件 | 容易复查，长历史的装配和计算开销随规模增长 |
+| Context Compaction | 摘要和最近消息 | 保持同一任务推进，摘要需要保留精确证据引用 |
+| Structured Handoff | 功能清单、检查点、产物索引和测试结果 | 新上下文从已提交的结构化状态开始 |
+| Environment Snapshot | 特定时点的文件、卷或运行状态 | 恢复实际环境，该范围取决于快照层次 |
+| Event-based Recovery | 已提交快照后的事件序列 | 按序重建并处理未决动作，外部副作用仍须核对回执 |
+
 先将报告及工作产物以不可变版本写入工作区，再提交引用这些版本的检查点。恢复时若引用丢失，回到补证流程。会议协调中，状态至少需要保存周期规则、下次触发时间、时区、日历版本、待批准动作和已知回执。旧窗口的缓存可以丢弃，已批准动作和回执需要独立可查。
 
 ### 事件驱动与可靠执行
@@ -130,6 +283,12 @@ Anthropic 的长任务 Harness [[10]](#ref-10) 让初始化阶段建立功能清
 Google ADK 的 Event Loop [[11]](#ref-11) 允许 Agent 或工具逐个 yield 事件。Runner 处理事件及状态增量，把适合的事件传给调用方，再继续推进。@fig-harness-event-loop 中的 SessionService 处理当前事件后，Agent 才产出下一段。实际持久性与事务保证取决于后端。业务代码应明确“事件已生成”“状态已提交”和“外部动作已产生效果”三个时刻。
 
 ![ADK 的 yield、事件提交与恢复执行教学时序。](images/harness-event-loop.png){#fig-harness-event-loop}
+
+在 ADK 中，Runner 管理单次调用以及事件推进；InvocationContext 将会话、调用 ID 和所需的服务传给 Agent。SessionService 保存历史并应用状态增量，ArtifactService 管理可版本化的文件产物，Callback 可在模型或工具运行的边界读取、校验或修改对应输入与观测。Runner 的职责是先处理事件及其增量，再决定向客户端流出什么，避免 Agent 在前一事件尚未被处理时假设下一状态已生效。
+
+@fig-harness-task-state 展示任务级的状态转移，图中的绿色返回线代表不同恢复入口。工具返回或超时之后，运行层要区分可重试错误和结果未知。人工批准返回后重新校验动作，挂起则等待事件实际到达。验收失败且可修复时继续运行；任一非终态都可接收取消或不可恢复异常。以 $q_t$ 表示流程状态、$e_t$ 表示引起转移的事件，$q_{t+1}=\delta(q_t,e_t)$，同时记录事件及已知动作回执。
+
+![任务状态机。工具结果、审批复核、事件触发和可修复的验收失败分别回到 Running。](images/harness-task-state.png){#fig-harness-task-state}
 
 任务由 Ready 进入 Running，完成候选产物后由 Verifying 转入 Completed。工具未返回时进入 WaitingTool，审批待处理时为 WaitingHuman，主动暂停进入 Suspended。失败和取消也要留下终态与未完成项。恢复按最后提交的事件推进，重复通知按任务与事件 ID 去重。会议邀请请求超时后，将执行状态标为 unknown。外部服务支持幂等键时，重试使用原动作 ID。否则先查远端状态，仍无法确认时等待人工处理。Checkpoint 可以恢复 Harness 自己的状态，外部服务的幂等性与可查询性决定能否安全重放。
 
@@ -168,9 +327,51 @@ node harness-check.cjs
 
 OpenAI 的 Codex Harness Engineering 实践 [[12]](#ref-12) 把供 Agent 使用的知识放进版本化仓库，使用较短的入口文档指向结构化设计资料；架构边界由 lint、测试和持续集成检查约束。代码分层可以规定依赖只能沿允许方向发生，检查器发现跨层引用后输出具体文件、规则和修复线索。如此一来，模型能根据可执行反馈纠正产物，约束也能应用到后续任务。
 
+这一案例从空仓库开始，OpenAI 披露约五个月形成百万行量级代码，并合入约 1,500 个 PR。数字反映该团队和该项目的开发过程。可评审的依赖关系、可重跑的测试和能让 Agent 查证的环境，是这种工作方式能够持续的条件。
+
+OpenAI 将 AGENTS.md 作为入口，把具体规范和项目状态放在版本化目录中。官方仓库树的主要路径如下。
+
+~~~text
+AGENTS.md
+ARCHITECTURE.md
+docs/
+├── design-docs/
+│   ├── index.md
+│   └── core-beliefs.md
+├── exec-plans/
+│   ├── active/
+│   ├── completed/
+│   └── tech-debt-tracker.md
+├── generated/
+│   └── db-schema.md
+├── product-specs/
+└── references/
+~~~
+
+入口文档告诉模型按需去哪读，执行计划保存进行中和已完成的工作，生成的 schema 记录可查询的数据形状。依赖检查比较代码导入与允许边集：
+
+$$
+D_{m actual}\subseteq D_{m allowed}.
+$$
+
+Prompt 解释约束意图，Schema 检查数据或调用形状，Linter 扫描代码导入和依赖方向，结构测试覆盖执行时才能观察到的组合约束，环境测试运行真实应用检验行为。OpenAI 的案例还让 Agent 启动每个工作副本的应用，用浏览器读取 DOM 和截图，再用日志、指标和 Trace 缩小排查范围。只有当 Workspace 能加载这些信号时，修复才能对应到具体执行结果。
+
 同一思路适用于报告核对。文件读取接口返回版本、页码及原文，检查器返回具体冲突字段，Harness 只把需要修复的证据放回上下文。@fig-harness-observability 显示从应用、浏览器、文件系统或生成模型获得观测，经适配器编码后交给模型，再通过策略与分派执行修复的闭环。观察信息应允许回到同一文件、页面或产物版本；如果日志只有“失败”，模型通常只能重跑整段任务。
 
 ![环境观测、信息转换、上下文装配、模型决策与授权执行。](images/harness-observability.png){#fig-harness-observability}
+
+下面是一条可以直接交给修复阶段的验收记录。行列给出修复对象，原页及文档版本让模型重新读取表注，检查项要求修复后重新验收。
+
+~~~json
+{
+  "check": "parameter_scope_matches_footnote",
+  "location": {"file": "comparison.csv", "row": 4, "field": "active_parameters"},
+  "actual": {"value": 42, "unit": "B", "scope": "routed_and_shared"},
+  "expected": {"value": 40, "unit": "B", "scope": "routed_only"},
+  "source": {"document": "report-b@v2", "page": 14, "footnote": "2"},
+  "repair": "Reread the footnote, update only the affected field, then rerun the scope check"
+}
+~~~
 
 ### 任务验收与质量保证
 
@@ -195,6 +396,15 @@ Anthropic 的长任务应用开发实验 [[13]](#ref-13) 在生成器之外加�
 
 Anthropic 的应用开发示例。两图均来自官方工程文章。
 :::
+
+| Claude Opus 4.5，游戏编辑器任务 | 用时 | Token 成本 | 实际产物 |
+| --- | ---: | ---: | --- |
+| Solo Agent | 20 分钟 | 9 美元 | 有编辑器外观，核心游玩功能仍有运行问题 |
+| Full Harness | 6 小时 | 200 美元 | 可以运行并实现更多功能，仍有碰撞和关卡问题 |
+
+完整 Harness 的墙钟时间是这次单独运行的 18 倍，Token 成本约为 22.2 倍。该对照说明评审和修复会显著增加资源开销，结论限于这次公开应用实例。Planner 把短需求展开成可验收的产品范围。Generator 按阶段实现功能、提交代码、先自行验证，再移交给 Evaluator。两者事先协商 Sprint Contract，把功能目标翻译成输入、操作和通过条件。
+
+Evaluator 通过 Playwright 操作真实 UI，并结合 API 和数据库状态验证。比如检查矩形填充时实际按下、拖动并释放鼠标，验证覆盖区域，而非只看控件是否存在。生成者容易按自己对需求的解释来检查，独立评审能降低同一盲点的影响。评价标准仍需用已知缺陷和通过样例校准，避免误拦可用产物或让缺陷进入交付。每一次测试、重跑和额外模型调用都应记在成本里。
 
 Anthropic 的 Agent Evals [[14]](#ref-14) 区分至少命中一次和重复运行都通过。单次成功概率为 $p$，各次独立且同分布时，
 
@@ -249,6 +459,16 @@ Google Agent Identity [[19]](#ref-19) 用独立身份承载运行中 Agent 的�
 
 ![Agent Gateway 的主数据流和控制流。实线为请求和响应，虚线为资源发现、身份与策略。](images/harness-gateway.png){#fig-harness-gateway}
 
+| 执行设计 | 生成约束与风险判断 | 环境与授权 |
+| --- | --- | --- |
+| Manus | 解码掩码约束工具选择 | Sandbox 隔离任务执行，工作区承载文档和产物 |
+| Gemini CLI | 规则按工具、参数及优先级确定性匹配 | 可以对指定动作要求确认 |
+| Claude Code | Auto Mode 对动作分阶段分类 | 本地 OS Sandbox 约束文件和网络，高风险动作按策略处理 |
+| Muse | Sentinel 评估连接器与外发操作 | Runtime Cell 和可信服务隔离，必要时独立审批，凭证在可信边界处理 |
+| Codex | App Server 将需许可的动作发给客户端 | 沙箱限制可执行边界，按会话策略处理审批 |
+
+Anthropic 的隔离工程说明还区分 Claude.ai 的云端临时计算环境、Claude Code 的本地 OS Sandbox，以及 Cowork 的隔离执行环境。三者的文件、网络和凭证边界随部署变化，不能从一张分类器图推出环境权限。
+
 ## Harness 工程优化
 
 任务跑通之后，优化要回到同一份交付要求。报告全文可以外置，但额外搜索和回读会增加调用。多一个评价器可以发现遗漏，但也会占用模型预算。下面沿上下文工作集、模型适配和异构执行三个方向分析成本。
@@ -258,6 +478,20 @@ Google Agent Identity [[19]](#ref-19) 用独立身份承载运行中 Agent 的�
 Manus 把文件系统用作外部上下文 [[7]](#ref-7)。完整报告留在工作区，活跃上下文携带目标、任务状态、引用、当前证据和工具定义。@fig-harness-working-set 的 Context Builder 从计算所需的工作集出发，按需读取工作区或授权后的外部来源。对照表复核时，文件索引只有在指向正确版本并且原页可读时才能替代全文。对动态网页，可保存取用记录及可校验的证据副本。
 
 ![文件外置与当前知识工作集。Context Builder 按当前进度组装引用和证据。](images/harness-working-set.png){#fig-harness-working-set}
+
+Manus 的工程实践可以沿一次调用的输入、执行和失败反馈来理解。
+
+| Context Engineering 实践 | 对系统的影响 |
+| --- | --- |
+| Design Around the KV-Cache | 稳定追加历史，避免修改早期序列化输入造成大段缓存失配 |
+| Mask, Don't Remove | 保存工具定义，依据执行状态约束当前可生成的动作 |
+| Use the File System as Context | 保存原始文档和大输出，只在需要时读取相关证据 |
+| Manipulate Attention Through Recitation | 将关键目标和未完成的待办重新放到当前可见位置 |
+| Keep the Wrong Stuff In | 保留必要失败观测，让后续决策避开已验证的错误路径 |
+
+@fig-harness-input-structure 并排展示三次提取调用。上半部分从 Report 1 累积到 Report 3。下半部分的 R1、R2、R3 指向工作区中的完整文档，每次读取当轮证据。图中方块表达信息结构，下面才将各块换算为 Token。
+
+![全文回填与文件外置的输入序列。文件外置策略按需从工作区读取证据。](images/harness-input-structure.png){#fig-harness-input-structure}
 
 固定五次模型调用。每次有 1,000 token 的指令与目标，每份完整报告 4,000 token，一个文件索引 50 token，一份用于当前决策的证据 250 token。提取阶段只保留当前一份证据，最终复核放入三份证据。
 
@@ -271,6 +505,10 @@ Manus 把文件系统用作外部上下文 [[7]](#ref-7)。完整报告留在工
 | **累计** | **41,000** | **6,950** |
 
 第三份报告调用中，全文回填为 $1,000+3\times4,000$。外置为 $1,000+3\times50+250$。轨迹减少 83.05% 的累计逻辑输入。真实运行若需要再调用模型决定哪些页要回读，应把新增调用及回读计入。
+
+@fig-harness-cumulative-input 将这五次调用逐个累加。两条曲线起点相同，从首次带入原文后开始分离。最终复核行已经在两种策略中各计一次，取证或选页引入的附加模型请求须额外记账。
+
+![固定轨迹的累计逻辑输入。曲线到达 41,000 与 6,950 Token。](images/harness-cumulative-input.png){#fig-harness-cumulative-input}
 
 令 $L_t$ 为调用逻辑输入长度，$L_{c,t}$ 为缓存命中量，$L_{n,t}=L_t-L_{c,t}$ 为须新计算的长度。首轮冷启动且只考虑相邻输入、忽略此前输出 Token 复用时，共享前缀容量上界为 $\min(L_{t-1},L_t)$。实际需要逐 token 一致且满足缓存粒度、路由和驻留约束，外置组的证据位置变化也可能缩短可复用前缀。于是
 
@@ -313,6 +551,17 @@ $$
 OpenAI 的 Codex 平台文章 [[21]](#ref-21) 报告 GPT-5.6 Sol 在 ARC-AGI-3 上，经 retained reasoning 与 context compaction 的联合优化，得分从 13.3% 提升至 38.3%，输出 token 降为约六分之一。这是特定基准的联合结果。Anthropic 的长任务实验 [[13]](#ref-13) 则发现，针对 Sonnet 4.5 长任务行为引入的 Context Reset 补偿，在同一类任务换用 Opus 4.5 后可重新评估。@fig-harness-adaptation 所示的工具循环、任务状态及交接设计仍可独立保留。换模型时，应重测现有补偿是否仍带来收益。
 
 ![模型升级后的 Harness 适配。对照工具循环、任务状态与特定 Context Reset 补偿。](images/harness-adaptation.png){#fig-harness-adaptation}
+
+Opus 4.6 的后续实验继续测试哪些补偿可以移除。浏览器数字音频工作站案例让 Builder 以更长的连续阶段实现功能，将 Evaluator 调用从每个 Sprint 移到完整构建后的集中 QA，发现缺陷后再配对进行修复和复核。Anthropic 报告这次总用时 3 小时 50 分钟，Token 成本 124.70 美元。该任务与前面的游戏编辑器不同，应从阶段分布看机制，不能用两次总价直接计算优化收益。
+
+| 官方披露阶段 | 用时 | Token 成本 |
+| --- | ---: | ---: |
+| Planner | 4.7 分钟 | 0.46 美元 |
+| Build / QA，第一轮 | 2 小时 7 分钟 / 8.8 分钟 | 71.08 / 3.24 美元 |
+| Build / QA，第二轮 | 1 小时 2 分钟 / 6.8 分钟 | 36.89 / 3.09 美元 |
+| Build / QA，第三轮 | 10.9 / 9.6 分钟 | 5.88 / 4.06 美元 |
+
+各阶段时间按原文显示精度引用。计算的大头由构建阶段决定，评价次数减少可以改变某些调用和交接的成本，但每轮 QA 仍有独立的真实运行。
 
 Harness-Bench v2 [[22]](#ref-22) 用 300 项工作流任务比较十种模型和七种 Harness，其中 274 项为通用任务，26 项为多模态任务。论文用任务产物通过独立验收来打分。若 $x_{ij}$ 是任务 $i$ 的第 $j$ 个验收项得分，$w_{ij}$ 为对应权重，$g_i$ 为安全门，则综合分可表达为 $Q_i=g_i\sum_j w_{ij}x_{ij}$。完整交付率要求通过一组必要条件，不能从平均分直接换算出来。
 
@@ -361,15 +610,51 @@ Harness-Bench v2 [[22]](#ref-22) 用 300 项工作流任务比较十种模型和
 
 ![从失败轨迹到 Skill、工具或 Checker，再通过回归验证推进版本。](images/harness-skill.png){#fig-harness-skill}
 
+教学 Skill 按 Agent Skills 的前置元数据和 Markdown 指令组织。Harness 可先通过 description 判断是否匹配，匹配后加载步骤。
+
+~~~markdown
+---
+name: verify-report-footnotes
+description: 核对含脚注和单位限定的模型参数表。在整理模型规格对照表时使用。
+---
+
+# 核对报告表注
+
+1. 读取字段所在原页，记录报告版本与页码。
+2. 找到字段对应的表注，确认统计单位、包含项和排除项。
+3. 在证据索引保存原页位置与参数口径，再更新对照表。
+4. 缺少表注时将字段留在待核验状态，并记录还需取得的页面。
+
+验收要求为数值、单位、统计范围及页码均可以回到原文。使用独立的报告样本回放，并统计漏读、误填和增加的读页量。
+~~~
+
 Deep Agents 的公开架构 [[23]](#ref-23) 把文件系统、Skill、模型配置及人工确认等能力作为可组合的中间件，LangChain 编排模型与工具，LangGraph 提供图执行和持久化能力。@fig-harness-middleware 的虚线表示中间件能够挂接的位置。同一基础模型与任务可以使用不同组合，便于分项验证。
 
 ![Deep Agents Harness 中间件、LangChain Agent 循环与 LangGraph Runtime 的软件分层。](images/harness-middleware.png){#fig-harness-middleware}
+
+| 扩展机制 | 对运行的影响 |
+| --- | --- |
+| Middleware | 在模型调用和工具执行的边界增补处理，例如装配上下文或处理超长结果 |
+| Backend | 决定文件或状态落到内存、文件系统或外部存储，保持工具侧读写接口 |
+| Model Profile | 描述模型相关能力和限制，为上下文或工具处理选择适配路径 |
+| Context Management | 随上下文增长进行压缩或外置长工具输出，并保留必要引用 |
+| Human Gate | 在匹配的动作执行前发出中断，接收确认后从相应执行状态恢复 |
 
 ### 异构执行与系统演进
 
 生成一个四镜头产品演示视频时，LLM 规划器产出分镜、文本与参考条件。Video DiT 对各镜头 latent 执行多步去噪，再由 VAE 解码。VLM 依据主体、风格和镜头内容验收，最后交给视频工具组装。@fig-harness-video 中镜头 3 未通过，可以保留其他镜头已经验收的版本，只修复镜头 3 的条件。拼接后还需核对时序、跨镜头一致性和整体质量。共享主体图或风格条件变化时，其依赖的已通过镜头也需要重新验证。
 
 ![多镜头视频 Harness。沿镜头 3 的失败反馈观察局部重试，跟踪其余已通过产物进入整体验收的路径。](images/harness-video.png){#fig-harness-video}
+
+图中的 DiT 接收带噪 latent $z_t$、时间步 $t$ 及镜头条件 $c$，产生模型预测 $\hat u_t$。更新规则使用预测与当前状态得到下一步：
+
+$$
+\hat u_t=f_	heta(z_t,t,c),\qquad
+z_{t-1}=\operatorname{Step}(z_t,\hat u_t,t),\qquad
+x=\operatorname{VAEDecode}(z_0).
+$$
+
+预测 $\hat u_t$ 可以是噪声、速度或参数化定义中的其他量。数值更新由去噪 Scheduler 承担，任务级 Task Scheduler 则根据 VLM 的失败结果和镜头 ID 决定局部再调度。进入拼接之前，必须确认所有镜头已通过逐镜头验收；最终验收失败时，由 Planner 依据缺陷和依赖确定应修复的镜头集合。
 
 设 $N$ 个镜头有 $b>0$ 个失败，且重试一次即通过。镜头成本相同，记为 $C_s$，单镜头时间为 $t_g$。全量重试的资源成本为 $2NC_s$，局部重试为 $(N+b)C_s$。对于 $w$ 个同构资源，先完成整个初次批次，再同步进入重试阶段，生成用时为
 
@@ -391,6 +676,15 @@ $$
 在 Agent Executor 官方图 @fig-harness-executor 中，Controller 和 Event Log 与运行 Actor 分列。Actor 可是 Harness，也可对应工具、Skill 或 Sandbox。独立日志为这些参与者的恢复与分支提供共同的事件顺序。
 
 ![Agent Executor 的控制器、事件日志与运行 Actor。Google Cloud 官方原图。](images/agent-executor.jpg){#fig-harness-executor}
+
+| 系统 | Harness 接口与控制 | 执行与持久状态 | 验证或治理边界 |
+| --- | --- | --- | --- |
+| Codex App Server | Thread、Turn、Item 和 JSON-RPC 事件 | 核心 Thread 管会话，工具通过沙箱执行 | 客户端审批，仓库与环境测试 |
+| Claude Managed Agents | Brain、Hands、Session 独立接口 | Sandbox 按需接入，Session 记录追加事件 | 应用设置验收和工具边界 |
+| Manus | Sandbox、文件系统与结构化工具 | 任务环境及可选跨任务的 Cloud Computer | 工具调用约束、证据可回读、产物可检查 |
+| Meta Muse | 持续委托与客户端审批 | 专用 VM、独立持久状态和凭证服务 | Sentinel 与可信连接器 |
+| Google ADK / Agent Executor | 事件驱动编排 / 可复用持久执行 | Session、事件日志、快照及恢复接口 | 由部署接入策略、授权及审计 |
+| OpenClaw / Deep Agents | 常驻 Gateway / 可组合 Middleware | 会话路由与事件 / Backend 与 Runtime | 依据配置启用门控及其他扩展 |
 
 ## 总结与思考
 

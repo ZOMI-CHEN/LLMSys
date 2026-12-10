@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="memory-file-lifecycle">
+    <mxGraphModel page="1" pageWidth="800" pageHeight="565" grid="0" background="#ffffff" math="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#a5bfd6;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=left;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="&lt;b&gt;Session A&lt;/b&gt;&lt;br&gt;发现参数统计口径差异&lt;br&gt;用户更正报告格式&lt;br&gt;完成证据核验">
+          <mxGeometry x="24" y="15" width="356" height="143" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#e3c692;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="&lt;b&gt;Memory Write&lt;/b&gt;&lt;br&gt;提取事实与经验&lt;br&gt;去重、判断作用域&lt;br&gt;更新对应文件">
+          <mxGeometry x="429" y="15" width="347" height="143" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="83" as="sourcePoint" />
+            <mxPoint x="429" y="83" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="602" y="158" as="sourcePoint" />
+            <mxPoint x="602" y="199" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#f2f8f4;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="">
+          <mxGeometry x="24" y="199" width="752" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=none;fillColor=none;fontColor=#304b61;fontSize=18;fontFamily=Helvetica;align=left;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" vertex="1" value="Persistent Memory Store">
+          <mxGeometry x="40" y="210" width="700" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#b4cebf;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="&lt;b&gt;MEMORY.md&lt;/b&gt;&lt;br&gt;记忆入口与索引">
+          <mxGeometry x="49" y="265" width="222" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#b4cebf;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="&lt;b&gt;models.md&lt;/b&gt;&lt;br&gt;模型核验经验">
+          <mxGeometry x="289" y="265" width="222" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#b4cebf;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="&lt;b&gt;preferences.md&lt;/b&gt;&lt;br&gt;报告格式偏好">
+          <mxGeometry x="529" y="265" width="222" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="391" as="sourcePoint" />
+            <mxPoint x="400" y="459" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="160" y="428" />
+              <mxPoint x="400" y="428" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=none;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="391" as="sourcePoint" />
+            <mxPoint x="400" y="428" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#a5bfd6;fontColor=#304b61;fontSize=17;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="&lt;b&gt;Session B&lt;/b&gt;&lt;br&gt;加载入口索引，按需读取详细记忆">
+          <mxGeometry x="110" y="459" width="580" height="82" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

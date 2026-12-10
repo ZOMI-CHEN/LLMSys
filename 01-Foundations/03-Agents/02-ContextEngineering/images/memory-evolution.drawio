@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="memory-evolution">
+    <mxGraphModel page="1" pageWidth="950" pageHeight="210" grid="0" background="#ffffff" math="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#a5bfd6;fontColor=#304b61;fontSize=18;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" vertex="1" value="完整历史">
+          <mxGeometry x="12" y="27" width="174" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#eef3f6;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="原始消息序列&lt;br&gt;随轮次增长">
+          <mxGeometry x="12" y="89" width="174" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="186" y="51" as="sourcePoint" />
+            <mxPoint x="200" y="51" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#a5bfd6;fontColor=#304b61;fontSize=18;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" vertex="1" value="摘要记忆">
+          <mxGeometry x="200" y="27" width="174" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#eef3f6;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="旧消息折叠&lt;br&gt;形成紧凑状态">
+          <mxGeometry x="200" y="89" width="174" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="374" y="51" as="sourcePoint" />
+            <mxPoint x="388" y="51" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#b4cebf;fontColor=#304b61;fontSize=18;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" vertex="1" value="外部检索">
+          <mxGeometry x="388" y="27" width="174" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#eef3f6;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="持久化记录&lt;br&gt;按需召回">
+          <mxGeometry x="388" y="89" width="174" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="562" y="51" as="sourcePoint" />
+            <mxPoint x="576" y="51" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#e3c692;fontColor=#304b61;fontSize=18;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" vertex="1" value="主动管理">
+          <mxGeometry x="576" y="27" width="174" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#eef3f6;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="选择性写入&lt;br&gt;更新与遗忘">
+          <mxGeometry x="576" y="89" width="174" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" edge="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="750" y="51" as="sourcePoint" />
+            <mxPoint x="764" y="51" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#b4cebf;fontColor=#304b61;fontSize=18;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" vertex="1" value="记忆巩固">
+          <mxGeometry x="764" y="27" width="174" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#7991a5;fillColor=#eef3f6;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="跨会话纠错&lt;br&gt;合并派生表示">
+          <mxGeometry x="764" y="89" width="174" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=none;fillColor=none;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" vertex="1" value="从携带历史到按需读写可维护的记忆">
+          <mxGeometry x="12" y="170" width="928" height="25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

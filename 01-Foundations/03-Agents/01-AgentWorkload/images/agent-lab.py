@@ -187,7 +187,25 @@ def cases(seed, count):
             yield name, rows
 
 
-def simulate(policy, group, rows, budget, events=None):
+@dataclass(frozen=True)
+class Controls:
+    compact: bool = False
+    remember: bool = False
+    plan: bool = False
+    verify: bool = False
+    recover: bool = False
+
+
+CONTROLS = {
+    "A": Controls(),
+    "B": Controls(True, True),
+    "C": Controls(True, True, True),
+    "D": Controls(True, True, True, True, True),
+}
+
+
+def simulate(policy, group, rows, budget, events=None, controls=None):
+    controls = controls or CONTROLS[group]
     calls = tools = tokens = cost = elapsed = history = 0
     verified = 0
     stopped = False
@@ -215,30 +233,30 @@ def simulate(policy, group, rows, budget, events=None):
         elapsed += (30 * model + .07 * input_size + 1.2 * output_size + tool_ms)
         return True
 
-    if group in "CD" and not spend("生成计划", 450 + 40 * len(rows), 70):
+    if controls.plan and not spend("生成计划", 450 + 40 * len(rows), 70):
         return False, calls, tools, tokens, cost, elapsed, stopped
     for field, (correct, observation, stale) in enumerate(rows, 1):
         routes = policy.rank(observation)
-        attempts = routes[:1] if group == "A" else routes
-        if group in "CD" and observation == "missing evidence":
+        if controls.plan and observation == "missing evidence":
             # Explicit planner registers a deterministic fallback order.
-            attempts = ["appendix", "mirror", "errata"]
+            routes = ["appendix", "mirror", "errata"]
+        attempts = routes if controls.remember else routes[:1]
         adopted = False
         for route in attempts:
             source = {"mirror": "镜像", "appendix": "附件", "errata": "勘误"}[route]
-            context = 360 + (history if group == "A" else min(history, 550))
+            context = 360 + (min(history, 550) if controls.compact else history)
             if not spend(f"字段 {field} · 选择{source}", context, 28) or not spend(f"字段 {field} · 读取{source}", tool_ms={"mirror": 70, "appendix": 110, "errata": 140}[route]):
                 break
             history += 165
             if route != correct:
                 continue
             if stale:
-                if group != "D":
+                if not controls.recover:
                     break
-                if not spend(f"字段 {field} · 过期证据恢复", 320 + min(history, 550), 24) or not spend(f"字段 {field} · 重新取证", tool_ms=150):
+                if not spend(f"字段 {field} · 过期证据恢复", 320 + (min(history, 550) if controls.compact else history), 24) or not spend(f"字段 {field} · 重新取证", tool_ms=150):
                     break
                 history += 100
-            if group == "D" and not spend(f"字段 {field} · 独立核验", 300 + min(history, 550), 20):
+            if controls.verify and not spend(f"字段 {field} · 独立核验", 300 + (min(history, 550) if controls.compact else history), 20):
                 break
             adopted = True
             verified += 1
@@ -248,7 +266,7 @@ def simulate(policy, group, rows, budget, events=None):
                 events.append({"stage": f"字段 {field} · 未取得合格证据", "kind": "blocked", "reason": None})
             break
     if verified == len(rows):
-        spend("提交核验结果", 300 + min(history, 550) if group != "A" else 300 + history, 45)
+        spend("提交核验结果", 300 + min(history, 550) if controls.compact else 300 + history, 45)
     return verified == len(rows) and not stopped, calls, tools, tokens, cost, elapsed, stopped
 
 
@@ -328,8 +346,22 @@ def main(output):
                     result = simulate(policy, group, fields, budget, events)
                     key = f"{task}/{label}/{group}/{budget.axis}/{budget.value}"
                     paths[key] = {"accepted": result[0], "events": events}
+    # Paired leave-one-out experiment at a fixed operating point.
+    medium = [rows for name, rows in cases(SEED, STANDARD_ROUNDS) if name == "medium"]
+    budget = next(b for b in BUDGETS if b.axis == "calls" and b.value == 12)
+    ablations = []
+    for omitted in ("none", *Controls.__dataclass_fields__):
+        config = Controls(**{name: name != omitted for name in Controls.__dataclass_fields__})
+        metrics = list(zip(*(simulate(PROFILES["NB-expanded"], "D", fields, budget,
+                                     controls=config) for fields in medium)))
+        ablations.append(dict(omitted=omitted, success=fmean(metrics[0]), cost=fmean(metrics[4])))
+    with (output / "agent-ablation.csv").open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(ablations[0]))
+        writer.writeheader()
+        writer.writerows(ablations)
+
     data = {
-        "rows": rows, "paths": paths,
+        "rows": rows, "paths": paths, "spans": trace["events"],
         "dense": {"kvBytes": cache_bytes(1, "Dense GDN/GQA") - cache_bytes(0, "Dense GDN/GQA"),
                   "fixedBytes": cache_bytes(0, "Dense GDN/GQA"), "ffn": ffn_per_token("Dense")},
         "moe": {"kvBytes": 48 * 576 * 2, "indexBytes": 128 * 2,

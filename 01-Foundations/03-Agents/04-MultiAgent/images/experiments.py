@@ -1,9 +1,10 @@
 """Reproduce supplementary routing, agreement, transport, and topology experiments."""
 from collections import Counter
+from copy import deepcopy
 from csv import DictWriter
 from itertools import combinations, product
 from json import dumps
-from math import comb, log10
+from math import comb, cos, log10, sin, tau
 from pathlib import Path
 from random import Random
 from xml.etree import ElementTree as ET
@@ -93,15 +94,16 @@ for peers in (1, 2, 4, 8, 16):
         extra = 2+1000*len(artifact)/1_000_000 if name=="引用" else 0
         emit("transport",name,peers,"receive_ms",2+1000*len(message)/1_000_000+extra)
 
+def topology_edges(n, fanout):
+    # Preserve a connected backbone and rank peripheral edges deterministically.
+    spare = list(combinations(range(1,n),2))
+    spare.sort(key=lambda e:(min(e[1]-e[0],n-e[1]+e[0]),e))
+    selected = [(0,k) for k in range(1,n)] + spare[:n*(fanout-1)//2]
+    return set(selected) | {(b,a) for a,b in selected}
+
 for n in (4, 6, 8, 12):
-    pairs = list(combinations(range(n),2))
     for fanout in range(1,n):
-        # Keep the bidirectional star as a connected backbone; rank peripheral
-        # edges deterministically by cyclic separation, then by node IDs.
-        spare = sorted((a,b) for a,b in pairs if a)
-        spare.sort(key=lambda e:(min(e[1]-e[0],n-e[1]+e[0]),e))
-        selected = [(0,k) for k in range(1,n)] + spare[:n*(fanout-1)//2]
-        edges = set(selected) | {(b,a) for a,b in selected}
+        edges = topology_edges(n,fanout)
         emit("topology",n,fanout,"directed_edges",len(edges))
         emit("topology",n,fanout,"max_hops",1 if len(edges)==n*(n-1) else 2)
 
@@ -164,6 +166,13 @@ chart(2,"topology","directed_edges","连通图中的有向边数","增加外圈�
 chart(3,"state","bytes","不同状态格式的逻辑尺寸 · log₁₀(bytes)","长度 · log₂(tokens)",lambda x:x.bit_length()-1,log10)
 ET.ElementTree(svg).write(HERE/"experiments.svg",encoding="utf-8")
 
+for index, name in enumerate(("agreement", "fanout", "topology-edges", "state-transfer")):
+    left, top = 450*(index%2), 320*(index//2)
+    panel = deepcopy(svg)
+    panel.set("viewBox", f"{left} {top} 450 320")
+    ET.ElementTree(panel).write(HERE/f"{name}.svg",encoding="utf-8")
+
+
 heat=ET.Element("svg",xmlns="http://www.w3.org/2000/svg",viewBox="0 0 900 270")
 def heat_text(x,y,value):
     ET.SubElement(heat,"text",x=str(x),y=str(y),fill="#24384a",style="font-size:16px").text=str(value)
@@ -192,3 +201,33 @@ for i,(policy,trace) in enumerate(routes.items()):
                       fill="#72b5ab",opacity=str(.18+.065*duration))
         heat_text(x+30,y+27,duration)
 ET.ElementTree(heat).write(HERE/"routing.svg",encoding="utf-8")
+
+# Render the topology and its adjacency matrix from the same directed edge set.
+svg=ET.Element("svg",xmlns="http://www.w3.org/2000/svg",viewBox="0 0 900 385")
+element("rect",width=900,height=385,fill="white")
+node_count=8
+for panel,(name,fanout) in enumerate((("全连接",7),("双向星形",1))):
+    offset=panel*450
+    edges=topology_edges(node_count,fanout)
+    label(offset+33,32,f"{name} · {len(edges)} 条有向边")
+    nodes=[(offset+124+86*cos(tau*k/node_count),169+86*sin(tau*k/node_count))
+           for k in range(node_count)]
+    for a,b in sorted(edges):
+        if a<b:
+            ax,ay=nodes[a]
+            bx,by=nodes[b]
+            element("line",x1=ax,y1=ay,x2=bx,y2=by,stroke="#7994ad",
+                    opacity=.52,**{"stroke-width":1.5})
+    for k,(x,y) in enumerate(nodes):
+        element("circle",cx=x,cy=y,r=15,fill="#dcebf5",stroke="#7994ad")
+        label(x-8,y+4,k+1,size=13)
+    for a in range(node_count):
+        label(offset+245,100+20*a,a+1,size=12)
+        label(offset+271+20*a,80,a+1,size=12)
+        for b in range(node_count):
+            fill="#277b81" if (a,b) in edges else "#e8eef2"
+            element("rect",x=offset+265+20*b,y=87+20*a,width=18,height=18,fill=fill)
+    label(offset+262,272,"行发送 · 列接收",size=13)
+    label(offset+33,312,"连线表示两个方向各有一条边",size=13)
+assert len(topology_edges(8,7))==56 and len(topology_edges(8,1))==14
+ET.ElementTree(svg).write(HERE/"topology.svg",encoding="utf-8")

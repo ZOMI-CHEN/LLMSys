@@ -18,7 +18,7 @@
 
 **贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为核心模型，跟踪 Agent 在长程任务中获取外部知识、组织工作上下文、维护任务状态以及形成跨会话记忆的过程。分析不同知识供给策略下的证据召回率、逻辑输入 Token 与未缓存输入 Token、Prefill 计算量、辅助模型与记忆更新开销及任务完成质量。
 
-总览图从任务状态、外部知识和长期记忆跟踪到 Context Builder，再到模型输入、行动与观测。右侧虚线回到任务状态，说明新观测会影响下一轮装配。[运行时知识供给架构](images/ScreenShot_2026-12-10_094807_912@2x.png)
+总览图从任务状态、外部知识和长期记忆跟踪到 Context Builder，再到模型输入、行动与观测。右侧虚线回到任务状态，说明新观测会影响下一轮装配。[运行时知识供给架构](images/knowledge-runtime.png)
 
 **正文结构与篇幅**
 
@@ -50,7 +50,7 @@
 | External Knowledge   | 文件、数据库、互联网  | 外部数据变化     | 技术报告、实时数据 |
 | Persistent Memory    | 记忆文件、数据库、索引 | 提取、巩固、增量更新 | 偏好、事实、经验  |
 
-配图对照模型权重中的参数知识与本轮装入 Working Context 的任务状态、外部知识和历史记忆。[参数知识与运行时知识共同参与模型计算](images/ScreenShot_2026-12-10_094834_403@2x.png)
+配图对照模型权重中的参数知识与本轮装入 Working Context 的任务状态、外部知识和历史记忆。[参数知识与运行时知识共同参与模型计算](images/knowledge-inference.png)
 
 这里结合 RAG 原始论文 [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) 建立参数知识与非参数知识的基本认知，但不需要花费大量篇幅介绍早期 RAG 模型。
 
@@ -62,7 +62,7 @@ OpenAI 2026 年发布的 [Building Reliable Agents with Memory and Compaction](h
 
 将这一工程架构映射到 LLMSys 的规格表核验任务：
 
-以 OpenAI Cookbook 为参考绘制工作空间示意，沿模型周围的四个分区辨认原始证据、可恢复状态、跨任务记忆和独立交付物。[LLMSys Agent 工作空间](images/ScreenShot_2026-12-10_101453_758@2x.png)
+以 OpenAI Cookbook 为参考绘制工作空间示意，沿模型周围的四个分区辨认原始证据、可恢复状态、跨任务记忆和独立交付物。[LLMSys Agent 工作空间](images/agent-workspace.png)
 
 正文给出实际的数据组织结构：
 
@@ -133,7 +133,7 @@ Dense Retrieval 则通过编码器将查询和文档映射到向量空间：
 
 查询与文档联合编码，具有更细粒度的交互计算。
 
-左图在独立编码之后比较向量相似度，右图将查询和文档联合编码后计算相关性分数。[Bi-Encoder 与 Cross-Encoder 的模型计算结构](images/ScreenShot_2026-12-10_101507_116@2x.png)
+左图在独立编码之后比较向量相似度，右图将查询和文档联合编码后计算相关性分数。[Bi-Encoder 与 Cross-Encoder 的模型计算结构](images/retrieval-encoders.png)
 
 如果知识库中有 \\(N\\) 个文档，召回阶段得到 \\(K\\) 个候选，则 Reranker 只需要对 \\(K\\) 个查询—文档组合进行评分，而不是对整个知识库逐一进行联合编码。
 
@@ -165,7 +165,7 @@ Dense Retrieval 则通过编码器将查询和文档映射到向量空间：
 
 任务状态决定检索时机、来源与粒度
 
-依次跟踪三条检索路径，重点看中间证据如何改写下一跳查询，以及观测如何反馈到任务状态以决定后续搜索或读取。[固定 RAG、多跳检索与 Agentic Retrieval](images/ScreenShot_2026-12-10_101522_184@2x.png)
+依次跟踪三条检索路径，重点看中间证据如何改写下一跳查询，以及观测如何反馈到任务状态以决定后续搜索或读取。[固定 RAG、多跳检索与 Agentic Retrieval](images/retrieval-path-comparison.png)
 
 Anthropic 的 [Effective Context Engineering for AI Agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) 将这种方式描述为 Just-in-time Context Retrieval。
 
@@ -201,7 +201,7 @@ GraphRAG 将文档处理、实体与关系提取、社区发现以及社区摘�
 
 在正文中给出一个小型实体关系案例即可：
 
-跟踪模型 B 到 MoE 架构、共享专家的实体关系，再沿附录参数表回到支持该关系的原始证据。[模型规格核验的实体、关系与证据关联](images/ScreenShot_2026-12-10_101535_396@2x.png)
+跟踪模型 B 到 MoE 架构、共享专家的实体关系，再沿附录参数表回到支持该关系的原始证据。[模型规格核验的实体、关系与证据关联](images/evidence-graph.png)
 
 需要客观说明 GraphRAG 的局限：建图、摘要生成和持续更新均需要额外计算，对于简单文件读取和精确数值查询，并不一定比普通检索更高效。
 
@@ -246,7 +246,7 @@ Context Engineering 不应被描述为 Prompt Engineering 的简单升级，而�
 
 直接使用 Chroma 于 2025 年发布的技术报告 [Context Rot: How Increasing Input Tokens Impacts LLM Performance](https://www.trychroma.com/research/context-rot)。
 
-**配图**　输入长度增加对不同大模型任务表现的影响。图源：Chroma Context Rot 技术报告。
+**配图**　Chroma Impact of Distractors，固定目标证据，比较零、一个与四个干扰项。
 
 Chroma 对 18 个大模型进行了不同任务和上下文长度下的实验，发现模型利用长上下文的能力受到干扰信息、任务类型和输入结构的影响。
 
@@ -332,7 +332,7 @@ MemGPT 将模型可直接访问的上下文与外部记忆解耦，并通过显�
 
 原文独立存储，保留轻量引用
 
-逐行比较四种策略保留的内容，最后一行的 File Store 虚线表示从工作上下文中的引用回读外置原文。[上下文压缩、换出与恢复策略](images/ScreenShot_2026-12-10_101618_203@2x.png)
+逐行比较四种策略保留的内容，最后一行的 File Store 虚线表示从工作上下文中的引用回读外置原文。[上下文压缩、换出与恢复策略](images/context-strategy-comparison.png)
 
 正文需要解释这些策略之间真正的技术区别。
 
@@ -358,7 +358,7 @@ Latent Compression 仅作为模型级路线简要介绍，与软件层的文本�
 
 Anthropic 的上下文工程文章将按需加载与渐进式信息发现作为长程任务的重要实践。正文进一步采用 Progressive Disclosure，将知识访问组织为三个层次：
 
-默认加载轻量索引，按子任务加载工作上下文，需要核验时再读取完整原文和证据。[渐进式知识加载的三层工作集](images/ScreenShot_2026-12-10_101626_431@2x.png)
+默认加载轻量索引，按子任务加载工作上下文，需要核验时再读取完整原文和证据。[渐进式知识加载的三层工作集](images/progressive-context.png)
 
 这里不展开 Agent Skills 的发现协议、技能生成及技能演化，也不展开多 Agent 上下文通信。它们属于第四章后续内容。
 
@@ -392,7 +392,7 @@ Agent 的记忆架构可以归纳为五种逐步扩展的形态。
 
 跨会话纠错、巩固与分层组织
 
-上半图比较完整历史、摘要和外部检索，下半图沿用外部检索作为衔接，再展示控制器写入和 Dreaming 巩固。五种形态可以在同一系统中并存。正式排图可合并重叠的检索行。[记忆架构演进上半图](images/ScreenShot_2026-12-10_101640_137@2x.png) · [记忆架构演进下半图](images/ScreenShot_2026-12-10_101649_900@2x.png)
+上半图比较完整历史、摘要和外部检索，下半图沿用外部检索作为衔接，再展示控制器写入和 Dreaming 巩固。五种形态可以在同一系统中并存。正式排图可合并重叠的检索行。[记忆架构演进上半图](images/memory-evolution-1.png) · [记忆架构演进下半图](images/memory-evolution-2.png)
 
 这张图重点表现模型与外部存储之间的结构变化。
 
@@ -404,7 +404,7 @@ Agent 的记忆架构可以归纳为五种逐步扩展的形态。
 
 记忆系统至少需要解决五个基本操作：Write、Recall、Update、Consolidate 和 Forget。
 
-沿 Write 和 Recall 两条路径观察模型与 Memory Manager 的交互，再说明事件日志、记忆索引与知识图谱的分工，以及底部作用域、来源、版本、有效期和权限的约束。[LLMSys Memory Runtime](images/ScreenShot_2026-12-10_101700_718@2x.png)
+沿 Write 和 Recall 两条路径观察模型与 Memory Manager 的交互，再说明事件日志、记忆索引与知识图谱的分工，以及底部作用域、来源、版本、有效期和权限的约束。[LLMSys Memory Runtime](images/memory-runtime.png)
 
 Memory Manager 可以由模型通过工具调用控制，也可以由独立的小模型、规则引擎和后台处理任务共同实现，不一定需要额外部署自主 Agent。
 
@@ -494,7 +494,7 @@ Graphiti 将原始事件、实体事实和社区信息关联起来，并对事�
 
 接着回到 LLMSys 中的用户偏好案例。
 
-从全局英文偏好结束，跟踪内部中文与外部英文规则分别生效，再用本次任务的日文要求说明临时例外的作用域。[记忆版本、有效期与作用域](images/ScreenShot_2026-12-10_101713_849@2x.png)
+从全局英文偏好结束，跟踪内部中文与外部英文规则分别生效，再用本次任务的日文要求说明临时例外的作用域。[记忆版本、有效期与作用域](images/temporal-memory.png)
 
 需要明确四种不同的记忆更新方式：
 
@@ -513,7 +513,7 @@ Graphiti 将原始事件、实体事实和社区信息关联起来，并对事�
 
 对于持续观察环境的视觉 Agent 或机器人，记忆可以包含视觉事件、空间位置、历史动作和执行结果。
 
-由连续视觉帧进入事件检测，顺着三条分支区分原始观测片段、物体状态关系和历史动作结果，再跟踪这些记忆怎样被模型召回。[多模态事件、语义与轨迹记忆](images/ScreenShot_2026-12-10_101722_938@2x.png)
+由连续视觉帧进入事件检测，顺着三条分支区分原始观测片段、物体状态关系和历史动作结果，再跟踪这些记忆怎样被模型召回。[多模态事件、语义与轨迹记忆](images/multimodal-memory.png)
 
 以机器人寻找曾经观察过的工具为例：除了保存工具的位置描述，还需要保留原始视觉片段、观察时间和空间关系，以便在未来任务中重新核验。
 
@@ -673,11 +673,11 @@ Graphiti 将原始事件、实体事实和社区信息关联起来，并对事�
 
 Agent 的知识并不完全存储在模型参数中，而是由参数知识、外部知识、任务状态与长期记忆共同构成。知识检索负责定位外部证据，上下文工程负责选择和组织当前计算所需的信息，记忆系统则负责将历史交互与任务经验转化为可持续复用的知识。随着任务时间不断延长，Agent 逐渐从依赖单次模型推理的计算方式，发展为具有动态知识访问、有限工作集管理和跨会话记忆积累的系统。其优化目标也由单次生成质量扩展为知识质量、任务完成能力与长期计算成本之间的综合权衡。
 
-至此，4.2 已经建立了 Agent 的知识和记忆基础，下一节可以自然进入经验向可执行能力的转化，而不需要重新介绍记忆的基本读写机制。
+至此，4.2 已经建立了 Agent 的知识和记忆基础，下一节进入 4.3 Agent Harness，讨论工具、检查点、恢复和可观测性的运行时组织。
 
 ## 配图与来源
 
-正式正文优先使用已有截图对应的教学图、业界原图和可复现的实验图。相近图可以合并，例如 Standard RAG 与 Contextual Retrieval 组成对照图。截图内嵌的旧图号仅用于辨认素材，正文排版时按实际出现顺序编号。
+正式正文优先使用 Draw.io 绘制的教学图、业界原图和可复现的实验图。相近图可以合并，例如 Standard RAG 与 Contextual Retrieval 组成对照图。正文按配图的实际出现顺序编号。
 
 ### 业界原图
 
@@ -686,9 +686,10 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 | Standard RAG | 对照建索引与在线混合检索 | [Anthropic 原图](https://assets.claude.com/45603646e979c62349ce27744a940abf30200d57.png?w=2560) |
 | Contextual Retrieval | 比较补充 Chunk 背景前后的索引流程 | [Anthropic 架构图](https://www.anthropic.com/research/contextual-retrieval#introducing-contextual-retrieval) |
 | 混合检索实验 | 对比不同策略在同一评测中的失败率 | [Anthropic 原图](https://assets.claude.com/7f8d739e491fe6b3ba0e6a9c74e4083d760b88c9.png?w=2560) |
-| GraphRAG 知识索引 | 解释实体、关系、社区发现与摘要 | [Microsoft 官方架构](https://microsoft.github.io/graphrag/index/architecture/) |
+| GraphRAG 知识索引 | 解释实体、关系、社区发现与摘要 | [Microsoft 官方架构](https://microsoft.github.io/graphrag/index/architecture/) · [仓库 MIT 许可](https://github.com/microsoft/graphrag/blob/main/LICENSE) |
 | ColPali 模型架构 | 比较文本解析和视觉文档检索 | [论文 Figure 1](https://arxiv.org/html/2407.01449v6) · [原图](https://arxiv.org/html/2407.01449v6/images/final_architecture.png) |
-| Context Rot 实验 | 对照输入长度、任务条件与有效信息利用 | [Chroma 技术报告](https://www.trychroma.com/research/context-rot) |
+| Context Rot 干扰项实验 | arXiv 背景、Paul Graham 主题证据，比较零、一个与四个干扰项 | [Chroma 原实验](https://www.trychroma.com/research/context-rot#impact-of-distractors) · [原图](https://www.trychroma.com/img/context_rot/niah/distractors_num.png) |
+| BSC-Nav 空间记忆 | Landmark Memory、Cognitive Map 与 Working Memory | [Nature Communications Figure 1](https://www.nature.com/articles/s41467-026-74358-5/figures/1) · [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
 | MemGPT 分层记忆 | 说明主上下文与外部存储的交互 | [论文 Figure 3](https://arxiv.org/html/2310.08560#S2) |
 | Dreaming 分层记忆 | 说明会话之间如何整理日志、笔记和知识表示 | [Anthropic Figure 1 原图](https://assets.claude.com/a0bcfa203214d817d2b4261b7188aba8be6db5b2.png?w=2560) |
 | Dreaming Wiki 结构与计算预算 | 对照知识结构的变化与三组任务表现 | [Anthropic Figure 10 原图](https://assets.claude.com/1d2dbef8673a89b6e02f9f64672a7a39f50d3884.png?w=2560) |
@@ -696,7 +697,7 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 
 ### 教学图与实验图
 
-各技术小节已就地链接对应的本地截图。上下文增长、记忆成本摊销及质量—成本对照图由实验输出生成。Dense 与 MoE 主干优先复用 1.6 的既有模型图，自绘图聚焦知识上下文进入两个模型后的计算路径。正式取图时保留完整图例和来源，核对原图版本及转载许可。
+各技术小节已就地链接对应的 Draw.io 导出图。上下文增长、记忆成本摊销及质量—成本对照图由实验输出生成。Dense 与 MoE 主干优先复用 1.6 的既有模型图，自绘图聚焦知识上下文进入两个模型后的计算路径。正式取图时保留完整图例和来源，核对原图版本及转载许可。
 
 ## 正文实现与仿真交付要求
 
@@ -789,3 +790,12 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 | 第3章模型后训练          | 模型参数              |
 | 4.2 Agent Memory  | 外部知识和记忆表示         |
 | 第4章后续 Skill 与自我进化 | 可执行工作流程、技能与自主改进机制 |
+
+## 第二轮正文的补充依据
+
+- 主动检索图展示任务目标、候选、原文与持久引用依次进入和退出工作集。图稿按评审附件的四阶段布局保存为 [agentic-retrieval.drawio](images/agentic-retrieval.drawio)。[Claude Code 工具说明](https://code.claude.com/docs/en/tools-reference)
+- 上下文图保留附件的四行消息布局，分别对应原序列、工具结果清理、压缩和外部记忆。用占位表示工具返回被清理，存储读写和带路径回读由运行时管理。图稿见 [context-management.drawio](images/context-management.drawio)。[Claude Cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools) · [上下文编辑与缓存](https://platform.claude.com/docs/en/build-with-claude/context-editing)
+- 文件式工程例使用 Auto Memory 的入口加载和按需读主题文件机制，按评审附件保留 A 会话、写入、存储与 B 会话布局。偏好 diff、来源和版本是教学数据。图稿见 [memory-file-lifecycle.drawio](images/memory-file-lifecycle.drawio) 和 [memory-evolution.drawio](images/memory-evolution.drawio)。[Claude Code Memory](https://code.claude.com/docs/en/memory)
+- 官方 GraphRAG 工作流直接采用文档里的 Mermaid。ColPali 论文 v6 原图使用 CC0，MemGPT 论文 v2 原图使用 CC BY 4.0。BSC-Nav 完整原图使用原刊的 CC BY-NC-ND 4.0，原图同时注明其中人物剪影来自 SciDraw（CC BY 4.0）。Anthropic 与 Chroma 原图来源见上表及正文图注，原文未列出单图开放转载许可。
+- 联合仿真保留五条策略的逐轮 Token 记录，可从 [上下文实验](images/agent-lab.html#context) 下载 CSV。Dreaming 热力图按初始整理成本、单任务节省和维护成本计算，[摊销实验](images/agent-lab.html#amortize) 可修改参数。两个冻结参考模型与确定性检索、版本化记忆教学样例可用 [agent_experiment.py](images/agent_experiment.py) 复算，[原始结果](images/experiment-data.json) 含模型曲线与逐题轨迹。
+- 真实模型依据采用公开评测。LongMemEval 提供信息提取、跨会话推理、时间推理、知识更新和拒答五类能力。Chroma 在其筛选的 306 道题上比较了完整历史与人工筛选证据，供区分历史定位和证据推理的开销。 [LongMemEval](https://github.com/xiaowu0162/LongMemEval) · [Chroma 公开结果](https://www.trychroma.com/research/context-rot#longmemeval)

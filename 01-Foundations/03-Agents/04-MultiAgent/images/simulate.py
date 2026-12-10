@@ -1,5 +1,6 @@
 """Generate the chapter's deterministic system-model curves using Python 3."""
 import csv
+from copy import deepcopy
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -46,4 +47,14 @@ with (ROOT/"curves.csv").open("w", newline="") as file:
             add("polyline",points=" ".join(points),fill="none",stroke=color,**{"stroke-width":3})
             label(x0+j*110,y0-154,name,color)
 ET.ElementTree(svg).write(ROOT/"curves.svg", encoding="utf-8")
+
+for name, view in {
+    "scaling-errors": "0 0 900 290",
+    "model-cache": "0 290 450 290",
+    "topology-volume": "450 290 450 290",
+}.items():
+    panel = deepcopy(svg)
+    panel.set("viewBox", view)
+    ET.ElementTree(panel).write(ROOT/f"{name}.svg",encoding="utf-8")
+
 assert panels[2][3][1][1](32)==1.78125

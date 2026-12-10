@@ -98,42 +98,88 @@ function budget() {
     });
 }
 
-function contextTrace(turns, delta, window) {
-  const names = ["完整历史", "滑动窗口", "定期压缩", "按需加载"];
-  const series = names.map((name, i) => ({name, color: palette[i], data: [], cum: []}));
-  const totals = [0, 0, 0, 0];
+function contextTrace(turns, delta, window, stable, reuse) {
+  const names = ["完整历史", "滑动窗口", "定期压缩", "按需加载", "定期清理工具结果"];
+  const historyBase = 7000;
+  const summary = 2000;
+  const stub = Math.min(delta, 250);
+  const rows = names.map(() => []);
   for (let turn = 1; turn <= turns; turn++) {
-    const h = turn - 1, previouslyCompacted = h >= window;
-    const values = [7000 + h * delta, 7000 + Math.min(h, window) * delta,
-      7000 + (previouslyCompacted ? 2000 + (h % window) * delta : h * delta), 8000];
-    const summarize = h >= window && h % window === 0
-      ? 7000 + window * delta + (h > window ? 2000 : 0) + 2000 : 0;
-    for (let i = 0; i < series.length; i++) {
-      series[i].data.push([turn, values[i]]);
-      totals[i] += values[i] + (i === 2 ? summarize : 0);
-      series[i].cum.push([turn, totals[i]]);
+    const h = turn - 1;
+    const cycles = Math.floor(h / window), recent = h % window;
+    const checkpoint = h > 0 && recent === 0;
+    const compact = checkpoint ? historyBase + window * delta + summary * (cycles > 1 ? 2 : 1) : 0;
+    const logical = [
+      historyBase + h * delta,
+      historyBase + Math.min(h, window) * delta,
+      historyBase + (cycles ? summary + recent * delta : h * delta),
+      8000,
+      historyBase + cycles * window * stub + recent * delta,
+    ];
+    const rewritten = [false, h > window, checkpoint, true, checkpoint];
+    for (let i = 0; i < names.length; i++) {
+      const prev = rows[i].at(-1);
+      const reusable = rewritten[i] ? stable : Math.min(prev?.logical ?? 0, logical[i]);
+      const cached = prev ? Math.floor(reusable * reuse / 100) : 0;
+      const uncached = logical[i] - cached;
+      const compaction = i === 2 ? compact : 0;
+      // The trace excludes the retrieval encoder and reranker; the compactor is booked separately.
+      const auxiliary = compaction;
+      rows[i].push({turn, logical:logical[i], cached, uncached, compaction, auxiliary,
+        cumulative:(prev?.cumulative ?? 0) + uncached + auxiliary});
     }
   }
-  return series;
+  return names.map((name, i) => ({name, color:palette[i], rows:rows[i]}));
+}
+
+function prefixComparison(before, after, hitBefore, hitAfter) {
+  const summarize = (logical, rate) => {
+    const cached = Math.floor(logical * rate / 100);
+    return {logical, cached, uncached:logical-cached};
+  };
+  return [summarize(before, hitBefore), summarize(after, hitAfter)];
 }
 
 function context() {
-  build("Agent 上下文管理仿真",
+  build("上下文与缓存联合仿真",
     slider("turns", "任务执行轮数", 8, 120, 1, 80) +
     slider("delta", "每轮新增历史", 500, 6000, 500, 2500) +
-    slider("window", "压缩周期 / 历史窗口", 2, 16, 1, 6),
-    "64K 窗口扣除 8K 输出预留后，虚线以上为超窗需求。累计曲线包含摘要调用输入和输出，不计缓存或检索计算。",
+    slider("window", "压缩 / 清理周期", 2, 16, 1, 6) +
+    slider("stable", "改写后可复用的固定前缀", 0, 7000, 500, 0) +
+    slider("reuse", "相同前缀的缓存保留率", 0, 100, 5, 100) +
+    slider("before", "对照：原输入", 1000, 56000, 1000, 50000) +
+    slider("after", "对照：编辑后输入", 1000, 56000, 1000, 20000) +
+    slider("hit-before", "对照：原前缀命中率", 0, 100, 5, 90) +
+    slider("hit-after", "对照：新前缀命中率", 0, 100, 5, 0) +
+    '<label>查看策略<select id="strategy"><option value="0">完整历史</option><option value="1">滑动窗口</option><option value="2" selected>定期压缩</option><option value="3">按需加载</option><option value="4">定期清理工具结果</option></select></label>',
+    "超出 56K 的逻辑输入为理论需求。假设内容相同的前缀按所选比例驻留，改写轮仅复用指定的固定前缀，后续轮次从新的前缀继续。清理模型把旧工具结果换成每轮 250 Token 的占位。摘要输入与输出按冷启动估算，检索和 I/O 未计入。",
     () => {
       const turns = input("turns"), delta = input("delta", k), window = input("window");
-      const series = contextTrace(turns, delta, window);
-      series.push({name:"56K 输入上限", color: palette[6], dashed:true, data:[[1,56000],[turns,56000]]});
-      const opts = {xName: "调用轮次", xTicks: [[1,"1"], [Math.floor(turns/2), fmt(Math.floor(turns/2))], [turns, fmt(turns)]]};
-      const cumulative = series.slice(0,4).map(s => ({...s, data:s.cum}));
-      el("results").innerHTML = legend(series) + `<div class="panel"><div><h2>单次输入（Token）</h2>
-        ${plot("单次模型调用的上下文长度", series, {...opts, yFormat:k})}</div>
-        <div><h2>累计处理量（Token）</h2>
-        ${plot("累计 Token 处理量", cumulative, {...opts,yFormat:m})}</div></div>`
-        + table(["策略", "最后一轮", "累计量"], series.slice(0,4).map(s => [s.name,k(s.data.at(-1)[1]),m(s.cum.at(-1)[1])]));
+      const stable = input("stable", k), reuse = input("reuse", x=>x+"%");
+      const trace = contextTrace(turns, delta, window, stable, reuse);
+      const [old, edited] = prefixComparison(input("before", k), input("after", k),
+        input("hit-before", x=>x+"%"), input("hit-after", x=>x+"%"));
+      const opts = {xName:"调用轮次", xTicks:[[1,"1"],[Math.floor(turns/2),fmt(Math.floor(turns/2))],[turns,fmt(turns)]]};
+      const makeSeries = (item, key) => ({name:item.name,color:item.color,data:item.rows.map(r=>[r.turn,r[key]])});
+      const selected = trace[Number(el("strategy").value)];
+      const logical = trace.map(s=>makeSeries(s,"logical"));
+      logical.push({name:"56K 输入上限",color:palette[6],dashed:true,data:[[1,56000],[turns,56000]]});
+      const selectedSeries = [["逻辑输入","logical"],["新算输入","uncached"],["压缩额外 Token","compaction"]]
+        .map(([name,key],i)=>makeSeries({...selected,name,color:palette[i]},key));
+      const columns = ["logical","cached","uncached","compaction","auxiliary","cumulative"];
+      const csv = [
+        "strategy,turn,logical_input_tokens,cached_prefix_tokens,uncached_input_tokens,compaction_tokens,auxiliary_model_tokens,cumulative_tokens,history_increment,edit_interval,stable_prefix,reuse_percent",
+        ...trace.flatMap(s=>s.rows.map(r=>[s.name,r.turn,...columns.map(key=>r[key]),delta,window,stable,reuse].join(","))),
+      ].join("\n");
+      el("results").innerHTML = "<h2>单轮编辑对照</h2>"
+        + table(["状态","逻辑输入","缓存前缀","新算输入"], [old,edited].map((r,i)=>[i?"编辑后":"编辑前",k(r.logical),k(r.cached),k(r.uncached)]))
+        + readouts([["逻辑输入变化",fmt((edited.logical / old.logical-1)*100)+"%"],["新算输入差额",k(edited.uncached-old.uncached)]])
+        + "<h2>任务轨迹</h2>" + legend(logical)
+        + plot("各策略逻辑输入",logical,{...opts,yFormat:k})
+        + legend(selectedSeries) + plot("所选策略的单轮 Token",selectedSeries,{...opts,yFormat:k})
+        + plot("累计新算与辅助调用",trace.map(s=>makeSeries(s,"cumulative")),{...opts,yFormat:m})
+        + table(["策略（末轮）","逻辑","缓存","新算","压缩","辅助总计","任务累计"],trace.map(s=>[s.name,...columns.map(key=>k(s.rows.at(-1)[key]))]))
+        + `<p><a download="agent-context-trace.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent("\ufeff" + csv)}">下载完整逐轮数据（CSV）</a></p>`;
     });
 }
 
@@ -183,11 +229,28 @@ function models(data) {
     });
 }
 
+function netSaving(jobs, saving, maintenance, oneOff) {
+  return jobs * (saving - maintenance) - oneOff;
+}
+
+function savingHeatmap(maxJobs, maintenance, oneOff, selectedSaving) {
+  const jobs = Array.from({length: 5}, (_, i) => Math.round(maxJobs * (i + 1) / 5));
+  const savings = [...new Set([0, 10000, 20000, 30000, 40000, 50000, selectedSaving])].sort((a,b)=>b-a);
+  const limit = Math.max(1, ...savings.flatMap(s=>jobs.map(n=>Math.abs(netSaving(n,s,maintenance,oneOff)))));
+  return table(["每次节省 / 任务数", ...jobs.map(n=>fmt(n,0))], savings.map(s=>
+    [k(s), ...jobs.map(n=>{
+      const value = netSaving(n,s,maintenance,oneOff);
+      const color = value > 0 ? "46,131,102" : "175,100,57";
+      const opacity = Math.abs(value) / limit * 0.38;
+      return '<span class="heat-cell" style="background:rgba('+color+','+opacity+')">'+(value>0?"+":"")+m(value)+'</span>';
+    })]));
+}
+
 function amortize() {
   build("Dreaming 计算成本摊销实验",
     slider("one-off","一次整理成本",0,5000000,100000,2000000) +
     slider("saving","每任务节省",0,50000,1000,20000) +
-    slider("maintenance","日常维护摊到每任务",0,25000,1000,0) +
+    slider("maintenance","日常维护摊到每任务",0,25000,1000,5000) +
     slider("jobs","复用任务数",10,500,10,200),
     "单位是等效 Token。直接检索每次固定 50K。模型假定两条路径的任务质量相同。",
     () => {
@@ -200,8 +263,10 @@ function amortize() {
       ];
       const marks = Number.isFinite(threshold) ? [{x:threshold,label:"成本平衡"}] : [];
       el("results").innerHTML = readouts([["平衡点",Number.isFinite(threshold) ? fmt(threshold,0)+" 次任务" : "无平衡点"],
-        ["当前复用净节省",m(jobs*net-oneOff)+" 等效 Token"]]) + legend(series) +
-        plot("直接检索与整理后复用的累计成本",series,{xName:"任务次数",xTicks:[[0,"0"],[jobs/2,fmt(jobs/2)],[jobs,fmt(jobs)]],yFormat:m,marks});
+        ["当前复用净节省",m(netSaving(jobs,saving,maintenance,oneOff))+" 等效 Token"]]) + legend(series) +
+        plot("直接检索与整理后复用的累计成本",series,{xName:"任务次数",xTicks:[[0,"0"],[jobs/2,fmt(jobs/2)],[jobs,fmt(jobs)]],yFormat:m,marks})
+        + "<h2>累计净收益（M 等效 Token）</h2><p>横向为复用次数，纵向为单任务节省量。绿色表示净节省，橙色表示净支出。</p>"
+        + savingHeatmap(jobs,maintenance,oneOff,saving);
     });
 }
 

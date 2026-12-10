@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="Electron">
   <diagram name="agent-state-lifecycle" id="agent-state-lifecycle">
     <mxGraphModel dx="1648" dy="1247" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1518" pageHeight="1242" background="#ffffff" math="1" shadow="0">
@@ -126,10 +127,10 @@
         <mxCell id="37" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=30;fontColor=#334155;fillColor=#f1ddca;strokeColor=#b77821;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=22;" value="" vertex="1">
           <mxGeometry height="73" width="956" x="474" y="626" as="geometry" />
         </mxCell>
-        <mxCell id="38" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=30;fontColor=#334155;fillColor=#d3d8e0;strokeColor=#64748b;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=22;" value="" vertex="1">
+        <mxCell id="38" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=30;fontColor=#334155;fillColor=#d3d8e0;strokeColor=#64748b;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=22;fontSize=24;" value="产生事件 · 写入日志 A" vertex="1">
           <mxGeometry height="72" width="334" x="474" y="759" as="geometry" />
         </mxCell>
-        <mxCell id="39" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=30;fontColor=#334155;fillColor=#d3d8e0;strokeColor=#64748b;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=22;" value="" vertex="1">
+        <mxCell id="39" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=30;fontColor=#334155;fillColor=#d3d8e0;strokeColor=#64748b;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=22;fontSize=24;" value="产生事件 · 写入日志 B" vertex="1">
           <mxGeometry height="72" width="476" x="954" y="759" as="geometry" />
         </mxCell>
         <mxCell id="40" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=30;fontColor=#116d68;fillColor=#cbe5e1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=22;" value="&lt;span style=&quot;font-size: 30px; color: rgb(17, 109, 104); font-weight: 400;&quot;&gt;Cross-session Memory&lt;/span&gt;" vertex="1">
@@ -177,7 +178,7 @@
             <mxPoint x="1475" y="328" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-      </root>
+      <mxCell id="retained" value="已写入的日志跨暂停保留，恢复后可回读 →" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Helvetica;fontSize=20;fontColor=#26394d;strokeWidth=2;fillColor=#fafbfd;strokeColor=#8494a7;"><mxGeometry x="475" y="837" width="955" height="32" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

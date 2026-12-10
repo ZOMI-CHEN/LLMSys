@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="agentic-retrieval" id="agentic-retrieval">
+    <mxGraphModel page="1" pageWidth="810" pageHeight="785" grid="0" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="&lt;b&gt;Fixed RAG&lt;/b&gt;" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="13" y="10" width="780" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="Query" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="25.0" y="58" width="238.33333333333334" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="263.33333333333337" y="94" as="sourcePoint" />
+            <mxPoint x="278.33333333333337" y="94" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" value="Retrieve" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="278.33333333333337" y="58" width="238.33333333333334" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="516.6666666666667" y="94" as="sourcePoint" />
+            <mxPoint x="531.6666666666667" y="94" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" parent="1" value="Generate" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="531.6666666666667" y="58" width="238.33333333333334" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="预先确定检索流程" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="13" y="218" width="780" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#d7dde1;dashed=0;endArrow=none;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="13" y="252" as="sourcePoint" />
+            <mxPoint x="794" y="252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" parent="1" value="&lt;b&gt;Multi-hop Retrieval&lt;/b&gt;" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="13" y="265" width="780" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="Query" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="25.0" y="313" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200.0" y="349" as="sourcePoint" />
+            <mxPoint x="215.0" y="349" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" parent="1" value="Retrieve" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="215.0" y="313" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390.0" y="349" as="sourcePoint" />
+            <mxPoint x="405.0" y="349" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" parent="1" value="New Query" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="405.0" y="313" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580.0" y="349" as="sourcePoint" />
+            <mxPoint x="595.0" y="349" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" parent="1" value="Retrieve" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="595.0" y="313" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" value="中间证据驱动后续查询" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="13" y="473" width="780" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#d7dde1;dashed=0;endArrow=none;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="13" y="507" as="sourcePoint" />
+            <mxPoint x="794" y="507" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" parent="1" value="&lt;b&gt;Agentic Retrieval&lt;/b&gt;" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="13" y="520" width="780" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" value="Task State" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="25.0" y="568" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200.0" y="604" as="sourcePoint" />
+            <mxPoint x="215.0" y="604" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" parent="1" value="Decide" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#f4e9cf;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="215.0" y="568" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390.0" y="604" as="sourcePoint" />
+            <mxPoint x="405.0" y="604" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" parent="1" value="Search / Read" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="405.0" y="568" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="580.0" y="604" as="sourcePoint" />
+            <mxPoint x="595.0" y="604" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" parent="1" value="Observe" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="595.0" y="568" width="175.0" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#64987e;dashed=1;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="683.0" y="638" as="sourcePoint" />
+            <mxPoint x="113.0" y="638" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="683.0" y="683" />
+              <mxPoint x="113.0" y="683" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" parent="1" value="Observation-driven Feedback" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#416355;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" vertex="1">
+          <mxGeometry x="25" y="689" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" value="任务状态决定检索时机、来源与粒度" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=left;" vertex="1">
+          <mxGeometry x="13" y="728" width="780" height="27" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

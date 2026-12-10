@@ -263,56 +263,56 @@
     {
       "name": "Assemble context",
       "kind": "harness",
-      "start_ns": 1708,
-      "end_ns": 4458
+      "start_ns": 2000,
+      "end_ns": 4833
     },
     {
       "name": "Fixture decision",
       "kind": "policy",
-      "start_ns": 72417,
-      "end_ns": 76625
+      "start_ns": 66042,
+      "end_ns": 70167
     },
     {
       "name": "read_page",
       "kind": "tool",
-      "start_ns": 86292,
-      "end_ns": 95625
+      "start_ns": 79667,
+      "end_ns": 88125
     },
     {
       "name": "Assemble context",
       "kind": "harness",
-      "start_ns": 99292,
-      "end_ns": 100167
+      "start_ns": 91500,
+      "end_ns": 92375
     },
     {
       "name": "Fixture decision",
       "kind": "policy",
-      "start_ns": 177917,
-      "end_ns": 186417
+      "start_ns": 155333,
+      "end_ns": 161500
     },
     {
       "name": "search_report",
       "kind": "tool",
-      "start_ns": 199750,
-      "end_ns": 204667
+      "start_ns": 171292,
+      "end_ns": 174750
     },
     {
       "name": "Assemble context",
       "kind": "harness",
-      "start_ns": 210625,
-      "end_ns": 211333
+      "start_ns": 178750,
+      "end_ns": 179292
     },
     {
       "name": "Fixture decision",
       "kind": "policy",
-      "start_ns": 295375,
-      "end_ns": 300083
+      "start_ns": 263167,
+      "end_ns": 267958
     },
     {
       "name": "Independent check",
       "kind": "verify",
-      "start_ns": 312500,
-      "end_ns": 313542
+      "start_ns": 279333,
+      "end_ns": 280167
     }
   ]
 }

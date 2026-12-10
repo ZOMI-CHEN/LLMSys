@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="Electron">
   <diagram name="agent-reference-architecture" id="agent-reference-architecture">
     <mxGraphModel dx="2077" dy="1268" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1568" pageHeight="1284" background="#ffffff" math="1" shadow="0">
@@ -13,10 +14,10 @@
         <mxCell id="W3jcc5UVGHWzR_A50d1n-30" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;curved=0;strokeColor=#666666;strokeWidth=4;" target="10">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="4" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(14, 117, 109); font-weight: 700;&quot;&gt;Instructions&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Goal / Skills&lt;/span&gt;" vertex="1">
+        <mxCell id="4" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size:29px&quot;&gt;&lt;b&gt;Instructions · Goal&lt;/b&gt;&lt;br&gt;Skills / Tool schemas&lt;/span&gt;" vertex="1">
           <mxGeometry height="135" width="380" x="106" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(14, 117, 109); font-weight: 700;&quot;&gt;Memory&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Experience&lt;/span&gt;" vertex="1">
+        <mxCell id="5" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size:29px&quot;&gt;&lt;b&gt;Knowledge · Memory&lt;/b&gt;&lt;br&gt;Retrieved evidence / Prior decisions&lt;/span&gt;" vertex="1">
           <mxGeometry height="135" width="430" x="556" y="130" as="geometry" />
         </mxCell>
         <mxCell id="W3jcc5UVGHWzR_A50d1n-29" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;curved=0;strokeColor=#666666;strokeWidth=4;" target="10">
@@ -30,13 +31,7 @@
         <mxCell id="6" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(14, 117, 109); font-weight: 700;&quot;&gt;Session&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Task State&lt;/span&gt;" vertex="1">
           <mxGeometry height="135" width="380" x="1060" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="9" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#666666;strokeWidth=4;endArrow=block;endFill=1;endSize=12;fontSize=29;">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="773" y="265" as="sourcePoint" />
-            <mxPoint x="773" y="350" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="10" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(14, 117, 109); font-weight: 700;&quot;&gt;Context&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Build / Retrieve&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Compact&lt;/span&gt;" vertex="1">
+        <mxCell id="10" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size:29px&quot;&gt;&lt;b&gt;Context Builder&lt;/b&gt;&lt;br&gt;Select / Order / Compact&lt;/span&gt;" vertex="1">
           <mxGeometry height="201" width="380" x="106" y="360" as="geometry" />
         </mxCell>
         <mxCell id="11" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#2048ce;fillColor=#ecf2fe;strokeColor=#245ce6;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(32, 72, 206); font-weight: 700;&quot;&gt;Model Inference&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Dense / MoE&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Reason / Plan&lt;/span&gt;" vertex="1">
@@ -94,18 +89,8 @@
         <mxCell id="20" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#9c6618;fillColor=#fbf3e5;strokeColor=#b77821;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(156, 102, 24); font-weight: 700;&quot;&gt;Environment&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 25px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;GUI / Models&lt;/span&gt;" vertex="1">
           <mxGeometry height="149" width="380" x="1060" y="681" as="geometry" />
         </mxCell>
-        <mxCell id="24" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(14, 117, 109); font-weight: 700;&quot;&gt;Observation / Verification&lt;/span&gt;" vertex="1">
+        <mxCell id="24" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#0e756d;fillColor=#e9f4f1;strokeColor=#0b9589;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size:29px&quot;&gt;&lt;b&gt;Observation · Verification&lt;/b&gt;&lt;br&gt;Update task state or accept result&lt;/span&gt;" vertex="1">
           <mxGeometry height="122" width="793" x="375" y="914" as="geometry" />
-        </mxCell>
-        <mxCell id="25" edge="1" parent="1" style="html=1;rounded=1;strokeColor=#0b9589;strokeWidth=6;endArrow=block;endFill=1;endSize=12;fontSize=29;edgeStyle=orthogonalEdgeStyle;curved=0;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="30" y="973" />
-              <mxPoint x="30" y="198" />
-            </Array>
-            <mxPoint x="376" y="973" as="sourcePoint" />
-            <mxPoint x="102" y="198" as="targetPoint" />
-          </mxGeometry>
         </mxCell>
         <mxCell id="26" edge="1" parent="1" style="html=1;rounded=1;strokeColor=#0b9589;strokeWidth=6;endArrow=block;endFill=1;endSize=12;fontSize=29;edgeStyle=orthogonalEdgeStyle;curved=0;">
           <mxGeometry relative="1" as="geometry">
@@ -123,10 +108,10 @@
             <mxPoint x="772" y="1094" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="28" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#334155;fillColor=#f5f7fa;strokeColor=#94a3b8;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size: 29px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Result / Artifact / Next Iteration&lt;/span&gt;" vertex="1">
+        <mxCell id="28" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=29;fontColor=#334155;fillColor=#f5f7fa;strokeColor=#94a3b8;strokeWidth=4;rounded=1;absoluteArcSize=1;arcSize=28;" value="&lt;span style=&quot;font-size:29px&quot;&gt;Accepted → Deliver and stop&lt;/span&gt;" vertex="1">
           <mxGeometry height="84" width="793" x="374.5" y="1099" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="memory" edge="1" parent="1" style="rounded=0;strokeColor=#577283;strokeWidth=2;endArrow=block;endFill=1;"><mxGeometry relative="1" as="geometry"><mxPoint x="700" y="265" as="sourcePoint" /><mxPoint x="425" y="360" as="targetPoint" /><Array as="points"><mxPoint x="700" y="331" /><mxPoint x="425" y="331" /></Array></mxGeometry></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>
