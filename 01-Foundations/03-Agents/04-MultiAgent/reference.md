@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 4.4 Multi-Agent 协同
+# 4.4 多 Agent 协作
 
 **大纲范围**　多 Agent 架构与组织、任务分工与动态委派、协同推理与决策、Agent 通信与协议、动态协作与组织演进、Multi-Agent Scaling 与能力边界。
 
@@ -107,7 +107,7 @@
 
 建议以 Anthropic Claude Research 的公开工程实践切入。用户提出一个复杂研究任务后，主 Agent 不再独自完成全部搜索、分析与验证，而是动态分配给多个子 Agent 并行处理，再根据结果继续补充研究或生成最终报告。
 
-[How Anthropic Built a Multi-Agent Research System](https://images.openai.com/static-rsc-4/b-gI7P7Qb7fnUI9f3V55HkQPyDa7gujDKImydPf9Iycb4cwOJUeFB0Gr7_Ue9tV2lRP1iqlbIFqabfmyYAMPzQ8s2k4vH1SkmyUl8zhKEmrOESGCN6Umz8tgitzTF6OfbLWLziiHP75JLeZAwSR4EomJB58fJPH7qK1DCMbMEi4?purpose=inline)
+[How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system)
 
 (a) Anthropic Claude Research
 
@@ -129,10 +129,10 @@ Fig 4.5-01：业界 Multi-Agent 产品与工程实践，四张同类图片合并
 
 | 分图  | 官方来源                                                                                                                    |
 | --- | ----------------------------------------------------------------------------------------------------------------------- |
-| (a) | [Anthropic Multi-Agent Research](https://www.anthropic.com/research/multi-agent-research-system?utm_source=chatgpt.com) |
-| (b) | [OpenAI Codex](https://openai.com/codex/?utm_source=chatgpt.com)                                                        |
-| (c) | [Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams?utm_source=chatgpt.com)                           |
-| (d) | [DeerFlow GitHub](https://github.com/bytedance/deer-flow?utm_source=chatgpt.com)                                        |
+| (a) | [Anthropic Multi-Agent Research](https://www.anthropic.com/research/multi-agent-research-system) |
+| (b) | [OpenAI Codex](https://openai.com/codex/)                                                        |
+| (c) | [Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams)                           |
+| (d) | [DeerFlow GitHub](https://github.com/bytedance/deer-flow)                                        |
 
 开篇不介绍每个产品的全部功能，只引出三个核心问题：多个 Agent 的能力来自哪里、Agent 之间怎样协作、协作又需要付出什么计算成本。
 
@@ -230,11 +230,11 @@ while not graph.finished():    for task in graph.ready_tasks():        agent = s
 
 ### **技术依据及参考资料**
 
-- [Anthropic — Building Effective Agents](https://www.anthropic.com/research/building-effective-agents?utm_source=chatgpt.com)：组织模式与自主执行。
-- [Anthropic — Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system?utm_source=chatgpt.com)：真实的 Orchestrator–Worker 系统。
+- [Anthropic — Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)：组织模式与自主执行。
+- [Anthropic — Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system)：真实的 Orchestrator–Worker 系统。
 - Google — Agentic AI Design Patterns：组织与执行模式原图。
-- [AutoGen](https://arxiv.org/abs/2308.08155?utm_source=chatgpt.com)：消息驱动与可编程 Agent。
-- [MetaGPT](https://arxiv.org/abs/2308.00352?utm_source=chatgpt.com)：SOP 与结构化协作。
+- [AutoGen](https://arxiv.org/abs/2308.08155)：消息驱动与可编程 Agent。
+- [MetaGPT](https://arxiv.org/abs/2308.00352)：SOP 与结构化协作。
 
 ### **仿真要求**
 
@@ -329,15 +329,15 @@ Fig 4.5-08：两类任务委派与控制权转移机制。复用前序版本。
 
 Fig 4.5-09：实际 Multi-Agent 系统的角色分工与子 Agent 执行结构。
 
-图片来源：[Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams?utm_source=chatgpt.com)、[DeerFlow Architecture](https://github.com/bytedance/deer-flow/blob/main/docs/ARCHITECTURE.md?utm_source=chatgpt.com)。
+图片来源：[Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams)、[DeerFlow Architecture](https://github.com/bytedance/deer-flow/blob/main/docs/ARCHITECTURE.md)。
 
 ### **技术依据及参考资料**
 
 - OpenAI — Agent orchestration：Agents-as-Tools、Handoff 与代码编排。
 - OpenAI — Agents SDK：Agent 定义与运行时接口。
-- [Anthropic — Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system?utm_source=chatgpt.com)：动态委派与子任务描述。
-- [DeerFlow](https://github.com/bytedance/deer-flow?utm_source=chatgpt.com)：源码级任务分工及 Subagent 执行。
-- [MetaGPT](https://arxiv.org/abs/2308.00352?utm_source=chatgpt.com)：角色专业化与结构化交付。
+- [Anthropic — Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system)：动态委派与子任务描述。
+- [DeerFlow](https://github.com/bytedance/deer-flow)：源码级任务分工及 Subagent 执行。
+- [MetaGPT](https://arxiv.org/abs/2308.00352)：角色专业化与结构化交付。
 
 ### **仿真要求**
 
@@ -411,7 +411,7 @@ Fig 4.5-10：四种基础协同推理机制。完整复用 V3 的优秀组图。
 
 [추론, 계획 및 도구 사용을 위한 AI 에이전트 구조에 대한 서베이 논문 - 읽을거리&정보공유 - PyTorchKR](https://images.openai.com/static-rsc-4/5l1ZbZr0haLhwoCO72gQiBjBAQY6BgQA8xnvsXCqfUVjHHqVUdWxwc9fk0tZmOY5c8cGHFzYpRLM9CO1ODANZvEpems3t3m2eK6gtG5kIExiiwKhMJXKoLD1tHn5JmD-KZz_C1pwZId-sqLmgYywmSEEdY1qcgw3ZXXGGOAqQyw?purpose=inline)
 
-[discuss.pytorch.kr](https://discuss.pytorch.kr/t/ai/4327?utm_source=chatgpt.com)
+[discuss.pytorch.kr](https://discuss.pytorch.kr/t/ai/4327)
 
 (c) DyLAN：动态参与与提前终止
 
@@ -419,9 +419,9 @@ Fig 4.5-11：三种代表性协同推理算法的论文原图组图。
 
 | 分图  | 原始技术来源                                                                               |
 | --- | ------------------------------------------------------------------------------------ |
-| (a) | [Multiagent Debate](https://arxiv.org/abs/2305.14325?utm_source=chatgpt.com)         |
-| (b) | [Mixture-of-Agents](https://arxiv.org/abs/2406.04692?utm_source=chatgpt.com)         |
-| (c) | [Dynamic LLM-Agent Network](https://arxiv.org/abs/2310.02170?utm_source=chatgpt.com) |
+| (a) | [Multiagent Debate](https://arxiv.org/abs/2305.14325)         |
+| (b) | [Mixture-of-Agents](https://arxiv.org/abs/2406.04692)         |
+| (c) | [Dynamic LLM-Agent Network](https://arxiv.org/abs/2310.02170) |
 
 Fig 4.5-10 建立统一技术认知，Fig 4.5-11 说明这些机制在实际研究中如何实现。
 
@@ -441,11 +441,11 @@ Fig 4.5-12：多模态 Agent 的协商、仲裁与提交机制。复用 V1 原�
 
 [マゼンティック エージェント オーケストレーション | Microsoft Learn](https://images.openai.com/static-rsc-4/3XHrYfE-0Wz762O7QSTKSeS5Ot5aKdcF8xL3s2ffUXwXsEOpHXn3OTD-al-sf95nQMihHCVBSPxi4KJndosNEYVTNIxAzYTmIi-BOFmphXmNqVKvbGgHA4pSTD2JqZByBOBxzCuhE-gYo3P8Cspb7bD0BVQM2rGo049iewh5qnk?purpose=inline)
 
-[learn.microsoft.com](https://learn.microsoft.com/ja-jp/semantic-kernel/frameworks/agent/agent-orchestration/magentic?utm_source=chatgpt.com)
+[learn.microsoft.com](https://learn.microsoft.com/ja-jp/semantic-kernel/frameworks/agent/agent-orchestration/magentic)
 
 Fig 4.5-13：Microsoft Magentic-One 的任务状态管理与双层协调循环。
 
-**原始图片链接：** [Magentic-One 技术报告，第 5 页 Figure 2](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf?utm_source=chatgpt.com#page=5)
+**原始图片链接：** [Magentic-One 技术报告，第 5 页 Figure 2](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5)
 
 这张原图值得完整保留，不需要重新绘制。它提供了非常具体的 Task Ledger 和 Progress Ledger 实现，包括计划、任务完成判断、停滞检测、执行者选择以及下一步指令。
 
@@ -467,12 +467,12 @@ while not task.completed():    progress = evaluate_progress(task.state)    if pr
 
 | 参考资料                                                                                                                                                                       | 支撑的技术原理                 |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| [Self-Consistency](https://arxiv.org/abs/2203.11171?utm_source=chatgpt.com)                                                                                                | 独立生成与结果聚合基线             |
-| [Multiagent Debate](https://arxiv.org/abs/2305.14325?utm_source=chatgpt.com)                                                                                               | 多轮交叉反馈                  |
-| [Should We Be Going MAD?](https://proceedings.mlr.press/v235/smit24a.html?utm_source=chatgpt.com)                                                                          | Debate 的收益与局限           |
-| [Mixture-of-Agents](https://arxiv.org/abs/2406.04692?utm_source=chatgpt.com)                                                                                               | 层次化信息融合                 |
-| [DyLAN](https://arxiv.org/abs/2310.02170?utm_source=chatgpt.com)                                                                                                           | 动态参与和提前终止               |
-| [Microsoft Magentic-One](https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/?utm_source=chatgpt.com) | 实际协调与状态管理               |
+| [Self-Consistency](https://arxiv.org/abs/2203.11171)                                                                                                | 独立生成与结果聚合基线             |
+| [Multiagent Debate](https://arxiv.org/abs/2305.14325)                                                                                               | 多轮交叉反馈                  |
+| [Should We Be Going MAD?](https://proceedings.mlr.press/v235/smit24a.html)                                                                          | Debate 的收益与局限           |
+| [Mixture-of-Agents](https://arxiv.org/abs/2406.04692)                                                                                               | 层次化信息融合                 |
+| [DyLAN](https://arxiv.org/abs/2310.02170)                                                                                                           | 动态参与和提前终止               |
+| [Microsoft Magentic-One](https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/) | 实际协调与状态管理               |
 | Google Agentic Design Patterns                                                                                                                                             | Generator–Critic、迭代修正机制 |
 
 ### **仿真要求**
@@ -530,7 +530,7 @@ MCP 的核心不是提供更多工具，而是建立模型应用与外部能力�
 
 [M06 工具系统、MCP 与 Skills – 李文周的个人站点](https://images.openai.com/static-rsc-4/rD2DZBC3HjBmXFS6Y5bIP2GaWi2yAiZ-4auvPIlKl7eUOx4C40YQ6mUQU3tcWAadGKi1uFC6GGDTD23oK3TkcOcWe-uQS1odc3z03wDv0wNva0LwW7Fpw1igsoHwTltp2e4afdmlT6jEC6YXJyAvfu-m0O63pxZity9PQeAh3pU?purpose=inline)
 
-[liwenzhou.com](https://liwenzhou.com/courses/ai-agent/06-tools-mcp-skills/?utm_source=chatgpt.com)
+[liwenzhou.com](https://liwenzhou.com/courses/ai-agent/06-tools-mcp-skills/)
 
 Fig 4.5-16：MCP 官方 Host–Client–Server 架构。
 
@@ -587,11 +587,11 @@ Fig 4.5-17：A2A 官方协议对象与任务生命周期组图。
 
 **原始资料：**
 
-[A2A — Key Concepts](https://a2a-protocol.org/latest/topics/key-concepts/?utm_source=chatgpt.com)
+[A2A — Key Concepts](https://a2a-protocol.org/latest/topics/key-concepts/)
 
-[A2A — Life of a Task](https://a2a-protocol.org/latest/topics/life-of-a-task/?utm_source=chatgpt.com)
+[A2A — Life of a Task](https://a2a-protocol.org/latest/topics/life-of-a-task/)
 
-[A2A — Specification](https://a2a-protocol.org/latest/specification/?utm_source=chatgpt.com)
+[A2A — Specification](https://a2a-protocol.org/latest/specification/)
 
 完整保留 V2 的 A2A 交互时序图。
 
@@ -626,13 +626,13 @@ Fig 4.5-19：从协议通信原理到异构多模态系统的完整实现。
 
 结合 Google 官方云端架构，再展示真正的跨系统部署方式。
 
-[Build a Multi-Agent Creative Studio with Google's Agent Stack: ADK, A2A, MCP on Cloud Run & Agent Runtime  |  Google Codelabs](https://images.openai.com/static-rsc-4/Z2011OnszR9ioJQvhL1sOaaKfRtzauGn5QfitBOukb4P4WrzWknp3wNiYzgJkTFT5KxA1GQknqTIJwfLF3V_foaftzVaNCzvNl94g0QhiKMGUNlfvpNHF8DDZAF6lj7GPjt_7YhUsUlqIDYyTDplUc76yz57u0lxo32Ng30oWoM?purpose=inline)
+[Build a Multi-Agent Creative Studio with Google’s Agent Stack](https://codelabs.developers.google.com/ai-creative-studio-adk-a2a)
 
-[codelabs.developers.google.com](https://codelabs.developers.google.com/ai-creative-studio-adk-a2a?utm_source=chatgpt.com)
+[codelabs.developers.google.com](https://codelabs.developers.google.com/ai-creative-studio-adk-a2a)
 
 Fig 4.5-20：Google Cloud Multi-Agent AI System 参考架构。
 
-图源：[Google Cloud — Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system?utm_source=chatgpt.com)。
+图源：[Google Cloud — Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system)。
 
 ANP、ACP、AGNTCY 等其他协议和基础设施保留简短比较，但不另行展开多个协议教程。
 
@@ -668,8 +668,8 @@ Fig 4.5-22：两种基于模型内部状态的协作技术。
 
 | 技术        | 原始论文                                                                        | 开源代码                                                                                 |
 | --------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| LatentMAS | [arXiv:2511.20639](https://arxiv.org/abs/2511.20639?utm_source=chatgpt.com) | [Gen-Verse/LatentMAS](https://github.com/Gen-Verse/LatentMAS?utm_source=chatgpt.com) |
-| KVCOMM    | NeurIPS 2025                                                                | [FastMAS/KVCOMM](https://github.com/FastMAS/KVCOMM?utm_source=chatgpt.com)           |
+| LatentMAS | [arXiv:2511.20639](https://arxiv.org/abs/2511.20639) | [Gen-Verse/LatentMAS](https://github.com/Gen-Verse/LatentMAS) |
+| KVCOMM    | NeurIPS 2025                                                                | [FastMAS/KVCOMM](https://github.com/FastMAS/KVCOMM)           |
 
 这里需要明确区分两个技术方向。
 
@@ -731,15 +731,15 @@ Fig 4.5-23：标准 GQA 状态通信量理论模型。Head Dimension 固定为 1
 
 | 类型   | 参考来源                                                                                                                   |
 | ---- | ---------------------------------------------------------------------------------------------------------------------- |
-| 官方规范 | [MCP Specification](https://modelcontextprotocol.io/specification/?utm_source=chatgpt.com)                             |
-| 官方教程 | [Build an MCP Server](https://modelcontextprotocol.io/docs/develop/build-server?utm_source=chatgpt.com)                |
-| 官方规范 | [A2A Specification](https://a2a-protocol.org/latest/specification/?utm_source=chatgpt.com)                             |
-| 官方教程 | [A2A Key Concepts](https://a2a-protocol.org/latest/topics/key-concepts/?utm_source=chatgpt.com)                        |
-| 工程架构 | [Google Multi-Agent AI System](https://docs.cloud.google.com/architecture/multiagent-ai-system?utm_source=chatgpt.com) |
-| 工程实现 | [Google ADK](https://google.github.io/adk-docs/?utm_source=chatgpt.com)                                                |
-| 工程实践 | [Anthropic Research](https://www.anthropic.com/research/multi-agent-research-system?utm_source=chatgpt.com)            |
-| 前沿研究 | [LatentMAS](https://arxiv.org/abs/2511.20639?utm_source=chatgpt.com)                                                   |
-| 前沿研究 | [KVCOMM](https://arxiv.org/abs/2510.12872?utm_source=chatgpt.com)                                                      |
+| 官方规范 | [MCP Specification](https://modelcontextprotocol.io/specification/)                             |
+| 官方教程 | [Build an MCP Server](https://modelcontextprotocol.io/docs/develop/build-server)                |
+| 官方规范 | [A2A Specification](https://a2a-protocol.org/latest/specification/)                             |
+| 官方教程 | [A2A Key Concepts](https://a2a-protocol.org/latest/topics/key-concepts/)                        |
+| 工程架构 | [Google Multi-Agent AI System](https://docs.cloud.google.com/architecture/multiagent-ai-system) |
+| 工程实现 | [Google ADK](https://google.github.io/adk-docs/)                                                |
+| 工程实践 | [Anthropic Research](https://www.anthropic.com/research/multi-agent-research-system)            |
+| 前沿研究 | [LatentMAS](https://arxiv.org/abs/2511.20639)                                                   |
+| 前沿研究 | [KVCOMM](https://arxiv.org/abs/2510.12872)                                                      |
 
 ## **4.5.5 动态协作与组织演进**
 
@@ -831,7 +831,7 @@ Fig 4.5-26：多 Agent 组织优化与动态架构的代表性研究原图。
 
 | 分图  | 论文原始来源                                                                              | 核心算法                   |
 | --- | ----------------------------------------------------------------------------------- | ---------------------- |
-| (a) | [GPTSwarm](https://proceedings.mlr.press/v235/zhuge24a.html?utm_source=chatgpt.com) | 节点与通信图优化               |
+| (a) | [GPTSwarm](https://proceedings.mlr.press/v235/zhuge24a.html) | 节点与通信图优化               |
 | (b) | AgentPrune                                                                          | 时空通信图的一次性剪枝            |
 | (c) | G-Designer                                                                          | 变分图自编码器与任务相关拓扑         |
 | (d) | MaAS                                                                                | 概率化 Supernet 与任务相关架构采样 |
@@ -927,7 +927,7 @@ Fig 4.5-28：Google Research 对 Agent Scaling 的受控实验研究。
 
 图源：Google Research — Towards a science of scaling agent systems
 
-论文：[Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296?utm_source=chatgpt.com)。
+论文：[Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296)。
 
 Google Research 在其技术解读中报告了 180 种 Agent 配置的受控评估，发现任务的并行性和顺序依赖关系会显著影响多 Agent 的协作效果。
 
@@ -943,11 +943,11 @@ Google Research
 
 [MAST: A Failure Taxonomy for Multi-Agent Systems – synesis](https://images.openai.com/static-rsc-4/9zYHCVtxJ3arbGEaF12J4EryyoroEGG3SMwrGeraaCsb_2yFvzix0ferTEgxA367WjtQ89CcfBi5yy6ZpCqzf2HjQ_Yktx6DCGZU7Uy_vYfUfvu3BIdjX8QPS3fCNrSoqFRr3HCLD6DKKBP9EoPNiA-oDCiSpkY6un314835b6o?purpose=inline)
 
-[benjaminhan.net](https://benjaminhan.net/posts/20250802-mast-multi-agent-failures/?utm_source=chatgpt.com)
+[benjaminhan.net](https://benjaminhan.net/posts/20250802-mast-multi-agent-failures/)
 
 Fig 4.5-29：Multi-Agent System Failure Taxonomy。
 
-原图：[Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657?utm_source=chatgpt.com)
+原图：[Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657)
 
 通过真实失败轨迹说明角色定义不一致、信息丢失、错误传播、错误终止等问题。
 
@@ -1076,10 +1076,10 @@ Fig 4.5-34：中心化与全连接通信开销理论曲线。假设每条有向�
 | 来源                                                                                                    | 主要用途         |
 | ----------------------------------------------------------------------------------------------------- | ------------ |
 | Google Research Agent Scaling                                                                         | 真实受控实验与产业研究图 |
-| [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296?utm_source=chatgpt.com) | 协作收益与任务结构    |
+| [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) | 协作收益与任务结构    |
 | Anthropic Multi-Agent Research                                                                        | 产品级协作成本分析    |
-| [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657?utm_source=chatgpt.com)       | 失败分类与错误传播    |
-| [Should We Be Going MAD?](https://proceedings.mlr.press/v235/smit24a.html?utm_source=chatgpt.com)     | 协作推理能力边界     |
+| [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657)       | 失败分类与错误传播    |
+| [Should We Be Going MAD?](https://proceedings.mlr.press/v235/smit24a.html)     | 协作推理能力边界     |
 
 ## **总结与思考**
 
@@ -1324,11 +1324,11 @@ Gate 1
 
 | 来源及定位 | 图片或正文位置 | 许可或处置 |
 | --- | --- | --- |
-| [Du 等，Multiagent Debate v1，Figure 2](https://arxiv.org/html/2305.14325v1#S2.F2) | [原始矢量图](images/original/multiagent-debate.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (a) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原始 SVG |
-| [Wang 等，Mixture-of-Agents v1，Figure 2](https://arxiv.org/html/2406.04692v1#S1.F2) | [原始矢量图](images/original/moa-layered.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (b) | CC BY 4.0，原始 SVG |
-| [Fourney 等，Magentic-One，Figure 2，技术报告第 5 页](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5) | `images/original/magentic-one-ledgers.png`，双层循环独立图 | [arXiv 版本许可](https://arxiv.org/abs/2411.04468)为 CC BY 4.0，从 Microsoft 发布的同图以 300 dpi 提取，仅裁到图边界 |
-| [Zou 等，LatentMAS v4，Figure 3](https://arxiv.org/html/2511.20639v4#S2.F3) | `images/original/latentmas-method.png`，潜状态机制 | CC BY 4.0，原始 PNG |
-| [Zhang 等，G-Designer v3，Figure 3](https://arxiv.org/html/2410.11782v3#S3.F3) | `images/original/g-designer-framework.png`，任务感知拓扑生成 | CC BY 4.0，原始 PNG |
+| [Du 等，Multiagent Debate v1，Figure 2](https://arxiv.org/html/2305.14325v1#S2.F2) | [原始矢量图](images/multiagent-debate.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (a) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原始 SVG |
+| [Wang 等，Mixture-of-Agents v1，Figure 2](https://arxiv.org/html/2406.04692v1#S1.F2) | [原始矢量图](images/moa-layered.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (b) | CC BY 4.0，原始 SVG |
+| [Fourney 等，Magentic-One，Figure 2，技术报告第 5 页](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5) | `images/magentic-one-ledgers.png`，双层循环独立图 | [arXiv 版本许可](https://arxiv.org/abs/2411.04468)为 CC BY 4.0，从 Microsoft 发布的同图以 300 dpi 提取，仅裁到图边界 |
+| [Zou 等，LatentMAS v4，Figure 3](https://arxiv.org/html/2511.20639v4#S2.F3) | `images/latentmas-method.png`，潜状态机制 | CC BY 4.0，原始 PNG |
+| [Zhang 等，G-Designer v3，Figure 3](https://arxiv.org/html/2410.11782v3#S3.F3) | `images/g-designer-framework.png`，任务感知拓扑生成 | CC BY 4.0，原始 PNG |
 | Anthropic Research、Codex、Claude Code Agent Teams、DeerFlow | 开篇官方案例和动态委派小节 | 产品或架构图的转载授权未核实，入口保留官方链接 |
 | [Google Cloud 四种执行模式](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) 与 [实际系统参考架构](https://docs.cloud.google.com/architecture/multiagent-ai-system) | 组织拓扑与协议联合实现小节 | 官方 SVG 下载未成功，保留生成在先的教材图及参考架构原页链接 |
 | [MCP Architecture](https://modelcontextprotocol.io/docs/learn/architecture) 与 [A2A 0.3.0](https://a2a-protocol.org/v0.3.0/specification/) | MCP、A2A、联合实现 | 使用已有教材图和规范链接，消息示例锁定 MCP 2025-06-18 与 A2A 0.3.0 JSON-RPC |
@@ -1339,32 +1339,32 @@ Gate 1
 
 ## 教材图及实验输出
 
-技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/images/chapter-labs/index.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
+技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/images/chapter-labs.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
 
-- [单 Agent 与多 Agent](images/redrawn/agent-coordination.png)
-- [六种组织拓扑](images/redrawn/organization-topologies.png)
-- [任务图与协作图](images/redrawn/task-agent-mapping.png)
-- [同构与异构 Agent](images/redrawn/heterogeneous-model-pool.png)
-- [任务路由](images/redrawn/capability-router.png)
-- [委派与控制交接](images/redrawn/agent-handoff.png)
-- [四类协同推理](images/redrawn/reasoning-mechanisms.png)
-- [协商与提交](images/redrawn/proposal-arbitration.png)
-- [通信维度](images/redrawn/communication-dimensions.png)
-- [共享工作区](images/redrawn/shared-workspace.png)
-- [A2A 与 MCP 端到端核验](images/redrawn/a2a-mcp-report-trace.png)
-- [异构多模态协作](images/redrawn/multimodal-cooperation.png)
-- [文本与潜空间协作](images/redrawn/latent-state-handoff.png)
-- [动态协作机制](images/redrawn/dynamic-graph-operations.png)
-- [Agentic Supernet](images/redrawn/agentic-supernet.png)
-- [验证阻断错误](images/redrawn/independent-validation.png)
-- [执行时序](images/redrawn/prefill-decode-timeline.png)
+- [单 Agent 与多 Agent](images/agent-coordination.png)
+- [六种组织拓扑](images/organization-topologies.png)
+- [任务图与协作图](images/task-agent-mapping.png)
+- [同构与异构 Agent](images/heterogeneous-model-pool.png)
+- [任务路由](images/capability-router.png)
+- [委派与控制交接](images/agent-handoff.png)
+- [四类协同推理](images/reasoning-mechanisms.png)
+- [协商与提交](images/proposal-arbitration.png)
+- [通信维度](images/communication-dimensions.png)
+- [共享工作区](images/shared-workspace.png)
+- [A2A 与 MCP 端到端核验](images/a2a-mcp-report-trace.png)
+- [异构多模态协作](images/multimodal-cooperation.png)
+- [文本与潜空间协作](images/latent-state-handoff.png)
+- [动态协作机制](images/dynamic-graph-operations.png)
+- [Agentic Supernet](images/agentic-supernet.png)
+- [验证阻断错误](images/independent-validation.png)
+- [执行时序](images/prefill-decode-timeline.png)
 
 
 ## 第二稿精修记录
 
 - Google Cloud [执行模式指南](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) 的四幅官方 SVG 保留原比例，合入 [可编辑排版画布](images/google-execution-patterns.drawio) 并导出 [一张组图](images/google-execution-patterns.png)。Cloud 文档页面标明 CC BY 4.0。
-- [Google Cloud Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system) 的 [研究助手用例](images/original/google-multiagent-research.svg) 放在开篇，[官方部署图](images/original/google-multiagent-deployment.png) 放在协议联合实现小节。原始文件随文，CC BY 4.0。Anthropic Research 和产品界面保留官方链接，未核实转载许可的图未复制。
-- [MCP 架构图](images/original/mcp-host.png)由 Draw.io 渲染，采用 [2025-06-18 规范的官方 Mermaid 图](https://modelcontextprotocol.io/specification/2025-06-18/architecture)。A2A 0.3.0 以 [版本化任务生命周期](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/) 核对状态说明，并以内嵌 MCP 调用的 [端到端时序](images/redrawn/a2a-mcp-report-trace.png) 表示成功路径；该图为本节绘制。协议程序仍为本地契约夹具。
+- [Google Cloud Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system) 的 [研究助手用例](images/google-multiagent-research.svg) 放在开篇，[官方部署图](images/google-multiagent-deployment.png) 放在协议联合实现小节。原始文件随文，CC BY 4.0。Anthropic Research 和产品界面保留官方链接，未核实转载许可的图未复制。
+- [MCP 架构图](images/mcp-host.png)由 Draw.io 渲染，采用 [2025-06-18 规范的官方 Mermaid 图](https://modelcontextprotocol.io/specification/2025-06-18/architecture)。A2A 0.3.0 以 [版本化任务生命周期](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/) 核对状态说明，并以内嵌 MCP 调用的 [端到端时序](images/a2a-mcp-report-trace.png) 表示成功路径；该图为本节绘制。协议程序仍为本地契约夹具。
 - 原图不可复用时保留正文索引。DyLAN、AgentPrune、MaAS 和 Google Scaling v3 的 arXiv 分发许可未给出本书转载授权；KVCOMM 与 GPTSwarm 对应原图的可复用依据尚未核实；MAST 图的 CC BY-NC-ND 条款与可公开分发的仓库许可边界不同，因此沿用真实案例和原图入口。现有教学图不作为原图。
 - 已锁定的调度、路由、相关性、缓存容量、动态拓扑与错误传播数值继续由原脚本复现。32K token 状态传输例明确采用实验默认固定开销 0.35 ms。模型实测质量和 Pareto 前沿继续标为缺测。
 
@@ -1372,4 +1372,54 @@ Gate 1
 
 七节点 DAG 和拓扑模块支持调度与通信复算。六组规则在 42 个逐报告注入故障的任务上比较验收。计算完整路径后按所选上限截断对应统计量，收益归于整套配置。
 
-[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#schedule) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#scaling) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)
+[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#schedule) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#scaling) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+
+## 正文配图去向
+
+| 正文位置 | 图稿与证据 |
+| --- | --- |
+| 任务依赖图与协作计算图 | [七节点 DAG 与甘特图](../01-AgentWorkload/images/chapter-labs.html#schedule)为本节主图，由离散事件仿真绘制。[导出轨迹](images/schedule.csv)。 |
+| A2A 与跨 Agent 任务交互 | [生命周期](images/a2a-task-lifecycle.png) · [源稿](images/a2a-task-lifecycle.drawio)位于 JSON 前。规范为 [A2A 0.3.0](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/)。 |
+| MCP 与 A2A 的联合实现 | [联合时序](images/a2a-mcp-report-trace.png)留在正文。追踪 `task-001`、MCP 调用 3 和 `spec-001`。 |
+| 交叉反馈与层次化融合 | [Debate 与 MoA 组图](images/reasoning-papers.png)留在正文。图注链接 [Debate 单图](images/multiagent-debate.svg)和 [MoA 单图](images/moa-layered.svg)。 |
+| 协作收益与错误传播 | Kim 等 arXiv v3 §4.2 分项成绩在正文简表，成本由 [Figure 3 原址](https://arxiv.org/html/2512.08296v3#S4.F3)读取。Figure 3 使用 180 个完整成本配置，论文六项基准共 260 个配置。 |
+| 潜空间通信与模型状态传递 | [KVCOMM 实现](https://github.com/FastMAS/KVCOMM)从正文直接链接。 |
+
+## 资料与阅读定位
+
+以下资料按正文首次引用顺序排列。每条注明可核对的机制、数据或原图位置。
+
+- **工程文章** [How we built our multi-agent research system](<https://www.anthropic.com/research/multi-agent-research-system>) — 核查 Research 的委派与独立取证、内部评估及 token 比较对象。
+- **官方文档** [Codex Subagents](<https://developers.openai.com/codex/subagents>) — 核查创建子 Agent、等待结果和发送补充指令。
+- **官方文档** [Claude Code Agent Teams](<https://code.claude.com/docs/en/agent-teams>) — 核查共享任务列表、独立会话和消息。
+- **开源文档** [DeerFlow Architecture](<https://github.com/bytedance/deer-flow/blob/main/docs/ARCHITECTURE.md>) — 检查工作线程、任务工作区和多模态工具架构。
+- **架构文档** [Multi-agent AI System](<https://docs.cloud.google.com/architecture/multiagent-ai-system>) — 区分 A2A 委派、MCP 工具调用和独立部署。
+- **架构文档** [Choose a Design Pattern for Your Agentic AI System](<https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system>) — 对照顺序、并行、协调与层次化模式。
+- **原始论文** [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](<https://arxiv.org/abs/2308.08155>) — 查可编程会话与消息驱动的协作。
+- **原始论文** [MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework](<https://arxiv.org/abs/2308.00352>) — 查角色、SOP 与产物交接。
+- **官方文档** [Handoffs](<https://openai.github.io/openai-agents-python/handoffs/>) — 核查历史传递与 input_filter。
+- **原始论文** [Self-Consistency Improves Chain of Thought Reasoning in Language Models](<https://arxiv.org/abs/2203.11171>) — 区分候选采样和投票聚合。
+- **原始论文** [Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs](<https://proceedings.mlr.press/v235/smit24a.html>) — 对照辩论配置和超参数的实测差异。
+- **原始论文** [Improving Factuality and Reasoning in Language Models through Multiagent Debate](<https://arxiv.org/html/2305.14325v1#S2.F2>) — 定位 Figure 2 的多轮反馈。
+- **原始论文** [Mixture-of-Agents Enhances Large Language Model Capabilities](<https://arxiv.org/html/2406.04692v1#S1.F2>) — 定位 Figure 2 的提议器和聚合器。
+- **原始论文** [A Dynamic LLM-Powered Agent Network for Task-Oriented Agent Collaboration](<https://arxiv.org/html/2310.02170v2#S3>) — 核查 DyLAN 的动态参加与提前停止。
+- **技术报告** [Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks](<https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5>) — 用 Figure 2 区分 Task Ledger 与 Progress Ledger。
+- **协议规范** [Architecture](<https://modelcontextprotocol.io/specification/2025-06-18/architecture>) — 核对 Host、Client 与 Server 之间的协议边界。
+- **协议规范** [Tools](<https://modelcontextprotocol.io/specification/2025-06-18/server/tools>) — 核查工具发现、调用和返回字段。
+- **协议规范** [Lifecycle](<https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle>) — 核查初始化与能力协商。
+- **协议规范** [Transports](<https://modelcontextprotocol.io/specification/2025-06-18/basic/transports>) — 比较 stdio 与 Streamable HTTP。
+- **协议规范** [Authorization](<https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization>) — 核查基于 HTTP 的授权和访问范围。
+- **协议文档** [Life of a Task](<https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/>) — 核查等待、终态和后续修订。
+- **协议规范** [Agent2Agent Protocol Specification](<https://a2a-protocol.org/v0.3.0/specification/>) — 核查 Task、Artifact 与 JSON-RPC 字段。
+- **协议规范** [Changelog](<https://modelcontextprotocol.io/specification/2026-07-28/changelog>) — 核查新版能力发现和无状态流程。
+- **协议文档** [What's New in A2A v1.0](<https://a2a-protocol.org/v1.0.1/whats-new-v1/>) — 查新版流式接口和状态事件格式。
+- **工程示例** [Build a Multi-Agent Creative Studio with Google's Agent Stack](<https://codelabs.developers.google.com/ai-creative-studio-adk-a2a>) — 定位创作任务的分派、工具及产物交接。
+- **原始论文** [Latent Collaboration in Multi-Agent Systems](<https://arxiv.org/html/2511.20639v4#S2.F3>) — 查看 Figure 3 的状态对齐和协作路径。
+- **原始论文** [KVCOMM: Online Cross-context KV-cache Communication for Efficient LLM-based Multi-agent Systems](<https://arxiv.org/abs/2510.12872v2>) — 核查匹配锚点和重用前缀状态的偏移校正。
+- **开源项目** [KVCOMM](<https://github.com/FastMAS/KVCOMM>) — 复核跨前缀状态复用的公开实现。
+- **原始论文** [Language Agents as Optimizable Graphs](<https://arxiv.org/abs/2402.16823>) — 核查 GPTSwarm 的节点、边及优化对象。
+- **原始论文** [Cut the Crap: An Economical Communication Pipeline for LLM-based Multi-Agent Systems](<https://arxiv.org/html/2410.02506>) — 查看通信边剪枝和评价口径。
+- **原始论文** [G-Designer: Architecting Multi-agent Communication Topologies via Graph Neural Networks](<https://arxiv.org/html/2410.11782v3#S3.F3>) — 读 Figure 3 的任务条件化拓扑生成。
+- **原始论文** [Multi-agent Architecture Search via Agentic Supernet](<https://arxiv.org/html/2502.04180>) — 定位按任务选择算子和搜索反馈。
+- **原始论文** [Towards a Science of Scaling Agent Systems](<https://arxiv.org/html/2512.08296v3>) — 读 §4.2–4.4、Figures 3–4 和 Table 5，区分样本范围、任务表现及成本。
+- **原始论文** [Why Do Multi-Agent LLM Systems Fail?](<https://arxiv.org/html/2503.13657v3#A14>) — 对照 MAST 的失效分类、案例与验收边界。

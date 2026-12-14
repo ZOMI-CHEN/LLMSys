@@ -1,0 +1,40 @@
+<mxfile host="Electron">
+  <diagram name="rsi-gepa-selection" id="rsi-gepa-selection">
+    <mxGraphModel page="1" pageWidth="827" pageHeight="1169" grid="1" gridSize="10" html="1" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p" parent="1" vertex="1" value="&lt;b&gt;从已归档候选中选父本&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;按逐实例最高分记录决定采样&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="0" width="450" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m" parent="1" vertex="1" value="&lt;b&gt;反思变异&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;轨迹反馈改写 Prompt&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="108" width="208" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="g" parent="1" vertex="1" value="&lt;b&gt;系统感知合并&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;兼容改动组合成候选&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="252" y="108" width="208" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="t" parent="1" vertex="1" value="&lt;b&gt;小批筛选，再做逐实例评价&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;通过筛选的候选进入完整评价&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="224" width="450" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="r" parent="1" vertex="1" value="&lt;b&gt;刷新各实例的最佳候选记录&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;某一项较强的候选仍能成为父本&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="340" width="450" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="p" target="m" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.18;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="p" target="g" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.82;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="m" target="t" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.2;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" source="g" target="t" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.8;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" source="t" target="r" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,49 @@
+<mxfile host="Electron">
+  <diagram name="evidence-graph" id="evidence-graph">
+    <mxGraphModel page="1" pageWidth="827" pageHeight="1169" grid="1" gridSize="10" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="query" parent="1" value="&lt;b&gt;查询：Orion v2 有几个共享专家？&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;全章共享报告快照 · 教学证据指针&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="60" y="0" width="610" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="entity" parent="1" value="&lt;b&gt;索引入口：模型实体 Orion&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;定位报告及其版本&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="60" y="100" width="610" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="field" parent="1" value="&lt;b&gt;字段：共享专家（shared）&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;沿字段引用定位参数表&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="60" y="192" width="610" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="new" parent="1" value="&lt;b&gt;v2 附录参数表&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;满足任务锁定版本&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="60" y="296" width="365" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="old" parent="1" value="&lt;b&gt;v1 参数记录&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;版本检查排除&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff3e5;strokeColor=#b78353;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="455" y="296" width="215" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="source" parent="1" value="&lt;b&gt;原文指针：Orion v2 · 第 12 页&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;shared = 2 · evidence_id = Orion/v2/p12/shared&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="60" y="400" width="610" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="input" parent="1" value="&lt;b&gt;进入当轮上下文&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;抽取值、版本、页码与 evidence_id&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
+          <mxGeometry x="60" y="510" width="610" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" parent="1" source="query" target="entity" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" parent="1" source="entity" target="field" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" parent="1" source="field" target="new" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.30;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" parent="1" source="field" target="old" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;dashed=1;exitX=0.82;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" parent="1" source="new" target="source" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.30;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" parent="1" source="source" target="input" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

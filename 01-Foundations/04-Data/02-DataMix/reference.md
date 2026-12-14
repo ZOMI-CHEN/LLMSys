@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 5.2 训练数据
+# 5.2 大模型训练数据
 
 ## 目录大纲
 

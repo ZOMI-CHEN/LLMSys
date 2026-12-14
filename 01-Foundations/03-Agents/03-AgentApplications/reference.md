@@ -39,7 +39,7 @@
 
 从代码生成到完整软件工程交付，解释 App Server、Thread、Turn、Item、环境可观测性、机械化约束及任务验收。
 
-[Harness design for long-running application development \ Anthropic](https://images.openai.com/static-rsc-4/5iOqNBip6WdIvCqbcm9H_bfb5e_fRBq7zOyv9dycI0_mXqPzzGBMEnBVgZ2bmkEEUmLP1sSt_g1aEYVxi-QPOFU7VuqndtWcr0Gb24V0gJT094EWTpq6EDIp1DCCJ0ImqVKPtuTKeTVOs-BEBqTPHhwoAHe2EiMjfnEdZorbLoc?purpose=inline)
+[Harness design for long-running application development](https://www.anthropic.com/research/harness-design-long-running-apps)
 
 **Anthropic Claude：长程任务 Harness**
 
@@ -211,7 +211,7 @@ Fig 4.3-05：三种工程范式的优化对象。三者是相互补充的关系�
 | Context Engineering | 当前信息工作集  | 信息利用效率       |
 | Harness Engineering | 完整任务执行系统 | 完成率、可靠性及资源效率 |
 
-技术依据：[OpenAI Harness Engineering](https://openai.com/index/harness-engineering/?utm_source=chatgpt.com) 与 [Manus Context Engineering](https://manus.im/blog/46yag9qXZHUYkinJgeJozh?utm_source=chatgpt.com)。
+技术依据：[OpenAI Harness Engineering](https://openai.com/index/harness-engineering/) 与 [Manus Context Engineering](https://manus.im/blog/46yag9qXZHUYkinJgeJozh)。
 
 正文在此建立从模型输入优化到任务级系统优化的技术认知。
 
@@ -229,19 +229,19 @@ OpenAI 的《Unlocking the Codex harness: how we built the App Server》公开�
 
 [How OpenAI Codex Works - ByteByteGo Newsletter](https://images.openai.com/static-rsc-4/j6tL7zPgZKFQKajwJBwagazIyOMF6_hNc7bf0ZUkpbGnHLl5xZuGFcVR6CAFCxuo3HLo3op8oLix6gy6Ub3H6-dVCrLE1ur2G98_hTXzApUa_9bDzk3Og2qlNzSQcRfVGG4ziwVrPUPSPO4t1jZjtyhV68SLWtxKehf7ebJXPD4?purpose=inline)
 
-[blog.bytebytego.com](https://blog.bytebytego.com/p/how-openai-codex-works?utm_source=chatgpt.com)
+[blog.bytebytego.com](https://blog.bytebytego.com/p/how-openai-codex-works)
 
 Fig 4.3-03(a)：Codex App Server Process Flow，官方架构图定位。
 
-[官方文章及架构图位置](https://openai.com/index/unlocking-the-codex-harness/?utm_source=chatgpt.com#inside-the-codex-harness)
+[官方文章及架构图位置](https://openai.com/index/unlocking-the-codex-harness/#inside-the-codex-harness)
 
 [How OpenAI Codex Works - ByteByteGo Newsletter](https://images.openai.com/static-rsc-4/hT7AMJDxWloh9XJc6M-N0-y-L7_B5YGwmTnTv6bWpG-v5A0O_E779QFb0Pr2bKsOXn-61OGGDErk4xnlOKM8gNr1rFvn6Y0m7OTky6X5NExukmqmb0HNdls0WrpXRVqhRmvnjANMvgUEinlKRcZOb-8uJDm6Te2N5e6gMpJiCoA?purpose=inline)
 
-[blog.bytebytego.com](https://blog.bytebytego.com/p/how-openai-codex-works?utm_source=chatgpt.com)
+[blog.bytebytego.com](https://blog.bytebytego.com/p/how-openai-codex-works)
 
 Fig 4.3-03(b)：多个客户端接入同一个 Codex Harness，官方架构图定位。
 
-[官方文章 Integrating with clients](https://openai.com/index/unlocking-the-codex-harness/?utm_source=chatgpt.com#integrating-with-clients)
+[官方文章 Integrating with clients](https://openai.com/index/unlocking-the-codex-harness/#integrating-with-clients)
 
 两张官方图组合使用，分别解释内部运行结构和外部客户端复用。
 
@@ -255,7 +255,7 @@ Fig 4.3-03(b)：多个客户端接入同一个 Codex Harness，官方架构图�
 
 正文重点说明：CLI、IDE 插件、桌面应用与第三方应用可以共享底层 Harness，而不必分别实现完整的 Agent Loop。
 
-进一步融入 OpenAI 的 [Codex as a platform: build on the open agent harness](https://developers.openai.com/blog/codex-as-a-platform?utm_source=chatgpt.com)，解释 Harness 从应用内部组件走向独立服务的技术趋势。
+进一步融入 OpenAI 的 [Codex as a platform: build on the open agent harness](https://developers.openai.com/blog/codex-as-a-platform)，解释 Harness 从应用内部组件走向独立服务的技术趋势。
 
 ## **Harness 执行接口**
 
@@ -301,11 +301,11 @@ turn/completed
 
 [OpenAI's Codex App Server: A New Protocol for AI Agent Integration | LavX News](https://images.openai.com/static-rsc-4/KC8_OfKr8pjCBHXEvt306-uNJ91kJVqtkoDFj-kMWS7zMXrIUWO-dHzhTc78jHqeF0_htjbR-zF7kYWvHPtLv3Z51-oon3N9AtKkLDwE7FowyWWETT714ff3_CfJ1SYK2tNr79sQ_DZCfWNdWTJAwddoAL6E9IaG6WTYHIap0gQ?purpose=inline)
 
-[news.lavx.hu](https://news.lavx.hu/article/openai-s-codex-app-server-a-new-protocol-for-ai-agent-integration?utm_source=chatgpt.com)
+[news.lavx.hu](https://news.lavx.hu/article/openai-s-codex-app-server-a-new-protocol-for-ai-agent-integration)
 
 Fig 4.3-04：Codex Tool Execution with Optional Approval，官方协议时序图定位。
 
-[原始文章：The conversation primitives](https://openai.com/index/unlocking-the-codex-harness/?utm_source=chatgpt.com#the-conversation-primitives)
+[原始文章：The conversation primitives](https://openai.com/index/unlocking-the-codex-harness/#the-conversation-primitives)
 
 与 Fig 4.3-01 形成对应：前者展示本书报告核对任务的教学执行过程，后者展示真实工业 Harness 的协议实现。
 
@@ -343,17 +343,17 @@ Fig 4.3-04：Codex Tool Execution with Optional Approval，官方协议时序图
 
 ### **Fig 4.3-06：Manus Sandbox Architecture**
 
-[Getting to Know the Manus Sandbox｜Manus 公式（マナス）](https://images.openai.com/static-rsc-4/4e4M0dVPyvWbxsrKih4jHcjAs2_Pc2MOn-UZOKjfExg36lGoDqvBT_w_a67gfXe9CXkTqKO0_4k5ChBNjH2RZWNJIKRYfeKF8LbnGoXqj37N6Rb7_hLUqYVPNR_QA40sQwPqIa9eZkazCRHeDzO9oFuDN3NpyNUP1mYYfSiLlZ0?purpose=inline)
+[Understanding Manus sandbox](https://www.manus.im/blog/manus-sandbox)
 
-[note.com](https://note.com/manusai_jp/n/nd906b1a838c2?hl=en\&utm_source=chatgpt.com)
+[note.com](https://note.com/manusai_jp/n/nd906b1a838c2?hl=en\)
 
 Fig 4.3-06：Manus Sandbox Architecture，官方架构图定位。
 
-[官方 WebP 原图](https://files.manuscdn.com/assets/dashboard/materials/2026/01/14/2285baae9e95496cd1ab1310275752049701c74a4033870c815a575bdc8df159.webp?utm_source=chatgpt.com)
+[官方 WebP 原图](https://files.manuscdn.com/assets/dashboard/materials/2026/01/14/2285baae9e95496cd1ab1310275752049701c74a4033870c815a575bdc8df159.webp)
 
-[Manus 官方技术文章](https://www.manus.im/blog/manus-sandbox?utm_source=chatgpt.com)
+[Manus 官方技术文章](https://www.manus.im/blog/manus-sandbox)
 
-结合 Manus 的 [Cloud Computer 官方文档](https://help.manus.im/en/articles/15392111-what-is-the-cloud-computer?utm_source=chatgpt.com)，解释两种任务环境：
+结合 Manus 的 [Cloud Computer 官方文档](https://help.manus.im/en/articles/15392111-what-is-the-cloud-computer)，解释两种任务环境：
 
 临时 Sandbox 适合独立任务；持久 Cloud Computer 适合持续项目、长期工作文件及需要恢复的运行环境。
 
@@ -391,11 +391,11 @@ workspace/
 
 [Claude Managed Agents. The Fourth Way to Build AI Agents With… | by Cobus Greyling | Apr, 2026 | Medium](https://images.openai.com/static-rsc-4/8lOXw7VasuLAxk2UZUC7YiHaozQeG2FBNxmg5SOvvD0BiX7Qc5lbeuHAjkf0BpMfjO6f9z0VTUlaV35KVil1gRt-5_NoZ6KvMr409cOTI7N9e8vqIYvbibBJWxKhwcc5S3MbK2O39BJmONGLM7Pn0--dThyPfrpXuXi9DH76R70?purpose=inline)
 
-[cobusgreyling.medium.com](https://cobusgreyling.medium.com/claude-managed-agents-0f47df3caa6f?utm_source=chatgpt.com)
+[cobusgreyling.medium.com](https://cobusgreyling.medium.com/claude-managed-agents-0f47df3caa6f)
 
 Fig 4.3-07(a)：Claude Managed Agents 系统架构。
 
-[官方架构原图 PNG](https://assets.claude.com/903b624ada206b10753a24c6a1367e74a869165d.png?utm_source=chatgpt.com) · [官方工程文章](https://www.anthropic.com/research/managed-agents?utm_source=chatgpt.com)
+[官方架构原图 PNG](https://assets.claude.com/903b624ada206b10753a24c6a1367e74a869165d.png) · [官方工程文章](https://www.anthropic.com/research/managed-agents)
 
 | 组件              | 系统职责             |
 | --------------- | ---------------- |
@@ -406,11 +406,11 @@ Fig 4.3-07(a)：Claude Managed Agents 系统架构。
 
 [Claude Agents: Anthropic's Master Plan Revealed](https://images.openai.com/static-rsc-4/gGllx-ChcwlQTNY1eTJeA5ILa0Ztpd3KmM6c6hnwzK9eyyTKGy-REnpwg1gvqzDIzDSdOXKtND7SKGhm1VAmZLk_-e8o1S3Q7jlP7sn1X4K_lcouzmAuhbE70P4HUJTvMA1TIhUHq4_1jk-MZAqCnxGAiVeVEW6cyMwYKYuI1YY?purpose=inline)
 
-[linkedin.com](https://www.linkedin.com/pulse/claude-agents-anthropics-master-plan-revealed-aj-green-x0xmc?utm_source=chatgpt.com)
+[linkedin.com](https://www.linkedin.com/pulse/claude-agents-anthropics-master-plan-revealed-aj-green-x0xmc)
 
 Fig 4.3-07(b)：Claude Managed Agents 核心接口。
 
-[官方接口原图 PNG](https://assets.claude.com/7e932a72d45541a6a8a7585181f10efbf018d5c8.png?utm_source=chatgpt.com)
+[官方接口原图 PNG](https://assets.claude.com/7e932a72d45541a6a8a7585181f10efbf018d5c8.png)
 
 正文继续保留此前的接口解释：
 
@@ -447,11 +447,11 @@ Fig 4.3-08：两种 Harness 部署模式与故障域。模型推理服务不一�
 
 [OpenAI 推出 Agents API：一次调用，在云端跑起 Codex 同款 Agent · 小互 · AI 解读站](https://images.openai.com/static-rsc-4/-4-ty487CuJgT0wPkjZzfgMuAoBtHewVc-bXQK0mG2DdO5ZV2UNN4sObr3rvdrmvsK33ttyIX1ABOZXCXSesbzBYjE73yngMZFNA39MXFcMgvu3O1WH9LeXYPDFbxKkytHE7f5L7jg0zo35s9ojjy-tXgHhLacB7nLvIxORpmTc?purpose=inline)
 
-[best.xiaohu.ai](https://best.xiaohu.ai/article/openai-agents-api/?utm_source=chatgpt.com)
+[best.xiaohu.ai](https://best.xiaohu.ai/article/openai-agents-api/)
 
 Fig 4.3-09：OpenAI Managed Harness 与执行环境，官方架构图定位。
 
-[OpenAI Agents API 官方 Architecture 文档](https://developers.openai.com/api/docs/guides/agents-api/architecture?utm_source=chatgpt.com)
+[OpenAI Agents API 官方 Architecture 文档](https://developers.openai.com/api/docs/guides/agents-api/architecture)
 
 保留 V7 对三种环境接入方式的解释：
 
@@ -525,13 +525,13 @@ Manus 指出，频繁改变工具定义可能影响模型输入前缀的稳定�
 
 ### **Fig 4.3-10：Mask, Don't Remove**
 
-[Context Engineering for AI Agents: Lessons from Building Manus](https://images.openai.com/static-rsc-4/QUjdBN_dFGrlQdI3d5VQuPIywYTb7wMNYfONitSprI6QYzJHQEIIycTD9ISQ59mNzvW25jrJFLBXCj-JTc_vyYf3UDOQCgWHXshUk5BqbwXpTjYLRJ96TqMma9CCSZGEgIm3O130YsHMHN-3AnfBE3mGLD7l9vtH_k8-Idj9KgM?purpose=inline)
+[Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
 
-[manus.im](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus?utm_source=chatgpt.com)
+[manus.im](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
 
 Fig 4.3-10：Manus Tool Masking，官方原图定位。
 
-[官方 PNG 原图](https://d1oupeiobkpcny.cloudfront.net/user_upload_by_module/markdown/310708716691272617/cWxINCvUfrmlbvfV.png?utm_source=chatgpt.com) · [Manus 官方技术文章](https://manus.im/blog/46yag9qXZHUYkinJgeJozh?utm_source=chatgpt.com)
+[官方 PNG 原图](https://d1oupeiobkpcny.cloudfront.net/user_upload_by_module/markdown/310708716691272617/cWxINCvUfrmlbvfV.png) · [Manus 官方技术文章](https://manus.im/blog/46yag9qXZHUYkinJgeJozh)
 
 保留约束解码的数学表达：
 
@@ -571,9 +571,9 @@ Fig 4.3-10：Manus Tool Masking，官方原图定位。
 
 [Meta Muse 미국 출시…권한·승인 장치와 한국 이용 여부](https://images.openai.com/static-rsc-4/Ti3_T2HDT8CXG7ja5kLJEAUIOgF6XJRQkbpbXKbw9Ram5V6Is4JXg4ZKqP1yQ7A5woINAv-8YHObm5_j9OBTs6jJNybetfk1g-s0PvMqfLai3noof0k0VzoNke9N7z3zjPcfSRraTk9mQW4Wrz34PLtUFMAWV9VoPPFYgCd_DxI?purpose=inline)
 
-[quasa.io](https://quasa.io/ko/media/meta-museneun-migugeseoman-sijaghandameilgyeolje-matgigi-jeon-bol-anjeonjangci?utm_source=chatgpt.com)
+[quasa.io](https://quasa.io/ko/media/meta-museneun-migugeseoman-sijaghandameilgyeolje-matgigi-jeon-bol-anjeonjangci)
 
-[Meta 官方产品文章与截图](https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/?utm_source=chatgpt.com)
+[Meta 官方产品文章与截图](https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/)
 
 采用官方材料中与持续委托、后台任务、用户审批有关的实际截图。
 
@@ -604,9 +604,9 @@ Fig 4.3-12(b)：任务、执行环境及模型计算的生命周期分离。教�
 
 [OpenClaw Control Plane, Sessions, and Event Loop](https://images.openai.com/static-rsc-4/HYiGoywS2JHcacbQ-t87PDdWkopfqMEO968EfirYA7yES-nPTRSM0ObE7tyMJNSTE0btwkOV23bZLUnA38ZJRhUZSAV6hX1JT3Ts1SpTLDwdPmSBRr8A3E-6ifuKmKX1i_uRGCgztVE7o6zlD97uycFjeVKQcrtzZu-MgRoGxhc?purpose=inline)
 
-[theagentstack.substack.com](https://theagentstack.substack.com/p/openclaw-architecture-part-1-control?utm_source=chatgpt.com)
+[theagentstack.substack.com](https://theagentstack.substack.com/p/openclaw-architecture-part-1-control)
 
-[OpenClaw 官方文档](https://docs.openclaw.ai/?utm_source=chatgpt.com) · [Agent Loop 源码文档](https://github.com/openclaw/openclaw/blob/main/docs/concepts/agent-loop.md?utm_source=chatgpt.com)
+[OpenClaw 官方文档](https://docs.openclaw.ai/) · [Agent Loop 源码文档](https://github.com/openclaw/openclaw/blob/main/docs/concepts/agent-loop.md)
 
 正文解释 Gateway、Session、Agent Runtime、模型适配器、工具与 Workspace 之间的关系。
 
@@ -624,7 +624,7 @@ Gateway 负责接收来自不同渠道的任务、管理会话和触发执行，
 
 ### **正文内容：Anthropic 长任务 Harness**
 
-采用 Anthropic 的 [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com)。
+采用 Anthropic 的 [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)。
 
 复杂软件开发任务可能无法在一个上下文窗口内完成。模型在接近上下文限制时，可能留下未完成工作；新的模型会话也可能错误理解此前任务进度。
 
@@ -657,7 +657,7 @@ Anthropic 的工程实践采用初始化 Agent 和后续 Coding Agent，通过�
 
 ### **Context Compaction、Context Reset 与 Structured Handoff**
 
-继续采用 Anthropic 的 [Harness design for long-running application development](https://www.anthropic.com/research/harness-design-long-running-apps?utm_source=chatgpt.com)。
+继续采用 Anthropic 的 [Harness design for long-running application development](https://www.anthropic.com/research/harness-design-long-running-apps)。
 
 Compaction 主要解决当前信息工作集持续增长的问题；Context Reset 则通过新的模型上下文重新接续任务。
 
@@ -724,9 +724,9 @@ Google ADK 提供了 Runner、InvocationContext、Event、SessionService、Artif
 
 [Remember this: Agent state and memory with ADK | Google Cloud Blog](https://images.openai.com/static-rsc-4/HjJDYSGmS_9IqF_kyXVCDzhBv2bbPTEtPywnHHn3hZkA2gTvHvHE-8xn497RevQKFJlXGG-ni4884eBXz4Dbnpc_2F_ph8zcuS-nG7q5ABiKIs13uubrzHgryqciaFPL9VqA2tvgEoq140fkeek4_B3yYNz852MRtvMxDFTXZ8I?purpose=inline)
 
-[cloud.google.com](https://cloud.google.com/blog/topics/developers-practitioners/remember-this-agent-state-and-memory-with-adk?utm_source=chatgpt.com)
+[cloud.google.com](https://cloud.google.com/blog/topics/developers-practitioners/remember-this-agent-state-and-memory-with-adk)
 
-[Google ADK 官方 Runtime 文档](https://adk.dev/runtime/event-loop/?utm_source=chatgpt.com)
+[Google ADK 官方 Runtime 文档](https://adk.dev/runtime/event-loop/)
 
 | 对象                | 实际职责                  |
 | ----------------- | --------------------- |
@@ -795,7 +795,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 4.3-16(a)：Checkpoint 间隔与恢复成本**
 
-[检查点间隔与成本曲线](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint)
+[检查点间隔与成本曲线](../01-AgentWorkload/images/chapter-labs.html#checkpoint)
 
 60步任务 · 解析概率模型
 
@@ -819,7 +819,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 4.3-16(b)：最优 Checkpoint 间隔热力图**
 
-[检查点参数热图，可切换视图](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint)
+[检查点参数热图，可切换视图](../01-AgentWorkload/images/chapter-labs.html#checkpoint)
 
 由解析公式计算，不是实际 Agent 产品 Benchmark。
 
@@ -843,7 +843,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 采用 OpenAI 于2026年2月11日公开的工程文章：
 
-[Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/?utm_source=chatgpt.com)
+[Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
 
 在该工程案例中，团队的重点从直接编写代码转向建设 Agent 的工作环境、可访问知识、工具接口、架构约束、自动化测试及反馈机制。
 
@@ -859,11 +859,11 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 [AIエージェント時代のハーネスエンジニアリングとは - Speaker Deck](https://images.openai.com/static-rsc-4/rD6af5Y96XvXnTowYhQe6OKJaJxWJGP--WGGvNbvK6616KG3RuWxvM9Kz2Ee3I8nCiewT9SspuEqatgCQXQwzHRCeacBB_GrGkbwRpkzOCyjv6geOc_xcviZhOmVOarddr0yqDHmlypkbf3-N7kpMjUsgIsMM32Ed3Fcwkx3nBk?purpose=inline)
 
-[speakerdeck.com](https://speakerdeck.com/tame/aiezientoshi-dai-nohanesuenziniaringutoha?utm_source=chatgpt.com)
+[speakerdeck.com](https://speakerdeck.com/tame/aiezientoshi-dai-nohanesuenziniaringutoha)
 
 Fig 4.3-17：OpenAI Codex 软件架构约束，官方原图定位。
 
-[官方文章：Enforcing architecture and taste](https://openai.com/index/harness-engineering/?utm_source=chatgpt.com#enforcing-architecture-and-taste)
+[官方文章：Enforcing architecture and taste](https://openai.com/index/harness-engineering/#enforcing-architecture-and-taste)
 
 直接围绕官方原图解释真实软件依赖约束。
 
@@ -887,7 +887,7 @@ Fig 4.3-17：OpenAI Codex 软件架构约束，官方原图定位。
 
 ### **Fig 4.3-18：Codex 的知识环境与运行环境**
 
-[Harness engineering: leveraging Codex in an agent-first world | OpenAI](https://images.openai.com/static-rsc-4/s_XgIqXnvnjpO6ha_z9wSTx2-SQv-qKrdc2jYbl4pm1C6ogG3JD5-CaQi5Egi6k70A8z79C7g4KNSc6DGcwBTNGjtO_4wW1WhsyjFVQ2BH9nu7e3yK2qY-G13JSopNI7-LIOTUqC5jyBmcM5WnGSgri378nH-yCebCqSzbPu2Po?purpose=inline)
+[Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
 
 (a) Repository Knowledge
 
@@ -897,9 +897,9 @@ Fig 4.3-17：OpenAI Codex 软件架构约束，官方原图定位。
 
 原始出处：
 
-[We made repository knowledge the system of record](https://openai.com/index/harness-engineering/?utm_source=chatgpt.com#we-made-repository-knowledge-the-system-of-record)
+[We made repository knowledge the system of record](https://openai.com/index/harness-engineering/#we-made-repository-knowledge-the-system-of-record)
 
-[Increasing application legibility](https://openai.com/index/harness-engineering/?utm_source=chatgpt.com#increasing-application-legibility)
+[Increasing application legibility](https://openai.com/index/harness-engineering/#increasing-application-legibility)
 
 保留官方文章中的实际仓库目录组织、应用运行环境及可观测性材料。如果原文以代码块或目录树呈现，则截取真实区域，不另造所谓的官方架构图。
 
@@ -994,7 +994,7 @@ Generator 与 Evaluator 不一定必须使用不同基础模型，关键是验�
 
 完整保留 V7 中的二维复古游戏编辑器案例。
 
-[Anthropic — Harness design for long-running application development](https://www.anthropic.com/research/harness-design-long-running-apps?utm_source=chatgpt.com)
+[Anthropic — Harness design for long-running application development](https://www.anthropic.com/research/harness-design-long-running-apps)
 
 其任务包含关卡编辑、Sprite Editor、实体行为及游戏测试模式。Harness 通过 Planner、Generator、Evaluator 组织应用开发及浏览器验收。
 
@@ -1012,13 +1012,13 @@ Generator 与 Evaluator 不一定必须使用不同基础模型，关键是验�
 
 (a) Solo Harness
 
-[官方原图](https://assets.claude.com/24472c85629a6c82a092f25def4a659042be1f7c.png?fit=max\&fm=webp\&q=70\&w=2560\&utm_source=chatgpt.com)
+[官方原图](https://assets.claude.com/24472c85629a6c82a092f25def4a659042be1f7c.png?fit=max\&fm=webp\&q=70\&w=2560\)
 
-[Harness design for long-running application development \ Anthropic](https://images.openai.com/static-rsc-4/wYLL_fuk_OIq5rXhEiAnXBLdbAk3IewwKRfkYgfg4aRxD5FdgHX-ZCcqanxwZ-VGGCIIKaqseZ86CXhU6HUOFbXSbDcjPQv0I4LM_F4oVEqo3oovXFdEWFFg7X9sShhRWVys315N0sE8-N4zhDlKSj5MEqh2yvh3Md26-pem_Yg?purpose=inline)
+[Harness design for long-running application development](https://www.anthropic.com/research/harness-design-long-running-apps)
 
 (b) Full Harness
 
-[官方原图](https://assets.claude.com/c05aa3ef8daaf0ef3d0dba66d6480ab753e9cbaa.png?fit=max\&fm=webp\&q=70\&w=2560\&utm_source=chatgpt.com)
+[官方原图](https://assets.claude.com/c05aa3ef8daaf0ef3d0dba66d6480ab753e9cbaa.png?fit=max\&fm=webp\&q=70\&w=2560\)
 
 保留 V7 所整理的官方案例数据及其成本分析。
 
@@ -1074,9 +1074,9 @@ V7 引用的官方工程案例：完整 Harness 的时间约为18倍，成本约
 
 [Deep dive — Anthropic: Demystifying evals for AI agents — AI & Agent Evaluation](https://images.openai.com/static-rsc-4/LZ1XCZzRkw3r4vtIDt6k6Xc6foxDr0u9-Aa3oHCML5jv4jXmSPn4C3xHHh6z2p2ZaciXrVEoL-yd9wBh0TLmR5rsOCnM3r3ZHPsaCN6_EuCfgbii0vZw-lNweB1iiwf3PsAF_5P3mhizuDtNQcavKyakPFg7VP3MUP3BcxuJL0A?purpose=inline)
 
-[ai-eval.org](https://ai-eval.org/deep-dive/anthropic-demystifying-evals-for-ai-agents?utm_source=chatgpt.com)
+[ai-eval.org](https://ai-eval.org/deep-dive/anthropic-demystifying-evals-for-ai-agents)
 
-[官方 PNG 原图](https://assets.claude.com/3ddac5be07a0773922ec9df06afec55922f8194a.png?utm_source=chatgpt.com) · [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents?utm_source=chatgpt.com)
+[官方 PNG 原图](https://assets.claude.com/3ddac5be07a0773922ec9df06afec55922f8194a.png) · [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
 
 在单次成功概率为 \\(p\\)、各次试验独立且成功概率相同的条件下：
 
@@ -1110,11 +1110,11 @@ V7 引用的官方工程案例：完整 Harness 的时间约为18倍，成本约
 
 [MetaのAI「Muse」は一人1台のクラウドPCで動く：2 vCPU・約8GBメモリーの専用VMをどう使うのか | XenoSpectrum](https://images.openai.com/static-rsc-4/YBPUDGd6mjeBLITI1z_RwWq9FMoERM6Ghj9MV5bWxDwjdQ5ksiDpXL57UV3sHFhOjnlPaEPp-ZzZJqr7kMmFL_QEkGaKonz12tpjd1d53jHpwL4-fqcOiI7gxPoSaVUzQpxPQRLLT6Ec_ULUCPP5t_0W-68XjsbEOpQJYfGsGjI?purpose=inline)
 
-[xenospectrum.com](https://xenospectrum.com/meta-muse-cloud-runtime-observed-resources/?utm_source=chatgpt.com)
+[xenospectrum.com](https://xenospectrum.com/meta-muse-cloud-runtime-observed-resources/)
 
-[官方高清原图](https://muse.ai/_next/image?q=75\&url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fsystem-architecture.1xqg466-0xllb.png\&w=3840\&utm_source=chatgpt.com)
+[官方高清原图](https://muse.ai/_next/image?q=75\&url=%2F_next%2Fstatic%2Fimmutable%2Fmedia%2Fsystem-architecture.1xqg466-0xllb.png\&w=3840\)
 
-[官方工程文章：How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse?utm_source=chatgpt.com)
+[官方工程文章：How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)
 
 围绕官方图直接讲解：
 
@@ -1171,15 +1171,15 @@ Fig 4.3-23：动作提议、权限检查、人工审批、复核执行及回执�
 
 (a) System Architecture
 
-[官方原图](https://assets.claude.com/05f268391243c60c3f725c26151eed7b0b531e86.png?utm_source=chatgpt.com)
+[官方原图](https://assets.claude.com/05f268391243c60c3f725c26151eed7b0b531e86.png)
 
 [Claude Code Auto Mode: How Cloud Auto-Fix Changes PR Workflows - Verdent Guides](https://images.openai.com/static-rsc-4/WhYTvkp046PBGbI2yk-DV9EFo870_nLuSqPPyYDrD6BcuXAPMQBRFj2G3vA64hSS2zHAF4IHdSuK6VtROiRdIlxo_4zUEeZoOjJBEqJPHVlolMV_8Ovvd5EEE9vmzlIlQ3IF7ZpLmDqohxAMAXK-ufADDq0rn_qDOQ0gFlTKAYA?purpose=inline)
 
 (b) Two-stage Pipeline
 
-[官方原图](https://assets.claude.com/58a83df591dc5a2344a65216d4f8eaee3c074fa1.png?utm_source=chatgpt.com)
+[官方原图](https://assets.claude.com/58a83df591dc5a2344a65216d4f8eaee3c074fa1.png)
 
-[Anthropic 官方工程文章：How we built Claude Code auto mode](https://www.anthropic.com/research/claude-code-auto-mode?utm_source=chatgpt.com)
+[Anthropic 官方工程文章：How we built Claude Code auto mode](https://www.anthropic.com/research/claude-code-auto-mode)
 
 正文解释输入侧 Prompt Injection 检测、输出侧动作风险检查以及操作系统级 Sandbox。
 
@@ -1201,7 +1201,7 @@ Fig 4.3-23：动作提议、权限检查、人工审批、复核执行及回执�
 
 同时完整保留 Anthropic 的另一篇工程文章：
 
-[How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude?utm_source=chatgpt.com)
+[How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude)
 
 | 产品            | 执行环境        | 主要安全机制             |
 | ------------- | ----------- | ------------------ |
@@ -1221,7 +1221,7 @@ decision = "ask_user"
 priority = 100
 ```
 
-[Gemini CLI 官方 Policy Engine 文档](https://geminicli.com/docs/reference/policy-engine/?utm_source=chatgpt.com)
+[Gemini CLI 官方 Policy Engine 文档](https://geminicli.com/docs/reference/policy-engine/)
 
 策略系统可以根据工具名称、参数、审批模式及优先级返回 Allow、Deny 或 Ask User。
 
@@ -1237,9 +1237,9 @@ Fig 4.3-25：Agent Gateway 主数据流与控制流。原创逻辑图，不代�
 
 技术依据：
 
-[Google Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview?utm_source=chatgpt.com)
+[Google Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview)
 
-[Google Agent Identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity?utm_source=chatgpt.com)
+[Google Agent Identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)
 
 本部分只介绍单 Agent 的身份与外部资源访问边界，不提前展开企业级 Agent Fleet 管理。
 
@@ -1280,19 +1280,19 @@ Fig 4.3-25：Agent Gateway 主数据流与控制流。原创逻辑图，不代�
 | Manipulate Attention Through Recitation | 将任务目标及待完成事项重新置于模型可见范围 |
 | Keep the Wrong Stuff In                 | 保留有价值的失败轨迹与修复依据       |
 
-[Manus — Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/46yag9qXZHUYkinJgeJozh?utm_source=chatgpt.com)
+[Manus — Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/46yag9qXZHUYkinJgeJozh)
 
 其中 Tool Masking 已在4.3.2解释，失败轨迹将在 Model–Harness 适配中展开。本部分集中讲解文件外置、Active Context、知识引用及 Prefix Cache。
 
 ### **Fig 4.3-26：文件系统作为外部上下文**
 
-[Context Engineering for AI Agents: Lessons from Building Manus](https://images.openai.com/static-rsc-4/-YHmpGIm_aSvigO83E5QTPjvvUO57exFXyJDsYEbEr772YiREJYx_iSO-wOGtHhpbtcqkGOlUfJE0zA0YRql2lthZedfOFILuDXzOUIeTyhu79iXVmmAUnNK_mZpCVWs4EY9OmIR19DCJtsKZ3jBj9l2nc1ugjsyQCYtamIGXV0?purpose=inline)
+[Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
 
-[manus.im](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus?utm_source=chatgpt.com)
+[manus.im](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)
 
 Fig 4.3-26(a)：Use the File System as Context，Manus 官方原图定位。
 
-[官方 PNG 原图](https://d1oupeiobkpcny.cloudfront.net/user_upload_by_module/markdown/310708716691272617/sBITCOxGnHNUPHTD.png?utm_source=chatgpt.com)
+[官方 PNG 原图](https://d1oupeiobkpcny.cloudfront.net/user_upload_by_module/markdown/310708716691272617/sBITCOxGnHNUPHTD.png)
 
 正文解释，PDF、网页、长日志和工具结果不需要全部驻留于每次模型调用的上下文中。Harness 可以保存原始资源，在需要时通过文件引用重新获取。
 
@@ -1318,11 +1318,11 @@ Fig 4.3-26(b)：Harness 的知识工作集。外部资源实际访问仍需要�
 
 继续采用 Manus 官方 KV Cache 技术图。
 
-[mbgsec.com](https://www.mbgsec.com/_archive/2025-07-20-context-engineering-for-ai-agents-lessons-from-building-manus/?utm_source=chatgpt.com)
+[mbgsec.com](https://www.mbgsec.com/_archive/2025-07-20-context-engineering-for-ai-agents-lessons-from-building-manus/)
 
 **Fig 4.3-27：Design Around the KV-Cache。**
 
-[官方 PNG 原图](https://d1oupeiobkpcny.cloudfront.net/user_upload_by_module/markdown/310708716691272617/OhdKxGRSXCcuqOvz.png?utm_source=chatgpt.com)
+[官方 PNG 原图](https://d1oupeiobkpcny.cloudfront.net/user_upload_by_module/markdown/310708716691272617/OhdKxGRSXCcuqOvz.png)
 
 正文保留以下工程机制：
 
@@ -1336,11 +1336,11 @@ Fig 4.3-26(b)：Harness 的知识工作集。外部资源实际访问仍需要�
 
 ### **Fig 4.3-28(a)：全文回填与文件外置**
 
-[重绘图](images/harness-input-structure.png) · [Draw.io 源图](images/harness-input-structure.drawio)
+「上下文与执行效率」正文主图，[导出图](images/harness-input-structure.png) · [Draw.io 源图](images/harness-input-structure.drawio)。
 
 上半部分按步骤累积三份报告。下半部分保留文件引用 R1、R2、R3，由工作区返回当前证据。颜色对应同一份报告及其证据，色块宽度用于表示输入结构。
 
-Fig 4.3-28(a)：全文回填与文件外置的模型输入结构变化。
+色块宽度不表示 token 长度。循环的规划与最终复核读数，以及前缀命中和回读成本，读正文相邻算例。
 
 ### **LLMSys 贯穿模型计算分析**
 
@@ -1359,7 +1359,7 @@ Fig 4.3-28(a)：全文回填与文件外置的模型输入结构变化。
 
 ### **Fig 4.3-28(b)：累计逻辑输入量**
 
-[文件外置的输入与回读算例](../01-AgentWorkload/images/chapter-labs/index.html#external)
+[文件外置的输入与回读算例](../01-AgentWorkload/images/chapter-labs.html#external)
 
 全文回填
 
@@ -1423,7 +1423,7 @@ LLMSys-500B-A40 MoE
 
 ### **Fig 4.3-28(c)：文件外置与前缀复用联合仿真**
 
-[文件外置与前缀复用仿真](../01-AgentWorkload/images/chapter-labs/index.html#external)
+[文件外置与前缀复用仿真](../01-AgentWorkload/images/chapter-labs.html#external)
 
 冷启动、相邻调用输入前缀复用模型。
 
@@ -1515,7 +1515,7 @@ LLMSys-500B-A40 MoE
 
 超过90%下降
 
-[原始依据：Anthropic Scaling Managed Agents](https://www.anthropic.com/research/managed-agents?utm_source=chatgpt.com)
+[原始依据：Anthropic Scaling Managed Agents](https://www.anthropic.com/research/managed-agents)
 
 这里不能将 TTFT 的降低等同于整个任务时延同比例降低。Sandbox 初始化时间可能只是从模型生成之前转移到首次工具执行阶段。
 
@@ -1539,7 +1539,7 @@ LLMSys-500B-A40 MoE
 
 采用此前选定的 OpenAI 官方工程文章：
 
-[Codex as a platform: build on the open agent harness](https://developers.openai.com/blog/codex-as-a-platform?utm_source=chatgpt.com)
+[Codex as a platform: build on the open agent harness](https://developers.openai.com/blog/codex-as-a-platform)
 
 完整保留 V7 引用的 ARC-AGI-3 优化结果。
 
@@ -1583,7 +1583,7 @@ Anthropic 在特定长任务实践中，针对 Sonnet 4.5 接近上下文限制�
 
 Fig 4.3-31：基础模型升级与 Harness 简化。仅表达特定补偿机制的变化，不意味着新模型不需要上下文管理。
 
-技术依据：[Anthropic 长任务 Harness 工程文章](https://www.anthropic.com/research/harness-design-long-running-apps?utm_source=chatgpt.com)
+技术依据：[Anthropic 长任务 Harness 工程文章](https://www.anthropic.com/research/harness-design-long-running-apps)
 
 继续保留完整 Agent 的系统表达：
 
@@ -1611,7 +1611,7 @@ Harness 设计不是不断增加模块，而是在系统质量、安全及可靠
 
 继续采用 V7 已选定的主要学术论文。
 
-[Harness-Bench V2](https://arxiv.org/html/2605.27922v2?utm_source=chatgpt.com)
+[Harness-Bench V2](https://arxiv.org/html/2605.27922v2)
 
 V7 引用的论文版本包含300个任务，其中274个通用任务和26个多模态任务，研究不同基础模型与七种 Harness 的实际配对表现。
 
@@ -1619,9 +1619,9 @@ V7 引用的论文版本包含300个任务，其中274个通用任务和26个多
 
 [Agentic AI Benchmarks Guide: What They Are, How They Work, and Why They Aren't Enough](https://images.openai.com/static-rsc-4/MBcEIwe_plc9ViJ-zfEPURo70UW_e1F6ep7fqEKyBvZ-222M9g1c8tdSl1cjMc_oQVlxyO8YEHpxSFbQnRaoaK-5EE5LoO-997wozcqh3g7iZsYjHSFgkjzmwlH7PlutDTIMic7KcJ43dWLl4gRCS-Br1l43TWDLUlDXgU5P1fM?purpose=inline)
 
-[kili-technology.com](https://kili-technology.com/blog/agentic-ai-benchmarks-guide-what-they-are-how-they-work?utm_source=chatgpt.com)
+[kili-technology.com](https://kili-technology.com/blog/agentic-ai-benchmarks-guide-what-they-are-how-they-work)
 
-[论文 Figure 2 原始图片](https://arxiv.org/html/2605.27922v2/evaluation_pipeline.png?utm_source=chatgpt.com) · [论文原文](https://arxiv.org/html/2605.27922v2?utm_source=chatgpt.com#S3.F2)
+[论文 Figure 2 原始图片](https://arxiv.org/html/2605.27922v2/evaluation_pipeline.png) · [论文原文](https://arxiv.org/html/2605.27922v2#S3.F2)
 
 直接采用论文原图，解释不同模型、Harness、隔离环境、实际任务产物、验收模块及安全 Gate 之间的关系。
 
@@ -1639,7 +1639,7 @@ V7 引用的论文版本包含300个任务，其中274个通用任务和26个多
 
 沿用 V7 整理的 Harness-Bench V2 Table 2 数据 · 274个通用任务 · 平均 Oracle Score每行深色边框表示该模型的最高配对得分。Oracle Score 不等同于所有验收项均通过的任务比例。
 
-[原始数据位置：Harness-Bench V2 Table 2](https://arxiv.org/html/2605.27922v2?utm_source=chatgpt.com#S4.SS2)
+[原始数据位置：Harness-Bench V2 Table 2](https://arxiv.org/html/2605.27922v2#S4.SS2)
 
 ### **Fig 4.3-32(c)：任务质量与 Token 成本**
 
@@ -1758,9 +1758,9 @@ OpenClaw 已在4.3.3介绍常驻 Gateway 与任务生命周期，本部分集中
 
 [Doubling down on Deep Agents](https://images.openai.com/static-rsc-4/XkiErLPNhr5XEjS9upH7NyEJpFnlbbZYidnhcP4PryvIpZqE-5gORREgNSbqRsn3P0bzwwMgI4GzQiYMyKP0Q13VhFbqoG28GCdDQCZW0ve5oNFGl2PGTfGdhd9d4_cLus7rz3xhkKxQBtNxf2OhM91rcB1DLogSpc_85v7Ajm4?purpose=inline)
 
-[langchain.com](https://www.langchain.com/blog/doubling-down-on-deepagents?utm_source=chatgpt.com)
+[langchain.com](https://www.langchain.com/blog/doubling-down-on-deepagents)
 
-[Deep Agents 官方技术页面](https://www.langchain.com/deep-agents?utm_source=chatgpt.com) · [源码架构文档](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md?utm_source=chatgpt.com)
+[Deep Agents 官方技术页面](https://www.langchain.com/deep-agents) · [源码架构文档](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)
 
 | 软件层次                | 实现职责                                                 |
 | ------------------- | ---------------------------------------------------- |
@@ -1813,7 +1813,7 @@ DiT 预测和 Denoising Scheduler 更新分别成框，最后一步的 latent �
 
 ### **Fig 4.3-37(b)：局部重试与全量重试**
 
-[视频局部重试离散事件仿真](../01-AgentWorkload/images/chapter-labs/index.html#retry)
+[视频局部重试离散事件仿真](../01-AgentWorkload/images/chapter-labs.html#retry)
 
 完整保留 V7 的解析仿真。
 
@@ -1887,11 +1887,11 @@ Google Agent Executor 将持久执行、事件日志、状态恢复及生命周�
 
 ### **Fig 4.3-38(a)：Google Agent Executor 官方架构**
 
-[Agent Executor, Google’s distributed Agent Runtime | Google Cloud Blog](https://images.openai.com/static-rsc-4/E3lxe0zqLHIi6ZShD8izHC2_DRvqBiKSFy9eaN2dSqBnJ9-FguQBXvOhIK3wx4FqhBXh7oYrR3mF2j7KaoZJZt7SVegW68qJVlzQro9cRSnoejNTcOnmwLsHcd-uSvghA4s9Y__YBpQmFK26ONibho60bqcnkhnIBLWbUKlZ08s?purpose=inline)
+[Introducing Agent Executor, Google’s distributed Agent Runtime](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime)
 
-[cloud.google.com](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime?utm_source=chatgpt.com)
+[cloud.google.com](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime)
 
-[官方原始 JPG](https://storage.googleapis.com/gweb-cloudblog-publish/images/1_agent_executor_EdQVRpG.max-1900x1900.jpg?utm_source=chatgpt.com) · [Google 官方技术文章](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime?utm_source=chatgpt.com)
+[官方原始 JPG](https://storage.googleapis.com/gweb-cloudblog-publish/images/1_agent_executor_EdQVRpG.max-1900x1900.jpg) · [Google 官方技术文章](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime)
 
 保留 Event Log、Checkpoint、Session State、Recovery、执行轨迹分支及持久执行的技术内容。
 
@@ -2027,4 +2027,41 @@ Dense 图中的 GQA KV 随 $S$ 增长，GDN 的递归状态和短卷积状态按
 
 以检查点、外部操作收据和局部重试讲恢复。解析式与故障注入共用旧计算模块。持久执行实验使用模拟账本，文件外置和冷状态搬运分别作为扩展算例。
 
-[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#recovery) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)
+[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#checkpoint) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#recovery) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+
+## 定稿图与实验
+
+Manus [文件系统原图](images/manus-context-file.png)留在「上下文与执行效率」正文，来源为 [Manus 工程文章](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)。检查点间隔与重复提交由[解析仿真](../01-AgentWorkload/images/chapter-labs.html#checkpoint)和[故障轨迹](../01-AgentWorkload/images/chapter-labs.html#recovery)分别讲解。
+
+[镜头依赖图](images/harness-video.png) · [源稿](images/harness-video.drawio)在「异构执行与系统演进」，紧接局部重试实验，默认保留镜头 1、2、4，改变共享条件时检查镜头 4 是否随镜头 3 一同重做。
+
+## 资料与阅读定位
+
+以下资料按正文首次引用顺序排列。每条注明可核对的机制、数据或原图位置。
+
+- **工程文章** [Unlocking the Codex harness: how we built the App Server](<https://openai.com/index/unlocking-the-codex-harness/>) — 看 App Server 的输入分发、执行和通知路径。
+- **协议文档** [Codex App Server](<https://developers.openai.com/codex/app-server/>) — 查 Thread、Turn、Item 和审批回执的协议契约。
+- **工程文章** [Understanding Manus sandbox](<https://www.manus.im/blog/manus-sandbox>) — 确认任务沙箱的文件、浏览器和命令边界。
+- **官方文档** [What is the Cloud Computer?](<https://help.manus.im/en/articles/15392111-what-is-the-cloud-computer>) — 区分任务沙箱和长期保留的 Cloud Computer。
+- **工程文章** [Scaling Managed Agents: Decoupling the Brain from the Hands](<https://www.anthropic.com/research/managed-agents>) — 核对独立 Session、Sandbox、Harness 接口与 TTFT 测量。
+- **官方文档** [Agents API Architecture](<https://developers.openai.com/api/docs/guides/agents-api/architecture>) — 定位托管执行环境的应用、Harness 及 Sandbox 调用关系。
+- **工程文章** [Context Engineering for AI Agents: Lessons from Building Manus](<https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus>) — 查看工具掩码、文件外置及稳定前缀的原图与说明。
+- **产品公告** [Meet Muse: Your Personal AI Agent, Now in the EU](<https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/>) — 核查 Muse 的产品能力及适用范围。
+- **产品视频** [Introducing Muse — Launch Demo](<https://about.fb.com/wp-content/uploads/2026/09/Introducing-Muse_Sizzle-Video.mp4>) — 定位公开演示中购物进度与浏览器执行两处画面。
+- **开源文档** [Agent Loop](<https://github.com/openclaw/openclaw/blob/main/docs/concepts/agent-loop.md>) — 跟踪会话排队、模型调用和流式事件。
+- **官方文档** [Gateway Architecture](<https://docs.openclaw.ai/concepts/architecture>) — 查看连接、会话和执行的 Gateway 时序。
+- **工程文章** [Effective harnesses for long-running agents](<https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>) — 对照开场初始化、进度记录与跨上下文交接。
+- **官方文档** [Event Loop](<https://adk.dev/runtime/event-loop/>) — 对照 Runner、SessionService 与状态事件的处理顺序。
+- **工程文章** [Harness engineering: leveraging Codex in an agent-first world](<https://openai.com/index/harness-engineering/>) — 核查仓库知识组织、依赖边界、可观察性与浏览器验证。
+- **工程文章** [Harness design for long-running application development](<https://www.anthropic.com/research/harness-design-long-running-apps>) — 查看独立验收器与 Model–Harness 配合。
+- **工程文章** [Demystifying evals for AI agents](<https://www.anthropic.com/research/demystifying-evals-for-ai-agents>) — 区分 pass@k 和 pass^k 的评测语义。
+- **工程文章** [How We Built Safety Into Muse](<https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse>) — 核对专用 VM、Runtime Cell、连接器及授权边界。
+- **工程文章** [How we built Claude Code auto mode](<https://www.anthropic.com/research/claude-code-auto-mode>) — 查看两阶段动作筛查及测试样本的误拦截、漏检读数。
+- **工程文章** [How we contain Claude across products](<https://www.anthropic.com/research/how-we-contain-claude>) — 定位多产品的执行隔离和权限边界。
+- **官方文档** [Gemini CLI Policy Engine](<https://geminicli.com/docs/reference/policy-engine/>) — 核查 Policy Engine 的决策和优先级。
+- **官方文档** [Use Agent Identity with Agent Runtime](<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity>) — 核查运行中 Agent 的身份与权限。
+- **官方文档** [Agent Gateway for Runtime and Gemini Enterprise](<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview>) — 查看 Gateway 治理的数据流、身份和策略。
+- **工程文章** [Codex as a platform: build on the open agent harness](<https://developers.openai.com/blog/codex-as-a-platform>) — 定位 ARC-AGI-3 的改动、模型与 token 对照。
+- **原始论文** [Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows](<https://arxiv.org/html/2605.27922v2>) — 查 Figure 2 产物验收及 Tables 2、4 的配对和成本结果。
+- **开源文档** [Deep Agents Architecture](<https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md>) — 定位中间件、Agent 循环和运行时分层。
+- **工程文章** [Introducing Agent Executor, Google’s distributed Agent Runtime](<https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime>) — 对照 Controller、事件日志与运行 Actor 的职责。

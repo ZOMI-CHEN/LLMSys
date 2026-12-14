@@ -4,7 +4,7 @@
 
 一个模型可以写出浏览器的下一步操作，也可以逐步推导一道数学题。两件事的区别在执行时才显现出来。推导可以继续使用题目给定的信息，浏览器点击之后却可能弹出新窗口、返回空列表，或者要求登录。下一步该做什么，取决于点击后才能看见的事实。
 
-全章用同一个核验任务作为对照。给定 Zenith、Orion、Vesta 三份合成技术报告，需核验总参数与激活参数、路由专家与共享专家、Top-$k$、上下文长度、Attention 和 KV Cache，并交付原始证据、页码和报告版本。缺页、有版本号但没有过期提示的旧页、未披露字段、摘要与原文冲突、工具失败分别触发不同分支。通过条件是必填字段匹配目标版本和原文，确认未披露时保留空值，证据缺失时显式标记。各节用这份任务契约串联案例。4.2 的检索对照另用一套有独立报告名称的 16 片段合成语料。[报告快照与字段契约](../01-AgentWorkload/images/chapter-labs/report-fixture.json)
+全章用同一个核验任务作为对照。给定 Zenith、Orion、Vesta 三份合成技术报告，需核验总参数与激活参数、路由专家与共享专家、Top-$k$、上下文长度、Attention 和 KV Cache，并交付原始证据、页码和报告版本。缺页、有版本号但没有过期提示的旧页、未披露字段、摘要与原文冲突、工具失败分别触发不同分支。通过条件是必填字段匹配目标版本和原文，确认未披露时保留空值，证据缺失时显式标记。各节用这份任务契约串联案例。4.2 的检索对照另用一套有独立报告名称的 16 片段合成语料。[报告快照与字段契约](images/report-fixture.json)
 
 @fig-chapter-agent-system 将这条任务的运行时循环与跨任务改进循环画在一起。左半边的双向连线表示动作、信息与运行状态互相影响，右半边的虚线表示验收后的轨迹经评测和选版，才可能改变下一批任务的执行系统。
 
@@ -18,9 +18,9 @@
 
 LLM根据当前输入生成后续 token。Reasoning Model 可以在给出答案或工具请求前，把更多计算用于推理、比较和检查。无论这次推理持续多久，外部网页都不会因模型生成了“点击”两个字而发生变化。要让这一步生效，应用需要把动作交给执行程序，再把新的观测送回模型。这个可以反复经过环境的回路，构成了 Agent 的基本计算单元。
 
-@fig-agent-overview 左侧把三个能力入口放在同一个请求中。检索能把当前任务需要的知识送进模型，记忆能找回早先形成的决定，工具能进行计算或操作环境。右侧把行动和反馈接成了循环。模型选择行动，环境返回反馈，控制程序据此构造下一次请求。任务若已完成，循环就可以结束。给模型一次性附上文档便足以回答许多问题；需要连续行动的任务，则必须留出接收新信息的机会。[[1]](#ref-1)
+@fig-agent-overview 左侧把三个能力入口放在同一个请求中。检索能把当前任务需要的知识送进模型，记忆能找回早先形成的决定，工具能进行计算或操作环境。右侧把行动和反馈接成了循环。模型选择行动，环境返回反馈，控制程序据此构造下一次请求。任务若已完成，循环就可以结束。给模型一次性附上文档便足以回答许多问题；需要连续行动的任务，则必须留出接收新信息的机会。
 
-![能力入口与环境反馈。左为 The Augmented LLM，右为 Autonomous Agent。Anthropic 原图合版。](images/anthropic-agent-overview.png){#fig-agent-overview}
+![能力入口与环境反馈。左为 The Augmented LLM，右为 Autonomous Agent。Anthropic [[1]](#ref-1) 原图合版。](images/anthropic-agent-overview.png){#fig-agent-overview}
 
 Workflow 可以预先规定执行顺序，例如每次都先清洗数据、再运行统计、最后生成图表。Agent 则允许模型根据观测选择部分后续步骤。工程上常把两者组合起来，程序规定允许哪些工具、何时停止，模型在这些约束内决定下一步。
 
@@ -61,15 +61,15 @@ $$
 
 如果动作未获准，Harness 可以写入拒绝观测，保持 $e_t$ 原状。若模型一轮提出多个独立动作，执行层可以并发调用，待满足依赖后再组装下一轮请求。本文用 **Request** 表示一次模型调用，用 **Step** 表示一次决策与反馈的处理，用 **Task** 表示从目标输入到验收或退出的完整执行。计数时分别记录三者。
 
-在 @fig-agent-managed 中，从 Harness 分别沿箭头去看 Session 和 Sandbox：左侧保存可回读事件，执行环境则承担实际动作。[[2]](#ref-2)
+在 @fig-agent-managed 中，从 Harness 分别沿箭头去看 Session 和 Sandbox：左侧保存可回读事件，执行环境则承担实际动作。
 
-![Claude Managed Agents 架构。来源为 Anthropic《Scaling Managed Agents》原图。](images/anthropic-managed-agents.png){#fig-agent-managed width=64%}
+![Claude Managed Agents 架构。来源为 Anthropic [[2]](#ref-2)《Scaling Managed Agents》原图。](images/anthropic-managed-agents.png){#fig-agent-managed width=64%}
 
 ### 逐轮模型调用与环境反馈
 
 把这套循环展开来看。三份报告需要合并成一张规格对照表，报告 B 的第 12 页却打不开。此时模型既缺少数值，也缺少选择下一步所需的事实。第一次请求先读原页，第二次请求看到缺页错误才去查同版附件。直到第三次请求，模型才有证据可以提交。
 
-工具返回值先回到 Harness，再进入下一轮上下文。@fig-agent-sequence 用蓝色箭头区分 Harness 与模型间的请求和结构化回复。
+沿 @fig-agent-sequence 读三次蓝色模型请求。第一轮模型提出读取原页，Harness 调用工具并收到 `PAGE_MISSING`。第二轮输入加入这条观测，模型改查同版附件。第三轮输入带上附件证据，模型才提交候选值，由 Harness 核验。第一轮缺的既是证据，也是决定改走哪条路径的依据。
 
 ![原报告缺页触发的三轮模型输入。每一轮的工具观测经 Harness 回到下一次请求。](images/agent-missing-page-sequence.png){#fig-agent-sequence}
 
@@ -170,13 +170,13 @@ AgentSysBench [[4]](#ref-4) 将这类资源分为三组。**Performance State** 
 
 Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量工具加载保留 122.8K token 空间，按需发现保留 191.3K。以 $200\mathrm K$ 为分母，保留比例分别是 $61.40\%$ 和 $95.65\%$，已用空间相差约 $68.5\mathrm K$ token。工具库规模、匹配命中率和需要组装的定义长度会改变结果。若工具库很小或发现本身需要额外模型往返，节约的上下文可能不足以抵消新增时延。
 
-如 @fig-agent-mcp 所示，客户端先拉取工具定义，再将调用交给对应服务端。逐次回填把外部结果带回模型的上下文。[[7]](#ref-7)
+如 @fig-agent-mcp 所示，客户端先拉取工具定义，再将调用交给对应服务端。逐次回填把外部结果带回模型的上下文。
 
-![MCP 客户端列出工具、提交调用并把结果送回上下文。Anthropic 原图。](images/mcp.png){#fig-agent-mcp}
+![MCP 客户端列出工具、提交调用并把结果送回上下文。Anthropic [[7]](#ref-7) 原图。](images/mcp.png){#fig-agent-mcp}
 
-传统接入可以获得许多定义，按需发现则改变模型当前可见的定义数量。@fig-agent-tool-search 的两条横条共享 200K token 标尺，剩余空间越长，留给任务材料的位置越多。[[8]](#ref-8)
+传统接入可以获得许多定义，按需发现则改变模型当前可见的定义数量。@fig-agent-tool-search 的两条横条共享 200K token 标尺，剩余空间越长，留给任务材料的位置越多。
 
-![全量加载与 Tool Search 的上下文占用。来源为 Anthropic《Introducing Advanced Tool Use》原图。](images/anthropic-tool-search-context.png){#fig-agent-tool-search}
+![全量加载与 Tool Search 的上下文占用。来源为 Anthropic [[8]](#ref-8)《Introducing Advanced Tool Use》原图。](images/anthropic-tool-search-context.png){#fig-agent-tool-search}
 
 若工具总数为 $M$，每份定义长 $s$ 个 token，全量加载约占 $Ms$；只加载发现接口（长度 $a$）和 $k$ 份匹配定义则约占 $a+ks$。这两式计算的是定义长度，实际工具输出、搜索轮次和服务端的缓存复用另计。调节下面的定义长度，可看出小工具库中发现接口本身也占空间。
 
@@ -186,11 +186,11 @@ Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量�
 
 依次核对三份报告时，可以让模型分别选择读取、筛选、计算比例和合并。另一种执行方式是让模型交给代码运行时一个限定范围的函数，函数内部并发读取互不依赖的报告，按统一口径筛选字段，最后返回少量候选证据及来源。若 $m$ 次工具调用的中间结果分别有 $r_i$ 个 token，逐次让模型读取会送入至多 $\sum_i r_i$ 个新增结果 token。运行时过滤后若只回传长度为 $r_\star$ 的摘要和证据索引，送入模型的数据减少 $\sum_i r_i-r_\star$，工具调用量仍可保持 $m$。公式只计新增工具结果，历史重传和缓存另算。
 
-如 @fig-agent-programmatic 所示，代码环境内部可以出现多次工具往返；模型所在的路径只接收需要继续决策的结果。[[8]](#ref-8)
+如 @fig-agent-programmatic 所示，代码环境内部可以出现多次工具往返；模型所在的路径只接收需要继续决策的结果。
 
-![多次调用可在代码环境中完成，筛选后的结果才返回模型。Anthropic 原图。](images/programmatic.png){#fig-agent-programmatic}
+![多次调用可在代码环境中完成，筛选后的结果才返回模型。Anthropic [[8]](#ref-8) 原图。](images/programmatic.png){#fig-agent-programmatic}
 
-以 LLMSys Writing Skill 为例，入口的简短描述使 Agent 判断它适用于教材修订。选定后再读取写作规范，需要处理配图时才读取配图细则，随后调用本地程序渲染、检查页面。这种渐进加载让任务方法可以复用，也让每一轮只携带当前步骤需要的说明。MCP 则约定客户端如何发现并调用服务端工具。同一个写作步骤可以同时用到技能说明、本地脚本和 MCP 提供的绘图工具。[[7]](#ref-7) [[8]](#ref-8) [[9]](#ref-9)
+以 LLMSys Writing Skill 为例，入口的简短描述使 Agent 判断它适用于教材修订。选定后再读取写作规范，需要处理配图时才读取配图细则，随后调用本地程序渲染、检查页面。Anthropic 的 Agent Skills [[9]](#ref-9) 也采用这种渐进加载。渐进加载让任务方法可以复用，也让每一轮只携带当前步骤需要的说明。MCP 则约定客户端如何发现并调用服务端工具。同一个写作步骤可以同时用到技能说明、本地脚本和 MCP 提供的绘图工具。
 
 @fig-agent-tools 顶端两条路径分别加载作业方法和工具定义。沿橙色分支向下，左侧逐次验证和分发工具调用，右侧在代码中聚合或过滤结果。
 
@@ -202,7 +202,7 @@ Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量�
 
 ### Workflow、ReAct 与 Plan-and-Execute
 
-同样是生成研究报告，如果输入总是同一套表格，预先固定清洗、分组和汇总节点最容易复核。若数据源及缺项事先未知，系统还需要决定下一次去哪里查。三种常见拓扑把这个决定放在不同位置。[[10]](#ref-10)
+同样是生成研究报告，如果输入总是同一套表格，预先固定清洗、分组和汇总节点最容易复核。若数据源及缺项事先未知，系统还需要决定下一次去哪里查。借用 Google Cloud 的设计模式 [[10]](#ref-10) 对照控制路径，下面比较三种执行方式把决定放在哪里。
 
 | 执行方式 | 缺页后的控制权 | 报告 B 的处理 |
 | --- | --- | --- |
@@ -210,18 +210,18 @@ Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量�
 | ReAct | 模型依据最新观测逐步选动作 | 先搜索同版附件，再决定读取或交叉验证 |
 | Plan-and-Execute | Planner 修改尚未完成的节点与依赖 | 将读原页改为查勘误和核对来源，并重算受影响的比较项 |
 
-如 @fig-agent-parallel 所示，多条模型分支可同时读取输入，末端聚合器汇合各分支输出。汇合点必须等待它需要的结果。[[1]](#ref-1)
+如 @fig-agent-parallel 所示，多条模型分支可同时读取输入，末端聚合器汇合各分支输出。汇合点必须等待它需要的结果。
 
-![固定 Workflow 的并行分支与汇总节点。Anthropic 原图。](images/parallel.png){#fig-agent-parallel}
+![固定 Workflow 的并行分支与汇总节点。Anthropic [[1]](#ref-1) 原图。](images/parallel.png){#fig-agent-parallel}
 
-ReAct 把推理、行动与观测交替写入轨迹。沿 HotpotQA 右栏读，检索 Apple Remote 后，模型得知它原先用于控制 Front Row。直接搜索 Front Row 没找到精确条目，但返回了 Front Row (software)。第三次搜索沿这个线索找到另一种控制方式，即键盘功能键。观察值改变了检索词。ALFWorld 将同样的循环用于物体操作，系统还要跟踪手上持有什么、已经到达哪里。[[11]](#ref-11)
+ReAct [[11]](#ref-11) 把推理、行动与观测交替写入轨迹。沿 HotpotQA 右栏读，检索 Apple Remote 后，模型得知它原先用于控制 Front Row。直接搜索 Front Row 没找到精确条目，但返回了 Front Row (software)。第三次搜索沿这个线索找到另一种控制方式，即键盘功能键。观察值改变了检索词。ALFWorld 将同样的循环用于物体操作，系统还要跟踪手上持有什么、已经到达哪里。
 
-同一个循环也能处理物体操作。@fig-agent-react 的上半部分展示 HotpotQA 检索，观测的是文本；下半部分展示 ALFWorld，观测还记录物体的位置和容器状态。右下角的轨迹先找到胡椒瓶，再打开抽屉并放入物品，最后从环境得到成功反馈。[[11]](#ref-11)
+同一个循环也能处理物体操作。@fig-agent-react 的上半部分展示 HotpotQA 检索，观测的是文本；下半部分展示 ALFWorld，观测还记录物体的位置和容器状态。右下角的轨迹先找到胡椒瓶，再打开抽屉并放入物品，最后从环境得到成功反馈。
 
 ::: {#fig-agent-react layout-ncol=1}
-![HotpotQA 的四条推理与行动轨迹。](images/react-hotpot.png){#fig-agent-react-hotpot}
+![HotpotQA [[11]](#ref-11) 的四条推理与行动轨迹。](images/react-hotpot.png){#fig-agent-react-hotpot}
 
-![ALFWorld 的物体操作。](images/react-alfworld.png){#fig-agent-react-alf}
+![ALFWorld [[11]](#ref-11) 的物体操作。](images/react-alfworld.png){#fig-agent-react-alf}
 
 ReAct 论文图 1。上半部分为检索问答，下半部分为物体操作。来源为 Yao 等。
 :::
@@ -230,9 +230,9 @@ ReAct 论文图 1。上半部分为检索问答，下半部分为物体操作。
 
 显式计划则把子任务、依赖和当前结果写成可调度对象。LLMCompiler 的 Planner [[12]](#ref-12) 生成函数调用及其依赖，任务获取单元在依赖满足后交给 Executor，Joiner 可决定是否触发新一轮规划。在报告例子里，如果仅换取证地址，替换 B 节点即可。如果复核发现「激活参数」口径改变，还要撤销依赖旧定义的比较项并重新验收。
 
-@fig-agent-compiler 中前两个搜索结果会替换第三个节点的占位符。就绪队列因此可以先调度独立搜索，在依赖齐备后再发起计算。[[12]](#ref-12)
+@fig-agent-compiler 中前两个搜索结果会替换第三个节点的占位符。就绪队列因此可以先调度独立搜索，在依赖齐备后再发起计算。
 
-![LLMCompiler 图 2。前两个调用可并行，结果替换占位符后第三个调用才就绪。Kim 等。](images/llmcompiler.png){#fig-agent-compiler}
+![LLMCompiler [[12]](#ref-12) 图 2。前两个调用可并行，结果替换占位符后第三个调用才就绪。Kim 等。](images/llmcompiler.png){#fig-agent-compiler}
 
 对固定有向无环图，设节点 $v$ 的执行时长为 $d_v$，前驱节点集合为 $\operatorname{pred}(v)$。在执行资源充足、任务就绪即可启动的情况下，按以下递推计算最早完成时间。
 
@@ -263,9 +263,9 @@ $$
 
 给定四个数，要求用四则运算得到 24。模型可以沿一条路径连续推演，也可以独立生成几份完整算式，交给精确计算器筛选。两种方式都使用同一组已知数字。若任务改成在陌生房间里找一件物品，继续推理可以提出更好的搜索地点，但只有执行观察动作才能获知抽屉里究竟有什么。这个区别决定了预算该用在多想一步、多生成一条候选，还是查询一次环境。
 
-Reasoning tokens 或 Thinking Budget 给单次请求内部的推理留出空间，接口暴露的统计粒度取决于服务。链式推理（CoT）描述沿一条推理序列推进；图中用它说明单路径拓扑，线上推理模型的内部过程通常无法逐节点观测。外部搜索则显式维护候选、评分或环境观测，控制程序能够决定下一个要扩展的状态。[[14]](#ref-14) [[15]](#ref-15)
+OpenAI 的 Reasoning tokens [[14]](#ref-14) 与 Gemini 的 Thinking Budget [[15]](#ref-15) 给单次请求内部的推理留出空间，接口暴露的统计粒度取决于服务。链式推理（CoT）描述沿一条推理序列推进；图中用它说明单路径拓扑，线上推理模型的内部过程通常无法逐节点观测。外部搜索则显式维护候选、评分或环境观测，控制程序能够决定下一个要扩展的状态。
 
-如 @fig-agent-search-topology 所示，蓝色圆点代表候选状态，绿色为选中的状态。ToT 在中间层就可以剪枝；LATS 右侧的橙色虚线表示把轨迹回报传回祖先。
+如 @fig-agent-search-topology 所示，蓝色圆点代表候选状态，绿色为选中的状态。ToT [[16]](#ref-16) 在中间层就可以剪枝，LATS [[17]](#ref-17) 右侧的橙色虚线表示把轨迹回报传回祖先。
 
 ![四种计算拓扑。蓝点为候选，红叉为剪枝，虚线为价值回传。作者提供的教学示意。](images/search-topologies.png){#fig-agent-search-topology}
 
@@ -279,7 +279,7 @@ $$
 
 ### ToT 与 LATS 搜索机制
 
-Tree of Thoughts（ToT）把一次决策放在解题过程的中间。仍以 24 点为例，输入 $1,3,4,6$，第一步若选 $3/4$，剩下的状态为 $[1,6,3/4]$。接着选择 $1-3/4$，就能用 $6/(1/4)$ 收尾。如果第一步选择 $6+4$，只剩 $[1,3,10]$，枚举剩下两次运算就能判定这个分支无法得到 24。候选状态只需保存剩余数与对应表达式，后者用于回查是否恰好用过每个输入。[[16]](#ref-16)
+Tree of Thoughts（ToT） [[16]](#ref-16) 把一次决策放在解题过程的中间。仍以 24 点为例，输入 $1,3,4,6$，第一步若选 $3/4$，剩下的状态为 $[1,6,3/4]$。接着选择 $1-3/4$，就能用 $6/(1/4)$ 收尾。如果第一步选择 $6+4$，只剩 $[1,3,10]$，枚举剩下两次运算就能判定这个分支无法得到 24。候选状态只需保存剩余数与对应表达式，后者用于回查是否恰好用过每个输入。
 
 论文用模型提出或评价中间步骤。广度优先版本可写成 $S_{t+1}=\operatorname{TopW}_{s'\in \mathrm{Expand}(S_t)} V(s')$。评价函数 $V$ 估计继续求解的希望，宽度 $W$ 决定多少个状态能进入下一层。一个低分的正确中间式也可能被提前淘汰；最后仍应计算完整算式检查答案。
 
@@ -287,13 +287,23 @@ Tree of Thoughts（ToT）把一次决策放在解题过程的中间。仍以 24 
 
 搜索宽度与最终选对的关系在下一个实验中使用同一笔调用预算比较。
 
-Language Agent Tree Search（LATS）把行动及其环境观测一并放进搜索树。以可回放的购物环境为例，正在找一件指定尺码的商品时，搜索关键词、打开候选商品页分别是行动；返回的列表和可选尺码是观测。某条路径价格合适但没有所需尺码，终局奖励就会降低该路径祖先的价值估计。后续迭代仍可探索另一条访问次数很少的路径。失败轨迹的反思还可为后续候选提供文字线索。[[17]](#ref-17)
+::: {.callout-note collapse="true"}
+## 对照 ToT 论文的搜索结构
+
+下图右侧是 ToT。矩形代表可继续扩展的中间思路，对照上文 24 点的两条分支，可以看到先评价中间状态再决定是否扩展的位置。
+
+![Yao 等 [[16]](#ref-16)，ToT arXiv v2 Figure 1 原图。](images/tot.png)
+
+[论文原址](https://arxiv.org/html/2305.10601v2#S1.F1)
+:::
+
+Language Agent Tree Search（LATS） [[17]](#ref-17) 把行动及其环境观测一并放进搜索树。以可回放的购物环境为例，正在找一件指定尺码的商品时，搜索关键词、打开候选商品页分别是行动；返回的列表和可选尺码是观测。某条路径价格合适但没有所需尺码，终局奖励就会降低该路径祖先的价值估计。后续迭代仍可探索另一条访问次数很少的路径。失败轨迹的反思还可为后续候选提供文字线索。
 
 经典 UCT 选择规则可写成 $Q(s,a)+c\sqrt{\ln N(s)/N(s,a)}$，其中 $Q$ 为已有回报均值，$N$ 为访问次数，$c$ 调节探索强度；未访问的子节点优先尝试。一次迭代依次选点、扩展、评价并把回报传给祖先。ToT 的算术分支可以在纸上复制，LATS 的行动分支则需要可恢复的环境或可重放的操作。真实支付等有副作用的动作须留到选定行动并获准之后。
 
-@fig-agent-lats 右侧把状态扩展接到环境，并把反思与反馈带入搜索。沿回箭头读，可以看到一次行动的结果怎样影响后来扩展的路径。[[17]](#ref-17)
+@fig-agent-lats 右侧把状态扩展接到环境，并把反思与反馈带入搜索。沿回箭头读，可以看到一次行动的结果怎样影响后来扩展的路径。
 
-![LATS 论文图 2。右侧用环境反馈和反思扩展行动搜索。Zhou 等，arXiv v2。](images/lats.png){#fig-agent-lats}
+![LATS 论文图 2。右侧用环境反馈和反思扩展行动搜索。Zhou 等 [[17]](#ref-17)，arXiv v2。](images/lats.png){#fig-agent-lats}
 
 ### 搜索规模与自适应计算预算
 
@@ -304,7 +314,7 @@ Language Agent Tree Search（LATS）把行动及其环境观测一并放进搜�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#search" title="搜索预算与候选验证" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="images/chapter-labs.html#search" title="搜索预算与候选验证" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -317,13 +327,13 @@ Agent 收到工具结果后，还要判断结果是否满足任务目标、失�
 
 ### Verification 与 Reflection
 
-一个 Coding Agent 修正按日期排序的函数后，可以拿三种性质不同的反馈决定是否继续。类型检查验证返回类型，测试用例直接比较相邻日期是否有序，代码评价模型还可以指出“跨时区的日期可能无法比较”。前两项能在指定输入上复查；第三项给出的是值得检验的假设。把两个时区表示的同一时刻写成测试、运行并读到失败差异，才为下一次修改提供了环境证据。[[18]](#ref-18)
+以 OpenAI 的 Codex Harness Engineering [[18]](#ref-18) 所强调的可执行验证为背景，假设一个 Coding Agent 修正按日期排序的函数后，可以拿三种性质不同的反馈决定是否继续。类型检查验证返回类型，测试用例直接比较相邻日期是否有序，代码评价模型还可以指出“跨时区的日期可能无法比较”。前两项能在指定输入上复查；第三项给出的是值得检验的假设。把两个时区表示的同一时刻写成测试、运行并读到失败差异，才为下一次修改提供了环境证据。
 
 Reflection 把失败和可能原因整理为下一轮的提示。Verification 则根据明确的验收条件判断产物是否通过。生成器和评价器即便使用不同提示，也可能共享相同误解。独立运行的测试、固定参照数据和用户验收分别能提供不同证据。
 
-评价决定下一步是返工还是交付，分别对应 @fig-agent-evaluator 的反馈回路和出口。[[1]](#ref-1)
+评价决定下一步是返工还是交付，分别对应 @fig-agent-evaluator 的反馈回路和出口。
 
-![生成器根据评价继续修改；满足条件的输出直接交付。Anthropic 的 Evaluator–Optimizer 原图。](images/evaluator.png){#fig-agent-evaluator}
+![生成器根据评价继续修改；满足条件的输出直接交付。Anthropic [[1]](#ref-1) 的 Evaluator–Optimizer 原图。](images/evaluator.png){#fig-agent-evaluator}
 
 ### Recovery 与 Termination
 
@@ -333,7 +343,7 @@ Reflection 把失败和可能原因整理为下一轮的提示。Verification �
 
 ![观测决定恢复方式，权限与预算决定所选动作能否执行。作者示意。](images/agent-recovery-decision.png){#fig-agent-recovery}
 
-需要用户授权时，记录待执行动作并进入等待状态；收到授权后应重新核对预算与环境。若额度耗尽且仍有可独立使用的产物，可以列明缺项后部分交付。若连最低验收标准也达不到，应明确失败并保留最后一条可复查的证据。如此一来，调用结束、任务暂停与完成交付各有清楚的含义。
+报告缺页沿换源分支处理，例如改读同版本附件。若附件也缺少对应字段，而且没有其他可核的来源，就在交付表保留该字段，标为「未核验」，并记录尝试过的版本和出处。需要用户授权时，记录待执行动作并进入等待状态；收到授权后应重新核对预算与环境。若额度耗尽且仍有可独立使用的产物，可以列明缺项后部分交付。若连最低验收标准也达不到，应明确失败并保留最后一条可复查的证据。如此一来，调用结束、任务暂停与完成交付各有清楚的含义。
 
 ### 长周期任务与可靠性
 
@@ -342,7 +352,7 @@ Reflection 把失败和可能原因整理为下一轮的提示。Verification �
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#reliability" title="长程可靠性与错误恢复" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="images/chapter-labs.html#reliability" title="长程可靠性与错误恢复" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -359,11 +369,11 @@ Anthropic 在长周期开发中观察到 [[19]](#ref-19)，Sonnet 4.5 有时会�
 
 ### Computer-use Agent
 
-在浏览器里按发布日期筛选文档时，模型看到的是当前窗口的截图。它需要先判断哪个区域是日期输入框，再把“选择起始日期”定位为可执行的点击或输入，这个从语义目标到屏幕元素或坐标的过程称为 GUI grounding。客户端把动作映射到当前视口执行，再返回新截图和页面信息。下一轮应先确认日期选择器确实出现，再填写区间；弹窗遮挡、布局变化和加载延迟都会改变下一步选择。[[21]](#ref-21)
+在浏览器里按发布日期筛选文档时，模型看到的是当前窗口的截图。它需要先判断哪个区域是日期输入框，再把“选择起始日期”定位为可执行的点击或输入，这个从语义目标到屏幕元素或坐标的过程称为 GUI grounding。Gemini Computer Use [[21]](#ref-21) 展示了这类交互。客户端把动作映射到当前视口执行，再返回新截图和页面信息。下一轮应先确认日期选择器确实出现，再填写区间；弹窗遮挡、布局变化和加载延迟都会改变下一步选择。
 
-如 @fig-agent-computer-use 所示，客户端执行模型返回的操作，再把更新后的画面送回。连续两次模型请求之间，浏览器状态已经发生了变化。[[21]](#ref-21)
+如 @fig-agent-computer-use 所示，客户端执行模型返回的操作，再把更新后的画面送回。连续两次模型请求之间，浏览器状态已经发生了变化。
 
-![Gemini 2.5 Computer Use 的模型与客户端交互流程。Google DeepMind 原图。](images/gemini.webp){#fig-agent-computer-use}
+![Gemini 2.5 Computer Use 的模型与客户端交互流程。Google DeepMind [[21]](#ref-21) 原图。](images/gemini.webp){#fig-agent-computer-use}
 
 同一坐标在页面滚动后可能对应另一元素。将动作与产生它的观测关联，可以在页面已切换时先重新观察。视觉编码、模型生成动作、浏览器等待和截图传输分别占用不同资源，延迟也应分开记录。
 
@@ -379,7 +389,7 @@ Anthropic 在长周期开发中观察到 [[19]](#ref-19)，Sonnet 4.5 有时会�
 
 ### World Model 与预测式决策
 
-机器人要把托盘上的杯子移入盒中。仅从当前画面定位杯柄，还不能判断从哪个方向抓取更稳。给定当前观测和候选动作序列，世界模型可以预测杯子的位置、姿态或后续画面；规划器据此比较不同抓取方向的成功概率和碰撞风险。Cosmos 等世界基础模型提供物理场景预测的技术背景。[[22]](#ref-22)
+机器人要把托盘上的杯子移入盒中。仅从当前画面定位杯柄，还不能判断从哪个方向抓取更稳。给定当前观测和候选动作序列，世界模型可以预测杯子的位置、姿态或后续画面；规划器据此比较不同抓取方向的成功概率和碰撞风险。Cosmos [[22]](#ref-22) 等世界基础模型提供物理场景预测的技术背景。
 
 写成一步预测即 $\hat s_{t+1}\sim p_\phi(\cdot\mid s_t,a_t)$。规划器可滚动预测几步，但只执行选中序列的第一个动作。随后用相机和传感器检查杯子是否滑动，以新观测为起点重新预测。预测跨度越长，候选比较得到的信息越多，模型误差也会沿预测路径累积。真实观测决定是否继续抓取、换一个姿态或停止。
 
@@ -413,9 +423,9 @@ $$
 
 当 $f=0.6,s=3$ 时，任务加速约为 1.67 倍。即使模型时长趋近于零，加速上限也只有 $1/(1-0.6)=2.5$ 倍。若工具和模型本来就重叠，一项加速还可能移动关键路径，应用上式前先核对拓扑。
 
-如 @fig-agent-benchmark 所示，每根堆叠柱表示一种应用，颜色区分关键路径上的组件耗时占比。不同应用的瓶颈会在模型、搜索、浏览器和沙箱之间移动。[[4]](#ref-4)
+如 @fig-agent-benchmark 所示，每根堆叠柱表示一种应用，颜色区分关键路径上的组件耗时占比。不同应用的瓶颈会在模型、搜索、浏览器和沙箱之间移动。
 
-![十类应用端到端时间的组件分解。公开实测，Chang 等，AgentSysBench 图 4。](images/agentsysbench.png){#fig-agent-benchmark}
+![十类应用端到端时间的组件分解。公开实测，Chang 等 [[4]](#ref-4)，AgentSysBench 图 4。](images/agentsysbench.png){#fig-agent-benchmark}
 
 下面的时间轴直接读取本地三轮日志的起止时间。间隙包括未单独计时的历史处理和记录操作。移动指针或用方向键选择一个事件，可以对照执行阶段、持续时间和所在轮次。该轨迹在 CPU 上运行，策略节点执行确定性的本地函数。
 
@@ -423,7 +433,7 @@ $$
 
 ### 模型与任务级计算成本
 
-同一任务开销先按模型调用、工具等待与验证拆账，再映射到参考模型。缓存状态、Attention 和 Prefill 算量统一见[4.2 参考模型计算](../02-ContextEngineering/section.qmd#参考模型计算分析)。
+同一任务开销先按模型调用、工具等待与验证拆账，再按全书参考模型规格 [[23]](#ref-23) 核算每项开销。缓存状态、Attention 和 Prefill 算量统一见[4.2 参考模型计算](../02-ContextEngineering/section.qmd#参考模型计算分析)。
 
 要知道一次额外决策值多少钱，需要把模型调用与外部行动放在同一单位下相加。若采用货币，$n_i,h_i,y_i$ 分别是第 $i$ 次请求的输入、实际命中缓存的输入和输出 token 数。$p_u,p_h,p_y$ 是每 token 未命中输入、命中输入及输出的单价。
 
@@ -443,7 +453,7 @@ $$
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#budget" title="任务预算与执行路径" width="100%" height="520" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="images/chapter-labs.html#budget" title="任务预算与执行路径" width="100%" height="520" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -502,10 +512,10 @@ $$
 
 ## 参考与引用
 
-1. []{#ref-1}**技术文章** Anthropic，[**Building Effective Agents**](https://www.anthropic.com/research/building-effective-agents)，Anthropic Engineering，2024
+1. []{#ref-1}**工程文章** Anthropic，[**Building Effective Agents**](https://www.anthropic.com/research/building-effective-agents)，Anthropic Engineering，2024
 2. []{#ref-2}**工程文章** Anthropic，[**Scaling Managed Agents: Decoupling the Brain from the Hands**](https://www.anthropic.com/research/managed-agents)，Anthropic Engineering，2026
 3. []{#ref-3}**工程文章** Michael Bolin，[**Unrolling the Codex Agent Loop**](https://openai.com/index/unrolling-the-codex-agent-loop/#model-inference)，OpenAI Engineering，2026
-4. []{#ref-4}**系统研究** Chaokun Chang 等，[**From LLM Inference to Agentic Workloads: Characterization and Implications for Serving Systems**](https://arxiv.org/html/2608.15127#S4.SS3)，arXiv:2608.15127v1，2026
+4. []{#ref-4}**技术报告** Chaokun Chang 等，[**From LLM Inference to Agentic Workloads: Characterization and Implications for Serving Systems**](https://arxiv.org/html/2608.15127#S4.SS3)，arXiv:2608.15127v1，2026
 5. []{#ref-5}**工程文章** Anthropic，[**The Components of Agent Memory**](https://www.anthropic.com/research/components-of-agent-memory)，Anthropic Engineering，2026
 6. []{#ref-6}**协议规范** Model Context Protocol，[**Server Features: Tools**](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)，2025-11-25 版
 7. []{#ref-7}**工程文章** Anthropic，[**Code Execution with MCP: Building More Efficient Agents**](https://www.anthropic.com/research/code-execution-with-mcp)，Anthropic Engineering，2025
@@ -517,11 +527,11 @@ $$
 13. []{#ref-13}**技术文章** Google，[**Introducing Deep Research and Deep Research Max**](https://blog.google/innovation-and-ai/models-and-research/gemini-models/next-Generation-gemini-deep-research/)，Google，2026
 14. []{#ref-14}**接口文档** OpenAI，[**Reasoning Models**](https://platform.openai.com/docs/guides/reasoning)
 15. []{#ref-15}**接口文档** Google，[**Gemini Thinking**](https://ai.google.dev/gemini-api/docs/thinking)
-16. []{#ref-16}**原始论文** Shunyu Yao 等，[**Tree of Thoughts: Deliberate Problem Solving with Large Language Models**](https://arxiv.org/abs/2305.10601)，NeurIPS 2023，arXiv:2305.10601
-17. []{#ref-17}**原始论文** Andy Zhou 等，[**Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models**](https://arxiv.org/abs/2310.04406)，ICML 2024，arXiv:2310.04406
+16. []{#ref-16}**原始论文** Shunyu Yao 等，[**Tree of Thoughts: Deliberate Problem Solving with Large Language Models**](https://arxiv.org/abs/2305.10601v2)，NeurIPS 2023，arXiv:2305.10601v2
+17. []{#ref-17}**原始论文** Andy Zhou 等，[**Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models**](https://arxiv.org/abs/2310.04406v2)，ICML 2024，arXiv:2310.04406v2
 18. []{#ref-18}**工程文章** Ryan Lopopolo，[**Harness Engineering: Leveraging Codex in an Agent-First World**](https://openai.com/index/harness-engineering/)，OpenAI Engineering，2026
 19. []{#ref-19}**工程文章** Prithvi Rajasekaran，[**Harness Design for Long-Running Application Development**](https://www.anthropic.com/research/harness-design-long-running-apps)，Anthropic Engineering，2026
-20. []{#ref-20}**系统研究** METR，[**Measuring AI Ability to Complete Long Tasks**](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/)，2025
-21. []{#ref-21}**技术文章** Google DeepMind，[**Introducing the Gemini 2.5 Computer Use Model**](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/)，Google，2025
-22. []{#ref-22}**技术资料** NVIDIA，[**NVIDIA Cosmos World Foundation Models**](https://www.nvidia.com/en-us/ai/cosmos/)
-23. []{#ref-23}**参考规格** LLMSys，[**LLMSys 贯穿参考模型技术规格**](../../../model-spec.md)
+20. []{#ref-20}**技术报告** METR，[**Measuring AI Ability to Complete Long Tasks**](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/)，2025
+21. []{#ref-21}**工程文章** Google DeepMind，[**Introducing the Gemini 2.5 Computer Use Model**](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/)，Google，2025
+22. []{#ref-22}**官方文档** NVIDIA，[**NVIDIA Cosmos World Foundation Models**](https://www.nvidia.com/en-us/ai/cosmos/)
+23. []{#ref-23}**项目规范** LLMSys，[**LLMSys 贯穿参考模型技术规格**](../../../model-spec.md)，配置版本 1.2

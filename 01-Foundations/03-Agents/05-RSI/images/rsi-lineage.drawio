@@ -1,1 +1,89 @@
-<mxfile host="app.diagrams.net"><diagram name="rsi-lineage"><mxGraphModel math="1"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="2" value="&lt;span style=&quot;font-size:17px&quot;&gt;线性迭代&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=1;"><mxGeometry x="20" y="12" width="170" height="32" as="geometry" /></mxCell><mxCell id="3" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 0&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="20" y="56" width="146" height="68" as="geometry" /></mxCell><mxCell id="4" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 1&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="196" y="56" width="146" height="68" as="geometry" /></mxCell><mxCell id="5" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 2&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="372" y="56" width="146" height="68" as="geometry" /></mxCell><mxCell id="6" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 3&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="548" y="56" width="146" height="68" as="geometry" /></mxCell><mxCell id="7" value="&lt;span style=&quot;font-size:17px&quot;&gt;基于 Archive 的谱系式进化&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=1;"><mxGeometry x="20" y="145" width="300" height="32" as="geometry" /></mxCell><mxCell id="8" value="&lt;span style=&quot;font-size:17px&quot;&gt;V0&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="307" y="193" width="100" height="50" as="geometry" /></mxCell><mxCell id="9" value="&lt;span style=&quot;font-size:17px&quot;&gt;V1&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="151" y="269" width="100" height="50" as="geometry" /></mxCell><mxCell id="10" value="&lt;span style=&quot;font-size:17px&quot;&gt;V2&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="467" y="269" width="100" height="50" as="geometry" /></mxCell><mxCell id="11" value="&lt;span style=&quot;font-size:17px&quot;&gt;V3&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="34" y="348" width="100" height="50" as="geometry" /></mxCell><mxCell id="12" value="&lt;span style=&quot;font-size:17px&quot;&gt;V4&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="215" y="348" width="100" height="50" as="geometry" /></mxCell><mxCell id="13" value="&lt;span style=&quot;font-size:17px&quot;&gt;V5&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="396" y="348" width="100" height="50" as="geometry" /></mxCell><mxCell id="14" value="&lt;span style=&quot;font-size:17px&quot;&gt;V6&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="577" y="348" width="100" height="50" as="geometry" /></mxCell><mxCell id="15" value="&lt;span style=&quot;font-size:17px&quot;&gt;Archive：历史版本、评价信息与结构差异&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="28" y="430" width="640" height="48" as="geometry" /></mxCell><mxCell id="e0" source="3" target="4" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e1" source="4" target="5" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" source="5" target="6" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e3" source="8" target="9" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e4" source="8" target="10" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e5" source="9" target="11" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e6" source="9" target="12" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e7" source="10" target="13" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e8" source="10" target="14" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" value=""><mxGeometry relative="1" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="rsi-lineage" id="0">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=0;align=left;" value="&lt;span style=&quot;font-size:17px&quot;&gt;线性迭代&lt;/span&gt;" vertex="1">
+          <mxGeometry height="32" width="170" x="20" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 0&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="146" x="20" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 1&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="146" x="196" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 2&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="146" x="372" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Agent 3&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="146" x="548" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=0;align=left;" value="&lt;span style=&quot;font-size:17px&quot;&gt;基于 Archive 的谱系式进化&lt;/span&gt;" vertex="1">
+          <mxGeometry height="32" width="300" x="20" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V0&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="318" y="193" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V1&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="137" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V2&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="499" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V3&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="46" y="348" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V4&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="227" y="348" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V5&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="408" y="348" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;V6&lt;/span&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="589" y="348" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Archive：历史版本、评价信息与结构差异&lt;/span&gt;" vertex="1">
+          <mxGeometry height="48" width="640" x="48" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="3" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="5" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="8" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" target="9" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="8" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" target="10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="9" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="9" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="10" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;" target="13" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="458" y="294" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="10" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="krkLFqVSGRFQO2BANYST-15" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;strokeColor=#808080;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="20" y="140" as="sourcePoint" />
+            <mxPoint x="690" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

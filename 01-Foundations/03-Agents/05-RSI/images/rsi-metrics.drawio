@@ -1,1 +1,40 @@
-<mxfile host="app.diagrams.net"><diagram name="rsi-metrics"><mxGraphModel math="1"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="2" value="&lt;span style=&quot;font-size:17px&quot;&gt;Task-Level&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=1;"><mxGeometry x="20" y="12" width="250" height="68" as="geometry" /></mxCell><mxCell id="3" value="&lt;span style=&quot;font-size:17px&quot;&gt;Meta-Level&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=1;"><mxGeometry x="320" y="12" width="250" height="68" as="geometry" /></mxCell><mxCell id="4" value="&lt;span style=&quot;font-size:17px&quot;&gt;Task Agent H&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="20" y="86" width="250" height="68" as="geometry" /></mxCell><mxCell id="5" value="&lt;span style=&quot;font-size:17px&quot;&gt;Meta-Agent Φ&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="320" y="86" width="250" height="68" as="geometry" /></mxCell><mxCell id="6" value="&lt;span style=&quot;font-size:17px&quot;&gt;Solve Tasks&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="20" y="186" width="250" height="68" as="geometry" /></mxCell><mxCell id="7" value="&lt;span style=&quot;font-size:17px&quot;&gt;Improve System&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="320" y="186" width="250" height="68" as="geometry" /></mxCell><mxCell id="8" value="&lt;span style=&quot;font-size:17px&quot;&gt;Q(H)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;完成任务的能力&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=1;"><mxGeometry x="20" y="265" width="250" height="68" as="geometry" /></mxCell><mxCell id="9" value="&lt;span style=&quot;font-size:17px&quot;&gt;Iᴮ(Φ,H₀)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;产生有效改进的能力&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=1;"><mxGeometry x="320" y="265" width="250" height="68" as="geometry" /></mxCell><mxCell id="e0" source="4" target="6" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e1" source="5" target="7" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" value=""><mxGeometry relative="1" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="rsi-metrics" id="0">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=0;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Task-Level&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="20" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=17;fontStyle=0;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Meta-Level&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="320" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;Task Agent \(H\)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="20" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;Meta-Agent \(\Phi\)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="320" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Solve Tasks&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="20" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Improve System&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="320" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=15;fontStyle=1;" value="&lt;b&gt;\(Q(H)\)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-weight: normal;&quot;&gt;留出任务表现&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="20" y="259" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=15;fontStyle=1;" value="&lt;b&gt;\(I_B(\Phi,H_0)\)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-weight: normal;&quot;&gt;同一起点和预算下的质量增益&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="250" x="320" y="259" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="5" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

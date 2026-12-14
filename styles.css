@@ -397,6 +397,14 @@ summary:focus-visible {
   padding: .55rem .7rem;
 }
 
+@media (max-width: 767px) {
+  #quarto-document-content:has(.title .llmsys-section-done) :is(.math.display, .table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
 .llmsys-sidebar-toggle {
   display: none;
   padding: 0 .12rem;

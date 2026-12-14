@@ -1,0 +1,31 @@
+<mxfile host="Electron">
+  <diagram name="rsi-dream-replay" id="rsi-dream-replay">
+    <mxGraphModel page="1" pageWidth="827" pageHeight="1169" grid="1" gridSize="10" html="1" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p" parent="1" vertex="1" value="&lt;b&gt;用已选策略展开在线搜索&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;基础 Agent 生成并真实评价候选&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="5" width="460" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="t" parent="1" vertex="1" value="&lt;b&gt;保存发现树&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;记录父子关系、评价结果与耗时&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#f5f5f5;strokeColor=#819098;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="112" width="460" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="s" parent="1" vertex="1" value="&lt;b&gt;离线修改策略并重放&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;仅从已记录分支读取结果&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="219" width="460" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="r" parent="1" vertex="1" value="&lt;b&gt;选出的策略回到在线&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;在真实任务上验证，并补充新轨迹&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
+          <mxGeometry x="10" y="326" width="460" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" source="p" target="t" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" source="t" target="s" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" source="s" target="r" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

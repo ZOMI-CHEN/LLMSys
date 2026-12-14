@@ -80,7 +80,7 @@
 
 5.1 数据流水线 Pipeline（数据获取、解析与清洗；质量判定：正确性、多样性、难度与信息密度；数据过滤、去重、污染检测与 Data Utility）
 
-5.2 训练数据（数据配比：Domain Mixing、DoReMi、RegMix；动态配比：Curriculum、Annealing、Adaptive Mixing；训练喂入：Sampling、Shuffle、Sequence Packing、Batch Construction、Token Budget）
+5.2 大模型训练数据（数据配比：Domain Mixing、DoReMi、RegMix；动态配比：Curriculum、Annealing、Adaptive Mixing；训练喂入：Sampling、Shuffle、Sequence Packing、Batch Construction、Token Budget）
 
 5.3 合成与蒸馏（教师学生机制、Teacher Generation；指令、推理、多模态与 Agent 轨迹蒸馏；数据筛选、难度匹配、多教师融合、真实与合成数据配比）
 

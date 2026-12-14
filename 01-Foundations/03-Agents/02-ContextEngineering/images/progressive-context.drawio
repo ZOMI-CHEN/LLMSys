@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="progressive-context" id="progressive-context">
+    <mxGraphModel page="1" pageWidth="810" pageHeight="478" grid="0" math="1" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="124" as="sourcePoint" />
+            <mxPoint x="405" y="163" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="405" y="272" as="sourcePoint" />
+            <mxPoint x="405" y="308" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" parent="1" value="&lt;b&gt;Metadata / Index&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;轻量信息，默认加载&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#c5d8eb;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="231" y="16" width="348" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="&lt;b&gt;Task-specific Context&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;根据当前子任务按需加载&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="143" y="163" width="524" height="109" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="&lt;b&gt;Files / Documents / Evidence&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;完整知识，必要时回读&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
+          <mxGeometry x="42" y="308" width="726" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="逐层增加知识访问粒度" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" vertex="1">
+          <mxGeometry x="42" y="434" width="726" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

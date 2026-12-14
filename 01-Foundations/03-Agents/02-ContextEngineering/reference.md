@@ -201,7 +201,7 @@ GraphRAG 将文档处理、实体与关系提取、社区发现以及社区摘�
 
 在正文中给出一个小型实体关系案例即可：
 
-跟踪模型 B 到 MoE 架构、共享专家的实体关系，再沿附录参数表回到支持该关系的原始证据。[模型规格核验的实体、关系与证据关联](images/evidence-graph.png)
+从全章共享快照的 Orion v2 出发，沿 shared 字段、附录参数表到第 12 页。源片段标注教学证据 ID `Orion/v2/p12/shared`，并排除 v1 路径。[模型规格核验的实体、关系与证据关联](images/evidence-graph.png)
 
 需要客观说明 GraphRAG 的局限：建图、摘要生成和持续更新均需要额外计算，对于简单文件读取和精确数值查询，并不一定比普通检索更高效。
 
@@ -793,7 +793,7 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 
 ## 第二轮正文的补充依据
 
-- 主动检索图展示证据缺口驱动查询改写、选择访问路径和检查证据是否充分。证据不足且预算允许时回到任务状态，预算耗尽时保留未决项。根据评审附件绘制的图稿见 [agentic-retrieval.drawio](images/agentic-retrieval.drawio)。[Claude Code 工具说明](https://code.claude.com/docs/en/tools-reference)
+- Agentic Retrieval 正文使用[三路检索比较](images/retrieval-path-comparison.png)和[源稿](images/retrieval-path-comparison.drawio)。三路共同从共享专家字段缺失出发。下节沿用共享快照，使用[证据追溯图](images/evidence-graph.png)和[源稿](images/evidence-graph.drawio)。旧[独立流程源稿](images/agentic-retrieval.drawio)留供参考。[Claude Code 工具说明](https://code.claude.com/docs/en/tools-reference)
 - 上下文图保留附件的四行消息布局，分别对应原序列、工具结果清理、压缩和外部记忆。用占位表示工具返回被清理，存储读写和带路径回读由运行时管理。图稿见 [context-management.drawio](images/context-management.drawio)。[Claude Cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools) · [上下文编辑与缓存](https://platform.claude.com/docs/en/build-with-claude/context-editing)
 - 文件式工程例使用 Auto Memory 的入口加载和按需读主题文件机制，按评审附件保留 A 会话、写入、存储与 B 会话布局。偏好 diff、来源和版本是教学数据。图稿见 [memory-file-lifecycle.drawio](images/memory-file-lifecycle.drawio) 和 [memory-evolution.drawio](images/memory-evolution.drawio)。[Claude Code Memory](https://code.claude.com/docs/en/memory)
 - 官方 GraphRAG 工作流直接采用文档里的 Mermaid。ColPali 论文 v6 原图使用 CC0，MemGPT 论文 v2 原图使用 CC BY 4.0。BSC-Nav 完整原图使用原刊的 CC BY-NC-ND 4.0，原图同时注明其中人物剪影来自 SciDraw（CC BY 4.0）。Anthropic 与 Chroma 原图来源见上表及正文图注，原文未列出单图开放转载许可。
@@ -811,4 +811,39 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 
 召回与字段正确性使用独立的 16 片段语料和可执行抽取器，Lyra、Cygnus、Draco、Pegasus 与全章三份报告使用不同金标。记忆时间轴分别约束事实时间与已知时间，压缩实验把逻辑输入、未命中 Prefill 和压缩处理量分开。
 
-[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#evidence) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#memory) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)
+[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#evidence) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#memory) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+
+## 正文配图去向
+
+| 正文位置 | 图稿与用途 |
+| --- | --- |
+| 分层与图结构知识访问 | 先用 [Microsoft 官方 GraphRAG 工作流](https://microsoft.github.io/graphrag/index/architecture/)解释建索引，再用正文的 [Orion 证据路径](images/evidence-graph.png)解释回查。数值按[共享快照](../01-AgentWorkload/images/report-fixture.json)，附录路径和证据 ID 为教学标记。 |
+| 隔离与渐进式加载 | [渐进加载](images/progressive-context.png) · [源稿](images/progressive-context.drawio)。就地展开。 |
+| 时序记忆与冲突管理 | [时间轴](images/temporal-memory.png) · [源稿](images/temporal-memory.drawio)。正文接版本实验，分别选择生效日与系统已知日。 |
+| 多模态记忆 | BSC-Nav [论文 Figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC13454140/pdf/#page=2) 完整原图留在正文。[教学图](images/multimodal-memory.png) · [源稿](images/multimodal-memory.drawio)就地展开。 |
+
+## 资料与阅读定位
+
+以下资料按正文首次引用顺序排列。每条注明可核对的机制、数据或原图位置。
+
+- **原始论文** [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](<https://arxiv.org/abs/2005.11401>) — 区分参数记忆和检索索引的角色。
+- **工程示例** [Building Reliable Agents with Memory and Compaction](<https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction>) — 结合 SDK 示例查证显式压缩、会话和外置产物如何衔接。
+- **综述** [The Probabilistic Relevance Framework: BM25 and Beyond](<https://doi.org/10.1561/1500000019>) — 核查词频饱和与长度归一化。
+- **原始论文** [Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods](<https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf>) — 核查按排名融合的规则。
+- **工程文章** [Introducing Contextual Retrieval](<https://www.anthropic.com/research/contextual-retrieval>) — 查看上下文化切片、混合召回、重排和英文评测设置。
+- **官方文档** [Claude Code Tools Reference](<https://code.claude.com/docs/en/tools-reference>) — 核查 Glob、Grep 和 Read 的职责。
+- **官方文档** [GraphRAG Indexing Architecture and Dataflow](<https://microsoft.github.io/graphrag/index/architecture/>) — 跟踪实体、关系、社区摘要与原文片段的索引流程。
+- **原始论文** [ColPali: Efficient Document Retrieval with Vision Language Models](<https://arxiv.org/html/2407.01449v6>) — 用 Figure 1 核对视觉页面检索与传统解析路径。
+- **工程文章** [Effective context engineering for AI agents](<https://www.anthropic.com/research/effective-context-engineering-for-ai-agents>) — 对照单轮提示与 Agent 上下文装配。
+- **技术报告** [Context Rot: How Increasing Input Tokens Impacts LLM Performance](<https://www.trychroma.com/research/context-rot>) — 比较不同干扰项和上下文长度下的结果，并定位 LongMemEval 的评测子集。
+- **原始论文** [MemGPT: Towards LLMs as Operating Systems](<https://arxiv.org/html/2310.08560v2>) — 从 Figure 3 核查主上下文和外部存储的分层。
+- **工程示例** [Context engineering: memory, compaction, and tool clearing](<https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools>) — 核对工具输出清理的峰值和轮次读数。
+- **接口文档** [Context Editing](<https://platform.claude.com/docs/en/build-with-claude/context-editing>) — 区分服务端清理和应用侧的回读与恢复。
+- **官方文档** [How Claude remembers your project](<https://code.claude.com/docs/en/memory>) — 核查 Auto Memory 中入口文件、按需读取和跨会话作用域。
+- **工程文章** [The Components of Agent Memory](<https://www.anthropic.com/research/components-of-agent-memory>) — 对照 Figure 1 的记忆层次和 Figure 10 的 Wiki 整理实验。
+- **原始论文** [Zep: A Temporal Knowledge Graph Architecture for Agent Memory](<https://arxiv.org/html/2501.13956>) — 核查有效时间、记录时间和事实关系更新。
+- **原始论文** [Brain-inspired spatial intelligence for embodied agents](<https://www.nature.com/articles/s41467-026-74358-5>) — 查看 Figure 1 的地标、空间地图和工作记忆。
+- **项目规范** [LLMSys 贯穿参考模型技术规格](<../../../model-spec.md>) — 核对 Dense 与 MoE 的结构及本节计算假设。
+- **原始论文** [LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory](<https://arxiv.org/abs/2410.10813>) — 核查 500 道查询的五类能力和评测条件。
+
+[LongMemEval 题集与评测代码](https://github.com/xiaowu0162/LongMemEval)用于复现，[Chroma 对照](https://www.trychroma.com/research/context-rot#longmemeval)给出完整历史和人工筛选证据的对比。

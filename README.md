@@ -90,7 +90,7 @@
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 5.1 数据流水线 Pipeline | 从采集到清洗、去重和去污染，控制训练语料质量 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/01-DataPipeline/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/01-DataPipeline/section.html#section-slide-downloads) | ⭕ |
-|  | 5.2 训练数据 | 用数据比例、采样和 Packing 决定每步实际读到的 Token | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/02-DataMix/section.html) | ⭕ |
+|  | 5.2 大模型训练数据 | 用数据比例、采样和 Packing 决定每步实际读到的 Token | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/02-DataMix/section.html) | ⭕ |
 |  | 5.3 合成与蒸馏 | 用教师生成、筛选并组合学生模型可学习的数据 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/03-DataDistillation/section.html) | ⭕ |
 |  | 5.4 多模态数据 | 对齐图文、音视频和动作轨迹，保留跨模态时空关系 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/04-MultimodalData/section.html) | ⭕ |
 |  | 5.5 模型评测 | 设计可复核的评测，联合比较任务质量和计算成本 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/05-ModelEval/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/05-ModelEval/section.html#section-slide-downloads) | ⭕ |

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as M from './models.mjs';
-import H from '../../../03-AgentApplications/images/harness-lab.js';
+import * as M from './chapter-labs-models.mjs';
+import H from '../../03-AgentApplications/images/harness-lab.js';
 
 const {reports}=JSON.parse(readFileSync(new URL('./report-fixture.json',import.meta.url)));
 assert.deepEqual([[1,0,false],[3,0,true],[3,0,false],[3,1,false]].map(([s,c,b])=>M.schedule(s,c,12,b).makespan),[42,19,16,20]);

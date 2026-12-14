@@ -1,1 +1,40 @@
-<mxfile host="app.diagrams.net"><diagram name="Hyperagents 可编辑边界"><mxGraphModel><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="external" parent="1" vertex="1" value="&lt;b&gt;外部搜索与评价机制&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;父本选择、任务评价、预算控制&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;fillColor=#f3f4f5;strokeColor=#87929f;fontSize=24;fontColor=#203347;"><mxGeometry x="30" y="12" width="700" height="105" as="geometry" /></mxCell><mxCell id="editable" parent="1" vertex="1" value="&lt;b&gt;可编辑的 Agent 系统&lt;/b&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;dashed=1;dashPattern=7 4;fillColor=#ffffff;strokeColor=#765b9d;fontSize=22;fontColor=#765b9d;verticalAlign=top;align=left;spacingTop=9;spacingLeft=16;"><mxGeometry x="30" y="157" width="700" height="235" as="geometry" /></mxCell><mxCell id="meta" parent="1" vertex="1" value="Meta-Agent · 改进机制" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;fillColor=#f0eaf6;strokeColor=#765b9d;fontSize=22;fontColor=#203347;"><mxGeometry x="63" y="218" width="632" height="60" as="geometry" /></mxCell><mxCell id="task" parent="1" vertex="1" value="Task Agent · 任务执行" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;fillColor=#e8f2f8;strokeColor=#387c9c;fontSize=22;fontColor=#203347;"><mxGeometry x="63" y="322" width="632" height="54" as="geometry" /></mxCell><mxCell id="control" parent="1" edge="1" source="external" target="editable" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;endArrow=none;exitX=.5;exitY=1;entryX=.5;entryY=0;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="mod-task" parent="1" edge="1" source="meta" target="task" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="mod-meta" parent="1" edge="1" source="meta" target="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;exitX=1;exitY=.5;entryX=.5;entryY=0;"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="712" y="248" /><mxPoint x="712" y="201" /><mxPoint x="380" y="201" /></Array></mxGeometry></mxCell><mxCell id="note" parent="1" vertex="1" value="外部控制器保留评价与预算控制权" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontColor=#203347;"><mxGeometry x="90" y="404" width="580" height="36" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="Hyperagents 可编辑边界" id="0">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="external" parent="1" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;fillColor=#f3f4f5;strokeColor=#87929f;fontSize=18;fontColor=#203347;" value="&lt;b&gt;外部搜索与评价机制&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;父本选择、任务评价、预算控制&lt;/span&gt;" vertex="1">
+          <mxGeometry height="105" width="700" x="30" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="editable" parent="1" style="rounded=1;arcSize=7;html=1;whiteSpace=wrap;strokeWidth=1.6;dashed=1;dashPattern=7 4;fillColor=#ffffff;strokeColor=#765b9d;fontSize=18;fontColor=#765b9d;verticalAlign=top;align=center;spacingTop=9;spacingLeft=16;" value="&lt;b&gt;可编辑的 Agent 系统&lt;/b&gt;" vertex="1">
+          <mxGeometry height="235" width="700" x="30" y="157" as="geometry" />
+        </mxCell>
+        <mxCell id="meta" parent="1" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;fillColor=#f0eaf6;strokeColor=#765b9d;fontSize=18;fontColor=#203347;" value="Meta-Agent · 改进机制" vertex="1">
+          <mxGeometry height="60" width="632" x="63" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="task" parent="1" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;strokeWidth=1.6;fillColor=#e8f2f8;strokeColor=#387c9c;fontSize=18;fontColor=#203347;" value="Task Agent · 任务执行" vertex="1">
+          <mxGeometry height="54" width="632" x="63" y="322" as="geometry" />
+        </mxCell>
+        <mxCell id="control" edge="1" parent="1" source="external" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;endArrow=none;exitX=.5;exitY=1;entryX=.5;entryY=0;fontSize=18;" target="editable">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-task" edge="1" parent="1" source="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;fontSize=18;" target="task">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mod-meta" edge="1" parent="1" source="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;exitX=1;exitY=.5;entryX=.5;entryY=0;fontSize=18;curved=0;" target="meta">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="712" y="248" />
+              <mxPoint x="712" y="201" />
+              <mxPoint x="380" y="201" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontColor=#203347;" value="外部控制器保留评价与预算控制权" vertex="1">
+          <mxGeometry height="36" width="580" x="90" y="404" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

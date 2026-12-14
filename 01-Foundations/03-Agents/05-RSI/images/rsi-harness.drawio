@@ -1,1 +1,48 @@
-<mxfile host="app.diagrams.net"><diagram name="rsi-harness"><mxGraphModel math="1"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="9" value="&lt;span style=&quot;font-size:17px&quot;&gt;Editable Harness&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;verticalAlign=top;align=left;spacingTop=6;spacingLeft=10;dashed=1;"><mxGeometry x="24" y="16" width="600" height="221" as="geometry" /></mxCell><mxCell id="2" value="&lt;span style=&quot;font-size:17px&quot;&gt;Prompt&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="50" y="63" width="260" height="68" as="geometry" /></mxCell><mxCell id="3" value="&lt;span style=&quot;font-size:17px&quot;&gt;Context Management&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="336" y="63" width="260" height="68" as="geometry" /></mxCell><mxCell id="4" value="&lt;span style=&quot;font-size:17px&quot;&gt;Memory / Skill&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="50" y="151" width="260" height="68" as="geometry" /></mxCell><mxCell id="5" value="&lt;span style=&quot;font-size:17px&quot;&gt;Workflow / Tools&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="336" y="151" width="260" height="68" as="geometry" /></mxCell><mxCell id="6" value="&lt;span style=&quot;font-size:17px&quot;&gt;Frozen Foundation Model&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f2f5;strokeColor=#8995a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="35" y="253" width="576" height="66" as="geometry" /></mxCell><mxCell id="7" value="&lt;span style=&quot;font-size:17px&quot;&gt;History Archive&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;Code / Trace / Score&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="50" y="372" width="260" height="68" as="geometry" /></mxCell><mxCell id="8" value="&lt;span style=&quot;font-size:17px&quot;&gt;Evaluator&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;Task Quality / Cost&lt;/span&gt;" vertex="1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;"><mxGeometry x="336" y="372" width="260" height="68" as="geometry" /></mxCell><mxCell id="e0" source="6" target="8" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e1" source="8" target="7" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;endArrow=none;" value=""><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="e2" source="7" target="2" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;exitX=0;exitY=.5;entryX=0;entryY=.5;" value=""><mxGeometry relative="1" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="rsi-harness" id="0">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="1" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;verticalAlign=top;align=center;spacingTop=6;spacingLeft=10;dashed=1;arcSize=7;fontStyle=1" value="&lt;span style=&quot;font-size:17px&quot;&gt;Editable Harness&lt;/span&gt;" vertex="1">
+          <mxGeometry height="221" width="600" x="104" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.6;fontSize=15;" value="&lt;span style=&quot;font-size: 15px;&quot;&gt;Prompt&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="260" x="130" y="117" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.6;fontSize=15;" value="&lt;span style=&quot;font-size: 15px;&quot;&gt;Context Management&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="260" x="416" y="117" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.6;fontSize=15;" value="&lt;span style=&quot;font-size: 15px;&quot;&gt;Memory / Skill&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="260" x="130" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.6;fontSize=15;" value="&lt;span style=&quot;font-size: 15px;&quot;&gt;Workflow / Tools&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="260" x="416" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f2f5;strokeColor=#8995a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;Frozen Foundation Model&lt;/span&gt;" vertex="1">
+          <mxGeometry height="66" width="600" x="104" y="307" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;History Archive&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;Code / Trace / Score&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="260" x="110" y="426" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Evaluator&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;Task Quality / Cost&lt;/span&gt;" vertex="1">
+          <mxGeometry height="68" width="260" x="444" y="426" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="6" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;" target="8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="8" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;endArrow=none;" target="7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="7" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;exitX=0;exitY=.5;entryX=0;entryY=.5;" target="2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="80" y="460" />
+              <mxPoint x="80" y="151" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

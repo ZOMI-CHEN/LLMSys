@@ -13,7 +13,7 @@
 
 ## 章节定位与核心技术问题
 
-第四章前面的内容主要回答 Agent 如何执行任务，而 4.6 应该进一步回答：**Agent 如何改变自身，以及如何改进产生这些改变的机制。**
+第四章前面的内容主要回答 Agent 如何执行任务，而本节进一步回答：**Agent 如何改变自身，以及如何改进产生这些改变的机制。**
 
 | 技术层次      | 核心问题               | 代表性研究                     |
 | --------- | ------------------ | ------------------------- |
@@ -145,7 +145,7 @@
 
 ### GEPA：反思式语义进化
 
-核心论文：[GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/abs/2507.19457?utm_source=chatgpt.com)，2025 年发布，ICLR 2026。
+核心论文：[GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/abs/2507.19457)，2025 年发布，ICLR 2026。
 
 GEPA 的主要技术贡献，是将执行轨迹的自然语言分析与进化搜索结合起来，并利用不同候选在任务实例上的互补表现组织后续搜索。
 
@@ -190,7 +190,7 @@ P1、P2 和 P3 的平均分相同，但具有不同的任务表现。P4 则被�
 
 ### AlphaEvolve：大模型驱动的程序进化
 
-核心研究：[AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/?utm_source=chatgpt.com)，2025 年。
+核心研究：[AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)，2025 年。
 
 建议从 FunSearch 简要过渡到 AlphaEvolve，重点介绍大模型如何成为程序候选的生成器，而外部评价系统如何判断这些候选是否真正有效。
 
@@ -248,9 +248,9 @@ Agent 结构优化可以表示为：
 
 ### ADAS 与 AFlow：自动化 Agent 设计
 
-[ADAS: Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435?utm_source=chatgpt.com) 可以作为自动化 Agent 设计的引入。
+[ADAS: Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435) 可以作为自动化 Agent 设计的引入。
 
-[AFlow: Automating Agentic Workflow Generation](https://arxiv.org/abs/2410.10762?utm_source=chatgpt.com) 则作为核心算法深入展开。AFlow 使用代码表示 Workflow，并利用 MCTS 的变体探索不同工作流及其历史执行经验。
+[AFlow: Automating Agentic Workflow Generation](https://arxiv.org/abs/2410.10762) 则作为核心算法深入展开。AFlow 使用代码表示 Workflow，并利用 MCTS 的变体探索不同工作流及其历史执行经验。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -283,7 +283,7 @@ arXiv+1
 
 ### Meta-Harness：完整执行系统的优化
 
-核心论文：[Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052?utm_source=chatgpt.com)，2026 年。
+核心论文：[Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052)，2026 年。
 
 我认为这是本节必须重点介绍的一篇新论文。
 
@@ -339,7 +339,7 @@ arXiv+1
 
 ### Darwin Gödel Machine
 
-核心论文：[Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954?utm_source=chatgpt.com)，2025 年。
+核心论文：[Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/abs/2505.22954)，2025 年。
 
 DGM 的核心贡献，是将进化搜索的对象转移到 Agent 自身代码，并保留具有不同能力的历史 Agent 版本，通过开放式探索产生新的候选系统。
 
@@ -397,7 +397,7 @@ sakana.ai+1
 
 ### Hyperagents：递归元层改进
 
-核心论文：[Hyperagents](https://arxiv.org/abs/2603.19461?utm_source=chatgpt.com)，2026 年 3 月 19 日发布，2026 年 11 月 1 日更新。
+核心论文：[Hyperagents](https://arxiv.org/abs/2603.19461)，2026 年 3 月 19 日发布，2026 年 11 月 1 日更新。
 
 这是我认为 4.6 最值得深入解读的 2026 年 RSI 论文。
 
@@ -450,7 +450,7 @@ Research - AI at Meta+1
 | 跨任务改进    | Hyperagents             | 元层能力的迁移          |
 | 具身系统改进   | Robot Agent Harness RSI | 物理任务与改进边界        |
 
-其中，[Self-Improvement Memory Enables Continual Recursive Self-Improvement](https://arxiv.org/abs/2611.18856?utm_source=chatgpt.com) 是 2026 年 11 月的新研究，可以用于区分普通任务记忆与改进过程中的经验记忆。
+其中，[Self-Improvement Memory Enables Continual Recursive Self-Improvement](https://arxiv.org/abs/2611.18856) 是 2026 年 11 月的新研究，可以用于区分普通任务记忆与改进过程中的经验记忆。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -458,7 +458,7 @@ arXiv
 
 
 
-另外，2026 年 11 月 29 日发布的 [How Far Can a Robot Agent Recursively Improve Its Own Harness?](https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com)，将相关研究延伸至冻结语言模型下的机器人 Harness 改进。这比纯 Coding Agent 的研究更适合体现《大模型系统》的广泛定位。
+另外，2026 年 11 月 29 日发布的 [How Far Can a Robot Agent Recursively Improve Its Own Harness?](https://arxiv.org/abs/2611.39595)，将相关研究延伸至冻结语言模型下的机器人 Harness 改进。这比纯 Coding Agent 的研究更适合体现《大模型系统》的广泛定位。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -476,7 +476,7 @@ arXiv
 
 ### SEAL：模型自适应与双层优化
 
-核心论文：[Self-Adapting Language Models](https://arxiv.org/abs/2506.10943?utm_source=chatgpt.com)，NeurIPS 2025。
+核心论文：[Self-Adapting Language Models](https://arxiv.org/abs/2506.10943)，NeurIPS 2025。
 
 SEAL 的技术特点是，模型生成自身适配所需要的数据及更新指令，并通过适配后的下游表现评价这些 Self-Edit。外层使用强化学习训练模型产生更有效的自适应方案。
 
@@ -506,7 +506,7 @@ arXiv+1
 
 ### RSI-Env：模型与 Harness 联合演进
 
-核心论文：[RSI-Env: An Open-Ended Environment for Recursive Self-Improvement of Agents](https://arxiv.org/abs/2611.01736?utm_source=chatgpt.com)，2026 年 11 月。
+核心论文：[RSI-Env: An Open-Ended Environment for Recursive Self-Improvement of Agents](https://arxiv.org/abs/2611.01736)，2026 年 11 月。
 
 RSI-Env 提供持续性的研究环境，支持模型训练、Harness 修改及研究状态继承，将模型和软件系统的变化放入同一个实验框架。
 
@@ -548,7 +548,7 @@ arXiv
 
 原论文特定实验设置下的结果，并非任意模型采用联合进化都能够获得的收益。
 
-建议进一步引用 2026 年 10 月的 [RSIGym](https://arxiv.org/abs/2610.10310?utm_source=chatgpt.com)，介绍 RSI 研究所需要的训练、推理、Rollout、评价及受控执行基础设施。
+建议进一步引用 2026 年 10 月的 [RSIGym](https://arxiv.org/abs/2610.10310)，介绍 RSI 研究所需要的训练、推理、Rollout、评价及受控执行基础设施。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -582,7 +582,7 @@ arXiv
 
 ### RRSI：递归改进的正则化
 
-核心论文：[Regularized Recursive Self-Improvement of Agent Harnesses](https://arxiv.org/abs/2609.24972?utm_source=chatgpt.com)，2026 年 9 月 21 日。
+核心论文：[Regularized Recursive Self-Improvement of Agent Harnesses](https://arxiv.org/abs/2609.24972)，2026 年 9 月 21 日。
 
 RRSI 将正则化思想引入 Harness 的进化候选生成和选择过程，重点研究系统进化中的过拟合、泛化能力和执行成本。
 
@@ -923,20 +923,20 @@ LLMSys-500B-A40 MoE
 
 | 优先级 | 论文                                                                                                                                              | 年份      | 写作重点                         |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------------- |
-| P0  | [GEPA](https://arxiv.org/abs/2507.19457?utm_source=chatgpt.com)                                                                                 | 2025/26 | 语义变异与 Pareto 搜索              |
-| P0  | [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/?utm_source=chatgpt.com) | 2025    | 程序进化搜索                       |
-| P0  | [AFlow](https://arxiv.org/abs/2410.10762?utm_source=chatgpt.com)                                                                                | 2024/25 | MCTS 与计算图搜索                  |
-| P0  | [Meta-Harness](https://arxiv.org/abs/2603.28052?utm_source=chatgpt.com)                                                                         | 2026.03 | Harness 优化                   |
-| P0  | [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954?utm_source=chatgpt.com)                                                                 | 2025    | 自修改与历史谱系                     |
-| P0  | [Hyperagents](https://arxiv.org/abs/2603.19461?utm_source=chatgpt.com)                                                                          | 2026.03 | Meta-Level Self-Modification |
-| P0  | [RRSI](https://arxiv.org/abs/2609.24972?utm_source=chatgpt.com)                                                                                 | 2026.09 | 进化正则化与泛化                     |
-| P0  | [RSI-Env](https://arxiv.org/abs/2611.01736?utm_source=chatgpt.com)                                                                              | 2026.11 | 模型与 Harness 联合演进             |
-| P1  | [SEAL](https://arxiv.org/abs/2506.10943?utm_source=chatgpt.com)                                                                                 | 2025    | Self-Edit 与双层优化              |
-| P1  | [ADAS](https://arxiv.org/abs/2408.08435?utm_source=chatgpt.com)                                                                                 | 2024    | 自动化 Agent 设计                 |
-| P1  | [RSIFlow](https://arxiv.org/abs/2610.21791?utm_source=chatgpt.com)                                                                              | 2026.10 | 自适应改进工作流                     |
-| P1  | [RSIGym](https://arxiv.org/abs/2610.10310?utm_source=chatgpt.com)                                                                               | 2026.10 | RSI 研究基础设施                   |
-| P1  | [Self-Improvement Memory](https://arxiv.org/abs/2611.18856?utm_source=chatgpt.com)                                                              | 2026.11 | 改进经验的持续继承                    |
-| P1  | [Robot Agent Harness RSI](https://arxiv.org/abs/2611.39595?utm_source=chatgpt.com)                                                              | 2026.11 | 具身智能的系统改进                    |
+| P0  | [GEPA](https://arxiv.org/abs/2507.19457)                                                                                 | 2025/26 | 语义变异与 Pareto 搜索              |
+| P0  | [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | 2025    | 程序进化搜索                       |
+| P0  | [AFlow](https://arxiv.org/abs/2410.10762)                                                                                | 2024/25 | MCTS 与计算图搜索                  |
+| P0  | [Meta-Harness](https://arxiv.org/abs/2603.28052)                                                                         | 2026.03 | Harness 优化                   |
+| P0  | [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954)                                                                 | 2025    | 自修改与历史谱系                     |
+| P0  | [Hyperagents](https://arxiv.org/abs/2603.19461)                                                                          | 2026.03 | Meta-Level Self-Modification |
+| P0  | [RRSI](https://arxiv.org/abs/2609.24972)                                                                                 | 2026.09 | 进化正则化与泛化                     |
+| P0  | [RSI-Env](https://arxiv.org/abs/2611.01736)                                                                              | 2026.11 | 模型与 Harness 联合演进             |
+| P1  | [SEAL](https://arxiv.org/abs/2506.10943)                                                                                 | 2025    | Self-Edit 与双层优化              |
+| P1  | [ADAS](https://arxiv.org/abs/2408.08435)                                                                                 | 2024    | 自动化 Agent 设计                 |
+| P1  | [RSIFlow](https://arxiv.org/abs/2610.21791)                                                                              | 2026.10 | 自适应改进工作流                     |
+| P1  | [RSIGym](https://arxiv.org/abs/2610.10310)                                                                               | 2026.10 | RSI 研究基础设施                   |
+| P1  | [Self-Improvement Memory](https://arxiv.org/abs/2611.18856)                                                              | 2026.11 | 改进经验的持续继承                    |
+| P1  | [Robot Agent Harness RSI](https://arxiv.org/abs/2611.39595)                                                              | 2026.11 | 具身智能的系统改进                    |
 | P2  | TextGrad、FunSearch                                                                                                                              | 2023—24 | 算法背景                         |
 | P2  | Self-Refine、Reflexion、Self-Rewarding                                                                                                            | 2023—24 | 前置知识                         |
 
@@ -1073,20 +1073,29 @@ LLMSys-500B-A40 MoE
 | 研究与版本 | 原始图源、证据定位 | 许可与使用方式 |
 |---|---|---|
 | [TextGrad v1](https://arxiv.org/abs/2406.07496v1) | [Fig. 1](https://arxiv.org/html/2406.07496v1/figure_1.png)，[官方实现](https://github.com/zou-group/textgrad) | CC BY 4.0，正文使用原图 |
-| [GEPA v2](https://arxiv.org/abs/2507.19457v2) | [Fig. 3](https://arxiv.org/html/2507.19457v2/FullGepa.png)，Fig. 1 [HotpotQA](https://arxiv.org/html/2507.19457v2/HotpotQABench_qwen3-8b_True_rollout_vs_score.svg)、[IFBench](https://arxiv.org/html/2507.19457v2/IFBench_qwen3-8b_True_rollout_vs_score.svg)，Fig. 2 与附录 D/G/K，[Artifact](https://github.com/gepa-ai/gepa-artifact) | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
-| [AlphaEvolve 官方文章](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | [官方架构图](https://lh3.googleusercontent.com/mUd0dQneyWkX6ohzKGk0dE4-vJaSgvgYGPFjWC2krhVWILtIiMFkSxz8OWA3ug17ZzUd61rKPuHFWafiuVJ2j9IVFzHSlklrd5ykNk3t_AZno9gXBfU=w1440)，48 次复数标量乘法及 Gemini Kernel 加速案例 | 官方图独立再分发许可未核验，正文从 DeepMind 图源直接嵌入，仓库不存放副本 |
-| [Dream-RSI v2](https://arxiv.org/abs/2609.14858v2) | [Fig. 1](https://arxiv.org/html/2609.14858v2/Dream-RSI-latest.png)，[Fig. 2](https://arxiv.org/html/2609.14858v2/HRS-latest.png)，[项目主页](https://dream-rsi.com/) | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
-| [AFlow v4](https://arxiv.org/abs/2410.10762v4) | [Fig. 2](https://arxiv.org/html/2410.10762v4/FORMULATION.png)，[Fig. 6](https://arxiv.org/html/2410.10762v4/case_study.png)，§3 与附录 A.6/C | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
+| [GEPA v2](https://arxiv.org/abs/2507.19457v2) | [Fig. 3](https://arxiv.org/html/2507.19457v2/FullGepa.png)，Fig. 1 [HotpotQA](https://arxiv.org/html/2507.19457v2/HotpotQABench_qwen3-8b_True_rollout_vs_score.svg)、[IFBench](https://arxiv.org/html/2507.19457v2/IFBench_qwen3-8b_True_rollout_vs_score.svg)，Fig. 2 与附录 D/G/K，[Artifact](https://github.com/gepa-ai/gepa-artifact) | 论文页使用 arXiv 非独占分发许可。正文机制图为[独立绘制](images/rsi-gepa-selection.png)，量化曲线取自 MIT 授权的作者 Artifact |
+| [AlphaEvolve 官方文章](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | [官方架构图](https://lh3.googleusercontent.com/mUd0dQneyWkX6ohzKGk0dE4-vJaSgvgYGPFjWC2krhVWILtIiMFkSxz8OWA3ug17ZzUd61rKPuHFWafiuVJ2j9IVFzHSlklrd5ykNk3t_AZno9gXBfU=w1440)，48 次复数标量乘法及 Gemini Kernel 加速案例 | 正文采用[本地教学图](images/rsi-alphaevolve.png)，按官方文章中的程序库与评价流程独立绘制。官方原图仅作出处 |
+| [Dream-RSI v2](https://arxiv.org/abs/2609.14858v2) | [Fig. 1](https://arxiv.org/html/2609.14858v2/Dream-RSI-latest.png)，[Fig. 2](https://arxiv.org/html/2609.14858v2/HRS-latest.png)，[项目主页](https://dream-rsi.com/) | 正文采用[本地重放流程图](images/rsi-dream-replay.png)，按论文机制独立绘制 |
+| [AFlow v4](https://arxiv.org/abs/2410.10762v4) | [Fig. 2](https://arxiv.org/html/2410.10762v4/FORMULATION.png)，[Fig. 6](https://arxiv.org/html/2410.10762v4/case_study.png)，§3 与附录 A.6/C | 正文用作者 MIT 仓库的[方法总图](images/aflow-method.jpg)，未改动图面 |
 | [Meta-Harness v1](https://arxiv.org/abs/2603.28052v1) | [论文 Fig. 2](https://arxiv.org/html/2603.28052v1/autoharness_v3.png)，[官方 WebP](https://yoonholee.com/meta-harness/static/images/method.webp)，[早期 Demo 数据](https://yoonholee.com/meta-harness/static/data/evo.js)，[最终实验 Artifact](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact) | 论文 CC BY 4.0，正文采用论文版原图。19 任务 Demo 与最终全量实验分别引用 |
-| [DGM v3](https://arxiv.org/abs/2505.22954v3) | [Fig. 1](https://arxiv.org/html/2505.22954v3/conceptual.png)，Fig. 3 [Archive](https://arxiv.org/html/2505.22954v3/dgm_archive.png)、[进程](https://arxiv.org/html/2505.22954v3/dgm_progress.png)，[Sakana AI 官方动画](https://sakana.ai/assets/dgm/dgm-animation.gif) | 论文 CC BY 4.0，正文使用 [draw.io 组合图源](images/dgm-results.drawio) 和 [导出图](images/dgm-results.png)，源图中的两个面板纵向排列。官方动画独立许可待核验，正文链接 |
+| [DGM v3](https://arxiv.org/abs/2505.22954v3) | [Fig. 1](https://arxiv.org/html/2505.22954v3/conceptual.png)，Fig. 3 [Archive](https://arxiv.org/html/2505.22954v3/dgm_archive.png)、[进程](https://arxiv.org/html/2505.22954v3/dgm_progress.png)，[Sakana AI 官方动画](https://sakana.ai/assets/dgm/dgm-animation.gif) | 论文 CC BY 4.0，正文使用 [draw.io 组合图源](images/dgm-results.drawio) 和 [导出图](images/dgm-results.png)，源图中的两个面板横向排列。官方动画独立许可待核验，正文链接 |
 | [Hyperagents v2](https://arxiv.org/abs/2603.19461v2) | [Fig. 1](https://arxiv.org/pdf/2603.19461v2#page=4)，[Table 4](https://arxiv.org/pdf/2603.19461v2#page=39)，[官方源码](https://github.com/facebookresearch/HyperAgents) | CC BY 4.0，从 PDF 第 4 页裁出原图，保留两个面板 |
 | [SEAL v2](https://arxiv.org/abs/2506.10943v2) | [论文 Fig. 1](https://arxiv.org/html/2506.10943v2/main_fig.svg)，[MIT 作者主页](https://jyopari.github.io/posts/seal) | 论文 CC BY 4.0，使用论文矢量图 |
-| [RSI-Env v1](https://arxiv.org/abs/2611.01736v1) | [Fig. 1](https://arxiv.org/html/2611.01736v1/framework.svg)，分离沙箱研究环境与 Host Controller | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
+| [RSI-Env v1](https://arxiv.org/abs/2611.01736v1) | [Fig. 1](https://arxiv.org/html/2611.01736v1/framework.svg)，分离沙箱研究环境与 Host Controller | 正文采用[本地环境边界图](images/rsi-env-boundaries.png)，按论文机制独立绘制 |
 | [CoEvo-RSI（2026-10）v1](https://arxiv.org/abs/2610.25078v1) | [§3.1 TIMR、Fig. 8](https://arxiv.org/html/2610.25078v1)，接口违例计数 | CC BY 4.0，本节引用方法 |
 | [CoEvo-RSI（2026-12）v1](https://arxiv.org/abs/2612.06756v1) | [Fig. 1](https://arxiv.org/html/2612.06756v1/fig_main.svg)、[Fig. 2](https://arxiv.org/html/2612.06756v1/fig_compat.png)、附录 N/O；40 轮留出曲线与 Terminal-Bench 2 兼容矩阵 | CC BY 4.0，使用两张原图。第 0/13 轮交互项为 3.6 个百分点 |
-| [RRSI v3](https://arxiv.org/abs/2609.24972v3) | [Fig. 2](https://arxiv.org/html/2609.24972v3/pipeline.png)、[Fig. 3](https://arxiv.org/html/2609.24972v3/main_results.svg)、Table 2 与附录 D | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入 Figure 2，仓库不存放副本；真实 Table 2 消融数据用表格呈现 |
+| [RRSI v3](https://arxiv.org/abs/2609.24972v3) | [Fig. 2](https://arxiv.org/html/2609.24972v3/pipeline.png)、[Fig. 3](https://arxiv.org/html/2609.24972v3/main_results.svg)、Table 2 与附录 D | 正文用作者 Apache 2.0 仓库的[总览图](images/rrsi-overview.png)，未改动图面。Table 2 消融数据仍用表格呈现 |
 
 CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。保留的作者图为开篇知识地图、任务执行与搜索的统一闭环、工作流结构变化，旧版图源仍在 images 中供查阅。
+
+### 本地配图与上游许可
+
+| 正文使用 | 原始出处 | 使用方式与许可 |
+| --- | --- | --- |
+| [AFlow 方法总图](images/aflow-method.jpg) | [作者仓库图档](https://github.com/FoundationAgents/AFlow/blob/main/assets/AFLOW-method.jpg) | 本地 JPEG，保留原图。[MIT 许可](images/aflow-figure-license.txt) |
+| [RRSI 总览](images/rrsi-overview.png) | [作者仓库图档](https://github.com/google-research/rrsi/blob/main/assets/rrsi_overview.png) | 本地 PNG，保留原图。[Apache 2.0 许可](images/rrsi-figure-license.txt) |
+| [GEPA 预算对照](images/gepa-budget.png) | 作者 Artifact 的 [HotpotQA](https://github.com/gepa-ai/gepa-artifact/blob/main/figures/HotpotQABench_qwen3-8b_True_rollout_vs_score_gepawmerge.pdf) 与 [IFBench](https://github.com/gepa-ai/gepa-artifact/blob/main/figures/IFBench_qwen3-8b_True_rollout_vs_score_gepawmerge.pdf) 原版 PDF | 300 DPI 栅格化，保留刻度和图例，内嵌于[组图源稿](images/gepa-budget.drawio)。[MIT 许可](images/gepa-figure-license.txt) |
+| [GEPA 方法](images/rsi-gepa-selection.png)、[Dream-RSI 重放](images/rsi-dream-replay.png)、[Grounded RSI 预算](images/rsi-grounded-budget.png)、[RSI-Env 边界](images/rsi-env-boundaries.png) | 上文所列论文版本和对应图号 | 根据公开机制或报告结果独立绘制。保留 [GEPA 源稿](images/rsi-gepa-selection.drawio)、[Dream-RSI 源稿](images/rsi-dream-replay.drawio)、[Grounded RSI 源稿](images/rsi-grounded-budget.drawio)、[RSI-Env 源稿](images/rsi-env-boundaries.drawio) |
 
 ### 待核验微信资料
 
@@ -1104,14 +1113,59 @@ CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/b
 
 ### 终审新增图表与可复现算例
 
-- GEPA v2 Figure 1 两个实验面板在同一张 [draw.io 画布](images/gepa-budget.drawio) 上纵向组合，正文嵌入 [SVG 导出](images/gepa-budget.svg)。两个面板仍从 arXiv 原址加载，Figure 3 放在算法步骤前。P1–P4 散点按正文教学数据计算，图源为 [rsi-figures.py](images/rsi-figures.py)。
+- GEPA 的两条实测曲线来自 MIT 授权的 [GEPA Artifact](https://github.com/gepa-ai/gepa-artifact/tree/main/figures)。作者分发的 Qwen3-8B 两份 PDF 含 GEPA+Merge 配置。将图栅格化后内嵌在 [draw.io 画布](images/gepa-budget.drawio)，保留双面板和原坐标，再一次性导出[正文图](images/gepa-budget.png)。论文 [Figure 1](https://arxiv.org/html/2507.19457v2#S1.F1) 保留作版本对照。P1–P4 散点按正文教学数据计算，图源为 [rsi-figures.py](images/rsi-figures.py)。
 - Hyperagents v2 Table 4 五次运行的 Improvement@50 实验取中位数，按原表指标重绘，未换算为百分比。复用 [rsi-figures.py](images/rsi-figures.py)。
 - [AlphaEvolve 技术报告 §3.3.2](https://arxiv.org/html/2506.13131#S3.SS3.SSS2) 报告多个 Kernel 的平均加速 23% 和端到端训练耗时减少 1%。Amdahl 公式在正文仅用于说明局部加速与端到端收益的关系。
-- [Grounded RSI v2](https://arxiv.org/abs/2611.39595v2) 的 [Figure 1](https://arxiv.org/html/2611.39595v2/teaser.png) 对比同一留出仿真任务，预算为 14 次 LLM 请求。arXiv 非独占分发许可，正文从原始地址嵌入，仓库不存副本。
+- [Grounded RSI v2](https://arxiv.org/abs/2611.39595v2) 的 [Figure 1](https://arxiv.org/html/2611.39595v2/teaser.png) 对比同一留出仿真任务，预算为 14 次 LLM 请求。正文[独立绘制比较图](images/rsi-grounded-budget.png)，保留论文所述两组任务结果和 14 次请求预算。
 - [DGM 父本采样](images/rsi-lab.html?panel=dgm) 根据 v3 附录 C.2 计算，候选数据为教学设定。[固定评价预算](images/rsi-lab.html?panel=fixed) 用二项尾和给出最高值与选择偏差。[Decode 流量](images/rsi-lab.html?panel=decode) 单独作为扩展实验保留。
 
 ## 本版实验与复现
 
 归档搜索在 40 个种子上给出分位带。噪声实验合并两种预算模式，章末跨任务实验只让改进器修改提案次序，在共同初始任务策略上测迁移。
 
-[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#noise) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#recursive) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)
+[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#noise) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#recursive) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+
+## 正文配图去向
+
+| 正文位置 | 图稿与用途 |
+| --- | --- |
+| 自我进化的基本原理 | [任务层与改进层闭环](images/rsi-two-levels.png) · [源稿](images/rsi-two-levels.drawio)。 |
+| DGM 与 Hyperagents | DGM v3 [Figure 3 原址](https://arxiv.org/html/2505.22954v3#S4.F3)记录父本谱系，正文保留[组合图](images/dgm-results.png) · [源稿](images/dgm-results.drawio)。[Hyperagents 边界](images/hyperagents-boundary.png) · [源稿](images/hyperagents-boundary.drawio)保留在正文。 |
+| Hyperagents 如何检验元层改进 | [任务能力与改进能力](images/rsi-metrics.png) · [源稿](images/rsi-metrics.drawio)在指标公式后展开，沿用正文符号和章末迁移对照。 |
+| 自主研究与具身智能 | [Autoresearch](images/rsi-autoresearch.png) · [源稿](images/rsi-autoresearch.drawio)进入正文，解释可编辑训练文件、固定评价及试验记录。紧接 Grounded RSI v2 [Figure 1](https://arxiv.org/html/2611.39595v2/teaser.png) 的请求预算对照。 |
+
+## 资料与阅读定位
+
+以下资料按正文首次引用顺序排列。每条注明可核对的机制、数据或原图位置。
+
+- **原始论文** [Self-Refine: Iterative Refinement with Self-Feedback](<https://arxiv.org/abs/2303.17651>) — 核查任务内反馈和回答改写。
+- **原始论文** [Reflexion: Language Agents with Verbal Reinforcement Learning](<https://arxiv.org/abs/2303.11366>) — 核查语言经验如何进入后续尝试。
+- **原始论文** [Self-Rewarding Language Models](<https://arxiv.org/abs/2401.10020>) — 核查生成偏好信号和权重更新。
+- **原始论文** [Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents](<https://arxiv.org/html/2505.22954v3>) — 查 Figures 1、3、附录 C.2 和消融，区分归档与父本选择。
+- **原始论文** [TextGrad: Automatic "Differentiation" via Text](<https://arxiv.org/abs/2406.07496v1>) — 对照 Figure 1 中的数值梯度与文字反馈。
+- **原始论文** [GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](<https://arxiv.org/html/2507.19457v2>) — 定位 Figures 1、3 和附录 K，核查预算、逐实例选择和实际修改。
+- **开源项目** [GEPA Artifact](<https://github.com/gepa-ai/gepa-artifact>) — 定位训练与复现实验脚本。
+- **原始论文** [Mathematical discoveries from program search with large language models](<https://www.nature.com/articles/s41586-023-06924-6>) — 查看固定骨架、程序库与候选评价。
+- **工程文章** [AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms](<https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/>) — 查看程序库、数学发现和系统架构。
+- **技术报告** [AlphaEvolve: A coding agent for scientific and algorithmic discovery](<https://arxiv.org/html/2506.13131>) — 读 §3.3.2 的局部 Kernel 运行时间与端到端训练耗时。
+- **原始论文** [Dream-RSI: Recursive Self-Improvement through Evolving Worlds](<https://arxiv.org/html/2609.14858v2>) — 读 Figures 1–2 的搜索发现与离线重放。
+- **原始论文** [Automated Design of Agentic Systems](<https://arxiv.org/abs/2408.08435>) — 核查 Meta Agent Search 的可编辑程序与验证。
+- **原始论文** [AFlow: Automating Agentic Workflow Generation](<https://arxiv.org/html/2410.10762v4>) — 读 Figure 2、§3 和附录 C 的结构搜索与演进案例。
+- **原始论文** [Meta-Harness: End-to-End Optimization of Model Harnesses](<https://arxiv.org/abs/2603.28052v1>) — 读 Figure 2 和跨模型迁移结果。
+- **项目演示** [Meta-Harness Project Demo](<https://yoonholee.com/meta-harness/>) — 查看早期 Demo 的任务面板和候选版本。
+- **实验数据** [Meta-Harness Demo Evolution Data](<https://yoonholee.com/meta-harness/static/data/evo.js>) — 复核早期 Demo 的逐轮候选数据，区分最后评测。
+- **原始论文** [Gödel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements](<https://arxiv.org/abs/cs/0309048>) — 核查可证明自修改的条件。
+- **工程文章** [The Darwin Gödel Machine: AI that improves itself by rewriting its own code](<https://sakana.ai/dgm/>) — 查看编辑、文件查看和候选生成的改动案例。
+- **原始论文** [Hyperagents](<https://arxiv.org/pdf/2603.19461v2>) — 查 Figure 1、§5.2 和 Table 4，比较任务层与改进层迁移。
+- **原始论文** [RSIFlow: Adaptive Self-Improvement Workflows with an Evolving Meta-Agent](<https://arxiv.org/abs/2610.21791>) — 查改进工作流派发和元层经验写入。
+- **原始论文** [Self-Improvement Memory Enables Continual Recursive Self-Improvement](<https://arxiv.org/abs/2611.18856v2>) — 比较继承记忆和仅继承 Harness 的配对延续实验。
+- **开源项目** [autoresearch](<https://github.com/karpathy/autoresearch>) — 核查固定训练时长、可修改文件和验证记录。
+- **原始论文** [Grounded Recursive Self-Improvement of Robot Agents](<https://arxiv.org/abs/2611.39595v2>) — 对照 Figure 1 和留出任务的请求预算。
+- **原始论文** [Self-Adapting Language Models](<https://arxiv.org/abs/2506.10943v2>) — 查 Figure 1 和 ReST-EM 内外层训练。
+- **原始论文** [RSI-Env: An Open-Ended Environment for Recursive Self-Improvement of Agents](<https://arxiv.org/html/2611.01736v1>) — 核查 Host Controller 和可编辑研究环境的边界。
+- **原始论文** [RSIGym: A Flexible Environment for Recursive Self-Improvement](<https://arxiv.org/abs/2610.10310>) — 核查服务结构、预算及 RSI-Index。
+- **原始论文** [CoEvo-RSI: When Harnesses Evolve, Which Models Should Follow?](<https://arxiv.org/html/2610.25078v1>) — 读 §3.1 中的接口失配指标。
+- **原始论文** [CoEvo-RSI: A Recursive Self-Improvement Framework for Long-Horizon Model–Harness Co-Evolution](<https://arxiv.org/html/2612.06756v1>) — 核查 Figures 1–2 与附录 N/O 的留出曲线和兼容矩阵。
+- **原始论文** [RRSI: Regularized Recursive Self-Improvement of Agent Harnesses](<https://arxiv.org/html/2609.24972v3>) — 对照 Figure 2 的正则化、Table 2 消融和附录 D。
+
+[Autoresearch 实验进度](https://github.com/karpathy/autoresearch/blob/master/progress.png)记录了各次试验。[Sakana AI 动画](https://sakana.ai/assets/dgm/dgm-animation.gif)展示了 DGM 的编辑循环。

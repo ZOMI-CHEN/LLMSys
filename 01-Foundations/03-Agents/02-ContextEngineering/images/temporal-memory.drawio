@@ -16,7 +16,7 @@
             <mxPoint x="205" y="452" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="`t_0`" vertex="1">
+        <mxCell id="4" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="\(t_0\)" vertex="1">
           <mxGeometry height="30" width="50" x="180" y="19" as="geometry" />
         </mxCell>
         <mxCell id="5" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=1;endArrow=none;endFill=1;endSize=7;sketch=1;curveFitting=1;jiggle=2;" value="">
@@ -25,7 +25,7 @@
             <mxPoint x="433" y="452" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="6" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="`t_1`" vertex="1">
+        <mxCell id="6" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="\(t_1\)" vertex="1">
           <mxGeometry height="30" width="50" x="408" y="19" as="geometry" />
         </mxCell>
         <mxCell id="7" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=1;endArrow=none;endFill=1;endSize=7;sketch=1;curveFitting=1;jiggle=2;" value="">
@@ -34,7 +34,7 @@
             <mxPoint x="640" y="452" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="8" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="`t_2`" vertex="1">
+        <mxCell id="8" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="\(t_2\)" vertex="1">
           <mxGeometry height="30" width="50" x="615" y="19" as="geometry" />
         </mxCell>
         <mxCell id="9" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=right;" value="全局" vertex="1">

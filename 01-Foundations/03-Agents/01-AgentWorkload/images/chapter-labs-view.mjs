@@ -1,4 +1,4 @@
-import * as M from './models.mjs';
+import * as M from './chapter-labs-models.mjs';
 
 const id = location.hash.slice(1);
 const controls=document.querySelector('form');
@@ -128,7 +128,7 @@ define('budget','任务预算与执行路径','4.1-3 · 离散事件仿真',[opt
 });
 
 const data = id==='recall'||id==='evidence'||id==='structures' ?
-  await fetch('../../../02-ContextEngineering/images/experiment-data.json').then(r=>r.json()) : null;
+  await fetch('../../02-ContextEngineering/images/experiment-data.json').then(r=>r.json()) : null;
 const retrievalLabels={'All evidence':'全部证据','BM25':'BM25','Dense':'概念向量','Hybrid':'混合','Hybrid + rerank':'混合＋重排','Agentic':'主动检索'};
 if(data&&id!=='structures') {
   const methods=Object.keys(data.retrieval);
@@ -165,7 +165,7 @@ define('memory','跨会话记忆与版本更新','4.2-3 · 可执行规则实验
 
 let H;
 if(['checkpoint','retry','external','restore'].includes(id)){
-  await import('../../../03-AgentApplications/images/harness-lab.js');
+  await import('../../03-AgentApplications/images/harness-lab.js');
   H=globalThis.HarnessLab;
 }
 define('checkpoint','检查点间隔与恢复成本','4.3-1 · 解析仿真与故障注入',[opt('任务步数',[30,60,90],60),opt('每步中断概率 / %',[0,2,5,8,10],5),opt('保存成本 / 步',[.1,.25,.5,1,2],.5),opt('视图',['解析曲线','参数热图'])],([n,p,c,view])=>{
@@ -191,7 +191,7 @@ define('checkpoint','检查点间隔与恢复成本','4.3-1 · 解析仿真与�
     view==='参数热图'?'<p>纵轴：中断概率。横轴：保存成本（步）。格内为最优间隔。</p>'+heat(grid):
       chart(scan,[line('解析期望',scan.map(k=>evaluate(k))),{...line('30,000 次注入均值',samples.map(s=>s?.mean??null)),points:true}],{axis:xAxis,unit:'期望成本 / 步',min:Math.max(0,+n*.83),marker:peak}),
     table(['间隔','解析成本','注入均值','均值标准误'],scan.map((k,i)=>[k,fmt(evaluate(k),3),fmt(samples[i]?.mean??null,3),fmt(samples[i]?.standardError??null,3)]))+
-    '<p><a href="../../../03-AgentApplications/images/harness-check.cjs">原解析与故障注入校验</a></p>');
+    '<p><a href="../../03-AgentApplications/images/harness-check.cjs">原解析与故障注入校验</a></p>');
 });
 define('recovery','持久执行与重复提交','4.3-2 · 故障注入与规则执行',[opt('第几步完成后中断',seq(1,6),4),opt('恢复策略',['从头执行','仅会话历史','任务检查点','持久操作标识'],'任务检查点')],([k,method])=>{
   const r=M.recover(reports,+k,method);

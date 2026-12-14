@@ -154,4 +154,44 @@ LLMSys 的 Dense 与 MoE 参考模型用于按冻结规格做计算成本映射�
 
 以相同报告核验任务对照验证预算、重试相关性和执行恢复。显式过期标记案例作为历史对照，主实验可切换到未标明过期的旧版本。模型内部缓存和算子推导归 4.2。
 
-[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#search) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#budget) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)
+[统一报告快照](images/report-fixture.json) · [首要实验入口](images/chapter-labs.html#search) · [对照实验入口](images/chapter-labs.html#budget) · [数值校验](images/chapter-labs-check.mjs)
+
+## 正文配图去向
+
+| 正文位置 | 图稿与用途 |
+| --- | --- |
+| 开篇 | [总览](images/chapter-agent-system.svg) · [源稿](images/chapter-agent-system.drawio)。从运行时决策回到跨任务评价。 |
+| Agent 架构与核心组件 | [参考架构](images/agent-reference-architecture.png) · [源稿](images/agent-reference-architecture.drawio)。跟踪动作、执行和观测的职责。 |
+| 逐轮模型调用与环境反馈 | [三轮缺页时序](images/agent-missing-page-sequence.png) · [源稿](images/agent-missing-page-sequence.drawio)。由 `PAGE_MISSING` 进入下一轮并改查同版附件。 |
+| ToT 与 LATS 搜索机制 | [搜索拓扑](images/search-topologies.png)在前节正文。Yao 等 ToT arXiv v2 Figure 1 [原图](images/tot.png)在本节展开区，[论文出处](https://arxiv.org/html/2305.10601v2#S1.F1)。Zhou 等 LATS arXiv v2 Figure 2 [原图](images/lats.png)留在正文，[论文出处](https://arxiv.org/abs/2310.04406v2)。 |
+| Recovery 与 Termination | [恢复决策](images/agent-recovery-decision.png) · [源稿](images/agent-recovery-decision.drawio)。换源仍无证据时，交付保留未核验字段。 |
+
+## 资料与阅读定位
+
+以下资料按正文首次引用顺序排列。每条注明可核对的机制、数据或原图位置。
+
+- **工程文章** [Building Effective Agents](<https://www.anthropic.com/research/building-effective-agents>) — 区分 Workflow 与 Agent，定位并行、路由及 Evaluator–Optimizer 原图。
+- **工程文章** [Scaling Managed Agents: Decoupling the Brain from the Hands](<https://www.anthropic.com/research/managed-agents>) — 核对 Harness、Session 与 Sandbox 的接口及生命周期。
+- **工程文章** [Unrolling the Codex Agent Loop](<https://openai.com/index/unrolling-the-codex-agent-loop/#model-inference>) — 定位 Codex 单轮请求的角色、工具定义、调用和结果回填。
+- **技术报告** [From LLM Inference to Agentic Workloads: Characterization and Implications for Serving Systems](<https://arxiv.org/html/2608.15127#S4.SS3>) — 查看 AgentSysBench 的状态分类及 Figures 3–4 的时延分布与组件分解。
+- **工程文章** [The Components of Agent Memory](<https://www.anthropic.com/research/components-of-agent-memory>) — 比较交互记录、记忆笔记与上下文注入的层次。
+- **协议规范** [Server Features: Tools](<https://modelcontextprotocol.io/specification/2025-11-25/server/tools>) — 核查 2025-11-25 版工具发现和调用字段。
+- **工程文章** [Code Execution with MCP: Building More Efficient Agents](<https://www.anthropic.com/research/code-execution-with-mcp>) — 比较从模型逐次调工具与在代码环境中批量执行。
+- **工程文章** [Introducing Advanced Tool Use on the Claude Developer Platform](<https://www.anthropic.com/research/advanced-tool-use>) — 定位 Tool Search 的 200K token 案例和 Programmatic Tool Calling 流程。
+- **工程文章** [Equipping Agents for the Real World with Agent Skills](<https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills>) — 核查技能声明、按需载入及可执行资源的分工。
+- **架构文档** [Choose a Design Pattern for Your Agentic AI System](<https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system>) — 定位预设流程、路由和编排模式。
+- **原始论文** [ReAct: Synergizing Reasoning and Acting in Language Models](<https://arxiv.org/abs/2210.03629>) — 对照 HotpotQA 的工具观测与 ALFWorld 的状态轨迹。
+- **原始论文** [An LLM Compiler for Parallel Function Calling](<https://arxiv.org/html/2312.04511#S3>) — 追踪 Planner、Task Fetching Unit 和 Executor 的依赖调度。
+- **技术文章** [Introducing Deep Research and Deep Research Max](<https://blog.google/innovation-and-ai/models-and-research/gemini-models/next-Generation-gemini-deep-research/>) — 查看 Deep Research 产品公开的研究、分析和报告能力及测试条件。
+- **接口文档** [Reasoning Models](<https://platform.openai.com/docs/guides/reasoning>) — 核查 API 中推理 token 的计数和可见范围。
+- **接口文档** [Gemini Thinking](<https://ai.google.dev/gemini-api/docs/thinking>) — 核查 Thinking Budget 的接口和模型适用范围。
+- **原始论文** [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](<https://arxiv.org/abs/2305.10601v2>) — 从 Figure 1 切入，核对搜索宽度和 24 点任务。
+- **原始论文** [Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models](<https://arxiv.org/abs/2310.04406v2>) — 用 Figure 2 追踪环境反馈、反思与价值回传。
+- **工程文章** [Harness Engineering: Leveraging Codex in an Agent-First World](<https://openai.com/index/harness-engineering/>) — 查看可执行约束和独立环境验证在开发流程中的位置。
+- **工程文章** [Harness Design for Long-Running Application Development](<https://www.anthropic.com/research/harness-design-long-running-apps>) — 比较 Sonnet 4.5 和 Opus 4.5 与 Context Reset 的配合。
+- **技术报告** [Measuring AI Ability to Complete Long Tasks](<https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/>) — 核查任务时间跨度指标与评测条件。
+- **工程文章** [Introducing the Gemini 2.5 Computer Use Model](<https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/>) — 定位截图返回、操作解析与客户端调用示意。
+- **官方文档** [NVIDIA Cosmos World Foundation Models](<https://www.nvidia.com/en-us/ai/cosmos/>) — 了解世界基础模型与物理场景预测。
+- **项目规范** [LLMSys 贯穿参考模型技术规格](<../../../model-spec.md>) — 核对贯穿模型配置和任务成本估算的规格基础。
+
+ToT v2 Figure 1 以原图使用，许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
