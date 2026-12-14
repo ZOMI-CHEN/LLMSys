@@ -96,12 +96,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   for (const link of sidebar.querySelectorAll(".sidebar-item:not(.sidebar-item-section) a.sidebar-item-text")) {
     const suffix = link.querySelector(".menu-text")?.lastChild;
-    const done = suffix?.nodeType === Node.TEXT_NODE && /\s+\(DONE\)\s*$/u.test(suffix.data);
+    const hasDoneSuffix = suffix?.nodeType === Node.TEXT_NODE && /\s+\(DONE\)\s*$/u.test(suffix.data);
+    const done = hasDoneSuffix || Boolean(link.querySelector(".llmsys-section-done"));
     link.classList.toggle("llmsys-draft-link", !done);
     if (link === activeLink) link.setAttribute("aria-current", "page");
     if (!done) continue;
 
-    suffix.data = suffix.data.replace(/\s+\(DONE\)\s*$/u, "");
+    if (hasDoneSuffix) suffix.data = suffix.data.replace(/\s+\(DONE\)\s*$/u, "");
     const status = document.createElement("span");
     status.className = "llmsys-completion";
     status.title = "已完成";

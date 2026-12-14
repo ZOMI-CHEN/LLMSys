@@ -795,7 +795,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 4.3-16(a)：Checkpoint 间隔与恢复成本**
 
-[重绘图](images/harness-checkpoint-cost.png) · [Draw.io 源图](images/harness-checkpoint-cost.drawio)
+[检查点间隔与成本曲线](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint)
 
 60步任务 · 解析概率模型
 
@@ -819,7 +819,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 4.3-16(b)：最优 Checkpoint 间隔热力图**
 
-[重绘图](images/harness-checkpoint-heatmap.png) · [Draw.io 源图](images/harness-checkpoint-heatmap.drawio)
+[检查点参数热图，可切换视图](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint)
 
 由解析公式计算，不是实际 Agent 产品 Benchmark。
 
@@ -1359,7 +1359,7 @@ Fig 4.3-28(a)：全文回填与文件外置的模型输入结构变化。
 
 ### **Fig 4.3-28(b)：累计逻辑输入量**
 
-[重绘图](images/harness-cumulative-input.png) · [Draw.io 源图](images/harness-cumulative-input.drawio)
+[文件外置的输入与回读算例](../01-AgentWorkload/images/chapter-labs/index.html#external)
 
 全文回填
 
@@ -1423,7 +1423,7 @@ LLMSys-500B-A40 MoE
 
 ### **Fig 4.3-28(c)：文件外置与前缀复用联合仿真**
 
-[重绘图](images/harness-cache-replay.png) · [Draw.io 源图](images/harness-cache-replay.drawio)
+[文件外置与前缀复用仿真](../01-AgentWorkload/images/chapter-labs/index.html#external)
 
 冷启动、相邻调用输入前缀复用模型。
 
@@ -1813,7 +1813,7 @@ DiT 预测和 Denoising Scheduler 更新分别成框，最后一步的 latent �
 
 ### **Fig 4.3-37(b)：局部重试与全量重试**
 
-[重绘图](images/harness-video-retry.png) · [Draw.io 源图](images/harness-video-retry.drawio)
+[视频局部重试离散事件仿真](../01-AgentWorkload/images/chapter-labs/index.html#retry)
 
 完整保留 V7 的解析仿真。
 

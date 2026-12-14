@@ -403,7 +403,7 @@ $$
 :::::: {.callout-note collapse="true"}
 ## 检查点和故障注入资源
 
-[原解析曲线](images/harness-checkpoint-cost.png) · [原参数热图](images/harness-checkpoint-heatmap.png) · [Node 复算](images/harness-check.cjs) · [解析和注入实现](images/harness-lab.js)
+[独立打开检查点仿真](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint) · [Node 复算](images/harness-check.cjs) · [解析和注入实现](images/harness-lab.js)
 
 ::::::
 
@@ -642,14 +642,22 @@ $$
 
 模型侧的 Prefill 和状态容量统一在 [4.2 参考模型计算](../02-ContextEngineering/section.qmd#参考模型计算分析) 推导。这里比较发送给模型的数据量，以及回读后是否仍能获得原始证据。
 
-**扩展算例 · 数学推导**　[文件外置与按需回读](../01-AgentWorkload/images/chapter-labs/index.html#external)在两组采用相同前缀利用比例时，扫描每次额外回读量并标出净节省。正文的历史对照给两组配置不同的命中比例，两处先对齐假设再比较数值。
+**扩展实验 · 解析仿真**　[文件外置与按需回读](../01-AgentWorkload/images/chapter-labs/index.html#external)可以分别调节全文回填和文件外置的前缀利用比例。默认复现上文的 13,000 和 4,425 token，再增加回读量即可观察盈亏平衡。
 
-状态恢复是另一笔开销。若单向有效带宽为 $eta$，$B$ 字节状态的载荷耗时为 $B/eta$。32 Ki token 单序列、24 GB/s 时，Dense 约 98.1 ms、DSA 约 79.7 ms，排队、装载与后续执行另计。是否值得迁移取决于省下的本地 Prefill，见 [4.4 状态传递](../04-MultiAgent/section.qmd#潜空间通信与模型状态传递)。
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#external" title="文件外置与按需回读" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+状态恢复是另一笔开销。若单向有效带宽为 $\beta$，$B$ 字节状态的载荷耗时为 $B/\beta$。32 Ki token 单序列、24 GB/s 时，Dense 约 98.1 ms、DSA 约 79.7 ms，排队、装载与后续执行另计。是否值得迁移取决于省下的本地 Prefill，见 [4.4 状态传递](../04-MultiAgent/section.qmd#潜空间通信与模型状态传递)。
 
 :::::: {.callout-note collapse="true"}
 ## 输入布局与冷状态恢复资源
 
-[输入布局](images/harness-input-structure.png) · [累计输入](images/harness-cumulative-input.png) · [原联合仿真与冷恢复工作台](images/harness-lab.html?view=cache)
+[输入布局](images/harness-input-structure.png) · [冷状态恢复扩展工作台](images/harness-lab.html?view=cache)
 
 ::::::
 
@@ -783,13 +791,7 @@ Deep Agents 的公开架构 [[24]](#ref-24) 把文件系统、Skill、模型配�
 
 生成一个四镜头产品演示视频时，LLM 规划器产出分镜、文本与参考条件。Video DiT 对各镜头 latent 执行多步去噪，再由 VAE 解码。VLM 依据主体、风格和镜头内容验收，最后交给视频工具组装。@fig-harness-video 中镜头 3 未通过，可以保留其他镜头已经验收的版本，只修复镜头 3 的条件。拼接后还需核对时序、跨镜头一致性和整体质量。共享主体图或风格条件变化时，其依赖的已通过镜头也需要重新验证。
 
-::: {#fig-harness-video layout-ncol=1}
-![多镜头视频 Harness。沿镜头 3 的失败反馈观察局部重试，跟踪其余已通过产物进入整体验收的路径。](images/harness-video.png){#fig-harness-video-a}
-
-![单个生成资源上的全量与局部重试。第二轮只重新生成镜头 3 时，生成时间由 240 秒变为 150 秒。](images/harness-video-retry.png){#fig-harness-video-b}
-
-多镜头生成的异构执行与局部重试。
-:::
+![多镜头视频 Harness。验收失败的镜头沿反馈路径进入局部重试。](images/harness-video.png){#fig-harness-video}
 
 去噪 Scheduler 更新单个镜头的 latent，任务级 Task Scheduler 则根据 VLM 验收和依赖闭包重新安排镜头。修改人物外观时，共用参考图的后续镜头可能需要重做，局部重试只省下依赖闭包之外的作业。
 
@@ -800,7 +802,7 @@ T_{\rm full}=2\left\lceil N/w\right\rceil t_g,\qquad
 T_{\rm local}=\left(\left\lceil N/w\right\rceil+\left\lceil b/w\right\rceil\right)t_g.
 $$
 
-当 $b=0$，两种策略都只执行第一批。@fig-harness-video-b 的串行例子取 $N=4,b=1,t_g=30$ 秒，全量为 240 秒、局部为 150 秒。两台生成资源并行时分别为 120 秒与 90 秒，时延差为 25%，生成作业量仍从八次降到五次，减少 37.5%。四台资源足以把任一重试批次放入一轮，两者均为 60 秒，节省转为资源用量。镜头同构、一次重试通过、批间同步是这些读数的前提。
+当 $b=0$，两种策略都只执行第一批。下面仿真的串行对照取 $N=4,b=1,t_g=30$ 秒，全量为 240 秒、局部为 150 秒。两台生成资源并行时分别为 120 秒与 90 秒，时延差为 25%，生成作业量仍从八次降到五次，减少 37.5%。四台资源足以把任一重试批次放入一轮，两者均为 60 秒，节省转为资源用量。镜头同构、一次重试通过、批间同步是这些读数的前提。
 
 仿真除了比较两条墙钟时间曲线，也把镜头排到每条执行资源的时间轴。虚线是两批作业之间的同步点，重试资源中的空槽解释了为什么资源利用率会变化。默认局部策略重试镜头 3，与上面的例子一致。在等成本条件下，改变失效镜头的编号不会改变批次数。
 

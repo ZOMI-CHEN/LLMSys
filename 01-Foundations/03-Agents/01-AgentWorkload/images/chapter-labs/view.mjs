@@ -217,13 +217,24 @@ define('retry','多模态生成与局部重试','4.3-3 · 离散事件仿真',[o
     gantt([...tracks('全量 ',all),...tracks('局部 ',affected)],full)+chart(xs,[line('全量重试',xs.map(x=>times(x)[0])),line('局部重试',xs.map(x=>times(x)[1]))],{axis:'生成资源数',unit:'完成时间 / 秒',marker:workers,step:true}),
     '<p>初次生成全部镜头后统一重试。依赖镜头以失效闭包计入重试批次，每个镜头同耗时，重试一次即通过。</p>');
 });
-define('external','文件外置与按需回读','数学算例',[opt('每次额外回读 / token',[0,250,500,1000,3000,6000]),opt('可复用前缀比例 / %',[0,25,50,75,100],50)],([read,reuse])=>{
-  const xs=seq(0,6000,500),base=H.tokenCost(H.full,+reuse/100), outcome=H.tokenCost(H.external,+reuse/100,+read*4);
-  const field="fresh";
-  const remaining=base[field]-outcome[field];
-  show([['全量未命中',fmt(base[field])],['外置未命中',fmt(outcome[field])],['净减',fmt(remaining)]],
-    chart(xs,[line('全量',xs.map(()=>base[field])),line('文件外置',xs.map(x=>H.tokenCost(H.external,+reuse/100,x*4)[field]))],{axis:'每次追加回读 / token',unit:'累计未命中 / token',marker:+read}),
-    '<p>额外回读计入未命中，四次回读共享同一额外读数。</p>');
+define('external','文件外置与按需回读','解析仿真',[
+  opt('全文回填前缀利用 / %',[0,25,50,75,100],100),
+  opt('文件外置前缀利用 / %',[0,25,50,75,100],50),
+  opt('累计额外回读 / token',[0,1000,4000,6050,8575,12000,24000])
+],([fullReuse,fileReuse,read])=>{
+  const full=H.tokenCost(H.full,+fullReuse/100);
+  const file=H.tokenCost(H.external,+fileReuse/100);
+  const balance=full.fresh-file.fresh;
+  const domain=Math.ceil(Math.max(12000,+read,balance)/4000)*4000;
+  const xs=[...new Set([...seq(0,domain,domain/6),+read,...(balance>0?[balance]:[])])].sort((a,b)=>a-b);
+  show([['全文回填未命中',fmt(full.fresh)],['文件外置未命中',fmt(file.fresh+ +read)],
+    ['回读持平点',balance<0?'无':fmt(balance)+' token']],
+    chart(xs,[line('全文回填',xs.map(()=>full.fresh)),line('文件外置',xs.map(x=>file.fresh+x))],
+      {axis:'累计额外回读 / token',unit:'累计未命中 / token',marker:+read}),
+    table(['策略','逻辑输入','前缀命中','未命中'],[
+      ['全文回填',fmt(full.logical),fmt(full.hit),fmt(full.fresh)],
+      ['文件外置',fmt(file.logical+ +read),fmt(file.hit),fmt(file.fresh+ +read)],
+    ])+'<p>首轮冷启动，额外回读全部计入未命中。利用比例作用于各组相邻请求的前缀上界。</p>');
 });
 define('schedule','任务依赖与协作调度','4.4-1 · 离散事件仿真',[opt('Worker 数',seq(1,6),3),opt('串行协调 / 秒',[0,.5,1,2,3],1),opt('Orion 提取 / 秒',[8,12,16,20],12),opt('同步方式',['异步就绪','分层屏障'])],([slots,fee,imbalance,mode])=>{
   const r=M.schedule(+slots,+fee,+imbalance,mode==='分层屏障');

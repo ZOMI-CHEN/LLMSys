@@ -262,9 +262,9 @@ def prepare():
         done = article_done(main)
         source = main if main.is_file() else reference
         title = re.sub(r"\s+\(DONE\)$", "", title)
-        if done and not page.startswith("01-Foundations/03-Agents/"):
+        styled_done = done and page.startswith("01-Foundations/03-Agents/")
+        if done and not styled_done:
             title += " (DONE)"
-        sidebar_titles.append(title)
         reference_content = normalize_article(reference)
         content = normalize_article(main) if source == main else reference_content
         if content.startswith("---\n"):
@@ -279,7 +279,11 @@ def prepare():
         if target.exists() and GENERATED not in target.read_text(encoding="utf-8").splitlines()[:5]:
             raise SystemExit(f"已有手工创建的页面：{page}")
         number, label = title.split(maxsplit=1)
-        display_title = f"[{number}]{{.llmsys-heading-number}} {label}"
+        number_classes = ".llmsys-heading-number"
+        if styled_done:
+            number_classes += " .llmsys-section-done"
+        display_title = f"[{number}]{{{number_classes}}} {label}"
+        sidebar_titles.append(display_title)
         decks = decks_for(source.parent)
         metadata = (
             f"---\ntitle: {json.dumps(display_title, ensure_ascii=False)}\n"

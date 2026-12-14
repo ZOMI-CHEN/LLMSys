@@ -1339,7 +1339,7 @@ Gate 1
 
 ## 教材图及实验输出
 
-技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。两项原仿真截图分别由 [拓扑与邻接矩阵](images/topology.svg)、[每轮通信负载](images/topology-volume.svg) 替代。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
+技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/images/chapter-labs/index.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
 
 - [单 Agent 与多 Agent](images/redrawn/agent-coordination.png)
 - [六种组织拓扑](images/redrawn/organization-topologies.png)
