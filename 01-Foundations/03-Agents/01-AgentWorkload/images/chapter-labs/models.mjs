@@ -230,7 +230,7 @@ function checkReport(input, action) {
 }
 
 export function scaling(reports, limit, deadline, mode) {
-  const groups=['单 Agent','工具并行','追加推理','独立投票','同构分工','专业分工与验收'];
+  const groups=['单 Agent','工具并行','追加推理','三策略投票','同构分工','专业分工与验收'];
   const data=reportCases(reports,321,[2,3,2,2,1],42);
   const common={retry:true,nullable:true};
   const plans=[

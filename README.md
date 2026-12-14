@@ -82,8 +82,8 @@
 |  | 4.1 Agent 循环与决策 | Agent 整体流程，下一步动作与决策机制 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/01-AgentWorkload/section.html) | ✅ |
 |  | 4.2 Agent 知识与记忆 | 让 Agent 当前知道什么、保留什么 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/02-ContextEngineering/section.html) | ✅ |
 |  | 4.3 Agent Harness | 动作怎样执行、恢复、验证与交付，以及 Agent 产品 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/03-AgentApplications/section.html) | ✅ |
-|  | 4.4 多 Agent 协作 | 多个 Agent 如何分工、通信与协作 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/04-MultiAgent/section.html) | ⭕ |
-|  | 4.5 RSI 递归自改进 | Agent 系统的持续改进与能力演进 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/05-RSI/section.html) | ⭕ |
+|  | 4.4 多 Agent 协作 | 多个 Agent 如何分工、通信与协作 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/04-MultiAgent/section.html) | ✅ |
+|  | 4.5 RSI 递归自改进 | Agent 系统的持续改进与能力演进 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/05-RSI/section.html) | ✅ |
 
 #### [第05章 数据工程与模型评估](https://zomi-chen.github.io/LLMSys/01-Foundations/04-Data/01-DataPipeline/section.html)
 

@@ -1370,6 +1370,6 @@ Gate 1
 
 ## 本版实验与复现
 
-七节点 DAG 和拓扑模块支持调度与通信复算。六组规则对照比较同预算与同时限的证据验收，质量结果限于合成规则，真实模型质量仍待测。
+七节点 DAG 和拓扑模块支持调度与通信复算。六组规则在 42 个逐报告注入故障的任务上比较验收。计算完整路径后按所选上限截断对应统计量，收益归于整套配置。
 
 [统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#schedule) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#scaling) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)

@@ -809,6 +809,6 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 
 ## 本版实验与复现
 
-召回排序与字段正确性使用已有合成数据与可执行抽取器。记忆时间轴分别约束事实时间与已知时间，压缩实验把逻辑输入、未命中 Prefill 和压缩处理量分开。
+召回与字段正确性使用独立的 16 片段语料和可执行抽取器，Lyra、Cygnus、Draco、Pegasus 与全章三份报告使用不同金标。记忆时间轴分别约束事实时间与已知时间，压缩实验把逻辑输入、未命中 Prefill 和压缩处理量分开。
 
 [统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#evidence) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#memory) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)

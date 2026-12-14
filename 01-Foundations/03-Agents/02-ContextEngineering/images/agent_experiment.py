@@ -33,6 +33,7 @@ class Question:
     slots: tuple
     targets: tuple
     answer: tuple
+    display_text: str | None = None
 
 
 def tokens(text):
@@ -49,7 +50,7 @@ CONCEPTS = (
     ("revision", "correction", "updated", "erratum"),
     ("gated", "attention", "gdn", "dsa", "kv"),
     ("latency", "throughput", "performance", "benchmark"),
-    ("zenith",), ("orion",), ("vesta",), ("atlas",),
+    ("lyra",), ("cygnus",), ("draco",), ("pegasus",),
 )
 
 
@@ -139,30 +140,30 @@ class Index:
 
 def fixture():
     docs = [
-        Document("z-route", "zenith", "routed", "Zenith selectable branch inventory totals 256 under MoE", 256),
-        Document("z-share", "zenith", "shared", "Zenith common specialist always on branch count 1 appendix", 1),
-        Document("z-active", "zenith", "active", "Zenith router selects 16 per token fanout", 16),
-        Document("z-bench", "zenith", "benchmark", "Zenith routed expert benchmark quote expert throughput throughput"),
-        Document("z-window", "zenith", "window", "Zenith sequence ceiling 131072 token", 131072),
-        Document("o-route", "orion", "routed", "Orion MoE has 128 adaptive specialist blocks", 128),
-        Document("o-share", "orion", "shared", "Orion shared expert count 2 appendix", 2),
-        Document("o-active-old", "orion", "active", "Orion active per token fanout 4 original release", 4),
-        Document("o-active-new", "orion", "active", "Orion official erratum updated fanout 8 selected per input", 8, "official erratum"),
-        Document("o-window", "orion", "window", "Orion context limit 65536 tokens", 65536),
-        Document("v-route", "vesta", "routed", "Vesta MoE routed expert count 64", 64),
-        Document("v-share", "vesta", "shared", "Vesta always on branch count 1", 1),
-        Document("a-window", "atlas", "window", "Atlas window capacity 32768 tokens", 32768),
-        Document("a-bench", "atlas", "benchmark", "Atlas latency and throughput for repeated queries"),
-        Document("o-pr", "orion", "commentary", "Orion revision discussion active per token benchmark notes expert performance"),
-        Document("z-notes", "zenith", "commentary", "Zenith commentary about specialists and fanout latency benchmark"),
+        Document("z-route", "lyra", "routed", "Lyra selectable branch inventory totals 256 under MoE", 256),
+        Document("z-share", "lyra", "shared", "Lyra common specialist always on branch count 1 appendix", 1),
+        Document("z-active", "lyra", "active", "Lyra router selects 16 per token fanout", 16),
+        Document("z-bench", "lyra", "benchmark", "Lyra routed expert benchmark quote expert throughput throughput"),
+        Document("z-window", "lyra", "window", "Lyra sequence ceiling 131072 token", 131072),
+        Document("o-route", "cygnus", "routed", "Cygnus MoE has 128 adaptive specialist blocks", 128),
+        Document("o-share", "cygnus", "shared", "Cygnus shared expert count 2 appendix", 2),
+        Document("o-active-old", "cygnus", "active", "Cygnus active per token fanout 4 original release", 4),
+        Document("o-active-new", "cygnus", "active", "Cygnus official erratum updated fanout 8 selected per input", 8, "official erratum"),
+        Document("o-window", "cygnus", "window", "Cygnus context limit 65536 tokens", 65536),
+        Document("v-route", "draco", "routed", "Draco MoE routed expert count 64", 64),
+        Document("v-share", "draco", "shared", "Draco always on branch count 1", 1),
+        Document("a-window", "pegasus", "window", "Pegasus window capacity 32768 tokens", 32768),
+        Document("a-bench", "pegasus", "benchmark", "Pegasus latency and throughput for repeated queries"),
+        Document("o-pr", "cygnus", "commentary", "Cygnus revision discussion active per token benchmark notes expert performance"),
+        Document("z-notes", "lyra", "commentary", "Lyra commentary about specialists and fanout latency benchmark"),
     ]
     questions = [
-        Question("Zenith routed expert count", (("zenith", "routed"),), ("z-route",), (256,)),
-        Question("Zenith shared expert and active per token", (("zenith", "shared"), ("zenith", "active")), ("z-share", "z-active"), (1, 16)),
-        Question("Orion corrected active per token revision", (("orion", "active"),), ("o-active-new",), (8,)),
-        Question("Orion and Zenith shared expert", (("orion", "shared"), ("zenith", "shared")), ("o-share", "z-share"), (2, 1)),
-        Question("Atlas sequence ceiling", (("atlas", "window"),), ("a-window",), (32768,)),
-        Question("Vesta common specialist", (("vesta", "shared"),), ("v-share",), (1,)),
+        Question("Lyra routed expert count", (("lyra", "routed"),), ("z-route",), (256,)),
+        Question("Lyra shared expert and active per token", (("lyra", "shared"), ("lyra", "active")), ("z-share", "z-active"), (1, 16)),
+        Question("Cygnus corrected active per token revision", (("cygnus", "active"),), ("o-active-new",), (8,), "Cygnus 勘误：每个 token 选中的路由专家数（Top-k）"),
+        Question("Cygnus and Lyra shared expert", (("cygnus", "shared"), ("lyra", "shared")), ("o-share", "z-share"), (2, 1)),
+        Question("Pegasus sequence ceiling", (("pegasus", "window"),), ("a-window",), (32768,)),
+        Question("Draco common specialist", (("draco", "shared"),), ("v-share",), (1,)),
     ]
     return docs, questions
 
@@ -202,7 +203,7 @@ def retrieval_report():
             found = len(gold.intersection(ids))
             answer = finish_answer(q, index, ids)
             results[mode].append(dict(
-                query=q.text, gold=q.targets, loaded=ids, answer=answer, expected=q.answer, trace=trace,
+                query=q.display_text or q.text, gold=q.targets, loaded=ids, answer=answer, expected=q.answer, trace=trace,
                 recall=found / len(gold), precision=found / max(1, len(ids)), complete=answer == q.answer,
                 coverage=gold.issubset(ids), words=sum(index.lengths[key] for key in ids),
                 recall_curve=[len(gold.intersection(ranking[:k])) / len(gold) for k in range(1, 9)],

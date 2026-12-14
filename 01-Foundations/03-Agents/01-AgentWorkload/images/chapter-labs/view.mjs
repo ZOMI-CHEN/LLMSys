@@ -250,15 +250,16 @@ define('topology','协作拓扑与通信扩展','4.4-2 · 图算法与数学算�
       return [option,row.edges.length,row.center*length,row.diameter??'不可全达',pct(row.reach)];
     }))+'<p>Sparse Dynamic 使用固定教学快照，每三个节点增加一条连向中心的边。送达轮数按每轮过一跳估计。</p>');
 });
-define('scaling','协作是否改善任务结果','4.4-3 · 可执行规则对照',[opt('比较口径',['预算','时限']),opt('预算 / 成本单位',[12,16,20,24,28,36],24),opt('时限 / 秒',[6,8,10,14,18,24],14)],([mode,limit,deadline])=>{
+define('scaling','故障压力下的协作策略对照','4.4-3 · 可执行规则对照',[opt('比较口径',['预算','时限']),opt('预算 / 成本单位',[12,16,20,24,28,36],24),opt('时限 / 秒',[6,8,10,14,18,24],14)],([mode,limit,deadline])=>{
   const rows=M.scaling(reports,+limit,+deadline,mode);
   const pairs=rows.filter(r=>r.cost!==null).sort((a,b)=>a.cost-b.cost||b.pass-a.pass);
   const frontier=pairs.filter((row,i)=>!pairs.slice(0,i).some(previous=>previous.pass>=row.pass));
-  show([['任务数',42],['当前最高通过率',pct(Math.max(...rows.map(r=>r.pass)))]],
+  show([['故障压力任务数',42],['当前最高通过率',pct(Math.max(...rows.map(r=>r.pass)))]],
     table(['策略','合成通过率','每次成功成本','平均用时 / 秒'],rows.map(row=>[row.label,pct(row.pass),fmt(row.cost),fmt(row.delay)]))+
     (pairs.length>1?chart(pairs.map(r=>r.cost),[{...line('规则对照结果',digits(pairs.map(r=>r.pass))),points:true},
-      line('非支配前沿',pairs.map(r=>frontier.includes(r)?100*r.pass:null),M.colors[1])],{axis:'每次成功成本 / 教学单位',unit:'通过率 / %',max:100,height:181}):''),
-    '<p>三个报告分别以本地规则读取并核对整行字段、版本与页码。六组用配对故障，默认参数只说明这些规则与编排怎样作用。真实模型的正确率和 Pareto 前沿待测，参考模型只用于系统成本估算。</p>');
+      line('非支配前沿',pairs.map(r=>frontier.includes(r)?100*r.pass:null),M.colors[1])],{axis:'每次成功成本 / 教学单位',unit:'通过率 / %',max:100,height:181}):'')+
+    '<p>先计算完整路径，再按所选上限判定验收并截断对应统计量。未模拟在线取消。</p>',
+    '<p>42 个任务中的每份报告都注入故障。三策略投票共用部分输入信号；专业分工与验收比较整套配置。实验先计算完整路径，再按照所选上限判定验收并截断对应统计量。未模拟在线取消。</p>');
 });
 define('archive','搜索、归档与分支继承','4.5-1 · 多种子搜索仿真',[opt('搜索预算',[8,12,20,32],20),opt('起始位置',[.12,.26,.45,.65],.26),opt('变异幅度',[.08,.16,.28,.45],.28),opt('档案格数',[2,4,6,10],6)],([budget,start,scale,capacity])=>{
   const methods=['贪心','档案','随机'];
@@ -350,7 +351,8 @@ if(active){
 
     const valueLabel=value=>{
       if(parameter.name==='查询'&&queryText) {
-        return String(Number(value)+1)+' · '+queryText[value].query.split(' ').slice(0,3).join(' ');
+        const text=queryText[value].query;
+        return String(Number(value)+1)+' · '+(text.includes('Top-k')?'Cygnus Top-k 勘误':text.split(' ').slice(0,3).join(' '));
       }
       return String(retrievalLabels[value]||value);
     };
