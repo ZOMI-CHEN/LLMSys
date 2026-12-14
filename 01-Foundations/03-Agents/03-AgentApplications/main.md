@@ -86,7 +86,10 @@ Codex App Server 的内部进程与客户端接入。OpenAI 官方原图。
 
 Model API 的一次调用接受输入并产生文本或工具提议。Harness API 需要表达跨调用状态，以及动作何时开始、由谁确认、最终是否完成。以 Codex App Server 协议为例，客户端先用 thread/start 或 thread/resume 建立会话，再用 turn/start 提交输入。服务端发出的 item/started 和 item/completed 描述工作单元的起止，输出增量通知用于实时显示。若命令需要许可，item/commandExecution/requestApproval 由服务端向客户端发出，客户端用对应的 JSON-RPC 请求 ID 回应。用户端的“允许本次运行”和工具端的“命令退出为 0”是两条不同事件。
 
-将两种接口抽象为
+更完整的状态转移和调用边界可在下面展开。
+
+:::::: {.callout-note collapse="true"}
+## 扩展阅读 · 执行接口与状态样例
 
 $$
 y=F_\theta(x),\qquad (S_{t+1},E_t)=H(S_t,I_t).
@@ -113,6 +116,8 @@ Codex 会话与工具审批协议。OpenAI 官方原图。
 :::
 
 报告核对的教学接口可以进一步缩小。调用方给出 $G,P,V$，服务端返回任务 ID，随后用事件查询进度。要支持可恢复的外部写入，每条事件还应带任务 ID、动作 ID、状态版本及可选的外部回执。报告核对时，客户端关心“规格表通过验收”。运行层需要保留导致该结论的读页记录和检查结果。客户端协议可以稳定，内部仍可替换模型或浏览器工具。
+
+::::::
 
 ## 执行环境与工具系统
 
@@ -181,7 +186,7 @@ wake(sessionId)
 
 组件解耦还改变了任务启动的依赖关系。控制器可以先开始模型调用，到首次执行文件或命令工具时再启动 Sandbox。Anthropic 在其系统上报告 P50 TTFT 约下降 60%，P95 下降超过 90% [[5]](#ref-5)。首次工具调用和最终交付仍需分别计时。若任务的首步必然访问 Sandbox，启动成本可能移到首 token 之后。OpenAI Agents API [[6]](#ref-6) 同样把托管执行作为服务能力暴露，应用通过运行接口使用隔离环境。各自的会话、环境和权限接口取决于产品协议。
 
-@fig-harness-ttft（来源 [[5]](#ref-5)） 将各分位在解耦前的读数分别归一为 100。P95 绿条按上界显示，实际归一化读数低于 10。应分别记录首 Token、首个实际工具结果与最后交付的时间，才能判断冷启动成本是被消除还是被移出了首 Token 路径。
+@fig-harness-ttft（来源 [[5]](#ref-5)） 将各分位在解耦前的读数分别归一为 100。P95 绿条按上界显示，实际归一化读数低于 10。应分别记录首 token、首个实际工具结果与最后交付的时间，才能判断冷启动成本是被消除还是被移出了首 token 路径。
 
 ![Anthropic Managed Agents 披露的 TTFT 相对变化。P50 和 P95 分别归一化。](images/harness-ttft.png){#fig-harness-ttft}
 
@@ -216,6 +221,9 @@ wake(sessionId)
 }
 ~~~
 
+:::::: {.callout-note collapse="true"}
+## 扩展阅读 · 工具调度映射
+
 调度器先检查 schema 和工具可用性，再检查资源权限、超时及预算。查找三份报告可以并发。读表注依赖对应版本已写入工作区，交付又依赖字段核验结果齐全。长工具输出先写文件，Observation 带路径、大小和少量下一步确实用得上的证据。
 
 Manus 的 Mask, Don't Remove [[7]](#ref-7) 用状态依赖的解码约束选择当前可用工具，稳定提示前部的工具定义。若每次轮询都从请求前部移除一批工具，序列化前缀会变化，已有工具记录也可能失去解释所需的定义。工具掩码约束模型可以生成的动作。真正能够执行什么由 Harness 的策略门和工具权限决定。
@@ -224,7 +232,7 @@ Manus 的 Mask, Don't Remove [[7]](#ref-7) 用状态依赖的解码约束选择�
 
 ![Manus 的 Mask, Don't Remove。Manus 官方原图。](images/manus-tool-mask.png){#fig-harness-manus-mask}
 
-令 $u$ 为工具名称在当前步骤已经生成的 Token 前缀，$\mathcal V(S_t,u)$ 为当前状态允许的下一 Token，$z_v$ 为原始 logit。约束解码可以写成
+令 $u$ 为工具名称在当前步骤已经生成的 token 前缀，$\mathcal V(S_t,u)$ 为当前状态允许的下一 token，$z_v$ 为原始 logit。约束解码可以写成
 
 $$
 \tilde z_v =
@@ -236,7 +244,9 @@ z_v,&v\in \mathcal V(S_t,u),\\
 p(v\mid S_t,u) = \operatorname{Softmax}(\tilde z)_v.
 $$
 
-多个合法工具名可以共享若干 Token。将各个允许名称的 Token 序列组成前缀树，模型每生成一个 Token 就更新前缀，并只开放当前节点可走的边。到达一个完整工具名才开放相应的结构分隔符。图中可见的工具定义仍能作为上下文的稳定前缀，并保留对过去事件的解释。工具实际执行前，策略门独立校验已生成的结构化调用，掩码本身没有授权效力。
+多个合法工具名可以共享若干 token。将各个允许名称的 token 序列组成前缀树，模型每生成一个 token 就更新前缀，并只开放当前节点可走的边。到达一个完整工具名才开放相应的结构分隔符。图中可见的工具定义仍能作为上下文的稳定前缀，并保留对过去事件的解释。工具实际执行前，策略门独立校验已生成的结构化调用，掩码本身没有授权效力。
+
+::::::
 
 ## 长任务状态与持续执行
 
@@ -366,27 +376,36 @@ $$
 
 固定 $c$ 时，扣除同一个常数只改变总成本，最优间隔不变。无中断时 $e(k)$ 的极限为 $k$。在 60 步、$p=5\%$、$c=0.5$ 的候选网格上，每四步保存最优，期望成本约为 75.8。每步保存约 93.2，十步保存约 83.4。用固定种子各注入 30,000 次故障，三组均值分别约为 93.15、75.81、83.41。保存失败、环境重建、重复外部写入及故障相关性需单独建模。
 
-@fig-harness-checkpoint-baseline 展示固定任务的中断与保存成本。长区段一旦在接近尾部时失败，需要重做更多已经成功的步骤。
+**实验 4.3-1　检查点间隔与恢复成本**　`解析仿真与故障注入`。默认扫描 60 步任务、5% 中断和 0.5 步保存成本。在曲线视图比较解析值与故障注入均值，在热图视图查看最优间隔如何移动。
 
-@fig-harness-checkpoint-baseline-b 标出不同中断概率和保存开销对应的最优候选。读图时沿同一行增加保存成本，看到最优间隔往右移。沿同一列增加故障率时，频繁保存逐渐划算。
+::: {.content-visible when-format="html"}
 
-::: {#fig-harness-checkpoint-baseline layout-ncol=2}
-![60 步任务的检查点成本。绿色标记指出给定候选间隔中的最小值。](images/harness-checkpoint-cost.png){#fig-harness-checkpoint-baseline-a}
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#checkpoint" title="检查点间隔与恢复成本" width="100%" height="510" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
 
-![60 步任务的最优 Checkpoint 间隔热力图。每格与交互仿真使用同一个解析计算器。](images/harness-checkpoint-heatmap.png){#fig-harness-checkpoint-baseline-b}
-
-Checkpoint 成本曲线与不同保存成本下的最优间隔。
 :::
 
-仿真把最优候选拆成区段执行、提交和中断重算。改变任务长度时，对照状态流中的提交次数与额外重算步数；最后一段不足一个检查点间隔时仍单独提交。此处的时间以等成本任务步为单位。
+从每步保存改为每四步保存，减少保存成本的收益超过了中断重算损失。十步才保存时，区段尾部中断造成的重做开始占主导。这里只模拟等成本步骤与独立中断，下一实验另外注入提交与回执之间的故障。
 
-<iframe id="harness-checkpoint-frame" title="Checkpoint 间隔与恢复成本" src="images/harness-lab.html?view=checkpoint" style="width:100%;height:860px;border:0" loading="lazy" onload="const h=()=>this.style.height=this.contentDocument.querySelector('main').offsetHeight+'px';h();new ResizeObserver(h).observe(this.contentDocument.querySelector('main'));"></iframe>
+**实验 4.3-2　持久执行与重复提交**　`故障注入与规则执行`。三份报告依次核验证据并写入一个模拟外部账本。中断发生在操作执行后、检查点提交前。切换恢复机制，查看重复步骤、外部重复提交和恢复后的验证结果。
 
-[单独运行检查点仿真](images/harness-lab.html?view=checkpoint)也可对照原设定的离散成本曲线及不同保存开销下的最优间隔。把保存成本调高，热力图上的部分最优间隔会往长区段移动。中断率为零时，期望工作量就是 $N$ 加保存开销，末尾只保存一次即可。解析结果与故障注入可通过 [harness-check.cjs](images/harness-check.cjs) 与同目录的 [harness-lab.js](images/harness-lab.js) 复算。两个文件保存在同一目录后运行：
+::: {.content-visible when-format="html"}
 
-~~~bash
-node harness-check.cjs
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#recovery" title="持久执行与重复提交" width="100%" height="515" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
+
+:::
+
+在第 4 步中断时，外部账本可能已有 Orion 的提交，Harness 的检查点却只知道 Zenith 已完成。仅恢复检查点会重新提交。保留稳定操作 ID 后，恢复程序可以查收据并重放还缺失的操作。实验假定外部账本可按 ID 查询。无法确认真实外部动作是否生效时，应该保留待确认状态。
+
+:::::: {.callout-note collapse="true"}
+## 检查点和故障注入资源
+
+[原解析曲线](images/harness-checkpoint-cost.png) · [原参数热图](images/harness-checkpoint-heatmap.png) · [Node 复算](images/harness-check.cjs) · [解析和注入实现](images/harness-lab.js)
+
+::::::
 
 ## 任务验收与受控执行
 
@@ -478,12 +497,12 @@ Anthropic 的长任务应用开发实验 [[14]](#ref-14) 在生成器之外加�
 
 ![Anthropic 应用开发案例的 Solo Agent 与 Full Harness。上方是单独运行，下方是完整 Harness。](images/harness-app-eval.png){#fig-harness-app-eval}
 
-| Claude Opus 4.5，游戏编辑器任务 | 用时 | Token 成本 | 实际产物 |
+| Claude Opus 4.5，游戏编辑器任务 | 用时 | token 成本 | 实际产物 |
 | --- | ---: | ---: | --- |
 | Solo Agent | 20 分钟 | 9 美元 | 有编辑器外观，核心游玩功能仍有运行问题 |
 | Full Harness | 6 小时 | 200 美元 | 可以运行并实现更多功能，仍有碰撞和关卡问题 |
 
-完整 Harness 的墙钟时间是这次单独运行的 18 倍，Token 成本约为 22.2 倍。该对照说明评审和修复会显著增加资源开销，结论限于这次公开应用实例。Planner 把短需求展开成可验收的产品范围。Generator 按阶段实现功能、提交代码、先自行验证，再移交给 Evaluator。两者事先协商 Sprint Contract，把功能目标翻译成输入、操作和通过条件。
+完整 Harness 的墙钟时间是这次单独运行的 18 倍，token 成本约为 22.2 倍。该对照说明评审和修复会显著增加资源开销，结论限于这次公开应用实例。Planner 把短需求展开成可验收的产品范围。Generator 按阶段实现功能、提交代码、先自行验证，再移交给 Evaluator。两者事先协商 Sprint Contract，把功能目标翻译成输入、操作和通过条件。
 
 Evaluator 通过 Playwright 操作真实 UI，并结合 API 和数据库状态验证。比如检查矩形填充时实际按下、拖动并释放鼠标，验证覆盖区域，而非只看控件是否存在。生成者容易按自己对需求的解释来检查，独立评审能降低同一盲点的影响。评价标准仍需用已知缺陷和通过样例校准，避免误拦可用产物或让缺陷进入交付。每一次测试、重跑和额外模型调用都应记在成本里。
 
@@ -594,7 +613,7 @@ Prefix Cache 影响的是输入中的重复计算量。@fig-harness-manus-contex
 
 ![Design Around the KV-Cache](images/manus-prefix-cache.png){#fig-harness-manus-context-detail}
 
-@fig-harness-input-structure-a 展示三次提取调用的两种输入布局。上半部分逐次累积 Report 1 至 Report 3。下半部分的 R1、R2、R3 指向工作区中的完整文档，每次只读取当轮证据。色块表示信息结构，下面按实际假设换算各块的 Token 数。
+全文回填逐次累积三份报告。文件外置组在工作区保留原文，每轮只装入该字段需要的证据。
 
 固定五次模型调用。每次有 1,000 token 的指令与目标，每份完整报告 4,000 token，一个文件索引 50 token，一份用于当前决策的证据 250 token。提取阶段只保留当前一份证据，最终复核放入三份证据。
 
@@ -609,9 +628,9 @@ Prefix Cache 影响的是输入中的重复计算量。@fig-harness-manus-contex
 
 第三份报告调用中，全文回填为 $1,000+3\times4,000$。外置为 $1,000+3\times50+250$。轨迹减少 83.05% 的累计逻辑输入。真实运行若需要再调用模型决定哪些页要回读，应把新增调用及回读计入。
 
-@fig-harness-input-structure-b 将这五次调用逐个累加。两条曲线起点相同，从首次带入原文后开始分离。最终复核行已经在两种策略中各计一次，取证或选页引入的附加模型请求须额外记账。
+两组在首次带入原文后，累计输入开始分离。最终复核行已经在两种策略中各计一次，取证或选页引入的附加模型请求须额外记账。
 
-令 $L_t$ 为调用逻辑输入长度，$L_{c,t}$ 为缓存命中量，$L_{n,t}=L_t-L_{c,t}$ 为须新计算的长度。首轮冷启动且只考虑相邻输入、忽略此前输出 Token 复用时，共享前缀容量上界为 $\min(L_{t-1},L_t)$。实际需要逐 token 一致且满足缓存粒度、路由和驻留约束，外置组的证据位置变化也可能缩短可复用前缀。于是
+令 $L_t$ 为调用逻辑输入长度，$L_{c,t}$ 为缓存命中量，$L_{n,t}=L_t-L_{c,t}$ 为须新计算的长度。首轮冷启动且只考虑相邻输入、忽略此前输出 token 复用时，共享前缀容量上界为 $\min(L_{t-1},L_t)$。实际需要逐 token 一致且满足缓存粒度、路由和驻留约束，外置组的证据位置变化也可能缩短可复用前缀。于是
 
 $$
 L_{\rm new}=\sum_t(L_t-L_{c,t}),\qquad
@@ -621,36 +640,18 @@ $$
 
 全文回填达到该上界时至少计算 13,000 token。外置组即便完全未命中也只需 6,950 token。若额外回读均冷算，且全文回填达到上界、外置起始无命中，差距在新增 6,050 token 时消失；外置利用一半上界时，交点移到新增 8,575 token。仿真让前缀利用比例作用于上界。默认全文 100%、外置 50%，实际累计命中率分别为 68.3% 与 36.3%，新计算量为 13,000 与 4,425 token。
 
-采用 [LLMSys 参考模型规范](/model-spec.md) 中的约 50B Dense 和 40B MoE 激活预算，$F_{\rm linear}\approx 2P_{\rm active}L_{\rm new}$ 按一次乘加两次浮点运算估算主要参数化线性层。默认比较中，名义预算给出 Dense 的 1.300 与 0.443 PFLOP，MoE 的 1.040 与 0.354 PFLOP。交互还展示冻结的激活 Backbone 参数作为代理的估算。该参数包含输入 Embedding，估算不等于逐矩阵记账，也未扣除全部查表项或计入 Attention、Decode、通信和回读。
+模型侧的 Prefill 和状态容量统一在 [4.2 参考模型计算](../02-ContextEngineering/section.qmd#参考模型计算分析) 推导。这里比较发送给模型的数据量，以及回读后是否仍能获得原始证据。
 
-对同构标准因果 Full Attention，若本轮已命中前缀 $L_c$，新 token 每个 Query 访问缓存的 $L_c$ 个 Key 和当前块的因果可见 Key。QK 与 AV 两次乘加产生
+**扩展算例 · 数学推导**　[文件外置与按需回读](../01-AgentWorkload/images/chapter-labs/index.html#external)在两组采用相同前缀利用比例时，扫描每次额外回读量并标出净节省。正文的历史对照给两组配置不同的命中比例，两处先对齐假设再比较数值。
 
-$$
-F_{\rm attn}\simeq 4N_l H_qd_h
-\left[L_nL_c+\frac{L_n(L_n+1)}{2}\right].
-$$
+状态恢复是另一笔开销。若单向有效带宽为 $eta$，$B$ 字节状态的载荷耗时为 $B/eta$。32 Ki token 单序列、24 GB/s 时，Dense 约 98.1 ms、DSA 约 79.7 ms，排队、装载与后续执行另计。是否值得迁移取决于省下的本地 Prefill，见 [4.4 状态传递](../04-MultiAgent/section.qmd#潜空间通信与模型状态传递)。
 
-$N_l$、$H_q$、$d_h$ 分别是同构注意力层数、Query head 数及 head dimension。该式只算两次矩阵乘的主体，保留了新 token 仍需读取老 KV 的项。切换 Dense 混合注意力和 MoE DSA 时，图中同时切换层布局与专家配置；GDN 递推、GQA 全注意力与 DSA 稀疏访问各自需要按规范另算。
+:::::: {.callout-note collapse="true"}
+## 输入布局与冷状态恢复资源
 
-@fig-harness-input-structure-c 保留默认条件下的数值对照，条形总长为累计逻辑输入。深色所占长度才进入线性层的新计算量估算。
+[输入布局](images/harness-input-structure.png) · [累计输入](images/harness-cumulative-input.png) · [原联合仿真与冷恢复工作台](images/harness-lab.html?view=cache)
 
-::: {#fig-harness-input-structure layout-ncol=1}
-![全文回填与文件外置的输入序列。文件外置策略按需从工作区读取证据。](images/harness-input-structure.png){#fig-harness-input-structure-a}
-
-![固定轨迹的累计逻辑输入。曲线到达 41,000 与 6,950 Token。](images/harness-cumulative-input.png){#fig-harness-input-structure-b}
-
-![文件外置与 Prefix Cache 的解析仿真基线。使用冷启动和相邻输入上界。](images/harness-cache-replay.png){#fig-harness-input-structure-c}
-
-正文固定轨迹的输入结构、累计 Token 和前缀复用后的新计算量。
-:::
-
-Harness 恢复任务时，要读回任务状态、事件日志和产物。推理服务可以从重建的上下文重新 Prefill，也可以恢复与当前前缀匹配的 KV Cache 及其他模型状态。前者重付输入的计算成本，后者需要读取或搬运状态，能否节省时间取决于重新计算量、缓存位置和链路带宽。缓存已在 GPU 时无需经过主机链路。
-
-设待恢复状态大小为 $B$，主机到 GPU 的有效带宽为 $\beta$，传输时间下界为 $B/\beta$。以 32K 单序列和假设有效带宽 24 GB/s 为例，Dense 的状态约为 2.192 GiB，对应 98.1 ms，MoE DSA 约为 1.781 GiB，对应 79.7 ms。交互实验保留状态分量和计算口径。上述数字只计理想单向传输，实际端到端恢复还要计入恢复调度、同步和后续推理。
-
-<iframe id="harness-cache-frame" title="文件外置与 Prefix Cache 联合仿真" src="images/harness-lab.html?view=cache" style="width:100%;height:730px;border:0" loading="lazy" onload="const h=()=>this.style.height=this.contentDocument.querySelector('main').offsetHeight+'px';h();new ResizeObserver(h).observe(this.contentDocument.querySelector('main'));"></iframe>
-
-[单独运行缓存仿真](images/harness-lab.html?view=cache)可对照五轮累计输入以及额外回读的盈亏点。一次完整任务还要支付模型、工具、环境、持久状态和验收的成本。串行墙钟时间应按实际发生的模型、工具、启动与事件等待、恢复和验收分别计量；存在并行时按关键路径及资源约束求端到端时间。要把解析差值变成工程证据，可用同一组三份 PDF 固定快照和验收答案做配对实验，交换两组先后顺序并固定或记录缓存冷暖、模型、工具、超时和预算。记录全部必填字段通过率、逻辑与命中 token、分类型工具调用、端到端时延及超时率。尤其要检查外置组是否因回读不足丢了表注。
+::::::
 
 ### Model–Harness 适配
 
@@ -671,11 +672,14 @@ OpenAI 的 Codex 平台文章 [[22]](#ref-22) 报告 GPT-5.6 Sol 在 ARC-AGI-3 �
 Model–Harness 适配与 Codex 在 ARC-AGI-3 上的优化结果。
 :::
 
-@fig-harness-adaptation-b（来源 [[22]](#ref-22)） 将得分和输出 Token 分开表示。13.3% 提升到 38.3% 体现该模型配对的效果，Token 降到原来约六分之一。图中比例不能单独归因给 retained reasoning 或 compaction，架构选择仍依赖任务和质量约束。
+@fig-harness-adaptation-b（来源 [[22]](#ref-22)） 将得分和输出 token 分开表示。13.3% 提升到 38.3% 体现该模型配对的效果，token 降到原来约六分之一。图中比例不能单独归因给 retained reasoning 或 compaction，架构选择仍依赖任务和质量约束。
 
-Opus 4.6 的后续实验继续测试哪些补偿可以移除。浏览器数字音频工作站案例让 Builder 以更长的连续阶段实现功能，将 Evaluator 调用从每个 Sprint 移到完整构建后的集中 QA，发现缺陷后再配对进行修复和复核。Anthropic 报告这次总用时 3 小时 50 分钟，Token 成本 124.70 美元。该任务与前面的游戏编辑器不同，应从阶段分布看机制，不能用两次总价直接计算优化收益。
+:::::: {.callout-note collapse="true"}
+## 扩展阅读 · 适配接口与厂商案例
 
-| 官方披露阶段 | 用时 | Token 成本 |
+Opus 4.6 的后续实验继续测试哪些补偿可以移除。浏览器数字音频工作站案例让 Builder 以更长的连续阶段实现功能，将 Evaluator 调用从每个 Sprint 移到完整构建后的集中 QA，发现缺陷后再配对进行修复和复核。Anthropic 报告这次总用时 3 小时 50 分钟，token 成本 124.70 美元。该任务与前面的游戏编辑器不同，应从阶段分布看机制，不能用两次总价直接计算优化收益。
+
+| 官方披露阶段 | 用时 | token 成本 |
 | --- | ---: | ---: |
 | Planner | 4.7 分钟 | 0.46 美元 |
 | Build / QA，第一轮 | 2 小时 7 分钟 / 8.8 分钟 | 71.08 / 3.24 美元 |
@@ -707,7 +711,7 @@ Harness-Bench v2 [[23]](#ref-23) 用 300 项工作流任务比较十种模型和
 
 :::
 
-论文 Table 2 报告通用任务平均分。Qwen3.8-27B 的不同配对相差 39.2 分，GPT-5.6 Sol 相差 6.6 分。论文 Table 4 按 Harness 汇总了通用与多模态任务，平均分、完整交付率和 Token 用量给出不同排序。OpenClaw 平均分略低于 OpenCode，完整交付率却略高，而且消耗的平均 API token 更少；结论受模型覆盖与实验条件约束。
+论文 Table 2 报告通用任务平均分。Qwen3.8-27B 的不同配对相差 39.2 分，GPT-5.6 Sol 相差 6.6 分。论文 Table 4 按 Harness 汇总了通用与多模态任务，平均分、完整交付率和 token 用量给出不同排序。OpenClaw 平均分略低于 OpenCode，完整交付率却略高，而且消耗的平均 API token 更少；结论受模型覆盖与实验条件约束。
 
 ::: {.callout-note collapse="true" title="各 Harness 的交付率与资源明细"}
 
@@ -725,7 +729,7 @@ Harness-Bench v2 [[23]](#ref-23) 用 300 项工作流任务比较十种模型和
 
 @fig-harness-bench-matrix（来源 [[23]](#ref-23)） 中星号标出行内最高配对，适合找同一模型的分差。@fig-harness-bench-matrix-b 将 Table 4 的平均 API token 放在横轴，平均分放在纵轴，点大小按完整交付率分档。得分相近的点，在横轴上仍可能相隔数倍。
 
-论文按 API 输入与输出合计 Token，包含辅助和委托调用。散点用于比较这一计量口径下的资源开销。
+论文按 API 输入与输出合计 token，包含辅助和委托调用。散点用于比较这一计量口径下的资源开销。
 
 ::: {#fig-harness-bench-matrix layout-ncol=1}
 ![十种模型与七种 Harness 的通用任务配对热力图。数据来自 Harness-Bench v2 Table 2。](images/harness-bench-matrix.png){#fig-harness-bench-matrix-a}
@@ -773,6 +777,8 @@ Deep Agents 的公开架构 [[24]](#ref-24) 把文件系统、Skill、模型配�
 | Context Management | 随上下文增长进行压缩或外置长工具输出，并保留必要引用 |
 | Human Gate | 在匹配的动作执行前发出中断，接收确认后从相应执行状态恢复 |
 
+::::::
+
 ### 异构执行与系统演进
 
 生成一个四镜头产品演示视频时，LLM 规划器产出分镜、文本与参考条件。Video DiT 对各镜头 latent 执行多步去噪，再由 VAE 解码。VLM 依据主体、风格和镜头内容验收，最后交给视频工具组装。@fig-harness-video 中镜头 3 未通过，可以保留其他镜头已经验收的版本，只修复镜头 3 的条件。拼接后还需核对时序、跨镜头一致性和整体质量。共享主体图或风格条件变化时，其依赖的已通过镜头也需要重新验证。
@@ -785,15 +791,7 @@ Deep Agents 的公开架构 [[24]](#ref-24) 把文件系统、Skill、模型配�
 多镜头生成的异构执行与局部重试。
 :::
 
-图中的 DiT 接收带噪 latent $z_t$、时间步 $t$ 及镜头条件 $c$，产生 DiT 预测 $\hat u_t$。更新规则使用预测与当前状态得到下一步：
-
-$$
-\hat u_t=f_\theta(z_t,t,c),\qquad
-z_{t-1}=\operatorname{Step}(z_t,\hat u_t,t),\qquad
-x=\operatorname{VAEDecode}(z_0).
-$$
-
-预测 $\hat u_t$ 可以是噪声、速度或参数化定义中的其他量。数值更新由去噪 Scheduler 承担，任务级 Task Scheduler 则根据 VLM 的失败结果和镜头 ID 决定局部再调度。进入拼接之前，必须确认所有镜头已通过逐镜头验收；最终验收失败时，由 Planner 依据缺陷和依赖确定应修复的镜头集合。
+去噪 Scheduler 更新单个镜头的 latent，任务级 Task Scheduler 则根据 VLM 验收和依赖闭包重新安排镜头。修改人物外观时，共用参考图的后续镜头可能需要重做，局部重试只省下依赖闭包之外的作业。
 
 设 $N$ 个镜头有 $b>0$ 个失败，且重试一次即通过。镜头成本相同，记为 $C_s$，单镜头时间为 $t_g$。全量重试的资源成本为 $2NC_s$，局部重试为 $(N+b)C_s$。对于 $w$ 个同构资源，先完成整个初次批次，再同步进入重试阶段，生成用时为
 
@@ -806,9 +804,17 @@ $$
 
 仿真除了比较两条墙钟时间曲线，也把镜头排到每条执行资源的时间轴。虚线是两批作业之间的同步点，重试资源中的空槽解释了为什么资源利用率会变化。默认局部策略重试镜头 3，与上面的例子一致。在等成本条件下，改变失效镜头的编号不会改变批次数。
 
-<iframe id="harness-retry-frame" title="异构视频局部重试仿真" src="images/harness-lab.html?view=retry" style="width:100%;height:690px;border:0" loading="lazy" onload="const h=()=>this.style.height=this.contentDocument.querySelector('main').offsetHeight+'px';h();new ResizeObserver(h).observe(this.contentDocument.querySelector('main'));"></iframe>
+**实验 4.3-3　多模态生成与局部重试**　`离散事件仿真`。上图显示作业如何落到资源槽，下图显示资源增加后用时在哪些位置下降。把后续依赖从零调高，观察局部重试闭包扩大时两条曲线如何靠近。
 
-[单独运行视频重试仿真](images/harness-lab.html?view=retry)可比较 1 至 8 个生成资源的阶梯曲线。同一类机制也适用于语音片段、图片变体和其他有可验证中间产物的任务。Google Agent Executor [[25]](#ref-25) 将事件日志、快照和持久执行抽成可供 Agent 组件复用的 Runtime。重启或收到人工响应时，运行时从已提交的位置恢复。检查点还支持将同一已保存状态分支出去，分别试跑不同后续策略。@fig-harness-runtime 从上至下画出应用、Harness、稳定的运行接口、Runtime 与基础设施。推理模型承担理解和生成，Harness 管理任务策略，Runtime 管理事件与恢复，Compute 提供实际资源，Governance 处理身份、策略和审计。这样的划分让两套 Harness 可以复用运行基础设施，所需的适配语义仍需各自落实。
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#retry" title="多模态生成与局部重试" width="100%" height="600" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+四个资源槽足够同时容纳任一重试批时，减少的作业不会进一步降低本例的墙钟时间。同一类机制也适用于语音片段、图片变体和其他有可验证中间产物的任务。Google Agent Executor [[25]](#ref-25) 将事件日志、快照和持久执行抽成可供 Agent 组件复用的 Runtime。重启或收到人工响应时，运行时从已提交的位置恢复。检查点还支持将同一已保存状态分支出去，分别试跑不同后续策略。@fig-harness-runtime 从上至下画出应用、Harness、稳定的运行接口、Runtime 与基础设施。推理模型承担理解和生成，Harness 管理任务策略，Runtime 管理事件与恢复，Compute 提供实际资源，Governance 处理身份、策略和审计。这样的划分让两套 Harness 可以复用运行基础设施，所需的适配语义仍需各自落实。
 
 在 Agent Executor 官方图 @fig-harness-runtime-b（来源 [[25]](#ref-25)） 中，Controller 和 Event Log 与运行 Actor 分列。Actor 可是 Harness，也可对应工具、Skill 或 Sandbox。独立日志为这些参与者的恢复与分支提供共同的事件顺序。
 

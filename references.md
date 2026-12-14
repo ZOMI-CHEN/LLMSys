@@ -44,7 +44,7 @@
 ### 第04章 大模型应用与 Agent
 
 - [4.1 Agent 循环与决策](01-Foundations/03-Agents/01-AgentWorkload/reference.md)
-- [4.2 Agent 知识与记忆 (DONE)](01-Foundations/03-Agents/02-ContextEngineering/reference.md)
+- [4.2 Agent 知识与记忆](01-Foundations/03-Agents/02-ContextEngineering/reference.md)
 - [4.3 Agent Harness](01-Foundations/03-Agents/03-AgentApplications/reference.md)
 - [4.4 多 Agent 协作](01-Foundations/03-Agents/04-MultiAgent/reference.md)
 - [4.5 RSI 递归自改进](01-Foundations/03-Agents/05-RSI/reference.md)

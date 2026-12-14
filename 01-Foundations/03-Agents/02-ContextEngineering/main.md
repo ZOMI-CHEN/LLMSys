@@ -56,7 +56,7 @@ workspace/
 
 ### 知识索引、混合召回与重排
 
-传统 RAG 的索引构建和在线查询是两条路径。离线将文档切分并记录文档 ID、版本、位置，对切片建立倒排索引和向量索引。在线把查询分别发给稀疏和稠密检索器，融合候选后再决定装入多少原文。倒排索引能迅速定位原样出现的型号、配置键和数字短语。稠密向量适合把“每次选中的分支”与“每 Token 激活的路由专家”匹配起来。
+传统 RAG 的索引构建和在线查询是两条路径。离线将文档切分并记录文档 ID、版本、位置，对切片建立倒排索引和向量索引。在线把查询分别发给稀疏和稠密检索器，融合候选后再决定装入多少原文。倒排索引能迅速定位原样出现的型号、配置键和数字短语。稠密向量适合把“每次选中的分支”与“每 token 激活的路由专家”匹配起来。
 
 BM25 [[4]](#ref-4) 对匹配词给出受文档长度归一化的饱和权重。设文档切片 $d$ 长度为 $|d|$，平均切片长度为 $\overline{|d|}$，词 $w$ 在切片中的频次为 $f(w,d)$，取查询中去重后的词项，得到
 
@@ -83,11 +83,11 @@ $$
 
 $c>0$ 控制排名前部的权重差，缺席的列表贡献为零。由此得到一组候选原文，再检查权限、重复切片与可用预算。
 
-@fig-agent-encoders 左侧的 Bi-Encoder 将查询 Token 和文档 Token 送进各自的编码路径，产出定长向量。两路可共享权重，也可以单独训练。只要文档及编码器版本固定，文档向量就可以预计算。右侧的 Cross-Encoder 把查询与候选文档拼为一条序列，通过层间注意力建立词对到词对的交互，再由评分头输出相关性。对 $N$ 个文档先召回 $K$ 个候选，可将联合编码次数从 $N$ 压到 $K$。若每对输入长为 $l_q+l_d$，普通全注意力评分的交互项随 $(l_q+l_d)^2$ 增长，段落过长时还要处理截断。
+@fig-agent-encoders 左侧的 Bi-Encoder 将查询 token 和文档 token 送进各自的编码路径，产出定长向量。两路可共享权重，也可以单独训练。只要文档及编码器版本固定，文档向量就可以预计算。右侧的 Cross-Encoder 把查询与候选文档拼为一条序列，通过层间注意力建立词对到词对的交互，再由评分头输出相关性。对 $N$ 个文档先召回 $K$ 个候选，可将联合编码次数从 $N$ 压到 $K$。若每对输入长为 $l_q+l_d$，普通全注意力评分的交互项随 $(l_q+l_d)^2$ 增长，段落过长时还要处理截断。
 
 ![Bi-Encoder 以独立编码的向量召回，Cross-Encoder 对候选查询—文档对联合计算相关性。](images/retrieval-encoders.png){#fig-agent-encoders width="95%"}
 
-切分会丢掉父文档语义。写着“这个值在推理阶段为 16”的片段，单独看既没有模型名，也没有字段名。Contextual Retrieval [[3]](#ref-3) 在建索引前读取父文档，为切片生成通常约 50 到 100 Token 的定位说明，然后把说明前置到切片，为两路索引提供相同的背景。证据清单仍应保留原始切片及页码，以便区分原文和生成的说明。
+切分会丢掉父文档语义。写着“这个值在推理阶段为 16”的片段，单独看既没有模型名，也没有字段名。Contextual Retrieval [[3]](#ref-3) 在建索引前读取父文档，为切片生成通常约 50 到 100 token 的定位说明，然后把说明前置到切片，为两路索引提供相同的背景。证据清单仍应保留原始切片及页码，以便区分原文和生成的说明。
 
 在线检索也有两个独立的预算。融合排序保留 Top N 个候选交给重排器，重排之后只取 Top K 进入生成模型。@fig-agent-contextual-index 对照了普通双路检索与上下文化索引加重排。提高 N 会增大重排计算，调大 K 则会增加生成模型的输入。
 
@@ -102,6 +102,18 @@ Anthropic [[3]](#ref-3) 原图对照。上图给出普通检索的索引与融�
 Anthropic 的报告用 $1-\mathrm{Recall@20}$ 评估前 20 个切片的检索失败率。@fig-agent-retrieval-results 左侧的常规向量、混合和重排配置分别为 5.7%、5.0% 和 3.5%。右侧的上下文化配置对应为 3.7%、2.9% 和 1.9%。报告按同一基线给出的相对降幅约为 49% 和 67%。其中重排设置为先召回 150 项，再选 20 项。这里改善的是该评测中的证据覆盖，端到端答案还取决于是否加载、理解并正确引用这些证据。
 
 ![常规检索与上下文化检索的 Top-20 失败率。左右同色柱对应同一类检索配置。Anthropic [[3]](#ref-3) 原始评测图。](images/anthropic-retrieval-results.webp){#fig-agent-retrieval-results width="98%"}
+
+**实验 4.2-1a　检索排序与候选召回**　`可执行算法实验`。选择查询和检索器，查看标注证据出现在已加载序列的哪一位。这里使用预设概念向量和确定性排序，展示索引、重排和回读的差别。
+
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#recall" title="检索排序与候选召回" width="100%" height="400" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+加载深度相同，候选次序仍可能不同。对需要多个字段的查询，要跟踪每条证据是否被加载，下一步还需要验证版本与来源。
 
 ### Agentic Retrieval
 
@@ -206,11 +218,11 @@ $$
 \sum_{i\in\mathcal S}l_i\le B_{\mathrm{context}}.
 $$
 
-$U$ 描述对任务缺口的覆盖，$R$ 描述冗余、过期或冲突，$\lambda$ 控制二者的权衡。对必须同时获得“专家数”和“统计口径”的任务，可以把每个必需字段的首次有效覆盖记为正收益，第二份相同证据的边际收益较低。作用域、权限和必需引用适合设为装配前约束。一个可实现的顺序是先装系统指令、状态和不可省略的证据，再对候选去重和估计边际收益，最后随实时 Token 计数装配。较稳定的指令和静态工具说明放在前部有利于前缀复用，动态观察随后追加。
+$U$ 描述对任务缺口的覆盖，$R$ 描述冗余、过期或冲突，$\lambda$ 控制二者的权衡。对必须同时获得“专家数”和“统计口径”的任务，可以把每个必需字段的首次有效覆盖记为正收益，第二份相同证据的边际收益较低。作用域、权限和必需引用适合设为装配前约束。一个可实现的顺序是先装系统指令、状态和不可省略的证据，再对候选去重和估计边际收益，最后随实时 token 计数装配。较稳定的指令和静态工具说明放在前部有利于前缀复用，动态观察随后追加。
 
 下方的交互仿真以 64K 窗口为例。系统指令与工具为 5K，状态为 2K，历史 12K，外部证据 14K，长期记忆 2K，工具观察 8K，实际输入 43K。预留输出 8K 后总占 51K，剩余 13K。将外部证据由 14K 调到 30K 时，总占 67K，需要至少腾出 3K。优先换出与当前子任务无关的观测或历史，保留可支撑计算的附录。
 
-<iframe src="images/agent-lab.html#budget" title="64K 上下文预算交互实验" style="width:100%;height:390px;border:0" loading="lazy"></iframe>
+**算例 · 数学推导**　64K 窗口与输出预留的取舍见上表。
 
 ### 上下文压缩、清理与恢复
 
@@ -218,7 +230,7 @@ MemGPT [[10]](#ref-10) 把固定的 Main Context 与外部 Recall Storage、Arch
 
 ![MemGPT 的分层上下文管理结构。Packer 等 [[10]](#ref-10)，Figure 3，CC BY 4.0。](images/memgpt-system.svg){#fig-agent-memgpt width="97%"}
 
-工具循环里，最先膨胀的往往是结果正文。Anthropic Cookbook 的一次文档任务中，文件读取结果约占基线峰值的 96.3%。基线第 5 轮完成，峰值为 335,279 Token。启用 Tool Result Clearing 的运行第 7 轮完成，峰值为 173,137 Token。这组记录说明清理可以降低峰值，也可能改变后续调用数量。 [Claude Cookbook 的基线分解与清理实验](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools)
+工具循环里，最先膨胀的往往是结果正文。Anthropic Cookbook 的一次文档任务中，文件读取结果约占基线峰值的 96.3%。基线第 5 轮完成，峰值为 335,279 token。启用 Tool Result Clearing 的运行第 7 轮完成，峰值为 173,137 token。这组记录说明清理可以降低峰值，也可能改变后续调用数量。 [Claude Cookbook 的基线分解与清理实验](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools)
 
 清理发生在服务端装配阶段。达到阈值后，API 让较早的工具结果在模型视野中变成占位文本，调用记录仍在，最近的若干结果可保留，客户端继续维护完整历史。图中的 `Ref.` 表示应用侧用于回读的引用。要再次核验原文，应用仍须保存路径、版本或结果 ID。Compaction 把较早的会话和工作状态转换成供后续推理使用的紧凑表示。平台可以采用文本摘要、结构化状态或不透明的压缩表示。由模型生成摘要时，还需计入额外的推理开销。Memory 写入窗口之外的存储，后续通过索引或工具读取。三者可组合使用，各自的恢复成本分别体现为工具回读、恢复摘要后补查原文、以及记忆召回和版本检查。 [Claude API Context Editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)
 
@@ -227,6 +239,18 @@ MemGPT [[10]](#ref-10) 把固定的 Main Context 与外部 Recall Storage、Arch
 删改早期结果或重组会话，可能使原来的缓存前缀失效。50K 输入若已复用 45K，本次只需处理 5K 新输入。压缩为 20K 后，若前缀完全失效，本次需处理全部 20K。逻辑输入降了 60%，新增 Prefill 却多了 15K。后面的联合仿真把这一笔同压缩调用、后续缓存重建和累计新算量一起记录。
 
 一个规格核验检查点可保存已完成字段、待计算字段、关键公式、证据 ID 和精确位置。当摘要只写“模型 B 使用 16 个专家”时，恢复逻辑仍应读 `experts/p27` 对照这 16 个是否包含共享专家。若工具回读发现内容哈希不匹配，重新核对此报告并更新任务状态。对于表格计算而言，摘要负责保持任务连续，独立的原文版本负责可验证性。
+
+**实验 4.2-1b　证据完整性与任务正确性**　`可执行算法实验`。先选 Orion 勘误查询。全部证据含有修订值，召回为 100%，但旧版排在前面，确定性抽取返回 4。切换概念向量或主动检索，再观察 8 何时排在前面或成为唯一可用的版本。
+
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#evidence" title="证据完整性与任务正确性" width="100%" height="390" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+这个对照隔离了排序、版本和抽取次序。一份交付表还必须记录命中的证据 ID、报告版本和页码，才能解释错误来自漏召回还是选错证据。
 
 ### 隔离与渐进式加载
 
@@ -325,7 +349,7 @@ Anthropic 的 The Components of Agent Memory [[11]](#ref-11) 将可搜索的 Tra
 
 在规格核验里，第一次会话可记录“把 MoE 的共享专家和路由专家分别列出”；后续几次日志表明供应商的统计口径经常变化。后台整理可把经验改成带适用条件的笔记，并链接两份明确区分口径的报告。下一次会话先注入简洁规则，缺少信息时再查笔记和证据。Claude Code 的 Auto Memory [[12]](#ref-12) 采用类似的按需读取方式，入口文件只加载有上限的头部内容，主题文件需要时再打开。
 
-@fig-agent-dreaming-wiki 将同一份企业文档集合的 Wiki 变化与任务得分画在一起。中央横轴为每次会话按 100 万 Token 折算的预算，采用对数刻度。该语料约 35 万文件、4.2 亿 Token，评测有 25 个问题。随着整理从 2 个会话增加到 128 个会话，图中 Wiki 示例从 103 页、766 条链接增加到 222 页、12,893 条链接。仅用 Wiki 的评分达标比例由 13% 到 48%，Wiki 加搜索由 54% 到 61%，仅搜索的对照为 53%。这里的百分比是评分准则满足率。研究报告还记录了 Wiki 加搜索每题约节约 20,000 Token，适用范围是该实验。Wiki 更适合提供高层结构和入口，查询明确原文时仍由搜索追到证据。Dreaming 产出的笔记和 Wiki 仍可能带入错误或过度归纳。需要据此作出事实判断时，要回查原始记录并核对版本。
+@fig-agent-dreaming-wiki 将同一份企业文档集合的 Wiki 变化与任务得分画在一起。中央横轴为每次会话按 100 万 token 折算的预算，采用对数刻度。该语料约 35 万文件、4.2 亿 token，评测有 25 个问题。随着整理从 2 个会话增加到 128 个会话，图中 Wiki 示例从 103 页、766 条链接增加到 222 页、12,893 条链接。仅用 Wiki 的评分达标比例由 13% 到 48%，Wiki 加搜索由 54% 到 61%，仅搜索的对照为 53%。这里的百分比是评分准则满足率。研究报告还记录了 Wiki 加搜索每题约节约 20,000 token，适用范围是该实验。Wiki 更适合提供高层结构和入口，查询明确原文时仍由搜索追到证据。Dreaming 产出的笔记和 Wiki 仍可能带入错误或过度归纳。需要据此作出事实判断时，要回查原始记录并核对版本。
 
 ![左右分别是整理 2 次和 128 次后的 Wiki。中央对照仅用 Wiki、Wiki 加搜索与仅用搜索的评分结果。Anthropic [[11]](#ref-11)，Figure 10 原图。](images/anthropic-dreaming-wiki.webp){#fig-agent-dreaming-wiki width="100%"}
 
@@ -343,6 +367,18 @@ Graphiti 项目示例 @fig-agent-graphiti 用 MENTIONS 边连接播客记录与�
 
 新增事实写新边，世界状态变化关闭旧区间，历史更正保留原版本与更正来源，单次例外写入任务状态。对删除请求，过期标记只改变召回，完整删除还涉及事件原文、索引、副本以及可追溯到该条目的派生摘要。时序图使依赖可追踪，也带来边更新、索引一致性和历史查询的维护成本。
 
+**实验 4.2-3　跨会话记忆与版本更新**　`可执行规则实验`。以第 10 天生效的内部报告偏好为例，系统第 12 天才收到更正。切换事实生效日、已知日和用途，比较日志、摘要与版本化读取。
+
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#memory" title="跨会话记忆与版本更新" width="100%" height="480" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+第 11 天回溯内部报告时，如果系统截至第 11 天还未收到更正，就只能使用当时知道的英文偏好。以第 20 天的知识回看同一天则得到中文。低层存储可以相同，读路径仍要同时满足可见性、有效区间和作用域。
+
 ### 多模态记忆
 
 对具身 Agent 来说，“工具在桌子右侧”缺少可复查的坐标和观测。BSC-Nav 将 RGB-D 图像与位姿写入结构化空间记忆。Landmark Memory 关联可辨认的多模态线索与三维位置。Cognitive Map 沿移动轨迹累积自视角观测，并将体素化轨迹整理为可查询的全局空间表示。前者回答某个地标对应什么和在哪里，后者提供跨时刻的路线与空间关系。 [BSC-Nav 论文](https://www.nature.com/articles/s41467-026-74358-5)
@@ -355,7 +391,7 @@ Graphiti 项目示例 @fig-agent-graphiti 用 MENTIONS 边连接播客记录与�
 
 ## 知识与记忆的系统开销
 
-直接携带历史、按需读取证据和预先整理长期记忆，分别将成本放在模型输入、在线查找和后台计算。下面沿同一任务核算这些成本。先看工作集和缓存前缀如何变化，再用冻结模型估算算子负载，最后看重复使用多少次才能摊薄整理成本。$K$ 与 $M$ 采用十进制 Token 数，模型曲线另用 Ki 表示 1024 Token。
+直接携带历史、按需读取证据和预先整理长期记忆，分别将成本放在模型输入、在线查找和后台计算。下面沿同一任务核算这些成本。先看工作集和缓存前缀如何变化，再用冻结模型估算算子负载，最后看重复使用多少次才能摊薄整理成本。$K$ 与 $M$ 采用十进制 token 数，模型曲线另用 Ki 表示 1024 token。
 
 ### 上下文增长与缓存复用
 
@@ -369,17 +405,30 @@ $$
 
 $\Delta L>0$ 时累计量随轮数二次增长。只保留 $W$ 轮、且每轮历史有界时，单轮至多 $L_0+W\Delta L$，累计量为 $O(T)$。定期压缩以周期 $C$ 将历史折叠至固定摘要，附加代价也随周期次数线性增长，前提是摘要和每次压缩的输入长度都有上限。按需加载以固定工作集替代历史，只计入返回的任务证据，检索器和 I/O 另计。
 
-默认任务为 80 轮，首轮 7K，每轮增量 2.5K，压缩或清理周期为 6 轮。压缩保留 2K 摘要并单独记录摘要输入与输出。清理策略假设被清理结果以每轮 250 Token 的调用记录及占位保留。对照从首次改写开始，新前缀随后续轮次重新建立。未压缩的完整历史在第 21 轮超过 56K 输入限额，后续曲线按理论需求显示。
+默认任务为 80 轮，首轮 7K，每轮增量 2.5K，压缩或清理周期为 6 轮。压缩保留 2K 摘要并单独记录摘要输入与输出。清理策略假设被清理结果以每轮 250 token 的调用记录及占位保留。对照从首次改写开始，新前缀随后续轮次重新建立。未压缩的完整历史在第 21 轮超过 56K 输入限额，后续曲线按理论需求显示。
 
-每轮单列逻辑输入、缓存前缀、未缓存输入、主模型生成量，以及辅助模型输入和输出。仿真固定每轮生成 250 Token，并将其包含在后续历史增量内。累计 Token 处理量把主模型未缓存输入、当轮输出与辅助输入和输出各计一次。它只说明处理量：Prefill 和 Decode 的开销不同，主模型和压缩模型的每 Token 算量也不同，而新 Query 仍可能访问命中的前缀。比较计算需要按调用分别估算 FLOPs，序列状态则以 MiB 单列。单轮编辑默认对照 50K、90% 命中与 20K、零命中。
+每轮单列逻辑输入、缓存前缀、未缓存输入、主模型生成量，以及辅助模型输入和输出。仿真固定每轮生成 250 token，并将其包含在后续历史增量内。累计 token 处理量把主模型未缓存输入、当轮输出与辅助输入和输出各计一次。它只说明处理量：Prefill 和 Decode 的开销不同，主模型和压缩模型的每 token 算量也不同，而新 Query 仍可能访问命中的前缀。比较计算需要按调用分别估算 FLOPs，序列状态则以 MiB 单列。单轮编辑默认对照 50K、90% 命中与 20K、零命中。
 
-<iframe src="images/agent-lab.html#context" title="Agent 上下文增长与累计负载仿真" style="width:100%;height:580px;border:0" loading="lazy"></iframe>
+**实验 4.2-2　上下文管理与缓存复用**　`数学算例`。两图共用第 3 轮压缩参考线。默认保留历史时该轮为 50K 输入、45K 命中、5K 未命中。改写后为 20K 输入、零命中、20K 未命中。
+
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#prefix" title="上下文管理与缓存复用" width="100%" height="535" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+逻辑输入减少 60%，新增 Prefill token 却变为 4 倍。实际算量还取决于后缀访问前缀的 Attention、恢复开销，以及压缩模型另外处理的输入。图中三者单列。
 
 ### 参考模型计算分析
 
-在 Agent 层，检索范围和压缩周期决定逻辑输入长度及缓存命中。模型层则要把同一个前缀与后缀映射到不同的算子与状态。采用 LLMSys 冻结规格 [[14]](#ref-14)，Dense 的 64 层混用 GDN 与 Gated GQA，FFN 为稠密 SwiGLU。MoE 的 48 层采用 DSA，索引每 4 层共享，每个 Token 选 16 个路由专家并经过 1 个共享专家。@fig-agent-model-paths 对照两条计算路径。N-gram 配置的投影计入线性项，查表与访存另计。
+在 Agent 层，检索范围和压缩周期决定逻辑输入长度及缓存命中。模型层则要把同一个前缀与后缀映射到不同的算子与状态。采用 LLMSys 冻结规格 [[14]](#ref-14)，Dense 的 64 层混用 GDN 与 Gated GQA，FFN 为稠密 SwiGLU。MoE 的 48 层采用 DSA，索引每 4 层共享，每个 token 选 16 个路由专家并经过 1 个共享专家。两种模型的计算路径和驻留状态如下。N-gram 配置的投影计入线性项，查表与访存另计。
 
-![同一知识工作集在两个冻结参考模型中的计算路径。缓存状态随 Attention 路径不同而变化。](images/model-paths.png){#fig-agent-model-paths width="97%"}
+| 参考模型 | Prefill 的主要路径 | 每序列驻留状态 |
+| --- | --- | --- |
+| LLMSys-50B Dense | GDN 递推与 Gated GQA，稠密 FFN | 固定的递归与卷积状态，随历史增长的 GQA KV |
+| LLMSys-500B-A40 MoE | DSA 索引先评分，再执行稀疏 Attention 和选中专家的 FFN | 随历史增长的 MLA 潜状态与独立 Index Key |
 
 设第 $t$ 次输入长度为 $L_t$，可复用前缀 $P_t$，新算后缀 $U_t=L_t-P_t$。每次矩阵乘加为 2 FLOPs，线性投影与激活 FFN 的一阶估算为
 
@@ -400,9 +449,9 @@ $$
 A_{\mathrm{DSA}}(P,U)=\sum_{i=1}^{U}\min(P+i,k).
 $$
 
-索引选取要先对历史位置评分，仓库模型将索引评分与稀疏主计算分列。跨过 Top-$k$ 边界后，稀疏主计算的单 Query 配对数受限，索引评分仍随可见历史变化。GDN 的循环状态与短卷积状态为每序列固定容量，GQA 的 KV 与 MoE 的 MLA 潜状态和索引 Key 随保留的序列增长。DSA 计算只访问选中的位置，当前参考配置仍保存完整历史。命中前缀能降低新算量，保持同一个逻辑工作集时，其驻留状态没有按命中率缩小。以 8,192 Token、无前缀命中为例，Dense 和 MoE 分别需要约 794 和 650 TFLOPs 的算子小计，序列状态约为 709 和 456 MiB。将观察范围切至 2Ki 附近，可对照 DSA 的平均选中历史和可见历史如何逐渐分离。
+索引选取要先对历史位置评分，仓库模型将索引评分与稀疏主计算分列。跨过 Top-$k$ 边界后，稀疏主计算的单 Query 配对数受限，索引评分仍随可见历史变化。GDN 的循环状态与短卷积状态为每序列固定容量，GQA 的 KV 与 MoE 的 MLA 潜状态和索引 Key 随保留的序列增长。DSA 计算只访问选中的位置，当前参考配置仍保存完整历史。命中前缀能降低新算量，保持同一个逻辑工作集时，其驻留状态没有按命中率缩小。以 8,192 token、无前缀命中为例，Dense 和 MoE 分别需要约 794 和 650 TFLOPs 的算子小计，序列状态约为 709 和 456 MiB。将观察范围切至 2Ki 附近，可对照 DSA 的平均选中历史和可见历史如何逐渐分离。
 
-<iframe src="images/agent-lab.html#models" title="Dense 与 MoE 的 Prefill 和缓存状态" style="width:100%;height:820px;border:0" loading="lazy"></iframe>
+[参考模型分层算例](../01-AgentWorkload/images/chapter-labs/index.html#structures)默认列出 Prefill 与完整状态容量，展开后可核对 GDN 固定状态、主 KV 与 Index Key。2048 token 附近的 DSA 主 Attention 和索引分项沿用同一套规格数据。
 
 上述曲线复用仓库的 `estimate_model_flops.py` 与参考模型的状态容量计算。KV、MLA 潜状态、索引 Key 与短卷积状态按 BF16 计，Dense 的 GDN 循环状态按 FP32 计。模型在相同 $L_t,P_t$ 下比较单序列、末位置输出头的算子小计。Dense 默认的 GDN chunkwise 核、部分逐元素算子、MoE 专家通信和实际内核访存不在小计内，不能用算子小计排序实测速度。系统层按模型调用的用途分别统计计算开销，再加入独立的编码器、索引和其他计算。Dense 的前缀复用假设命中的位置已有对应的 GDN 循环状态与短卷积检查点。只有 KV 命中而没有该检查点时，必须从更早的状态恢复或重算相应前缀。
 
@@ -414,7 +463,7 @@ $$
 
 $\mathcal R$ 包括主任务、生成式重排、压缩、记忆提取和 Dreaming 等角色，每笔调用只归入一个角色。独立的 Embedding、交叉编码器重排等前向计算计入编码器项。主模型 DSA 的索引评分若已包含在模型 Prefill 或 Decode 中，外部索引项只计检索系统自己的计算。
 
-FLOPs、缓存字节、I/O 和时延保留各自的单位。命中统计应来自实际引擎的可复用前缀长度。语义相同的历史重写可能改变 Token 序列，从而失去 Prefix Cache 命中。工程评测需要同时记录逻辑输入、实际缓存命中、后缀长度与每种辅助模型的输入和输出。
+FLOPs、缓存字节、I/O 和时延保留各自的单位。命中统计应来自实际引擎的可复用前缀长度。语义相同的历史重写可能改变 token 序列，从而失去 Prefix Cache 命中。工程评测需要同时记录逻辑输入、实际缓存命中、后缀长度与每种辅助模型的输入和输出。
 
 ### 记忆维护与成本摊销
 
@@ -426,9 +475,9 @@ N_{\mathrm{break-even}}
 \qquad \Delta C_q>c_m.
 $$
 
-教学设定中 $C_q=50\text{K}$、$C_d=2\text{M}$、$\Delta C_q=20\text{K}$，单位均设为等效 Token。维护为零时，100 次复用能平衡一次整理。加入每任务 5K 维护后，阈值上移到 134 次。热力图使用同一净收益式 $N(\Delta C_q-c_m)-C_d$。每个格子的颜色和正负号由当前维护成本及整理成本实时计算，默认维护成本为 5K。若任务分布快速变化，导致每次节省少于维护投入，就需要减少整理范围或重新估计跨任务复用率。这是等质量假设下的成本比较，前文 Claude 实验的得分和 Token 变化保留原报告口径。
+教学设定中 $C_q=50\text{K}$、$C_d=2\text{M}$、$\Delta C_q=20\text{K}$，单位均设为等效 token。维护为零时，100 次复用能平衡一次整理。加入每任务 5K 维护后，阈值上移到 134 次。热力图使用同一净收益式 $N(\Delta C_q-c_m)-C_d$。每个格子的颜色和正负号由当前维护成本及整理成本实时计算，默认维护成本为 5K。若任务分布快速变化，导致每次节省少于维护投入，就需要减少整理范围或重新估计跨任务复用率。这是等质量假设下的成本比较，前文 Claude 实验的得分和 token 变化保留原报告口径。
 
-<iframe src="images/agent-lab.html#amortize" title="Dreaming 计算成本摊销实验" style="width:100%;height:480px;border:0" loading="lazy"></iframe>
+**算例 · 数学推导**　[查看记忆维护成本扫描](images/agent-lab.html#amortize)。
 
 ### 知识和记忆评测
 
@@ -446,9 +495,23 @@ $$
 
 例如，完整加载时旧规格先于勘误出现，确定性抽取器可能取错版本。版本化记忆样例则检查过滤是否同时遵循作用域、事实有效时间及系统记录时间。交互表保留逐题轨迹。
 
-真实模型评测要另行固定公开技术文档、实际 Embedding、Reranker 与生成模型，对精确数值、语义检索、多证据整合、更新和时间推理留出独立题目。LongMemEval 的公开题集含 500 道查询，考查信息提取、跨会话推理、时间推理、知识更新和证据不足时的拒答。Chroma 另用其中 306 道更新、时间及跨会话题，将平均约 113K Token 的完整历史与平均约 300 Token 的人工筛选证据对照。在其报告的模型中，筛选证据的成绩一致更高。这个对照隔离了从嘈杂历史中定位证据的负担，评估检索器本身仍需用它实际返回的候选。 [LongMemEval 数据与评测定义](https://github.com/xiaowu0162/LongMemEval) · [Chroma 公共实验](https://www.trychroma.com/research/context-rot#longmemeval)
+真实模型评测要另行固定公开技术文档、实际 Embedding、Reranker 与生成模型，对精确数值、语义检索、多证据整合、更新和时间推理留出独立题目。LongMemEval 的公开题集含 500 道查询，考查信息提取、跨会话推理、时间推理、知识更新和证据不足时的拒答。Chroma 另用其中 306 道更新、时间及跨会话题，将平均约 113K token 的完整历史与平均约 300 token 的人工筛选证据对照。在其报告的模型中，筛选证据的成绩一致更高。这个对照隔离了从嘈杂历史中定位证据的负担，评估检索器本身仍需用它实际返回的候选。 [LongMemEval 数据与评测定义](https://github.com/xiaowu0162/LongMemEval) · [Chroma 公共实验](https://www.trychroma.com/research/context-rot#longmemeval)
 
-<iframe src="images/agent-lab.html#evaluation" title="证据召回、任务覆盖与记忆版本评测" style="width:100%;height:1030px;border:0" loading="lazy"></iframe>
+| 检索策略 | 召回率 | 任务通过率 | 平均加载词数 |
+| --- | ---: | ---: | ---: |
+| 全部证据 | 100% | 83.3% | 114.0 |
+| BM25 | 41.7% | 33.3% | 21.5 |
+| 概念向量 | 100% | 100% | 22.0 |
+| 混合 | 66.7% | 50.0% | 21.3 |
+| 混合＋重排 | 100% | 100% | 22.8 |
+| 主动检索 | 100% | 100% | 12.8 |
+
+:::::: {.callout-note collapse="true"}
+## 实验资源
+
+[评测脚本](images/agent_experiment.py) · [完整数据](images/experiment-data.json) · [原始综合工作台](images/agent-lab.html#evaluation) · [长历史和缓存工作台](images/agent-lab.html#context)
+
+::::::
 
 ## 总结与思考
 
@@ -466,7 +529,7 @@ $$
 6. []{#ref-6}**工程文章** Anthropic，[**Effective context engineering for AI agents**](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)，2025
 7. []{#ref-7}**工程文档** Microsoft，[**GraphRAG Indexing Architecture and Dataflow**](https://microsoft.github.io/graphrag/index/architecture/)
 8. []{#ref-8}**论文** Faysse 等，[**ColPali: Efficient Document Retrieval with Vision Language Models**](https://arxiv.org/html/2407.01449v6)，2024，arXiv:2407.01449v6
-9. []{#ref-9}**技术报告** Hong、Troynikov 与 Huber，[**Context Rot: How Increasing Input Tokens Impacts LLM Performance**](https://www.trychroma.com/research/context-rot)，Chroma，2025
+9. []{#ref-9}**技术报告** Hong、Troynikov 与 Huber，[**Context Rot: How Increasing Input tokens Impacts LLM Performance**](https://www.trychroma.com/research/context-rot)，Chroma，2025
 10. []{#ref-10}**论文** Packer 等，[**MemGPT: Towards LLMs as Operating Systems**](https://arxiv.org/html/2310.08560v2)，arXiv:2310.08560v2
 11. []{#ref-11}**技术报告** Anthropic，[**The Components of Agent Memory**](https://www.anthropic.com/research/components-of-agent-memory)，2026
 12. []{#ref-12}**工程文档** Claude Code，[**How Claude remembers your project**](https://code.claude.com/docs/en/memory)

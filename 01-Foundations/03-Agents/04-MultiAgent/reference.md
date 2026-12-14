@@ -1367,3 +1367,9 @@ Gate 1
 - [MCP 架构图](images/original/mcp-host.png)由 Draw.io 渲染，采用 [2025-06-18 规范的官方 Mermaid 图](https://modelcontextprotocol.io/specification/2025-06-18/architecture)。A2A 0.3.0 以 [版本化任务生命周期](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/) 核对状态说明，并以内嵌 MCP 调用的 [端到端时序](images/redrawn/a2a-mcp-report-trace.png) 表示成功路径；该图为本节绘制。协议程序仍为本地契约夹具。
 - 原图不可复用时保留正文索引。DyLAN、AgentPrune、MaAS 和 Google Scaling v3 的 arXiv 分发许可未给出本书转载授权；KVCOMM 与 GPTSwarm 对应原图的可复用依据尚未核实；MAST 图的 CC BY-NC-ND 条款与可公开分发的仓库许可边界不同，因此沿用真实案例和原图入口。现有教学图不作为原图。
 - 已锁定的调度、路由、相关性、缓存容量、动态拓扑与错误传播数值继续由原脚本复现。32K token 状态传输例明确采用实验默认固定开销 0.35 ms。模型实测质量和 Pareto 前沿继续标为缺测。
+
+## 本版实验与复现
+
+七节点 DAG 和拓扑模块支持调度与通信复算。六组规则对照比较同预算与同时限的证据验收，质量结果限于合成规则，真实模型质量仍待测。
+
+[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#schedule) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#scaling) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)

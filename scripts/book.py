@@ -262,7 +262,7 @@ def prepare():
         done = article_done(main)
         source = main if main.is_file() else reference
         title = re.sub(r"\s+\(DONE\)$", "", title)
-        if done:
+        if done and not page.startswith("01-Foundations/03-Agents/"):
             title += " (DONE)"
         sidebar_titles.append(title)
         reference_content = normalize_article(reference)

@@ -1,0 +1,15 @@
+{
+  "schema": ["totalB", "activeB", "routed", "shared", "topK", "context", "attention", "cache"],
+  "reports": [
+    {"id":"Zenith","required":"v1","page":8,"v1":[120,16,32,1,4,65536,"GQA","KV"],"fault":"missing"},
+    {"id":"Orion","required":"v2","page":12,"v2":[500,40,64,2,8,131072,"DSA","KV + index"],"v1":[500,40,64,2,4,131072,"DSA","KV + index"],"fault":"silent"},
+    {"id":"Vesta","required":"v1","page":9,"v1":[50,50,0,0,0,32768,"GQA + GDN",null],"fault":"tool"}
+  ],
+  "fixtures": {
+    "missing": "原始页缺失，同版本镜像保留该页",
+    "silent": "旧页没有过期标签，版本字段仍可核对",
+    "tool": "第一次读取失败，等价工具可读取",
+    "conflict": "索引摘要与原文冲突，原文优先",
+    "omitted": "成功查证后保留未披露"
+  }
+}

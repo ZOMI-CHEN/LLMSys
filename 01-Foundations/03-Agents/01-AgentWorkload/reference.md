@@ -149,3 +149,9 @@ LLMSys 的 Dense 与 MoE 参考模型用于按冻结规格做计算成本映射�
 | 控制策略仿真 | [通过率–成本前沿](images/decision-curves.html#pareto) · [独立模块消融](images/agent-ablation.csv) · [仿真脚本](images/agent-lab.py) | 种子 410、720 个配对任务；消融固定在 240 个中等任务与 12 次调用预算 |
 
 正文所用的论文图由指定版本 PDF 按 360 DPI 裁出，图内保留原标注。ToT v2 标注 CC BY 4.0；LATS v2、LLMCompiler v3 与 AgentSysBench v1 页面标注 arXiv 非独占分发许可。厂商图按官方资源保留署名。正式出版的第三方图使用权限仍需按出版方式核对。[ToT 版本与许可](https://arxiv.org/html/2305.10601) · [LATS 版本](https://arxiv.org/html/2310.04406v2) · [LLMCompiler 版本](https://arxiv.org/html/2312.04511v3) · [AgentSysBench 版本](https://arxiv.org/html/2608.15127)
+
+## 本版实验与复现
+
+以相同报告核验任务对照验证预算、重试相关性和执行恢复。显式过期标记案例作为历史对照，主实验可切换到未标明过期的旧版本。模型内部缓存和算子推导归 4.2。
+
+[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#search) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#budget) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)

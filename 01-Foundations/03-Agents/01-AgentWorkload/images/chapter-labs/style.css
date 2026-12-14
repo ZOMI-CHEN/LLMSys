@@ -1,0 +1,23 @@
+:root{color-scheme:light;font:15px/1.5 system-ui,sans-serif;color:#182a3b;background:#fff}
+*{box-sizing:border-box}body{margin:0}main{padding:20px 22px;border:1px solid #d5dee6;display:grid;gap:16px}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px}h1{font-size:20px;margin:0}#type{font-size:14px;color:#47586a}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.control{min-width:0}
+.control-caption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.control-caption label{color:#33465a}
+.control-caption output{min-width:0;color:#182a3b;text-align:right;overflow-wrap:anywhere;font-weight:650;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;display:block;width:100%;height:28px;margin:3px 0 0;background:transparent;cursor:ew-resize;accent-color:#2160b0}
+input[type=range]::-webkit-slider-runnable-track{height:14px;background:#edf0f2;border-radius:999px}
+input[type=range]::-moz-range-track{height:14px;background:#edf0f2;border-radius:999px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-3px;background:#fff;border:1px solid #8496a7;border-radius:50%}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:#fff;border:1px solid #8496a7;border-radius:50%}
+input[type=range]:focus-visible{outline:2px solid #2160b0;outline-offset:2px;border-radius:4px}
+#metrics{display:flex;flex-wrap:wrap;gap:10px 20px}
+#metrics{padding:8px 0;border-block:1px solid #e2e8ef}#metrics strong{font-variant-numeric:tabular-nums}
+svg{width:100%;display:block;overflow:visible}svg text{font:14px system-ui,sans-serif;fill:#33465a}
+.chart{position:relative;display:grid;gap:4px;margin:0 0 12px}
+.chart:last-child{margin-bottom:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.legend span::before{content:"";display:inline-block;width:16px;height:3px;background:var(--color);vertical-align:middle;margin-right:5px}
+details{font-size:14px;border-top:1px solid #e2e8ef;padding-top:8px}summary{cursor:pointer}nav{margin-top:8px}a{color:#1554a1}
+table{width:100%;border-collapse:collapse;overflow-wrap:anywhere}th,td{padding:5px 7px;text-align:left;border-bottom:1px solid #e2e8ef}
+@media(max-width:530px){main{padding:14px 12px;gap:12px}form{grid-template-columns:minmax(0,1fr);gap:10px}}

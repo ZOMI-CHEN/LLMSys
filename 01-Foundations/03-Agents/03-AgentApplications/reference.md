@@ -2022,3 +2022,9 @@ B_{\mathrm{DSA}}(S,n)
 $$
 
 Dense 图中的 GQA KV 随 $S$ 增长，GDN 的递归状态和短卷积状态按序列固定。DSA 保留每层的主 latent KV 和 12 份独立索引键状态，组内其他层共享的是索引位置。在同一链路上，传输时间下界是 $B/\beta$，限时 $\tau$ 恢复需要至少 $B/\tau$ 的带宽。用 32K 单序列、24 GB/s 的假设链路试算，Dense 约为 2.192 GiB、98.1 ms，DSA 约为 1.781 GiB、79.7 ms。增大序列数时，状态分布和链路告警使用同一笔字节量重算。这个带宽预算针对主机到 GPU 的传输，无法用来替代模型在 GPU 上访问 HBM 的带宽估算。
+
+## 本版实验与复现
+
+以检查点、外部操作收据和局部重试讲恢复。解析式与故障注入共用旧计算模块。持久执行实验使用模拟账本，文件外置和冷状态搬运分别作为扩展算例。
+
+[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#checkpoint) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#recovery) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)

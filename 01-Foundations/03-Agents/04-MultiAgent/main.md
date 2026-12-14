@@ -81,6 +81,18 @@ while graph.has_pending_work():
 python3 images/schedule.py
 ```
 
+**实验 4.4-1　任务依赖与协作调度**　`离散事件仿真`。三条分支分别提取 Zenith、Orion 和 Vesta。调整执行槽和 Orion 分支耗时，比较分层屏障、异步就绪与单一串行协调者。默认三个槽、异步与 1 秒协调开销，给出 20 秒。去掉协调开销为 16 秒，改用分层屏障为 19 秒。
+
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#schedule" title="任务依赖与协作调度" width="100%" height="590" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+DAG 给出需要等待的产物，橙色关键链还计入占槽和协调者依赖。第四个槽只有在待派发工作超过当前并发能力时才可能减少工期。额外协调开销可能抵消异步收益。
+
 ## 任务分工与动态委派
 
 任务图给出了可并行的工作，接下来要根据能力、队列和预算把工作交给合适的执行者，并明确控制权何时转移。
@@ -320,7 +332,7 @@ KVCOMM 的结构图从共享文本片段开始。命中后还要估计新前缀�
 
 | 路径 | 传递内容 | 接收端处理 |
 | --- | --- | --- |
-| 文本通信 | 文本或兼容的 Token ID | 必要时分词并重新 Prefill |
+| 文本通信 | 文本或兼容的 token ID | 必要时分词并重新 Prefill |
 | 同设备共享 | 内存句柄、页表引用或缓存键 | 校验身份、版本和位置后读取已有页 |
 | 完整迁移 | 接续推理需要的完整快照 | 解包、装载并恢复执行元数据 |
 | 增量迁移 | 接收端缺失的块或更新的状态 | 校验基线版本并合并 |
@@ -330,47 +342,22 @@ KVCOMM 的结构图从共享文本片段开始。命中后还要估计新前缀�
 
 对标准 GQA，$L$ 层各存 K 和 V，每个位置各含 $H_{kv}$ 个宽 $d$ 的头。每元素 $b$ 字节、长度 $S$ 时，载荷为 $2LSH_{kv}db$。取 $L=64,S=512,H_{kv}=8,d=128,b=2$ 得 128 MiB，同样长度的 INT32 token ID 仅 2 KiB。缩减到四分之一层可降到 32 MiB，接收端能否从部分状态恢复所需计算是另一项实验。传输耗时至少含序列化、固定往返与载荷除以有效带宽；应将它与省去的实际 prefill 时间对照。
 
-全书的 LLMSys-50B Dense 只有 16 层常规 GQA，其他 48 层带固定大小的递归和卷积状态。按冻结配置，完整逻辑状态为 $65536S+206045184$ 字节。500B-A40 的 DSA 使用 48 份潜缓存和 12 份独立索引缓存，每 token 为 $2[48(512+64)+12\times128]=58368$ 字节。两种结构在 32K 位置分别约 2.192 与 1.781 GiB。状态大小衡量完整快照的载荷；共享内存句柄、增量传输与量化元数据会改变线上流量。
-
-V4-style 替代注意力提供另一个结构对照。48 层各保留至多 128 个近邻状态，23 个 CSA 层按 4 倍聚合并带宽为 128 的索引状态，23 个 HCA 层按 128 倍聚合。BF16 下按参考配置计算逻辑字节数：
+容量分项见 [4.2 参考模型计算](../02-ContextEngineering/section.qmd#参考模型计算分析)。对传输决策，只需固定快照载荷 $S$、有效带宽 $B$、打包装载开销 $T_{
+m fixed}$ 与本地重算时间 $T_{
+m prefill}$。
 
 $$
-2\left[48\min(S,128)\cdot512
-+23\left\lfloor\tfrac S4\right\rfloor(512+128)
-+23\left\lfloor\tfrac S{128}\right\rfloor512\right].
+T_{
+m transfer}=T_{
+m fixed}+S/B,qquad
+B^star=rac{S}{T_{
+m prefill}-T_{
+m fixed}},quad T_{
+m prefill}>T_{
+m fixed}.
 $$
 
-在 32K token 时约为 241.75 MiB，压缩器状态另计。@fig-state-transfer 还对比了 GQA 全量、四分之一层、INT8 和 INT32 序列的载荷。更换缓存架构改变了哪些位置和哪些状态需要保留，接收端的兼容性和质量仍要单独测量。
-
-| 参考结构 | 32K token 的完整逻辑状态 | 主要构成 |
-| --- | ---: | --- |
-| LLMSys-50B Dense | 2.192 GiB | GQA 位置缓存与固定递归、卷积状态 |
-| LLMSys-500B-A40 DSA | 1.781 GiB | 潜缓存、位置分量与独立索引 |
-| V4-style BF16 | 241.75 MiB | 近邻窗口、CSA 与 HCA 聚合缓存 |
-
-表中只列 32K token 的截面。@fig-cache-comparison 比较序列变短或变长时的变化，注意右图 Dense 在短输入下仍有固定递归与卷积状态。
-
-::: {#fig-cache-comparison layout-ncol=2}
-![GQA、压缩分支及文本索引的逻辑载荷](images/state-transfer.svg){#fig-state-transfer}
-
-![参考 Dense 与 DSA 的完整状态快照](images/model-cache.svg){#fig-model-cache}
-
-不同表示和注意力结构下的通信量。相同字节数可以对应不同语义与计算成本。
-:::
-
-容量变化会改变复用的决策。设完整快照为 $B$ 字节，应用有效单向带宽为 $\beta$，固定打包及装载为 $t_0$，本地 Prefill 耗时为 $T_p$。只考虑串行关键路径时，$T_\mathrm{copy}=t_0+B/\beta$，持平所需带宽为 $\beta_\mathrm{min}=B/(T_p-t_0)$，前提是 $T_p>t_0$。带宽不足时，即使接收端能正确接续，完整状态迁移也会拖慢后续任务。
-
-如 @fig-transfer-lab 所示，连线表示生产端向兼容执行者发送完整快照。分段条按字节数显示状态构成，切换注意力架构时会重算各段。下方双对数图以本地 Prefill 为水平基线，实线的交点给出持平带宽，圆点标出滑块设定的工作点。按交互实验默认值取 32K token、25 GB/s、本地 50 ms Prefill，固定打包及装载开销 $t_0=0.35$ ms，Dense 与 DSA 的传输分别约 94.49 ms 和 76.85 ms，V4-style 的逻辑快照约 10.49 ms。结构差异由各自缓存公式决定，Prefill 时长及带宽是可调估计参数。[单独打开实验](images/transfer-lab.html)
-
-::: {#fig-transfer-lab}
-
-```{=html}
-<style>@media (max-width: 600px) { #state-transfer-embed { height: 880px; } }</style>
-<iframe id="state-transfer-embed" src="images/transfer-lab.html" title="状态迁移带宽和模型结构对照" width="100%" height="685" style="border:0"></iframe>
-```
-
-完整状态跨互联传输与本地 Prefill 的时间比较。
-:::
+若本地重算已快于固定开销，带宽再高也无法使完整传输占优。32 Ki token、25 GB/s、0.35 ms 固定开销与 50 ms 本地 Prefill 的教学工作点上，Dense 和 DSA 的完整迁移约需 94.49 与 76.85 ms。[扩展算例 · 调节状态和带宽](images/transfer-lab.html)
 
 ## 动态协作与组织演进
 
@@ -429,6 +416,18 @@ MaAS 的一个候选算子可以包含多次调用，例如“生成两个提案
 
 动态组织图规模与通信量的两种控制变量。
 :::
+
+**实验 4.4-2　协作拓扑与通信**　`图算法与数学算例`。每条活跃有向边每轮发送长度为 $L$ 的消息，三轮成本是 $3|E|L$。调节拓扑和节点移除，比较消息量、信息到达轮数和中心处理负载。
+
+::: {.content-visible when-format="html"}
+
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#topology" title="协作拓扑与通信扩展" width="100%" height="550" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
+
+:::
+
+8 个节点、每边 500 token、三轮时，全连接为 84K token，双向星形为 21K。移除中心后，星形其余节点失去互相到达的路径。这解释了带宽节省与中继压力和容错之间的取舍。
 
 ## Multi-Agent Scaling
 
@@ -496,24 +495,24 @@ MAST 从系统规格、Agent 间不一致、验证与终止三个方面记录失
 
 系统目标可写作在 $Q\ge Q_{\min}$ 且 $T_{\mathrm{e2e}}\le T_{\max}$ 时选择 $(\mathcal A,G_A)$，使 $C_{\mathrm{total}}$ 最小。运行记录应包含任务与尝试标识、模型版本、父任务，以及输入、缓存命中、输出 token、消息字节、等待时间、验证结果与产物版本。时间区间存在包含关系时用执行轨迹表达，避免重复累加。对真实模型与数值仿真分别标记测量类型，缺测字段保留为空。
 
-比较时至少保留单 Agent、单 Agent 并行调用工具、单 Agent 增加推理预算、独立采样投票、同构多 Agent、异构多 Agent 和动态组织七组。第一、二组分离工具 I/O 并发，第三、四组隔离增加推理或采样的影响，最后三组检验组织设计。分别报告固定 token、固定实际成本和固定时限下的结果。模型宽度、稀疏激活、缓存命中和输入输出比例都会改变每 token 的计算成本。当前章节的协同推理质量对照及 Pareto 前沿均缺现场模型实测，待在固定任务和验收器下测量。
+**实验 4.4-3　协作是否改善任务结果**　`可执行规则对照`。六组沿用同一批三报告核验任务和同一验收器。单 Agent 串行是基线。工具并行只改调度，追加推理、独立采样、同构分工和专业分工分别改可执行策略或核验流程。切换固定预算与固定时限，再对照每次成功的代价。
 
-### 复现实验
+::: {.content-visible when-format="html"}
 
-复算时先按各节对应的脚本生成轨迹、曲线和表格，再检查协议示例中同一个版本的工具结果是否进入远端产物。
+~~~{=html}
+<iframe src="../01-AgentWorkload/images/chapter-labs/index.html#scaling" title="协作是否改善任务结果" width="100%" height="570" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+~~~
 
-在本节目录运行以下命令。脚本只依赖 Python 3 标准库。协议示例对固定报告记录执行本地查找并打印两种协议的配对消息，由此可检查工具结果如何变成远端产物。实际网络和鉴权需要由各自的协议运行时提供。[协议示例源码](images/protocol-example.py)
+:::
 
-```bash
-python3 images/schedule.py
-python3 images/simulate.py
-python3 images/experiments.py
-python3 images/protocol-example.py
-```
+规则实验的通过率来自实际执行字段、版本和页码检查，代价与时延是教学单位。独立采样组用预设规则产生三个候选，聚合以两个一致核对结果为阈值。用小模型、固定随机种子与真实文档复跑后，才可以报告真实模型的等预算质量、等时限质量与 Pareto 前沿。
 
-[调度源码](images/schedule.py) · [任务轨迹](images/schedule.csv) · [解析曲线源码](images/simulate.py) · [数值数据](images/curves.csv) · [对照实验源码](images/experiments.py) · [对照实验数据](images/experiments.csv) · [路由分配记录](images/routing.json)
+:::::: {.callout-note collapse="true"}
+## 实验资源与复现
 
-正文的技术示意图由 draw.io 图源导出，节点、连线和图例可编辑。调度甘特图、路由热图、通信量与扩展曲线、拓扑和邻接矩阵由实验脚本生成。[截图重绘图源](images/screenshot-reconstructions.drawio) · [官方执行模式组图图源](images/google-execution-patterns.drawio) · [论文组图画布](images/reasoning-papers.drawio)
+[调度脚本](images/schedule.py) · [任务轨迹](images/schedule.csv) · [通信解析曲线](images/simulate.py) · [对照脚本](images/experiments.py) · [对照数据](images/experiments.csv) · [协议例程](images/protocol-example.py) · [路由记录](images/routing.json) · [draw.io 图源](images/screenshot-reconstructions.drawio) · [官方执行模式组图](images/google-execution-patterns.drawio) · [论文组图](images/reasoning-papers.drawio)
+
+::::::
 
 ## 总结与思考
 

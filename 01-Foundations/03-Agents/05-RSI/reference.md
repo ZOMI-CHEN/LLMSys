@@ -1109,3 +1109,9 @@ CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/b
 - [AlphaEvolve 技术报告 §3.3.2](https://arxiv.org/html/2506.13131#S3.SS3.SSS2) 报告多个 Kernel 的平均加速 23% 和端到端训练耗时减少 1%。Amdahl 公式在正文仅用于说明局部加速与端到端收益的关系。
 - [Grounded RSI v2](https://arxiv.org/abs/2611.39595v2) 的 [Figure 1](https://arxiv.org/html/2611.39595v2/teaser.png) 对比同一留出仿真任务，预算为 14 次 LLM 请求。arXiv 非独占分发许可，正文从原始地址嵌入，仓库不存副本。
 - [DGM 父本采样](images/rsi-lab.html?panel=dgm) 根据 v3 附录 C.2 计算，候选数据为教学设定。[固定评价预算](images/rsi-lab.html?panel=fixed) 用二项尾和给出最高值与选择偏差。[Decode 流量](images/rsi-lab.html?panel=decode) 单独作为扩展实验保留。
+
+## 本版实验与复现
+
+归档搜索在 40 个种子上给出分位带。噪声实验合并两种预算模式，章末跨任务实验只让改进器修改提案次序，在共同初始任务策略上测迁移。
+
+[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#noise) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#recursive) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)

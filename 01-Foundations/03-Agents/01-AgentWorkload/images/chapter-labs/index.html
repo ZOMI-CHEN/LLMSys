@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第四章交互实验</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header><h1></h1><span id="type"></span></header>
+  <form id="controls" aria-label="实验参数"></form>
+  <div id="metrics" aria-live="polite"></div>
+  <div id="plots"></div>
+  <details><summary>详细数据与复现</summary><div id="details"></div>
+  <nav><a href="report-fixture.json">统一任务数据</a> · <a href="models.mjs">计算源码</a> · <a href="view.mjs">交互源码</a> · <a href="check.mjs">数值校验</a></nav></details>
+</main>
+<script type="module" src="view.mjs"></script>
+</html>

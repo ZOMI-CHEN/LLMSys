@@ -806,3 +806,9 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 - OpenAI Cookbook 的强制压缩函数返回压缩前后条目数；其引用备忘录由应用作为产物另存。LLMSys 的任务检查点、证据清单和文件恢复约定属于教学设计。 [OpenAI Cookbook](https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction)
 - 上下文逐轮 CSV 分列逻辑输入、缓存前缀、未缓存输入、主模型输出、辅助模型输入和输出。累计量是 Token 处理量。参考模型输出记录单序列、末位置输出头、BF16 KV 与 FP32 GDN 循环状态的口径。Dense 前缀复用假定命中位置存在状态检查点。
 - BSC-Nav Figure 1 的 CC BY-NC-ND 4.0 许可允许按条款非商业分享未改编原图。商业出版或发布改编版前需另核授权。厂商原图的转载权与来源记录分别核对。 [原图](https://www.nature.com/articles/s41467-026-74358-5/figures/1) · [许可](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+
+## 本版实验与复现
+
+召回排序与字段正确性使用已有合成数据与可执行抽取器。记忆时间轴分别约束事实时间与已知时间，压缩实验把逻辑输入、未命中 Prefill 和压缩处理量分开。
+
+[统一报告快照](../01-AgentWorkload/images/chapter-labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs/index.html#evidence) · [对照实验入口](../01-AgentWorkload/images/chapter-labs/index.html#memory) · [数值校验](../01-AgentWorkload/images/chapter-labs/check.mjs)
