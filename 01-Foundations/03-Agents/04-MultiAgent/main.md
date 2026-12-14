@@ -4,12 +4,11 @@
 
 企业资料检索、代码与测试协同、视频制作有一个共同的变化：模型可以根据中间结果继续调用工具，一个请求可能展开为多条需要追踪的工作流。研究任务要同时拓宽线索和核验证据，代码任务要协调独立改动和共享测试环境，视频任务需要对齐脚本、镜头和音频。一个 Agent 的工作上下文、并发决策能力与权限范围都有限。任务可拆时，多个执行者可以独立探索并局部收敛，再把可核验的产物交给协调者。
 
-| 产业系统 | 协作界面或工程设计 |
-| --- | --- |
-| Anthropic Research | 主 Agent 拆出调查方向，子 Agent 独立搜索并交回证据。[[1]](#ref-1) |
-| OpenAI Codex | 父任务可委派独立调查或验证，待子 Agent 返回后统一读取结果。[[2]](#ref-2) [[3]](#ref-3) |
-| Claude Code Agent Teams | 独立队友会话通过共享任务列表领取工作，并能直接交换消息。[[4]](#ref-4) |
-| DeerFlow | 主流程按任务调用子 Agent，在执行和产物管理上保持独立边界。[[5]](#ref-5) |
+Anthropic Research 让主 Agent 按研究方向分派查询，子 Agent 单独检索、保存证据，再把结果交回汇总。软件工程也会分叉，但共享代码和测试让交接更强调隔离和验收。Codex 的子 Agent 可承接独立调查与验证，Claude Code Agent Teams 的队友可通过共享任务列表和消息协作。DeerFlow 将主流程、子 Agent 和工具组织在线程级工作区里，同一套执行架构也能处理多模态任务。[[1]](#ref-1) [[2]](#ref-2) [[3]](#ref-3) [[4]](#ref-4) [[5]](#ref-5)
+
+以 Google Cloud 的研究助手参考架构为例，@fig-research-architecture 把用户交互和专业执行分开。协调端可把任务交给远端 Agent，并接收各分支的结果。这个结构与 Anthropic Research 的并行调查解决同一类问题，执行者需要独立处理证据，又要在任务结束前合并。[[24]](#ref-24) [[1]](#ref-1)
+
+![Google Cloud 官方多 Agent 研究助手用例。](images/original/google-multiagent-research.svg){#fig-research-architecture}
 
 本节用三份技术报告的规格对照来观察这套结构。三份报告可以独立追到脚注，汇总前需要核对版本和定义。分叉位置由依赖与并行机会决定，汇合位置由证据的交付和验收契约决定。
 
@@ -21,17 +20,17 @@
 
 单 Agent 可以同时发起三次文档读取。工具并发缩短了 I/O 等待，接下来仍由同一个决策循环判断去哪一页追查。把每份报告交给一个 Worker 后，每个 Worker 都能根据刚读到的脚注决定下一步行动。多个 Worker 可以共享一份模型权重，保有各自的角色指令、可用工具、任务状态与上下文。比较系统时应保留单 Agent 工具并发这组基线，否则容易把工具并发的收益全部归给多 Agent。
 
-如 @fig-agent-coordination 所示，上半图由一个执行者完成规划和修正，下半图由协调者向各分支派发独立任务，最后在绿色的验证节点汇合。
+即使调查可以并行，汇总仍要等所需证据全部就绪。@fig-agent-coordination 的两种路径把这一同步点放在不同位置。
 
-![同一决策流与三个局部决策流的分派、汇总和验证](images/redrawn/2026-12-10_120405_170@2x.png){#fig-agent-coordination}
+![同一决策流与三个局部决策流的分派、汇总和验证](images/redrawn/agent-coordination.png){#fig-agent-coordination}
 
 ### Agent 组织拓扑与执行模式
 
 独立探索适合先收集未经相互影响的候选。中心化组织把分派与验收集中到 Coordinator，便于统一口径，却会在汇总处排队。去中心化允许持有互补证据的两个 Worker 直接交换信息；层次化把局部汇总交给组长，可减少根节点直接读取的材料。混合拓扑可让组内直接沟通、组间经组长交接。同一张星形图既可以依次点名，也可以一次派出全部 Worker。组织图规定可走的边，实际执行轨迹还取决于数据何时就绪。[[6]](#ref-6)
 
-读 @fig-org 时先看通信边。黄色节点 C 负责协调，集中式结构的边经由 C，去中心化结构允许各蓝色节点直接交换信息。层次化结构把汇合分散到两级。
+@fig-org 中，层次化组织可以减少主协调者的直接扇入，代价是部分证据需要多一次交接。
 
-![独立、中心化、去中心化、层次化、混合与动态组织结构](images/redrawn/2026-12-10_120414_043@2x.png){#fig-org}
+![独立、中心化、去中心化、层次化、混合与动态组织结构](images/redrawn/organization-topologies.png){#fig-org}
 
 | 执行方式 | 派发时机 | 汇合点 |
 | --- | --- | --- |
@@ -42,9 +41,9 @@
 
 Google 的模式图沿调用方向组织。读图时，可以把每条箭头映射为任务依赖、委派或返回。同一个 Coordinator 可以按就绪事件派发，也可以每层等齐才派发，后者的额外等待将在算例中出现。[[6]](#ref-6)
 
-@fig-execution-patterns 展示一次执行中的箭头方向。顺序模式把上一阶段的产物交给下一阶段，并行模式先扇出再汇合，中心协调和层次分解把派发决定放在黄色节点。
+顺序与并行的主要变化是依赖是否允许同时执行。协调者模式把选择执行者的决定推迟到请求到达时，层次分解则把一部分派发权交给下一级协调者，见 @fig-execution-patterns。
 
-![顺序、并行、中心协调和层次分解四种执行方式。根据 Google Cloud 架构指南绘制。](images/execution-patterns.png){#fig-execution-patterns}
+![顺序、并行、中心协调和层次分解四种执行方式。Google Cloud 官方架构分图。](images/google-execution-patterns.png){#fig-execution-patterns}
 
 ### 任务依赖图与协作计算图
 
@@ -52,7 +51,7 @@ Google 的模式图沿调用方向组织。读图时，可以把每条箭头映�
 
 如 @fig-mapping 所示，左侧实线连接有产物依赖的任务，右侧实线表示 Agent 之间的协作关系，虚线把具体任务映射给执行者。调度器沿左侧释放后继，运行时沿右侧交接。
 
-![从任务前驱关系映射到执行者及其交接关系](images/redrawn/2026-12-10_120422_528@2x.png){#fig-mapping}
+![从任务前驱关系映射到执行者及其交接关系](images/redrawn/task-agent-mapping.png){#fig-mapping}
 
 执行器维护未完成前驱计数。计数归零时将任务放入就绪队列，领取任务时原子地登记运行中的尝试编号。完成事件只有在编号匹配时才能提交结果并释放后继；超时重派后迟到的旧结果因此无法覆盖新版。若分支失败，应按依赖关系阻止下游读取半成品。固定 DAG 没有环，多轮反馈可逐轮展开，每次展开消耗轮次和预算。
 
@@ -92,15 +91,15 @@ python3 images/schedule.py
 
 如 @fig-hetero 所示，上半部分共享同类 LLM，角色差异来自任务配置；下半部分的协调者可将感知、生成和推理交给有不同接口的节点，最终仍在产物层汇合。
 
-![同构模型角色分工与异构模型、工具的协作](images/redrawn/2026-12-10_120431_908@2x.png){#fig-hetero}
+![同构模型角色分工与异构模型、工具的协作](images/redrawn/heterogeneous-model-pool.png){#fig-hetero}
 
 ### 能力感知与任务路由
 
 先按数据访问权限、模态、容量和剩余预算筛选可行集合，再在其中按 $s_{ij}=q_{ij}-\lambda_c c_{ij}-\lambda_t t_{ij}-\lambda_r r_{ij}$ 排序。这里 $q,c,t,r$ 分别是任务 $i$ 在执行者 $j$ 上的预期质量、成本、含排队的延迟及风险，需归一到可比较的尺度。规则匹配适合硬约束，向量检索可从庞大能力目录召回候选，评分或模型判断再做选择。若慢速视觉模型是下一项任务唯一可用的执行者，把眼前的纯文本任务也派给它，即使局部得分最高也会延长整条路径。
 
-@fig-router 中黄色路由器接收各子任务的能力要求和运行信息。通向绿色候选节点的边只有在能力可用且满足预算时才适合派发。
+例如同一个候选可以处理多种任务，但它的队列可能已经积压。在 @fig-router 的路由中，质量预估更高的候选也可能输给响应更快的候选。
 
-![从任务需求、运行状态到候选 Agent 的能力路由](images/redrawn/2026-12-10_120443_827@2x.png){#fig-router}
+![从任务需求、运行状态到候选 Agent 的能力路由](images/redrawn/capability-router.png){#fig-router}
 
 @fig-route-sim 使用固定的六项任务、三个执行者和 12 单位预算。固定角色组由 Dense 处理文本与数字，由 Vision 处理扫描件，耗费 8 单位。规则组把两项数值任务交给 MoE，用满 12 单位。评分组把队列纳入评分，同时给剩余任务保留最低预算。固定角色和规则组均耗时 8 秒，评分组耗时 6 秒且花费 10 单位。评分组保留较容易的数值任务 C 在 Dense，把任务 F 送给 MoE，避免 MoE 的两项任务串行成为瓶颈。空队列评分是假设参数，分配与时间来自调度计算。
 
@@ -116,7 +115,7 @@ python3 images/schedule.py
 
 如 @fig-handoff 所示，左侧交接结束后由 Manager 继续执行，右侧沿竖向箭头把后续决策交给接手的 Agent。
 
-![作为工具返回与转交后续控制权的两种执行路径](images/redrawn/2026-12-10_120451_665@2x.png){#fig-handoff}
+![作为工具返回与转交后续控制权的两种执行路径](images/redrawn/agent-handoff.png){#fig-handoff}
 
 在 OpenAI Agents SDK 中，派遣类型落实到 Agent 配置。若协调者需要合并多个结果，就把专家挂在 tools 上；若处理权应交给专家，则将专家列入 handoffs，运行循环会由接收方继续。交接默认包含历史，跨团队时可用 input_filter 收窄接收方所见范围。Codex 可创建子 Agent 并等待其返回，也可在任务尚未交付时发送补充指令；Claude Code 的队友各有会话，可按共享任务清单的阻塞状态领取后续工作。系统恢复时应以已持久化的任务状态或运行状态为基础，避免把整个分支重放成一次新任务。[[9]](#ref-9) [[3]](#ref-3) [[4]](#ref-4)
 
@@ -145,7 +144,7 @@ result = await Runner.run(manager, "核对 50B 模型报告中的激活参数")
 
 @fig-reason 的左上面板在完成多个候选后才聚合，右上面板把上一轮候选送入下一轮。左下的两级汇合缩小每一级处理范围，右下由仲裁者负责提交。
 
-![独立候选、跨轮反馈、层次聚合以及仲裁](images/redrawn/2026-12-10_120502_317@2x.png){#fig-reason}
+![独立候选、跨轮反馈、层次聚合以及仲裁](images/redrawn/reasoning-mechanisms.png){#fig-reason}
 
 @fig-agreement 把共享答案概率 $u$ 从 0 扫到 1。三个样本在完全独立时正确率为 0.784，半数题共享答案时降至 0.742，完全共享时回到 0.7。每个配置运行 10,000 次随机试验并与解析式复核。真实模型的辩论与分层融合仍需固定任务和预算测量。
 
@@ -155,7 +154,7 @@ result = await Runner.run(manager, "核对 50B 模型报告中的激活参数")
 
 ### 交叉反馈与层次化融合
 
-Debate 在下一轮让执行者看到其他候选及理由，适合指出推导中可具体定位的一步。Mixture-of-Agents 让下一层的每个节点读取上一层的全部输出，既能合并互补信息，也会重复读取相同材料。若相邻两层各宽 $k$，每份候选长 $s$ token，仅层间候选输入就有 $k^2s$ token。DyLAN 则把参与者选择与何时提前停止纳入执行过程。评估时要把交叉阅读、裁判生成及各轮等待都算入预算，并与同预算独立采样比较。[[11]](#ref-11) [[12]](#ref-12) [[13]](#ref-13)
+独立聚合只能选择或合并已经生成的候选。若某个 Agent 找到了别人漏掉的约束，就需要在最终聚合前把证据送回推理过程。共享上一轮的理由和反例，是从一次性聚合走向迭代反馈的起点。
 
 令 $\mathcal N_i^{(r)}$ 为第 $r$ 轮向 $i$ 发消息的节点集合，则局部状态更新为
 
@@ -165,11 +164,11 @@ $$
 
 若消息就是上轮回答，下一轮可写成 $y_i^{(r+1)}=f_i(x,y_i^{(r)},\{y_j^{(r)}:j\in\mathcal N_i^{(r)}\})$。Proposer–Critic 将反馈限制在提议与批评之间，仲裁器可以只在冲突未解决时启动。Smit 等在 ICML 2024 的对照研究发现，辩论结果对配置与超参数敏感。固定预算比较时要计入裁判输入、提前终止及额外重读。[[14]](#ref-14) [[12]](#ref-12)
 
-**Debate。** 首轮每个 Agent 独立求解。下一轮把其他人的答案和推理附到原题之后，由每个 Agent 阅读并修正自己的答案。例如两段代码都通过普通样例，其中一方的反例能够触发另一方修复边界判断。同步实现保留上一轮的快照，使同一轮的先后调度不改变可见信息。经典设置用预先限定的轮数，并在末轮比较答案。带验收器的系统还能在预算用尽前取走已经通过验收的产物。[[11]](#ref-11)
+Debate 先保留独立采样的多样性，让每个 Agent 单独求解。下一轮把其他人的答案和推理附到原题之后，由每个 Agent 阅读并修正自己的答案。例如两段代码都通过普通样例，其中一方的反例能够触发另一方修复边界判断。同步实现保留上一轮的快照，使同一轮的先后调度不改变可见信息。经典设置用预先限定的轮数，并在末轮比较答案。带验收器的系统还能在预算用尽前取走已经通过验收的产物。[[11]](#ref-11)
 
-**MoA。** Proposer 产出候选；Aggregator 以原任务和上一层全部候选为条件生成新答案。中间一层可能既聚合上层内容，又作为下一层的提议者，末层通常由一个聚合模型生成交付物。设第 $r$ 层宽 $k_r$，其输出平均 $s_r$ token，下一层读取量约为 $k_{r+1}k_rs_r$，还要加各模型读原问题及生成新输出的成本。MoA 的路由单位是完整模型调用，跨节点交付的是文本；MoE 的路由单位通常是层内 token 的隐状态，专家输出在层内合并。[[12]](#ref-12)
+让所有执行者反复读同一批理由会产生重复开销。若重点是汇集互补信息，可以像 MoA 一样另设融合层。Proposer 产出候选，Aggregator 根据原任务和上一层候选生成新答案。中间一层可能既聚合上层内容，又作为下一层的提议者，末层通常由一个聚合模型生成交付物。设第 $r$ 层宽 $k_r$，其输出平均 $s_r$ token，下一层读取量约为 $k_{r+1}k_rs_r$，还要加各模型读原问题及生成新输出的成本。MoA 的路由单位是完整模型调用，跨节点交付的是文本；MoE 的路由单位通常是层内 token 的隐状态，专家输出在层内合并。[[12]](#ref-12)
 
-**DyLAN。** 把同一角色在不同时刻的调用展开成时间前馈网络。团队优化时，Agent 报告对其判断有帮助的前驱，重要性沿网络反向归因，用于挑选成员。在线解题时，排序器联合比较当前候选，保留较好的 Agent 参与后继轮次；超过三分之二的本轮答案一致或达到最大轮次时结束。开放式代码实验用 BLEU 阈值近似判断一致性，这一步只控制预算，无法代替执行验证。排位器和判断是否终止本身也花调用预算。[[13]](#ref-13)
+即使分层，固定层宽和轮数仍可能给简单任务派出多余调用。DyLAN 把同一角色在不同时刻的调用展开成时间前馈网络，并让参与名单和停止时机随每轮结果调整。团队优化时，Agent 报告对其判断有帮助的前驱，重要性沿网络反向归因，用于挑选成员。在线解题时，排序器联合比较当前候选，保留较好的 Agent 参与后继轮次；超过三分之二的本轮答案一致或达到最大轮次时结束。开放式代码实验用 BLEU 阈值近似判断一致性，这一步只控制预算，无法代替执行验证。排位器和判断是否终止本身也花调用预算。[[13]](#ref-13)
 
 下面的教学循环展示上一轮快照、选择和终止如何组合。固定参与者与轮数可模拟基本辩论调度，选择前 $k$ 名和共识停止体现动态调度；论文各自的提示与评分过程见原文。
 
@@ -200,13 +199,12 @@ return aggregate(answers)
 
 如 @fig-commit 所示，先让不同执行者提交证据。菱形节点检查冲突，必要时走右侧仲裁路径，通过后才进入底部绿色的提交状态。
 
-![从多方提案、冲突检查和仲裁到提交决议](images/redrawn/2026-12-10_120511_767@2x.png){#fig-commit}
+![从多方提案、冲突检查和仲裁到提交决议](images/redrawn/proposal-arbitration.png){#fig-commit}
 
 @fig-magentic-one 中两本 Ledger 管理不同时间尺度。外层根据整体任务修订事实与计划，内层逐步评估产物和派发下一指令。停滞路径回到外层，而已达标路径直接提交。
 
 ![Magentic-One Figure 2。浅色区域对应维护 Task Ledger 的外层规划循环，深色区域对应维护 Progress Ledger 的内层决策循环。从 Microsoft 技术报告第 5 页提取。](images/original/magentic-one-ledgers.png){#fig-magentic-one}
 
-来源为 [[15]](#ref-15)。
 
 ## Agent 通信与协议
 
@@ -218,13 +216,13 @@ return aggregate(answers)
 
 @fig-workspace 上方的箭头让消息随执行者逐站传递，下方的任务状态、产物与决策可以由多个执行者按标识直接读取。
 
-![对话历史与共享任务、产物和决策记录的读写路径](images/redrawn/2026-12-10_120529_750@2x.png){#fig-workspace}
+![对话历史与共享任务、产物和决策记录的读写路径](images/redrawn/shared-workspace.png){#fig-workspace}
 
 五种通信维度可以分别落实到同一次委派。语义表达“核对这一行”，协议规定如何提交或查询，表示定义内容是 JSON、产物引用还是状态张量，交互模式决定轮询或流式更新，传输层提供实际字节通道。
 
 共享工作区解决状态访问，委派仍需传递动作语义。@fig-communication-dimensions 从上到下把语义、接口、表示、流式交付和传输分开，帮助定位同一次交接中的不同选择。
 
-![任务语义、协议、表示、交互模式和传输基础的五种通信维度。](images/redrawn/2026-12-10_120521_760@2x.png){#fig-communication-dimensions}
+![任务语义、协议、表示、交互模式和传输基础的五种通信维度。](images/redrawn/communication-dimensions.png){#fig-communication-dimensions}
 
 选择表示会改变发给每一方的数据。@fig-message-fanout 横轴是接收方数量，纵轴是发送方总字节数，各条曲线的斜率就是单份消息的大小。
 
@@ -236,7 +234,11 @@ return aggregate(answers)
 
 ### MCP 与外部能力访问
 
-在本节固定使用 **MCP 2025-06-18**。Host 是管理模型、用户会话和权限的应用，对每个连接建立 Client；Client 管理协议会话并与 Server 交换消息；Server 将本地或远端能力开放为协议对象。Tools 是可调用动作，Resources 是可按 URI 读取的上下文，Prompts 是可选择的交互模板。工具发现与模型 Function Calling 可串成一条链：初始化协商后 Client 用 tools/list 拿到工具及输入 Schema，Host 将允许的工具映射到模型能看到的函数定义。模型提出调用后，Host 校验参数、身份和权限，再由 Client 发 tools/call。[[16]](#ref-16) [[17]](#ref-17)
+同一个 Host 可以同时连接本地报告、数据库及远端 API。@fig-mcp-host 中每个 Client 对应一条独立连接，资源由对应 Server 管理。LLM 给出的调用意图由 Host 选定 Client，再经该连接访问有权限的能力。[[16]](#ref-16)
+
+![MCP 2025-06-18 官方 Host–Client–Server 图。按规范原始 Mermaid 图源渲染。](images/original/mcp-host.png){#fig-mcp-host}
+
+本章可复现示例以 **MCP 2025-06-18** 为固定协议基线。Host 是管理模型、用户会话和权限的应用，对每个连接建立 Client；Client 管理协议会话并与 Server 交换消息；Server 将本地或远端能力开放为协议对象。Tools 是可调用动作，Resources 是可按 URI 读取的上下文，Prompts 是可选择的交互模板。工具发现与模型 Function Calling 可串成一条链：初始化协商后 Client 用 tools/list 拿到工具及输入 Schema，Host 将允许的工具映射到模型能看到的函数定义。模型提出调用后，Host 校验参数、身份和权限，再由 Client 发 tools/call。[[16]](#ref-16) [[17]](#ref-17)
 
 会话先发送 initialize，商定协议版本和 capabilities，收到响应再发 `notifications/initialized`。stdio 由本地 Host 启动子进程，授权依赖进程与文件权限；Streamable HTTP 可以跨主机，使用规范定义的授权机制时应按资源和访问范围校验令牌。工具成功响应可带 content 和 structuredContent，业务调用失败可返回 isError，未知方法等协议错误使用 JSON-RPC error。HTTP 成功和工具执行成功分别检查。[[18]](#ref-18) [[19]](#ref-19) [[20]](#ref-20)
 
@@ -255,7 +257,7 @@ return aggregate(answers)
 
 一个核对 Agent 可以通过 MCP 读取 PDF，同时对另一个 Agent 暴露 A2A 任务接口。调用方从 Agent Card 了解对方支持的能力和接口，发送 Message；即刻可回答的问题可直接返回 Message，长任务可返回 Task，后续按任务标识查询状态或接收更新。Artifact 承载交付物，contextId 将相关交互归为一组。需要补材料时应续接等待输入的任务，已结束任务的修订则创建新的关联任务。[[16]](#ref-16) [[21]](#ref-21)
 
-本节消息采用 **A2A 0.3.0 JSON-RPC**。Agent Card 公开端点、认证要求、协议版本与可委派技能。Message 包含角色、messageId 和一个或多个 Part；Part 可以携带文本、文件或结构化数据。Task 有独立 id，contextId 把多个 Task 或 Message 关联为同一工作上下文。Artifact 是随任务交付的产物，也由 Part 组成。简单查询可直接返回 Message，异步工作在 message/stream 上先发送 Task，再发送状态或产物更新，终态更新含 final 标志。[[22]](#ref-22)
+本章可复现示例的另一条固定协议基线是 **A2A 0.3.0 JSON-RPC**。Agent Card 公开端点、认证要求、协议版本与可委派技能。Message 包含角色、messageId 和一个或多个 Part；Part 可以携带文本、文件或结构化数据。Task 有独立 id，contextId 把多个 Task 或 Message 关联为同一工作上下文。Artifact 是随任务交付的产物，也由 Part 组成。简单查询可直接返回 Message，异步工作在 message/stream 上先发送 Task，再发送状态或产物更新，终态更新含 final 标志。[[22]](#ref-22)
 
 典型任务由 submitted 进入 working。需要补资料时返回 input-required，调用方带原 taskId 和 contextId 发送后续 Message；需要授权时按对端的方式补办。完成、失败、拒绝与取消是终态。长任务连接断开时，先用 tasks/get 读取已知 Task，再根据服务能力用 tasks/resubscribe 恢复更新。客户端超时表示等待已到期；请求取消使用 tasks/cancel。提交重复时可由应用维护请求键到 Task 的映射，产物按任务及 Artifact 标识记录版本，防止重复交付触发下游两次。
 
@@ -274,23 +276,25 @@ return aggregate(answers)
  "status":{"state":"completed"},"final":true}}
 ```
 
-从上向下阅读 @fig-a2a。先发现服务与能力，远端创建 Task 后才发送状态和产物更新。收到产物与确认任务终态是两个独立事件。
-
-![跨 Agent 长任务的发现、提交、状态更新与产物交付](images/redrawn/2026-12-10_120540_446@2x.png){#fig-a2a}
+A2A 0.3.0 生命周期的关键区别是可继续的等待状态与终态。submitted 和 working 对应接单及执行。input-required 需要客户补充消息后再继续，auth-required 需要走对端的授权流程。completed、failed、canceled 与 rejected 结束当前任务。客户端仍可按任务标识查询结果，但补跑应另开任务并记录原任务关联。[[21]](#ref-21) [[22]](#ref-22)
 
 ### MCP 与 A2A 的联合实现
 
-调用方通过 A2A 提交报告版本、字段字典及证据要求。远端通过 MCP 检索资料，完成后返回带页码的 Artifact。调用方收到产物更新时，按任务标识核对版本，再向 DAG 提交完成事件。多模态任务沿用同一接口：主 Agent 让不同节点分别交付脚本、画面、视频和音频，再把统一时间轴交给合成节点。[[23]](#ref-23)
+两段 JSON 属于同一次报告核验。Coordinator 通过 A2A 委派，Research Agent 先返回 task-001 和 ctx-001，再由自己的 MCP Client 发送 id 为 3 的 tools/call。MCP Server 查出 report_a.pdf 中指定字段的值、版本及证据页。Research Agent 将该响应的 structuredContent 放进 Artifact spec-001，随后对同一任务发送 completed。Coordinator 核对字段、版本和证据位置后提交产物，DAG 才释放后继。MCP 调用 id 只配对工具请求和响应，A2A taskId 则贯穿整次委派。@fig-a2a 中工具调用嵌在两次 A2A 更新之间，收到 Artifact 后还需要等待终态并验收。
+
+![从 A2A 委派到 MCP 取证，再到 A2A 交付。蓝色消息关联 task-001，绿色调用关联 MCP 请求 id 3。](images/redrawn/a2a-mcp-report-trace.png){#fig-a2a}
+
+本地夹具验证消息字段和产物在两层之间的传递，同一过程在真实部署还要经过独立服务和网络。MCP 2026-07-28 取消了示例中的初始化握手，改为无状态协议及 server/discover 能力发现。A2A 1.0 把 message/stream 更名为 SendStreamingMessage，并移除了流式状态事件的 final 字段。因此应按两端商定的版本运行示例。[[33]](#ref-33) [[34]](#ref-34)
 
 Agent Skills 给运行中的 Agent 提供做事步骤与配套资源，Function Calling 是模型提出结构化工具调用的接口。MCP 支持跨运行时发现和访问工具，A2A 负责把任务交给拥有独立决策状态的对端。共享工作区存放产物及决策所需的状态，可以由 MCP 暴露成资源，也可以随 A2A 返回引用。Google Cloud 的 Multi-agent AI system 参考架构提供了跨 Agent 服务、工具和云运行环境的实际分层。[[24]](#ref-24)
 
-如 @fig-protocol 所示，横向 A2A 边将任务交给另一个拥有决策状态的 Agent，纵向 MCP 边则让两端分别访问工具与资料。
+@fig-protocol 将协议边界落实到 Google Cloud 的部署环境。协调服务经 A2A 调用远端 Agent，工具访问与 Agent-to-Agent 任务交换可分别部署、扩容及授权。[[24]](#ref-24)
 
-![两个 Agent 通过 A2A 交接，各自通过 MCP 使用外部能力](images/redrawn/2026-12-10_120551_658@2x.png){#fig-protocol}
+![Google Cloud Multi-agent AI system 官方部署架构。](images/original/google-multiagent-deployment.png){#fig-protocol}
 
-同一设计延伸到 @fig-multimodal-coop。上方导演节点沿 A2A 边派发分镜、声音和视频任务，下方执行节点分别用 MCP 调用工具，再把各自产物提交到共享工作区。
+报告核验只交付一个产物，视频制作则需要在共享时间轴上汇合多个独立结果，见 @fig-multimodal-coop。上方导演节点沿 A2A 边派发分镜、声音和视频任务，下方执行节点分别用 MCP 调用工具，再把各自产物提交到共享工作区。[[23]](#ref-23)
 
-![创作任务通过 A2A 分派给异构执行者，各节点通过 MCP 访问各自所需的模型能力与工具。](images/redrawn/2026-12-10_120559_226@2x.png){#fig-multimodal-coop}
+![创作任务通过 A2A 分派给异构执行者，各节点通过 MCP 访问各自所需的模型能力与工具。](images/redrawn/multimodal-cooperation.png){#fig-multimodal-coop}
 
 ### 潜空间通信与模型状态传递
 
@@ -298,7 +302,7 @@ Agent Skills 给运行中的 Agent 提供做事步骤与配套资源，Function 
 
 @fig-latent 上方路径要先把隐向量解码成 token，再由另一端重新编码；下方保留模型状态，经兼容检查后接续计算。
 
-![离散文本交接与中间状态交接的两条计算路径](images/redrawn/2026-12-10_120608_447@2x.png){#fig-latent}
+![离散文本交接与中间状态交接的两条计算路径](images/redrawn/latent-state-handoff.png){#fig-latent}
 
 把离散路径简写成 $h_A\rightarrow y_A\rightarrow\operatorname{Embed}(y_A)\rightarrow h_B$，其中将生成、分词和接收端预填充都计入交接。连续路径可写成 $h_A\rightarrow\mathcal P(h_A)\rightarrow h_B$。LatentMAS 用连续向量生成潜在推理，再通过工作记忆交换状态。KVCOMM 针对跨上下文 KV 复用，需要处理共享片段之前的前缀改变引起的缓存偏移。一个改变 Agent 的生成和通信表示，一个旨在减少重复预填充。比较时分别观察有效字节、接收方省去的工作和交付质量。[[25]](#ref-25) [[26]](#ref-26)
 
@@ -306,11 +310,23 @@ Agent Skills 给运行中的 Agent 提供做事步骤与配套资源，Function 
 
 KVCOMM 针对同一文本片段前缀不同的情形。对一段共享内容，系统匹配附近的锚点，使用已缓存的锚点偏差构造加权偏移，并将偏移加到基准 K、V 上。新执行的缓存还可以被预测为共享片段或候选锚点，逐步扩大可复用范围。近似误差取决于锚点覆盖及上下文相似性，命中收益应扣除查找、状态处理和传输。在跨机情况下，只有省下的预填充或文本生成时间超过新增链路成本，关键路径才会缩短。[[26]](#ref-26)
 
-如 @fig-latentmas-paper 所示，左侧循环把对齐后的上一时刻向量作为下一步输入，右侧把已经积累的状态交给下一位执行者。
+@fig-latentmas-paper 中，同一个 Agent 会反复读入对齐后的潜向量，换 Agent 时则交接累积的缓存状态。两种操作分别以一个推理步和一个 Agent 为边界。
 
 ![LatentMAS Figure 3。左侧为连续潜在推理和输入对齐，右侧为多个 Agent 经共享工作记忆接力。](images/original/latentmas-method.png){#fig-latentmas-paper}
 
-沿 @fig-latentmas-paper 观察一次交接时，可以分别追踪每步回送的潜在向量和最终供后继使用的缓存。这两种状态的读者不同，前者进入同一次潜在推理的下一步，后者让后继 Agent 保留此前信息。KVCOMM 的项目结构图则从共享文本片段的缓存匹配开始，显示估计偏移后如何继续计算。[[25]](#ref-25) [[26]](#ref-26)
+KVCOMM 的结构图从共享文本片段开始。命中后还要估计新前缀导致的偏移，才能决定复用哪段缓存。[[25]](#ref-25) [[26]](#ref-26)
+
+实际复用路径取决于接收方已经持有什么状态，以及两个执行者的部署位置。
+
+| 路径 | 传递内容 | 接收端处理 |
+| --- | --- | --- |
+| 文本通信 | 文本或兼容的 Token ID | 必要时分词并重新 Prefill |
+| 同设备共享 | 内存句柄、页表引用或缓存键 | 校验身份、版本和位置后读取已有页 |
+| 完整迁移 | 接续推理需要的完整快照 | 解包、装载并恢复执行元数据 |
+| 增量迁移 | 接收端缺失的块或更新的状态 | 校验基线版本并合并 |
+| 近似复用 | 压缩、选层或经偏移估计的状态 | 解码、调整或部分重算，并验证质量 |
+
+下文的逻辑快照提供统一的容量计数口径。线上流量还受数据驻留、去重、分页、布局转换和恢复元数据影响。V4-style 的计数未包含压缩器中间量，能否接续执行须检查实际实现。
 
 对标准 GQA，$L$ 层各存 K 和 V，每个位置各含 $H_{kv}$ 个宽 $d$ 的头。每元素 $b$ 字节、长度 $S$ 时，载荷为 $2LSH_{kv}db$。取 $L=64,S=512,H_{kv}=8,d=128,b=2$ 得 128 MiB，同样长度的 INT32 token ID 仅 2 KiB。缩减到四分之一层可降到 32 MiB，接收端能否从部分状态恢复所需计算是另一项实验。传输耗时至少含序列化、固定往返与载荷除以有效带宽；应将它与省去的实际 prefill 时间对照。
 
@@ -344,12 +360,13 @@ $$
 
 容量变化会改变复用的决策。设完整快照为 $B$ 字节，应用有效单向带宽为 $\beta$，固定打包及装载为 $t_0$，本地 Prefill 耗时为 $T_p$。只考虑串行关键路径时，$T_\mathrm{copy}=t_0+B/\beta$，持平所需带宽为 $\beta_\mathrm{min}=B/(T_p-t_0)$，前提是 $T_p>t_0$。带宽不足时，即使接收端能正确接续，完整状态迁移也会拖慢后续任务。
 
-如 @fig-transfer-lab 所示，连线表示生产端向兼容执行者发送完整快照。切换注意力架构会改变参与传输的状态分量。以 32K token、25 GB/s 和本地 50 ms Prefill 为例，Dense 与 DSA 的传输分别约 94.49 ms 和 76.85 ms，V4-style 的逻辑快照约 10.49 ms。结构差异由各自缓存公式决定，Prefill 时长及带宽是可调估计参数。[单独打开实验](images/transfer-lab.html)
+如 @fig-transfer-lab 所示，连线表示生产端向兼容执行者发送完整快照。分段条按字节数显示状态构成，切换注意力架构时会重算各段。下方双对数图以本地 Prefill 为水平基线，实线的交点给出持平带宽，圆点标出滑块设定的工作点。按交互实验默认值取 32K token、25 GB/s、本地 50 ms Prefill，固定打包及装载开销 $t_0=0.35$ ms，Dense 与 DSA 的传输分别约 94.49 ms 和 76.85 ms，V4-style 的逻辑快照约 10.49 ms。结构差异由各自缓存公式决定，Prefill 时长及带宽是可调估计参数。[单独打开实验](images/transfer-lab.html)
 
 ::: {#fig-transfer-lab}
 
 ```{=html}
-<iframe src="images/transfer-lab.html" title="状态迁移带宽和模型结构对照" width="100%" height="445" style="border:0"></iframe>
+<style>@media (max-width: 600px) { #state-transfer-embed { height: 880px; } }</style>
+<iframe id="state-transfer-embed" src="images/transfer-lab.html" title="状态迁移带宽和模型结构对照" width="100%" height="685" style="border:0"></iframe>
 ```
 
 完整状态跨互联传输与本地 Prefill 的时间比较。
@@ -361,11 +378,11 @@ $$
 
 ### Agent 节点选择与连接优化
 
-节点选择决定谁参与，边选择决定谁读谁的消息。拓扑生成还可以随输入变化：纯文本报告跳过视觉节点，扫描表格打开 OCR 和校验支路，只有两个提取器单位不一致时才增加仲裁边。定义 $A_{ij}^{(r)}=1$ 表示第 $r$ 轮从 $i$ 向 $j$ 发送信息。比较相邻两轮矩阵，即可区分是节点退出、连接裁剪还是同一批节点改变发言顺序。
+固定图便于复跑，但每次请求都要支付同一套消息连接的成本。先限制活跃节点与接收者范围，就能在保留任务依赖的同时减少冗余读入。拓扑生成还可以随输入变化：纯文本报告跳过视觉节点，扫描表格打开 OCR 和校验支路，只有两个提取器单位不一致时才增加仲裁边。定义 $A_{ij}^{(r)}=1$ 表示第 $r$ 轮从 $i$ 向 $j$ 发送信息。比较相邻两轮矩阵，即可区分是节点退出、连接裁剪还是同一批节点改变发言顺序。
 
 @fig-rewire 中虚线表示本轮不激活的节点或连边。四个面板分别改变参与者、删除已有边、按任务生成组织，或在运行中新增节点。
 
-![节点和连接在选择、裁剪与重新组织时的变化](images/redrawn/2026-12-10_120620_064@2x.png){#fig-rewire}
+![节点和连接在选择、裁剪与重新组织时的变化](images/redrawn/dynamic-graph-operations.png){#fig-rewire}
 
 每轮图可写作 $G_A^{(r)}=(V^{(r)},E^{(r)})$。给定任务 $x$ 和状态 $s^{(r)}$，下一轮由 $G_A^{(r+1)}=\mathcal U(G_A^{(r)},x,s^{(r)})$ 决定。一种离线搜索方法把候选边写为 $A_{ij}\sim\operatorname{Bernoulli}(p_{ij})$，再最大化 $\mathbb E_{G\sim p_\theta}[Q(G)-\lambda C(G)]$。采样得到的图需要检查依赖、预算和可达性后才能执行。[[27]](#ref-27)
 
@@ -373,11 +390,11 @@ GPTSwarm 将提示、推理、工具等操作组织成节点集团。优化可�
 
 ### 任务感知的协作拓扑生成
 
-设 $G_A=g_\theta(x,\mathcal A)$ 根据任务和可用执行者集合生成初始组织。文件类型在入队前即可识别，扫描输入可以直接打开视觉支路。两人对同一列含义发生冲突，要等到运行中收到结果，再根据状态新增仲裁节点。任务条件和运行状态因此对应不同的决策时间。[[29]](#ref-29)
+离线剪出的图适合一批相似任务。若相邻请求需要的证据和工具差别很大，可以在收到任务时再生成组织。设 $G_A=g_\theta(x,\mathcal A)$ 根据任务和可用执行者集合生成初始组织。文件类型在入队前即可识别，扫描输入可以直接打开视觉支路。两人对同一列含义发生冲突，要等到运行中收到结果，再根据状态新增仲裁节点。任务条件和运行状态因此对应不同的决策时间。[[29]](#ref-29)
 
 G-Designer 首先把 Agent 的角色、能力描述编码成节点特征，把任务编码为额外虚拟节点，附到预设连接图。图编码器在这个图上聚合邻居信息，对节点隐向量估计均值和方差；解码器根据节点和任务表示计算候选通信关系，形成当前查询的图。运行时按照有向边把各节点结果送入后继提示，再通过任务指标和连接开销训练设计器。[[29]](#ref-29)
 
-沿 @fig-g-designer-paper 从左向右看，角色和查询分别被编码为节点特征，图编码器和解码器再把这些表示变成当前查询的组织。
+在 @fig-g-designer-paper 中，任务虚拟节点让同一批角色能随查询产生不同的边，而无需为每个请求重新训练编码器。
 
 ![G-Designer Figure 3。左侧输入任务和角色表示，中间对候选组织编码、解码，右侧执行当前输入对应的通信图。](images/original/g-designer-framework.png){#fig-g-designer-paper}
 
@@ -385,13 +402,13 @@ G-Designer 首先把 Agent 的角色、能力描述编码成节点特征，把�
 
 ### 协作架构搜索与动态执行
 
-架构搜索把规划、工具、推理和验证节点放进候选超图，从中采样可执行子图，在训练任务上评估质量与成本，再对新输入选择子图。优化边的代价取决于发送长度、接收次数以及是否重读历史。删除经常传递冗余内容的边可能节省输入；若删去唯一证据路径，最终答案即使流畅也无法复核。工程上应检查入口到验收节点的可达性、依赖完备性和预算上限，并在未参与搜索的任务上报告结果。
+边已经能随请求变化，下一步可以选择每个节点执行什么。架构搜索把规划、工具、推理和验证节点放进候选超图，从中采样可执行子图，在训练任务上评估质量与成本，再对新输入选择子图。优化边的代价取决于发送长度、接收次数以及是否重读历史。删除经常传递冗余内容的边可能节省输入；若删去唯一证据路径，最终答案即使流畅也无法复核。工程上应检查入口到验收节点的可达性、依赖完备性和预算上限，并在未参与搜索的任务上报告结果。
 
 @fig-supernet 上半部分的每条候选边代表可能的算子顺序，下半部分只执行当前请求采样得到的路径，其他候选无需为该请求消耗推理预算。
 
-![从候选超图选择规划、工具调用和回答节点](images/redrawn/2026-12-10_120627_587@2x.png){#fig-supernet}
+![从候选超图选择规划、工具调用和回答节点](images/redrawn/agentic-supernet.png){#fig-supernet}
 
-AgentPrune 在已有系统的时空消息图上识别冗余连接，执行一次剪枝；MaAS 从候选超图中按查询选择子架构。前者可以问“删去这条消息边后指标下降多少”，后者还可以问“该任务是否值得激活整个规划支路”。对后一类方法，搜索时消耗的模型调用和上线后的每查询成本应分列。[[28]](#ref-28) [[30]](#ref-30)
+离线搜索确定候选算子和路径，请求进入时选择初始子图，运行中才根据新证据调整剩余依赖。例如，扫描件缺页或证据冲突可以触发复核支路。更新时应保存已提交产物与版本，重新检查后续任务的可达性和就绪计数。离线搜索、请求前选择和运行时调整的成本应分别记录。[[28]](#ref-28) [[30]](#ref-30)
 
 例如六个节点的有向全连接图有 30 条边，双向星形有 10 条，单向环只有 6 条。每条边每轮发送 1 KiB 时，三者分别产生 30、10、6 KiB 的逻辑载荷；环上最远两点需要五跳，星形只需两跳。一轮的低通信量与完成同一信息交换所需的总时间可能给出不同排序。
 
@@ -419,6 +436,17 @@ MaAS 的一个候选算子可以包含多次调用，例如“生成两个提案
 
 ### 协作规模与计算预算
 
+扩展系统时，模型、节点数、交互轮数和组织结构是四个独立的控制量。
+
+| 维度 | 增加的资源 | 主要收益 | 主要限制 |
+| --- | --- | --- |
+| Model Scaling | 基础模型能力 | 单节点判断质量 | 权重驻留和计算成本 |
+| Agent Scaling | Agent 数量 | 分工、并行和候选多样性 | 协调、重复工作和错误传播 |
+| Interaction Scaling | 协作轮数 | 反馈、验证和修正 | 重复推理和上下文增长 |
+| Organization Scaling | 可用组织结构 | 能力匹配和计算图适配 | 搜索、路由和状态管理成本 |
+
+成本拆分显示新增调用最终花在执行、协调还是验证。
+
 在固定总预算下，新增调用会与原任务争用生成和工具额度。把同单位成本加总，可以得到
 
 $$
@@ -438,7 +466,7 @@ $$
 
 @fig-agent-coordination-timeline 横向表示时间，蓝色块是 Prefill，绿色块是 Decode；父节点重新开始之前的空白揭示了等待子任务的关键路径。
 
-![协调者与 Worker 的 Prefill、Decode、消息交接和等待时间线](images/redrawn/2026-12-10_120725_925@2x.png){#fig-agent-coordination-timeline}
+![协调者与 Worker 的 Prefill、Decode、消息交接和等待时间线](images/redrawn/prefill-decode-timeline.png){#fig-agent-coordination-timeline}
 
 ### 协作收益与错误传播
 
@@ -446,23 +474,15 @@ $$
 
 @fig-agent-independent-validation 左侧沿依赖复制了上游错误，右侧在下游读取产物之前设置验收节点。只有验收有效时，对应子树的错误传播才会中断。
 
-![独立验证在下游使用证据前阻断错误传播](images/redrawn/2026-12-10_120711_858@2x.png){#fig-agent-independent-validation}
+![独立验证在下游使用证据前阻断错误传播](images/redrawn/independent-validation.png){#fig-agent-independent-validation}
 
-Google Research 论文 v3 对 260 种配置的受控比较给出了任务结构上的分界：可平行探索的任务能从协调中受益，依赖逐步推进的任务可能因协作而退化。Table 5 基于轨迹额外开销估计放大倍数，独立组为 17.2，中心化组为 4.4。逐轮分支系数描述的是下一轮的错误实例数。对规格对照任务，相应的实验是固定三份报告与初始错误，检查同一个错误最终进入多少份提交，以及有多少能在验收前被拦截。[[32]](#ref-32)
+**任务可分解性决定协作收益。** Google Research v3 对照了 260 种配置。规划任务依赖逐步满足约束，多 Agent 变体比基线下降 39% 至 70%。动态网页导航允许并行探索，去中心化变体提升 9.2%。Table 5 对轨迹级错误放大另有度量，独立、中心化、去中心化、混合配置分别为单 Agent 的 17.2、4.4、7.8 和 5.1 倍。这些倍数衡量轨迹额外开销，上面的分支系数则描述下一轮的错误实例数。[[32]](#ref-32)
 
-Anthropic 在内部研究评估中报告，使用 Claude Opus 4 作为主 Agent、Claude Sonnet 4 作为子 Agent，相对于单 Opus 4 的基线有 90.2% 的相对提升。文章同时披露多 Agent 研究约用普通聊天的 15 倍 token，且观测到 token 使用量是评估方差的重要解释变量。这组工程结果没有提供同 token 的单模型反事实，不能把相对提升全部归给组织方式。[[1]](#ref-1)
+**模型能力与岗位要一起比较。** Google v3 Figure 4 的 BrowseComp-Plus 中，集中式 Claude 配置用较轻的协调者配高能力 Worker，成功率为 0.42，同构高能力组为 0.32。不同模型族的结果并不一致，能力瓶颈在协调还是在执行，需要结合任务和模型判断。[[32]](#ref-32)
 
-MAST 将观察到的失败分为规格或系统设计问题、Agent 间不一致，以及任务验证与终止问题。举例说，上游按错误版本读取参数属于任务规格失配，两个执行者分别采用各自的单位并直接汇总属于协作不一致，协调者仅凭“已完成”的回复提交错误产物则暴露验收与终止缺陷。这几个问题分别落在输入契约、交接和收尾机制上。[[31]](#ref-31)
+**增加推理计算与改变组织需要独立对照。** Anthropic Research 用 Opus 4 协调多个 Sonnet 4，相比单 Opus 4 的内部研究评估相对提升 90.2%。同篇文章披露，多 Agent Research 约用普通聊天的 15 倍 token，比较对象是普通聊天。内评缺少等 token 的单模型反事实，因而不足以把相对提升拆成组织设计和新增计算的独立贡献。[[1]](#ref-1)
 
-Google 论文 v3 的规划任务需要逐步满足约束，在该基准上多 Agent 变体相较基线下降 39% 至 70%。动态网页导航允许并行探索，去中心化变体在该基准上提升 9.2%。Figure 4 的 BrowseComp-Plus 对照还显示，协调者和执行者的模型能力不能简单互换：Claude 系列在集中式架构中，用低能力协调者搭配高能力 Worker 得到 0.42，同构高能力为 0.32。由两项结果看，先确认可独立探索的工作以及能力瓶颈所在，再比较固定资源约束下的拓扑。[[32]](#ref-32)
-
-MAST 附录记录了可定位的失败。MetaGPT 的国际象棋任务中，初始测试漏掉多种棋子的移动限制，因而没有验证完整规则。一次数学同侪评审中，Agent 虽然识别到对方给出了正确答案，却没有处理这与自身解法之间的矛盾。这两条轨迹分别表明，让某个角色负责测试和让某个角色读到他方答案，仍需要可检查的覆盖范围和冲突处理条件。[[31]](#ref-31)
-
-| 研究数据 | 实测观察 | 衡量范围 |
-| --- | --- | --- |
-| Google v3，Table 5 | 独立 17.2×、中心化 4.4×、去中心化 7.8×、混合 5.1× | 轨迹级错误放大，相对单 Agent，四个架构条件 |
-| Google v3，Figure 4 | Claude 集中式异构组 0.42，同构高能力组 0.32 | BrowseComp-Plus 成功率，前者由较轻的协调者搭配高能力 Worker |
-| Anthropic Research | 90.2% 相对提升 | 内部研究评估，Opus 4 主 Agent 与 Sonnet 4 子 Agent 对比单 Opus 4 |
+MAST 从系统规格、Agent 间不一致、验证与终止三个方面记录失败。MetaGPT 的国际象棋任务中，初始测试遗漏多种棋子的移动限制。另一条数学评审轨迹中，Agent 识别到对方答案正确，却没有处理与自身解法的矛盾。这两组例子提出了不同的验收要求，分别要检查测试覆盖和证据冲突。[[31]](#ref-31)
 
 ### 质量、延迟与计算成本
 
@@ -493,7 +513,7 @@ python3 images/protocol-example.py
 
 [调度源码](images/schedule.py) · [任务轨迹](images/schedule.csv) · [解析曲线源码](images/simulate.py) · [数值数据](images/curves.csv) · [对照实验源码](images/experiments.py) · [对照实验数据](images/experiments.csv) · [路由分配记录](images/routing.json)
 
-正文的技术示意图由 draw.io 图源导出，节点、连线和图例可编辑。调度甘特图、路由热图、通信量与扩展曲线、拓扑和邻接矩阵由实验脚本生成。[截图重绘图源](images/screenshot-reconstructions.drawio) · [执行模式图源](images/execution-patterns.drawio) · [论文组图画布](images/reasoning-papers.drawio)
+正文的技术示意图由 draw.io 图源导出，节点、连线和图例可编辑。调度甘特图、路由热图、通信量与扩展曲线、拓扑和邻接矩阵由实验脚本生成。[截图重绘图源](images/screenshot-reconstructions.drawio) · [官方执行模式组图图源](images/google-execution-patterns.drawio) · [论文组图画布](images/reasoning-papers.drawio)
 
 ## 总结与思考
 
@@ -518,7 +538,7 @@ python3 images/protocol-example.py
 13. []{#ref-13}**论文** [**Liu 等，A Dynamic LLM-Powered Agent Network for Task-Oriented Agent Collaboration**](https://arxiv.org/html/2310.02170#S3)
 14. []{#ref-14}**论文** [**辩论策略实测对照**](https://proceedings.mlr.press/v235/smit24a.html)
 15. []{#ref-15}**技术资料** [**Fourney 等，Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks**](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5)
-16. []{#ref-16}**技术资料** [**MCP 架构**](https://modelcontextprotocol.io/docs/learn/architecture)
+16. []{#ref-16}**技术资料** [**MCP 架构**](https://modelcontextprotocol.io/specification/2025-06-18/architecture)
 17. []{#ref-17}**技术资料** [**MCP Tools 2025-06-18**](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
 18. []{#ref-18}**技术资料** [**MCP 生命周期**](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
 19. []{#ref-19}**技术资料** [**MCP 2025-06-18 传输**](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)
@@ -535,3 +555,5 @@ python3 images/protocol-example.py
 30. []{#ref-30}**论文** [**Zhang 等，Multi-agent Architecture Search via Agentic Supernet**](https://arxiv.org/html/2502.04180)
 31. []{#ref-31}**论文** [**Cemri 等，Why Do Multi-Agent LLM Systems Fail?，v3**](https://arxiv.org/html/2503.13657v3#A14)
 32. []{#ref-32}**论文** [**Kim 等，Towards a Science of Scaling Agent Systems，v3**](https://arxiv.org/html/2512.08296v3)
+33. []{#ref-33}**官方规范** [**MCP 2026-07-28 Changelog**](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+34. []{#ref-34}**官方规范** [**A2A v1.0 版本变化**](https://a2a-protocol.org/v1.0.1/whats-new-v1/)

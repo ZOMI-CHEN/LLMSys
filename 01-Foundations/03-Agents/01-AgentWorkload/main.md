@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 4.1 Agent 循环与决策
+# 4.1 Agent 循环与决策 (DONE)
 
 一个模型可以写出浏览器的下一步操作，也可以逐步推导一道数学题。两件事的区别在执行时才显现出来。推导可以继续使用题目给定的信息，浏览器点击之后却可能弹出新窗口、返回空列表，或者要求登录。下一步该做什么，取决于点击后才能看见的事实。
 
@@ -12,7 +12,7 @@
 
 LLM根据当前输入生成后续 Token。Reasoning Model 可以在给出答案或工具请求前，把更多计算用于推理、比较和检查。无论这次推理持续多久，外部网页都不会因模型生成了“点击”两个字而发生变化。要让这一步生效，应用需要把动作交给执行程序，再把新的观测送回模型。这个可以反复经过环境的回路，构成了 Agent 的基本计算单元。
 
-如 @fig-agent-overview 所示，先看左侧的三个能力入口。检索能把当前任务需要的知识送进模型，记忆能找回早先形成的决定，工具能进行计算或操作环境。再沿右图读一圈。模型选择行动，环境返回反馈，控制程序据此构造下一次请求。任务若已完成，循环就可以结束。给模型一次性附上文档便足以回答许多问题；需要连续行动的任务，则必须留出接收新信息的机会。[[1]](#ref-1)
+@fig-agent-overview 左侧把三个能力入口放在同一个请求中。检索能把当前任务需要的知识送进模型，记忆能找回早先形成的决定，工具能进行计算或操作环境。右侧把行动和反馈接成了循环。模型选择行动，环境返回反馈，控制程序据此构造下一次请求。任务若已完成，循环就可以结束。给模型一次性附上文档便足以回答许多问题；需要连续行动的任务，则必须留出接收新信息的机会。[[1]](#ref-1)
 
 ![能力入口与环境反馈。左为 The Augmented LLM，右为 Autonomous Agent。Anthropic 原图合版。](images/anthropic-agent-overview.png){#fig-agent-overview}
 
@@ -24,7 +24,7 @@ Workflow 可以预先规定执行顺序，例如每次都先清洗数据、再�
 
 Planning 把目标拆成可以执行和检查的步骤，Tools 提供读取、搜索和计算等操作，Skills 保存某类任务反复使用的方法与脚本。Harness 决定这次请求携带哪些材料，检验模型提出的行动，并让它在 Environment 中执行。工具定义描述“可以怎样调用”，工具返回值描述“实际发生了什么”。二者分别位于行动之前和之后。
 
-如 @fig-agent-architecture 所示，上方的三类信息汇入 Context Builder。右侧的绿色回线把观测送回任务状态；通过验证的结果沿底部出口交付。
+上下文构建是 @fig-agent-architecture 中三类信息的汇合点。右侧的绿色回线把观测送回任务状态；通过验证的结果沿底部出口交付。
 
 ![LLMSys 参考架构。知识、记忆和工具定义经上下文构建进入模型，环境观测更新任务状态，验收通过后退出。作者示意。](images/agent-reference-architecture.png){#fig-agent-architecture}
 
@@ -63,7 +63,7 @@ $$
 
 把这套循环展开来看。三份报告需要合并成一张规格对照表，报告 B 的第 12 页却打不开。此时模型既缺少数值，也缺少选择下一步所需的事实。第一次请求先读原页，第二次请求看到缺页错误才去查同版附件。直到第三次请求，模型才有证据可以提交。
 
-如 @fig-agent-sequence 所示，蓝色箭头跨越 Harness 与模型，表示请求或结构化回复；工具返回值先回到 Harness，再进入下一轮上下文。
+工具返回值先回到 Harness，再进入下一轮上下文。@fig-agent-sequence 用蓝色箭头区分 Harness 与模型间的请求和结构化回复。
 
 ![原报告缺页触发的三轮模型输入。每一轮的工具观测经 Harness 回到下一次请求。](images/agent-missing-page-sequence.png){#fig-agent-sequence}
 
@@ -87,9 +87,31 @@ Codex CLI 的公开请求样例 [[3]](#ref-3) 展示了 CLI 如何把角色、�
 <iframe src="images/decision-curves.html#context" title="工具返回与上下文增长" width="100%" height="345" style="border:0" loading="lazy"></iframe>
 ~~~
 
+把三轮的请求、动作和验收放在一起，就得到下面这个单工具、串行执行的教学版本。验证失败会更新上下文；预算用完则只返回已经核验的部分。权限处理、并行执行和持久化留到 4.3。
+
+```json
+state = initialize_task(goal)
+while budget.allow("model"):
+    budget.charge("model")
+    context = build_context(state, memory, tools)
+    response = model.generate(context)
+    if response.is_final:
+        if verifier.accept(response, state):
+            return response
+        state.record_feedback("验收未通过")
+        continue
+    action = validate_arguments(response.tool_call, tools)
+    if not budget.allow("tool", action):
+        break
+    budget.charge("tool", action)
+    observation = executor.run(action)
+    state.record(action, observation)
+return state.partial_result()
+```
+
 ### Agent 状态与生命周期
 
-如 @fig-agent-state 所示，同一任务可跨两个 Session 继续执行。图中将日志写入与历史保留分开展示。随着观测进入，Context 按轮增长，必要时可重组或压缩。日志的两个区间表示各自的事件产生期，已持久化的历史可以在后续按需读取。任务文件和跨会话记忆跨越暂停区间。图里的 KV Cache 在暂停时被驱逐，这是示例采用的策略。恢复时引擎需要重新处理未命中的前缀。
+同一任务可跨两个 Session 继续执行。@fig-agent-state 将日志写入与历史保留分开展示。随着观测进入，Context 按轮增长，必要时可重组或压缩。日志的两个区间表示各自的事件产生期，已持久化的历史可以在后续按需读取。任务文件和跨会话记忆跨越暂停区间。图里的 KV Cache 在暂停时被驱逐，这是示例采用的策略。恢复时引擎需要重新处理未命中的前缀。
 
 ![Agent 状态生命周期。会话日志、模型输入、推理缓存、产物和记忆的保留时间各不相同。](images/agent-state-lifecycle.png){#fig-agent-state}
 
@@ -192,13 +214,15 @@ Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量�
 
 ReAct 把推理、行动与观测交替写入轨迹。沿 HotpotQA 右栏读，检索 Apple Remote 后，模型得知它原先用于控制 Front Row。直接搜索 Front Row 没找到精确条目，但返回了 Front Row (software)。第三次搜索沿这个线索找到另一种控制方式，即键盘功能键。观察值改变了检索词。ALFWorld 将同样的循环用于物体操作，系统还要跟踪手上持有什么、已经到达哪里。[[11]](#ref-11)
 
-沿 @fig-agent-react 的右栏阅读。每次 Observation 都给下一次 Action 增加了线索。[[11]](#ref-11)
+同一个循环也能处理物体操作。@fig-agent-react 的上半部分展示 HotpotQA 检索，观测的是文本；下半部分展示 ALFWorld，观测还记录物体的位置和容器状态。右下角的轨迹先找到胡椒瓶，再打开抽屉并放入物品，最后从环境得到成功反馈。[[11]](#ref-11)
 
-![ReAct 图 1 上半，HotpotQA 的四条推理与行动轨迹。Yao 等。](images/react-hotpot.png){#fig-agent-react}
+::: {#fig-agent-react layout-ncol=1}
+![HotpotQA 的四条推理与行动轨迹。](images/react-hotpot.png){#fig-agent-react-hotpot}
 
-网页检索的观测是文本，物体操作的观测还记录环境状态。@fig-agent-react-alf 右侧的 ReAct 轨迹先找到胡椒瓶，再打开抽屉并放入物品，最后从环境得到成功反馈。[[11]](#ref-11)
+![ALFWorld 的物体操作。](images/react-alfworld.png){#fig-agent-react-alf}
 
-![ReAct 图 1 下半，ALFWorld 的物体操作。Yao 等。](images/react-alfworld.png){#fig-agent-react-alf}
+ReAct 论文图 1。上半部分为检索问答，下半部分为物体操作。来源为 Yao 等。
+:::
 
 ### 任务分解与依赖图
 
@@ -259,10 +283,6 @@ Tree of Thoughts（ToT）把一次决策放在解题过程的中间。仍以 24 
 
 论文用模型提出或评价中间步骤。广度优先版本可写成 $S_{t+1}=\operatorname{TopW}_{s'\in \mathrm{Expand}(S_t)} V(s')$。评价函数 $V$ 估计继续求解的希望，宽度 $W$ 决定多少个状态能进入下一层。一个低分的正确中间式也可能被提前淘汰；最后仍应计算完整算式检查答案。
 
-@fig-agent-tot 右侧的绿框会进入下一层，红框停在当前层。它与左侧几种方法的差异，在于中间状态也可以成为评价对象。[[16]](#ref-16)
-
-![ToT 论文图 1。从单路径生成、多条完整路径到显式评价中间状态。Yao 等。](images/tot.png){#fig-agent-tot}
-
 改变每层保留宽度，可以直接看到 ToT 广度优先搜索要评价多少个候选。宽度为 2 时，每层至多继续扩展两个状态，已经淘汰的分支不会再花下一层的预算。
 
 ~~~{=html}
@@ -297,7 +317,7 @@ Agent 收到工具结果后，还要判断结果是否满足任务目标、失�
 
 Reflection 把失败和可能原因整理为下一轮的提示。Verification 则根据明确的验收条件判断产物是否通过。生成器和评价器即便使用不同提示，也可能共享相同误解。独立运行的测试、固定参照数据和用户验收分别能提供不同证据。
 
-如 @fig-agent-evaluator 所示，评价未通过时反馈沿回路送回生成器；通过时则沿出口交付。[[1]](#ref-1)
+评价决定下一步是返工还是交付，分别对应 @fig-agent-evaluator 的反馈回路和出口。[[1]](#ref-1)
 
 ![生成器根据评价继续修改；满足条件的输出直接交付。Anthropic 的 Evaluator–Optimizer 原图。](images/evaluator.png){#fig-agent-evaluator}
 
@@ -341,7 +361,7 @@ Anthropic 在长周期开发中观察到 [[19]](#ref-19)，Sonnet 4.5 有时会�
 
 制作一段带旁白的教学视频时，LLM可以先拆出镜头脚本和解说词。Video DiT 根据分镜经过多次去噪生成视频片段，Audio Model 合成旁白；台词确定后，两支可以并发。VLM 再抽取关键帧，检查物体是否出现、镜头顺序是否符合脚本，程序则直接对齐音轨和时间戳。
 
-@fig-agent-generation 中三条执行路径分别承担视觉理解、视频去噪和音频生成。底部评价汇合它们的输出，左侧回路只需把待返工的内容交回决策模型。
+视频与音频可以并行生成，但关键帧评价必须等待对应镜头生成。@fig-agent-generation 的左支由 Video DiT 向 VLM 传递关键帧，右支将音轨交给检查程序。同步校验汇合两侧结果，未通过时把问题定位交回决策模型，只重新生成受影响的镜头或音轨。
 
 ![多模态生成中的选择、执行与评价。按作者提供的示意重绘，各生成分支由任务依赖决定。](images/multimodal-generation.png){#fig-agent-generation}
 
@@ -413,7 +433,7 @@ $$
 
 计算量也可以在同一轨迹上单独核算。常规自回归解码中，首个输出可由 Prefill 的 logits 产生。若忽略投机重算，FFN 处理的位置数近似为 $\sum_i[n_i-h_i+\max(0,y_i-1)]$。将位置数乘以上表的 GFLOP，只得到 FFN 矩阵工作量；端到端时延仍由实际事件的依赖和重叠决定。
 
-参考模型算例把访存量和传输时间分开。设状态字节数为 $B$，每轮扫描这份状态一次，目标频率为 $f$，则要求的带宽为 $Bf$；给定有效带宽 $W$，理想扫描时间为 $B/W$。这里比较的是整份逻辑状态单次读取的流量，实际 DSA 只访问选中的位置，稀疏访问、缓存命中、权重流量、通信和重叠都会改变设备读数。切换层组、索引份数、目标频率及带宽，可同时观察结构和流量条带。
+参考模型算例可以切换层组和索引配置，查看整份逻辑状态的估算流量及带宽需求。设备实测还受到访问范围、缓存命中和执行重叠的影响。
 
 ~~~{=html}
 <iframe data-agent-lab src="images/agent-lab.html?view=model" title="参考模型结构与状态带宽" width="100%" height="720" style="border:0" loading="lazy"></iframe>
@@ -452,6 +472,15 @@ $$
 
 D 组处理两个字段时，最短路径需要 6 次模型调用：规划 1 次，每个字段选择路线、独立检查各 1 次，最后提交 1 次。5 次预算下，即便每一步都选对，也无法走到终点。在这组中等合成任务中，NB-expanded 的 B 组通过率为 58.3%，D 组为 0%；放宽至 12 次，分别为 63.3% 和 100%。这里的 100% 取决于合成环境总有正确路线，以及过期证据总可重新获取。
 
+任务提前失败也会拉低平均成本。用每个成功任务的成本（Cost per Success）衡量整批执行换来一次成功所花的资源。
+
+$$
+C_{\mathrm{success}} =
+\frac{\sum_{i=1}^{N} C_i}{\sum_{i=1}^{N} \mathbf{1}[\mathrm{success}_i]}
+$$
+
+分子计入所有尝试的成本，包括失败任务；分母只计成功数。全批没有成功时该指标不可用。在同一批任务中，关闭备选路线记忆虽然把平均成本降到了约 2,911，但将通过率也降到了 34.6%，折合每个成功任务约 8,418 个成本单位，高于完整配置的约 6,303。
+
 要区分是哪项机制改变了结果，在相同的 240 个中等任务、同一策略和 12 次调用预算下，从完整配置出发，每次只关闭一个开关。最终验收规则对所有组相同。
 
 | 条件 | 任务通过率 | 平均成本单位 |
@@ -471,14 +500,6 @@ D 组处理两个字段时，最短路径需要 6 次模型调用：规划 1 次
 
 ~~~{=html}
 <iframe data-agent-lab src="images/agent-lab.html?view=execution" title="Agent 执行预算与恢复路径" width="100%" height="720" style="border:0" loading="lazy"></iframe>
-~~~
-
-[独立打开算例](images/agent-lab.html) · [实验源码](images/agent-lab.py) · [三轮请求与计时日志](images/agent-report-trace.json) · [预算扫描 CSV](images/agent-budget-sweep.csv)
-
-在本节目录用 Python 3.10+ 运行下列命令，可更新 HTML 使用的算例数据、预算扫描 CSV 和执行日志。抽样与结构读数可复算，本地计时会随运行变化。
-
-~~~bash
-python3 images/agent-lab.py
 ~~~
 
 [单模块消融 CSV](images/agent-ablation.csv)
@@ -514,5 +535,3 @@ python3 images/agent-lab.py
 21. []{#ref-21}**技术文章** Google DeepMind，[**Introducing the Gemini 2.5 Computer Use Model**](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/)，Google，2025
 22. []{#ref-22}**技术资料** NVIDIA，[**NVIDIA Cosmos World Foundation Models**](https://www.nvidia.com/en-us/ai/cosmos/)
 23. []{#ref-23}**参考规格** LLMSys，[**LLMSys 贯穿参考模型技术规格**](../../../model-spec.md)
-
-架构、调用时序、状态生命周期、恢复决策和异构负载示意均由本节作者提供草图并修订。论文图保留原标注，ReAct 按任务拆分。具体版本、原图位置与本地文件见[本节资料索引](https://github.com/ZOMI-CHEN/LLMSys/blob/main/01-Foundations/03-Agents/01-AgentWorkload/reference.md)。

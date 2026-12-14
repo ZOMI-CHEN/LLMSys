@@ -1,4 +1,4 @@
-import {budget, decodeTraffic, defaults, objective, search, selection, workflow} from "./rsi-lab.mjs";
+import {budget, decodeTraffic, defaults, fixedEvaluation, objective, parentProbabilities, parentWeight, search, selection, workflow} from "./rsi-lab.mjs";
 
 const colors = ["#1c6684", "#9d551d", "#6f4197", "#397159"];
 const count = new Intl.NumberFormat("zh-CN", {maximumFractionDigits: 2});
@@ -29,7 +29,7 @@ function chart(series, xName, yName, yMax) {
 const line = (name, length, f) => ({name, points: Array.from({length}, (_, i) => f(i))});
 
 const selectedPanel = new URLSearchParams(window.location.search).get("panel");
-const availablePanels = new Set(["search", "graph", "noise", "cost"]);
+const availablePanels = new Set([...document.querySelectorAll("section[id]")].map(section => section.id));
 
 function mount(id, fields, draw) {
     const section = document.getElementById(id);
@@ -70,12 +70,13 @@ mount("search", [
         + chart(result, "评价次数", "平均历史最优目标值", 1.01);
 });
 function structure(fanout, output, slow) {
-    const branches = Array.from({length: fanout}, (_, i) => "Generate " + (i + 1)).join(" · ");
+    const branches = Array.from({length: fanout}, (_, i) =>
+        '<span>Generate ' + (i + 1) + '<small>↓ ' + output + ' Token</small></span>').join("");
     return '<figure class="structure"><figcaption>当前拓扑与节点间数据</figcaption>'
-        + '<div><strong>条件修订</strong>　Generate → Review → Revise（' + slow + '% 任务）</div>'
-        + '<div><strong>并行聚合</strong>　' + branches + ' → Aggregate</div>'
-        + '<div>每条分支边 ' + output + ' Token，聚合输入因分支额外增加 ' + fanout * output
-        + ' Token</div></figure>';
+        + '<p>条件修订</p><div class="data-path"><span>Generate</span> → <span>Review</span> → <span>Revise</span>'
+        + '<small>仅 ' + slow + '% 任务进入后两步</small></div>'
+        + '<p>并行聚合</p><div class="branch-path" aria-label="' + fanout + ' 条分支并行生成">' + branches
+        + '</div><div class="aggregate">Aggregate · 额外读取 ' + fanout * output + ' Token</div></figure>';
 }
 
 function timeline(fanout, slots, finish) {
@@ -129,7 +130,42 @@ mount("noise", [
             return [m, 100 * selection(n, m, p)];
         })), {name: "独立集期望", points: [[1, rate], [300, rate]]}], "候选数", "准确率 (%)", 100);
 });
-function decodeView(traffic) {
+mount("dgm", [
+    ["score", "候选 C 的任务得分 %", 0, 99], ["children", "候选 C 的可编辑子代数", 0, 30]
+], ({score, children}) => {
+    const curves = [0, 1, 5, 10].map(n => line("子代 " + n, 100, i => [i, parentWeight(i / 100, n)]));
+    const probabilities = parentProbabilities(score / 100, children);
+    const bars = probabilities.map((p, i) => {
+        const candidate = ["A · 30%", "B · 50%", "C · " + score + "%", "D · 90%"][i];
+        return '<div class="traffic-row"><span>' + candidate + '</span><meter min="0" max="1" value="'
+            + p + '" aria-label="候选 ' + candidate + ' 的概率"></meter><span>' + number(100 * p, 1)
+            + '%</span></div>';
+    }).join("");
+    return '<output>C 的权重 ' + number(parentWeight(score / 100, children), 3)
+        + '，采样概率 ' + number(100 * probabilities[2], 2) + '%</output>'
+        + chart(curves, "候选任务得分 (%)", "未归一化父本权重", 1)
+        + '<p>归一化采样概率。A、B、D 各有一个可编辑子代。</p>' + bars;
+});
+
+mount("fixed", [
+    ["evaluations", "总任务评价次数", 300, 100000],
+    ["samples", "每候选样本数", 5, 300], ["rate", "真实成功率 %", 1, 99]
+], ({evaluations, samples, rate}) => {
+    const p = rate / 100;
+    const result = fixedEvaluation(evaluations, samples, p);
+    const sizes = [...new Set([samples, ...Array.from({length: 60}, (_, i) => 5 * (i + 1))])].sort((a, b) => a - b);
+    const measurements = sizes.map(n => [n, fixedEvaluation(evaluations, n, p)]);
+    const series = (name, key) => ({name, points: measurements.map(([n, m]) => [n, 100 * m[key]])});
+    return '<output>可评价 ' + count.format(result.candidates) + ' 个候选 · 最高观测值期望 '
+        + number(100 * result.best) + '%<br>单候选标准误 ' + number(100 * result.error)
+        + ' 个百分点 · 选择偏差 ' + number(100 * result.bias) + ' 个百分点</output>'
+        + chart([series("最高观测值期望", "best"),
+            {name:"真实成功率", points:[[5,rate],[300,rate]]},
+            series("选择偏差", "bias"), series("单候选标准误", "error")],
+            "每候选样本数", "成功率 (%) 或误差 (百分点)", 100);
+});
+
+function decodeView(traffic, hbm, fabric) {
     const bars = [
         ["Dense 权重读取", traffic.denseMs],
         ["MoE 权重读取", traffic.moeMs],
@@ -152,15 +188,14 @@ function decodeView(traffic) {
         + '<p>权重流量：Dense ' + number(traffic.denseBytes / 1e9) + ' GB，MoE '
         + number(traffic.moeBytes / 1e9) + ' GB。派发和合并各 '
         + number(traffic.dispatchBytes / 1e6) + ' MB。</p>'
-        + bars.map(row).join("") + '</figure>';
+        + '<p>HBM 有效聚合带宽 ' + count.format(hbm) + ' GB/s，跨卡链路 ' + count.format(fabric)
+        + ' GB/s。条长表示各路径的传输时间下界。</p>' + bars.map(row).join("") + '</figure>';
 }
 
 mount("cost", [
     ["rounds", "轮次", 1, 100], ["proposals", "每轮候选", 1, 64], ["tasks", "任务/候选", 1, 500],
-    ["tokens", "Token/任务", 1, 65536], ["rollouts", "重复执行", 1, 8], ["proposal", "提案 Token", 0, 32768],
-    ["batch", "Decode 批大小", 1, 128], ["hbm", "聚合 HBM GB/s", 100, 100000],
-    ["fabric", "跨卡链路 GB/s", 1, 2000], ["remote", "跨卡路由 %", 0, 100]
-], ({rounds, proposals, tasks, tokens, rollouts, proposal, batch, hbm, fabric, remote}) => {
+    ["tokens", "Token/任务", 1, 65536], ["rollouts", "重复执行", 1, 8], ["proposal", "提案 Token", 0, 32768]
+], ({rounds, proposals, tasks, tokens, rollouts, proposal}) => {
     const get = candidates => budget(rounds, candidates, tasks, tokens, rollouts, proposal);
     const current = get(proposals);
     return "<output>" + count.format(current.runs) + " 次任务执行 · 评价 "
@@ -168,6 +203,10 @@ mount("cost", [
         + " Token<br>Dense " + number(current.dense / 1e18, 4) + " EFLOP · MoE "
         + number(current.moe / 1e18, 4) + " EFLOP</output>"
         + chart(["dense", "moe"].map(key => line(key, 64, i => [i + 1, get(i + 1)[key] / 1e18])),
-            "每轮候选", "前向计算代理 (EFLOP)", get(64).dense / 1e18)
-        + decodeView(decodeTraffic(batch, hbm, fabric, remote));
+            "每轮候选", "前向计算代理 (EFLOP)", get(64).dense / 1e18);
 });
+
+mount("decode", [
+    ["batch", "Decode 批大小", 1, 128], ["hbm", "聚合 HBM GB/s", 100, 100000],
+    ["fabric", "跨卡链路 GB/s", 1, 2000], ["remote", "跨卡路由 %", 0, 100]
+], ({batch, hbm, fabric, remote}) => decodeView(decodeTraffic(batch, hbm, fabric, remote), hbm, fabric));

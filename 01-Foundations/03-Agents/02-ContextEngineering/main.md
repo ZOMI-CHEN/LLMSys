@@ -1,10 +1,10 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 4.2 Agent 知识与记忆
+# 4.2 Agent 知识与记忆 (DONE)
 
-模型从训练中获得语言与领域知识，部署后的权重通常固定。最新发布的规范、正在变化的业务数据、昨天确认的交付要求，都需要在任务执行时取得。即使事实已经查到，模型每次推理可直接利用的也只是本轮上下文。工具结果和历史越积越多，模型既会遇到容量上限，也更难区分真正的证据和看似相关的材料。跨会话的连续性因此要由运行时来维护。
+LLM 从训练中获得语言与领域知识，部署后的权重通常固定。最新发布的规范、正在变化的业务数据、昨天确认的交付要求，都需要在任务执行时取得。即使事实已经查到，模型每次推理可直接利用的也只是本轮上下文。工具结果和历史越积越多，模型既会遇到容量上限，也更难区分真正的证据和看似相关的材料。跨会话的连续性因此要由运行时来维护。
 
-知识检索负责取得事实，上下文管理负责把所需证据和状态装入有限工作集，持久记忆则将值得复用的约束和经验留给以后。三者通过文件位置、证据版本和任务状态连接。一次搜索产生的观察可以改变下一轮查找方向，反复验证过的经验才适合写进长期记忆。
+知识检索负责取得事实，上下文管理负责把所需证据和状态装入有限工作集，持久记忆则将值得复用的约束和经验留给以后。三者通过文件位置、证据版本和任务状态连接。一次搜索的结果可以改变下一轮的查找方向。用户明确确认的长期偏好可以当场保存，模型推断出的经验则要先用任务结果或独立证据验证。
 
 例如，核对两份模型技术报告时，Agent 已有专家总数，但还缺一页能确定共享专家统计口径的附录。它需要取回原文、保留待核字段，并从此前会话恢复报告格式要求。@fig-agent-knowledge-runtime 将这几项依赖合在一起。权重提供已有的模型知识，运行时通过 Context Builder 决定本轮还需要哪些材料。
 
@@ -29,13 +29,13 @@ Lewis 等人的 RAG [[1]](#ref-1) 将生成模型的参数记忆和外部文档�
 
 ### 工作上下文与持久化状态
 
-OpenAI Agents SDK 的证据审查示例 [[2]](#ref-2) 把压缩放在两批审查的交界处。进入下一阶段前，运行时把当前批次、已引用事实、未决问题和交付物路径写入检查点。示例通过 `OpenAIResponsesCompactionSession` 在阶段边界触发压缩，也演示了由 Sandbox Agent 管理压缩。下一轮可以从检查点继续核验，并沿证据路径取回任何需要复查的原文。
+OpenAI Agents SDK 的证据审查示例 [[2]](#ref-2) 用 Sandbox Agent 的 `Compaction()` 管理会话长度，并演示如何通过 `OpenAIResponsesCompactionSession.run_compaction({"force": True})` 在应用选定的阶段边界触发压缩。示例要求保留后续审查需要的批次、引用、未决问题和交付物路径。强制压缩的示例函数只返回压缩前后的会话条目数，审查结论则另写成带引用的备忘录。
 
-映射到规格核验时，@fig-agent-workspace 四个分区各自拥有不同的生命周期。任务状态记录“做到了哪一步”，证据清单记录“事实从哪里来”，长期记忆记录“今后可能复用什么”，交付物保存“已经对用户给出的结果”。一个可落地的文件布局如下。
+映射到规格核验时，@fig-agent-workspace 四个分区各自拥有不同的生命周期。任务状态记录“做到了哪一步”，证据清单记录“事实从哪里来”，长期记忆记录“今后可能复用什么”，交付物保存“已经对用户给出的结果”。下面的 `workspace/` 是 LLMSys 的应用层教学设计。应用需要显式写入 `task_state.json`，并自行约定如何从检查点恢复。SDK 的会话压缩只负责缩短后续推理所需的上下文。
 
 ![LLMSys 证据核验工作空间。根据 OpenAI Cookbook 的实现抽象，保留 Evidence、Task State、Memory 与 Artifacts 的独立角色。](images/agent-workspace.png){#fig-agent-workspace width="88%"}
 
-```text
+```json
 workspace/
 ├── task_state.json          # 未核项、已完成步骤、可恢复检查点
 ├── evidence_manifest.json   # 报告版本、页码、证据 ID、文件摘要
@@ -109,9 +109,11 @@ Anthropic 的报告用 $1-\mathrm{Recall@20}$ 评估前 20 个切片的检索失
 
 Claude Code 的文件工具提供了现成例子。先用 `Glob` 找文件，用 `Grep` 搜索符号和配置键，再用 `Read` 读取命中范围及其邻近定义。即使仓库没有构建向量索引，这条路径也可以工作。在较大的文档集合中，预索引召回和文件回读也可以组合使用，以索引发现候选，用原始路径确认版本与上下文。 [Claude Code 工具说明](https://code.claude.com/docs/en/tools-reference)
 
-规格核验时，“已知专家总数，缺共享专家统计口径”是需要持久化的任务状态。搜索期只保留若干文档路径和匹配涉及的字段。定位附录之后，才把相邻定义、表头和原文装入模型输入。结论确认后，将计算结果和证据引用写入清单，大段搜索返回及无关页可以换出。这样下一轮仍知道要做什么，也能沿引用重新检查。@fig-agent-agentic-retrieval 记录了四个阶段的工作集。
+主动检索从尚未解决的问题出发。查询改写（Query Reformulation）从已有证据提取术语、版本或路径，形成更精确的下一次请求。检索路由（Retrieval Routing）根据缺口选择搜索、索引、文件读取或结构化查询。证据充分性（Evidence Sufficiency）检查待核字段是否有可定位、口径一致的来源。证据够用就结束检索，预算先用完则保留未决项。
 
-![从发现缺项到保留结果与出处，任务状态持续存在，候选路径和原文随阶段装入或释放。](images/agentic-retrieval.png){#fig-agent-agentic-retrieval width="90%"}
+例如，查到专家总数却还缺共享专家的统计口径时，可把问题改写成 `shared expert` 和 `active parameters`，用 `Glob` 找文档、`Grep` 定位字段，再用 `Read` 核对定义及表头。如果命中结果没有说明统计范围，Agent 就将这一缺口带回下一轮。如 @fig-agent-agentic-retrieval 所示，绿色模块提供不同的访问路径。证据不足且仍有预算时，虚线把任务送回查询改写。
+
+![从证据缺口改写查询、选择访问路径，再根据证据覆盖和预算决定继续或停止。](images/agentic-retrieval.png){#fig-agent-agentic-retrieval width="90%"}
 
 ### 分层与图结构知识访问
 
@@ -162,9 +164,11 @@ $$
 | 生成素材 | 角色、镜头和多模态特征 | 参考图、历史镜头和声音 |
 | 物理环境 | 时间、坐标、状态和轨迹 | 历史观测、动作及执行结果 |
 
+检索可以发现更多候选，LLM 每轮却只有有限的输入空间。接下来要决定哪些证据现在就读、哪些只保留引用，以及还要给生成留出多少空间。
+
 ## 上下文装配与动态管理
 
-从知识库找回原始证据之后，Agent 还要为单次模型调用建立可控的工作集。工作集同时受到上下文上限、输出空间、证据覆盖和读取成本约束。
+从知识库找回原始证据之后，Agent 还要为单次模型调用建立可控的工作集。Agent 需要在有限的窗口中优先装入能支持本轮判断的材料，同时为生成预留空间。
 
 @fig-agent-context-engineering 对照了单轮查询与循环执行的 Agent。右侧先从文档、工具、记忆和历史消息里筛选本轮输入，工具返回的结果进入消息历史，再成为下一轮可选的上下文。
 
@@ -216,7 +220,7 @@ MemGPT [[10]](#ref-10) 把固定的 Main Context 与外部 Recall Storage、Arch
 
 工具循环里，最先膨胀的往往是结果正文。Anthropic Cookbook 的一次文档任务中，文件读取结果约占基线峰值的 96.3%。基线第 5 轮完成，峰值为 335,279 Token。启用 Tool Result Clearing 的运行第 7 轮完成，峰值为 173,137 Token。这组记录说明清理可以降低峰值，也可能改变后续调用数量。 [Claude Cookbook 的基线分解与清理实验](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools)
 
-清理发生在服务端装配阶段。达到阈值后，API 让较早的工具结果在模型视野中变成占位文本，调用记录仍在，最近的若干结果可保留，客户端继续维护完整历史。图中的 `Ref.` 表示应用侧用于回读的引用。要再次核验原文，应用仍须保存路径、版本或结果 ID。Compaction 由模型将较早的会话和工作状态写成紧凑摘要，带来额外生成计算。Memory 写入窗口之外的存储，后续通过索引或工具读取。三者可组合使用，各自的恢复成本分别体现为工具回读、恢复摘要后补查原文、以及记忆召回和版本检查。 [Claude API Context Editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)
+清理发生在服务端装配阶段。达到阈值后，API 让较早的工具结果在模型视野中变成占位文本，调用记录仍在，最近的若干结果可保留，客户端继续维护完整历史。图中的 `Ref.` 表示应用侧用于回读的引用。要再次核验原文，应用仍须保存路径、版本或结果 ID。Compaction 把较早的会话和工作状态转换成供后续推理使用的紧凑表示。平台可以采用文本摘要、结构化状态或不透明的压缩表示。由模型生成摘要时，还需计入额外的推理开销。Memory 写入窗口之外的存储，后续通过索引或工具读取。三者可组合使用，各自的恢复成本分别体现为工具回读、恢复摘要后补查原文、以及记忆召回和版本检查。 [Claude API Context Editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)
 
 ![工具结果清理、会话压缩和外置记忆作用于消息序列的不同位置。](images/context-management.png){#fig-agent-compaction width="92%"}
 
@@ -230,6 +234,10 @@ MemGPT [[10]](#ref-10) 把固定的 Main Context 与外部 Recall Storage、Arch
 
 各子任务传递结构化结论和证据引用，能降低工具输出和无关历史对另一个阶段的干扰。访问授权仍由工具和存储边界执行。仅在上下文中省略文档内容时，持有可读引用的工具依旧需要鉴权。
 
+把这些操作合起来，上下文工程就是面向 LLM 推理的工作集管理。Select 筛选相关材料，Load 装入本轮上下文，Retain 保留必要约束、证据和稳定前缀，Evict 清理不再需要的历史或工具结果，Compress 缩减历史表示，Reload 根据引用回读原文。它与操作系统的工作集管理都要在有限容量内决定留什么、何时重新加载。这里还要按语义相关性和信息优先级取舍，压缩也可能丢失细节，恢复时需要回读原始证据。
+
+当前工作集能让任务继续执行。会话结束后仍要复用的偏好、事实和经验，则需要独立存储并明确写入条件。
+
 ## 记忆架构与生命周期
 
 工作上下文处理当前调用，持久记忆为之后的任务提供可追溯、可修订的信息。“上次用户选中文”只有在知道谁确认、适用于哪些报告、何时生效时，才适合作为长期偏好召回。
@@ -240,7 +248,9 @@ MemGPT [[10]](#ref-10) 把固定的 Main Context 与外部 Recall Storage、Arch
 
 ![五种记忆形态及各自访问的数据。](images/memory-evolution.png){#fig-agent-memory-evolution width="100%"}
 
-@fig-agent-memory-runtime 将模型与 Memory Manager 之间的 Write 和 Recall 画成不同方向。任务结果进入事件日志，候选记忆写入前做提取、去重与验证，查询从索引或知识图谱取回候选。来源、作用域、版本和有效期随条目保存，权限在查询侧和读原文侧执行。Memory Manager 可以由工具函数、规则、小模型和异步任务共同实现。
+@fig-agent-memory-runtime 将模型与 Memory Manager 之间的 Write 和 Recall 画成不同方向。事件日志（Event Log）记录已发生的事。模型从中提取候选记忆（Candidate Memory），去重并按信息类型验证。达到写入条件的条目才成为可供后续召回的持久化记忆（Validated Memory）。来源、作用域、版本和有效期随条目保存，权限在查询侧和读原文侧执行。Memory Manager 可以由工具函数、规则、小模型和异步任务共同实现。
+
+用户明确确认的长期偏好可以立即保存。已核实的外部事实随证据和有效时间写入。单次临时要求留在 Task State。模型推断的偏好先作为候选，执行经验由任务结果或后续独立证据验证。观察本身可以直接入日志，从一次观察归纳通用规则需要额外证据。
 
 ![LLMSys Memory Runtime。事件、索引和图承担不同的存储职责。Recall 返回通过过滤和排序的条目。](images/memory-runtime.png){#fig-agent-memory-runtime width="82%"}
 
@@ -279,13 +289,13 @@ s(m,q)=\alpha s_{\mathrm{semantic}}(m,q)
  +\gamma s_{\mathrm{importance}}(m),\qquad m\in E.
 $$
 
-三个分值宜归一化，并在过滤后再求排序。过期条目或无权访问的条目不会因高度相似进入结果。重复调用写入时，可用“来源事件 ID + 主体 + 谓词 + 作用域”识别同一候选，以免网络重试制造重复偏好。更新产生新版本，读侧可用版本号辨认索引仍指向旧记录的暂态，并从持久层重新校验。
+三个分值宜归一化，并在过滤后再求排序。过期条目或无权访问的条目不会因高度相似进入结果。重复调用写入时，可用“来源事件 ID + 主体 + 谓词 + 作用域”识别同一候选，以免网络重试制造重复偏好。更新产生新版本，读取时可用版本号发现尚未更新的索引，并回到持久层核对。
 
 ### 跨会话读写与复用
 
 Claude Code 的 `CLAUDE.md` 由使用者维护，用来记录工作规则。启用 Auto Memory 后，Claude 将经验存到项目对应的 `~/.claude/projects/<project>/memory/`。会话启动载入 `MEMORY.md` 的前 200 行或 25 KB，以先到者为准。主题文件在需要时通过文件工具读取。项目规则和自动记忆都作为模型上下文使用。 [Claude Code 记忆文档](https://code.claude.com/docs/en/memory)
 
-```text
+```json
 repository/
   CLAUDE.md                        # 用户维护的项目指令
 ~/.claude/projects/<project>/memory/
@@ -315,7 +325,7 @@ Anthropic 的 The Components of Agent Memory [[11]](#ref-11) 将可搜索的 Tra
 
 在规格核验里，第一次会话可记录“把 MoE 的共享专家和路由专家分别列出”；后续几次日志表明供应商的统计口径经常变化。后台整理可把经验改成带适用条件的笔记，并链接两份明确区分口径的报告。下一次会话先注入简洁规则，缺少信息时再查笔记和证据。Claude Code 的 Auto Memory [[12]](#ref-12) 采用类似的按需读取方式，入口文件只加载有上限的头部内容，主题文件需要时再打开。
 
-@fig-agent-dreaming-wiki 将同一份企业文档集合的 Wiki 变化与任务得分画在一起。中央横轴为每次会话按 100 万 Token 折算的预算，采用对数刻度。该语料约 35 万文件、4.2 亿 Token，评测有 25 个问题。随着整理从 2 个会话增加到 128 个会话，图中 Wiki 示例从 103 页、766 条链接增加到 222 页、12,893 条链接。仅用 Wiki 的评分达标比例由 13% 到 48%，Wiki 加搜索由 54% 到 61%，仅搜索的对照为 53%。这里的百分比是评分准则满足率。研究报告还记录了 Wiki 加搜索每题约节约 20,000 Token，适用范围是该实验。Wiki 更适合提供高层结构和入口，查询明确原文时仍由搜索追到证据。额外的整理计算是否划算，可以用后文的摊销模型判断。
+@fig-agent-dreaming-wiki 将同一份企业文档集合的 Wiki 变化与任务得分画在一起。中央横轴为每次会话按 100 万 Token 折算的预算，采用对数刻度。该语料约 35 万文件、4.2 亿 Token，评测有 25 个问题。随着整理从 2 个会话增加到 128 个会话，图中 Wiki 示例从 103 页、766 条链接增加到 222 页、12,893 条链接。仅用 Wiki 的评分达标比例由 13% 到 48%，Wiki 加搜索由 54% 到 61%，仅搜索的对照为 53%。这里的百分比是评分准则满足率。研究报告还记录了 Wiki 加搜索每题约节约 20,000 Token，适用范围是该实验。Wiki 更适合提供高层结构和入口，查询明确原文时仍由搜索追到证据。Dreaming 产出的笔记和 Wiki 仍可能带入错误或过度归纳。需要据此作出事实判断时，要回查原始记录并核对版本。
 
 ![左右分别是整理 2 次和 128 次后的 Wiki。中央对照仅用 Wiki、Wiki 加搜索与仅用搜索的评分结果。Anthropic [[11]](#ref-11)，Figure 10 原图。](images/anthropic-dreaming-wiki.webp){#fig-agent-dreaming-wiki width="100%"}
 
@@ -341,6 +351,8 @@ Graphiti 项目示例 @fig-agent-graphiti 用 MENTIONS 边连接播客记录与�
 
 ![BSC-Nav 的结构化空间记忆架构。Ruan 等，Nature Communications 17, 8061（2026），Figure 1，CC BY-NC-ND 4.0。](images/bsc-nav-figure-1.png){#fig-agent-multimemory width="100%"}
 
+跨会话记忆让原本要反复寻找的内容可以复用，也增加了存储、索引更新和后台整理的开销。接下来在相同的证据质量要求下，比较保留历史、按需读取和提前整理各自的成本。
+
 ## 知识与记忆的系统开销
 
 直接携带历史、按需读取证据和预先整理长期记忆，分别将成本放在模型输入、在线查找和后台计算。下面沿同一任务核算这些成本。先看工作集和缓存前缀如何变化，再用冻结模型估算算子负载，最后看重复使用多少次才能摊薄整理成本。$K$ 与 $M$ 采用十进制 Token 数，模型曲线另用 Ki 表示 1024 Token。
@@ -359,7 +371,7 @@ $\Delta L>0$ 时累计量随轮数二次增长。只保留 $W$ 轮、且每轮�
 
 默认任务为 80 轮，首轮 7K，每轮增量 2.5K，压缩或清理周期为 6 轮。压缩保留 2K 摘要并单独记录摘要输入与输出。清理策略假设被清理结果以每轮 250 Token 的调用记录及占位保留。对照从首次改写开始，新前缀随后续轮次重新建立。未压缩的完整历史在第 21 轮超过 56K 输入限额，后续曲线按理论需求显示。
 
-每轮记录逻辑输入、缓存前缀和新增 Prefill，另列压缩 Token、辅助调用总 Token 和累计任务处理量。此处压缩是唯一计入的辅助模型，累计量按主模型新算输入加辅助总量统计，同一摘要调用只记一笔。单轮编辑对照默认复算 50K、90% 命中降至 20K、零命中的例子。
+每轮单列逻辑输入、缓存前缀、未缓存输入、主模型生成量，以及辅助模型输入和输出。仿真固定每轮生成 250 Token，并将其包含在后续历史增量内。累计 Token 处理量把主模型未缓存输入、当轮输出与辅助输入和输出各计一次。它只说明处理量：Prefill 和 Decode 的开销不同，主模型和压缩模型的每 Token 算量也不同，而新 Query 仍可能访问命中的前缀。比较计算需要按调用分别估算 FLOPs，序列状态则以 MiB 单列。单轮编辑默认对照 50K、90% 命中与 20K、零命中。
 
 <iframe src="images/agent-lab.html#context" title="Agent 上下文增长与累计负载仿真" style="width:100%;height:580px;border:0" loading="lazy"></iframe>
 
@@ -392,7 +404,7 @@ $$
 
 <iframe src="images/agent-lab.html#models" title="Dense 与 MoE 的 Prefill 和缓存状态" style="width:100%;height:820px;border:0" loading="lazy"></iframe>
 
-上述曲线复用仓库的 `estimate_model_flops.py` 与 BF16 缓存计算。模型在相同 $L_t,P_t$ 下比较单序列、末位置输出头的算子小计。Dense 默认的 GDN chunkwise 核、部分逐元素算子、MoE 专家通信和实际内核访存不在小计内，不能用算子小计排序实测速度。系统层将每个生成调用按角色记账，再加入独立的编码器、索引和其他计算。
+上述曲线复用仓库的 `estimate_model_flops.py` 与参考模型的状态容量计算。KV、MLA 潜状态、索引 Key 与短卷积状态按 BF16 计，Dense 的 GDN 循环状态按 FP32 计。模型在相同 $L_t,P_t$ 下比较单序列、末位置输出头的算子小计。Dense 默认的 GDN chunkwise 核、部分逐元素算子、MoE 专家通信和实际内核访存不在小计内，不能用算子小计排序实测速度。系统层按模型调用的用途分别统计计算开销，再加入独立的编码器、索引和其他计算。Dense 的前缀复用假设命中的位置已有对应的 GDN 循环状态与短卷积检查点。只有 KV 命中而没有该检查点时，必须从更早的状态恢复或重算相应前缀。
 
 $$
 F_{\mathrm{total}}=
@@ -438,15 +450,9 @@ $$
 
 <iframe src="images/agent-lab.html#evaluation" title="证据召回、任务覆盖与记忆版本评测" style="width:100%;height:1030px;border:0" loading="lazy"></iframe>
 
-确定性教学结果可通过下列命令复算。交互曲线按当前控制参数实时计算。上下文实验提供包含参数和每轮记录的 CSV，可在独立页面查看[装配](images/agent-lab.html#budget)、[增长](images/agent-lab.html#context)、[参考模型](images/agent-lab.html#models)、[摊销](images/agent-lab.html#amortize)和[评测](images/agent-lab.html#evaluation)。
-
-```bash
-python3 01-Foundations/03-Agents/02-ContextEngineering/images/agent_experiment.py
-```
-
 ## 总结与思考
 
-Agent 依靠检索取得当前事实，用有限工作集组织证据，再用持久状态和记忆把一次推理延伸到多轮、多会话。系统成本随信息需求改变。携带历史消耗窗口，按需回读增加访问开销，整理记忆则要由后续复用摊销。判断优化是否有效，要同时看证据覆盖、事实版本和实际新算量。
+外部知识决定 Agent 能取得哪些事实。上下文工程决定本次调用处理哪些信息，持久化记忆决定哪些知识和经验能在后续任务复用。保留历史会占用窗口，按需回读增加访问开销，提前整理则要靠后续复用摊销。比较这些策略，需要同时核对证据质量、实际计算量和长期复用次数。
 
 这些机制进入生产之后，需要由运行时统一管理工具、检查点、恢复和可观测性。下一节 4.3 Agent Harness 从这一层继续。
 
@@ -467,16 +473,3 @@ Agent 依靠检索取得当前事实，用有限工作集组织证据，再用�
 13. []{#ref-13}**论文** Rasmussen 等，[**Zep: A Temporal Knowledge Graph Architecture for Agent Memory**](https://arxiv.org/html/2501.13956)，2025，arXiv:2501.13956
 14. []{#ref-14}**参考模型规格** LLMSys，[**贯穿全书的参考模型配置**](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，配置版本 1.2
 
-<details><summary>配图来源与可编辑出处</summary>
-
-- ColPali Figure 1 为论文 v6 原图，CC0。保留整图、图例和布局。 [论文原图](https://arxiv.org/html/2407.01449v6/images/final_architecture.png)
-- MemGPT Figure 3 取自论文 v2，CC BY 4.0。 [分层架构原图](https://arxiv.org/html/2310.08560v2/memgpt_system_flow_2.svg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Standard RAG、上下文化检索加重排及 Top-20 失败率取自 Anthropic 原文。 [架构、图表与实验设置](https://www.anthropic.com/research/contextual-retrieval)
-- 单轮提示与 Agent 上下文装配的对照取自 Anthropic 的上下文工程文章。 [上下文工程原文](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
-- GraphRAG 采用官方索引图的 Mermaid 源码。 [Microsoft 索引工作流](https://microsoft.github.io/graphrag/index/architecture/#workflows)
-- BSC-Nav Figure 1 保留原图及分图标注。 [论文及原图](https://www.nature.com/articles/s41467-026-74358-5/figures/1) · [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
-- Dreaming 分层图和 Wiki 曲线均使用 Anthropic 技术文章的原图。 [Figure 1](https://assets.claude.com/a0bcfa203214d817d2b4261b7188aba8be6db5b2.png) · [Figure 10](https://assets.claude.com/1d2dbef8673a89b6e02f9f64672a7a39f50d3884.png)
-- Graphiti 示例保留原始 SVG 及 Neo4j 图形标记。 [项目原图](https://github.com/getzep/graphiti/blob/main/images/simple_graph.svg)
-- Context Rot 保留 Chroma 原始坐标和图例。 [Chroma 实验设置与原图](https://www.trychroma.com/research/context-rot#impact-of-distractors)
-
-</details>

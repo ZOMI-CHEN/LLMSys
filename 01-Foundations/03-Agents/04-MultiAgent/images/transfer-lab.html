@@ -17,6 +17,12 @@ label,small{display:block} select,input{max-width:100%;accent-color:#25728c}
 .track{background:#edf2f6;border-radius:4px;height:14px}.bar{height:100%;border-radius:4px;background:#24758b}
 #local-bar{background:#9c6328} output{font-variant-numeric:tabular-nums}
 p{margin:8px 0}
+#state-layout{display:flex;overflow:hidden;height:14px;border-radius:4px;background:#edf2f6}
+#state-layout span{min-width:0}
+#bandwidth-chart{display:block;width:100%;height:auto;margin:6px 0;font-family:system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:#334d5e}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;margin:0 6px 4px 0;background:var(--line)}
+@media(max-width:430px){.row{grid-template-columns:90px 1fr 76px}.node{padding:7px}small{line-height:1.35}}
 </style>
 <fieldset>
   <legend>配置</legend>
@@ -40,10 +46,20 @@ p{margin:8px 0}
   <div id="link">→<small>单向互联</small></div>
   <div class="node"><strong>接收端</strong><small>解包并装载兼容状态</small></div>
 </div>
+<div id="state-layout" aria-hidden="true"></div>
 <ul id="parts" aria-label="参与传输的状态分量"></ul>
 <div class="row"><span>传输并装载</span><div class="track"><div id="wire-bar" class="bar"></div></div><output id="wire-time"></output></div>
 <div class="row"><span>本地重算</span><div class="track"><div id="local-bar" class="bar"></div></div><output id="local-time"></output></div>
 <p id="result" aria-live="polite"></p>
+<svg id="bandwidth-chart" viewBox="0 0 560 188" role="img" aria-labelledby="sweep-title sweep-desc">
+  <title id="sweep-title">有效单向带宽与快照传输耗时</title>
+  <desc id="sweep-desc">两轴使用对数刻度。实线表示传输和装载耗时，虚线表示本地 Prefill，圆点标出当前带宽。</desc>
+  <g id="axes"></g>
+  <polyline id="transfer-curve" fill="none" stroke="#24758b" stroke-width="2.5"/>
+  <line id="prefill-line" stroke="#9c6328" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle id="transfer-point" r="5" fill="#24758b" stroke="white" stroke-width="1.5"/>
+</svg>
+<div class="legend"><span style="--line:#24758b">传输与装载</span><span style="--line:#9c6328">本地 Prefill</span></div>
 <small>使用完整 BF16 快照，Dense 另含 FP32 递归状态。固定打包、链路和装载开销合计假设为 0.35 ms。速度为参数给定的有效载荷带宽，未计传输与重算重叠、缓存命中、排队和压缩器中间量。</small>
 <script>
 function stateParts(model, s) {
@@ -71,17 +87,70 @@ function compare(model, length, bandwidth, prefill) {
 }
 const get = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("zh-Hans",{maximumFractionDigits:2});
-function update() {
-  const prefill = Number(get("prefill").value);
-  const bandwidth = Number(get("bandwidth").value);
-  const {parts, bytes, transfer, threshold} = compare(get("model").value, Number(get("length").value), bandwidth, prefill);
-  get("bandwidth-value").textContent = bandwidth+" GB/s";
-  get("prefill-value").textContent = prefill+" ms";
-  get("parts").replaceChildren(...parts.map(([name,size]) => {
+const partColors = ["#24758b", "#5f987b", "#936abc"];
+function renderLayout(parts, bytes) {
+  get("state-layout").replaceChildren(...parts.map(([name, size], index) => {
+    const segment = document.createElement("span");
+    segment.style.width = 100*size/bytes+"%";
+    segment.style.background = partColors[index];
+    segment.title = name+" · "+fmt(size/2**20)+" MiB";
+    return segment;
+  }));
+  get("parts").replaceChildren(...parts.map(([name, size], index) => {
     const li = document.createElement("li");
+    li.style.borderLeft = "4px solid "+partColors[index];
     li.textContent = name+" · "+fmt(size/2**20)+" MiB";
     return li;
   }));
+}
+function drawSweep(model, length, bandwidth, prefill, current) {
+  const timeAt = rate => compare(model, length, rate, prefill).transfer;
+  const bottomDecade = Math.floor(Math.log10(Math.min(prefill, timeAt(200))));
+  const topDecade = Math.ceil(Math.log10(Math.max(prefill, timeAt(1))));
+  const x = rate => 58+474*Math.log(rate)/Math.log(200);
+  const y = ms => 147-119*(Math.log10(ms)-bottomDecade)/(topDecade-bottomDecade);
+  const ns = "http://www.w3.org/2000/svg";
+  const axes = get("axes");
+  axes.replaceChildren();
+  function axisElement(tag, attributes, text="") {
+    const element = document.createElementNS(ns,tag);
+    for (const [name,value] of Object.entries(attributes)) element.setAttribute(name,value);
+    element.textContent = text;
+    axes.append(element);
+  }
+  const textStyle = {fill:"#334d5e","font-size":15};
+  axisElement("text",{x:8,y:16,...textStyle},"耗时（ms）");
+  for (let decade = bottomDecade; decade <= topDecade; decade++) {
+    const ms = 10**decade;
+    const at = y(ms);
+    axisElement("line",{x1:58,x2:532,y1:at,y2:at,stroke:"#d8e2e8"});
+    axisElement("text",{x:50,y:at+5,"text-anchor":"end",...textStyle},fmt(ms));
+  }
+  for (const rate of [1,5,25,100,200]) {
+    axisElement("text",{x:x(rate),y:167,"text-anchor":"middle",...textStyle},String(rate));
+  }
+  axisElement("text",{x:296,y:186,"text-anchor":"middle",...textStyle},"有效单向带宽（GB/s）");
+  const points = Array.from({length:41},(_,index)=>{
+    const rate = 200**(index/40);
+    return x(rate)+","+y(timeAt(rate));
+  });
+  get("transfer-curve").setAttribute("points",points.join(" "));
+  for (const [name,value] of Object.entries({x1:58,x2:532,y1:y(prefill),y2:y(prefill)})) {
+    get("prefill-line").setAttribute(name,value);
+  }
+  get("transfer-point").setAttribute("cx",x(bandwidth));
+  get("transfer-point").setAttribute("cy",y(current));
+}
+function update() {
+  const prefill = Number(get("prefill").value);
+  const bandwidth = Number(get("bandwidth").value);
+  const model = get("model").value;
+  const length = Number(get("length").value);
+  const {parts, bytes, transfer, threshold} = compare(model, length, bandwidth, prefill);
+  get("bandwidth-value").textContent = bandwidth+" GB/s";
+  get("prefill-value").textContent = prefill+" ms";
+  renderLayout(parts, bytes);
+  drawSweep(model, length, bandwidth, prefill, transfer);
   const extent = Math.max(transfer,prefill);
   get("wire-bar").style.width = 100*transfer/extent+"%";
   get("local-bar").style.width = 100*prefill/extent+"%";

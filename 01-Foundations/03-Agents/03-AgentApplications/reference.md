@@ -757,7 +757,7 @@ Fig 4.3-13(b)：ADK 的 yield–commit–resume 教学时序。实际耐久性�
 
 完整保留 Fig 4.3-15，不因为采用 Google ADK 官方架构而删除。
 
-Fig 4.3-15：任务生命周期状态机。保持事件标签，不强行按照线性执行顺序编号。
+Fig 4.3-15：任务生命周期状态机。返回路径分别标出工具返回或超时、审批后复核、事件恢复，以及验收失败后的修复。取消和不可恢复异常各有终止出口。
 
 正文继续讲解 Waiting Tool、Waiting Human、Suspended、Verifying、Completed、Failed 和 Cancelled 等状态。
 
@@ -1338,7 +1338,7 @@ Fig 4.3-26(b)：Harness 的知识工作集。外部资源实际访问仍需要�
 
 [重绘图](images/harness-input-structure.png) · [Draw.io 源图](images/harness-input-structure.drawio)
 
-完整保留 V7 的信息结构对照图。
+上半部分按步骤累积三份报告。下半部分保留文件引用 R1、R2、R3，由工作区返回当前证据。颜色对应同一份报告及其证据，色块宽度用于表示输入结构。
 
 Fig 4.3-28(a)：全文回填与文件外置的模型输入结构变化。
 
@@ -1805,7 +1805,7 @@ Harness 需要管理不同基础模型的实际输入、输出、计算成本及
 
 Fig 4.3-37(a)：LLM、Video DiT、VLM 的异构模型 Harness，继承 V7 的模型计算、局部重试及全局验收结构。①～⑦为阅读顺序，③④可以并行执行。
 
-正式绘图继续保持镜头3失败后返回指定镜头的修复及重新调度路径。已通过验收的其他镜头保留在 Artifact Store，不进行无必要的重新生成。
+DiT 预测和 Denoising Scheduler 更新分别成框，最后一步的 latent 进入 VAE Decode。镜头 3 局部验收失败时，反馈携带镜头 ID 回到 Task Scheduler。已通过的镜头保留在 Artifact Store，全部通过后由 Assembly 拼接。
 
 全局验收失败时，则根据镜头依赖关系进行更大范围的修复。
 
@@ -1998,3 +1998,27 @@ Checkpoint 与异构模型解析仿真保留
 本次只进行了内容归置，没有重新研究或验证 V7 中引用的全部外部资料，也没有重新执行真实 Agent Benchmark。Fig 4.3-02 直接继承此前确认的编号优化版，其他部分图片按原图号和技术说明继承；上面的网络图片仍属于定位预览，正式制图需要使用对应原始资源并核实许可。原图号用于保持 V7 内容可追溯，因此随新目录移动后并非严格按数字顺序出现。
 
 后续交给 Codex 时，应当以这份目录重组版和 V7 原始完整内容共同作为写作依据，尤其不要将三级标题下面的段首技术主题继续拆分为新的四级目录，也不要因为目录合并而删除相应技术内容。
+
+## 图源与计算记录
+
+Muse 官方完整架构图及 OpenAI Managed Harness 官方执行环境图目前未确认本书再发布的许可。Muse 保留按官方技术说明绘制的图及通用信任边界原图。OpenAI 官方执行环境图保留在正文外链中。 [Muse 技术文章](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) · [OpenAI 执行环境图](https://developers.openai.com/api/docs/guides/agents-api/architecture#add-an-openai-hosted-environment)
+
+书中 Harness 教学图按作者在本节 images/ 提供的截图重绘，节点、连线和图内文字可在同名 draw.io 工程中编辑。跨上下文交接和多镜头架构按带阅读顺序的版本绘制。缓存基线图按 Reference 修正的冷启动与相邻前缀上界重算。Codex 进程、客户端和协议采用 [Unlocking the Codex harness: how we built the App Server](https://openai.com/index/unlocking-the-codex-harness/) 的官方图；分层、仓库知识和可观测性图来自 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)。Muse 组件图据 [How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) 的技术说明重绘，原图位于该文的 Secure VM 小节。Muse 产品画面截自 Meta 上线演示 [Introducing Muse — Launch Demo](https://about.fb.com/wp-content/uploads/2026/09/Introducing-Muse_Sizzle-Video.mp4)。两组左右素材保留原始画面及各自在 draw.io 源图中的编号。配对热力图和成本散点使用 [Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows](https://arxiv.org/html/2605.27922v2) 的 Table 2 和 Table 4。ADK 运行架构采用官方图，配套教学时序、Gateway 逻辑图和软件分层图的依据分别为 [Event Loop](https://adk.dev/runtime/event-loop/)、[Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) 至 [Agent Gateway for Runtime and Gemini Enterprise](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview) 和 [Deep Agents Architecture](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)。
+
+在本地预览中，Manus Sandbox、工具掩码、文件外置及前缀复用图来自 Manus 官方素材，Managed Agents、两组应用截图、Pass 指标图及 Auto Mode 流程图来自 Anthropic 对应官方文章。Harness-Bench 图来自论文 v2 Figure 2，Agent Executor 图来自 Google Cloud 官方文章。以上原图保留完整图面。
+
+**冷前缀状态容量的复算口径**
+
+仿真把 Prefix Cache 命中的逻辑量与冷前缀的传输开销分别计量。冷前缀场景假设一批完整前缀状态从主机内存恢复到 GPU。设 $S$ 为单序列前缀长度，$n$ 为同批序列数。按参考模型规范的状态形状及精度，逻辑传输字节数为
+
+$$
+\begin{aligned}
+B_{\mathrm{Dense}}(S,n)
+ &= n\,[16(2\cdot4\cdot256)S\cdot2
+ +48(64\cdot128^2)\cdot4+48(12288\cdot4)\cdot2],\\
+B_{\mathrm{DSA}}(S,n)
+ &= nS\,[48(512+64)+12\cdot128]\cdot2.
+\end{aligned}
+$$
+
+Dense 图中的 GQA KV 随 $S$ 增长，GDN 的递归状态和短卷积状态按序列固定。DSA 保留每层的主 latent KV 和 12 份独立索引键状态，组内其他层共享的是索引位置。在同一链路上，传输时间下界是 $B/\beta$，限时 $\tau$ 恢复需要至少 $B/\tau$ 的带宽。用 32K 单序列、24 GB/s 的假设链路试算，Dense 约为 2.192 GiB、98.1 ms，DSA 约为 1.781 GiB、79.7 ms。增大序列数时，状态分布和链路告警使用同一笔字节量重算。这个带宽预算针对主机到 GPU 的传输，无法用来替代模型在 GPU 上访问 HBM 的带宽估算。

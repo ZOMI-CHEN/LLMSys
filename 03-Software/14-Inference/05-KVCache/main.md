@@ -424,7 +424,7 @@ print(f"显存占用峰值: {memory_used:.2f} MB")
 
 输出示例：
 
-```Text
+```json
 总参数量 : 124,439,808
 数据类型 : torch.float32
 参数大小 : 474.70 MB

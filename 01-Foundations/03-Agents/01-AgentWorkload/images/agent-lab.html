@@ -69,7 +69,7 @@
       <label>预算上限<select id="budget"></select></label>
     </div>
     <table aria-label="同一预算下的 240 个配对任务">
-      <thead><tr><th scope="col">Harness</th><th scope="col">验收率</th><th scope="col">模型调用</th><th scope="col">工具调用</th><th scope="col">成本单位</th></tr></thead>
+      <thead><tr><th scope="col">Harness</th><th scope="col">验收率</th><th scope="col">模型调用</th><th scope="col">工具调用</th><th scope="col">平均成本</th><th scope="col">每次成功成本</th></tr></thead>
       <tbody id="comparison"></tbody>
     </table>
     <h3>样例执行路径</h3>
@@ -79,7 +79,7 @@
     <p class="hint">字段 1 返回过期附件。步骤来自脚本在当前预算下的仿真轨迹。</p>
     <ol id="path" class="path"></ol>
     <p id="outcome" role="status"></p>
-    <p class="hint">表格统计同一预算下的 240 个配对任务。调用量与成本均取平均值。</p>
+    <p class="hint">表格统计同一预算下的 240 个配对任务。平均成本计入所有尝试；每次成功成本用总成本除以成功数，无成功时显示「—」。</p>
     <div class="chart" id="budget-chart">
       <h3>预算上限与验收率</h3>
       <canvas tabindex="0" aria-label="Harness A 到 D 的预算扫描。用左右方向键比较相邻档位。"></canvas>
@@ -175,7 +175,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const matching = data.rows.filter(row => row.task === task && row.policy === policy && row.axis === axis && row.budget === limit);
     byId('comparison').replaceChildren(...matching.map(row => tableRow(row.harness, [
       percent.format(row.success_rate), numeric.format(row.model_calls), numeric.format(row.tool_calls),
-      numeric.format(row.cost_units)
+      numeric.format(row.cost_units),
+      row.cost_per_success === null ? "—" : numeric.format(row.cost_per_success)
     ], row.harness === harness)));
     const path = data.paths[[task, policy, harness, axis, limit].join('/')];
     byId('path').replaceChildren(...path.events.map(event => {

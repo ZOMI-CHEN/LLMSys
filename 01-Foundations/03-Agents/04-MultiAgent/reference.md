@@ -1341,29 +1341,29 @@ Gate 1
 
 技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。两项原仿真截图分别由 [拓扑与邻接矩阵](images/topology.svg)、[每轮通信负载](images/topology-volume.svg) 替代。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
 
-- [三种组织拓扑](images/redrawn/2026-12-10_120158_211@2x.png)
-- [能力感知路由](images/redrawn/2026-12-10_120216_061@2x.png)
-- [四类推理机制](images/redrawn/2026-12-10_120227_364@2x.png)
-- [通信五维](images/redrawn/2026-12-10_120237_249@2x.png)
-- [MCP 与 A2A 架构](images/redrawn/2026-12-10_120245_866@2x.png)
-- [离散与潜状态流水线](images/redrawn/2026-12-10_120253_147@2x.png)
-- [组织变化](images/redrawn/2026-12-10_120303_058@2x.png)
-- [六个技术问题](images/redrawn/2026-12-10_120332_827@2x.png)
-- [单 Agent 与多 Agent](images/redrawn/2026-12-10_120405_170@2x.png)
-- [六种组织拓扑](images/redrawn/2026-12-10_120414_043@2x.png)
-- [任务图与协作图](images/redrawn/2026-12-10_120422_528@2x.png)
-- [同构与异构 Agent](images/redrawn/2026-12-10_120431_908@2x.png)
-- [任务路由](images/redrawn/2026-12-10_120443_827@2x.png)
-- [委派与控制交接](images/redrawn/2026-12-10_120451_665@2x.png)
-- [四类协同推理](images/redrawn/2026-12-10_120502_317@2x.png)
-- [协商与提交](images/redrawn/2026-12-10_120511_767@2x.png)
-- [通信维度](images/redrawn/2026-12-10_120521_760@2x.png)
-- [共享工作区](images/redrawn/2026-12-10_120529_750@2x.png)
-- [A2A 长任务](images/redrawn/2026-12-10_120540_446@2x.png)
-- [MCP 与 A2A 联用](images/redrawn/2026-12-10_120551_658@2x.png)
-- [异构多模态协作](images/redrawn/2026-12-10_120559_226@2x.png)
-- [文本与潜空间协作](images/redrawn/2026-12-10_120608_447@2x.png)
-- [动态协作机制](images/redrawn/2026-12-10_120620_064@2x.png)
-- [Agentic Supernet](images/redrawn/2026-12-10_120627_587@2x.png)
-- [验证阻断错误](images/redrawn/2026-12-10_120711_858@2x.png)
-- [执行时序](images/redrawn/2026-12-10_120725_925@2x.png)
+- [单 Agent 与多 Agent](images/redrawn/agent-coordination.png)
+- [六种组织拓扑](images/redrawn/organization-topologies.png)
+- [任务图与协作图](images/redrawn/task-agent-mapping.png)
+- [同构与异构 Agent](images/redrawn/heterogeneous-model-pool.png)
+- [任务路由](images/redrawn/capability-router.png)
+- [委派与控制交接](images/redrawn/agent-handoff.png)
+- [四类协同推理](images/redrawn/reasoning-mechanisms.png)
+- [协商与提交](images/redrawn/proposal-arbitration.png)
+- [通信维度](images/redrawn/communication-dimensions.png)
+- [共享工作区](images/redrawn/shared-workspace.png)
+- [A2A 与 MCP 端到端核验](images/redrawn/a2a-mcp-report-trace.png)
+- [异构多模态协作](images/redrawn/multimodal-cooperation.png)
+- [文本与潜空间协作](images/redrawn/latent-state-handoff.png)
+- [动态协作机制](images/redrawn/dynamic-graph-operations.png)
+- [Agentic Supernet](images/redrawn/agentic-supernet.png)
+- [验证阻断错误](images/redrawn/independent-validation.png)
+- [执行时序](images/redrawn/prefill-decode-timeline.png)
+
+
+## 第二稿精修记录
+
+- Google Cloud [执行模式指南](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) 的四幅官方 SVG 保留原比例，合入 [可编辑排版画布](images/google-execution-patterns.drawio) 并导出 [一张组图](images/google-execution-patterns.png)。Cloud 文档页面标明 CC BY 4.0。
+- [Google Cloud Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system) 的 [研究助手用例](images/original/google-multiagent-research.svg) 放在开篇，[官方部署图](images/original/google-multiagent-deployment.png) 放在协议联合实现小节。原始文件随文，CC BY 4.0。Anthropic Research 和产品界面保留官方链接，未核实转载许可的图未复制。
+- [MCP 架构图](images/original/mcp-host.png)由 Draw.io 渲染，采用 [2025-06-18 规范的官方 Mermaid 图](https://modelcontextprotocol.io/specification/2025-06-18/architecture)。A2A 0.3.0 以 [版本化任务生命周期](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/) 核对状态说明，并以内嵌 MCP 调用的 [端到端时序](images/redrawn/a2a-mcp-report-trace.png) 表示成功路径；该图为本节绘制。协议程序仍为本地契约夹具。
+- 原图不可复用时保留正文索引。DyLAN、AgentPrune、MaAS 和 Google Scaling v3 的 arXiv 分发许可未给出本书转载授权；KVCOMM 与 GPTSwarm 对应原图的可复用依据尚未核实；MAST 图的 CC BY-NC-ND 条款与可公开分发的仓库许可边界不同，因此沿用真实案例和原图入口。现有教学图不作为原图。
+- 已锁定的调度、路由、相关性、缓存容量、动态拓扑与错误传播数值继续由原脚本复现。32K token 状态传输例明确采用实验默认固定开销 0.35 ms。模型实测质量和 Pareto 前沿继续标为缺测。

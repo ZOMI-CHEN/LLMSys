@@ -66,11 +66,11 @@
 
 ### 第 4 章　大模型应用与 Agent
 
-4.1 Agent 循环与决策（Workflow 与 Agent 的控制权；观察、决策、动作与验证；ReAct 与 Plan-and-Execute；失败恢复、重规划与停止；搜索预算、工具调用预算和任务级时延）
+4.1 Agent 循环与决策 (DONE)（Workflow 与 Agent 的控制权；观察、决策、动作与验证；ReAct 与 Plan-and-Execute；失败恢复、重规划与停止；搜索预算、工具调用预算和任务级时延）
 
-4.2 Agent 知识与记忆（任务状态、外部知识与跨会话记忆；信息缺口与主动检索；证据装配、预算、压缩与按需回读；写入、召回、冲突更新、过期与遗忘）
+4.2 Agent 知识与记忆 (DONE)（任务状态、外部知识与跨会话记忆；信息缺口与主动检索；证据装配、预算、压缩与按需回读；写入、召回、冲突更新、过期与遗忘）
 
-4.3 Agent Harness（Harness 职责与接口；Manus 的沙箱、文件外置、前缀与产物；Meta Muse 的持续委托、专用 VM、授权、确认与回执；日志、经验、Skill 与按需加载）
+4.3 Agent Harness (DONE)（Harness 职责与接口；Manus 的沙箱、文件外置、前缀与产物；Meta Muse 的持续委托、专用 VM、授权、确认与回执；日志、经验、Skill 与按需加载）
 
 4.4 多 Agent 协作（任务依赖与分解；主 Agent 与子 Agent 编排；单 Agent 串行、工具并发与多 Agent 并行；上下文隔离、MCP 能力接入、A2A 委托与独立验证；关键路径和协调成本）
 

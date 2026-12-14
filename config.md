@@ -41,7 +41,7 @@ python3 scripts/book.py render 03-Software/14-Inference/02-GPUInference/section.
 
 下面是 2.1 的目录布局。
 
-```text
+```json
 01-Foundations/01-Models/01-Transformer/
 ├── reference.md            # 分类参考资料
 ├── main.md                 # 开始写正文时新建

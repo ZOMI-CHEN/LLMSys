@@ -23,13 +23,21 @@ svg{display:block;width:100%;max-width:680px;height:auto}
 .expert-grid span{height:6px;border-radius:2px;background:#dce6ef}
 .expert-grid .active{background:#1c6684}
 .structure p{margin:8px 0}
+.branch-path{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.branch-path span,.aggregate{padding:4px 8px;border:1px solid #b9cde0;border-radius:4px;background:#e4eefa}
+.branch-path span{flex:1 1 90px;text-align:center}
+.branch-path small{display:block}
+.aggregate{text-align:center;background:#e7f3ee}
 </style>
 </head>
 <body>
 <section id="search"><h2>离散搜索与局部最优</h2></section>
 <section id="graph"><h2>工作流拓扑、执行槽位与延迟</h2></section>
 <section id="noise"><h2>评价样本量与选择偏差</h2></section>
+<section id="dgm"><h2>DGM 父本选择</h2></section>
+<section id="fixed"><h2>固定评价预算与测量可靠性</h2></section>
 <section id="cost"><h2>候选评价与提案计算量</h2></section>
+<section id="decode"><h2>扩展实验：Decode 流量与传输下界</h2></section>
 <script type="module" src="rsi-view.mjs"></script>
 </body>
 </html>

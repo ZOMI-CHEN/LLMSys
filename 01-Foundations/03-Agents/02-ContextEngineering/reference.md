@@ -793,9 +793,16 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 
 ## 第二轮正文的补充依据
 
-- 主动检索图展示任务目标、候选、原文与持久引用依次进入和退出工作集。图稿按评审附件的四阶段布局保存为 [agentic-retrieval.drawio](images/agentic-retrieval.drawio)。[Claude Code 工具说明](https://code.claude.com/docs/en/tools-reference)
+- 主动检索图展示证据缺口驱动查询改写、选择访问路径和检查证据是否充分。证据不足且预算允许时回到任务状态，预算耗尽时保留未决项。根据评审附件绘制的图稿见 [agentic-retrieval.drawio](images/agentic-retrieval.drawio)。[Claude Code 工具说明](https://code.claude.com/docs/en/tools-reference)
 - 上下文图保留附件的四行消息布局，分别对应原序列、工具结果清理、压缩和外部记忆。用占位表示工具返回被清理，存储读写和带路径回读由运行时管理。图稿见 [context-management.drawio](images/context-management.drawio)。[Claude Cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools) · [上下文编辑与缓存](https://platform.claude.com/docs/en/build-with-claude/context-editing)
 - 文件式工程例使用 Auto Memory 的入口加载和按需读主题文件机制，按评审附件保留 A 会话、写入、存储与 B 会话布局。偏好 diff、来源和版本是教学数据。图稿见 [memory-file-lifecycle.drawio](images/memory-file-lifecycle.drawio) 和 [memory-evolution.drawio](images/memory-evolution.drawio)。[Claude Code Memory](https://code.claude.com/docs/en/memory)
 - 官方 GraphRAG 工作流直接采用文档里的 Mermaid。ColPali 论文 v6 原图使用 CC0，MemGPT 论文 v2 原图使用 CC BY 4.0。BSC-Nav 完整原图使用原刊的 CC BY-NC-ND 4.0，原图同时注明其中人物剪影来自 SciDraw（CC BY 4.0）。Anthropic 与 Chroma 原图来源见上表及正文图注，原文未列出单图开放转载许可。
 - 联合仿真保留五条策略的逐轮 Token 记录，可从 [上下文实验](images/agent-lab.html#context) 下载 CSV。Dreaming 热力图按初始整理成本、单任务节省和维护成本计算，[摊销实验](images/agent-lab.html#amortize) 可修改参数。两个冻结参考模型与确定性检索、版本化记忆教学样例可用 [agent_experiment.py](images/agent_experiment.py) 复算，[原始结果](images/experiment-data.json) 含模型曲线与逐题轨迹。
 - 真实模型依据采用公开评测。LongMemEval 提供信息提取、跨会话推理、时间推理、知识更新和拒答五类能力。Chroma 在其筛选的 306 道题上比较了完整历史与人工筛选证据，供区分历史定位和证据推理的开销。 [LongMemEval](https://github.com/xiaowu0162/LongMemEval) · [Chroma 公开结果](https://www.trychroma.com/research/context-rot#longmemeval)
+
+
+## 最终工程核对
+
+- OpenAI Cookbook 的强制压缩函数返回压缩前后条目数；其引用备忘录由应用作为产物另存。LLMSys 的任务检查点、证据清单和文件恢复约定属于教学设计。 [OpenAI Cookbook](https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction)
+- 上下文逐轮 CSV 分列逻辑输入、缓存前缀、未缓存输入、主模型输出、辅助模型输入和输出。累计量是 Token 处理量。参考模型输出记录单序列、末位置输出头、BF16 KV 与 FP32 GDN 循环状态的口径。Dense 前缀复用假定命中位置存在状态检查点。
+- BSC-Nav Figure 1 的 CC BY-NC-ND 4.0 许可允许按条款非商业分享未改编原图。商业出版或发布改编版前需另核授权。厂商原图的转载权与来源记录分别核对。 [原图](https://www.nature.com/articles/s41467-026-74358-5/figures/1) · [许可](https://creativecommons.org/licenses/by-nc-nd/4.0/)

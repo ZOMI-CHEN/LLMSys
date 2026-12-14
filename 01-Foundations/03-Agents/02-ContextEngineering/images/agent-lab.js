@@ -108,7 +108,6 @@ function contextTrace(turns, delta, window, stable, reuse) {
     const h = turn - 1;
     const cycles = Math.floor(h / window), recent = h % window;
     const checkpoint = h > 0 && recent === 0;
-    const compact = checkpoint ? historyBase + window * delta + summary * (cycles > 1 ? 2 : 1) : 0;
     const logical = [
       historyBase + h * delta,
       historyBase + Math.min(h, window) * delta,
@@ -122,11 +121,12 @@ function contextTrace(turns, delta, window, stable, reuse) {
       const reusable = rewritten[i] ? stable : Math.min(prev?.logical ?? 0, logical[i]);
       const cached = prev ? Math.floor(reusable * reuse / 100) : 0;
       const uncached = logical[i] - cached;
-      const compaction = i === 2 ? compact : 0;
-      // The trace excludes the retrieval encoder and reranker; the compactor is booked separately.
-      const auxiliary = compaction;
-      rows[i].push({turn, logical:logical[i], cached, uncached, compaction, auxiliary,
-        cumulative:(prev?.cumulative ?? 0) + uncached + auxiliary});
+      const generated = 250;
+      const compressNow = i === 2 && checkpoint;
+      const auxiliaryInput = compressNow ? historyBase + window * delta + (cycles > 1 ? summary : 0) : 0;
+      const auxiliaryOutput = compressNow ? summary : 0;
+      const cumulative = (prev?.cumulative ?? 0) + uncached + generated + auxiliaryInput + auxiliaryOutput;
+      rows[i].push({turn, logical:logical[i], cached, uncached, generated, auxiliaryInput, auxiliaryOutput, cumulative});
     }
   }
   return names.map((name, i) => ({name, color:palette[i], rows:rows[i]}));
@@ -152,7 +152,7 @@ function context() {
     slider("hit-before", "对照：原前缀命中率", 0, 100, 5, 90) +
     slider("hit-after", "对照：新前缀命中率", 0, 100, 5, 0) +
     '<label>查看策略<select id="strategy"><option value="0">完整历史</option><option value="1">滑动窗口</option><option value="2" selected>定期压缩</option><option value="3">按需加载</option><option value="4">定期清理工具结果</option></select></label>',
-    "超出 56K 的逻辑输入为理论需求。假设内容相同的前缀按所选比例驻留，改写轮仅复用指定的固定前缀，后续轮次从新的前缀继续。清理模型把旧工具结果换成每轮 250 Token 的占位。摘要输入与输出按冷启动估算，检索和 I/O 未计入。",
+    "超出 56K 的逻辑输入为理论需求。假设内容相同的前缀按所选比例驻留，改写轮仅复用指定的固定前缀，后续轮次从新的前缀继续。清理模型把旧工具结果换成每轮 250 Token 的占位。假设缓存只复用已处理的输入前缀，每轮输出 250 Token。摘要输入和输出单列，检索和 I/O 未计入。累计为 Token 处理量。",
     () => {
       const turns = input("turns"), delta = input("delta", k), window = input("window");
       const stable = input("stable", k), reuse = input("reuse", x=>x+"%");
@@ -164,11 +164,11 @@ function context() {
       const selected = trace[Number(el("strategy").value)];
       const logical = trace.map(s=>makeSeries(s,"logical"));
       logical.push({name:"56K 输入上限",color:palette[6],dashed:true,data:[[1,56000],[turns,56000]]});
-      const selectedSeries = [["逻辑输入","logical"],["新算输入","uncached"],["压缩额外 Token","compaction"]]
+      const selectedSeries = [["逻辑输入","logical"],["未缓存输入","uncached"],["辅助输入","auxiliaryInput"],["辅助输出","auxiliaryOutput"],["主模型生成","generated"]]
         .map(([name,key],i)=>makeSeries({...selected,name,color:palette[i]},key));
-      const columns = ["logical","cached","uncached","compaction","auxiliary","cumulative"];
+      const columns = ["logical","cached","uncached","generated","auxiliaryInput","auxiliaryOutput","cumulative"];
       const csv = [
-        "strategy,turn,logical_input_tokens,cached_prefix_tokens,uncached_input_tokens,compaction_tokens,auxiliary_model_tokens,cumulative_tokens,history_increment,edit_interval,stable_prefix,reuse_percent",
+        "strategy,turn,logical_input_tokens,cached_prefix_tokens,uncached_input_tokens,generated_output_tokens,auxiliary_input_tokens,auxiliary_output_tokens,cumulative_processed_tokens,history_increment,edit_interval,stable_prefix,reuse_percent",
         ...trace.flatMap(s=>s.rows.map(r=>[s.name,r.turn,...columns.map(key=>r[key]),delta,window,stable,reuse].join(","))),
       ].join("\n");
       el("results").innerHTML = "<h2>单轮编辑对照</h2>"
@@ -177,8 +177,8 @@ function context() {
         + "<h2>任务轨迹</h2>" + legend(logical)
         + plot("各策略逻辑输入",logical,{...opts,yFormat:k})
         + legend(selectedSeries) + plot("所选策略的单轮 Token",selectedSeries,{...opts,yFormat:k})
-        + plot("累计新算与辅助调用",trace.map(s=>makeSeries(s,"cumulative")),{...opts,yFormat:m})
-        + table(["策略（末轮）","逻辑","缓存","新算","压缩","辅助总计","任务累计"],trace.map(s=>[s.name,...columns.map(key=>k(s.rows.at(-1)[key]))]))
+        + plot("累计 Token 处理量",trace.map(s=>makeSeries(s,"cumulative")),{...opts,yFormat:m})
+        + table(["策略（末轮）","逻辑输入","缓存前缀","未缓存输入","主输出","辅助输入","辅助输出","累计处理量"],trace.map(s=>[s.name,...columns.map(key=>k(s.rows.at(-1)[key]))]))
         + `<p><a download="agent-context-trace.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent("\ufeff" + csv)}">下载完整逐轮数据（CSV）</a></p>`;
     });
 }
@@ -188,7 +188,7 @@ function models(data) {
     '<label>参考模型<select id="model"><option value="dense">LLMSys-50B Dense</option><option value="moe">LLMSys-500B-A40 MoE</option></select></label>' +
     '<label>命中前缀占输入比例<select id="prefix"><option>0</option><option>50</option><option>90</option></select></label>' +
     '<label>输入 Token<select id="length"></select></label>\n<label>观察范围<select id="range"><option value="full">全窗口</option><option value="short">2Ki 拐点附近</option></select></label>',
-    "复用仓库配置和估算器。Batch=1，BF16 缓存，输出头只算最后一个位置。混合 Dense 的 GDN chunkwise 核未计入，MoE 未计通信。曲线提供算子小计及持有完整工作集的状态容量。",
+    "复用仓库配置和估算器。Batch=1，KV 与索引 Key 为 BF16，GDN 循环状态为 FP32。Dense 前缀命中假定已有同位置的 GDN 检查点。输出头只算最后一个位置。混合 Dense 的 GDN chunkwise 核未计入，MoE 未计通信。曲线提供算子小计及持有完整工作集的状态容量。",
     () => {
       const alias = el("model").value, fraction = el("prefix").value;
       const model = data[alias], samples = model.prefix[fraction];
@@ -205,7 +205,7 @@ function models(data) {
         ({name:`前缀 ${mode}%`, color:palette[i+2], data:values.map(p=>[p.length,p.total/1e12])}));
       const caches = [["主 KV / MLA 潜状态","main_kv_bytes"],["索引 Key","index_key_bytes"],
         ["GDN 循环状态","recurrent_state_bytes"],["短卷积状态","convolution_state_bytes"]]
-        .map(([name,key], i) => ({name, color:palette[i], data:samples.map(p=>[p.length,p[key]/2**30])}));
+        .map(([name,key], i) => ({name, color:palette[i], data:samples.map(p=>[p.length,p[key]/2**20])}));
       const short = el("range").value === "short";
       const rangeEnd = short ? 8192 : 65536;
       const withinRange = series => series.map(item =>
@@ -220,10 +220,10 @@ function models(data) {
       el("results").innerHTML = `<p><strong>${state}</strong></p>` + readouts([
         ["命中 / 新算", fmt(row.cached,0)+" / "+fmt(row.new,0)],
         ["Prefill 算子小计",fmt(row.total/1e12,2)+" TFLOPs"],
-        ["状态驻留",fmt(cache,2)+" GiB"]])
+        ["状态驻留",fmt(cache,2)+" MiB"]])
         + `<div class="panel"><div><h2>前缀命中与 Prefill（TFLOPs）</h2>${plot("不同前缀比例", withinRange(totals), opts)}${legend(totals)}</div>
         <div><h2>当前前缀下的算子分解（TFLOPs）</h2>${plot("算子分解", withinRange(flops), opts)}${legend(flops)}</div></div>
-        <h2 style="font-size:1rem">工作集状态（GiB）</h2>${plot("工作集缓存状态容量", withinRange(caches), opts)}${legend(caches)}`
+        <h2 style="font-size:1rem">工作集状态（MiB）</h2>${plot("工作集缓存状态容量", withinRange(caches), opts)}${legend(caches)}`
         + (pairs.length ? `<h2 style="font-size:1rem">DSA 每个新 Query 的平均配对数</h2>
         ${plot("DSA 每个新 Query 的平均配对数", withinRange(pairs), opts)}${legend(pairs)}` : "");
     });
@@ -262,7 +262,7 @@ function amortize() {
         {name:"先整理再复用",color:palette[1],data:[[0,oneOff],[jobs,oneOff+jobs*(50000-net)]]}
       ];
       const marks = Number.isFinite(threshold) ? [{x:threshold,label:"成本平衡"}] : [];
-      el("results").innerHTML = readouts([["平衡点",Number.isFinite(threshold) ? fmt(threshold,0)+" 次任务" : "无平衡点"],
+      el("results").innerHTML = readouts([["平衡点",Number.isFinite(threshold) ? fmt(threshold,0)+" 次任务" : "无法达到成本平衡"],
         ["当前复用净节省",m(netSaving(jobs,saving,maintenance,oneOff))+" 等效 Token"]]) + legend(series) +
         plot("直接检索与整理后复用的累计成本",series,{xName:"任务次数",xTicks:[[0,"0"],[jobs/2,fmt(jobs/2)],[jobs,fmt(jobs)]],yFormat:m,marks})
         + "<h2>累计净收益（M 等效 Token）</h2><p>横向为复用次数，纵向为单任务节省量。绿色表示净节省，橙色表示净支出。</p>"

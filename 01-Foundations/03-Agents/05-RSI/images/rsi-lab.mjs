@@ -108,9 +108,26 @@ export function decodeTraffic(batch, hbmGBs, fabricGBs, remotePercent) {
     };
 }
 
+export function parentWeight(score, children) {
+    return 1 / ((1 + Math.exp(-10 * (score - 0.5))) * (1 + children));
+}
+
+export function parentProbabilities(score, children) {
+    const weights = [parentWeight(0.30, 1), parentWeight(0.50, 1),
+        parentWeight(score, children), parentWeight(0.90, 1)];
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    return weights.map(weight => weight / total);
+}
+
+export function fixedEvaluation(evaluations, samples, rate) {
+    const candidates = Math.floor(evaluations / samples);
+    const best = selection(samples, candidates, rate);
+    return {candidates, best, error: Math.sqrt(rate * (1 - rate) / samples), bias: best - rate};
+}
+
 export const defaults = {
     start: 10, bins: 12, step: 8, budget: 300, seed: 42, repeats: 24,
     fanout: 3, slots: 2, input: 1024, output: 256, slow: 20,
     samples: 50, candidates: 100, rate: 60,
-    rounds: 20, proposals: 8, tasks: 50, tokens: 4096, rollouts: 1, proposal: 0, batch: 16, hbm: 24000, fabric: 80, remote: 75
+    rounds: 20, proposals: 8, tasks: 50, tokens: 4096, rollouts: 1, proposal: 0, score: 70, children: 2, evaluations: 10000, batch: 16, hbm: 24000, fabric: 80, remote: 75
 };

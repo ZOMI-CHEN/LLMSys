@@ -270,6 +270,11 @@ def simulate(policy, group, rows, budget, events=None, controls=None):
     return verified == len(rows) and not stopped, calls, tools, tokens, cost, elapsed, stopped
 
 
+def cost_per_success(costs, successes):
+    count = sum(successes)
+    return sum(costs) / count if count else None
+
+
 def aggregate():
     datasets = {name: [] for name in TASK_CLASSES}
     for name, rows in cases(SEED, STANDARD_ROUNDS):
@@ -282,8 +287,9 @@ def aggregate():
                     values = [fmean(col) for col in metrics]
                     yield dict(zip(
                         ("task", "policy", "harness", "axis", "budget", "success_rate", "model_calls",
-                         "tool_calls", "lexical_units", "cost_units", "elapsed_ms", "budget_stop_rate"),
-                        (name, label, group, budget.axis, budget.value, *values),
+                         "tool_calls", "lexical_units", "cost_units", "elapsed_ms", "budget_stop_rate",
+                         "cost_per_success"),
+                        (name, label, group, budget.axis, budget.value, *values, cost_per_success(metrics[4], metrics[0])),
                     ))
 
 
@@ -306,6 +312,8 @@ def ffn_per_token(model, top_k=16):
 
 
 def verify():
+    assert cost_per_success([4, 6], [True, False]) == 10
+    assert cost_per_success([4, 6], [False, False]) is None
     assert cache_bytes(32768, "Dense GDN/GQA") / 2**30 == 2.19189453125
     assert cache_bytes(32768, "MoE DSA") / 2**30 == 1.78125
     assert cache_bytes(32768, "MoE DSA · 48 indexes") > cache_bytes(32768, "MoE DSA")
@@ -327,7 +335,7 @@ def main(output):
     (output / "agent-report-trace.json").write_text(json.dumps(trace, ensure_ascii=False, indent=2) + "\n")
     rows = list(aggregate())
     with (output / "agent-budget-sweep.csv").open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -354,9 +362,10 @@ def main(output):
         config = Controls(**{name: name != omitted for name in Controls.__dataclass_fields__})
         metrics = list(zip(*(simulate(PROFILES["NB-expanded"], "D", fields, budget,
                                      controls=config) for fields in medium)))
-        ablations.append(dict(omitted=omitted, success=fmean(metrics[0]), cost=fmean(metrics[4])))
+        ablations.append(dict(omitted=omitted, success=fmean(metrics[0]), cost=fmean(metrics[4]),
+                              cost_per_success=cost_per_success(metrics[4], metrics[0])))
     with (output / "agent-ablation.csv").open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=list(ablations[0]))
+        writer = csv.DictWriter(file, fieldnames=list(ablations[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(ablations)
 

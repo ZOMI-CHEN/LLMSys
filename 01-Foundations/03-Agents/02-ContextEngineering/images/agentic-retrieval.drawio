@@ -1,74 +1,90 @@
 <mxfile host="Electron">
-  <diagram name="agentic-retrieval" id="0">
-    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="480" background="#ffffff" math="1" shadow="0">
+  <diagram name="Agentic Retrieval" id="0">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="720" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=none;fillColor=none;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=left;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" value="Step 1 · 初始任务" vertex="1">
-          <mxGeometry height="32" width="740" x="25" y="16" as="geometry" />
+        <mxCell id="task" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#dfeaf4;strokeColor=#819aaf;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;Task State + Evidence Gap&lt;/b&gt;&lt;br&gt;已知专家总数，缺少共享专家统计口径" vertex="1">
+          <mxGeometry height="85" width="700" x="30" y="25" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="任务目标" vertex="1">
-          <mxGeometry height="46" width="236" x="25" y="54" as="geometry" />
+        <mxCell id="query" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#f2e7cd;strokeColor=#ad9974;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;Query Reformulation&lt;/b&gt;&lt;br&gt;shared expert · active parameters" vertex="1">
+          <mxGeometry height="82" width="440" x="160" y="150" as="geometry" />
         </mxCell>
-        <mxCell id="4" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="已有规格" vertex="1">
-          <mxGeometry height="46" width="236" x="277" y="54" as="geometry" />
+        <mxCell id="search" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#dcece3;strokeColor=#80a394;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;Search&lt;/b&gt;&lt;br&gt;发现候选来源" vertex="1">
+          <mxGeometry height="84" width="220" x="30" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#d6b656;fillColor=#fff2cc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="缺失项" vertex="1">
-          <mxGeometry height="46" width="236" x="529" y="54" as="geometry" />
+        <mxCell id="grep" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#dcece3;strokeColor=#80a394;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;Grep / SQL&lt;/b&gt;&lt;br&gt;定位字段" vertex="1">
+          <mxGeometry height="84" width="220" x="270" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="6" edge="1" parent="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;fontSize=15;">
+        <mxCell id="read" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#dcece3;strokeColor=#80a394;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;Read&lt;/b&gt;&lt;br&gt;读取原始证据" vertex="1">
+          <mxGeometry height="84" width="220" x="510" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="sufficient" parent="1" style="rhombus;html=1;whiteSpace=wrap;arcSize=10;fillColor=#f2e7cd;strokeColor=#ad9974;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;Evidence Sufficiency&lt;/b&gt;&lt;br&gt;证据是否充分？" vertex="1">
+          <mxGeometry height="146" width="380" x="190" y="457" as="geometry" />
+        </mxCell>
+        <mxCell id="done" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#dcece3;strokeColor=#80a394;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;更新证据并停止检索&lt;/b&gt;&lt;br&gt;" vertex="1">
+          <mxGeometry height="52" width="270" x="245" y="645" as="geometry" />
+        </mxCell>
+        <mxCell id="limit" parent="1" style="rounded=1;html=1;whiteSpace=wrap;arcSize=10;fillColor=#dfeaf4;strokeColor=#819aaf;strokeWidth=2;fontColor=#324f63;fontSize=17;spacing=5;" value="&lt;b&gt;预算耗尽&lt;/b&gt;&lt;br&gt;保留未决项" vertex="1">
+          <mxGeometry height="54" width="133" x="18" y="503" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="task" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="query" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="query" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="search" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="395" y="100" as="sourcePoint" />
-            <mxPoint x="395" y="126" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="380" y="270" />
+              <mxPoint x="140" y="270" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="7" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=none;fillColor=none;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=left;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" value="Step 2 · 搜索文档" vertex="1">
-          <mxGeometry height="32" width="740" x="25" y="125" as="geometry" />
-        </mxCell>
-        <mxCell id="8" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="任务目标" vertex="1">
-          <mxGeometry height="46" width="236" x="25" y="163" as="geometry" />
-        </mxCell>
-        <mxCell id="9" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="搜索结果" vertex="1">
-          <mxGeometry height="46" width="236" x="277" y="163" as="geometry" />
-        </mxCell>
-        <mxCell id="10" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="文件路径" vertex="1">
-          <mxGeometry height="46" width="236" x="529" y="163" as="geometry" />
-        </mxCell>
-        <mxCell id="11" edge="1" parent="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;fontSize=15;">
+        <mxCell id="r2" edge="1" parent="1" source="search" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="sufficient" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="395" y="209" as="sourcePoint" />
-            <mxPoint x="395" y="235" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="140" y="425" />
+              <mxPoint x="380" y="425" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="12" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=none;fillColor=none;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=left;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" value="Step 3 · 定位证据" vertex="1">
-          <mxGeometry height="32" width="740" x="25" y="235" as="geometry" />
+        <mxCell id="e3" edge="1" parent="1" source="query" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="grep" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="13" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="任务状态" vertex="1">
-          <mxGeometry height="46" width="236" x="25" y="273" as="geometry" />
+        <mxCell id="r3" edge="1" parent="1" source="grep" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="sufficient" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="14" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="附录原文" vertex="1">
-          <mxGeometry height="46" width="236" x="277" y="273" as="geometry" />
-        </mxCell>
-        <mxCell id="15" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="共享专家" vertex="1">
-          <mxGeometry height="46" width="236" x="529" y="273" as="geometry" />
-        </mxCell>
-        <mxCell id="16" edge="1" parent="1" style="html=1;strokeWidth=1.5;strokeColor=#7991a5;endArrow=block;endSize=8;endFill=1;startArrow=none;startFill=1;fontSize=15;">
+        <mxCell id="e4" edge="1" parent="1" source="query" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="read" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="395" y="319" as="sourcePoint" />
-            <mxPoint x="395" y="345" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="380" y="270" />
+              <mxPoint x="620" y="270" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="17" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=none;fillColor=none;fontColor=#304b61;fontSize=15;fontFamily=Helvetica;align=left;verticalAlign=middle;fontStyle=1;spacingLeft=8;dashed=0;" value="Step 4 · 释放无关上下文" vertex="1">
-          <mxGeometry height="32" width="740" x="25" y="345" as="geometry" />
+        <mxCell id="r4" edge="1" parent="1" source="read" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="sufficient" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="425" />
+              <mxPoint x="380" y="425" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="18" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#6c8ebf;fillColor=#dae8fc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="任务状态" vertex="1">
-          <mxGeometry height="46" width="236" x="25" y="383" as="geometry" />
+        <mxCell id="yes" edge="1" parent="1" source="sufficient" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="done" value="是">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="19" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#82b366;fillColor=#d5e8d4;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="核验结果" vertex="1">
-          <mxGeometry height="46" width="236" x="277" y="383" as="geometry" />
+        <mxCell id="limit-edge" edge="1" parent="1" source="sufficient" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="limit" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="20" parent="1" style="html=1;whiteSpace=wrap;rounded=1;arcSize=12;strokeWidth=2;strokeColor=#d6b656;fillColor=#fff2cc;fontSize=15;fontFamily=Helvetica;align=center;verticalAlign=middle;fontStyle=0;spacingLeft=8;dashed=0;" value="证据引用" vertex="1">
-          <mxGeometry height="46" width="236" x="529" y="383" as="geometry" />
+        <mxCell id="back" edge="1" parent="1" source="sufficient" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.5;strokeColor=#637d92;endArrow=block;endFill=1;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;dashed=1;strokeColor=#a86e54;curved=0;" target="task" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="530" />
+              <mxPoint x="760" y="67" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="back-label" parent="1" style="text;html=1;align=center;fontSize=14;fontColor=#865440;" value="否，仍有预算" vertex="1">
+          <mxGeometry height="25" width="120" x="594" y="503" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

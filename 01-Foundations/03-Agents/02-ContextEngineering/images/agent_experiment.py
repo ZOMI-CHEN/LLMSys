@@ -294,7 +294,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=HERE / "experiment-data.json")
     args = parser.parse_args()
-    report = dict(retrieval=retrieval_report(), memory=memory_report(), models=model_report())
+    report = dict(
+        model_assumptions=dict(batch=1, phase="prefill", logits="last",
+                               kv_dtype="bf16", dense_recurrent_dtype="fp32",
+                               dense_prefix_requires_checkpoint=True),
+        retrieval=retrieval_report(), memory=memory_report(), models=model_report(),
+    )
     args.output.write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n")
     for name, row in report["retrieval"].items():
         print(f'{name:16} recall={row["recall"]:.3f} precision={row["precision"]:.3f} '

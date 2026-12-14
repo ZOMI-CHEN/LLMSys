@@ -140,12 +140,12 @@ LLMSys 的 Dense 与 MoE 参考模型用于按冻结规格做计算成本映射�
 | --- | --- | --- |
 | 从大模型到 Agent | [双分图](images/anthropic-agent-overview.png) · [draw.io 合版源稿](images/anthropic-agent-overview.drawio) · [Anthropic 原文](https://www.anthropic.com/research/building-effective-agents) | 左右对照能力入口与环境反馈 |
 | 工具机制 | [传统 MCP](images/mcp.png) · [按需发现](images/anthropic-tool-search-context.png) · [程序化调用](images/programmatic.png) | 协议端工具清单、请求中的定义和代码执行边界，原文与直链见上表 |
-| 规划与行动 | [并行 Workflow](images/parallel.png) · [ReAct 上](images/react-hotpot.png) · [ReAct 下](images/react-alfworld.png) · [论文 PDF v3 第 2 页图 1](https://arxiv.org/pdf/2210.03629v3#page=2) | 原图拆为 HotpotQA 和 ALFWorld 两个完整面板 |
+| 规划与行动 | [并行 Workflow](images/parallel.png) · [ReAct 子图 a](images/react-hotpot.png) · [ReAct 子图 b](images/react-alfworld.png) · [论文 PDF v3 第 2 页图 1](https://arxiv.org/pdf/2210.03629v3#page=2) | HotpotQA 和 ALFWorld 两个完整面板共用一个正文图号 |
 | 依赖图 | [LLMCompiler](images/llmcompiler.png) · [v3 第 4 页图 2](https://arxiv.org/pdf/2312.04511v3#page=4) | 结果替换占位符后解锁下游调用 |
-| 多候选搜索 | [教学拓扑](images/search-topologies.png) · [draw.io 重绘源稿](images/search-topologies.drawio) · [ToT](images/tot.png) · [v2 第 2 页图 1](https://arxiv.org/pdf/2305.10601v2#page=2) · [LATS](images/lats.png) · [v2 第 3 页图 2](https://arxiv.org/pdf/2310.04406v2#page=3) | 中间状态评价、环境观测与价值回传 |
+| 多候选搜索 | [教学拓扑](images/search-topologies.png) · [draw.io 重绘源稿](images/search-topologies.drawio) · [ToT 原文 v2 第 2 页图 1](https://arxiv.org/pdf/2305.10601v2#page=2) · [LATS](images/lats.png) · [v2 第 3 页图 2](https://arxiv.org/pdf/2310.04406v2#page=3) | 中间状态评价、环境观测与价值回传 |
 | 验证与生成 | [Evaluator–Optimizer](images/evaluator.png) · [Gemini Computer Use](images/gemini.webp) · [多模态生成](images/multimodal-generation.drawio) | 评价改变下一步行动；浏览器返回新观测；生成失败局部重做 |
 | 异构执行 | [AgentSysBench](images/agentsysbench.png) · [v1 第 6 页图 4](https://arxiv.org/pdf/2608.15127v1#page=6) · [本地实测时间轴](images/decision-curves.html#trace) | 分别读取研究中的组件占比和本地事件的微秒计时 |
 | 解析计算 | [Context](images/decision-curves.html#context) · [工具定义](images/decision-curves.html#tools) · [并行度](images/decision-curves.html#dag) · [候选覆盖](images/decision-curves.html#search) · [搜索宽度](images/decision-curves.html#width) · [重试](images/decision-curves.html#reliability) | 参数与假设在对应小节给出 |
 | 控制策略仿真 | [通过率–成本前沿](images/decision-curves.html#pareto) · [独立模块消融](images/agent-ablation.csv) · [仿真脚本](images/agent-lab.py) | 种子 410、720 个配对任务；消融固定在 240 个中等任务与 12 次调用预算 |
 
-五幅论文图由指定版本 PDF 按 360 DPI 裁出，图内保留原标注。ToT v2 标注 CC BY 4.0；LATS v2、LLMCompiler v3 与 AgentSysBench v1 页面标注 arXiv 非独占分发许可。厂商图按官方资源保留署名。正式出版的第三方图使用权限仍需按出版方式核对。[ToT 版本与许可](https://arxiv.org/html/2305.10601) · [LATS 版本](https://arxiv.org/html/2310.04406v2) · [LLMCompiler 版本](https://arxiv.org/html/2312.04511v3) · [AgentSysBench 版本](https://arxiv.org/html/2608.15127)
+正文所用的论文图由指定版本 PDF 按 360 DPI 裁出，图内保留原标注。ToT v2 标注 CC BY 4.0；LATS v2、LLMCompiler v3 与 AgentSysBench v1 页面标注 arXiv 非独占分发许可。厂商图按官方资源保留署名。正式出版的第三方图使用权限仍需按出版方式核对。[ToT 版本与许可](https://arxiv.org/html/2305.10601) · [LATS 版本](https://arxiv.org/html/2310.04406v2) · [LLMCompiler 版本](https://arxiv.org/html/2312.04511v3) · [AgentSysBench 版本](https://arxiv.org/html/2608.15127)

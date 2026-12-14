@@ -409,11 +409,11 @@ Research - AI at Meta+1
 
 
 
-![DGM 与 Hyperagents](images/rsi-hyperagents.png)
+![Hyperagents 的可编辑边界](images/hyperagents-boundary.png)
 
-[可编辑 draw.io 源图](images/rsi-hyperagents.drawio)
+[可编辑 draw.io 源图](images/hyperagents-boundary.drawio)
 
-图 4.6-10：DGM 与 Hyperagents 的关键技术区别。此图突出元层可修改表示，并非完整论文架构。
+教学示意图依据作者提供的边界图重绘，保留外部控制、元 Agent 自修改与任务 Agent 改写三条关系。论文原始架构见下文来源清单。
 
 正文一定要讲清楚两个能力指标：
 
@@ -1073,18 +1073,18 @@ LLMSys-500B-A40 MoE
 | 研究与版本 | 原始图源、证据定位 | 许可与使用方式 |
 |---|---|---|
 | [TextGrad v1](https://arxiv.org/abs/2406.07496v1) | [Fig. 1](https://arxiv.org/html/2406.07496v1/figure_1.png)，[官方实现](https://github.com/zou-group/textgrad) | CC BY 4.0，正文使用原图 |
-| [GEPA v2](https://arxiv.org/abs/2507.19457v2) | [Fig. 3](https://arxiv.org/html/2507.19457v2/FullGepa.png)，Fig. 1 [HotpotQA](https://arxiv.org/html/2507.19457v2/HotpotQABench_qwen3-8b_True_rollout_vs_score.svg)、[IFBench](https://arxiv.org/html/2507.19457v2/IFBench_qwen3-8b_True_rollout_vs_score.svg)，Fig. 2 与附录 D/G/K，[Artifact](https://github.com/gepa-ai/gepa-artifact) | arXiv 非独占分发许可，正文链接到原图 |
-| [AlphaEvolve 官方文章](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | [官方架构图](https://lh3.googleusercontent.com/mUd0dQneyWkX6ohzKGk0dE4-vJaSgvgYGPFjWC2krhVWILtIiMFkSxz8OWA3ug17ZzUd61rKPuHFWafiuVJ2j9IVFzHSlklrd5ykNk3t_AZno9gXBfU=w1440)，48 次复数标量乘法及 Gemini Kernel 加速案例 | 官方图复用授权待核验，正文使用直链 |
-| [Dream-RSI v2](https://arxiv.org/abs/2609.14858v2) | [Fig. 1](https://arxiv.org/html/2609.14858v2/Dream-RSI-latest.png)，[Fig. 2](https://arxiv.org/html/2609.14858v2/HRS-latest.png)，[项目主页](https://dream-rsi.com/) | arXiv 非独占分发许可，正文链接到原图 |
-| [AFlow v4](https://arxiv.org/abs/2410.10762v4) | [Fig. 2](https://arxiv.org/html/2410.10762v4/FORMULATION.png)，[Fig. 6](https://arxiv.org/html/2410.10762v4/case_study.png)，§3 与附录 A.6/C | arXiv 非独占分发许可，正文链接到原图 |
+| [GEPA v2](https://arxiv.org/abs/2507.19457v2) | [Fig. 3](https://arxiv.org/html/2507.19457v2/FullGepa.png)，Fig. 1 [HotpotQA](https://arxiv.org/html/2507.19457v2/HotpotQABench_qwen3-8b_True_rollout_vs_score.svg)、[IFBench](https://arxiv.org/html/2507.19457v2/IFBench_qwen3-8b_True_rollout_vs_score.svg)，Fig. 2 与附录 D/G/K，[Artifact](https://github.com/gepa-ai/gepa-artifact) | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
+| [AlphaEvolve 官方文章](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | [官方架构图](https://lh3.googleusercontent.com/mUd0dQneyWkX6ohzKGk0dE4-vJaSgvgYGPFjWC2krhVWILtIiMFkSxz8OWA3ug17ZzUd61rKPuHFWafiuVJ2j9IVFzHSlklrd5ykNk3t_AZno9gXBfU=w1440)，48 次复数标量乘法及 Gemini Kernel 加速案例 | 官方图独立再分发许可未核验，正文从 DeepMind 图源直接嵌入，仓库不存放副本 |
+| [Dream-RSI v2](https://arxiv.org/abs/2609.14858v2) | [Fig. 1](https://arxiv.org/html/2609.14858v2/Dream-RSI-latest.png)，[Fig. 2](https://arxiv.org/html/2609.14858v2/HRS-latest.png)，[项目主页](https://dream-rsi.com/) | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
+| [AFlow v4](https://arxiv.org/abs/2410.10762v4) | [Fig. 2](https://arxiv.org/html/2410.10762v4/FORMULATION.png)，[Fig. 6](https://arxiv.org/html/2410.10762v4/case_study.png)，§3 与附录 A.6/C | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
 | [Meta-Harness v1](https://arxiv.org/abs/2603.28052v1) | [论文 Fig. 2](https://arxiv.org/html/2603.28052v1/autoharness_v3.png)，[官方 WebP](https://yoonholee.com/meta-harness/static/images/method.webp)，[早期 Demo 数据](https://yoonholee.com/meta-harness/static/data/evo.js)，[最终实验 Artifact](https://github.com/stanford-iris-lab/meta-harness-tbench2-artifact) | 论文 CC BY 4.0，正文采用论文版原图。19 任务 Demo 与最终全量实验分别引用 |
 | [DGM v3](https://arxiv.org/abs/2505.22954v3) | [Fig. 1](https://arxiv.org/html/2505.22954v3/conceptual.png)，Fig. 3 [Archive](https://arxiv.org/html/2505.22954v3/dgm_archive.png)、[进程](https://arxiv.org/html/2505.22954v3/dgm_progress.png)，[Sakana AI 官方动画](https://sakana.ai/assets/dgm/dgm-animation.gif) | 论文 CC BY 4.0，正文使用 [draw.io 组合图源](images/dgm-results.drawio) 和 [导出图](images/dgm-results.png)，源图中的两个面板纵向排列。官方动画独立许可待核验，正文链接 |
 | [Hyperagents v2](https://arxiv.org/abs/2603.19461v2) | [Fig. 1](https://arxiv.org/pdf/2603.19461v2#page=4)，[Table 4](https://arxiv.org/pdf/2603.19461v2#page=39)，[官方源码](https://github.com/facebookresearch/HyperAgents) | CC BY 4.0，从 PDF 第 4 页裁出原图，保留两个面板 |
 | [SEAL v2](https://arxiv.org/abs/2506.10943v2) | [论文 Fig. 1](https://arxiv.org/html/2506.10943v2/main_fig.svg)，[MIT 作者主页](https://jyopari.github.io/posts/seal) | 论文 CC BY 4.0，使用论文矢量图 |
-| [RSI-Env v1](https://arxiv.org/abs/2611.01736v1) | [Fig. 1](https://arxiv.org/html/2611.01736v1/framework.svg)，分离沙箱研究环境与 Host Controller | arXiv 非独占分发许可，正文链接到原图 |
+| [RSI-Env v1](https://arxiv.org/abs/2611.01736v1) | [Fig. 1](https://arxiv.org/html/2611.01736v1/framework.svg)，分离沙箱研究环境与 Host Controller | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入原图，仓库不存放副本 |
 | [CoEvo-RSI（2026-10）v1](https://arxiv.org/abs/2610.25078v1) | [§3.1 TIMR、Fig. 8](https://arxiv.org/html/2610.25078v1)，接口违例计数 | CC BY 4.0，本节引用方法 |
 | [CoEvo-RSI（2026-12）v1](https://arxiv.org/abs/2612.06756v1) | [Fig. 1](https://arxiv.org/html/2612.06756v1/fig_main.svg)、[Fig. 2](https://arxiv.org/html/2612.06756v1/fig_compat.png)、附录 N/O；40 轮留出曲线与 Terminal-Bench 2 兼容矩阵 | CC BY 4.0，使用两张原图。第 0/13 轮交互项为 3.6 个百分点 |
-| [RRSI v3](https://arxiv.org/abs/2609.24972v3) | [Fig. 2](https://arxiv.org/html/2609.24972v3/pipeline.png)、[Fig. 3](https://arxiv.org/html/2609.24972v3/main_results.svg)、Table 2 与附录 D | arXiv 非独占分发许可，正文链接到原图，引用实际消融数据 |
+| [RRSI v3](https://arxiv.org/abs/2609.24972v3) | [Fig. 2](https://arxiv.org/html/2609.24972v3/pipeline.png)、[Fig. 3](https://arxiv.org/html/2609.24972v3/main_results.svg)、Table 2 与附录 D | arXiv 非独占分发许可，正文从 arXiv 图源直接嵌入 Figure 2，仓库不存放副本；真实 Table 2 消融数据用表格呈现 |
 
 CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。保留的作者图为开篇知识地图、任务执行与搜索的统一闭环、工作流结构变化，旧版图源仍在 images 中供查阅。
 
@@ -1101,3 +1101,11 @@ CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/b
 | 5 | 2247489294 |
 | 6 | 2652734902 |
 | 7 | 2247720064 |
+
+### 终审新增图表与可复现算例
+
+- GEPA v2 Figure 1 两个实验面板在同一张 [draw.io 画布](images/gepa-budget.drawio) 上纵向组合，正文嵌入 [SVG 导出](images/gepa-budget.svg)。两个面板仍从 arXiv 原址加载，Figure 3 放在算法步骤前。P1–P4 散点按正文教学数据计算，图源为 [rsi-figures.py](images/rsi-figures.py)。
+- Hyperagents v2 Table 4 五次运行的 Improvement@50 实验取中位数，按原表指标重绘，未换算为百分比。复用 [rsi-figures.py](images/rsi-figures.py)。
+- [AlphaEvolve 技术报告 §3.3.2](https://arxiv.org/html/2506.13131#S3.SS3.SSS2) 报告多个 Kernel 的平均加速 23% 和端到端训练耗时减少 1%。Amdahl 公式在正文仅用于说明局部加速与端到端收益的关系。
+- [Grounded RSI v2](https://arxiv.org/abs/2611.39595v2) 的 [Figure 1](https://arxiv.org/html/2611.39595v2/teaser.png) 对比同一留出仿真任务，预算为 14 次 LLM 请求。arXiv 非独占分发许可，正文从原始地址嵌入，仓库不存副本。
+- [DGM 父本采样](images/rsi-lab.html?panel=dgm) 根据 v3 附录 C.2 计算，候选数据为教学设定。[固定评价预算](images/rsi-lab.html?panel=fixed) 用二项尾和给出最高值与选择偏差。[Decode 流量](images/rsi-lab.html?panel=decode) 单独作为扩展实验保留。
