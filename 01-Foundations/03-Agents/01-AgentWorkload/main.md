@@ -194,7 +194,7 @@ Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量�
 
 @fig-agent-tools 顶端两条路径分别加载作业方法和工具定义。沿橙色分支向下，左侧逐次验证和分发工具调用，右侧在代码中聚合或过滤结果。
 
-![技能与工具定义从两个入口进入上下文；模型可直接提出调用，也可交由代码执行与过滤。根据作者提供的运行关系图整理。](images/agent-tool-capabilities.png){#fig-agent-tools}
+![技能与工具定义从两个入口进入上下文；模型可直接提出调用，也可交由代码执行与过滤。根据作者提供的运行关系图整理。](images/agent-tool-capabilities.png){#fig-agent-tools width="75%"}
 
 ## 任务规划与动态重规划
 
@@ -212,7 +212,7 @@ Anthropic 用一个 200K Context 的案例 [[8]](#ref-8) 说明开销。全量�
 
 如 @fig-agent-parallel 所示，多条模型分支可同时读取输入，末端聚合器汇合各分支输出。汇合点必须等待它需要的结果。
 
-![固定 Workflow 的并行分支与汇总节点。Anthropic [[1]](#ref-1) 原图。](images/parallel.png){#fig-agent-parallel}
+![固定 Workflow 的并行分支与汇总节点。Anthropic [[1]](#ref-1) 原图。](images/parallel.png){#fig-agent-parallel width="75%"}
 
 ReAct [[11]](#ref-11) 把推理、行动与观测交替写入轨迹。沿 HotpotQA 右栏读，检索 Apple Remote 后，模型得知它原先用于控制 Front Row。直接搜索 Front Row 没找到精确条目，但返回了 Front Row (software)。第三次搜索沿这个线索找到另一种控制方式，即键盘功能键。观察值改变了检索词。ALFWorld 将同样的循环用于物体操作，系统还要跟踪手上持有什么、已经到达哪里。
 
@@ -333,7 +333,7 @@ Reflection 把失败和可能原因整理为下一轮的提示。Verification �
 
 评价决定下一步是返工还是交付，分别对应 @fig-agent-evaluator 的反馈回路和出口。
 
-![生成器根据评价继续修改；满足条件的输出直接交付。Anthropic [[1]](#ref-1) 的 Evaluator–Optimizer 原图。](images/evaluator.png){#fig-agent-evaluator}
+![生成器根据评价继续修改；满足条件的输出直接交付。Anthropic [[1]](#ref-1) 的 Evaluator–Optimizer 原图。](images/evaluator.png){#fig-agent-evaluator width="75%"}
 
 ### Recovery 与 Termination
 
@@ -383,7 +383,7 @@ Anthropic 在长周期开发中观察到 [[19]](#ref-19)，Sonnet 4.5 有时会�
 
 视频与音频可以并行生成，但关键帧评价必须等待对应镜头生成。@fig-agent-generation 的左支由 Video DiT 向 VLM 传递关键帧，右支将音轨交给检查程序。同步校验汇合两侧结果，未通过时把问题定位交回决策模型，只重新生成受影响的镜头或音轨。
 
-![多模态生成中的选择、执行与评价。按作者提供的示意重绘，各生成分支由任务依赖决定。](images/multimodal-generation.png){#fig-agent-generation}
+![多模态生成中的选择、执行与评价。各生成分支由任务依赖决定。](images/multimodal-generation.png){#fig-agent-generation width="75%"}
 
 如果旁白比镜头长两秒，先调整语速或重新生成这一句，视频可以复用。如果关键帧中的对象与脚本冲突，就仅重做对应的镜头，再重新评价成片。一次看似简单的“修改”由此可能触发一轮语言推理、若干次视觉编码，或一整段扩散去噪。
 

@@ -503,7 +503,7 @@ BF16 模型权重存储
 | Reasoning RL 相关章节 | Cold-start 与推理轨迹监督 | 奖励、采样、策略优化         |
 | Agentic RL 相关章节   | Agent 行为监督         | 在线环境探索与强化学习        |
 | 知识蒸馏相关章节          | 教师生成的监督数据          | KL、Logit 蒸馏、OPD    |
-| [5.3 合成与蒸馏](../../04-Data/03-DataDistillation/reference.md)    | 数据格式和监督目标          | 数据生成、清洗、配比、质量评价    |
+| [5.3 数据合成与蒸馏](../../04-Data/03-DataDistillation/reference.md)    | 数据格式和监督目标          | 数据生成、清洗、配比、质量评价    |
 | 13.1 后训练系统架构      | 基础训练资源分析           | 分布式训练与后训练系统实现      |
 
 使用教师模型生成的文本进行 SFT 与使用教师概率分布进行蒸馏，存在联系，但并不是完全相同的学习目标。
@@ -537,7 +537,7 @@ BF16 模型权重存储
 
 - 3.1 后训练与学习范式
 - 3.3 参数高效微调
-- [5.3 合成与蒸馏](../../04-Data/03-DataDistillation/reference.md)
+- [5.3 数据合成与蒸馏](../../04-Data/03-DataDistillation/reference.md)
 - 13.1 后训练系统架构
 
 ### 写作约束
@@ -607,7 +607,7 @@ BF16 模型权重存储
 
 - **同一资料的原文链接** [huggingface.co/docs/trl/sft_trainer](<https://huggingface.co/docs/trl/sft_trainer>) — 对应原文「写作与资料说明」中的相关机制或论述。
 
-- **内部资料** [5.3 合成与蒸馏](../../04-Data/03-DataDistillation/reference.md) — 原文对应：数据格式和监督目标；数据生成、清洗、配比、质量评价。
+- **内部资料** [5.3 数据合成与蒸馏](../../04-Data/03-DataDistillation/reference.md) — 原文对应：数据格式和监督目标；数据生成、清洗、配比、质量评价。
 
 - **核对说明** [资料核对与适用边界](#目录大纲) — Reference 阶段建议优先选择经典论文、官方模型技术报告和训练框架实现，而不是大量第三方解读文章。 后续 Reference 阶段还需要进一步检索 2026 年的 Agent Trajectory SFT 和最新开源模型技术报告，确认具体的训练流程、数据规模及训练目标。当前 PLAN 不对尚未充分核实的最新模型训练配方作具体假设。 Reference 阶段补充检索最新 Agent Trajectory SFT、推理监督学习及开源模型后训练技术报告，优先选择具有公开训练配方和可验证实验结果的资料。
 

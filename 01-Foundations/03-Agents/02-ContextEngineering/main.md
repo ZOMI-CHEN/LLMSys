@@ -33,7 +33,7 @@ OpenAI Agents SDK 的证据审查示例 [[2]](#ref-2) 用 Sandbox Agent 的 `Com
 
 映射到规格核验时，@fig-agent-workspace 四个分区各自拥有不同的生命周期。任务状态记录“做到了哪一步”，证据清单记录“事实从哪里来”，长期记忆记录“今后可能复用什么”，交付物保存“已经对用户给出的结果”。下面的 `workspace/` 是 LLMSys 的应用层教学设计。应用需要显式写入 `task_state.json`，并自行约定如何从检查点恢复。SDK 的会话压缩只负责缩短后续推理所需的上下文。
 
-![LLMSys 证据核验工作空间。根据 OpenAI Cookbook 的实现抽象，保留 Evidence、Task State、Memory 与 Artifacts 的独立角色。](images/agent-workspace.png){#fig-agent-workspace width="88%"}
+![LLMSys 证据核验工作空间。根据 OpenAI Cookbook 的实现抽象，保留 Evidence、Task State、Memory 与 Artifacts 的独立角色。](images/agent-workspace.png){#fig-agent-workspace width="75%"}
 
 ```json
 workspace/
@@ -125,7 +125,7 @@ Claude Code 的文件工具 [[6]](#ref-6) 提供了现成例子。先用 `Glob` 
 
 假设摘要只给出专家总数，任务还要核验 Orion v2 的共享专家数。@fig-agent-agentic-retrieval 比较三条检索路径。固定 RAG 依预设流程检索一次，预设多跳按既定结构先识别模型，再查参数表。Agentic Retrieval 读到摘要没有覆盖字段，才决定沿版本和章节改查，并在回读后判断是否继续。
 
-![同一证据缺口下的固定 RAG、预设多跳和 Agentic Retrieval。每一路标出了下一跳的决定方。](images/retrieval-path-comparison.png){#fig-agent-agentic-retrieval}
+![同一证据缺口下的固定 RAG、预设多跳和 Agentic Retrieval。每一路标出了下一跳的决定方。](images/retrieval-path-comparison.png){#fig-agent-agentic-retrieval width="75%"}
 
 如果已有页码，可以直接用 `Read` 读取该页并核对表头。缺少版本或页码时，任务状态继续保留证据缺口，直到找到可定位的原文或用完检索预算。
 
@@ -234,7 +234,7 @@ $U$ 描述对任务缺口的覆盖，$R$ 描述冗余、过期或冲突，$\lamb
 
 MemGPT [[11]](#ref-11) 把固定的 Main Context 与外部 Recall Storage、Archival Storage 分开。@fig-agent-memgpt 中，Main Context 包括系统指令、可更新工作上下文和 FIFO，模型输出交给函数执行器。需要更久的历史时，函数访问外部存储并把结果送回上下文。
 
-![MemGPT 的分层上下文管理结构。Packer 等 [[11]](#ref-11)，Figure 3，CC BY 4.0。](images/memgpt-system.svg){#fig-agent-memgpt width="97%"}
+![MemGPT 的分层上下文管理结构。Packer 等 [[11]](#ref-11)，Figure 3，CC BY 4.0。](images/memgpt-system.png){#fig-agent-memgpt width="97%"}
 
 工具循环里，最先膨胀的往往是结果正文。Anthropic Cookbook 的一次文档任务 [[12]](#ref-12) 中，文件读取结果约占基线峰值的 96.3%。基线第 5 轮完成，峰值为 335,279 token。启用 Tool Result Clearing 的运行第 7 轮完成，峰值为 173,137 token。这组记录说明清理可以降低峰值，也可能改变后续调用数量。
 
@@ -267,7 +267,7 @@ MemGPT [[11]](#ref-11) 把固定的 Main Context 与外部 Recall Storage、Arch
 
 从轻量索引得到文档指针后，子任务先加载当前工作集。只有在字段需要核验时，才沿指针打开原文。
 
-![从常驻元数据到子任务工作集，再到按需访问原文。](images/progressive-context.png)
+![从常驻元数据到子任务工作集，再到按需访问原文。](images/progressive-context.png){width="75%"}
 
 命中文档时可以只记录路径。原文只有在读取并选入请求后才进入模型上下文。
 :::
@@ -355,7 +355,7 @@ Session A 遇到口径差异并核对附录后，把原文位置与待办记入�
 
 若入口索引曾写着“报告默认英文”，这一句也要改为短引用 `[报告语言](preferences.md) · 按内部、对外区分`。Session B 启动时先得到主题名和适用范围，制作内部报告时再读取 `preferences.md`。如果发现某条偏好的来源被误解，可以按事件标识回查用户原话，增量修正主题，并重建依赖它的摘要。@fig-agent-memory-file-lifecycle 展开了入口、主题文件和第二次会话之间的关系。
 
-![按 Claude Code 文件式记忆机制构造的跨会话案例。写入阶段更新主题文件和入口索引，新会话按需读取主题。](images/memory-file-lifecycle.png){#fig-agent-memory-file-lifecycle width="92%"}
+![按 Claude Code 文件式记忆机制构造的跨会话案例。写入阶段更新主题文件和入口索引，新会话按需读取主题。](images/memory-file-lifecycle.png){#fig-agent-memory-file-lifecycle width="75%"}
 
 ### Dreaming 与跨会话记忆巩固
 
@@ -375,11 +375,11 @@ Zep 的时序知识图谱 [[16]](#ref-16) 将互动事件、实体和事实关�
 
 Graphiti 项目示例 @fig-agent-graphiti 用 MENTIONS 边连接播客记录与相关实体，实体之间另有 WORKS_FOR、WORKED_FOR 等事实边。有效区间与记录时间由事实边的数据承载。
 
-![Graphiti 项目中的来源事件、实体与事实边。](images/graphiti-project.svg){#fig-agent-graphiti width="58%"}
+![Graphiti 项目中的来源事件、实体与事实边。](images/graphiti-project.png){#fig-agent-graphiti width="58%"}
 
 @fig-agent-temporal-memory 跟踪同一偏好如何演变。$t_0$ 起原全局偏好为英文，到 $t_1$ 关闭该区间，拆分成内部报告用中文、外部报告用英文。$t_2$ 的日文例外只作用于本任务，结束即失效。若直接覆盖全局字段，历史回放和外部报告都会取错值。
 
-![偏好更正后的版本、有效区间和作用域变化。底行的临时例外随任务结束而失效。](images/temporal-memory.png){#fig-agent-temporal-memory width="89%"}
+![偏好更正后的版本、有效区间和作用域变化。底行的临时例外随任务结束而失效。](images/temporal-memory.png){#fig-agent-temporal-memory width="75%"}
 
 新增事实写新边，世界状态变化关闭旧区间，历史更正保留原版本与更正来源，单次例外写入任务状态。对删除请求，过期标记只改变召回，完整删除还涉及事件原文、索引、副本以及可追溯到该条目的派生摘要。时序图使依赖可追踪，也带来边更新、索引一致性和历史查询的维护成本。
 

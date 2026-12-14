@@ -1,0 +1,85 @@
+<mxfile host="Electron">
+  <diagram id="fig-12" name="同构与异构 Agent">
+    <mxGraphModel grid="1" math="1" page="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" value="可编辑结构" />
+        <mxCell id="s" value="Task Coordinator" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
+          <mxGeometry x="225" y="10" width="230" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="sout" value="共享任务状态 · 局部产物 · 汇总" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
+          <mxGeometry x="50" y="150" width="580" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sw0" value="Planner&lt;br&gt;50B Dense" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="50" y="80" width="176" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="sw1" value="Executor&lt;br&gt;50B Dense" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="251" y="80" width="176" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="sw2" value="Critic&lt;br&gt;50B Dense" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="452" y="80" width="176" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" source="s" target="sw0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" source="sw0" target="sout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" source="s" target="sw1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" source="sw1" target="sout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="" source="s" target="sw2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" source="sw2" target="sout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a" value="500B-A40 Coordinator" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
+          <mxGeometry x="225" y="220" width="230" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="aout" value="共享任务状态 · 局部产物 · 汇总" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
+          <mxGeometry x="50" y="360" width="580" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="aw0" value="推理&lt;br&gt;50B Dense" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="50" y="290" width="126" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="aw1" value="视觉&lt;br&gt;VLM" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="201" y="290" width="126" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="aw2" value="生成&lt;br&gt;Diffusion" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="352" y="290" width="126" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="aw3" value="预测&lt;br&gt;World Model" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="503" y="290" width="126" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="" source="a" target="aw0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="" source="aw0" target="aout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" value="" source="a" target="aw1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" value="" source="aw1" target="aout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" value="" source="a" target="aw2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" value="" source="aw2" target="aout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" value="" source="a" target="aw3" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e26" value="" source="aw3" target="aout" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

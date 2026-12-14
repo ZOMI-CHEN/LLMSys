@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="mix-methods">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12" y="15" width="800" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="01" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=21;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="22" y="15" width="55" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="静态数据配比&lt;br&gt;人工设定数据域权重" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="87" y="15" width="350" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="固定权重采样" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="530" y="15" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12" y="103" width="800" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="02" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=21;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="22" y="103" width="55" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="损失驱动配比&lt;br&gt;代理模型估计各数据域学习难度" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="87" y="103" width="350" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="DoReMi" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="530" y="103" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" edge="1" source="2" target="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12" y="191" width="800" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="03" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=21;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="22" y="191" width="55" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="预测驱动配比&lt;br&gt;小规模实验拟合配比与性能关系" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="87" y="191" width="350" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="RegMix / Mixing Laws" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="530" y="191" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" edge="1" source="6" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12" y="279" width="800" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="04" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=21;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="22" y="279" width="55" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="动态数据配比&lt;br&gt;根据训练状态在线调整数据分布" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="87" y="279" width="350" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="Adaptive Mixing" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="530" y="279" width="270" height="69" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" edge="1" source="11" target="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

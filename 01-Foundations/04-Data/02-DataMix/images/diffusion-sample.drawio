@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="diffusion-sample">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="图像与 Caption&lt;br&gt;离线数据资产" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12.0" y="8" width="258.6666666666667" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="VAE Encoding&lt;br&gt;图像 Latent" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="282.6666666666667" y="8" width="258.6666666666667" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="随机采样噪声&lt;br&gt;Timestep + Noise" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="553.3333333333334" y="8" width="258.6666666666667" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" edge="1" source="2" target="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="构造实际训练样本&lt;br&gt;Noisy Latent + Condition + Target" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="175.0" y="115" width="466.0" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" edge="1" source="3" target="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" edge="1" source="4" target="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="DiT / Diffusion Model Training" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="175.0" y="202" width="466.0" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" edge="1" source="6" target="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

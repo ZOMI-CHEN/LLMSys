@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="midtraining-bridge">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12" y="10" width="248" height="177" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Pre-training" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=18;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="12" y="12" width="248" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="通用代码语料" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="24" y="56" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="单文档知识" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="24" y="96" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="基础语言建模" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="24" y="136" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="295" y="10" width="248" height="177" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="Mid-training" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=18;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="295" y="12" width="248" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" edge="1" source="2" target="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="Repository Context" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="307" y="56" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="跨文件依赖" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="307" y="96" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="工具与轨迹先验" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="307" y="136" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="578" y="10" width="248" height="177" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="Agent RL" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=18;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="578" y="12" width="248" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" edge="1" source="7" target="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="真实任务" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="590" y="56" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="多步环境交互" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="590" y="96" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="可执行奖励" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="590" y="136" width="224" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="从学习代码分布，到学习上下文依赖，再到任务决策" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="105.0" y="226" width="620.0" height="52" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

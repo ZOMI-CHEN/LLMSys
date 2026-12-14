@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="agent-mask">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Agent Trajectory" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=19;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="10" y="0" width="804" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="System" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12.0" y="36" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="User" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="147.33333333333331" y="36" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="Reasoning" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="282.66666666666663" y="36" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="Tool Call" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="417.99999999999994" y="36" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Tool Result" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="553.3333333333333" y="36" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="Final Answer" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="688.6666666666665" y="36" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="Action / Loss Mask" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=19;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="10" y="109" width="804" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12.0" y="145" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="147.33333333333331" y="145" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="282.66666666666663" y="145" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="417.99999999999994" y="145" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="553.3333333333333" y="145" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="688.6666666666665" y="145" width="123.33333333333333" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="图例" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=19;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="10" y="218" width="804" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="环境与上下文 Token" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="12.0" y="254" width="394.0" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="模型生成、参与监督的 Token" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="418.0" y="254" width="394.0" height="52" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -157,13 +157,13 @@
 
 ## 建立端到端的数据与训练流程
 
-![跨阶段数据配比、动态调度与训练喂入](images/main.png)
+![跨阶段数据配比、动态调度与训练喂入](images/cross-stage-controls.png)
 
 建议全文开篇就提供一张全局架构图，将 5.1 的数据管道、第三章的学习范式以及本节的训练数据组织完整串起来。
 
 图 5.2-1：数据管道、训练数据与模型训练生命周期的统一技术框架。这里以推理与 Agent 大模型为Backbone，不代表所有模型必须依次执行全部训练阶段；Diffusion 和世界模型可采用不同的学习目标及训练分支。
 
-![数据管道、训练数据与训练生命周期](images/ScreenShot_2026-12-06_121521_886@2x.png)
+![数据管道、训练数据与训练生命周期](images/training-lifecycle.png)
 
 这张图应该成为整篇文章的总纲。
 
@@ -177,9 +177,9 @@
 
 ## 训练数据生命周期
 
-![训练数据在大模型系统中的位置](images/ScreenShot_2026-12-06_121008_881@2x.png)
+![训练数据在大模型系统中的位置](images/data-position.png)
 
-![不同训练数据的监督信息](images/ScreenShot_2026-12-06_121257_190@2x.png)
+![不同训练数据的监督信息](images/supervision-types.png)
 
 **写作目标：建立全文统一的技术认知，解释数据管道的输出如何成为模型训练的输入。**
 
@@ -199,7 +199,7 @@
 
 图 5.2-2：以代码仓库为例，展示一份数据资产在整个训练生命周期中的转换。
 
-![同一代码仓库数据在各训练阶段的转换](images/ScreenShot_2026-12-06_121534_148@2x.png)
+![同一代码仓库数据在各训练阶段的转换](images/repository-lifecycle.png)
 
 这就是建议全文采用的贯穿案例之一。
 
@@ -247,7 +247,7 @@
 
 图 5.2-3：不同预训练数据组织粒度及其上下文结构。
 
-![文档级、仓库级和交错多模态组织](images/ScreenShot_2026-12-06_121543_918@2x.png)
+![文档级、仓库级和交错多模态组织](images/corpus-context.png)
 
 这里要讲清楚，数据的组织粒度会影响模型能够学习到什么。
 
@@ -259,7 +259,7 @@
 - Repository-level Data。
 - Fill-in-the-Middle（FIM）数据。
 
-![从代码三段到 FIM 训练序列](images/ScreenShot_2026-12-06_121551_667@2x.png)
+![从代码三段到 FIM 训练序列](images/fim-sequence.png)
 
 - 数学公式、LaTeX、科学文献的数据表示。
 - 长文档内部结构与跨文档上下文。
@@ -292,7 +292,7 @@ Middle
 
 ### 多模态与生成模型数据
 
-![三种多模态数据组织方式](images/ScreenShot_2026-12-06_121123_800@2x.png)
+![三种多模态数据组织方式](images/aligned-media.png)
 
 这一部分不要单独罗列视觉数据集，而应该重点讲解数据如何与不同学习目标对应。
 
@@ -329,7 +329,7 @@ Middle
 
 图 5.2-4：生成模型的数据资产与真正参与训练的样本并不完全相同。
 
-![Diffusion 原始数据到训练样本的转换](images/ScreenShot_2026-12-06_121600_611@2x.png)
+![Diffusion 原始数据到训练样本的转换](images/diffusion-sample.png)
 
 类似地，世界模型的数据也需要区分观察序列、动作序列、未来状态以及训练过程中动态选择的预测区间。
 
@@ -384,7 +384,7 @@ Pre-training → SFT → RL。
 
 图 5.2-5：Mid-training 可以作为预训练数据分布与 Agent RL 任务分布之间的桥梁。
 
-![从预训练经 Mid-training 到 Agent RL](images/ScreenShot_2026-12-06_121610_345@2x.png)
+![从预训练经 Mid-training 到 Agent RL](images/midtraining-bridge.png)
 
 ### 中间训练数据的主要类型
 
@@ -440,7 +440,7 @@ Pre-training → SFT → RL。
 
 ### 通用 SFT 数据
 
-![Assistant-only Loss Mask](images/ScreenShot_2026-12-06_121134_386@2x.png)
+![Assistant-only Loss Mask](images/assistant-mask.png)
 
 保留原 5.4 中的单轮、多轮对话数据，并补充多模态指令数据、工具调用数据。
 
@@ -471,7 +471,7 @@ input_ids      = [101, 201, 202, 203, 301, 302, 102]labels         = [-100,-100,
 
 ### Reasoning Cold-start Data
 
-![推理轨迹的多候选生成与验证](images/ScreenShot_2026-12-06_121143_525@2x.png)
+![推理轨迹的多候选生成与验证](images/reasoning-candidates.png)
 
 为什么不直接使用普通问答数据进行 RL？
 
@@ -491,7 +491,7 @@ input_ids      = [101, 201, 202, 203, 301, 302, 102]labels         = [-100,-100,
 
 图 5.2-6：冷启动数据的来源、筛选与训练过程。
 
-![冷启动数据的来源、筛选与训练](images/ScreenShot_2026-12-06_121621_567@2x.png)
+![冷启动数据的来源、筛选与训练](images/cold-start.png)
 
 这里特别需要说明：Cold-start Data 的价值不仅在于增加模型知识，更在于改变初始策略的输出分布，使部分任务能够获得有效奖励。
 
@@ -501,7 +501,7 @@ arXiv+1
 
 ### Agent Cold-start Data
 
-![Agent 轨迹的动作、反馈与修复](images/ScreenShot_2026-12-06_121154_276@2x.png)
+![Agent 轨迹的动作、反馈与修复](images/tool-demo.png)
 
 相比数学推理数据，Agent 冷启动还需要让模型理解：
 
@@ -579,7 +579,7 @@ arXiv+1
 
 图 5.2-7：RL 数据并非固定数据集，而是当前策略、任务采样和奖励机制共同产生的训练经验。
 
-![RL Task 到 Rollout 与 Experience Batch](images/ScreenShot_2026-12-06_121632_649@2x.png)
+![RL Task 到 Rollout 与 Experience Batch](images/rollout-batch.png)
 
 真正进入 Policy Update 的数据可能包含：
 
@@ -687,7 +687,7 @@ G = 32
 
 图 5.2-8：Agent 的训练数据由多轮模型生成和环境执行共同构成。
 
-![代码修复 Agent 的完整 Episode](images/ScreenShot_2026-12-06_121645_812@2x.png)
+![代码修复 Agent 的完整 Episode](images/agent-episode.png)
 
 这里尤其需要增加一个技术点：**Agent Environment 本身也是一种训练数据基础设施。**
 
@@ -723,7 +723,7 @@ G = 32
 
 图 5.2-9：异步生成环境中，不同版本策略产生的训练数据可能同时存在。
 
-![异步 RL 中的多策略版本与数据时效性](images/ScreenShot_2026-12-06_121656_085@2x.png)
+![异步 RL 中的多策略版本与数据时效性](images/policy-versions.png)
 
 在数据层需要记录和管理：
 
@@ -742,7 +742,7 @@ arXiv
 
 ## 数据回流与蒸馏
 
-![合成数据生成、验证与能力反馈](images/ScreenShot_2026-12-06_121205_236@2x.png)
+![合成数据生成、验证与能力反馈](images/recycling.png)
 
 这一小节是把整个后训练过程串起来的关键。
 
@@ -762,7 +762,7 @@ arXiv
 
 图 5.2-10：根据 DeepSeek-R1 原始技术报告第 2.3、2.4 节重绘的数据与模型训练关系。特别注意 Stage 3 重新从 Base Model 进行 SFT，以及蒸馏使用前面构造的数据。
 
-![DeepSeek-R1 后训练数据流](images/ScreenShot_2026-12-06_121706_893@2x.png)
+![DeepSeek-R1 后训练数据流](images/r1-model-flow.png)
 
 从训练数据的角度，这个案例有六个非常值得讲解的问题。
 
@@ -838,7 +838,7 @@ arXiv
 
 图 5.2-11：专家模型能力通过数据进行整合的通用技术框架，并非对某一个具体模型全部训练步骤的复刻。
 
-![专家模型数据融合与通用模型训练](images/ScreenShot_2026-12-06_121717_438@2x.png)
+![专家模型数据融合与通用模型训练](images/expert-distillation.png)
 
 这部分可以与全书的两个贯穿模型建立联系：
 
@@ -866,7 +866,7 @@ arXiv
 
 ## 数据配比与动态调度
 
-![静态配比、损失驱动、预测驱动与动态配比](images/ScreenShot_2026-12-06_121050_272@2x.png)
+![静态配比、损失驱动、预测驱动与动态配比](images/mix-methods.png)
 
 前面六个小节按照训练生命周期讲解了不同阶段的数据来源、构造及学习信号。从这里开始，需要将这些阶段背后的共性技术进行统一。
 
@@ -916,7 +916,7 @@ arXiv
 
 **Domain Mixing / Temperature Sampling**
 
-![Temperature Sampling 仿真截图](images/ScreenShot_2026-12-06_121313_522@2x.png)
+![Temperature Sampling 仿真截图](images/temperature-lab.png)
 
 人工设定数据权重，对低资源领域进行上采样。
 
@@ -932,7 +932,7 @@ arXiv
 
 使用小模型实验建立数据配比与模型性能之间的预测关系。
 
-![DoReMi 用超额损失更新权重，RegMix 用代理实验拟合配比与损失的关系](images/ScreenShot_2026-12-06_121322_148@2x.png)
+![DoReMi 用超额损失更新权重，RegMix 用代理实验拟合配比与损失的关系](images/proxy-mixtures.png)
 
 2026
 
@@ -960,11 +960,11 @@ arXiv+2
 
 下面先用三个训练阶段说明同一组数据域的采样权重如何变化。比例为教学示例。
 
-![预训练、中间训练和 Annealing 的示例采样权重](images/ScreenShot_2026-12-06_121113_174@2x.png)
+![预训练、中间训练和 Annealing 的示例采样权重](images/stage-weights.png)
 
 #### 不同训练阶段的数据分布变化示意
 
-![训练阶段的数据分布变化示意](images/ScreenShot_2026-12-06_121730_570@2x.png)
+![训练阶段的数据分布变化示意](images/lifecycle-weights.png)
 
 通用语料与指令
 
@@ -1019,21 +1019,21 @@ arXiv
 
 图 5.2-12：不同学习阶段的数据消费路径。
 
-![预训练、SFT、Online RL 与 Diffusion 的数据消费路径](images/ScreenShot_2026-12-06_121742_411@2x.png)
+![预训练、SFT、Online RL 与 Diffusion 的数据消费路径](images/stage-loaders.png)
 
 这里建议重点讲解 Megatron-LM 的实际实现。
 
 Megatron Core 的 GPTDataset 通过 Document Index、Sample Index、Shuffle Index 三种索引管理大规模训练数据，值得用真实代码解释从文档到训练样本的映射过程。
 
-![Megatron 三类索引与 Token Stream](images/ScreenShot_2026-12-06_121335_548@2x.png)
+![Megatron 三类索引与 Token Stream](images/dataset-indices.png)
 
 Megatron Core+1
 
 ### Sequence Packing 与 Loss Mask
 
-![固定 Padding 与 Sequence Packing 的对照示意](images/ScreenShot_2026-12-06_121349_375@2x.png)
+![固定 Padding 与 Sequence Packing 的对照示意](images/packing-example.png)
 
-![Sequence Packing 仿真截图](images/ScreenShot_2026-12-06_121437_067@2x.png)
+![Sequence Packing 仿真截图](images/packing-lab.png)
 
 这部分保留上一版的六条变长序列案例。
 
@@ -1054,19 +1054,19 @@ Megatron Core+1
 - Agent 工具返回、环境观测和历史上下文如何进行 Mask。
 - FlashAttention VarLen 如何减少无效填充计算。
 
-![普通因果掩码允许后段访问前段，块对角因果掩码隔离不同样本](images/ScreenShot_2026-12-06_121400_593@2x.png)
+![普通因果掩码允许后段访问前段，块对角因果掩码隔离不同样本](images/packed-causal-mask.png)
 
 特别是 Agent 训练数据。
 
 图 5.2-13：一种 Agent 轨迹的 Token Mask 组织方式，具体监督范围取决于训练目标。
 
-![Agent 轨迹的 Token Mask](images/ScreenShot_2026-12-06_121759_078@2x.png)
+![Agent 轨迹的 Token Mask](images/agent-mask.png)
 
 这个例子能够连接第三章的 Agentic RL、第二章的模型计算机制和后续训练系统。
 
 ### Token Budget 与 Cost-aware Batch
 
-![样本数相同的两个 Batch 的 Token 预算](images/ScreenShot_2026-12-06_121416_467@2x.png)
+![样本数相同的两个 Batch 的 Token 预算](images/batch-length.png)
 
 建议进一步解释为什么大模型训练越来越重视 Token-based Batch，而不只是传统的 Sample-based Batch。
 
@@ -1215,7 +1215,7 @@ RL Task 数量
 
 ### 不同大模型的训练数据生命周期
 
-![不同类型模型的训练数据生命周期](images/ScreenShot_2026-12-06_121816_457@2x.png)
+![不同类型模型的训练数据生命周期](images/model-families.png)
 
 **语言与推理模型**
 
@@ -1324,3 +1324,19 @@ NVIDIA Newsroom
 - **同一资料的原文链接** [DeepSeek-R1](<https://arxiv.org/html/2501.12948v1?utm_source=chatgpt.com>) — 原文对应：2025；重点阅读 2.3、2.4 节。
 
 - **编写说明** [选材与写作说明](#目录大纲) — 我建议参考资料不再按照数据集分类搜集，而是按照训练阶段和对应技术问题搜集。 其中我建议选取 DeepSeek-R1、Olmo 3、Qwen3、Kimi K2.5、Cosmos 3 作为五个主要模型案例，其他模型和论文用于补充具体技术。 这样不会导致正文变成模型技术报告的简单罗列。
+
+## 正文采用的第三方图版
+
+下列 PNG 取自作者原图。论文图按图版边界裁取，保留坐标、图例、箭头和全部分图。Cosmos 样例使用官方发布的原始观测。
+
+|出处与图号|正文素材|阅读位置|
+|---|---|---|
+|[FineWeb，Figure 2](https://arxiv.org/pdf/2406.17557#page=4)|[fineweb-base-filter.png](images/fineweb-base-filter.png)|相同训练 token 下的基础过滤消融|
+|[Olmo 3，Figure 1](https://arxiv.org/pdf/2512.13961#page=3)|[olmo-model-flow.png](images/olmo-model-flow.png)|基座与后训练评测分别使用左右轴|
+|[DeepSeek-R1 v1，Figure 3](https://arxiv.org/pdf/2501.12948v1#page=8)|[r1-zero-response-length.png](images/r1-zero-response-length.png)|R1-Zero 训练中输出长度的变化|
+|[DAPO，Figure 6](https://arxiv.org/pdf/2503.14476#page=8)|[dapo-dynamic-sampling.png](images/dapo-dynamic-sampling.png)|按训练步数比较动态采样|
+|[Qwen3，Figure 1](https://arxiv.org/pdf/2505.09388#page=9)|[qwen3-post-training.png](images/qwen3-post-training.png)|旗舰和轻量模型的训练路径|
+|[DoReMi，Figure 1](https://arxiv.org/pdf/2305.10429#page=2)|[doremi-reweighting.png](images/doremi-reweighting.png)|代理模型输出的域权重|
+|[RegMix，Figure 3](https://arxiv.org/pdf/2407.01492#page=4)|[regmix-mixture-search.png](images/regmix-mixture-search.png)|从代理实验预测域配比|
+|[Kimi K2.5，Figure 9](https://arxiv.org/pdf/2602.02276#page=22)|[kimi-vision-mix.png](images/kimi-vision-mix.png)|固定视觉文本预算的注入时机消融|
+|[Cosmos 3，Vision-Language Reasoning](https://research.nvidia.com/labs/cosmos-lab/cosmos3/assets/vision-language/action-cot-input.png)|[cosmos-gripper-input.png](images/cosmos-gripper-input.png)|二维轨迹任务的输入图像|

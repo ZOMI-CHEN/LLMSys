@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>视频配方试跑</title>
+  <link rel="stylesheet" href="pipeline-lab.css">
+</head>
+<body>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<script defer src="../../../../assets/simulation.js"></script>
+<main class="pilot">
+  <h3>视频配方试跑</h3>
+  <div id="controls" class="controls"></div>
+  <section aria-live="polite"><h3></h3><code></code><p></p></section>
+  <nav aria-label="试跑步骤"><button>上一步</button><button>下一步</button></nav>
+</main>
+<script src="pipeline-slider.js"></script>
+<script>
+let step=0;
+const [prev,next]=document.querySelectorAll("button");
+const retention = addSlider(document.querySelector("#controls"), {
+  label:"低运动片段保留率", unit:"%", min:0, max:100, initial:25
+}, show);
+function show(){
+ const rate=retention()/100;
+ const kept=10500+3000*rate;
+ const steps=[
+ ["分析原始分布","profile(n=10_000, unit='video')","教学输入为 100 万条视频。固定试跑样本 1 万条，其中 5,000 条有两个镜头，其余各含一个镜头。"],
+ ["规划执行图","split → dedup → motion → caption → verify","切分后有 15,000 个片段。在昂贵的时序描述前先合并 1,500 个重复片段，保留源视频与帧区间。"],
+ ["绑定算子","sample(low_motion, keep="+rate+")","余下 13,500 个片段，10,500 个运动明显，3,000 个低运动。以稳定片段 ID 决定低运动层的保留样本。"],
+ ["试跑与成本","caption(n="+kept+")","当前配方送审 "+kept+" 个片段。若每次描述折合 0.5 GPU·s，这一阶段消耗 "+(kept*0.5/3600).toFixed(2)+" GPU·h。"],
+ ["检查覆盖","audit(strata=['static','moving'])","低运动片段在留存集占 "+(3000*rate/kept*100).toFixed(1)+"%。示例验收要求至少 5%，并将每万条源视频的描述预算设为 1.6 GPU·h。"],
+ ["冻结或修订","freeze(recipe, inputs, thresholds, versions)","当前试跑"+(3000*rate/kept>=0.05 && kept*.5/3600<=1.6?"同时满足":"未同时满足")+"覆盖与预算约束。满足时冻结配方，另用独立视频源测试。扩量前仍须抽检字幕和主体稳定性。"]
+ ];
+ const [title,call,desc]=steps[step];
+ document.querySelector("section h3").textContent=(step+1)+" / 6　"+title;
+ document.querySelector("code").textContent=call;
+ document.querySelector("p").textContent=desc;
+ prev.disabled=step===0;next.disabled=step===5;
+}
+prev.onclick=()=>{step--;show()};next.onclick=()=>{step++;show()};show();
+</script>
+</body>
+</html>

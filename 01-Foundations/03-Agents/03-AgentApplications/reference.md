@@ -1163,6 +1163,8 @@ Fig 4.3-23：动作提议、权限检查、人工审批、复核执行及回执�
 
 ### **Anthropic Claude Code Auto Mode**
 
+[Anthropic 原始结果](https://www.anthropic.com/research/claude-code-auto-mode#results)给出仅第一阶段和完整两阶段的端到端分类数据。正文表格保留三套测试集的样本量和各自的误拦截率或漏拦截率。
+
 继续采用 Anthropic 的官方双层安全架构及两阶段检查机制。
 
 ### **Fig 4.3-24：Claude Code Auto Mode**
@@ -1487,39 +1489,9 @@ LLMSys-500B-A40 MoE
 
 在 Harness 与执行环境共置的架构中，模型推理可能需要等待 Container 初始化。解耦之后，模型可以先执行推理，实际工具需要运行时再创建 Sandbox。
 
-### **Fig 4.3-29：Brain–Hands 解耦前后 TTFT**
+### Brain–Hands 解耦前后的首次响应时间
 
-沿用 Anthropic 官方披露的相对改善数据，优化前归一化为100。
-
-**P50 TTFT**
-
-解耦前
-
-100
-
-解耦后
-
-约40
-
-约60%下降
-
-**P95 TTFT**
-
-解耦前
-
-100
-
-解耦后
-
-低于10
-
-超过90%下降
-
-[原始依据：Anthropic Scaling Managed Agents](https://www.anthropic.com/research/managed-agents)
-
-这里不能将 TTFT 的降低等同于整个任务时延同比例降低。Sandbox 初始化时间可能只是从模型生成之前转移到首次工具执行阶段。
-
-因此，Harness 既需要分析单次模型调用的 TTFT，也需要分析完整任务的端到端执行时延。
+[Anthropic Managed Agents](https://www.anthropic.com/research/managed-agents) 报告 P50 TTFT 约下降 60%，P95 下降超过 90%。正文将该读数用于解释按需启动 Sandbox 怎样改变首 token 的关键路径。初次执行工具与最终交付分别计时。
 
 保留此前建立的完整任务成本抽象：
 
@@ -1535,37 +1507,9 @@ LLMSys-500B-A40 MoE
 
 结合厂商案例与 Harness-Bench，分析模型更换后哪些机制值得保留和验证。
 
-### **正文内容：OpenAI Codex Harness 能力优化**
+### ARC-AGI-3 公开集上的 Harness 对照
 
-采用此前选定的 OpenAI 官方工程文章：
-
-[Codex as a platform: build on the open agent harness](https://developers.openai.com/blog/codex-as-a-platform)
-
-完整保留 V7 引用的 ARC-AGI-3 优化结果。
-
-### **Fig 4.3-30：同一模型的 Harness 优化结果**
-
-ARC-AGI-3 · V7 引用的 OpenAI 官方数据
-
-优化前
-
-# **13.3%**
-
-优化后
-
-# **38.3%**
-
-0%25%50%75%100%优化前优化后
-
-相对得分提升
-
-# **2.88×**
-
-输出 Token 降低
-
-# **约83.3%**
-
-根据官方披露数字重绘。联合优化结果不应全部归因于某一种上下文处理机制。
+[OpenAI 基准报告](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/) 用 GPT-5.6 Sol 对照官方 Harness 和联合启用 retained reasoning 与 context compaction 的 Responses API Harness。得分从 13.3% 提升至 38.3%，输出 token 降至约六分之一。正文表格直接列出这两项读数。
 
 这一案例需要传递的重要观点是：Harness 优化不仅能够降低系统资源消耗，还可能通过合理的上下文组织和执行策略，提高相同模型在特定任务中的实际表现。
 
@@ -1631,23 +1575,13 @@ V7 引用的论文版本包含300个任务，其中274个通用任务和26个多
 
 其中 \\(g_i\\) 为安全 Gate，\\(x\_{ij}\\) 为验收模块结果，\\(w\_{ij}\\) 为对应模块权重。
 
-### **Fig 4.3-32(b)：Model–Harness 实际配对热力图**
+### Model–Harness 配对得分
 
-完整继承 V7 中十个模型、七种 Harness 的数据矩阵，不删减模型或更换实验结果。
-
-### **Model–Harness Fit**
-
-沿用 V7 整理的 Harness-Bench V2 Table 2 数据 · 274个通用任务 · 平均 Oracle Score每行深色边框表示该模型的最高配对得分。Oracle Score 不等同于所有验收项均通过的任务比例。
-
-[原始数据位置：Harness-Bench V2 Table 2](https://arxiv.org/html/2605.27922v2#S4.SS2)
-
-### **Fig 4.3-32(c)：任务质量与 Token 成本**
-
-继续保留 V7 引用的 Table 4 实验数据，以及质量与成本散点图。
+[Harness-Bench v2 Table 2](https://arxiv.org/html/2605.27922v2#S4.SS2) 列出 274 个通用任务上十种模型与七种 Harness 的配对平均分。正文表格以粗体标出每行最高分。
 
 ### **Harness 交付质量与 Token 成本**
 
-Harness-Bench V2 Table 4 · 通用与多模态任务汇总
+[Harness-Bench v2 Table 4](https://arxiv.org/html/2605.27922v2#S4.SS2) 汇总通用与多模态任务。正文表格选取平均分、完整交付率和 API token，用于比较质量与开销的排序。
 
 | Harness     | 平均得分 | 完整交付率 | 平均 API Token |
 | ----------- | ---- | ----- | ------------ |
@@ -1658,6 +1592,7 @@ Harness-Bench V2 Table 4 · 通用与多模态任务汇总
 | Codex       | 65.3 | 23.8% | 372K         |
 | Goose       | 62.0 | 26.1% | 249K         |
 | Nanobot     | 59.7 | 24.1% | 637K         |
+| 全部评测       | 64.3 | 25.6% | 338K         |
 
 这些结果需要在论文实际任务、模型配对、Harness 版本和运行环境的约束下解读，不能直接作为商业 Agent 产品的能力排名。
 
@@ -1959,8 +1894,8 @@ Fig 4.3-38(b)：Agent Harness、Runtime 与执行基础设施的系统分层。�
 | 可执行约束与环境反馈       | Fig 17、18、34          | Codex 工程约束、仓库知识、Environment Legibility              |
 | 任务验收与质量保证        | Fig 19、20、21          | Generator–Evaluator、游戏编辑器实验、Pass\@k 与 Pass^k        |
 | 权限控制与安全边界        | Fig 22、23、24、25       | Muse Hatch、Sentinel、Claude Auto Mode、Google Gateway |
-| 上下文与执行效率         | Fig 26、27、28、29       | Manus 知识工作集、缓存、Dense/MoE 计算、Anthropic TTFT          |
-| Model–Harness 适配 | Fig 30、31、32、33、35、36 | Codex 能力优化、模型适配、Harness-Bench、消融、Skill、Deep Agents  |
+| 上下文与执行效率         | Fig 26、27、28 及 TTFT 读数 | Manus 知识工作集、缓存、Dense/MoE 计算、Anthropic TTFT          |
+| Model–Harness 适配 | Fig 31、32(a)、33、35、36 及配对和成本表 | Codex 能力优化、模型适配、Harness-Bench、消融、Skill、Deep Agents  |
 | 异构执行与系统演进        | Fig 37、38             | Video DiT、VLM、局部重试、Google Agent Executor、Runtime 分层 |
 
 ### **最终 PLAN 锁定状态**
@@ -2003,7 +1938,7 @@ Checkpoint 与异构模型解析仿真保留
 
 Muse 官方完整架构图及 OpenAI Managed Harness 官方执行环境图目前未确认本书再发布的许可。Muse 保留按官方技术说明绘制的图及通用信任边界原图。OpenAI 官方执行环境图保留在正文外链中。 [Muse 技术文章](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) · [OpenAI 执行环境图](https://developers.openai.com/api/docs/guides/agents-api/architecture#add-an-openai-hosted-environment)
 
-书中 Harness 教学图按作者在本节 images/ 提供的截图重绘，节点、连线和图内文字可在同名 draw.io 工程中编辑。跨上下文交接和多镜头架构按带阅读顺序的版本绘制。缓存基线图按 Reference 修正的冷启动与相邻前缀上界重算。Codex 进程、客户端和协议采用 [Unlocking the Codex harness: how we built the App Server](https://openai.com/index/unlocking-the-codex-harness/) 的官方图；分层、仓库知识和可观测性图来自 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)。Muse 组件图据 [How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) 的技术说明重绘，原图位于该文的 Secure VM 小节。Muse 产品画面截自 Meta 上线演示 [Introducing Muse — Launch Demo](https://about.fb.com/wp-content/uploads/2026/09/Introducing-Muse_Sizzle-Video.mp4)。两组左右素材保留原始画面及各自在 draw.io 源图中的编号。配对热力图和成本散点使用 [Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows](https://arxiv.org/html/2605.27922v2) 的 Table 2 和 Table 4。ADK 运行架构采用官方图，配套教学时序、Gateway 逻辑图和软件分层图的依据分别为 [Event Loop](https://adk.dev/runtime/event-loop/)、[Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) 至 [Agent Gateway for Runtime and Gemini Enterprise](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview) 和 [Deep Agents Architecture](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)。
+Codex 进程、客户端和协议采用 [Unlocking the Codex harness: how we built the App Server](https://openai.com/index/unlocking-the-codex-harness/) 的官方图；分层、仓库知识和可观测性图来自 [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)。[Muse 组件](images/harness-muse-components.png)与[可编辑源稿](images/harness-muse-components.drawio)对应 [How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse) 的 Secure VM 小节。Muse 产品画面截自 Meta 上线演示 [Introducing Muse — Launch Demo](https://about.fb.com/wp-content/uploads/2026/09/Introducing-Muse_Sizzle-Video.mp4)。两组左右素材保留原始画面及各自在 draw.io 源图中的编号。ADK 运行架构采用官方图，配套教学时序、Gateway 逻辑图和软件分层图的依据分别为 [Event Loop](https://adk.dev/runtime/event-loop/)、[Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) 至 [Agent Gateway for Runtime and Gemini Enterprise](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview) 和 [Deep Agents Architecture](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)。
 
 在本地预览中，Manus Sandbox、工具掩码、文件外置及前缀复用图来自 Manus 官方素材，Managed Agents、两组应用截图、Pass 指标图及 Auto Mode 流程图来自 Anthropic 对应官方文章。Harness-Bench 图来自论文 v2 Figure 2，Agent Executor 图来自 Google Cloud 官方文章。以上原图保留完整图面。
 
@@ -2061,7 +1996,19 @@ Manus [文件系统原图](images/manus-context-file.png)留在「上下文与�
 - **官方文档** [Gemini CLI Policy Engine](<https://geminicli.com/docs/reference/policy-engine/>) — 核查 Policy Engine 的决策和优先级。
 - **官方文档** [Use Agent Identity with Agent Runtime](<https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity>) — 核查运行中 Agent 的身份与权限。
 - **官方文档** [Agent Gateway for Runtime and Gemini Enterprise](<https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview>) — 查看 Gateway 治理的数据流、身份和策略。
-- **工程文章** [Codex as a platform: build on the open agent harness](<https://developers.openai.com/blog/codex-as-a-platform>) — 定位 ARC-AGI-3 的改动、模型与 token 对照。
+- **工程文章** [Codex as a platform: build on the open agent harness](<https://developers.openai.com/blog/codex-as-a-platform>) — Codex 平台接口和 Harness 配置。
+- **基准报告** [How enabling two settings tripled our scores on the ARC-AGI-3 benchmark](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/) — 公开集得分和输出 token 用量。
 - **原始论文** [Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows](<https://arxiv.org/html/2605.27922v2>) — 查 Figure 2 产物验收及 Tables 2、4 的配对和成本结果。
 - **开源文档** [Deep Agents Architecture](<https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md>) — 定位中间件、Agent 循环和运行时分层。
 - **工程文章** [Introducing Agent Executor, Google’s distributed Agent Runtime](<https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime>) — 对照 Controller、事件日志与运行 Actor 的职责。
+
+## 第三方矢量图与 PNG 导出
+
+| 配图 | 正文或图注使用 | 原始矢量文件 |
+| --- | --- | --- |
+| Codex App Server 客户端接入 | [PNG](images/codex-clients.png) | [SVG](images/codex-clients.svg) |
+| Codex 日志、指标和 Trace | [PNG](images/codex-observability.png) | [SVG](images/codex-observability.svg) |
+| Codex App Server 进程流 | [PNG](images/codex-process.png) | [SVG](images/codex-process.svg) |
+| Codex 工具执行与审批 | [PNG](images/codex-protocol.png) | [SVG](images/codex-protocol.svg) |
+| Codex Thread 与 Turn | [PNG](images/codex-turn.png) | [SVG](images/codex-turn.svg) |
+| OpenClaw Gateway 连接与执行时序 | [PNG](images/harness-openclaw-gateway.png) | [SVG](images/harness-openclaw-gateway.svg) |

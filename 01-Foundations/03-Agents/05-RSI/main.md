@@ -35,7 +35,7 @@ $$
 
 如 @fig-rsi-two-levels 所示，上层将任务输入变成输出和执行轨迹。下层用轨迹发起候选修改，独立评价器决定该版本是否进入归档。沿回连箭头返回上层时，下一次执行使用的系统才发生变化。
 
-![任务执行层与改进搜索层。统一计算闭环。轨迹进入外层搜索，评价决定是否归档，入选版本再用于任务执行。](images/rsi-two-levels.png){#fig-rsi-two-levels}
+![任务执行层与改进搜索层。统一计算闭环。轨迹进入外层搜索，评价决定是否归档，入选版本再用于任务执行。](images/rsi-two-levels.png){#fig-rsi-two-levels width="75%"}
 
 工程上一次评价至少需要确定任务及数据版本、候选版本、基础模型、工具权限和预算。即使两次运行的源码相同，只要服务端模型、随机种子或评价数据变化，两次分数就不能直接归因于候选代码。保留轨迹能帮助诊断失败，保留版本和评价协议才能重放比较。
 
@@ -59,7 +59,7 @@ $$
 
 GEPA [[6]](#ref-6) 需要解决两个问题。执行轨迹怎样变成对某个 Prompt 的具体改动？某次改动只对部分任务有帮助时，怎样保留这条搜索路径？@fig-gepa-method 从顶部的父本选择开始，经过反思变异或合并，再追踪逐实例评价如何更新下一轮可选的父本。
 
-![GEPA v2 [[6]](#ref-6) 的两种候选生成路径及逐实例评价，按论文第 3 节独立绘制。](images/rsi-gepa-selection.png){#fig-gepa-method}
+![GEPA v2 [[6]](#ref-6) 的两种候选生成路径及逐实例评价。](images/rsi-gepa-selection.png){#fig-gepa-method width="75%"}
 
 1. **选择父本。** 记录每个 Pareto 评价实例的历史最高分和达到该分数的候选，按候选出现在这些集合中的频次采样。
 2. **反思变异。** 在小批任务上执行父本，选择一个 Prompt 组件，将相关输入、输出及评价反馈交给 LLM 生成修订。
@@ -92,7 +92,7 @@ FunSearch [[8]](#ref-8) 固定问题求解的骨架，让模型提出其中的�
 
 在 @fig-alphaevolve 中，模型从程序库的历史候选出发生成补丁，评价器依次检查正确性和性能。通过快速检查的候选才消耗较高成本的全面评价，结果反过来更新程序库。多样化父本使搜索能沿不同的程序表示与优化思路继续。
 
-![AlphaEvolve [[9]](#ref-9) 的程序库、候选生成与分阶段评价。按 Google DeepMind 的工程说明绘制。](images/rsi-alphaevolve.png){#fig-alphaevolve}
+![AlphaEvolve [[9]](#ref-9) 的程序库、候选生成与分阶段评价。](images/rsi-alphaevolve.png){#fig-alphaevolve width="75%"}
 
 以矩阵乘 Kernel 为例，候选可以改变 Tile $z=(T_m,T_n,T_k)$。评价先验证输出误差低于容差，再检查共享内存和寄存器限制，最后在固定 GPU、输入形状和预热协议下测延迟。较大 Tile 可重用更多数据，也可能挤压活跃线程块，令实际速度下降。候选应依代表性形状的实测排序；某一形状下的最优 Tile 不一定能迁移。这里演进的是外部程序，后续章节才把同一搜索方式用到 Agent 自己的代码。
 
@@ -118,7 +118,7 @@ GPU Kernel 的真实评价要编译、执行并测量。如果研究问题只是
 
 @fig-dream-rsi 中，在线搜索生成真实谱系，Replay Simulator 复用谱系中的结果，离线选出的策略再回到在线环境接受验证。
 
-![Dream-RSI v2 [[11]](#ref-11) 的在线发现、离线重放与策略回流，按论文机制独立绘制。](images/rsi-dream-replay.png){#fig-dream-rsi}
+![Dream-RSI v2 [[11]](#ref-11) 的在线发现、离线重放与策略回流。](images/rsi-dream-replay.png){#fig-dream-rsi width="75%"}
 
 在线阶段真实运行搜索，记录发现树上的候选、父子关系、耗时与评价结果。离线阶段把树整理为 Replay Simulator。新策略从相同入口开始，在历史中存在的边上重新安排读取顺序和分支预算，离线评分只读取已经保存的执行结果。它可以检验“先扩展第二条支路是否在同预算找到较好解”，无法为历史中从未生成的改动补造评价。
 
@@ -252,7 +252,7 @@ DGM [[4]](#ref-4) 选择一个历史编程 Agent 作为父本，让父本修改�
 
 如 @fig-hyperagents-boundary 所示，紫色虚线圈定可编辑程序。向下的箭头表示 Meta-Agent 可以改写 Task Agent，右侧回连表示它也能改写自身。外部控制器位于虚线外，继续负责父本选择、任务评价和预算控制。
 
-![Hyperagents 的可编辑边界。](images/hyperagents-boundary.png){#fig-hyperagents-boundary}
+![Hyperagents 的可编辑边界。](images/hyperagents-boundary.png){#fig-hyperagents-boundary width="75%"}
 
 对初始系统 $H_0$、固定评价任务分布 $\mathcal P_{\rm eval}$ 和资源预算 $B$，可用两个教学指标分开评价。此处固定基础 LLM 和评价器，$Q(H)$ 省略它们的条件：
 
@@ -270,7 +270,7 @@ $H_B$ 是改进机制 $\Phi$ 在预算 $B$ 内选出并通过验证的版本。�
 
 先固定任务评价器，再比较同一起点和预算下由两种机制选出的版本。
 
-![上支读取一个版本的留出任务表现，下支观察改进机制在预算内带来的增益。](images/rsi-metrics.png)
+![上支读取一个版本的留出任务表现，下支观察改进机制在预算内带来的增益。](images/rsi-metrics.png){width="75%"}
 
 章末实验 4.5-3 让两组从同一工作流和预算起步，一组继承提案顺序，另一组固定顺序。沿累计评价预算读取留出成绩，可以看到提案顺序是否让下一轮更早得到可接受的改版。
 :::
@@ -279,7 +279,7 @@ $H_B$ 是改进机制 $\Phi$ 在预算 $B$ 内选出并通过验证的版本。�
 
 Improvement@k [[19]](#ref-19) 在迁移试验中冻结待测 Meta-Agent，让它从给定的任务 Agent 及后代生成至多 $k$ 个变体，以验证分数选中候选，再计算相对起点的测试增益。跨到奥数解答评分时，作者从五次源运行中取迁移候选，按差异所涉及的文件拆成仅迁移任务层、仅迁移元层、两者都迁移与都不迁移。@fig-hyperagents-transfer 给出了最多 50 个候选下的测试增益中位数。仅迁移元层几乎恢复了联合组的中位增益，支持这组实验中的跨域收益主要来自改进程序。各次生成的 token 和工具调用可能不同，因此 $k$ 是候选数预算，工程比较还需记录资源预算 $B$。
 
-![Hyperagents v2 Table 4 [[19]](#ref-19)，奥数解答评分的跨域迁移消融。横轴是 Improvement@50 测试增益中位数，按论文指标绘制。](images/hyperagents-transfer.svg){#fig-hyperagents-transfer}
+![Hyperagents v2 Table 4 [[19]](#ref-19)，奥数解答评分的跨域迁移消融。横轴是 Improvement@50 测试增益中位数。](images/hyperagents-transfer.svg){#fig-hyperagents-transfer}
 
 ### 改进工作流与改进经验的继承
 
@@ -302,15 +302,20 @@ evaluation_scope: 长上下文任务
 
 一个较小的实验闭环可以把研究指令、可编辑训练实现和评价代码分开。Autoresearch [[22]](#ref-22) 让研究者在 `program.md` 设置任务与约束，Agent 改动 `train.py`，`prepare.py` 提供固定的数据准备与评价方法。默认训练预算为 5 分钟。沿 @fig-rsi-autoresearch 追踪一次试验产出的验证指标、耗时和显存，再看结果如何决定保留或回退。
 
-![Autoresearch [[22]](#ref-22) 的文件边界和试验记录。依据项目公开实现绘制。](images/rsi-autoresearch.png){#fig-rsi-autoresearch}
+![Autoresearch [[22]](#ref-22) 的文件边界和试验记录。](images/rsi-autoresearch.png){#fig-rsi-autoresearch width="75%"}
 
 固定训练和评测条件可以比较两次改版的结果。要进一步测量递归收益，需要对能继承到下一轮的改进机制单独做对照。下面的 Grounded RSI 用相同请求预算比较两版 Harness 的执行结果。
 
 在仿真机械臂中，Grounded RSI [[23]](#ref-23) 对冻结模型的文本 Harness 提出修改，每条写入的环境事实需要有测量依据，并经静态检查和配对验证。论文报告留出任务中多通过 18 至 42 个（共 99 个），并指出多次运行未确证改进程序自身的优势。这些结果来自仿真执行，真机的速度、力矩和碰撞限制需要独立验证，接受 Harness 的门槛也应在任务分数之外单独规定。
 
-@fig-robot-rsi 对照同一个留出任务。两版各有 14 次 LLM 请求预算，左侧初始版本耗尽预算仍未完成，右侧改进版在预算内完成。这个案例说明任务收益可能来自请求组织方式。
+@tbl-robot-rsi 用论文 Figure 1 的留出任务检验请求开销。两版有相同的 14 次请求预算。塔顶方块被移开后，改进版在第 6 次请求内完成重建，并在第 7 次请求回复。这次运行体现的是任务执行收益，改进程序能否稳定地产生更好的候选仍需独立检验。
 
-![Grounded RSI v2 [[23]](#ref-23) 的同任务对照。按论文 Figure 1 报告的预算与结果独立绘制。](images/rsi-grounded-budget.png){#fig-robot-rsi}
+| Harness 版本 | LLM 请求预算 | 同一留出任务的结果 |
+| --- | ---: | --- |
+| 初始版本 | 14 次 | 耗尽预算，未完成 |
+| 改进版 | 14 次 | 第 6 次内完成，第 7 次回复 |
+
+: Grounded RSI v2 Figure 1 的同任务对照 [[23]](#ref-23)。 {#tbl-robot-rsi}
 
 ## 模型与系统联合进化
 
@@ -330,7 +335,7 @@ $$
 
 如 @fig-rsi-seal 所示，同一个输入可以产生多个 Self-Edit。内层分别应用这些编辑并测更新后的模型，外层再根据下游表现提高有效编辑的生成概率。
 
-![SEAL v2 Figure 1 [[24]](#ref-24)，内层应用 Self-Edit，外层按更新后的下游表现学习。](images/seal.svg){#fig-rsi-seal}
+![SEAL v2 Figure 1 [[24]](#ref-24)，内层应用 Self-Edit，外层按更新后的下游表现学习。](images/seal.png){#fig-rsi-seal}
 
 ### RSI-Env 的持久研究环境
 
@@ -342,7 +347,7 @@ RSIGym [[26]](#ref-26) 把训练、推理、Rollout、评价和受控执行封�
 
 @fig-rsi-env 左侧是 Improver 所在的研究沙箱，保留实验记录及待提交候选。右侧是 Host Controller，通过受控接口提供模型与训练服务，并管理独立评价和版本注册。
 
-![RSI-Env v1 [[25]](#ref-25) 的研究沙箱、候选提交与独立评价，按论文机制独立绘制。](images/rsi-env-boundaries.png){#fig-rsi-env}
+![RSI-Env v1 [[25]](#ref-25) 的研究沙箱、候选提交与独立评价。](images/rsi-env-boundaries.png){#fig-rsi-env width="75%"}
 
 ### 模型与 Harness 失配
 
@@ -370,7 +375,7 @@ $$
 
 @fig-coevo-progress 改为沿轮次读留出成功率。这样可以比较各方法何时开始领先、何时趋平，以及早期增益有没有在后段回落。
 
-![长周期 CoEvo-RSI v1 Figure 1 [[28]](#ref-28)，Terminal-Bench 2 与 SearchQA 的 40 轮留出集成功率，比较方法共享运行和 Rollout 上限。](images/coevo-progress.svg){#fig-coevo-progress}
+![长周期 CoEvo-RSI v1 Figure 1 [[28]](#ref-28)，Terminal-Bench 2 与 SearchQA 的 40 轮留出集成功率，比较方法共享运行和 Rollout 上限。](images/coevo-progress.png){#fig-coevo-progress}
 
 在两项任务上，该方法早期落后于若干对照，约第 18 轮后反超。部分对照先快速改善、后饱和甚至回落；同样的累计轮数因此可能对应不同的轨迹分布和失败原因及待优化组件。终点之外应读后期改进速度、峰值到终点的性能下降幅度和重复种子波动，才能区分持续改善与一次高分。这里比较的是论文统一框架下的基线改编。
 

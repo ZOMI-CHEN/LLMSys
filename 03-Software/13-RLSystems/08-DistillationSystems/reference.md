@@ -24,4 +24,4 @@
 ## 关联章节
 
 - [3.9 知识蒸馏与能力迁移](../../../01-Foundations/02-PostTraining/09-Distillation/reference.md)
-- [5.3 合成与蒸馏](../../../01-Foundations/04-Data/03-DataDistillation/reference.md)
+- [5.3 数据合成与蒸馏](../../../01-Foundations/04-Data/03-DataDistillation/reference.md)

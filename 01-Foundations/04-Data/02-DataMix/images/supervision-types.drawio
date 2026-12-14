@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="supervision-types">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="预训练数据" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="0" y="15" width="130" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Document" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="140.0" y="15" width="254.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Next Token" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="400.0" y="15" width="254.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="学习数据分布" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="665" y="15" width="159" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="指令数据" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="0" y="88" width="130" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Prompt" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="140.0" y="88" width="254.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="Response" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="400.0" y="88" width="254.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="学习指令遵循" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="665" y="88" width="159" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="推理数据" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="0" y="161" width="130" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="Problem" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="140.0" y="161" width="167.33333333333334" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="Reasoning" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="313.33333333333337" y="161" width="167.33333333333334" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="Answer" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="486.6666666666667" y="161" width="167.33333333333334" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="学习推理过程" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="665" y="161" width="159" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="偏好数据" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="0" y="234" width="130" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="Prompt" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="140.0" y="234" width="167.33333333333334" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="Chosen" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="313.33333333333337" y="234" width="167.33333333333334" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="Rejected" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="486.6666666666667" y="234" width="167.33333333333334" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="学习输出偏好" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="665" y="234" width="159" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="交互任务" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="0" y="307" width="130" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="Task" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#fff2e3;strokeColor=#d18c47;strokeWidth=1.4;">
+          <mxGeometry x="140.0" y="307" width="124.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="Action" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#fff2e3;strokeColor=#d18c47;strokeWidth=1.4;">
+          <mxGeometry x="270.0" y="307" width="124.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="Observation" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#fff2e3;strokeColor=#d18c47;strokeWidth=1.4;">
+          <mxGeometry x="400.0" y="307" width="124.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="Reward" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#fff2e3;strokeColor=#d18c47;strokeWidth=1.4;">
+          <mxGeometry x="530.0" y="307" width="124.0" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="学习环境决策" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="665" y="307" width="159" height="49" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

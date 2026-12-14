@@ -28,13 +28,13 @@
         <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Evaluator&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;Task Quality / Cost&lt;/span&gt;" vertex="1">
           <mxGeometry height="68" width="260" x="444" y="426" as="geometry" />
         </mxCell>
-        <mxCell id="e0" edge="1" parent="1" source="6" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;" target="8" value="">
+        <mxCell id="e0" edge="1" parent="1" source="6" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;sketch=1;curveFitting=1;jiggle=2;" target="8" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="8" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;endArrow=none;" target="7" value="">
+        <mxCell id="e1" edge="1" parent="1" source="8" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;endArrow=none;sketch=1;curveFitting=1;jiggle=2;" target="7" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="7" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;exitX=0;exitY=.5;entryX=0;entryY=.5;" target="2" value="">
+        <mxCell id="e2" edge="1" parent="1" source="7" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;exitX=0;exitY=.5;entryX=0;entryY=.5;sketch=1;curveFitting=1;jiggle=2;" target="2" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="80" y="460" />

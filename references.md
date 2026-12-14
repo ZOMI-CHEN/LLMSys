@@ -54,9 +54,9 @@
 
 - [5.1 数据流水线 Pipeline](01-Foundations/04-Data/01-DataPipeline/reference.md)
 - [5.2 大模型训练数据](01-Foundations/04-Data/02-DataMix/reference.md)
-- [5.3 合成与蒸馏](01-Foundations/04-Data/03-DataDistillation/reference.md)
+- [5.3 数据合成与蒸馏](01-Foundations/04-Data/03-DataDistillation/reference.md)
 - [5.4 多模态数据](01-Foundations/04-Data/04-MultimodalData/reference.md)
-- [5.5 模型评测](01-Foundations/04-Data/05-ModelEval/reference.md)
+- [5.5 大模型测评](01-Foundations/04-Data/05-ModelEval/reference.md)
 
 ## 第二篇 大模型计算硬件
 

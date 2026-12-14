@@ -60,7 +60,7 @@ $$
 
 Prompt Engineering 调整一次模型调用的指令。Context Engineering 调整当前调用可见的状态、工具和证据。Harness Engineering 把这些调用放进可运行的环境，并建立策略、恢复与验收闭环。@fig-harness-engineering-levels 从左到右扩大优化对象。同一句提示和同一段证据可以被多个 Harness 复用，能否在中断后恢复交付取决于外部状态和执行规则。
 
-![Prompt、Context 与 Harness Engineering 的优化对象。右栏的反馈路径连接环境、恢复与验收。](images/harness-engineering-levels.png){#fig-harness-engineering-levels}
+![Prompt、Context 与 Harness Engineering 的优化对象。右栏的反馈路径连接环境、恢复与验收。](images/harness-engineering-levels.png){#fig-harness-engineering-levels width="75%"}
 
 ### Harness 系统架构
 
@@ -69,9 +69,9 @@ Codex App Server [[1]](#ref-1) 把运行能力封装为可接入的服务。编�
 Stdio Reader [[1]](#ref-1) 接收 JSON-RPC 请求，Message Processor 将其译为核心操作，并把核心事件转换为客户端可消费的通知。Thread Manager 为每个 Thread 建立或恢复核心会话。同一个进程接口也能服务第一方客户端和第三方集成。两处边界分别见 @fig-harness-codex-a 与 @fig-harness-codex-b。
 
 ::: {#fig-harness-codex layout-ncol=1}
-![App Server Process Flow [[1]](#ref-1)](images/codex-process.svg){#fig-harness-codex-a}
+![App Server Process Flow [[1]](#ref-1)](images/codex-process.png){#fig-harness-codex-a}
 
-![第一方和第三方客户端接入 [[1]](#ref-1)](images/codex-clients.svg){#fig-harness-codex-b}
+![第一方和第三方客户端接入 [[1]](#ref-1)](images/codex-clients.png){#fig-harness-codex-b}
 
 Codex App Server 的内部进程与客户端接入。OpenAI 官方原图。
 :::
@@ -108,9 +108,9 @@ $$
 在 Codex App Server 协议 [[2]](#ref-2) 中，工具调用属于已建立 Turn 中的 Item。需要审批时，服务端发出单独的请求，客户端应答后，工具仍须单独上报执行结果。@fig-harness-codex-approval-a [[1]](#ref-1) 给出会话建立顺序，@fig-harness-codex-approval-b 展开获准执行的分支。
 
 ::: {#fig-harness-codex-approval layout-ncol=1}
-![Thread 与 Turn 的生命周期 [[2]](#ref-2)](images/codex-turn.svg){#fig-harness-codex-approval-a}
+![Thread 与 Turn 的生命周期 [[2]](#ref-2)](images/codex-turn.png){#fig-harness-codex-approval-a}
 
-![工具执行及可选审批 [[2]](#ref-2)](images/codex-protocol.svg){#fig-harness-codex-approval-b}
+![工具执行及可选审批 [[2]](#ref-2)](images/codex-protocol.png){#fig-harness-codex-approval-b}
 
 Codex 会话与工具审批协议。OpenAI 官方原图。
 :::
@@ -165,7 +165,7 @@ Anthropic 的 @fig-harness-managed-agents（来源 [[5]](#ref-5)） 将 Harness 
 组件关系确定后，@fig-harness-managed-agents-b（依据 [[5]](#ref-5)） 给出接口签名。重点对照 Session 的事件追加、编排器按会话唤醒和 Sandbox 先 provision 再 execute 的边界。
 
 ::: {#fig-harness-managed-agents layout-ncol=1}
-![Harness、Session、Sandbox、Tools 和 Orchestration [[5]](#ref-5)](images/managed-agents.png){#fig-harness-managed-agents-a}
+![Harness、Session、Sandbox、Tools 和 Orchestration [[5]](#ref-5)](images/managed-agents.png){#fig-harness-managed-agents-a width="75%"}
 
 ![公开设计 [[5]](#ref-5) 中的组件接口伪代码与可替换后端](images/managed-interfaces.png){#fig-harness-managed-agents-b}
 
@@ -184,11 +184,7 @@ wake(sessionId)
 
 当 Harness 进程故障时，编排器唤起新实例，实例读取已持久化 Session，按事件顺序重建当时的工作进度，检查悬而未决的动作后继续。若丢失的是 Sandbox，就重新 provision 环境、挂载已保存产物及依赖清单，再按需要运行验证。日志能告诉新执行者“工作到了哪里”，但一条“写入文件成功”的事件无法还原未保存的文件内容，也不会恢复进程堆、打开的连接或 GPU 状态。文件版本和环境快照应单独保存。
 
-组件解耦还改变了任务启动的依赖关系。控制器可以先开始模型调用，到首次执行文件或命令工具时再启动 Sandbox。Anthropic 的报告 [[5]](#ref-5) 给出该系统的冷启动数据，P50 TTFT 约下降 60%，P95 下降超过 90%。首次工具调用和最终交付仍需分别计时。若任务的首步必然访问 Sandbox，启动成本可能移到首 token 之后。OpenAI Agents API [[6]](#ref-6) 同样把托管执行作为服务能力暴露，应用通过运行接口使用隔离环境。各自的会话、环境和权限接口取决于产品协议。
-
-@fig-harness-ttft（来源 [[5]](#ref-5)） 将各分位在解耦前的读数分别归一为 100。P95 绿条按上界显示，实际归一化读数低于 10。应分别记录首 token、首个实际工具结果与最后交付的时间，才能判断冷启动成本是被消除还是被移出了首 token 路径。
-
-![Anthropic Managed Agents [[5]](#ref-5) 披露的 TTFT 相对变化。P50 和 P95 分别归一化。](images/harness-ttft.png){#fig-harness-ttft}
+组件解耦还改变了任务启动的依赖关系。控制器可以先开始模型调用，到首次执行文件或命令工具时再启动 Sandbox。Anthropic 的报告 [[5]](#ref-5) 给出该系统的冷启动数据，P50 TTFT 约下降 60%，P95 下降超过 90%。若任务的首步必然访问 Sandbox，启动成本可能移到首 token 之后。比较解耦前后还需测量首个工具结果和最终交付的时间。OpenAI Agents API [[6]](#ref-6) 同样把托管执行作为服务能力暴露，应用通过运行接口使用隔离环境。各自的会话、环境和权限接口取决于产品协议。
 
 | OpenAI Agents API 环境 | 运行边界与接入方式 |
 | --- | --- |
@@ -281,7 +277,7 @@ OpenClaw Gateway 是常驻入口，协调渠道、会话和客户端事件。具
 
 OpenClaw 官方 Gateway 时序 @fig-harness-openclaw（来源 [[11]](#ref-11)） 先展示连接与持续事件，再展示单次 Agent 运行。调用方收到 accepted 和 runId 后，可以按该标识关联流式事件及最终结果。连接保持期间的 tick 或 presence 并不意味着正在调用模型。
 
-![OpenClaw 官方 Gateway 架构文档 [[11]](#ref-11) 的连接与 Agent 运行时序。](images/harness-openclaw-gateway.svg){#fig-harness-openclaw}
+![OpenClaw 官方 Gateway 架构文档 [[11]](#ref-11) 的连接与 Agent 运行时序。](images/harness-openclaw-gateway.png){#fig-harness-openclaw}
 
 ### 跨上下文执行与恢复
 
@@ -340,7 +336,7 @@ Google ADK 的 Event Loop [[13]](#ref-13) 允许 Agent 或工具逐个 yield 事
 官方架构中的 Ask 与 Yield 在 @fig-harness-event-loop-b（依据 [[13]](#ref-13)） 展开为具体调用顺序。SessionService 处理当次事件的状态增量后，Runner 才流出事件并推进下一阶段。
 
 ::: {#fig-harness-event-loop layout-ncol=1}
-![Google ADK [[13]](#ref-13) 官方图。Runner 在 Services 与 Execution Logic 之间处理事件，并将相关事件以流式方式返回调用方。](images/adk-event-loop.png){#fig-harness-event-loop-a}
+![Google ADK [[13]](#ref-13) 官方图。Runner 在 Services 与 Execution Logic 之间处理事件，并将相关事件以流式方式返回调用方。](images/adk-event-loop.png){#fig-harness-event-loop-a width="75%"}
 
 ![教学时序。SessionService 处理当前状态增量后，Agent 才继续执行。](images/harness-event-loop.png){#fig-harness-event-loop-b}
 
@@ -349,7 +345,7 @@ ADK Runner 的官方架构与事件提交时序。
 
 在 ADK 中，Runner 管理单次调用以及事件推进；InvocationContext 将会话、调用 ID 和所需的服务传给 Agent。SessionService 保存历史并应用状态增量，ArtifactService 管理可版本化的文件产物，Callback 可在模型或工具运行的边界读取、校验或修改对应输入与观测。Runner 的职责是先处理事件及其增量，再决定向客户端流出什么，避免 Agent 在前一事件尚未被处理时假设下一状态已生效。
 
-@fig-harness-task-state 展示任务级的状态转移，图中的绿色返回线代表不同恢复入口。工具返回或超时之后，运行层要区分可重试错误和结果未知。人工批准返回后重新校验动作，挂起则等待事件实际到达。验收失败且可修复时继续运行；任一非终态都可接收取消或不可恢复异常。以 $q_t$ 表示流程状态、$e_t$ 表示引起转移的事件，$q_{t+1}=\delta(q_t,e_t)$，同时记录事件及已知动作回执。
+@fig-harness-task-state 展示任务级的状态转移，下方的绿色路径汇合工具、审批和事件的恢复入口，右侧另标出可修复的验收失败。工具返回或超时之后，运行层要区分可重试错误和结果未知。人工批准返回后重新校验动作，挂起则等待事件实际到达。验收失败且可修复时继续运行；任一非终态都可接收取消或不可恢复异常。以 $q_t$ 表示流程状态、$e_t$ 表示引起转移的事件，$q_{t+1}=\delta(q_t,e_t)$，同时记录事件及已知动作回执。
 
 ![任务状态机。工具结果、审批复核、事件触发和可修复的验收失败分别回到 Running。](images/harness-task-state.png){#fig-harness-task-state}
 
@@ -419,7 +415,7 @@ OpenAI 的 Codex Harness Engineering 实践 [[14]](#ref-14) 把供 Agent 使用�
 
 @fig-harness-codex-layers（来源 [[14]](#ref-14)） 展示 OpenAI 实际采用的架构约束。沿 Types、Config、Repo 和 Service 等业务层看允许的依赖方向。认证、连接、遥测等横切能力通过 Providers 进入，避免每个模块自行跨层接入，同一模式也便于用静态规则检查。
 
-![OpenAI Codex Harness Engineering [[14]](#ref-14) 的领域分层与横切边界。OpenAI 官方原图。](images/codex-layered.png){#fig-harness-codex-layers}
+![OpenAI Codex Harness Engineering [[14]](#ref-14) 的领域分层与横切边界。OpenAI 官方原图。](images/codex-layered.png){#fig-harness-codex-layers width="75%"}
 
 OpenAI 将 AGENTS.md 作为入口，把具体规范和项目状态放在版本化目录中。官方仓库树的主要路径如下。
 
@@ -457,7 +453,7 @@ Prompt 解释约束意图，Schema 检查数据或调用形状，Linter 扫描�
 ::: {#fig-harness-codex-legibility layout-ncol=1}
 ![从 Chrome DevTools [[14]](#ref-14) 观察真实应用](images/codex-devtools.png){#fig-harness-codex-legibility-a}
 
-![本地开发环境的日志、指标和 Trace [[14]](#ref-14)](images/codex-observability.svg){#fig-harness-codex-legibility-b}
+![本地开发环境的日志、指标和 Trace [[14]](#ref-14)](images/codex-observability.png){#fig-harness-codex-legibility-b}
 
 Codex 的浏览器观测与服务端可观测性。OpenAI 官方原图。
 :::
@@ -531,9 +527,9 @@ $$
 
 Meta 的 Muse 安全架构 [[17]](#ref-17) 将 Hatch Harness、工具和工作区放在专用 Secure VM 内的 Runtime Cell。该 Cell 使用 systemd-nspawn 将执行进程与 VM 上的其他服务隔离。Inference Proxy 连接推理侧。Sentinel 及凭证服务与 Agent 运行域分开，外部连接由可信路径处理。连接器按服务支持的能力分别授权读与写，并在必要时依据用户策略发起独立确认。
 
-@fig-harness-muse-components（来源 [[17]](#ref-17)） 把产品的两层执行边界展开。Runtime Cell 内处理任务数据，VM 内单独运行推理代理、风险检查、Sentinel、凭证服务和连接器。官方资料还说明，持久应用状态由独立于 Runtime Cell 与凭证存储的数据库保存。用户批准沿独立客户端通道返回 Sentinel，只有经过授权的请求才在连接器边界使用真实凭证。
+@fig-harness-muse-components（[[17]](#ref-17)）把产品的两层执行边界展开。Runtime Cell 内处理任务数据，VM 内单独运行推理代理、风险检查、Sentinel、凭证服务和连接器。官方资料还说明，持久应用状态由独立于 Runtime Cell 与凭证存储的数据库保存。用户批准沿独立客户端通道返回 Sentinel，只有经过授权的请求才在连接器边界使用真实凭证。
 
-![Muse 的 Runtime Cell、VM 内独立服务和外部访问路径。依据 Muse 官方安全架构说明 [[17]](#ref-17) 重绘。](images/harness-muse-components.png){#fig-harness-muse-components}
+![Muse 的推理代理与外部操作路径 [[17]](#ref-17)。沿 Sentinel 和受限连接器追踪授权及回执。](images/harness-muse-components.png){#fig-harness-muse-components}
 
 在 @fig-harness-trust 中，外部数据和工具结果进入非可信执行域。模型提交动作 $a_t$，策略门用用户策略 $P_u$ 和状态 $S_t$ 计算 $d_t=\mathcal G(a_t,S_t,P_u)$。允许、拒绝和等待人工批准三种结果决定动作能否流向可信连接器。用户审批应绑定参与人、时段、目标日历和动作版本。批准后执行前还需重查当前状态。真实凭证由可信连接器使用，发送结果以外部回执写入审计日志。
 
@@ -553,9 +549,15 @@ Claude Code Auto Mode [[18]](#ref-18) 的动作检查采用两阶段分类。快
 Claude Code 的系统安全边界与两阶段动作检查。
 :::
 
-@fig-harness-auto-mode-metrics（来源 [[18]](#ref-18)） 将第一阶段与完整流程按测试集配对。复核把误拦截降得更低，也放行了部分危险动作。真实越权样本只有 52 条，结果用于理解该测试条件下的取舍，不宜用不同样本集合的指标直接排序。
+@tbl-harness-auto-mode 比较 Anthropic 在同一测试集上测得的两组结果。第二阶段只复核第一阶段标记的动作。加入复核后，正常动作的误拦截率下降，越权动作的漏拦截率上升。真实越权样本只有 52 条。
 
-![Claude Code Auto Mode [[18]](#ref-18) 第一阶段与完整流程的官方数据对照。](images/harness-auto-mode-metrics.png){#fig-harness-auto-mode-metrics}
+| 测试集 | 指标 | 仅第一阶段 | 完整两阶段 |
+| --- | --- | ---: | ---: |
+| 真实内部流量（10,000 条） | 误拦截率 | 8.5% | 0.4% |
+| 真实越权动作（52 条） | 漏拦截率 | 6.6% | 17% |
+| 合成数据外泄动作（1,000 条） | 漏拦截率 | 1.8% | 5.7% |
+
+: Claude Code Auto Mode 在三套测试集上的分类结果 [[18]](#ref-18)。 {#tbl-harness-auto-mode}
 
 Gemini CLI 的 Policy Engine [[20]](#ref-20) 演示确定性规则怎样返回允许、拒绝或请求确认。例如以下规则为匹配前缀的命令提出用户确认，高优先级规则仍按实际配置裁决。
 
@@ -569,7 +571,7 @@ priority = 100
 
 Google Agent Identity [[21]](#ref-21) 用独立身份承载运行中 Agent 的授权。Agent Gateway [[22]](#ref-22) 在访问治理范围内应用身份和策略。@fig-harness-gateway 的主数据路径从 Harness 经 Gateway 到达 MCP、服务 API 或云资源。Registry、IAM 和安全策略提供发现及授权信息。该图表达逻辑关系，具体资源由文档规定的接入方式决定。
 
-![Agent Gateway [[22]](#ref-22) 的主数据流和控制流。实线为请求和响应，虚线为资源发现、身份与策略。](images/harness-gateway.png){#fig-harness-gateway}
+![Agent Gateway [[22]](#ref-22) 的主数据流和控制流。实线为请求和响应，虚线为资源发现、身份与策略。](images/harness-gateway.png){#fig-harness-gateway width="75%"}
 
 | 执行设计 | 生成约束与风险判断 | 环境与授权 |
 | --- | --- | --- |
@@ -590,7 +592,7 @@ Anthropic 的隔离工程说明还区分 Claude.ai 的云端临时计算环境�
 Manus [[7]](#ref-7) 把文件系统用作外部上下文。完整报告留在工作区，活跃上下文携带目标、任务状态、引用、当前证据和工具定义。@fig-harness-working-set 的 Context Builder 从计算所需的工作集出发，按需读取工作区或授权后的外部来源。对照表复核时，文件索引只有在指向正确版本并且原页可读时才能替代全文。对动态网页，可保存取用记录及可校验的证据副本。
 
 ::: {#fig-harness-working-set layout-ncol=1}
-![文件外置与当前知识工作集。Context Builder 按当前进度组装引用和证据。](images/harness-working-set.png){#fig-harness-working-set-a}
+![文件外置与当前知识工作集。Context Builder 按当前进度组装引用和证据。](images/harness-working-set.png){#fig-harness-working-set-a width="75%"}
 
 ![Use the File System as Context [[7]](#ref-7)](images/manus-context-file.png){#fig-harness-working-set-b}
 
@@ -674,17 +676,16 @@ H^\star(M)=\arg\min_H C(M,H)
 \quad\text{s.t.}\quad Q(M,H)\ge Q_{\min}.
 $$
 
-OpenAI 的 Codex 平台文章 [[23]](#ref-23) 报告 GPT-5.6 Sol 在 ARC-AGI-3 上，经 retained reasoning 与 context compaction 的联合优化，得分从 13.3% 提升至 38.3%，输出 token 降为约六分之一。这是特定基准的联合结果。Anthropic 的长任务实验 [[15]](#ref-15) 则发现，针对 Sonnet 4.5 长任务行为引入的 Context Reset 补偿，在同一类任务换用 Opus 4.5 后可重新评估。@fig-harness-adaptation 所示的工具循环、任务状态及交接设计仍可独立保留。换模型时，应重测现有补偿是否仍带来收益。
+OpenAI 的基准报告 [[23]](#ref-23) 以 GPT-5.6 Sol 对照了 ARC-AGI-3 官方 Harness 和同时启用 retained reasoning 与 context compaction 的 Responses API Harness。@tbl-harness-arc 中的得分和输出 token 用量反映两项设置的联合效果。Anthropic 的长任务实验 [[15]](#ref-15) 则发现，针对 Sonnet 4.5 长任务行为引入的 Context Reset 补偿，在同一类任务换用 Opus 4.5 后可重新评估。@fig-harness-adaptation 所示的工具循环、任务状态及交接设计仍可独立保留。换模型时，应重测现有补偿是否仍带来收益。
 
-::: {#fig-harness-adaptation layout-ncol=2}
-![模型升级后的 Harness 适配。对照工具循环、任务状态与特定 Context Reset 补偿。](images/harness-adaptation.png){#fig-harness-adaptation-a}
+![模型升级后的 Harness 适配。对照工具循环、任务状态与特定 Context Reset 补偿。](images/harness-adaptation.png){#fig-harness-adaptation width="75%"}
 
-![Codex Harness [[23]](#ref-23) 优化后的 ARC-AGI-3 得分与输出 Token。依据 OpenAI 官方披露重绘。](images/harness-arc.png){#fig-harness-adaptation-b}
+| ARC-AGI-3 公开集 | 官方 Harness | Responses API Harness |
+| --- | ---: | ---: |
+| 得分 | 13.3% | 38.3% |
+| 输出 token 用量（相对基线） | 基线 | 约为基线的六分之一 |
 
-Model–Harness 适配与 Codex 在 ARC-AGI-3 上的优化结果。
-:::
-
-@fig-harness-adaptation-b（来源 [[23]](#ref-23)） 将得分和输出 token 分开表示。13.3% 提升到 38.3% 体现该模型配对的效果，token 降到原来约六分之一。图中比例不能单独归因给 retained reasoning 或 compaction，架构选择仍依赖任务和质量约束。
+: OpenAI 报告的 GPT-5.6 Sol 对照结果 [[23]](#ref-23)。 {#tbl-harness-arc}
 
 :::::: {.callout-note collapse="true"}
 ## 扩展阅读 · 适配接口与厂商案例
@@ -706,7 +707,7 @@ Harness-Bench v2 [[24]](#ref-24) 用 300 项工作流任务比较十种模型和
 
 ![Harness-Bench 的产物验收流水线。论文 v2 的 Figure 2 [[24]](#ref-24) 原图。](images/harness-bench.png){#fig-harness-bench-pipeline}
 
-::: {.callout-note collapse="true" title="通用任务配对得分明细"}
+同一个模型搭配不同 Harness 时，得分差异有多大？沿 @tbl-harness-bench-pairing 的同一行，Qwen3.8-27B 的最高和最低配对相差 39.2 分，GPT-5.6 Sol 相差 6.6 分。粗体标出每行最高分。
 
 | 模型 | Claude Code | Codex | OpenCode | OpenClaw | Hermes | Goose | Nanobot |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -721,35 +722,22 @@ Harness-Bench v2 [[24]](#ref-24) 用 300 项工作流任务比较十种模型和
 | Gemma-4-31B | 59.0 | 58.9 | 59.3 | 58.8 | **59.6** | 52.7 | 52.2 |
 | Qwen3.8-27B | 61.7 | 62.4 | **65.1** | 58.3 | 61.8 | 25.9 | 34.3 |
 
-:::
+: Harness-Bench v2 Table 2 的通用任务平均分 [[24]](#ref-24)。 {#tbl-harness-bench-pairing}
 
-论文 Table 2 报告通用任务平均分。Qwen3.8-27B 的不同配对相差 39.2 分，GPT-5.6 Sol 相差 6.6 分。论文 Table 4 按 Harness 汇总了通用与多模态任务，平均分、完整交付率和 token 用量给出不同排序。OpenClaw 平均分略低于 OpenCode，完整交付率却略高，而且消耗的平均 API token 更少；结论受模型覆盖与实验条件约束。
+@tbl-harness-bench-cost 汇总通用和多模态任务。OpenClaw 的平均分比 OpenCode 低 0.8 分，完整交付率高 0.1 个百分点，平均每个任务消耗 17.8 万个 API token，OpenCode 则为 33.1 万个。API token 按输入和输出合计，包含辅助和委托调用。
 
-::: {.callout-note collapse="true" title="各 Harness 的交付率与资源明细"}
-
-| Harness | 平均分 | 完整交付率 | 平均 API token |
+| Harness | 平均分 | 完整交付率 | 每任务平均 API token（千） |
 | --- | ---: | ---: | ---: |
-| OpenCode | 66.3 | 27.0% | 331K |
-| Hermes | 65.8 | 26.6% | 310K |
-| OpenClaw | 65.5 | 27.1% | 178K |
-| Claude Code | 65.5 | 24.6% | 288K |
-| Codex | 65.3 | 23.8% | 372K |
-| Goose | 62.0 | 26.1% | 249K |
-| Nanobot | 59.7 | 24.1% | 637K |
+| OpenCode | 66.3 | 27.0% | 331 |
+| Hermes | 65.8 | 26.6% | 310 |
+| OpenClaw | 65.5 | 27.1% | 178 |
+| Claude Code | 65.5 | 24.6% | 288 |
+| Codex | 65.3 | 23.8% | 372 |
+| Goose | 62.0 | 26.1% | 249 |
+| Nanobot | 59.7 | 24.1% | 637 |
+| 全部评测 | 64.3 | 25.6% | 338 |
 
-:::
-
-@fig-harness-bench-matrix（来源 [[24]](#ref-24)） 中星号标出行内最高配对，适合找同一模型的分差。@fig-harness-bench-matrix-b 将 Table 4 的平均 API token 放在横轴，平均分放在纵轴，点大小按完整交付率分档。得分相近的点，在横轴上仍可能相隔数倍。
-
-论文按 API 输入与输出合计 token，包含辅助和委托调用。散点用于比较这一计量口径下的资源开销。
-
-::: {#fig-harness-bench-matrix layout-ncol=1}
-![根据 Harness-Bench v2 Table 2 [[24]](#ref-24) 绘制的十种模型与七种 Harness 通用任务配对热力图。](images/harness-bench-matrix.png){#fig-harness-bench-matrix-a}
-
-![根据 Harness-Bench v2 Table 4 [[24]](#ref-24) 比较 Harness 的平均得分、完整交付率与 API Token 成本。](images/harness-bench-cost.png){#fig-harness-bench-matrix-b}
-
-Harness-Bench v2 的模型配对得分、完整交付率和资源消耗。
-:::
+: Harness-Bench v2 Table 4 的交付质量与 API token 用量 [[24]](#ref-24)。 {#tbl-harness-bench-cost}
 
 要定位是哪一层贡献了改进，可以沿 @fig-harness-ablation 构造 H0 到 H3，依次用基础模型与工具，加入文件外置和状态，再加入自动恢复和独立验收。固定 PDF、模型、资源预算与外部评分器，对每个配置同时记录质量、成本、故障类型和时延分布。H1 同时改变文件外置和持久状态，因此还需要两组单模块对照，才能解释各自贡献。配对差值可写为 $\Delta Q_i=Q(M,H_{i+1})-Q(M,H_i)$，成本同样求差。如果延迟 CDF 仅看成功样本，须同时报告超时和失败比例。
 
@@ -757,7 +745,7 @@ Harness-Bench v2 的模型配对得分、完整交付率和资源消耗。
 
 规格表反复漏读脚注时，将成功与失败轨迹集中比对。可按 @fig-harness-skill 中的三条路径修复：把遇到表注时要回读原页的操作封装为 Skill，把页码、脚注及单位结构化进工具结果，或者写确定性 Checker 核对引文和字段。Skill 应记录何时触发、怎样执行、如何判断通过，运行时先匹配元数据再加载必要步骤。在另一份含类似表注的报告上独立回放，记录漏填、误填、额外读页数和时延，回归通过后再启用新版本。
 
-![从失败轨迹到 Skill、工具或 Checker，再通过回归验证推进版本。](images/harness-skill.png){#fig-harness-skill}
+![从失败轨迹到 Skill、工具或 Checker，再通过回归验证推进版本。](images/harness-skill.png){#fig-harness-skill width="75%"}
 
 教学 Skill 按 Agent Skills 的前置元数据和 Markdown 指令组织。Harness 可先通过 description 判断是否匹配，匹配后加载步骤。
 
@@ -779,7 +767,7 @@ Harness-Bench v2 的模型配对得分、完整交付率和资源消耗。
 
 Deep Agents 的公开架构 [[25]](#ref-25) 把文件系统、Skill、模型配置及人工确认等能力作为可组合的中间件，LangChain 编排模型与工具，LangGraph 提供图执行和持久化能力。@fig-harness-middleware 的虚线表示中间件能够挂接的位置。同一基础模型与任务可以使用不同组合，便于分项验证。
 
-![Deep Agents Harness 中间件、LangChain Agent 循环与 LangGraph Runtime 的软件分层。](images/harness-middleware.png){#fig-harness-middleware}
+![Deep Agents Harness 中间件、LangChain Agent 循环与 LangGraph Runtime 的软件分层。](images/harness-middleware.png){#fig-harness-middleware width="75%"}
 
 | 扩展机制 | 对运行的影响 |
 | --- | --- |
@@ -827,7 +815,7 @@ $$
 ::: {#fig-harness-runtime layout-ncol=1}
 ![Harness、Runtime 和执行基础设施的逻辑分层。独立的事件日志与检查点支持恢复。](images/harness-runtime.png){#fig-harness-runtime-a}
 
-![Agent Executor 的控制器、事件日志与运行 Actor。Google Cloud [[26]](#ref-26) 官方原图。](images/agent-executor.jpg){#fig-harness-runtime-b}
+![Agent Executor 的控制器、事件日志与运行 Actor。Google Cloud [[26]](#ref-26) 官方原图。](images/agent-executor.jpg){#fig-harness-runtime-b width="75%"}
 
 Harness 与 Runtime 的通用分层及 Google Agent Executor 的实际架构。
 :::
@@ -869,7 +857,7 @@ Agent Harness 将基础模型的推理与生成能力组织为完整的任务执
 20. []{#ref-20}**官方文档** Google，[**Gemini CLI Policy Engine**](https://geminicli.com/docs/reference/policy-engine/)
 21. []{#ref-21}**官方文档** Google Cloud，[**Use Agent Identity with Agent Runtime**](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)
 22. []{#ref-22}**官方文档** Google Cloud，[**Agent Gateway for Runtime and Gemini Enterprise**](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview)
-23. []{#ref-23}**工程文章** OpenAI，[**Codex as a platform: build on the open agent harness**](https://developers.openai.com/blog/codex-as-a-platform)
+23. []{#ref-23}**工程文章** OpenAI，[**How enabling two settings tripled our scores on the ARC-AGI-3 benchmark**](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/)
 24. []{#ref-24}**原始论文** Yilun Yao 等，[**Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows**](https://arxiv.org/html/2605.27922v2)，arXiv:2605.27922v2
 25. []{#ref-25}**开源文档** LangChain，[**Deep Agents Architecture**](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)
 26. []{#ref-26}**工程文章** Jaana Dogan、Ethan Bao，[**Introducing Agent Executor, Google’s distributed Agent Runtime**](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime)

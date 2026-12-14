@@ -1324,8 +1324,8 @@ Gate 1
 
 | 来源及定位 | 图片或正文位置 | 许可或处置 |
 | --- | --- | --- |
-| [Du 等，Multiagent Debate v1，Figure 2](https://arxiv.org/html/2305.14325v1#S2.F2) | [原始矢量图](images/multiagent-debate.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (a) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原始 SVG |
-| [Wang 等，Mixture-of-Agents v1，Figure 2](https://arxiv.org/html/2406.04692v1#S1.F2) | [原始矢量图](images/moa-layered.svg)，[Draw.io 组图](images/reasoning-papers.png)分图 (b) | CC BY 4.0，原始 SVG |
+| [Du 等，Multiagent Debate v1，Figure 2](https://arxiv.org/html/2305.14325v1#S2.F2) | [PNG 单图](images/multiagent-debate.png)，[Draw.io 组图](images/reasoning-papers.png)分图 (a) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，由原始 SVG 导出 PNG |
+| [Wang 等，Mixture-of-Agents v1，Figure 2](https://arxiv.org/html/2406.04692v1#S1.F2) | [PNG 单图](images/moa-layered.png)，[Draw.io 组图](images/reasoning-papers.png)分图 (b) | CC BY 4.0，由原始 SVG 导出 PNG |
 | [Fourney 等，Magentic-One，Figure 2，技术报告第 5 页](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5) | `images/magentic-one-ledgers.png`，双层循环独立图 | [arXiv 版本许可](https://arxiv.org/abs/2411.04468)为 CC BY 4.0，从 Microsoft 发布的同图以 300 dpi 提取，仅裁到图边界 |
 | [Zou 等，LatentMAS v4，Figure 3](https://arxiv.org/html/2511.20639v4#S2.F3) | `images/latentmas-method.png`，潜状态机制 | CC BY 4.0，原始 PNG |
 | [Zhang 等，G-Designer v3，Figure 3](https://arxiv.org/html/2410.11782v3#S3.F3) | `images/g-designer-framework.png`，任务感知拓扑生成 | CC BY 4.0，原始 PNG |
@@ -1339,32 +1339,32 @@ Gate 1
 
 ## 教材图及实验输出
 
-技术示意图见 [Draw.io 图源](images/screenshot-reconstructions.drawio) 和下列导出。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/images/chapter-labs.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
+下列技术示意均可直接打开同名 Draw.io 源稿。[多页源稿](images/screenshot-reconstructions.drawio)保留作者的原始画布。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/images/chapter-labs.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
 
-- [单 Agent 与多 Agent](images/agent-coordination.png)
-- [六种组织拓扑](images/organization-topologies.png)
-- [任务图与协作图](images/task-agent-mapping.png)
-- [同构与异构 Agent](images/heterogeneous-model-pool.png)
-- [任务路由](images/capability-router.png)
-- [委派与控制交接](images/agent-handoff.png)
-- [四类协同推理](images/reasoning-mechanisms.png)
-- [协商与提交](images/proposal-arbitration.png)
-- [通信维度](images/communication-dimensions.png)
-- [共享工作区](images/shared-workspace.png)
-- [A2A 与 MCP 端到端核验](images/a2a-mcp-report-trace.png)
-- [异构多模态协作](images/multimodal-cooperation.png)
-- [文本与潜空间协作](images/latent-state-handoff.png)
-- [动态协作机制](images/dynamic-graph-operations.png)
-- [Agentic Supernet](images/agentic-supernet.png)
-- [验证阻断错误](images/independent-validation.png)
-- [执行时序](images/prefill-decode-timeline.png)
+- [单 Agent 与多 Agent](images/agent-coordination.png) · [Draw.io 源稿](images/agent-coordination.drawio)
+- [六种组织拓扑](images/organization-topologies.png) · [Draw.io 源稿](images/organization-topologies.drawio)
+- [任务图与协作图](images/task-agent-mapping.png) · [Draw.io 源稿](images/task-agent-mapping.drawio)
+- [同构与异构 Agent](images/heterogeneous-model-pool.png) · [Draw.io 源稿](images/heterogeneous-model-pool.drawio)
+- [任务路由](images/capability-router.png) · [Draw.io 源稿](images/capability-router.drawio)
+- [委派与控制交接](images/agent-handoff.png) · [Draw.io 源稿](images/agent-handoff.drawio)
+- [四类协同推理](images/reasoning-mechanisms.png) · [Draw.io 源稿](images/reasoning-mechanisms.drawio)
+- [协商与提交](images/proposal-arbitration.png) · [Draw.io 源稿](images/proposal-arbitration.drawio)
+- [通信维度](images/communication-dimensions.png) · [Draw.io 源稿](images/communication-dimensions.drawio)
+- [共享工作区](images/shared-workspace.png) · [Draw.io 源稿](images/shared-workspace.drawio)
+- [A2A 与 MCP 端到端核验](images/a2a-mcp-report-trace.png) · [Draw.io 源稿](images/a2a-mcp-report-trace.drawio)
+- [异构多模态协作](images/multimodal-cooperation.png) · [Draw.io 源稿](images/multimodal-cooperation.drawio)
+- [文本与潜空间协作](images/latent-state-handoff.png) · [Draw.io 源稿](images/latent-state-handoff.drawio)
+- [动态协作机制](images/dynamic-graph-operations.png) · [Draw.io 源稿](images/dynamic-graph-operations.drawio)
+- [Agentic Supernet](images/agentic-supernet.png) · [Draw.io 源稿](images/agentic-supernet.drawio)
+- [验证阻断错误](images/independent-validation.png) · [Draw.io 源稿](images/independent-validation.drawio)
+- [执行时序](images/prefill-decode-timeline.png) · [Draw.io 源稿](images/prefill-decode-timeline.drawio)
 
 
 ## 第二稿精修记录
 
 - Google Cloud [执行模式指南](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system) 的四幅官方 SVG 保留原比例，合入 [可编辑排版画布](images/google-execution-patterns.drawio) 并导出 [一张组图](images/google-execution-patterns.png)。Cloud 文档页面标明 CC BY 4.0。
-- [Google Cloud Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system) 的 [研究助手用例](images/google-multiagent-research.svg) 放在开篇，[官方部署图](images/google-multiagent-deployment.png) 放在协议联合实现小节。原始文件随文，CC BY 4.0。Anthropic Research 和产品界面保留官方链接，未核实转载许可的图未复制。
-- [MCP 架构图](images/mcp-host.png)由 Draw.io 渲染，采用 [2025-06-18 规范的官方 Mermaid 图](https://modelcontextprotocol.io/specification/2025-06-18/architecture)。A2A 0.3.0 以 [版本化任务生命周期](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/) 核对状态说明，并以内嵌 MCP 调用的 [端到端时序](images/a2a-mcp-report-trace.png) 表示成功路径；该图为本节绘制。协议程序仍为本地契约夹具。
+- [Google Cloud Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system) 的 [研究助手用例](images/google-multiagent-research.png) 放在开篇，[官方部署图](images/google-multiagent-deployment.png) 放在协议联合实现小节。原始文件随文，CC BY 4.0。Anthropic Research 和产品界面保留官方链接，未核实转载许可的图未复制。
+- [MCP 架构图](images/mcp-host.png)依据 [MCP 2025-06-18 架构规范](https://modelcontextprotocol.io/specification/2025-06-18/architecture)（[可编辑源稿](images/mcp-host.drawio)）。A2A 0.3.0 以 [版本化任务生命周期](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/) 核对状态说明，并以内嵌 MCP 调用的 [端到端时序](images/a2a-mcp-report-trace.png) 表示成功路径。协议程序仍为本地契约夹具。
 - 原图不可复用时保留正文索引。DyLAN、AgentPrune、MaAS 和 Google Scaling v3 的 arXiv 分发许可未给出本书转载授权；KVCOMM 与 GPTSwarm 对应原图的可复用依据尚未核实；MAST 图的 CC BY-NC-ND 条款与可公开分发的仓库许可边界不同，因此沿用真实案例和原图入口。现有教学图不作为原图。
 - 已锁定的调度、路由、相关性、缓存容量、动态拓扑与错误传播数值继续由原脚本复现。32K token 状态传输例明确采用实验默认固定开销 0.35 ms。模型实测质量和 Pareto 前沿继续标为缺测。
 
@@ -1381,7 +1381,7 @@ Gate 1
 | 任务依赖图与协作计算图 | [七节点 DAG 与甘特图](../01-AgentWorkload/images/chapter-labs.html#schedule)为本节主图，由离散事件仿真绘制。[导出轨迹](images/schedule.csv)。 |
 | A2A 与跨 Agent 任务交互 | [生命周期](images/a2a-task-lifecycle.png) · [源稿](images/a2a-task-lifecycle.drawio)位于 JSON 前。规范为 [A2A 0.3.0](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/)。 |
 | MCP 与 A2A 的联合实现 | [联合时序](images/a2a-mcp-report-trace.png)留在正文。追踪 `task-001`、MCP 调用 3 和 `spec-001`。 |
-| 交叉反馈与层次化融合 | [Debate 与 MoA 组图](images/reasoning-papers.png)留在正文。图注链接 [Debate 单图](images/multiagent-debate.svg)和 [MoA 单图](images/moa-layered.svg)。 |
+| 交叉反馈与层次化融合 | [Debate 与 MoA 组图](images/reasoning-papers.png)留在正文。图注链接 [Debate 单图](images/multiagent-debate.png)和 [MoA 单图](images/moa-layered.png)。 |
 | 协作收益与错误传播 | Kim 等 arXiv v3 §4.2 分项成绩在正文简表，成本由 [Figure 3 原址](https://arxiv.org/html/2512.08296v3#S4.F3)读取。Figure 3 使用 180 个完整成本配置，论文六项基准共 260 个配置。 |
 | 潜空间通信与模型状态传递 | [KVCOMM 实现](https://github.com/FastMAS/KVCOMM)从正文直接链接。 |
 
@@ -1423,3 +1423,11 @@ Gate 1
 - **原始论文** [Multi-agent Architecture Search via Agentic Supernet](<https://arxiv.org/html/2502.04180>) — 定位按任务选择算子和搜索反馈。
 - **原始论文** [Towards a Science of Scaling Agent Systems](<https://arxiv.org/html/2512.08296v3>) — 读 §4.2–4.4、Figures 3–4 和 Table 5，区分样本范围、任务表现及成本。
 - **原始论文** [Why Do Multi-Agent LLM Systems Fail?](<https://arxiv.org/html/2503.13657v3#A14>) — 对照 MAST 的失效分类、案例与验收边界。
+
+## 第三方矢量图与 PNG 导出
+
+| 配图 | 正文或图注使用 | 原始矢量文件 |
+| --- | --- | --- |
+| Google Cloud 多 Agent 研究助手 | [PNG](images/google-multiagent-research.png) | [SVG](images/google-multiagent-research.svg) |
+| Multiagent Debate Figure 2 | [PNG](images/multiagent-debate.png) | [SVG](images/multiagent-debate.svg) |
+| Mixture-of-Agents Figure 2 | [PNG](images/moa-layered.png) | [SVG](images/moa-layered.svg) |

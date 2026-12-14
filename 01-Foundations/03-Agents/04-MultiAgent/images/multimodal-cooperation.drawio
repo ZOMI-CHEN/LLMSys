@@ -1,0 +1,82 @@
+<mxfile host="Electron">
+  <diagram id="fig-21" name="异构多模态协作">
+    <mxGraphModel grid="1" math="1" page="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" value="可编辑结构" />
+        <mxCell id="u" value="用户的创作需求" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="245" y="8" width="205" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="d" value="Director Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
+          <mxGeometry x="245" y="68" width="205" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" source="u" target="d" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="w0" value="Storyboard Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="20" y="155" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="w1" value="Visual Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="185" y="155" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="w2" value="Video Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="350" y="155" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="w3" value="Audio Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="155" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="Screenplay" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
+          <mxGeometry x="20" y="225" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="A2A" source="d" target="w0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="MCP" source="w0" target="m0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="" source="m0" target="out" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="VLM" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
+          <mxGeometry x="185" y="225" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="A2A" source="d" target="w1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="MCP" source="w1" target="m1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="" source="m1" target="out" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="Diffusion" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
+          <mxGeometry x="350" y="225" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="A2A" source="d" target="w2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" value="MCP" source="w2" target="m2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="" source="m2" target="out" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="Audio Model" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="225" width="150" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" value="A2A" source="d" target="w3" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" value="MCP" source="w3" target="m3" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" value="" source="m3" target="out" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="out" value="Shared Storyboard / Clips / Audio / Timeline" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#cad5df;fontSize=15;rounded=1;">
+          <mxGeometry x="20" y="307" width="645" height="43" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

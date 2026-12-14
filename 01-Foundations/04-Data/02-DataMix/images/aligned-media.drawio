@@ -1,0 +1,973 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="aligned-media">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Image–Text Pair" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=19;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="12" y="0" width="191" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Image" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="15" y="43" width="176" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="+" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="193" y="43" width="31" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="一辆红色汽车在雨中行驶" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="228" y="43" width="574" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="Interleaved Multimodal Data" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=19;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="7" y="117" width="305" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Text" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="12.0" y="160" width="128.33333333333334" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="Image" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="146.33333333333334" y="160" width="128.33333333333334" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="Text" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="280.6666666666667" y="160" width="128.33333333333334" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="Video" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="415.0" y="160" width="128.33333333333334" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="Audio" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#fff2e3;strokeColor=#d18c47;strokeWidth=1.4;">
+          <mxGeometry x="549.3333333333334" y="160" width="128.33333333333334" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="Text" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="683.6666666666667" y="160" width="128.33333333333334" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="Video–Audio–Text Temporal Alignment" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=19;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="6" y="234" width="406" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="Video" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="9" y="282" width="65" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="Frame 1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="105.0" y="280" width="112.16666666666667" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="Frame 2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="222.16666666666669" y="280" width="112.16666666666667" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="Frame 3" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="339.33333333333337" y="280" width="112.16666666666667" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="Frame 4" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="456.5" y="280" width="112.16666666666667" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="Frame 5" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="573.6666666666667" y="280" width="112.16666666666667" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="Frame 6" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
+          <mxGeometry x="690.8333333333334" y="280" width="112.16666666666667" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="Audio" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="9" y="327" width="65" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="342" as="sourcePoint" />
+            <mxPoint x="109.68456375838926" y="351.0944684554595" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="109.68456375838926" y="351.0944684554595" as="sourcePoint" />
+            <mxPoint x="114.36912751677852" y="336.81600274684894" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="114.36912751677852" y="336.81600274684894" as="sourcePoint" />
+            <mxPoint x="119.05369127516778" y="338.32437871587825" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="119.05369127516778" y="338.32437871587825" as="sourcePoint" />
+            <mxPoint x="123.73825503355704" y="346.2170561051003" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="123.73825503355704" y="346.2170561051003" as="sourcePoint" />
+            <mxPoint x="128.4228187919463" y="341.87226778769354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="128.4228187919463" y="341.87226778769354" as="sourcePoint" />
+            <mxPoint x="133.10738255033556" y="343.0019463025366" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="133.10738255033556" y="343.0019463025366" as="sourcePoint" />
+            <mxPoint x="137.79194630872485" y="339.4593057208572" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="137.79194630872485" y="339.4593057208572" as="sourcePoint" />
+            <mxPoint x="142.47651006711408" y="338.982569253018" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="30" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="142.47651006711408" y="338.982569253018" as="sourcePoint" />
+            <mxPoint x="147.16107382550337" y="349.99997650519833" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="147.16107382550337" y="349.99997650519833" as="sourcePoint" />
+            <mxPoint x="151.84563758389262" y="340.5878234469849" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="151.84563758389262" y="340.5878234469849" as="sourcePoint" />
+            <mxPoint x="156.53020134228188" y="333.1452472416956" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="156.53020134228188" y="333.1452472416956" as="sourcePoint" />
+            <mxPoint x="161.21476510067114" y="349.06307252319823" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="161.21476510067114" y="349.06307252319823" as="sourcePoint" />
+            <mxPoint x="165.8993288590604" y="345.68343566914365" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="165.8993288590604" y="345.68343566914365" as="sourcePoint" />
+            <mxPoint x="170.58389261744966" y="334.9178037980438" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="170.58389261744966" y="334.9178037980438" as="sourcePoint" />
+            <mxPoint x="175.26845637583892" y="343.09698623937595" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="175.26845637583892" y="343.09698623937595" as="sourcePoint" />
+            <mxPoint x="179.95302013422818" y="343.95750370754735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="179.95302013422818" y="343.95750370754735" as="sourcePoint" />
+            <mxPoint x="184.63758389261744" y="342.3680502064783" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="184.63758389261744" y="342.3680502064783" as="sourcePoint" />
+            <mxPoint x="189.32214765100673" y="343.12608061641595" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="40" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="189.32214765100673" y="343.12608061641595" as="sourcePoint" />
+            <mxPoint x="194.00671140939596" y="336.29321148420433" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="194.00671140939596" y="336.29321148420433" as="sourcePoint" />
+            <mxPoint x="198.69127516778525" y="344.2985335710958" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="42" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="198.69127516778525" y="344.2985335710958" as="sourcePoint" />
+            <mxPoint x="203.37583892617448" y="349.43186788670647" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="43" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="203.37583892617448" y="349.43186788670647" as="sourcePoint" />
+            <mxPoint x="208.06040268456377" y="333.8741721915175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="44" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="208.06040268456377" y="333.8741721915175" as="sourcePoint" />
+            <mxPoint x="212.744966442953" y="339.248554261383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="45" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="212.744966442953" y="339.248554261383" as="sourcePoint" />
+            <mxPoint x="217.4295302013423" y="351.0510718710167" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="46" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="217.4295302013423" y="351.0510718710167" as="sourcePoint" />
+            <mxPoint x="222.11409395973155" y="339.2308766925538" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="47" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="222.11409395973155" y="339.2308766925538" as="sourcePoint" />
+            <mxPoint x="226.7986577181208" y="337.86570694185525" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="48" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="226.7986577181208" y="337.86570694185525" as="sourcePoint" />
+            <mxPoint x="231.48322147651007" y="344.4908689472154" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="49" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="231.48322147651007" y="344.4908689472154" as="sourcePoint" />
+            <mxPoint x="236.16778523489933" y="342.02874507644026" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="50" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="236.16778523489933" y="342.02874507644026" as="sourcePoint" />
+            <mxPoint x="240.8523489932886" y="344.60933817845967" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="51" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240.8523489932886" y="344.60933817845967" as="sourcePoint" />
+            <mxPoint x="245.53691275167785" y="339.73504591274224" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="52" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="245.53691275167785" y="339.73504591274224" as="sourcePoint" />
+            <mxPoint x="250.2214765100671" y="336.77586234741926" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="53" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="250.2214765100671" y="336.77586234741926" as="sourcePoint" />
+            <mxPoint x="254.90604026845637" y="350.00580422862765" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="54" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="254.90604026845637" y="350.00580422862765" as="sourcePoint" />
+            <mxPoint x="259.59060402684565" y="343.29233326677723" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="55" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="259.59060402684565" y="343.29233326677723" as="sourcePoint" />
+            <mxPoint x="264.2751677852349" y="332.23852768657395" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="56" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="264.2751677852349" y="332.23852768657395" as="sourcePoint" />
+            <mxPoint x="268.9597315436242" y="346.67592561456496" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="57" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="268.9597315436242" y="346.67592561456496" as="sourcePoint" />
+            <mxPoint x="273.64429530201346" y="347.19870322106163" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="58" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="273.64429530201346" y="347.19870322106163" as="sourcePoint" />
+            <mxPoint x="278.3288590604027" y="336.50001888276523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="59" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="278.3288590604027" y="336.50001888276523" as="sourcePoint" />
+            <mxPoint x="283.0134228187919" y="341.8029564351196" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="60" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="283.0134228187919" y="341.8029564351196" as="sourcePoint" />
+            <mxPoint x="287.6979865771812" y="342.727149341237" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="61" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="287.6979865771812" y="342.727149341237" as="sourcePoint" />
+            <mxPoint x="292.3825503355705" y="343.1492260373527" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="62" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="292.3825503355705" y="343.1492260373527" as="sourcePoint" />
+            <mxPoint x="297.06711409395973" y="344.78045442838163" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="63" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="297.06711409395973" y="344.78045442838163" as="sourcePoint" />
+            <mxPoint x="301.75167785234896" y="335.40997891112994" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="64" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="301.75167785234896" y="335.40997891112994" as="sourcePoint" />
+            <mxPoint x="306.43624161073825" y="342.1607353065968" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="65" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="306.43624161073825" y="342.1607353065968" as="sourcePoint" />
+            <mxPoint x="311.12080536912754" y="351.1173852863131" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="66" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="311.12080536912754" y="351.1173852863131" as="sourcePoint" />
+            <mxPoint x="315.80536912751677" y="335.73898011326753" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="67" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315.80536912751677" y="335.73898011326753" as="sourcePoint" />
+            <mxPoint x="320.489932885906" y="336.91027677457424" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="68" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320.489932885906" y="336.91027677457424" as="sourcePoint" />
+            <mxPoint x="325.1744966442953" y="350.06057205464583" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="69" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="325.1744966442953" y="350.06057205464583" as="sourcePoint" />
+            <mxPoint x="329.8590604026846" y="341.3985580798423" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="70" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="329.8590604026846" y="341.3985580798423" as="sourcePoint" />
+            <mxPoint x="334.5436241610738" y="338.3054202538984" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="71" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="334.5436241610738" y="338.3054202538984" as="sourcePoint" />
+            <mxPoint x="339.2281879194631" y="342.9342730618093" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="72" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="339.2281879194631" y="342.9342730618093" as="sourcePoint" />
+            <mxPoint x="343.9127516778524" y="341.3308625339313" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="73" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="343.9127516778524" y="341.3308625339313" as="sourcePoint" />
+            <mxPoint x="348.5973154362416" y="346.0509339194054" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="74" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="348.5973154362416" y="346.0509339194054" as="sourcePoint" />
+            <mxPoint x="353.28187919463085" y="340.91258348197715" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="75" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="353.28187919463085" y="340.91258348197715" as="sourcePoint" />
+            <mxPoint x="357.96644295302013" y="334.69086567593405" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="76" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="357.96644295302013" y="334.69086567593405" as="sourcePoint" />
+            <mxPoint x="362.6510067114094" y="349.0156671867233" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="77" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="362.6510067114094" y="349.0156671867233" as="sourcePoint" />
+            <mxPoint x="367.33557046979865" y="346.02254817536436" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="78" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="367.33557046979865" y="346.02254817536436" as="sourcePoint" />
+            <mxPoint x="372.02013422818794" y="332.350853527791" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="79" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="372.02013422818794" y="332.350853527791" as="sourcePoint" />
+            <mxPoint x="376.7046979865772" y="344.0840800150238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="80" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="376.7046979865772" y="344.0840800150238" as="sourcePoint" />
+            <mxPoint x="381.38926174496646" y="347.7795785891256" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="81" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="381.38926174496646" y="347.7795785891256" as="sourcePoint" />
+            <mxPoint x="386.0738255033557" y="338.3837634339667" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="82" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="386.0738255033557" y="338.3837634339667" as="sourcePoint" />
+            <mxPoint x="390.758389261745" y="341.34351363714563" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="83" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390.758389261745" y="341.34351363714563" as="sourcePoint" />
+            <mxPoint x="395.4429530201342" y="341.18852766789996" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="84" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="395.4429530201342" y="341.18852766789996" as="sourcePoint" />
+            <mxPoint x="400.1275167785235" y="343.110040342278" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="85" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400.1275167785235" y="343.110040342278" as="sourcePoint" />
+            <mxPoint x="404.81208053691273" y="346.7668571365692" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="86" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="404.81208053691273" y="346.7668571365692" as="sourcePoint" />
+            <mxPoint x="409.496644295302" y="335.3957035902335" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="87" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="409.496644295302" y="335.3957035902335" as="sourcePoint" />
+            <mxPoint x="414.18120805369125" y="339.5693738583447" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="88" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414.18120805369125" y="339.5693738583447" as="sourcePoint" />
+            <mxPoint x="418.86577181208054" y="351.9385694420821" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="89" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="418.86577181208054" y="351.9385694420821" as="sourcePoint" />
+            <mxPoint x="423.5503355704698" y="338.2241985874811" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="90" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="423.5503355704698" y="338.2241985874811" as="sourcePoint" />
+            <mxPoint x="428.23489932885906" y="335.32165329025554" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="91" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="428.23489932885906" y="335.32165329025554" as="sourcePoint" />
+            <mxPoint x="432.91946308724835" y="348.35549471687165" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="92" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="432.91946308724835" y="348.35549471687165" as="sourcePoint" />
+            <mxPoint x="437.6040268456376" y="342.9639029642414" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="93" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="437.6040268456376" y="342.9639029642414" as="sourcePoint" />
+            <mxPoint x="442.28859060402687" y="339.4512357615969" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="94" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="442.28859060402687" y="339.4512357615969" as="sourcePoint" />
+            <mxPoint x="446.9731543624161" y="341.9110371975476" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="95" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="446.9731543624161" y="341.9110371975476" as="sourcePoint" />
+            <mxPoint x="451.6577181208054" y="339.94158755912173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="96" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="451.6577181208054" y="339.94158755912173" as="sourcePoint" />
+            <mxPoint x="456.3422818791946" y="346.94982197759106" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="97" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="456.3422818791946" y="346.94982197759106" as="sourcePoint" />
+            <mxPoint x="461.0268456375839" y="342.85625432750777" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="98" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="461.0268456375839" y="342.85625432750777" as="sourcePoint" />
+            <mxPoint x="465.71140939597313" y="333.1261318760264" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="99" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465.71140939597313" y="333.1261318760264" as="sourcePoint" />
+            <mxPoint x="470.3959731543624" y="347.1263030647454" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="100" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.3959731543624" y="347.1263030647454" as="sourcePoint" />
+            <mxPoint x="475.08053691275165" y="348.3617850872877" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="101" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="475.08053691275165" y="348.3617850872877" as="sourcePoint" />
+            <mxPoint x="479.76510067114094" y="333.43605573297145" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="102" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="479.76510067114094" y="333.43605573297145" as="sourcePoint" />
+            <mxPoint x="484.4496644295302" y="341.7064107130317" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="103" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="484.4496644295302" y="341.7064107130317" as="sourcePoint" />
+            <mxPoint x="489.13422818791946" y="347.42413553232825" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="104" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="489.13422818791946" y="347.42413553232825" as="sourcePoint" />
+            <mxPoint x="493.81879194630875" y="340.1605884440572" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="105" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="493.81879194630875" y="340.1605884440572" as="sourcePoint" />
+            <mxPoint x="498.503355704698" y="341.75593883053125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="106" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="498.503355704698" y="341.75593883053125" as="sourcePoint" />
+            <mxPoint x="503.18791946308727" y="339.7417040165825" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="107" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="503.18791946308727" y="339.7417040165825" as="sourcePoint" />
+            <mxPoint x="507.8724832214765" y="342.18407970148246" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="108" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="507.8724832214765" y="342.18407970148246" as="sourcePoint" />
+            <mxPoint x="512.5570469798658" y="348.6847755129874" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="109" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="512.5570469798658" y="348.6847755129874" as="sourcePoint" />
+            <mxPoint x="517.2416107382551" y="336.3539645006793" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="110" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="517.2416107382551" y="336.3539645006793" as="sourcePoint" />
+            <mxPoint x="521.9261744966443" y="336.92430881134726" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="111" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="521.9261744966443" y="336.92430881134726" as="sourcePoint" />
+            <mxPoint x="526.6107382550335" y="351.7438277781789" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="112" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="526.6107382550335" y="351.7438277781789" as="sourcePoint" />
+            <mxPoint x="531.2953020134228" y="340.94527870364817" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="113" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="531.2953020134228" y="340.94527870364817" as="sourcePoint" />
+            <mxPoint x="535.979865771812" y="334.68032742751456" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="114" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="535.979865771812" y="334.68032742751456" as="sourcePoint" />
+            <mxPoint x="540.6644295302013" y="346.29113652117854" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="115" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540.6644295302013" y="346.29113652117854" as="sourcePoint" />
+            <mxPoint x="545.3489932885906" y="343.6973215914493" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="116" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545.3489932885906" y="343.6973215914493" as="sourcePoint" />
+            <mxPoint x="550.0335570469799" y="340.97681415245404" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="117" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550.0335570469799" y="340.97681415245404" as="sourcePoint" />
+            <mxPoint x="554.7181208053692" y="341.67255516148066" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="118" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="554.7181208053692" y="341.67255516148066" as="sourcePoint" />
+            <mxPoint x="559.4026845637584" y="338.1679416891019" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="119" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="559.4026845637584" y="338.1679416891019" as="sourcePoint" />
+            <mxPoint x="564.0872483221476" y="347.0285119552999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="120" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="564.0872483221476" y="347.0285119552999" as="sourcePoint" />
+            <mxPoint x="568.7718120805368" y="345.2762245590637" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="121" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="568.7718120805368" y="345.2762245590637" as="sourcePoint" />
+            <mxPoint x="573.4563758389262" y="332.39512560938607" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="122" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="573.4563758389262" y="332.39512560938607" as="sourcePoint" />
+            <mxPoint x="578.1409395973154" y="344.59827739822583" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="123" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="578.1409395973154" y="344.59827739822583" as="sourcePoint" />
+            <mxPoint x="582.8255033557048" y="349.9616914730403" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="124" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="582.8255033557048" y="349.9616914730403" as="sourcePoint" />
+            <mxPoint x="587.510067114094" y="335.2768625387203" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="125" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="587.510067114094" y="335.2768625387203" as="sourcePoint" />
+            <mxPoint x="592.1946308724832" y="339.91156846077877" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="126" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="592.1946308724832" y="339.91156846077877" as="sourcePoint" />
+            <mxPoint x="596.8791946308725" y="346.30558480094317" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="127" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="596.8791946308725" y="346.30558480094317" as="sourcePoint" />
+            <mxPoint x="601.5637583892617" y="341.45480303960403" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="128" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="601.5637583892617" y="341.45480303960403" as="sourcePoint" />
+            <mxPoint x="606.2483221476509" y="342.9003325529158" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="129" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="606.2483221476509" y="342.9003325529158" as="sourcePoint" />
+            <mxPoint x="610.9328859060403" y="338.77030354468053" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="130" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="610.9328859060403" y="338.77030354468053" as="sourcePoint" />
+            <mxPoint x="615.6174496644296" y="340.4838207405514" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="131" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="615.6174496644296" y="340.4838207405514" as="sourcePoint" />
+            <mxPoint x="620.3020134228188" y="350.13354460499363" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="132" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="620.3020134228188" y="350.13354460499363" as="sourcePoint" />
+            <mxPoint x="624.9865771812081" y="338.20822282298803" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="133" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="624.9865771812081" y="338.20822282298803" as="sourcePoint" />
+            <mxPoint x="629.6711409395973" y="334.64368629977434" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="134" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="629.6711409395973" y="334.64368629977434" as="sourcePoint" />
+            <mxPoint x="634.3557046979865" y="350.5606520939239" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="135" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="634.3557046979865" y="350.5606520939239" as="sourcePoint" />
+            <mxPoint x="639.0402684563759" y="343.48047590839354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="136" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="639.0402684563759" y="343.48047590839354" as="sourcePoint" />
+            <mxPoint x="643.7248322147651" y="335.0092316272508" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="137" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="643.7248322147651" y="335.0092316272508" as="sourcePoint" />
+            <mxPoint x="648.4093959731543" y="344.27765116447705" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="138" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="648.4093959731543" y="344.27765116447705" as="sourcePoint" />
+            <mxPoint x="653.0939597315436" y="343.53728074459656" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="139" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="653.0939597315436" y="343.53728074459656" as="sourcePoint" />
+            <mxPoint x="657.7785234899329" y="342.485392536659" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="140" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="657.7785234899329" y="342.485392536659" as="sourcePoint" />
+            <mxPoint x="662.4630872483222" y="342.30924598389964" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="141" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="662.4630872483222" y="342.30924598389964" as="sourcePoint" />
+            <mxPoint x="667.1476510067114" y="336.40206331276744" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="142" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="667.1476510067114" y="336.40206331276744" as="sourcePoint" />
+            <mxPoint x="671.8322147651006" y="346.16326741960245" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="143" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="671.8322147651006" y="346.16326741960245" as="sourcePoint" />
+            <mxPoint x="676.51677852349" y="347.78224214956987" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="144" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="676.51677852349" y="347.78224214956987" as="sourcePoint" />
+            <mxPoint x="681.2013422818792" y="332.6664859511403" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="145" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="681.2013422818792" y="332.6664859511403" as="sourcePoint" />
+            <mxPoint x="685.8859060402684" y="341.80808353622797" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="146" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="685.8859060402684" y="341.80808353622797" as="sourcePoint" />
+            <mxPoint x="690.5704697986578" y="350.6068403462522" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="147" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690.5704697986578" y="350.6068403462522" as="sourcePoint" />
+            <mxPoint x="695.255033557047" y="337.5263034768865" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="148" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="695.255033557047" y="337.5263034768865" as="sourcePoint" />
+            <mxPoint x="699.9395973154362" y="338.94932886389694" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="149" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="699.9395973154362" y="338.94932886389694" as="sourcePoint" />
+            <mxPoint x="704.6241610738255" y="344.73774575903576" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="150" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="704.6241610738255" y="344.73774575903576" as="sourcePoint" />
+            <mxPoint x="709.3087248322148" y="341.9953646429089" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="151" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="709.3087248322148" y="341.9953646429089" as="sourcePoint" />
+            <mxPoint x="713.993288590604" y="344.4871289172616" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="152" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="713.993288590604" y="344.4871289172616" as="sourcePoint" />
+            <mxPoint x="718.6778523489933" y="338.5670062221581" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="153" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="718.6778523489933" y="338.5670062221581" as="sourcePoint" />
+            <mxPoint x="723.3624161073825" y="338.2802828092379" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="154" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="723.3624161073825" y="338.2802828092379" as="sourcePoint" />
+            <mxPoint x="728.0469798657718" y="350.7889482387227" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="155" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="728.0469798657718" y="350.7889482387227" as="sourcePoint" />
+            <mxPoint x="732.7315436241611" y="340.7146888889211" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="156" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="732.7315436241611" y="340.7146888889211" as="sourcePoint" />
+            <mxPoint x="737.4161073825503" y="333.08591631108027" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="157" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="737.4161073825503" y="333.08591631108027" as="sourcePoint" />
+            <mxPoint x="742.1006711409397" y="348.5905509871322" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="158" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="742.1006711409397" y="348.5905509871322" as="sourcePoint" />
+            <mxPoint x="746.7852348993289" y="345.44938524707516" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="159" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="746.7852348993289" y="345.44938524707516" as="sourcePoint" />
+            <mxPoint x="751.4697986577181" y="336.15378884685697" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="160" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="751.4697986577181" y="336.15378884685697" as="sourcePoint" />
+            <mxPoint x="756.1543624161073" y="342.7019361936463" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="161" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="756.1543624161073" y="342.7019361936463" as="sourcePoint" />
+            <mxPoint x="760.8389261744967" y="342.6007584176977" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="162" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760.8389261744967" y="342.6007584176977" as="sourcePoint" />
+            <mxPoint x="765.5234899328859" y="343.5867538385622" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="163" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="765.5234899328859" y="343.5867538385622" as="sourcePoint" />
+            <mxPoint x="770.2080536912752" y="343.73268744499876" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="164" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="770.2080536912752" y="343.73268744499876" as="sourcePoint" />
+            <mxPoint x="774.8926174496644" y="335.0459286186882" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="165" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="774.8926174496644" y="335.0459286186882" as="sourcePoint" />
+            <mxPoint x="779.5771812080537" y="344.40929474190875" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="166" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="779.5771812080537" y="344.40929474190875" as="sourcePoint" />
+            <mxPoint x="784.261744966443" y="349.9565999588422" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="167" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="784.261744966443" y="349.9565999588422" as="sourcePoint" />
+            <mxPoint x="788.9463087248322" y="333.9315579082534" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="168" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="788.9463087248322" y="333.9315579082534" as="sourcePoint" />
+            <mxPoint x="793.6308724832214" y="339.1783289641557" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="169" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="793.6308724832214" y="339.1783289641557" as="sourcePoint" />
+            <mxPoint x="798.3154362416108" y="350.2542195223918" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="170" edge="1" parent="1" style="endArrow=none;strokeColor=#c28d3b;strokeWidth=1.6;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="798.3154362416108" y="350.2542195223918" as="sourcePoint" />
+            <mxPoint x="803.0" y="339.77350756665777" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="171" value="Text" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
+          <mxGeometry x="9" y="361" width="65" height="33" as="geometry" />
+        </mxCell>
+        <mxCell id="172" value="汽车接近路口" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="105.0" y="361" width="343.0" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="173" value="汽车减速并停止" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="460.0" y="361" width="343.0" height="31" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -40,8 +40,13 @@
         <mxCell id="e3" source="6" target="7" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" value="④">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" source="5" target="2" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#43856a;exitX=0;exitY=.3;entryX=0;entryY=.6;" value="⑥">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e4" source="5" target="3" edge="1" parent="1" style="html=1;strokeWidth=1.9;strokeColor=#43856a;endArrow=block;endSize=8;edgeStyle=orthogonalEdgeStyle;dashed=1;exitX=.5;exitY=0;entryX=.25;entryY=1;" value="⑥">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="149" y="234"/>
+              <mxPoint x="342" y="234"/>
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="e5" source="7" target="5" edge="1" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" value="⑤">
           <mxGeometry relative="1" as="geometry" />

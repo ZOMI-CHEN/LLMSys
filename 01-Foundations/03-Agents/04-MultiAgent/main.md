@@ -8,7 +8,7 @@ Anthropic Research [[1]](#ref-1) 让主 Agent 按研究方向分派查询，子 
 
 以 Google Cloud 的研究助手参考架构 [[5]](#ref-5) 为例，@fig-research-architecture 把用户交互和专业执行分开。协调端可把任务交给远端 Agent，并接收各分支的结果。这个结构与 Anthropic Research 的并行调查解决同一类问题，执行者需要独立处理证据，又要在任务结束前合并。
 
-![Google Cloud [[5]](#ref-5) 官方多 Agent 研究助手用例。](images/google-multiagent-research.svg){#fig-research-architecture}
+![Google Cloud [[5]](#ref-5) 官方多 Agent 研究助手用例。](images/google-multiagent-research.png){#fig-research-architecture width="75%"}
 
 本节用三份技术报告的规格对照来观察这套结构。三份报告可以独立追到脚注，汇总前需要核对版本和定义。分叉位置由依赖与并行机会决定，汇合位置由证据的交付和验收契约决定。
 
@@ -22,7 +22,7 @@ Anthropic Research [[1]](#ref-1) 让主 Agent 按研究方向分派查询，子 
 
 即使调查可以并行，汇总仍要等所需证据全部就绪。@fig-agent-coordination 的两种路径把这一同步点放在不同位置。
 
-![同一决策流与三个局部决策流的分派、汇总和验证](images/agent-coordination.png){#fig-agent-coordination}
+![同一决策流与三个局部决策流的分派、汇总和验证](images/agent-coordination.png){#fig-agent-coordination width="75%"}
 
 ### Agent 组织拓扑与执行模式
 
@@ -51,7 +51,7 @@ Google 的模式图 [[6]](#ref-6) 沿调用方向组织。读图时，可以把�
 
 如 @fig-mapping 所示，左侧实线连接有产物依赖的任务，右侧实线表示 Agent 之间的协作关系，虚线把具体任务映射给执行者。调度器沿左侧释放后继，运行时沿右侧交接。
 
-![从任务前驱关系映射到执行者及其交接关系](images/task-agent-mapping.png){#fig-mapping}
+![从任务前驱关系映射到执行者及其交接关系](images/task-agent-mapping.png){#fig-mapping width="75%"}
 
 执行器维护未完成前驱计数。计数归零时将任务放入就绪队列，领取任务时原子地登记运行中的尝试编号。完成事件只有在编号匹配时才能提交结果并释放后继；超时重派后迟到的旧结果因此无法覆盖新版。若分支失败，应按依赖关系阻止下游读取半成品。固定 DAG 没有环，多轮反馈可逐轮展开，每次展开消耗轮次和预算。
 
@@ -103,7 +103,7 @@ while graph.has_pending_work():
 
 例如同一个候选可以处理多种任务，但它的队列可能已经积压。在 @fig-router 的路由中，质量预估更高的候选也可能输给响应更快的候选。
 
-![从任务需求、运行状态到候选 Agent 的能力路由](images/capability-router.png){#fig-router}
+![从任务需求、运行状态到候选 Agent 的能力路由](images/capability-router.png){#fig-router width="75%"}
 
 能力路由算例使用固定的六项任务、三个执行者和 12 单位预算。固定角色组由 Dense 处理文本与数字，由 Vision 处理扫描件，耗费 8 单位。规则组把两项数值任务交给 MoE，用满 12 单位。评分组把队列纳入评分，同时给剩余任务保留最低预算。固定角色和规则组均耗时 8 秒，评分组耗时 6 秒且花费 10 单位。评分组保留较容易的数值任务 C 在 Dense，把任务 F 送给 MoE，避免 MoE 的两项任务串行成为瓶颈。空队列评分是假设参数，分配与时间来自调度计算。
 
@@ -117,7 +117,7 @@ while graph.has_pending_work():
 
 如 @fig-handoff 所示，左侧交接结束后由 Manager 继续执行，右侧沿竖向箭头把后续决策交给接手的 Agent。
 
-![作为工具返回与转交后续控制权的两种执行路径](images/agent-handoff.png){#fig-handoff}
+![作为工具返回与转交后续控制权的两种执行路径](images/agent-handoff.png){#fig-handoff width="75%"}
 
 在 OpenAI Agents SDK [[9]](#ref-9) 中，派遣类型落实到 Agent 配置。若协调者需要合并多个结果，就把专家挂在 tools 上；若处理权应交给专家，则将专家列入 handoffs，运行循环会由接收方继续。交接默认包含历史，跨团队时可用 input_filter 收窄接收方所见范围。Codex [[2]](#ref-2) 可创建子 Agent 并等待其返回，也可在任务尚未交付时发送补充指令；Claude Code 的队友 [[3]](#ref-3) 各有会话，可按共享任务清单的阻塞状态领取后续工作。系统恢复时应以已持久化的任务状态或运行状态为基础，避免把整个分支重放成一次新任务。
 
@@ -187,7 +187,7 @@ return aggregate(answers)
 
 统一机制在实际论文中有不同实现。@fig-reasoning-papers 的 (a) [[12]](#ref-12) 按时间展示各 Agent 如何吸收其他提议，(b) [[13]](#ref-13) 则用层间连线表示上一层输出如何组织为下一层输入。图内保留论文原始标记和模块关系。
 
-![Debate 与 MoA 的原始算法结构。两幅论文原图在同一张 Draw.io 画布中组合。[Debate 单图](images/multiagent-debate.svg) · [MoA 单图](images/moa-layered.svg)。](images/reasoning-papers.png){#fig-reasoning-papers}
+![Debate 与 MoA 的原始算法结构。两幅论文原图在同一张 Draw.io 画布中组合。[Debate 单图](images/multiagent-debate.png) · [MoA 单图](images/moa-layered.png)。](images/reasoning-papers.png){#fig-reasoning-papers}
 
 ### 协商、仲裁与一致性决策
 
@@ -197,7 +197,7 @@ return aggregate(answers)
 
 如 @fig-commit 所示，先让不同执行者提交证据。菱形节点检查冲突，必要时走右侧仲裁路径，通过后才进入底部绿色的提交状态。
 
-![从多方提案、冲突检查和仲裁到提交决议](images/proposal-arbitration.png){#fig-commit}
+![从多方提案、冲突检查和仲裁到提交决议](images/proposal-arbitration.png){#fig-commit width="75%"}
 
 @fig-magentic-one 中两本 Ledger 管理不同时间尺度。外层根据整体任务修订事实与计划，内层逐步评估产物和派发下一指令。停滞路径回到外层，而已达标路径直接提交。
 
@@ -214,13 +214,13 @@ return aggregate(answers)
 
 @fig-workspace 上方的箭头让消息随执行者逐站传递，下方的任务状态、产物与决策可以由多个执行者按标识直接读取。
 
-![对话历史与共享任务、产物和决策记录的读写路径](images/shared-workspace.png){#fig-workspace}
+![对话历史与共享任务、产物和决策记录的读写路径](images/shared-workspace.png){#fig-workspace width="75%"}
 
 五种通信维度可以分别落实到同一次委派。语义表达“核对这一行”，协议规定如何提交或查询，表示定义内容是 JSON、产物引用还是状态张量，交互模式决定轮询或流式更新，传输层提供实际字节通道。
 
 共享工作区解决状态访问，委派仍需传递动作语义。@fig-communication-dimensions 从上到下把语义、接口、表示、流式交付和传输分开，帮助定位同一次交接中的不同选择。
 
-![任务语义、协议、表示、交互模式和传输基础的五种通信维度。](images/communication-dimensions.png){#fig-communication-dimensions}
+![任务语义、协议、表示、交互模式和传输基础的五种通信维度。](images/communication-dimensions.png){#fig-communication-dimensions width="75%"}
 
 消息长度决定扇出时的发送量。
 
@@ -232,7 +232,7 @@ return aggregate(answers)
 
 同一个 Host 可以同时连接本地报告、数据库及远端 API。@fig-mcp-host [[16]](#ref-16) 中每个 Client 对应一条独立连接，资源由对应 Server 管理。LLM 给出的调用意图由 Host 选定 Client，再经该连接访问有权限的能力。
 
-![MCP 2025-06-18 [[16]](#ref-16) 官方 Host–Client–Server 图。按规范原始 Mermaid 图源渲染。](images/mcp-host.png){#fig-mcp-host}
+![MCP 2025-06-18 [[16]](#ref-16) 的 Host–Client–Server 架构。](images/mcp-host.png){#fig-mcp-host width="75%"}
 
 本章可复现示例以 **MCP 2025-06-18** [[16]](#ref-16) 为固定协议基线。Host 是管理模型、用户会话和权限的应用，对每个连接建立 Client；Client 管理协议会话并与 Server 交换消息；Server 将本地或远端能力开放为协议对象。Tools 是可调用动作，Resources 是可按 URI 读取的上下文，Prompts 是可选择的交互模板。工具发现与模型 Function Calling 可串成一条链：初始化协商后 Client 用 tools/list [[17]](#ref-17) 拿到工具及输入 Schema，Host 将允许的工具映射到模型能看到的函数定义。模型提出调用后，Host 校验参数、身份和权限，再由 Client 发 tools/call。
 
@@ -304,7 +304,7 @@ Agent Skills 给运行中的 Agent 提供做事步骤与配套资源，Function 
 
 @fig-latent 上方路径要先把隐向量解码成 token，再由另一端重新编码；下方保留模型状态，经兼容检查后接续计算。
 
-![离散文本交接与中间状态交接的两条计算路径](images/latent-state-handoff.png){#fig-latent}
+![离散文本交接与中间状态交接的两条计算路径](images/latent-state-handoff.png){#fig-latent width="75%"}
 
 把离散路径简写成 $h_A\rightarrow y_A\rightarrow\operatorname{Embed}(y_A)\rightarrow h_B$，其中将生成、分词和接收端预填充都计入交接。连续路径可写成 $h_A\rightarrow\mathcal P(h_A)\rightarrow h_B$。LatentMAS [[26]](#ref-26) 用连续向量生成潜在推理，再通过工作记忆交换状态。KVCOMM [[27]](#ref-27) 针对跨上下文 KV 复用，需要处理共享片段之前的前缀改变引起的缓存偏移。一个改变 Agent 的生成和通信表示，一个旨在减少重复预填充。比较时分别观察有效字节、接收方省去的工作和交付质量。
 
@@ -384,7 +384,7 @@ G-Designer [[31]](#ref-31) 首先把 Agent 的角色、能力描述编码成节�
 
 @fig-supernet 上半部分的每条候选边代表可能的算子顺序，下半部分只执行当前请求采样得到的路径，其他候选无需为该请求消耗推理预算。
 
-![从候选超图选择规划、工具调用和回答节点](images/agentic-supernet.png){#fig-supernet}
+![从候选超图选择规划、工具调用和回答节点](images/agentic-supernet.png){#fig-supernet width="75%"}
 
 离线搜索确定候选算子和路径，请求进入时选择初始子图，运行中才根据新证据调整剩余依赖。例如，扫描件缺页或证据冲突可以触发复核支路。更新时应保存已提交产物与版本，重新检查后续任务的可达性和就绪计数。离线搜索、请求前选择和运行时调整的成本应分别记录。
 
@@ -454,7 +454,7 @@ $$
 
 @fig-agent-independent-validation 左侧沿依赖复制了上游错误，右侧在下游读取产物之前设置验收节点。只有验收有效时，对应子树的错误传播才会中断。
 
-![独立验证在下游使用证据前阻断错误传播](images/independent-validation.png){#fig-agent-independent-validation}
+![独立验证在下游使用证据前阻断错误传播](images/independent-validation.png){#fig-agent-independent-validation width="75%"}
 
 **任务可分解性决定协作收益。** Google Research v3 [[33]](#ref-33) 对照了 260 种配置。规划任务依赖逐步满足约束，多 Agent 变体比基线下降 39% 至 70%。动态网页导航允许并行探索，去中心化变体提升 9.2%。Table 5 对轨迹级错误放大另有度量，独立、中心化、去中心化、混合配置分别为单 Agent 的 17.2、4.4、7.8 和 5.1 倍。这些倍数衡量轨迹额外开销，上面的分支系数则描述下一轮的错误实例数。
 

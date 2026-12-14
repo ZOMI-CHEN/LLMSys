@@ -1,0 +1,70 @@
+<mxfile host="Electron">
+  <diagram id="fig-17" name="通信维度">
+    <mxGraphModel grid="1" math="1" page="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" value="可编辑结构" />
+        <mxCell id="t0" value="协作语义" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
+          <mxGeometry x="15" y="10" width="125" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r00" value="任务委派" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="153" y="10" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r01" value="进度同步" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="334" y="10" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r02" value="决策协商" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="10" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" value="协议接口" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
+          <mxGeometry x="15" y="74" width="125" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r10" value="MCP" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
+          <mxGeometry x="153" y="74" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r11" value="A2A" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
+          <mxGeometry x="334" y="74" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r12" value="内部接口" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="74" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="信息表示" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
+          <mxGeometry x="15" y="138" width="125" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r20" value="Text / JSON" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="153" y="138" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r21" value="Artifact" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="334" y="138" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r22" value="Latent State" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="138" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" value="交互模式" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
+          <mxGeometry x="15" y="202" width="125" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r30" value="Request/Reply" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="153" y="202" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r31" value="Streaming" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="334" y="202" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r32" value="Pub/Sub" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="202" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" value="传输基础" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
+          <mxGeometry x="15" y="266" width="125" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r40" value="HTTP" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="153" y="266" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r41" value="gRPC" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="334" y="266" width="156" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r42" value="Shared Memory" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
+          <mxGeometry x="515" y="266" width="156" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,55 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  --ink: #213941;
+  --muted: #546a70;
+  --teal: #176e66;
+  --rule: #d9e4e3;
+  font: 16px/1.65 system-ui, sans-serif;
+  color: var(--ink);
+}
+body { margin: 0; background: white; }
+main {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  padding: clamp(18px, 4vw, 38px);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: #fff;
+}
+h3 { margin: 0 0 1.2em; font-size: clamp(20px, 2.8vw, 25px); line-height: 1.35; }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 18px clamp(24px, 4vw, 42px);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.slider { min-width: 0; }
+.slider label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; }
+.slider strong { font-weight: 650; color: var(--teal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slider input { display: block; margin: 0; width: 100%; height: 36px; accent-color: var(--teal); cursor: pointer; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+#result { display: block; margin: 24px 0 14px; font-size: clamp(17px, 2vw, 20px); font-weight: 600; font-variant-numeric: tabular-nums; }
+#path, #legend { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+#path { color: var(--muted); margin-bottom: 18px; font-size: 14px; }
+#path span { border-left: 2px solid #9dbeb8; padding-left: 8px; }
+canvas { display: block; width: 100%; }
+#grid { height: 130px; display: none; }
+#chart { height: clamp(230px, 33vw, 285px); }
+#legend { margin: 8px 0 0; font-size: 14px; }
+#note { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+.pilot .slider { max-width: 480px; }
+.pilot section { margin: 20px 0 26px; }
+.pilot section h3 { margin-bottom: 14px; font-size: 19px; }
+.pilot code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; background: #f2f6f5; padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+.pilot section p { margin: 14px 0 0; }
+nav { display: flex; gap: 14px; justify-content: space-between; }
+button { flex: 0 1 160px; min-height: 46px; font: inherit; font-weight: 600; border: 1px solid #a1bcb8; border-radius: 7px; color: var(--teal); background: white; cursor: pointer; }
+button:last-child { background: var(--teal); border-color: var(--teal); color: white; }
+button:disabled { color: #708083; background: #f1f4f4; border-color: var(--rule); cursor: default; }
+button:enabled:hover { filter: brightness(.93); }
+@media (max-width: 470px) {
+  .controls { gap: 10px; }
+  #path, #legend { gap: 7px 12px; }
+}

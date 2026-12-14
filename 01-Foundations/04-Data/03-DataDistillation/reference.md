@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 5.3 合成与蒸馏
+# 5.3 数据合成与蒸馏
 
 ## 目录大纲
 
@@ -106,7 +106,7 @@ NVIDIA Technical Blog+
 
 图 1：从被动积累用户数据，到主动构建目标能力所需的数据。两种飞轮可以同时存在。
 
-![用户驱动与能力驱动的数据飞轮](images/ScreenShot_2026-12-06_134928_736@2x.png)
+![用户驱动与能力驱动的数据飞轮](images/feedback-cycles.png)
 
 数据飞轮不应该在文章中作为一个孤立的商业概念来介绍，而应该是整篇文章最终建立起来的**数据、模型、评估、环境四者之间的系统闭环**。
 
@@ -122,7 +122,7 @@ NVIDIA Technical Blog+
 
 图 2：教师模型通过生成训练数据传递能力，学生不需要访问教师的内部参数。
 
-![教师与学生的数据传递](images/ScreenShot_2026-12-06_134903_145@2x.png)
+![教师与学生的数据传递](images/knowledge-transfer.png)
 
 这一部分需要建立统一的数据生成数学认知。
 
@@ -225,7 +225,7 @@ Step 4：形成学生模型可以使用的 SFT 样本
 
 图 4：根据 DeepSeek-R1 公开技术报告简化的数据流，省略部分训练与奖励细节。
 
-![DeepSeek-R1 数据生产流](images/ScreenShot_2026-12-06_134850_774@2x.png)
+![DeepSeek-R1 数据生产流](images/r1-data.png)
 
 DeepSeek-R1 公开的训练流程结合了冷启动、推理强化学习、拒绝采样与监督微调，也利用约 80 万条整理后的数据训练较小的 Dense 模型。
 
@@ -350,7 +350,7 @@ Microsoft Research
 
 图 6：AgentInstruct 的三个数据生成工作流。内部角色是用于解释工作流功能的简化抽象，不是原论文 Agent 配置的逐项复刻。
 
-![AgentInstruct 的内容转换、种子指令生成与指令优化](images/ScreenShot_2026-12-06_134833_024@2x.png)
+![AgentInstruct 的内容转换、种子指令生成与指令优化](images/generative-teaching.png)
 
 假设现在希望训练一个熟悉 AI 芯片编译器的专业模型，使用 AgentInstruct 类似的方法可以将原始技术文档转换为数据生产任务。
 
@@ -379,7 +379,7 @@ papers.nips.cc
 
 图 7：基于 SWE-smith 思路的软件工程任务与轨迹生产流程。
 
-![SWE-smith 任务与轨迹生产](images/ScreenShot_2026-12-06_134814_892@2x.png)
+![SWE-smith 任务与轨迹生产](images/swe-trajectory.png)
 
 这个案例可以彻底讲明白一个问题：**Agent 的训练任务不一定来自人类真实提出的问题，也可以由系统主动构造。**
 
@@ -440,7 +440,7 @@ NeMo Gym+1
 
 图 9：参考 NVIDIA NeMo 公开工具链抽象出的合成数据与训练系统，并非唯一的部署拓扑。
 
-![NeMo 合成任务和训练工具链](images/ScreenShot_2026-12-06_134801_029@2x.png)
+![NeMo 合成任务和训练工具链](images/nemo-training.png)
 
 尤其需要强调 SFT 数据与 RL 数据的本质区别。
 
@@ -487,7 +487,7 @@ arXiv+2
 
 图 10： LLM 与图像生成模型协同生产图像编辑监督数据。
 
-![InstructPix2Pix 数据生成](images/ScreenShot_2026-12-06_134749_406@2x.png)
+![InstructPix2Pix 数据生成](images/paired-edit.png)
 
 例如，数据生成过程可以得到如下形式的三元组：
 
@@ -525,7 +525,7 @@ NVIDIA+1
 
 图 11：参考 Cosmos-Drive-Dreams 的世界模型合成数据流程，生成内容与条件输入作了统一抽象。
 
-![Cosmos 物理世界合成数据流程](images/ScreenShot_2026-12-06_134734_492@2x.png)
+![Cosmos 物理世界合成数据流程](images/cosmos-conditions.png)
 
 这一部分不应该重新介绍世界模型架构，而应该聚焦数据工程中的实际问题：
 
@@ -564,7 +564,7 @@ NVIDIA Technical Blog+1
 
 图 12：以公开案例为依据构建的 Agent 节点级蒸馏示意。三节点拓扑用于教学，不是 NVIDIA 原始演示的完整系统结构。
 
-![Agent 节点蒸馏前后的模型配置](images/ScreenShot_2026-12-06_134723_261@2x.png)
+![Agent 节点蒸馏前后的模型配置](images/node-distillation.png)
 
 这个技术逻辑甚至可以进一步推广到端云协同。
 
@@ -605,7 +605,7 @@ arXiv+1
 
 图 13：两种数据更新机制的结构性区别，不代表特定实验的性能曲线或数据配比。
 
-![替换与累积两种数据更新机制](images/reference.png)
+![替换与累积两种数据更新机制](images/history-update.png)
 
 因此，数据飞轮必须具备外部校准机制、历史数据保留、独立评估集和模型发布门槛。尤其不能将教师模型自身的评价作为唯一的模型质量判断依据。
 
@@ -782,3 +782,20 @@ arXiv+1
 - **编写说明** [选材与写作说明](#目录大纲) — 这次不建议按照几十篇论文罗列资料，而是按照五个正文小节建立参考依据。
 
 - **核对说明** [资料核对与适用边界](#目录大纲) — P0 用于建立正文的核心技术原理与案例，P1 用于补充技术演进和研究趋势。2026 年较新的预印本仍需要在正式撰写 reference.md 时进行全文核验。
+
+## 正文采用的第三方原图
+
+下表对应正文的本地图片。论文图截取自所列版本的 PDF，只裁去页边和正文，保留原图内的标签、图例与分图编号。NVIDIA 架构图采用仓库发布的 PNG。图像编辑案例使用论文中同一对描述的受控对照；上文的夏季草地与冬季雪地照片来自两个不同场景，仅作任务构思参考。
+
+| 正文图稿 | 原作者、版本与位置 | 来源许可 |
+|---|---|---|
+| [self-instruct-fig2.png](images/self-instruct-fig2.png) | [Wang 等，ACL 2023，图 2](https://aclanthology.org/2023.acl-long.754.pdf#page=2) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [magpie-fig1.png](images/magpie-fig1.png) | [Xu 等，Magpie，图 1](https://arxiv.org/pdf/2406.08464v2#page=2) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [openthoughts-fig4.png](images/openthoughts-fig4.png) | [Guha 等，OpenThoughts，v2 图 4](https://arxiv.org/pdf/2506.04178v2#page=11) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [agentinstruct-fig3.png](images/agentinstruct-fig3.png) | [Mitra 等，AgentInstruct，图 3](https://arxiv.org/pdf/2407.03502v1#page=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [swe-smith-fig2.png](images/swe-smith-fig2.png) | [Yang 等，SWE-smith，图 2](https://arxiv.org/pdf/2504.21798v2#page=2) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [instructpix2pix-fig3.png](images/instructpix2pix-fig3.png) | [Brooks 等，InstructPix2Pix，图 3](https://arxiv.org/pdf/2211.09800v2#page=4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [cosmos-drive-fig5.png](images/cosmos-drive-fig5.png) | [Ren 等，Cosmos-Drive-Dreams，图 5](https://arxiv.org/pdf/2506.09042v3#page=5) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [cosmos-drive-fig13.png](images/cosmos-drive-fig13.png) | [Ren 等，Cosmos-Drive-Dreams，图 13](https://arxiv.org/pdf/2506.09042v3#page=12) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [nvidia-flywheel-architecture.png](images/nvidia-flywheel-architecture.png) | [NVIDIA，Data Flywheel Blueprint 官方架构图](https://github.com/NVIDIA-AI-Blueprints/data-flywheel/blob/main/docs/01-architecture.md) | 官方仓库原始 PNG；[项目许可与第三方声明](https://github.com/NVIDIA-AI-Blueprints/data-flywheel#license) |
+| [collapse-or-thrive-fig3.png](images/collapse-or-thrive-fig3.png) | [Kazdan 等，ICML 2025，图 3](https://proceedings.mlr.press/v267/kazdan25a.html) | [PMLR 出版许可](https://proceedings.mlr.press/faq.html) |

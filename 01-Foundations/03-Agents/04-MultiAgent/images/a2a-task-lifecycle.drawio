@@ -1,52 +1,56 @@
 <mxfile host="Electron">
   <diagram name="a2a-task-lifecycle" id="a2a-task-lifecycle">
-    <mxGraphModel page="1" pageWidth="827" pageHeight="1169" grid="1" gridSize="10" math="1" background="#ffffff">
+    <mxGraphModel dx="964" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#ffffff" math="1" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="send" parent="1" value="&lt;b&gt;提交 Message&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;异步委派创建 Task&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="140" y="0" width="450" height="63" as="geometry" />
+        <mxCell id="send" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;提交 Message&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;异步委派创建 Task&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63" width="450" x="145" as="geometry" />
         </mxCell>
-        <mxCell id="submitted" parent="1" value="&lt;b&gt;submitted&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;服务端已接单&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="140" y="94" width="450" height="58" as="geometry" />
+        <mxCell id="submitted" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf3fa;strokeColor=#5b819e;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;submitted&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;服务端已接单&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63" width="450" x="145" y="94" as="geometry" />
         </mxCell>
-        <mxCell id="working" parent="1" value="&lt;b&gt;working&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;执行 task-001，可发送 Artifact 更新&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="140" y="184" width="450" height="70" as="geometry" />
+        <mxCell id="working" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;working&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;执行 task-001，可发送 Artifact 更新&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63" width="450" x="145" y="184" as="geometry" />
         </mxCell>
-        <mxCell id="wait" parent="1" value="&lt;b&gt;input-required&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;补材料时沿用原 taskId / contextId&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff3e5;strokeColor=#b78353;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="20" y="306" width="337" height="72" as="geometry" />
+        <mxCell id="wait" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff3e5;strokeColor=#b78353;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;input-required&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;补材料时沿用原 taskId / contextId&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="337" x="20" y="306" as="geometry" />
         </mxCell>
-        <mxCell id="auth" parent="1" value="&lt;b&gt;auth-required&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;按服务端流程为原任务授权&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff3e5;strokeColor=#b78353;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="386" y="306" width="337" height="72" as="geometry" />
+        <mxCell id="auth" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#fff3e5;strokeColor=#b78353;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;auth-required&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;按服务端流程为原任务授权&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="337" x="386" y="306" as="geometry" />
         </mxCell>
-        <mxCell id="terminal" parent="1" value="&lt;b&gt;completed / failed / canceled / rejected&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;终态仍可查询；完成时可取得交付物&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#777777;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="45" y="440" width="650" height="75" as="geometry" />
+        <mxCell id="terminal" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#777777;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;completed / failed / canceled / rejected&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;终态仍可查询；完成时可取得交付物&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63" width="450" x="145" y="428" as="geometry" />
         </mxCell>
-        <mxCell id="revision" parent="1" value="&lt;b&gt;修订：新任务、新 taskId&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;保留 contextId；用 referenceTaskIds 引用原任务&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
-          <mxGeometry x="45" y="552" width="650" height="72" as="geometry" />
+        <mxCell id="revision" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;修订：新任务、新 taskId&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;保留 contextId；用 referenceTaskIds 引用原任务&lt;/span&gt;" vertex="1">
+          <mxGeometry height="63" width="450" x="145" y="538" as="geometry" />
         </mxCell>
-        <mxCell id="edge0" parent="1" source="send" target="submitted" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="edge0" edge="1" parent="1" source="send" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="submitted" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge1" parent="1" source="submitted" target="working" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="edge1" edge="1" parent="1" source="submitted" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="working" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge2" parent="1" source="working" target="wait" edge="1" value="缺材料" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;dashed=1;exitX=0.18;exitY=1;entryX=0.26;entryY=0;">
+        <mxCell id="edge2" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;dashed=1;exitX=0.18;exitY=1;entryX=0.26;entryY=0;" target="wait" value="缺材料">
+          <mxGeometry relative="1" x="-0.0376" y="-10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge3" edge="1" parent="1" source="wait" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.86;exitY=0;entryX=0.36;entryY=1;" target="working" value="续接">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge3" parent="1" source="wait" target="working" edge="1" value="续接" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.86;exitY=0;entryX=0.36;entryY=1;">
+        <mxCell id="edge4" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;dashed=1;exitX=0.82;exitY=1;entryX=0.74;entryY=0;" target="auth" value="待授权">
+          <mxGeometry relative="1" x="-0.0542" y="10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge5" edge="1" parent="1" source="auth" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.14;exitY=0;entryX=0.64;entryY=1;" target="working" value="续接">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge4" parent="1" source="working" target="auth" edge="1" value="待授权" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;dashed=1;exitX=0.82;exitY=1;entryX=0.74;entryY=0;">
+        <mxCell id="edge6" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="terminal" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge5" parent="1" source="auth" target="working" edge="1" value="续接" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.14;exitY=0;entryX=0.64;entryY=1;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="edge6" parent="1" source="working" target="terminal" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.51;exitY=1;entryX=0.49;entryY=0;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="edge7" parent="1" source="terminal" target="revision" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="edge7" edge="1" parent="1" source="terminal" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="revision" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

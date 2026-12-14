@@ -82,11 +82,11 @@
 
 5.2 大模型训练数据（数据配比：Domain Mixing、DoReMi、RegMix；动态配比：Curriculum、Annealing、Adaptive Mixing；训练喂入：Sampling、Shuffle、Sequence Packing、Batch Construction、Token Budget）
 
-5.3 合成与蒸馏（教师学生机制、Teacher Generation；指令、推理、多模态与 Agent 轨迹蒸馏；数据筛选、难度匹配、多教师融合、真实与合成数据配比）
+5.3 数据合成与蒸馏（教师学生机制、Teacher Generation；指令、推理、多模态与 Agent 轨迹蒸馏；数据筛选、难度匹配、多教师融合、真实与合成数据配比）
 
 5.4 多模态数据（图文、视频、音频与交错文档；时空采样、跨模态对齐与数据合成；物理世界数据：Observation-Action Trajectory、Teleoperation、Simulation Data）
 
-5.5 模型评测（评价机制：规则验证、Human Evaluation、LLM-as-Judge；评价方法：Pass\@k、Pass^k、Pairwise Comparison、Arena/Elo；代表性评测：GPQA、HLE、SWE-bench、τ²-bench、MMMU、Video-MME、MMAU；评测可信度、质量与性能成本联合评价）
+5.5 大模型测评（评价机制：规则验证、Human Evaluation、LLM-as-Judge；评价方法：Pass\@k、Pass^k、Pairwise Comparison、Arena/Elo；代表性评测：GPQA、HLE、SWE-bench、τ²-bench、MMMU、Video-MME、MMAU；评测可信度、质量与性能成本联合评价）
 
 ## 第二篇　大模型计算硬件
 

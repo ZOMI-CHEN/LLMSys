@@ -11,6 +11,8 @@ project:
   resources:
     - assets/logo-wordmark.png
     - assets/logo-square.svg
+    - assets/simulation.css
+    - assets/simulation.js
     - assets/navigation.js
     - model-spec.md
     - LICENSE-AIInfra

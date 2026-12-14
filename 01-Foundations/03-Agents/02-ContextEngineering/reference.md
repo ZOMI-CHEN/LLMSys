@@ -18,7 +18,7 @@
 
 **贯穿模型写作切入点**　以 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 为核心模型，跟踪 Agent 在长程任务中获取外部知识、组织工作上下文、维护任务状态以及形成跨会话记忆的过程。分析不同知识供给策略下的证据召回率、逻辑输入 Token 与未缓存输入 Token、Prefill 计算量、辅助模型与记忆更新开销及任务完成质量。
 
-总览图从任务状态、外部知识和长期记忆跟踪到 Context Builder，再到模型输入、行动与观测。右侧虚线回到任务状态，说明新观测会影响下一轮装配。[运行时知识供给架构](images/knowledge-runtime.png)
+总览图从任务状态、外部知识和长期记忆跟踪到 Context Builder，再到模型输入、行动与观测。左侧虚线回到任务状态，说明新观测会影响下一轮装配。[运行时知识供给架构](images/knowledge-runtime.png)
 
 **正文结构与篇幅**
 
@@ -62,7 +62,7 @@ OpenAI 2026 年发布的 [Building Reliable Agents with Memory and Compaction](h
 
 将这一工程架构映射到 LLMSys 的规格表核验任务：
 
-以 OpenAI Cookbook 为参考绘制工作空间示意，沿模型周围的四个分区辨认原始证据、可恢复状态、跨任务记忆和独立交付物。[LLMSys Agent 工作空间](images/agent-workspace.png)
+沿工作空间图的四个分区辨认原始证据、可恢复状态、跨任务记忆和独立交付物。[LLMSys Agent 工作空间](images/agent-workspace.png)
 
 正文给出实际的数据组织结构：
 
@@ -847,3 +847,10 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 - **原始论文** [LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory](<https://arxiv.org/abs/2410.10813>) — 核查 500 道查询的五类能力和评测条件。
 
 [LongMemEval 题集与评测代码](https://github.com/xiaowu0162/LongMemEval)用于复现，[Chroma 对照](https://www.trychroma.com/research/context-rot#longmemeval)给出完整历史和人工筛选证据的对比。
+
+## 第三方矢量图与 PNG 导出
+
+| 配图 | 正文或图注使用 | 原始矢量文件 |
+| --- | --- | --- |
+| Graphiti 的事件与事实关系 | [PNG](images/graphiti-project.png) | [SVG](images/graphiti-project.svg) |
+| MemGPT Figure 3 的分层上下文 | [PNG](images/memgpt-system.png) | [SVG](images/memgpt-system.svg) |

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>训练数据实验</title>
+  <style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font: 15px/1.45 system-ui,sans-serif;
+    color: #26394a;
+    margin: 0;
+    background: white;
+  }
+  main {
+    max-width: 900px;
+    margin: auto;
+    padding: 15px 20px;
+    border: 1px solid #d5dfdf;
+    border-radius: 10px;
+  }
+  h3 {
+    margin: 0 0 12px;
+  }
+  #inputs {
+    display: flex;
+    gap: 10px 22px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  input {
+    width: 100px;
+    accent-color: #138477;
+  }
+  select {
+    max-width: 180px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  output {
+    display: block;
+    padding: 8px 0;
+    font-variant-numeric: tabular-nums;
+    color: #164d4b;
+  }
+  p {
+    font-size: 13px;
+    margin: 4px 0;
+    color: #506374;
+  }
+  .bar {
+    height: 23px;
+    background: #edf0f2;
+    margin: 5px 0;
+    display: flex;
+  }
+  .bar span {
+    min-width: 0;
+    color: white;
+    text-align: center;
+    font: 13px/23px system-ui;
+    overflow: hidden;
+  }
+  h4 {
+    margin: 8px 0;
+  }
+  .path {
+    background: #edf4f4;
+    padding: 7px 10px;
+  }
+  </style>
+  <link rel="stylesheet" href="../../../../assets/simulation.css">
+<script defer src="../../../../assets/simulation.js"></script>
+<main><h3></h3><div id="inputs"></div><div id="structure"></div><canvas width="820" height="240"></canvas><output></output><p></p></main>
+  <script src="data-lab.js"></script>
+  <script src="data-examples.js"></script>
+  <script>
+  const id = location.hash.slice(1) || "temperature";
+  const values = {};
+  const $ = (s) => document.querySelector(s);
+  const colors = [
+    "#63788f",
+    "#3268ce",
+    "#158c82",
+    "#9363c4",
+    "#d5902d",
+    "#c64676",
+  ];
+  function control(key, label, choices, initial) {
+    const e = document.createElement("select"),
+      l = document.createElement("label");
+    e.setAttribute("aria-label", label);
+    l.append(label, e);
+    $("#inputs").append(l);
+    choices.forEach(([v, t]) => e.add(new Option(t, v)));
+    e.value = initial;
+    e.onchange = () => {
+      values[key] = e.value;
+      draw();
+    };
+    values[key] = e.value;
+  }
+  function nums(key, label, a, v) {
+    control(key, label, a.map((n) => [n, n]), v);
+  }
+  function slider(key, label, min, max, step, v) {
+    const e = document.createElement("input"),
+      l = document.createElement("label"),
+      s = document.createElement("b");
+    Object.assign(e, { type: "range", min, max, step, value: v });
+    e.setAttribute("aria-label", label);
+    l.append(label, e, s);
+    $("#inputs").append(l);
+    s.textContent = v;
+    values[key] = v;
+    e.oninput = () => {
+      values[key] = +e.value;
+      s.textContent = e.value;
+      draw();
+    };
+  }
+  function bars(rows) {
+    return rows.map((items) =>
+      '<div class="bar">' + items.map(([percent, text, c]) =>
+        '<span style="width:' + percent + "%;background:" + colors[c % 6] + '">' +
+        text + "</span>"
+      ).join("") + "</div>"
+    ).join("");
+  }
+  function plot(xs, series, xlabel, ylabel, max, focus, selectedSeries) {
+    const cv = $("canvas"), g = cv.getContext("2d");
+    cv.hidden = false;
+    cv.style.display = "block";
+    g.lineWidth = 1;
+    g.setLineDash([]);
+    g.clearRect(0, 0, 820, 240);
+    g.font = "14px system-ui";
+    const X = (x) => 64 + (x - xs[0]) / (xs.at(-1) - xs[0]) * 724,
+      Y = (y) => 184 - y / max * 130;
+    g.fillStyle = "#324d54";
+    g.fillText(ylabel, 10, 19);
+    let legend = 300;
+    for (const [i, s] of series.entries()) {
+      g.fillStyle = colors[i];
+      g.fillText(s[0], legend, 19);
+      legend += g.measureText(s[0]).width + 23;
+    }
+    for (let i = 0; i <= 4; i++) {
+      const y = i * max / 4;
+      g.fillStyle = "#51616a";
+      g.fillText(Number(y.toFixed(1)), 8, Y(y) + 4);
+      g.strokeStyle = "#dde5e9";
+      g.beginPath();
+      g.moveTo(60, Y(y));
+      g.lineTo(790, Y(y));
+      g.stroke();
+    }
+    g.fillStyle = "#51616a";
+    for (
+      const x of xs.filter((_, i) =>
+        i === 0 || i === xs.length - 1 || i % Math.ceil(xs.length / 6) === 0
+      )
+    ) g.fillText(+x.toFixed(2), Math.min(814 - g.measureText(String(+x.toFixed(2))).width, X(x) - 6), 207);
+    g.fillText(xlabel, 374, 234);
+    for (const [i, [name, fn]] of series.entries()) {
+      g.strokeStyle = colors[i];
+      g.lineWidth = selectedSeries === i ? 4 : 2.5;
+      g.setLineDash(selectedSeries !== undefined && selectedSeries !== i ? [5,4] : []);
+      g.beginPath();
+      xs.forEach((x, j) =>
+        j ? g.lineTo(X(x), Y(fn(x))) : g.moveTo(X(x), Y(fn(x)))
+      );
+      g.stroke();
+      if (focus !== undefined && (selectedSeries === undefined || selectedSeries === i)) {
+        g.fillStyle = colors[i];
+        g.beginPath();
+        g.arc(X(focus), Y(fn(focus)), 4, 0, 7);
+        g.fill();
+      }
+    }
+  }
+  const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)),
+    pct = (n) => (100 * n).toFixed(1) + "%",
+    fmt = (n) => Math.round(n).toLocaleString("en-US");
+  let costs;
+  async function setup() {
+    if (scheduleCases[id] || id === "six" || id === "batch") setupExample(id);
+    switch (id) {
+      case "temperature":
+        slider("t", "采样温度", 0.5, 5, 0.1, 2);
+        break;
+      case "packing":
+        nums("limit", "上下文容量", [2048, 4096, 8192], 4096);
+        nums("count", "样本数", [6, 12, 20, 32], 20);
+        control("dist", "长度分布", [["base", "混合分布"], [
+          "short",
+          "以短样本为主",
+        ], ["long", "以长样本为主"]], "base");
+        control("method", "策略", [["pad", "固定 Padding"], ["seq", "顺序装箱"], [
+          "bfd",
+          "Best Fit Decreasing",
+        ]], "bfd");
+        break;
+      case "rl":
+        control("shared", "共享结果组", [[0, "0%"], [0.25, "25%"], [0.5, "50%"], [
+          1,
+          "100%",
+        ]], 0);
+        slider("p", "单次成功率", 0, 1, 0.01, 0.2);
+        nums("g", "每题候选", [2, 4, 8, 16, 32], 16);
+        nums("tasks", "任务数", [1000, 10000, 100000], 10000);
+        nums("prompt", "提示长度", [512, 1024, 4096], 1024);
+        nums("len", "生成长度", [1024, 4096, 8192], 4096);
+        nums("rate", "生成 token/s", [5000, 10000, 20000], 10000);
+        break;
+      case "mask":
+        nums("obs", "工具返回长度", [0, 1024, 4096, 8192, 16384, 32768], 8192);
+        break;
+      case "cost":
+        costs = await (await fetch("model-cost.json")).json();
+        control("arch", "模型", [["dense", "LLMSys-50B Dense"], [
+          "moe",
+          "LLMSys-500B-A40",
+        ]], "dense");
+        slider("len", "序列长度（token）", 1024, 65536, 128, 4096);
+        control("budget", "训练阶段", [[20, "预训练 20T"], [
+          0.5,
+          "中间训练 500B",
+        ]], 20);
+        break;
+    }
+    draw();
+  }
+  function draw() {
+    let title, desc, result, structure = "";
+    const v = values;
+    const cv = $("canvas");
+    cv.style.display = "none";
+    if (id === "temperature") {
+      const a = [0.90, 0.09, 0.01],
+        w = temperature(a, +v.t),
+        labels = ["英文", "中文", "低资源语言"];
+      title = "温度采样与领域曝光";
+      structure = "原始语料" + bars([a.map((n, i) => [100 * n, pct(n), i])]) +
+        "采样分布" + bars([w.map((n, i) => [100 * n, pct(n), i])]);
+      plot(
+        seq(46, (i) => (5 + i) / 10),
+        labels.map((l, i) => [l, (x) => 100 * temperature(a, x)[i]]),
+        "采样温度 T",
+        "训练 token 配比（%）",
+        100,
+        +v.t,
+      );
+      result = labels.map((l, i) => l + " " + pct(w[i])).join("　");
+      desc = "固定 20T 预算、10T 唯一 token。各域平均曝光为 " + w.map((n, i) =>
+        (2 * n / a[i]).toFixed(2)
+      ).join(" / ") + " 次。";
+    } else if (id === "packing") {
+      title = "序列装箱与空槽";
+      const limit = +v.limit,
+        base = +v.count === 6 ? [2048, 1536, 1024, 512, 2560, 512] : [
+          320,
+          256,
+          960,
+          1088,
+          3328,
+          2560,
+          704,
+          2048,
+          2816,
+          1280,
+          192,
+          1664,
+          2304,
+          1472,
+          832,
+          3648,
+          256,
+          192,
+          384,
+          576,
+        ],
+        sizes = seq(+v.count, (i) => {
+          let r = base[i % base.length] / 4096;
+          if (v.dist === "short") r *= 0.5;
+          if (v.dist === "long") r = (1 + r) / 2;
+          return Math.round(r * limit);
+        });
+      let bins = pack(sizes, limit, v.method),
+        used = sizes.reduce((a, b) => a + b);
+      structure = bars(
+        bins.map((b) => b.items.map((o) => [100 * o.n / limit, o.n, o.i])),
+      );
+      result = bins.length + " 个定长块　利用率 " +
+        pct(used / (bins.length * limit)) + "　剩余 " +
+        fmt(bins.length * limit - used) + " 槽";
+      desc = ["pad", "seq", "bfd"].map((m, i) =>
+        ["固定 Padding", "顺序", "BFD"][i] + " " +
+        pct(used / (pack(sizes, limit, m).length * limit))
+      ).join("　") + "。颜色按样本编号循环分配，各方案使用相同输入。";
+    } else if (id === "rl") {
+      title = "任务难度、有效组与生成预算";
+      const p = +v.p,
+        g = +v.g,
+        r = rollout(+v.tasks, g, +v.prompt, +v.len, p, +v.rate);
+      const q = +v.shared, observed = simulateGroups(+v.tasks, g, p, q);
+      structure = '<div class="path">' + fmt(+v.tasks) + " 个任务 → 每题 " + g +
+        " 条轨迹 → 二值验证 → 约 " + fmt(r.mixed * (1 - q)) +
+        " 个混合奖励组</div>";
+      const gs = [...new Set([2, g, 32])];
+      plot(
+        seq(101, (i) => i / 100),
+        gs.map((n) => ["G = " + n, (x) => 100 * (1 - q) * informative(x, n)]),
+        "单次成功率 p",
+        "出现奖励差异的组（%）",
+        100,
+        p,
+      );
+      result = fmt(r.count) + " 条轨迹　逻辑输入 " + fmt(r.inputs) + "　生成 " +
+        fmt(r.generated) + " token　理想生成 " + r.hours.toFixed(2) + " h";
+      desc = "全对 " + pct(q * p + (1 - q) * p ** g) + "，全错 " +
+        pct(q * (1 - p) + (1 - q) * (1 - p) ** g) + "，有差异 " +
+        pct((1 - q) * informative(p, g)) + "（固定种子抽样 " +
+        pct(observed / (+v.tasks)) + "）" + "，预计通过 " + fmt(r.passed) +
+        " 条。固定吞吐，不计排队、预填充、环境与训练。";
+    } else if (id === "mask") {
+      title = "环境观测与有效监督";
+      const obs = +v.obs,
+        parts = [512, 256, 2048, 256, obs, 512],
+        sum = 3584 + obs;
+      structure = bars([parts.map((n, i) => [100 * n / sum, n, i])]);
+      const xs = seq(33, (i) => 1024 * i);
+      plot(
+        xs,
+        [["含推理目标", (x) => 281600 / (3584 + x)], [
+          "仅调用及最终回复",
+          (x) => 76800 / (3584 + x),
+        ]],
+        "工具返回长度（token）",
+        "监督位置占比（%）",
+        100,
+        obs,
+      );
+      result = "处理 " + fmt(sum) + " 个位置　含推理监督 " + pct(2816 / sum) +
+        "　仅调用与回复 " + pct(768 / sum);
+      desc =
+        "各段依次为 System、User、Reasoning、Tool Call、Observation、Final。两种目标共享相同上下文。";
+    } else if (id === "cost") {
+      title = "等 token 预算下的结构对照";
+      let m = v.arch, L = +v.len;
+      structure = '<div class="path">' + (m === "dense"
+        ? "64 层 · [3 × GDN + 1 × Gated GQA] × 16 → Dense FFN"
+        : "48 层 · DSA → 256 选 16 + 1 共享专家") +
+        " → LM Head</div>";
+      const model = costs[m], current = trainingCost(model, L);
+      const lengths = seq(127, (i) =>
+        1024 + i * 512);
+      const series = ["dense", "moe"].map(
+        (
+          k,
+        ) => [
+          k === "dense" ? "Dense" : "MoE",
+          (x) => trainingCost(costs[k], x).total / 1e9,
+        ],
+      );
+      plot(
+        lengths,
+        series,
+        "单条序列长度（token）",
+        "已计训练 GFLOPs / token",
+        400,
+        L,
+        m === "dense" ? 0 : 1,
+      );
+      const parts = [model.perToken, current.fullCost, current.selectedCost];
+      structure += bars([
+        parts.map((v, i) => [100 * v / current.total, (v / 1e9).toFixed(2), i]),
+      ]);
+      result = (current.total / 1e9).toFixed(2) + " GFLOPs/token　阶段算子小计 " +
+        (current.total * Number(v.budget) * 1e12).toExponential(3) + " FLOPs";
+      desc = "分项（GFLOPs/token）· 逐 token 算子 " +
+        (model.perToken / 1e9).toFixed(2) + "，完整因果位置对 " +
+        (current.fullCost / 1e9).toFixed(2) + "，稀疏选中位置对 " +
+        (current.selectedCost / 1e9).toFixed(2) +
+        "。全位置 logits；不含 GDN 分块核心、重计算和通信。";
+    }
+    if (scheduleCases[id] || id === "six" || id === "batch") {
+      ({ title, desc, result, structure } = renderExample(id, v));
+    }
+    $("h3").textContent = title;
+    $("#structure").innerHTML = structure;
+    $("output").textContent = result;
+    $("p").textContent = desc;
+    parent.postMessage(
+      { labHeight: Math.ceil($("main").getBoundingClientRect().height), lab: id },
+      location.origin,
+    );
+  }
+  if (window.parent !== window) {
+    new ResizeObserver(() =>
+      parent.postMessage({
+        lab: id,
+        labHeight: Math.ceil($("main").getBoundingClientRect().height),
+      }, location.origin)
+    ).observe($("main"));
+  }
+  setup();
+  </script>
+</html>

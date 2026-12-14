@@ -44,7 +44,7 @@
 
 图 5.1-1：从文本、图像等原始数据出发，先经过通用处理算子和面向学习目标的样本构造，再交付训练和评估。图底部列出 Data Agent 的数据分析、流程编排、质量反馈和配方优化职责。
 
-![数据流水线、Agent 控制与训练反馈](images/ScreenShot_2026-12-06_105241_516@2x.png)
+![数据流水线、Agent 控制与训练反馈](images/pipeline.png)
 
 ## 建立整篇文章的贯穿数据案例
 
@@ -130,9 +130,9 @@ NVIDIA ADLR+1
 
 ### 数据 Pipeline 到底在处理什么？
 
-![数据流水线的五类算子](images/ScreenShot_2026-12-06_105315_189@2x.png)
+![数据流水线的五类算子](images/operators.png)
 
-![从原始媒体到模型训练样本的处理链](images/ScreenShot_2026-12-06_110033_268@2x.png)
+![从原始媒体到模型训练样本的处理链](images/media-path.png)
 
 这里引入贯穿案例 A。
 
@@ -316,7 +316,7 @@ MinHash 通过多个哈希函数估计这种集合相似度，而 LSH 利用分�
 
 #### 交互仿真 B：MinHash LSH 候选概率
 
-![MinHash LSH 候选概率仿真截图](images/ScreenShot_2026-12-06_110101_462@2x.png)
+[MinHash LSH 候选概率交互仿真](images/pipeline-lab.html#lsh)
 
 固定签名长度 K = 128
 
@@ -352,7 +352,7 @@ MinHash 通过多个哈希函数估计这种集合相似度，而 LSH 利用分�
 
 图 5.1-5：分布式 MinHash LSH 的执行过程。局部签名计算容易并行，但跨节点分桶需要 Shuffle。
 
-![分布式 MinHash 签名、Shuffle 和分桶](images/ScreenShot_2026-12-06_110111_210@2x.png)
+![分布式 MinHash 签名、Shuffle 和分桶](images/shuffle.png)
 
 假设处理 10 亿个文档，每个文档使用 128 个 64-bit Hash 值。
 
@@ -399,7 +399,7 @@ MinHash 通过多个哈希函数估计这种集合相似度，而 LSH 利用分�
 
 清洗工具的演进见下图。下文按验证手段划分质量评价方法，其中外部执行验证与图中的 Agentic 工作流是两个不同维度。
 
-![数据清洗工具从规则、专用模型、基础模型到 Agentic Data Cleaning 的演进](images/ScreenShot_2026-12-06_105330_677@2x.png)
+![数据清洗工具从规则、专用模型、基础模型到 Agentic Data Cleaning 的演进](images/quality-tools.png)
 
 技术演进可以归纳为以下四层。
 
@@ -439,7 +439,7 @@ KenLM 和 Perplexity 仍然应该介绍，因为这是理解早期语言数据�
 
 接下来引出 FineWeb-Edu 的技术路线：让更强的大模型生成质量标签，再训练轻量级分类器进行大规模数据评分。
 
-![LLM Judge 标注与轻量分类器评分](images/ScreenShot_2026-12-06_110125_282@2x.png)
+![LLM Judge 标注与轻量分类器评分](images/judge.png)
 
 FineWeb-Edu 的公开数据说明披露，对 15T Tokens 的 FineWeb 数据执行分类，消耗了约 6,000 H100 GPU 小时。
 
@@ -474,7 +474,7 @@ H100 GPU-hours
 
 图中的轻量评分器按置信度决定直接通过、交给 LLM/VLM 复核，或将样本隔离。下文用假设成本说明这种级联策略。
 
-![大小模型协作的数据路由示例](images/ScreenShot_2026-12-06_105413_970@2x.png)
+![大小模型协作的数据路由示例](images/cascade.png)
 
 如果小模型处理全部数据的成本为 \\(Nc_s\\)，大模型处理比例为 \\(p\\)，则总成本为：
 
@@ -514,7 +514,7 @@ H100 GPU-hours
 
 ### 从数据过滤到生成式数据精炼
 
-![从规则清洗到训练反馈驱动的精炼](images/ScreenShot_2026-12-06_110012_087@2x.png)
+![从规则清洗到训练反馈驱动的精炼](images/curation.png)
 
 以前的数据流水线主要做减法，而现在开始利用生成模型做加法。
 
@@ -554,7 +554,7 @@ Transformer 的注意力机制首先计算 Query 与 Key 的相关性，再通�
 
 ### 条件生成：怎样建立条件与目标之间的对应关系？
 
-![图像数据 Decode、标注与训练条件构造](images/ScreenShot_2026-12-06_105441_202@2x.png)
+![图像数据 Decode、标注与训练条件构造](images/image-condition.png)
 
 以图像生成为例。
 
@@ -602,11 +602,11 @@ Transformer 的注意力机制首先计算 Query 与 Key 的相关性，再通�
 
 图 5.1-8：图像编辑训练三元组示意。
 
-![图像编辑训练三元组](images/ScreenShot_2026-12-06_105454_917@2x.png)
+![图像编辑训练三元组](images/car-edit.png)
 
 为了构建这种数据，需要一条特殊的 Pipeline。
 
-![从区域检测、指令生成到 VLM 验证的图像编辑训练数据流水线](images/ScreenShot_2026-12-06_105504_274@2x.png)
+![从区域检测、指令生成到 VLM 验证的图像编辑训练数据流水线](images/editing.png)
 
 这不是虚构的技术方向。ImgEdit 的公开项目采用 VLM、检测模型、分割模型以及任务相关的图像填充和后处理，构造图像编辑训练数据。
 
@@ -631,7 +631,7 @@ GitHub+1
 - 如何构造时间相关的 Caption。
 - 如何识别闪烁、跳帧和对象身份变化。
 
-![人物走向箱子的四帧示例及普通 Caption 与时序描述的对照](images/ScreenShot_2026-12-06_105429_006@2x.png)
+![人物走向箱子的四帧示例及普通 Caption 与时序描述的对照](images/motion-caption.png)
 
 例如视频光流的平均运动幅度：
 
@@ -641,19 +641,19 @@ GitHub+1
 
 建议以 NeMo Curator 的真实视频处理 Pipeline 为例。它公开了视频切分、编码、运动和美学过滤、Embedding、Caption 和语义去重等处理阶段，足以形成一个完整的工程案例。
 
-![从原始视频到训练片段](images/ScreenShot_2026-12-06_105514_534@2x.png)
+![从原始视频到训练片段](images/video-clips.png)
 
 NeMo Curator+1
 
 在构造好视频训练片段后，还可以比较原始 RGB 帧与 VAE 潜变量的表示体积。图中的参数和结果用于教学估算。
 
-![原始 RGB 视频与 VAE Latent 的表示体积仿真](images/ScreenShot_2026-12-06_105721_336@2x.png)
+[RGB 与 VAE Latent 表示体积交互仿真](images/pipeline-lab.html#video)
 
 对于音乐生成，则重点分析如何把完整歌曲转换为包含歌词、曲式、节拍和音乐描述的结构化样本，并引入 SongPrep、SongGen、ACE-Step 等项目作为专项参考。
 
-![歌曲波形、曲式、歌词和节拍](images/ScreenShot_2026-12-06_105529_238@2x.png)
+![歌曲波形、曲式、歌词和节拍](images/song-timeline.png)
 
-![分阶段音乐解析与端到端 AI 解析](images/ScreenShot_2026-12-06_105542_441@2x.png)
+![分阶段音乐解析与端到端 AI 解析](images/song-parsing.png)
 
 ### 世界模型：如何构造动作与未来观测之间的关系？
 
@@ -661,9 +661,9 @@ NeMo Curator+1
 
 图 5.1-10：机器人多传感器数据与动作条件预测样本的构造。
 
-![物理世界数据源与动作条件样本](images/ScreenShot_2026-12-06_105553_869@2x.png)
+![物理世界数据源与动作条件样本](images/world-data.png)
 
-![机器人相机、状态和动作的时间对应](images/ScreenShot_2026-12-06_110158_190@2x.png)
+![机器人相机、状态和动作的时间对应](images/robot-clock.png)
 
 假设相机为 30 FPS，机器人状态采样为 100 Hz，动作控制频率为 50 Hz，如何将三个不同采样率的数据组织成同一个训练 Episode？
 
@@ -724,7 +724,7 @@ NeMo Curator+1
 
 图 5.1-11：Agent 改变的是 Pipeline 的规划与优化方式，底层执行依然依赖专业模型和分布式算子。
 
-![固定流水线与 Agentic 数据流水线对比](images/ScreenShot_2026-12-06_105616_261@2x.png)
+![固定流水线与 Agentic 数据流水线对比](images/agent-planes.png)
 
 现代数据 Agent 应当主要工作在三个粒度：
 
@@ -738,7 +738,7 @@ NeMo Curator+1
 
 ### 一个完整的 Agent 数据工程案例
 
-![Data Agent 的配方迭代与独立评估](images/ScreenShot_2026-12-06_105644_438@2x.png)
+![Data Agent 的配方迭代与独立评估](images/agent-loop.png)
 
 假设我们希望构建一个视频生成训练数据集，拥有 100 万个原始视频，需要保留运动自然、主体稳定且描述准确的数据。
 
@@ -898,7 +898,7 @@ dataset_config.yaml
 
 这里同时引入 Manifest、数据版本、模型版本、Prompt Version、数据来源、Hash 和 Lineage。
 
-![Raw v1、Clean v2、Curated v3 通过 Dataset Manifest 关联来源、算子版本、参数、Hash 和父样本](images/ScreenShot_2026-12-06_110221_168@2x.png)
+![Raw v1、Clean v2、Curated v3 通过 Dataset Manifest 关联来源、算子版本、参数、Hash 和父样本](images/lineage.png)
 
 尤其当 Agent 能够自动修改处理策略时，数据配方的冻结和版本管理就变得更加重要，否则不同训练实验之间无法进行可靠比较。
 
@@ -912,7 +912,7 @@ PII、版权、Benchmark Contamination 和数据溯源也融入这里及前面�
 
 图 5.1-14：使用受控训练实验评价不同数据流水线的实际价值。
 
-![受控代理训练的数据方案对照](images/ScreenShot_2026-12-06_105656_168@2x.png)
+![受控代理训练的数据方案对照](images/utility.png)
 
 这就自然引出 Data Quality 和 Data Utility 的区别。
 
@@ -999,3 +999,14 @@ PII、版权、Benchmark Contamination 和数据溯源也融入这里及前面�
 - **原文图源** [🔧 InteRecipe：交互式数据处理配方生成流程 — data-juicer-agents](<https://images.openai.com/static-rsc-4/TaCmMAmnDs94XFZYgzox-dLVxJuOsqPF6k39XO3OGxplyYuRFFxbOHJfncwONk0mxA1tFr9vO8-247ELvR9cqxEX-o61LvtBvuSdOgLJ9F7pQt6Zcv1ItmSxWfwv2FiLHVthFP2x2YJ4nZvCzFK_rOYgCD5OSe1ZjD57IHsZBPk?purpose=inline>) — 原文「5.1 数据流水线 Pipeline」中的图源或展示入口。研究如何将 Agent、数据处理算子和受控训练实验组合为自主数据工程系统。
 
 - **编写说明** [选材与写作说明](#目录大纲) — 我建议不再像上一版那样给出二三十个项目，每个项目只介绍两句话。应该选择少量核心案例深入阅读其算法、处理流程、代码和实验，再用其他项目补充。 NeMo Curator / Cosmos Curator：重点研究完整的多模态数据处理 Pipeline、GPU 加速算子、分布式执行和数据吞吐。这应该成为系统工程部分的主要参考。 SongPrep：研究完整歌曲解析、歌词、曲式与时间戳标注，作为音乐数据工程的核心技术案例。 此外，原来的 KenLM、FastText、DataTrove、Dolma、DCLM、RefinedWeb、SemDeDup、Wan、Qwen-Image、ACE-Step 等项目作为对应技术点的补充参考。 正文不应成为项目列表，而应该用这些项目的真实技术细节支撑每一个核心问题。
+
+
+### 正文采用的第三方原图
+
+| 来源 | 对应的技术问题 | 本地图版 |
+|---|---|---|
+| [FineWeb，图 11](https://arxiv.org/html/2406.17557v2#S4.F11) | 达到相同 MMLU 准确率所需的训练 Token | [学习曲线](images/fineweb-mmlu.png) |
+| [Nemotron-CC，图 1](https://aclanthology.org/2025.acl-long.123/) | 相同 8B 模型与 1T Token 预算下的配方消融 | [MMLU 比较](images/nemotron-mmlu.png) |
+| [ImgEdit，图 2、8](https://arxiv.org/html/2505.20275v1) | 真实单轮编辑、样本制作和模型训练接口 | [样本](images/imgedit-paper-examples.png)、[流水线](images/imgedit-paper-pipeline.png) |
+| [Data-Juicer ADE](https://github.com/datajuicer/agentic-data-engineering) | 循环内实验、冻结方案与独立评测 | [研究工作流](images/ade-project-workflow.png) |
+| [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator) | Task、Stage、Pipeline、Executor 的分工 | [模块架构](images/nemo-curator-architecture.png) |

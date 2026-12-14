@@ -62,7 +62,7 @@
 
 图 5.4-1：多模态数据工程的统一技术框架。不同原始模态经过表示、采样、对齐和任务构造，形成具有不同学习关系的训练数据。
 
-![多模态数据的表示、采样、对齐与任务构造](images/ScreenShot_2026-12-06_143144_547@2x.png)
+![多模态数据的表示、采样、对齐与任务构造](images/sample-flow.png)
 
 建议将正文收敛为六个小节。
 
@@ -95,7 +95,7 @@
 
 图 5.4-2：四种不同的数据组织与流转方式。示意图中的 Token 数量不代表具体模型配置。
 
-![四类多模态数据组织方式](images/ScreenShot_2026-12-06_143206_525@2x.png)
+![四类多模态数据组织方式](images/sample-layouts.png)
 
 ### 建立统一的多模态数据表示
 
@@ -161,7 +161,7 @@
 
 图 5.4-3：全局图像描述与区域级图文对齐的区别。
 
-![全局 Caption 与区域标注](images/ScreenShot_2026-12-06_143219_069@2x.png)
+![全局 Caption 与区域标注](images/region-caption.png)
 
 同一张图像可以构造多种训练样本。
 
@@ -210,7 +210,7 @@ Image-Text Pair 解决全局语义关联，Region-Text Pair 解决局部信息�
 
 图 5.4-4：图像空间采样的三种方式。
 
-![固定分辨率、动态分辨率与 Tiling](images/ScreenShot_2026-12-06_143230_066@2x.png)
+![固定分辨率、动态分辨率与 Tiling](images/spatial-sampling.png)
 
 推荐结合 Qwen2.5-VL 的动态分辨率和动态 FPS 机制展开，这是有公开技术报告支持的代表性方案。
 
@@ -220,7 +220,7 @@ arXiv+1
 
 #### 交互仿真 A：图像分辨率与视觉 Token 数量
 
-![图像分辨率与视觉 Token Budget 仿真截图](images/ScreenShot_2026-12-06_143240_054@2x.png)
+![图像分辨率与视觉 Token Budget 仿真截图](images/image-lab.png)
 
 图像宽度1024 px
 
@@ -276,7 +276,7 @@ Text Segment 4
 
 图 5.4-5：交错文档数据需要保留原始文档中图片和文本的相对顺序与局部关联。
 
-![图文交错文档顺序](images/ScreenShot_2026-12-06_143249_416@2x.png)
+![图文交错文档顺序](images/interleaved-document.png)
 
 这里推荐重点研究 OBELICS 和 MINT-1T，而不是再重复 5.1 的 HTML、PDF 解析算法。
 
@@ -292,7 +292,7 @@ Text Segment 4
 
 图 5.4-6：Video、Shot、Clip 和 Frame 四个数据粒度。Clip 可以根据训练目标滑窗截取，并不一定与镜头边界完全一致。
 
-![Video、Shot、Clip 和 Frame](images/ScreenShot_2026-12-06_143259_371@2x.png)
+![Video、Shot、Clip 和 Frame](images/video-granularity.png)
 
 需要区分两个概念：
 
@@ -315,7 +315,7 @@ Text Segment 4
 
 图 5.4-7：均匀采样可能遗漏短时事件，而自适应采样可以在候选关键事件附近增加采样密度。
 
-![均匀采样与事件感知采样](images/ScreenShot_2026-12-06_143318_905@2x.png)
+![均匀采样与事件感知采样](images/event-sampling.png)
 
 这里建议真正分析 Uniform Sampling、Motion-aware Sampling 和 Event-aware Sampling 的区别，以及动态采样可能产生的时间偏差。
 
@@ -331,7 +331,7 @@ Text Segment 4
 
 #### 交互仿真 B：视频数据采样与 Token Budget
 
-![视频采样与 Token Budget 仿真截图](images/ScreenShot_2026-12-06_143332_623@2x.png)
+![视频采样与 Token Budget 仿真截图](images/video-lab.png)
 
 视频时长
 
@@ -399,7 +399,7 @@ arXiv+1
 
 图 5.4-8：音频从原始波形到时频表示，再到多码本 Codec Tokens 的示意。不同模型也可以直接使用连续音频特征。
 
-![波形、频谱与 Codec Tokens](images/ScreenShot_2026-12-06_143343_673@2x.png)
+![波形、频谱与 Codec Tokens](images/audio-representations.png)
 
 这里需要计算音频数据规模：
 
@@ -426,7 +426,7 @@ arXiv+1
 
 图 5.4-9：语音数据关注语言与时间对应，而完整歌曲还具有曲式、歌词、节拍、和弦及音轨结构。均为教学示意。
 
-![语音对齐与歌曲多轨数据](images/ScreenShot_2026-12-06_143357_871@2x.png)
+![语音对齐与歌曲多轨数据](images/speech-song.png)
 
 我建议将完整歌曲作为贯穿案例，给出下面这样的结构化样本。
 
@@ -498,7 +498,7 @@ Action–Outcome Alignment：观测变化是否与所记录动作一致？
 
 图 5.4-10：从静态语义关联发展到时空关联与动作结果关联。动作相关性本身不等于已经建立严格的因果关系。
 
-![语义、空间、时间及动作结果对齐](images/ScreenShot_2026-12-06_143412_266@2x.png)
+![语义、空间、时间及动作结果对齐](images/alignment-types.png)
 
 这四种关系应该成为多模态数据工程的统一认知。
 
@@ -516,7 +516,7 @@ Action–Outcome Alignment：观测变化是否与所记录动作一致？
 
 图 5.4-11：不同多模态任务所需要的输入、条件与预测目标。
 
-![多模态学习任务的输入与目标](images/ScreenShot_2026-12-06_143424_045@2x.png)
+![多模态学习任务的输入与目标](images/learning-targets.png)
 
 建议重点展开图像编辑，因为它能够很好地解释多模态数据中不仅存在对齐约束，还存在保持与变化的约束。
 
@@ -524,7 +524,7 @@ Action–Outcome Alignment：观测变化是否与所记录动作一致？
 
 图 5.4-12：图像编辑训练样本的条件、目标及保持关系。
 
-![图像编辑的条件与保持关系](images/ScreenShot_2026-12-06_143434_170@2x.png)
+![图像编辑的条件与保持关系](images/edit-preservation.png)
 
 训练数据可以表示为：
 
@@ -555,7 +555,7 @@ arXiv+1
 
 图 5.4-13：原生全模态交互数据流。不同输入模态具有不同的数据频率，但需要保留共享的时间关系。
 
-![原生全模态交互的数据流](images/ScreenShot_2026-12-06_143444_654@2x.png)
+![原生全模态交互的数据流](images/omni-timeline.png)
 
 建议进一步讨论：
 
@@ -578,7 +578,7 @@ arXiv+1
 
 图 5.4-14：机器人观测、状态与动作组成完整的训练轨迹，而不是相互独立的视频帧。
 
-![机器人观察、状态与动作序列](images/ScreenShot_2026-12-06_143455_760@2x.png)
+![机器人观察、状态与动作序列](images/robot-trajectory.png)
 
 一个通用 Episode 可以表示为：
 
@@ -646,7 +646,7 @@ robotic-transformer-x.github.io+1
 
 图 5.4-15：不同采样率的多传感器数据。构建训练样本时需要明确时间基准、动作生效区间和同步策略。
 
-![不同采样率的多传感器数据](images/ScreenShot_2026-12-06_143506_868@2x.png)
+![不同采样率的多传感器数据](images/sensor-clock.png)
 
 如何从这些不同频率的数据中构造一致的 Observation-Action 样本？
 
@@ -684,7 +684,7 @@ robotic-transformer-x.github.io+1
 
 图 5.4-16：多个相机观测同一个物理目标，需要结合相机标定及坐标变换组织数据。
 
-![多视角相机与世界坐标系](images/ScreenShot_2026-12-06_143526_556@2x.png)
+![多视角相机与世界坐标系](images/camera-frames.png)
 
 这里应该介绍 RGB、Depth、Point Cloud、Camera Pose、Camera Intrinsics、Extrinsics、Robot Base Coordinate 等数据的组成，并给出坐标转换的基本表达。
 
@@ -700,7 +700,7 @@ robotic-transformer-x.github.io+1
 
 图 5.4-17：真实数据、仿真数据与生成式世界模型相结合的数据构造框架。
 
-![真实、仿真与世界模型数据生成](images/ScreenShot_2026-12-06_143542_072@2x.png)
+![真实、仿真与世界模型数据生成](images/world-generation.png)
 
 推荐重点研究 NVIDIA Cosmos。
 
@@ -810,3 +810,31 @@ Cosmos Lab+1
 - **编写说明** [选材与写作说明](#目录大纲) — 这次建议围绕具体数据格式、数据构造方法和工程实现选择核心参考资料，而不是依据模型排行榜选择模型。 数据规模及技术特点来自项目公开资料，不代表不同数据集之间可以直接比较。 这些项目比单纯罗列各类多模态数据集更加有参考价值，因为它们覆盖了从互联网图文数据、视频数据到物理世界轨迹数据的不同组织方式。
 
 - **编写说明** [图表与引用说明](#目录大纲) — 其中，有三个公开项目尤其值得在正文中引用实际的数据规模和实现方式。
+
+## 本节配图来源与复算入口
+
+上文图 5.4-1 至 5.4-17 依作者提供的机制示意重绘。各图的 PNG 与同名 Draw.io 源稿位于 images/，图中的场景、轨迹、色块和波形均为可编辑的教学示意。数据组成图与学习关系图按本篇图例绘制，曲式、码本与传感器时间轴用于说明结构，未使用论文实测波形。图像和视频实验的静态视图取自本节交互页的默认状态。采样曲线按输入参数实时计算，同步实验沿用上述 0.9 m/s 与 40 ms 的算例。
+
+[图像预算](images/sampling-lab.html?mode=image) · [视频预算](images/sampling-lab.html?mode=video) · [同步误差](images/sampling-lab.html?mode=robot) · [计算函数与边界断言](images/sampling-model.js) · [样本与公式复算](images/verify-samples.py)
+
+### 第三方原图与指定素材的去向
+
+以下图像用于本节相邻段落的技术讲解。论文单图保留作者图中的面板、标记与图例，书页图号由 Quarto 生成。独立素材和组图均存于本节 images/。论文页面的许可与模型权重、代码、数据集的许可分别核对。
+
+| 交付图 | 原始出处与版本 | 使用内容与处理 |
+|---|---|---|
+| [查看图](images/qwen-vl-architecture.jpg) | [Bai 等，Qwen2.5-VL v1 图 1](https://arxiv.org/html/2502.13923v1#S2.F1) | 使用原 JPEG，核对输入尺寸、FPS 和解码器位置数 |
+| [查看图](images/mint-documents.png) | [Awadalla 等，MINT-1T v5 图 2](https://arxiv.org/html/2406.11271v5#S0.F2) | 三个来源的样本是作者原有组图，保留全幅；论文标注 CC BY 4.0 |
+| [查看图](images/wan-video-vae.png) | [Wan 团队，Wan v2 图 5](https://arxiv.org/html/2503.20314v2#S4.F5) | 使用原 PNG，保留首帧和 Latent 形状 |
+| [查看图](images/songprep-structure.png) | [Tan 等，SongPrep v1 图 1](https://arxiv.org/html/2509.17404v1#S1.F1) | 使用原 PNG，保留流水线、E2E 和共同的输出格式 |
+| [查看图](images/qwen-edit-examples.png) | [Qwen 团队，Qwen-Image-2.0 v1 图 4](https://arxiv.org/html/2605.10730v1#S0.F4) | 保留完整编辑展示，论文标注 CC BY 4.0 |
+| [查看图](images/qwen-omni-time.png) | [Xu 等，Qwen2.5-Omni v1 图 3](https://arxiv.org/html/2503.20215v1#S2.F3) | 保留三轴坐标和原有时间括号，论文标注 CC BY 4.0 |
+| [查看图](images/arm4r-camera-setup.jpg) | [Niu 等，ARM4R，附录 F 图 8](https://arxiv.org/html/2502.13142) | 沿用 Reference 给定的设备照片，保留 left camera 和 right camera 原始标注 |
+| [查看图](images/lerobot-shards.png) | [Hugging Face，LeRobotDataset v3.0 / Format design](https://huggingface.co/docs/lerobot/lerobot-dataset-v3#format-design) | 按官方文档图像路径从同一公开 documentation-images 数据集镜像获取，保留完整目录树 |
+| [查看图](images/cosmos-depth-pair.png) | [NVIDIA，Cosmos-Transfer2.5 / Depth](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/) | 取官方 Depth input 和 Depth output 两个 GIF 各自的首帧；同一 Draw.io 画布等比例并列，增加分图标签 |
+
+| [采集现场组图](images/robot-acquisition-originals.png) | 上文 Reference 的 ALOHA、Isaac Sim、MT-Opt 三个原文图源 | 依次为 Trossen Robotics 设备照片、NVIDIA Developer 仿真画面、Google Robotics 现场照片。直接采用给定图源，等比例并排，加分图标签 |
+
+摄影参考取自 Markus Henttonen 的 [Paula Mattheus for Seat 原作页](https://www.behance.net/gallery/160486105/Singer-songwriter-Paula-Mattheus-for-Seat)。该作品标注 © All Rights Reserved 并要求显式许可，正文采用作品链接讨论静态画面的标注边界。未把作品集照片纳入本地图片包。
+
+[CC BY 4.0 许可正文](https://creativecommons.org/licenses/by/4.0/) 适用于上表明确标注该许可的论文。其他原图保留原作者权利，本节的就地署名和技术评论不改变原图许可。
