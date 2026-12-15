@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.4 Attention 架构演进 (DONE)
+# 1.4 Attention 架构演进 (DONE)
 
 ## 目录大纲
 
@@ -157,7 +157,7 @@ CSA 和 HCA 并不是 DSA 的两个简单变种，而是引入了一个新的优
 
 本节聚焦 Attention 数学原理、信息表示、访问机制及模型架构。
 
-Linear Attention、DeltaNet、GDN、KDA 与 State Cache 归入 2.5。
+Linear Attention、DeltaNet、GDN、KDA 与 State Cache 归入 1.5。
 
 Attention Residuals、mHC 归入残差与循环架构章节。
 

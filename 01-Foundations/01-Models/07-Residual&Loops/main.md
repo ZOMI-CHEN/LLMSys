@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.7 残差连接与循环 Transformer (DONE)
+# 1.7 残差连接与循环 Transformer (DONE)
 
 ::: {.source-credit}
 By: ZOMI

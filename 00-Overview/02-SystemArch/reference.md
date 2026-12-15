@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.2 大模型系统架构 (DONE)
+# 0.2 大模型系统架构 (DONE)
 
 ## 目录大纲
 
@@ -48,7 +48,7 @@
 
 建议用一张横向和纵向相结合的架构图作为本节总图。
 
-图 1.2-1　大模型软硬件系统的总体架构
+图 0.2-1　大模型软硬件系统的总体架构
 
 ![大模型软硬件系统的总体架构](images/system-stack.png)
 
@@ -80,7 +80,7 @@
 
 需要说明这些类别存在交叉，NPU 本身也可以是 ASIC，GPU 同样具有专用矩阵计算单元。
 
-图 1.2-2　不同计算架构的设计侧重（概念示意，非真实芯片面积比例）
+图 0.2-2　不同计算架构的设计侧重（概念示意，非真实芯片面积比例）
 
 ![不同计算架构的设计侧重（概念示意，非真实芯片面积比例）](images/compute-architectures.png)
 
@@ -90,7 +90,7 @@
 
 建议建立一个统一的抽象 AI 芯片架构，后续 GPU、NPU、存算芯片章节都可以引用。
 
-图 1.2-3　AI 加速器的封装级逻辑组成
+图 0.2-3　AI 加速器的封装级逻辑组成
 
 ![AI 加速器的封装级逻辑组成](images/accelerator-layout.png)
 
@@ -129,7 +129,7 @@
 
 这部分建议独立成节，不要与芯片架构合并。因为存储问题从片上 SRAM 一直延伸到万卡集群的分布式存储。
 
-图 1.2-4　从片上存储到数据中心的存储层次
+图 0.2-4　从片上存储到数据中心的存储层次
 
 ![从片上存储到数据中心的存储层次](images/storage-hierarchy.png)
 
@@ -151,7 +151,7 @@
 
 需要把 DMA、P2P、RDMA、GPUDirect Storage 等技术放在一张图中，建立数据如何在不同资源之间移动的认知。
 
-图 1.2-5　典型硬件数据移动路径，具体路径依赖平台支持
+图 0.2-5　典型硬件数据移动路径，具体路径依赖平台支持
 
 ![典型硬件数据移动路径，具体路径依赖平台支持](images/data-paths.png)
 
@@ -183,7 +183,7 @@
 
 通过这个例子，只需要说明总参数容量与激活参数量的区别，以及为什么模型规模增长会推动 HBM 容量、互联域和存储系统发展。
 
-不需要在这里计算训练显存、KV Cache 生命周期或 Prefill/Decode 的访存开销，统一交给 1.3、1.4 和 1.5。
+不需要在这里计算训练显存、KV Cache 生命周期或 Prefill/Decode 的访存开销，统一交给 0.3、0.4 和 0.5。
 
 ### 高速互联与集群架构
 
@@ -205,7 +205,7 @@
 
 #### 从服务器到超节点
 
-图 1.2-6　从服务器级互联向大规模高速互联域扩展
+图 0.2-6　从服务器级互联向大规模高速互联域扩展
 
 ![从服务器级互联向大规模高速互联域扩展](images/server-to-supernode.png)
 
@@ -237,7 +237,7 @@ NVIDIA Technical Blog+1
 
 #### Scale-up 与 Scale-out
 
-图 1.2-7　超节点内部与集群外部的两级互联
+图 0.2-7　超节点内部与集群外部的两级互联
 
 ![超节点内部与集群外部的两级互联](images/fabric-tiers.png)
 
@@ -259,7 +259,7 @@ UALink Consortium+2
 
 这里应该画真实工程意义上的集群架构，而不是训练流程图。
 
-图 1.2-8　大规模 AI 集群的硬件基础设施
+图 0.2-8　大规模 AI 集群的硬件基础设施
 
 ![大规模 AI 集群的硬件基础设施](images/cluster-infrastructure.png)
 
@@ -283,7 +283,7 @@ NVIDIA Reference Architectures+2
 
 我认为系统软件应该重点讲四件事情：**编译器、算子库、运行时、集合通信。**
 
-图 1.2-9　Linear + GELU 的直接执行和编译执行路径
+图 0.2-9　Linear + GELU 的直接执行和编译执行路径
 
 ![Linear + GELU 的直接执行和编译执行路径](images/software-stack.png)
 
@@ -337,7 +337,7 @@ NVIDIA Reference Architectures+2
 
 这一部分重点解释通信软件与物理网络之间的关系。
 
-图 1.2-10　通信软件到物理互联的抽象关系
+图 0.2-10　通信软件到物理互联的抽象关系
 
 ![通信软件到物理互联的抽象关系](images/communication-stack.png)
 
@@ -372,7 +372,7 @@ NVIDIA Reference Architectures+2
 
 #### 案例一：低精度计算与软硬件协同
 
-图 1.2-11　低精度计算的软硬件协同
+图 0.2-11　低精度计算的软硬件协同
 
 ![低精度计算的软硬件协同](images/low-precision-stack.png)
 
@@ -382,7 +382,7 @@ NVIDIA Reference Architectures+2
 
 #### 案例二：MoE 与超节点架构
 
-图 1.2-12　MoE 算法对系统软件和硬件架构的影响
+图 0.2-12　MoE 算法对系统软件和硬件架构的影响
 
 ![MoE 算法对系统软件和硬件架构的影响](images/moe-system-mapping.png)
 
@@ -404,7 +404,7 @@ NVIDIA Reference Architectures+2
 
 这个例子比单纯介绍 GPU 与 NPU 的优缺点更有技术意义，因为它建立了模型特征与硬件架构之间的因果关系。
 
-成书正文保留低精度、MoE 与 Embedding 三个架构案例。通用算术强度及网络切面推导见 1.4，参考模型的专家覆盖、跨域载荷、查表敏感度和交互算例见 1.5。Reference 图号用于索引写作材料，书页图号以 Quarto 自动生成结果为准。
+成书正文保留低精度、MoE 与 Embedding 三个架构案例。通用算术强度及网络切面推导见 0.4，参考模型的专家覆盖、跨域载荷、查表敏感度和交互算例见 0.5。Reference 图号用于索引写作材料，书页图号以 Quarto 自动生成结果为准。
 
 ## 贯穿全文的参考模型如何融入
 
@@ -436,13 +436,13 @@ NVIDIA Reference Architectures+2
 
 - **原始论文** [Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning](<https://arxiv.org/abs/2408.14158>) — 查集群网络、存储和软件控制面如何协同。保留。
 
-- **原始论文** [DeepSeek-V3 Technical Report](<https://arxiv.org/abs/2412.19437>) — 按软件栈与部署部分查具体设备映射，算法细节留给第 2 章。不作为本节核心资料。
+- **原始论文** [DeepSeek-V3 Technical Report](<https://arxiv.org/abs/2412.19437>) — 按软件栈与部署部分查具体设备映射，算法细节留给第 1 章。不作为本节核心资料。
 
 - **原始论文** [DistServe: Disaggregating Prefill and Decoding](<https://arxiv.org/html/2401.09670>) — 关联 GPU 资源池与跨池 KV 传输，性能建模详见 1.4。移至 1.4。
 
 - **官方工程文章** [Inside vLLM: Anatomy of a High-Throughput LLM Inference System](<https://vllm.ai/blog/2025-09-05-anatomy-of-vllm>) — 查 Engine、Scheduler 和 worker 之间的职责，执行细节对应 1.3。移至 1.3 或推理章节。
 
-- **官方工程文章** [Building Effective Agents](<https://www.anthropic.com/research/building-effective-agents>) — 查看固定 Workflow 与 Agent 控制的分界，第四章展开。移至第四章。
+- **官方工程文章** [Building Effective Agents](<https://www.anthropic.com/research/building-effective-agents>) — 查看固定 Workflow 与 Agent 控制的分界，第三章展开。移至第三章。
 
 - **官方技术资料** [NVIDIA Vera Rubin Architecture](<https://developer.nvidia.com/blog/inside-the-nvidia-rubin-platform-six-new-chips-one-ai-supercomputer/?utm_source=chatgpt.com>) — 原文对应：芯片、HBM、超节点协同。
 
@@ -534,4 +534,4 @@ NVIDIA Reference Architectures+2
 
 ### 章节边界
 
-保留主干权重容量算例、对照表、数据路径、设备组织及软件职责。详细执行流程见 1.3，GEMM 算术强度、Roofline、切面带宽及通信时间见 1.4，参考模型规格、专家覆盖、路由敏感性及查表流量见 1.5。
+保留主干权重容量算例、对照表、数据路径、设备组织及软件职责。详细执行流程见 0.3，GEMM 算术强度、Roofline、切面带宽及通信时间见 0.4，参考模型规格、专家覆盖、路由敏感性及查表流量见 0.5。

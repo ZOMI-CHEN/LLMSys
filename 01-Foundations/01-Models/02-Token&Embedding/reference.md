@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.2 Tokenization 与位置编码 (DONE)
+# 1.2 Tokenization 与位置编码 (DONE)
 
 ## 目录大纲
 
@@ -10,7 +10,7 @@
 
 **阶段**　六节结构已确认。REFERENCE 资料与阅读定位待作者确认。
 
-**依据**　工作区根目录 [最新版大纲](../../../outline.md) 第 2.2 节与 [参考模型规范 V1.2（已锁定）](../../../model-spec.md)。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
+**依据**　工作区根目录 [最新版大纲](../../../outline.md) 第 1.2 节与 [参考模型规范 V1.2（已锁定）](../../../model-spec.md)。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
 
 **核心命题**
 
@@ -105,9 +105,9 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 ## 章节边界
 
-- 第 2.1 节承担通用 Embedding、Attention 与张量基础，第 2.3 节承担训练目标、FIM 等序列重排与生成机制。本节关注分词与位置如何改变模型输入及其执行。
-- 第 2.4、2.5 节承担稀疏、压缩、线性和混合注意力结构，第 14.5、14.10 节承担缓存管理及长上下文运行机制。本节引用必要的计算与容量口径。
-- 多模态 Tokenizer 与时空位置编码归第 2.9 节。语料数据工程归第 5 章。动态分块讲到局部路径、Backbone与边界形成机制。Engram 讲到检索和融合，N-gram 资源估算按冻结规范计量。
+- 第 1.1 节承担通用 Embedding、Attention 与张量基础，第 1.3 节承担训练目标、FIM 等序列重排与生成机制。本节关注分词与位置如何改变模型输入及其执行。
+- 第 1.4、1.5 节承担稀疏、压缩、线性和混合注意力结构，第 13.5、13.10 节承担缓存管理及长上下文运行机制。本节引用必要的计算与容量口径。
+- 多模态 Tokenizer 与时空位置编码归第 1.9 节。语料数据工程归第 4 章。动态分块讲到局部路径、Backbone与边界形成机制。Engram 讲到检索和融合，N-gram 资源估算按冻结规范计量。
 
 ## REFERENCE 资料与阅读定位
 
@@ -193,7 +193,7 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - **开源源码** [Hugging Face Transformers v4.51.3，modeling_rope_utils.py](<https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/modeling_rope_utils.py#L211>) — 静态核对 _compute_default_rope_parameters、_compute_yarn_parameters 的频率、尺度和配置读取，明确位置扩展与 KV Cache 容量的区别。
 
-- **内部资料** [最新版大纲](../../../outline.md) — 第 2.2 节与 参考模型规范 V1.2（已锁定）。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
+- **内部资料** [最新版大纲](../../../outline.md) — 第 1.2 节与 参考模型规范 V1.2（已锁定）。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
 
 - **同一资料的原文链接** [Kudo & Richardson, SentencePiece](<https://aclanthology.org/D18-2012.pdf>) — · SentencePiece v0.2.0 模型定义 · 处理器 — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
 

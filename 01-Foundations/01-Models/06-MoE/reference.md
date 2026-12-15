@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.6 MoE 专家与稀疏激活 (DONE)
+# 1.6 MoE 专家与稀疏激活 (DONE)
 
 ## 目录大纲
 
@@ -51,14 +51,14 @@
 
 | 关联章节 | 本节交接点 | 对方章节展开内容 |
 |---|---|---|
-| [1.5 参考大模型 (DONE)](../../../00-Overview/05-Models/reference.md) | 用冻结参数复算 MoE 层和专家分支 | 全模型规格和统一工作负载 |
-| [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) | 从普通 FFN 接到专家 FFN | Transformer block 与 FFN 基础 |
-| [2.4 Attention 架构演进 (DONE)](../04-AttentionVariants/reference.md)、[2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) | 本节跟踪 token 到 FFN 专家的分配 | Attention 的序列访问、KV 或状态缓存 |
-| [2.7 残差连接与循环计算](../07-Residual&Loops/reference.md) | MoE 输出接回标准残差路径 | 残差拓扑、循环与动态深度 |
-| [6.9 大模型存算芯片架构](../../../02-Hardware/06-Chips/09-LLMCIM/reference.md)、[8.7 模型权重与专家分层存储](../../../02-Hardware/08-Storage/07-ExpertStorage/reference.md) | 交付专家总权重、激活量及Batch访问范围 | 芯片映射、权重驻留、分层与预取 |
-| [11.6 MoE 通信与负载均衡](../../../03-Software/11-Collectives/06-MoECollectives/reference.md) | 展示逻辑 dispatch/combine 和负载偏斜的来源 | All-to-All、通信库、专家放置与复制、EPLB |
-| [12.6 专家并行](../../../03-Software/12-PreTraining/06-ExpertParallel/reference.md) | 解释容量、溢出和每专家 token 数如何由路由产生 | 训练 EP/ETP、跨设备执行、容量策略实现和并行扩展 |
-| [14.7 MoE 推理加速](../../../03-Software/14-Inference/07-MoEInference/reference.md) | 提供单 token 和Batch两种激活口径 | Grouped GEMM、Fused MoE、专家缓存、流水与实测性能 |
+| [0.5 参考大模型 (DONE)](../../../00-Overview/05-Models/reference.md) | 用冻结参数复算 MoE 层和专家分支 | 全模型规格和统一工作负载 |
+| [1.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) | 从普通 FFN 接到专家 FFN | Transformer block 与 FFN 基础 |
+| [1.4 Attention 架构演进 (DONE)](../04-AttentionVariants/reference.md)、[1.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) | 本节跟踪 token 到 FFN 专家的分配 | Attention 的序列访问、KV 或状态缓存 |
+| [1.7 残差连接与循环计算](../07-Residual&Loops/reference.md) | MoE 输出接回标准残差路径 | 残差拓扑、循环与动态深度 |
+| [5.9 大模型存算芯片架构](../../../02-Hardware/05-Chips/09-LLMCIM/reference.md)、[7.7 模型权重与专家分层存储](../../../02-Hardware/07-Storage/07-ExpertStorage/reference.md) | 交付专家总权重、激活量及Batch访问范围 | 芯片映射、权重驻留、分层与预取 |
+| [10.6 MoE 通信与负载均衡](../../../03-Software/10-Collectives/06-MoECollectives/reference.md) | 展示逻辑 dispatch/combine 和负载偏斜的来源 | All-to-All、通信库、专家放置与复制、EPLB |
+| [11.6 专家并行](../../../03-Software/11-PreTraining/06-ExpertParallel/reference.md) | 解释容量、溢出和每专家 token 数如何由路由产生 | 训练 EP/ETP、跨设备执行、容量策略实现和并行扩展 |
+| [13.7 MoE 推理加速](../../../03-Software/13-Inference/07-MoEInference/reference.md) | 提供单 token 和Batch两种激活口径 | Grouped GEMM、Fused MoE、专家缓存、流水与实测性能 |
 
 ## 作者材料与图示安排
 
@@ -118,25 +118,25 @@
 
 - **内部资料** [LLMSys 参考模型与计算规范](../../../model-spec.md) — 对应原文「MoE 稀疏激活的计算负载」中的相关机制或论述。
 
-- **内部资料** [1.5 参考大模型 (DONE)](../../../00-Overview/05-Models/reference.md) — 原文对应：用冻结参数复算 MoE 层和专家分支；全模型规格和统一工作负载。
+- **内部资料** [0.5 参考大模型 (DONE)](../../../00-Overview/05-Models/reference.md) — 原文对应：用冻结参数复算 MoE 层和专家分支；全模型规格和统一工作负载。
 
-- **内部资料** [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) — 原文对应：从普通 FFN 接到专家 FFN；Transformer block 与 FFN 基础。
+- **内部资料** [1.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) — 原文对应：从普通 FFN 接到专家 FFN；Transformer block 与 FFN 基础。
 
-- **内部资料** [2.4 Attention 架构演进 (DONE)](../04-AttentionVariants/reference.md) — 原文对应：本节跟踪 token 到 FFN 专家的分配；Attention 的序列访问、KV 或状态缓存。
+- **内部资料** [1.4 Attention 架构演进 (DONE)](../04-AttentionVariants/reference.md) — 原文对应：本节跟踪 token 到 FFN 专家的分配；Attention 的序列访问、KV 或状态缓存。
 
-- **内部资料** [2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) — 原文对应：本节跟踪 token 到 FFN 专家的分配；Attention 的序列访问、KV 或状态缓存。
+- **内部资料** [1.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) — 原文对应：本节跟踪 token 到 FFN 专家的分配；Attention 的序列访问、KV 或状态缓存。
 
-- **内部资料** [2.7 残差连接与循环计算](../07-Residual&Loops/reference.md) — 原文对应：MoE 输出接回标准残差路径；残差拓扑、循环与动态深度。
+- **内部资料** [1.7 残差连接与循环计算](../07-Residual&Loops/reference.md) — 原文对应：MoE 输出接回标准残差路径；残差拓扑、循环与动态深度。
 
-- **内部资料** [6.9 大模型存算芯片架构](../../../02-Hardware/06-Chips/09-LLMCIM/reference.md) — 原文对应：交付专家总权重、激活量及Batch访问范围；芯片映射、权重驻留、分层与预取。
+- **内部资料** [5.9 大模型存算芯片架构](../../../02-Hardware/05-Chips/09-LLMCIM/reference.md) — 原文对应：交付专家总权重、激活量及Batch访问范围；芯片映射、权重驻留、分层与预取。
 
-- **内部资料** [8.7 模型权重与专家分层存储](../../../02-Hardware/08-Storage/07-ExpertStorage/reference.md) — 原文对应：交付专家总权重、激活量及Batch访问范围；芯片映射、权重驻留、分层与预取。
+- **内部资料** [7.7 模型权重与专家分层存储](../../../02-Hardware/07-Storage/07-ExpertStorage/reference.md) — 原文对应：交付专家总权重、激活量及Batch访问范围；芯片映射、权重驻留、分层与预取。
 
-- **内部资料** [11.6 MoE 通信与负载均衡](../../../03-Software/11-Collectives/06-MoECollectives/reference.md) — 原文对应：展示逻辑 dispatch/combine 和负载偏斜的来源；All-to-All、通信库、专家放置与复制、EPLB。
+- **内部资料** [10.6 MoE 通信与负载均衡](../../../03-Software/10-Collectives/06-MoECollectives/reference.md) — 原文对应：展示逻辑 dispatch/combine 和负载偏斜的来源；All-to-All、通信库、专家放置与复制、EPLB。
 
-- **内部资料** [12.6 专家并行](../../../03-Software/12-PreTraining/06-ExpertParallel/reference.md) — 原文对应：解释容量、溢出和每专家 token 数如何由路由产生；训练 EP/ETP、跨设备执行、容量策略实现和并行扩展。
+- **内部资料** [11.6 专家并行](../../../03-Software/11-PreTraining/06-ExpertParallel/reference.md) — 原文对应：解释容量、溢出和每专家 token 数如何由路由产生；训练 EP/ETP、跨设备执行、容量策略实现和并行扩展。
 
-- **内部资料** [14.7 MoE 推理加速](../../../03-Software/14-Inference/07-MoEInference/reference.md) — 原文对应：提供单 token 和Batch两种激活口径；Grouped GEMM、Fused MoE、专家缓存、流水与实测性能。
+- **内部资料** [13.7 MoE 推理加速](../../../03-Software/13-Inference/07-MoEInference/reference.md) — 原文对应：提供单 token 和Batch两种激活口径；Grouped GEMM、Fused MoE、专家缓存、流水与实测性能。
 
 - **内部资料** [现有正文](main.md) — 提供局部专家、条件计算与专家如何学习的讲解线索。后续研究核对其中的作者署名、模型数据与训练机制，再择取用于正文。
 

@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.2 Tokenization 与位置编码 (DONE)
+# 1.2 Tokenization 与位置编码 (DONE)
 
 ::: {.source-credit}
 By: 张麒宁, ZOMI

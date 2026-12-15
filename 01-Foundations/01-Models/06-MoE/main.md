@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.6 MoE 专家与稀疏激活 (DONE)
+# 1.6 MoE 专家与稀疏激活 (DONE)
 
 ::: {.source-credit}
 By：张晓天，ZOMI

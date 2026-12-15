@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.9 多模态大模型
+# 1.9 多模态大模型
 
 ## 目录大纲
 
@@ -85,7 +85,7 @@
 
 ## 章节定位与写作思路
 
-我建议将《大模型系统》的 **2.9 多模态大模型**定位为第二章从 LLM 走向通用多模态模型的架构演进章节，而不是单纯介绍 CLIP、LLaVA、Qwen-VL 等经典模型。
+我建议将《大模型系统》的 **1.9 多模态大模型**定位为第一章从 LLM 走向通用多模态模型的架构演进章节，而不是单纯介绍 CLIP、LLaVA、Qwen-VL 等经典模型。
 
 这一节最应该回答的核心技术问题是：
 
@@ -100,11 +100,11 @@
 
 同时，作为《大模型系统》而不是《多模态深度学习》，还需要贯穿分析视觉 Token 膨胀、视频时空复杂度、模态压缩、Attention 计算量和 KV Cache 等系统问题。
 
-## **一、2.9 在全书中的定位**
+## **一、1.9 在全书中的定位**
 
-我不建议重新详细介绍 ViT、DiT、Diffusion 和 Flow Matching 的基础原理，因为这些内容已经规划在 2.8 中。2.9 应该重点讲述它们如何与 LLM 进行结合，以及结合后产生了哪些新的架构问题。
+我不建议重新详细介绍 ViT、DiT、Diffusion 和 Flow Matching 的基础原理，因为这些内容已经规划在 1.8 中。1.9 应该重点讲述它们如何与 LLM 进行结合，以及结合后产生了哪些新的架构问题。
 
-图 2.9-1：多模态模型的技术主线，从异构信息输入到统一理解与生成。
+图 1.9-1：多模态模型的技术主线，从异构信息输入到统一理解与生成。
 
 ![多模态模型的技术主线，从异构信息输入到统一理解与生成。](images/ScreenShot_2026-12-05_142918_106@2x.png)
 
@@ -112,7 +112,7 @@
 
 ### **1. 多模态信息表示（Multimodal Representation）**
 
-这一部分承接 2.2 Tokenization，但必须明确：**视觉 Token、音频 Token 和文本 Token 并不是完全相同的概念。**
+这一部分承接 1.2 Tokenization，但必须明确：**视觉 Token、音频 Token 和文本 Token 并不是完全相同的概念。**
 
 文本 Token 通常是离散的词表索引，而 ViT 输出的视觉 Token 通常是连续特征向量。用于图像生成的离散 Token，又是另一种表示方式。
 
@@ -120,25 +120,25 @@
 
 **图像表示**
 
-图 2.9-2 第一行展示从 Pixel 到 Patch，再到 Visual Embedding。讲清楚 ViT、空间分辨率与视觉序列长度的关系。
+图 1.9-2 第一行展示从 Pixel 到 Patch，再到 Visual Embedding。讲清楚 ViT、空间分辨率与视觉序列长度的关系。
 
 [Paper reading | ViViT: A Video Vision Transformer](https://images.openai.com/static-rsc-4/wg_PdquiDHMAVzbDJrEs6-CMbF9Cdd-St4_rPbp_8v1iB5YBQuwl9JMG1yq5lp1dY2Ddw8oYvyasmjoYbVcQzpclf1bj4Uzdzcqu0lGTRrFtW2muxQ-iftc0kIWNfhXHYmjeL8b2duZKTKBWaAsQhSVdjWB_42CQ2Ryo21niYac?purpose=inline)
 
 **视频表示**
 
-图 2.9-2 第二行展示从 Frame 到 Patch，再到时空 Tubelet。重点介绍视频相比图像增加的时间维度。
+图 1.9-2 第二行展示从 Frame 到 Patch，再到时空 Tubelet。重点介绍视频相比图像增加的时间维度。
 
 [Institute for Applied AI - KI im Audiobereich - Teil 1: Grundlagen der Signalverarbeitung und Audio-Features für Machine Learning](https://images.openai.com/static-rsc-4/O-O2qGQjfUfVL_8bJY9Y1KflaK8hM5h42Hav46kEJ5rP_e_IJ9AmG4M3MkahcBL9ifycOlNwuk11wqeA1KOQ_ijVd_CkVTvlnqVTOHdQzMpvzXKJX8ke5xk2-T9OckHKTzMzX1y3ZER67UWT0Qas-SJRp8TPwNe0OFP3BUwNB-c?purpose=inline)
 
 **音频表示**
 
-图 2.9-2 第三行展示从 Waveform 到频谱特征、Audio Embedding 或 Codec Token，用来区分语义理解与语音生成的表示需求。
+图 1.9-2 第三行展示从 Waveform 到频谱特征、Audio Embedding 或 Codec Token，用来区分语义理解与语音生成的表示需求。
 
 [VAR:Visual Autoregressive Modeling: Scalable ImageGeneration via Next-Scale Prediction 论文解读_visual autoregressive modeling: scalable image gen-CSDN博客](https://images.openai.com/static-rsc-4/d3AXxF8CsVfpvtrImzMpbkHe5wnURrDoH_CBpcCUYt0jbsQQSA12Ngfc8bcnfSjgdZf0JOZY0IQ0E2KQOebiycz7nprn6oIa2WSvSYi0R91yMwO_0Gfs568U1rZ5mod0agHdxBrXSNvt0orAw5pPwM4bgDoK9Jyfxk_oKn4v7xU?purpose=inline)
 
 **连续与离散表示**
 
-图 2.9-2：图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。
+图 1.9-2：图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。
 
 ![图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。](images/ScreenShot_2026-12-05_143814_877@2x.png)
 
@@ -198,23 +198,23 @@
 
 **这是整篇文章最重要的小节之一。**
 
-我认为这一部分应该成为多模态架构演进的Backbone，类似 2.4 中从 MHA 到 MLA 的演进分析。
+我认为这一部分应该成为多模态架构演进的Backbone，类似 1.4 中从 MHA 到 MLA 的演进分析。
 
 重点分析视觉信息在什么地方、以什么方式进入 LLM 。
 
 ### **架构 A：Cross-Attention 融合**
 
-图 2.9-3：Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。
+图 1.9-3：Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。
 
 ![Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。](images/ScreenShot_2026-12-05_143838_761@2x.png)
 
 ### **架构 B：Token Concatenation**
 
-图 2.9-3 下半部分展示视觉 Token 投影后与文本 Token 组成统一序列，由 LLM 直接处理。典型代表：LLaVA、Qwen-VL 系列的相关架构。
+图 1.9-3 下半部分展示视觉 Token 投影后与文本 Token 组成统一序列，由 LLM 直接处理。典型代表：LLaVA、Qwen-VL 系列的相关架构。
 
 ### **架构 C：多层视觉特征注入**
 
-图 2.9-4：输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。
+图 1.9-4：输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。
 
 ![输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。](images/ScreenShot_2026-12-05_143851_970@2x.png)
 
@@ -253,13 +253,13 @@ arXiv
 
 **AnyRes / Dynamic Tiling**
 
-图 2.9-5 左侧展示高分辨率图像的局部切图和全局视图。
+图 1.9-5 左侧展示高分辨率图像的局部切图和全局视图。
 
 [Understanding Multimodal LLMs - by Sebastian Raschka, PhD](https://images.openai.com/static-rsc-4/tpHdsrdQbZNNlvezL02_4eYqueIfDlisEnKAZrz8_qC-wo1_jI2ZZGeIY1G9_6zp6JBg5O3-pw5C6XxO_cpN8V2Q-h3ys9crVQMOjnh5scSgT-gYXmWNneP9v0ZXbju6569SUQuob1BrR1ihAR8upWbzKZpGnURO-NHQN8TNY9s?purpose=inline)
 
 **Native Dynamic Resolution**
 
-图 2.9-5：动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。
+图 1.9-5：动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。
 
 ![动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。](images/ScreenShot_2026-12-05_143911_157@2x.png)
 
@@ -297,7 +297,7 @@ arXiv
 
 arXiv+1
 
-这部分可以和 2.4 的稀疏 Attention 建立联系，但必须注意：**Token 压缩减少的是序列长度，稀疏 Attention 减少的是序列内部的交互范围，两者不是同一个概念。**
+这部分可以和 1.4 的稀疏 Attention 建立联系，但必须注意：**Token 压缩减少的是序列长度，稀疏 Attention 减少的是序列内部的交互范围，两者不是同一个概念。**
 
 ### **5. 多模态理解与推理（Multimodal Reasoning）**
 
@@ -326,7 +326,7 @@ arXiv+1
 
 **配图待补**　Thinking with Images：视觉信息不再只是初始输入，而是可以成为中间推理状态。
 
-不过，我不建议在这里大量介绍多模态 Agent、RL、Reward Model、工具调度。否则会侵占第三章后训练和第四章 Agent 的内容。
+不过，我不建议在这里大量介绍多模态 Agent、RL、Reward Model、工具调度。否则会侵占第二章后训练和第三章 Agent 的内容。
 
 本节主要分析多模态推理对模型架构、信息表示和执行流程带来的变化。
 
@@ -404,7 +404,7 @@ arXiv+3
 
 Qwen Omni Thinker-Talker 架构的简化原理示意。
 
-**配图待补**　Qwen3-Omni 的 Thinker-Talker，以及 Qwen3.5-Omni 中的 Hybrid Attention MoE 架构，可以很好地将前面 2.5 的混合 Attention、2.6 的 MoE 与本节的多模态计算连接起来。
+**配图待补**　Qwen3-Omni 的 Thinker-Talker，以及 Qwen3.5-Omni 中的 Hybrid Attention MoE 架构，可以很好地将前面 1.5 的混合 Attention、1.6 的 MoE 与本节的多模态计算连接起来。
 
 [image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
 
@@ -509,7 +509,7 @@ LLMSys-500B-A40 · BF16 · DSA 默认架构 · Batch = 1
 
 分辨率的边长扩大 2 倍，在其他条件不变的情况下，视觉 Token 数量扩大 4 倍。
 
-这里需要继承前面 2.4、2.5 和 2.6 已经建立的计算口径，分别分析：
+这里需要继承前面 1.4、1.5 和 1.6 已经建立的计算口径，分别分析：
 
 | 计算阶段                   | 核心分析对象                          |
 | ---------------------- | ------------------------------- |
@@ -543,7 +543,7 @@ LLMSys-500B-A40 · BF16 · DSA 默认架构 · Batch = 1
 | 跨模态 Token 压缩         | ReMo、OmniPack             | P1         |
 | Thinking with Images | S1-VL 等视觉推理模型             | P1         |
 | 实时音视频感知              | Streaming Omni            | P1         |
-| 多模态动作生成              | Cosmos3、VLA               | P2，留给 2.11 |
+| 多模态动作生成              | Cosmos3、VLA               | P2，留给 1.11 |
 
 ### **我比较看好的五个技术趋势**
 
@@ -581,7 +581,7 @@ arXiv+1
 
 ## **正文写作应该特别注意什么**
 
-根据前面 2.4、2.5、2.6 和 2.8 的写作经验，我认为 2.9 最容易出现五个问题。
+根据前面 1.4、1.5、1.6 和 1.8 的写作经验，我认为 1.9 最容易出现五个问题。
 
 | 常见问题         | 修改原则                                |
 | ------------ | ----------------------------------- |
@@ -589,7 +589,7 @@ arXiv+1
 | 大量使用对比表格     | 正文以原理解释、公式与架构图为主                    |
 | 视觉内容过多，忽略音频  | 增加 Audio Tokenizer、Codec、Omni       |
 | 只有算法，没有计算分析  | 每一种架构都说明其张量形状、计算和存储变化               |
-| 与扩散模型、世界模型重复 | 2.9 聚焦跨模态统一，2.8 聚焦生成机制，2.11 聚焦环境与行动 |
+| 与扩散模型、世界模型重复 | 1.9 聚焦跨模态统一，1.8 聚焦生成机制，1.11 聚焦环境与行动 |
 
 图文对照尤其重要。我建议整篇文章至少规划 12～15 张有明确教学作用的核心原理图，统一白色或透明背景，避免装饰性 Icon。
 
@@ -607,7 +607,7 @@ arXiv+1
 
 每个核心技术必须提供必要的原理图、数学定义和张量形状分析。计算分析贯穿各小节，最后通过统一参考模型总结。
 
-不重复 2.2 的文本 Tokenizer 基础、2.8 的扩散与 Flow Matching 基础，不提前深入第三章后训练、第四章 Agent、2.11 世界模型及第十四章推理引擎实现。
+不重复 1.2 的文本 Tokenizer 基础、1.8 的扩散与 Flow Matching 基础，不提前深入第二章后训练、第三章 Agent、1.11 世界模型及第十三章推理引擎实现。
 
 最新模型仅作为技术路线的代表实例，不能以未经公开验证的模型架构或参数作为确定事实。
 

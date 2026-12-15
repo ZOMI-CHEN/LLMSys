@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.8 扩散模型与生成架构
+# 1.8 扩散模型与生成架构
 
 从一张全是噪声的网格出发，生成模型要连续回答几个计算问题：下一步该改动哪些值，网格里保存的是像素还是潜变量，每个位置可以读取哪些其他位置。如果输出是一段视频，还要决定一帧生成时能看见多远的未来；如果输出是文本，状态就变成一串尚未填满的离散 Token。
 
@@ -412,7 +412,7 @@ $$
 
 自回归按 $\prod_i p_\theta(x_i\mid c,x_{<i})$ 逐词推进。Block Diffusion [[54]](#ref-54) 改为 $\prod_b p_\theta(x^{(b)}\mid c,x^{(<b)})$，每个块的条件分布再经多轮去噪生成。比如先在前四空并行猜词，定稿 “The cat sat on” 后才初始化下一块。看 @fig-block-diffusion-paper 的三条采样轨迹，活动区域分别是新位置、整句和当前块。块掩码若令历史表示独立于活动块，定稿后可缓存历史 K/V。双向整段的深层状态可能随活动响应变化，即使提示词字符串固定，也要检查依赖方向。
 
-![自回归、整段扩散、块扩散的采样轨迹。Arriola 等，Block Diffusion 图 1，沿用第 2.3 节收录的论文原图。](../03-Train&Infer/images/block-diffusion-paper.png){#fig-block-diffusion-paper .lightbox}
+![自回归、整段扩散、块扩散的采样轨迹。Arriola 等，Block Diffusion 图 1，沿用第 1.3 节收录的论文原图。](../03-Train&Infer/images/block-diffusion-paper.png){#fig-block-diffusion-paper .lightbox}
 
 图源见 [Block Diffusion 图 1](https://arxiv.org/html/2503.09573#S1.F1) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 

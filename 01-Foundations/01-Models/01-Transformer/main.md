@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.1 Transformer 基本原理 (DONE)
+# 1.1 Transformer 基本原理 (DONE)
 
 ::: {.source-credit}
 By ZOMI
@@ -347,7 +347,7 @@ Dense 的 GDN 递推和卷积状态每序列固定，16 个 Gated GQA 层的 KV 
 
 ## 总结与思考
 
-Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示，用残差流沿深度组合更新。判断架构变化时，先查它改了哪些可见配对、逐位置投影或持久状态，再区分理论运算、逻辑容量与实际流量。单层的 69,119-token 交叉点是两项计算量相等的位置。整模型的时延还取决于层布局、内核与数据移动。MoE 的两种 DSA 表示则给出一个可复算的例子，同样的索引和持久状态可以对应不同的矩阵形状和计算量。2.2 和 2.3 分别接续输入表示与预测，2.4–2.7 再沿 Token Mixing、Channel Mixing 与 Residual Stream 讨论历史表示、专家化与深度演进。
+Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示，用残差流沿深度组合更新。判断架构变化时，先查它改了哪些可见配对、逐位置投影或持久状态，再区分理论运算、逻辑容量与实际流量。单层的 69,119-token 交叉点是两项计算量相等的位置。整模型的时延还取决于层布局、内核与数据移动。MoE 的两种 DSA 表示则给出一个可复算的例子，同样的索引和持久状态可以对应不同的矩阵形状和计算量。1.2 和 1.3 分别接续输入表示与预测，1.4–1.7 再沿 Token Mixing、Channel Mixing 与 Residual Stream 讨论历史表示、专家化与深度演进。
 
 ## 本节视频
 

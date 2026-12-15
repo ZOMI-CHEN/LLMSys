@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.1 Transformer 基本原理 (DONE)
+# 1.1 Transformer 基本原理 (DONE)
 
 ## 目录大纲
 
@@ -8,7 +8,7 @@
 
 **贯穿模型写作切入点**　以四 token 前向为微观例子，再用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 对照整模型 Prefill、Decode、计算和状态容量。
 
-**REFERENCE · Gate 1 已确认，Gate 2 待作者确认。** 依据根目录 [outline.md](../../../outline.md)、[model-spec.md](../../../model-spec.md) V1.2 与两份作者评审意见。本文承担第 2 章的共同架构语言和系统成本基线。
+**REFERENCE · Gate 1 已确认，Gate 2 待作者确认。** 依据根目录 [outline.md](../../../outline.md)、[model-spec.md](../../../model-spec.md) V1.2 与两份作者评审意见。本文承担第 1 章的共同架构语言和系统成本基线。
 
 ### Transformer 架构
 
@@ -41,12 +41,12 @@ $X_\ell,U_\ell\in\mathbb R^{B\times S\times d}$，$W_{\mathrm{LM}}\in\mathbb R^{
 | --- | --- |
 | 2.2 Tokenization 与位置编码 (DONE) | 什么进入 $I$，位置机制怎样为表示或匹配提供顺序信息？ |
 | 2.3 序列建模与生成范式 | $Z$ 的哪些位置接受监督，预测与生成过程依赖哪些输出？ |
-| 2.4 Attention 架构演进 | GQA、MLA 和 DSA 如何改变 Token Mixing 的历史表示、可见范围和数据访问？ |
-| 2.5 Linear Attention 与混合架构 | 线性注意力与 GDN 如何改变 Token Mixing 的状态表示及执行路径？ |
-| 2.6 MoE 专家与稀疏激活 | 如何让 Channel Mixing 的总参数容量与每 token 活跃计算采用不同规模？ |
-| 2.7 残差连接与循环计算 | mHC、Gated Residual 和循环计算如何改变 Residual Stream 的读取、写回或深度复用？ |
+| 1.4 Attention 架构演进 | GQA、MLA 和 DSA 如何改变 Token Mixing 的历史表示、可见范围和数据访问？ |
+| 1.5 Linear Attention 与混合架构 | 线性注意力与 GDN 如何改变 Token Mixing 的状态表示及执行路径？ |
+| 1.6 MoE 专家与稀疏激活 | 如何让 Channel Mixing 的总参数容量与每 token 活跃计算采用不同规模？ |
+| 1.7 残差连接与循环计算 | mHC、Gated Residual 和循环计算如何改变 Residual Stream 的读取、写回或深度复用？ |
 
-后续每个机制按问题、设计动机、数学表达、张量计算、收益与局限推进。2.4–2.7 的机制在本节用于定位演进方向和负载分项。
+后续每个机制按问题、设计动机、数学表达、张量计算、收益与局限推进。1.4–1.7 的机制在本节用于定位演进方向和负载分项。
 
 ### 多头注意力机制
 
@@ -145,7 +145,7 @@ Prefill 扫 $S$，绘制两项 FLOPs 及其占比。$S=8192,32768,131072$ 时，
 
 ### 总结与思考
 
-回到序列、特征、深度的三项设计问题。以完整前向说明三者如何协作，用单层交叉点与 Decode  Batch 复用解释为什么处理位置数、可见配对数和存储层读写会给出不同的成本判断，再承接 2.2–2.7 的改动位置与代价。
+回到序列、特征、深度的三项设计问题。以完整前向说明三者如何协作，用单层交叉点与 Decode  Batch 复用解释为什么处理位置数、可见配对数和存储层读写会给出不同的成本判断，再承接 1.2–1.7 的改动位置与代价。
 
 ## REFERENCE 资料与阅读定位
 
@@ -183,7 +183,7 @@ Prefill 扫 $S$，绘制两项 FLOPs 及其占比。$S=8192,32768,131072$ 时，
 
 - **官方文档** [PyTorch 2.9，scaled_dot_product_attention](<https://docs.pytorch.org/docs/2.9/generated/torch.nn.functional.scaled_dot_product_attention.html>) — 函数签名、等价 Python 表达、注意事项和参数表。定位等价实现和参数说明，核对缩放、布尔 mask 语义、dropout 与 GQA 的适用条件。
 
-- **内部资料** [outline.md](../../../outline.md) — 、model-spec.md V1.2 与两份作者评审意见。本文承担第 2 章的共同架构语言和系统成本基线。
+- **内部资料** [outline.md](../../../outline.md) — 、model-spec.md V1.2 与两份作者评审意见。本文承担第 1 章的共同架构语言和系统成本基线。
 
 - **内部资料** [LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md) — §§2–5。用统一 batch、可见长度、精度与层布局复算参数、两项核心运算和逻辑容量。实际 kernel 执行 FLOPs、峰值内存及物理流量按部署验证。图 3 的 $S=65536,B=1$ 对应 70.37、74.22 TFLOPs。图 4 的 $B=32,t=32768$ 对应 34.36、36.24 GFLOPs/步，合计 70.60 GFLOPs/步、约 2.21 GFLOPs/token。两图的 48.7% 和 51.3% 各按本图分母舍入。
 

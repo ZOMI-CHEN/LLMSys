@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 4.4 多 Agent 协作
+# 3.4 多 Agent 协作
 
 **大纲范围**　多 Agent 架构与组织、任务分工与动态委派、协同推理与决策、Agent 通信与协议、动态协作与组织演进、Multi-Agent Scaling 与能力边界。
 
@@ -71,16 +71,16 @@
 
 ## **2.2 全书关联与内容边界**
 
-| 关联章节            | 已经解决的问题                   | 4.5 新增的技术问题         |
+| 关联章节            | 已经解决的问题                   | 3.4 新增的技术问题         |
 | --------------- | ------------------------- | ------------------- |
-| 1.2 Scaling Law | Multi-Agent Scaling 的基本认知 | 协作规模、组织结构与实际收益      |
-| 2.6 MoE         | 模型内部专家选择                  | 模型外部的任务级能力路由        |
-| 3.8 Agentic RL  | 轨迹学习、策略优化、环境反馈            | 推理时多 Agent 协同       |
+| 0.1 Scaling Law | Multi-Agent Scaling 的基本认知 | 协作规模、组织结构与实际收益      |
+| 1.6 MoE         | 模型内部专家选择                  | 模型外部的任务级能力路由        |
+| 2.6 Agentic RL  | 轨迹学习、策略优化、环境反馈            | 推理时多 Agent 协同       |
 | Agent 循环与决策     | 单 Agent 的规划与行动            | 多 Agent 的任务分工和控制权转移 |
 | Agent 知识与记忆     | 知识获取、上下文与记忆管理             | 跨 Agent 信息交换与共享状态   |
 | Agent Harness   | 单 Agent 的运行环境与能力组织        | 多执行实体的协作组织          |
-| 第 14 章 推理引擎     | 模型内部计算、KV Cache 管理        | 多 Agent 产生的模型推理负载   |
-| 第 15 章 分布式计算    | 调度、资源池、通信与部署              | 逻辑协作图与系统计算需求        |
+| 第 13 章 推理引擎     | 模型内部计算、KV Cache 管理        | 多 Agent 产生的模型推理负载   |
+| 第 14 章 分布式计算    | 调度、资源池、通信与部署              | 逻辑协作图与系统计算需求        |
 
 不再展开 MARL 的训练过程、RAG 的检索算法、Memory 的长期存储、单 Agent 的 ReAct 循环及具体推理引擎实现。
 
@@ -123,7 +123,7 @@
 
 (d) 字节跳动 DeerFlow
 
-Fig 4.5-01：业界 Multi-Agent 产品与工程实践，四张同类图片合并为一张组图。
+Fig 3.4-01：业界 Multi-Agent 产品与工程实践，四张同类图片合并为一张组图。
 
 **正式图片来源：**
 
@@ -146,7 +146,7 @@ Fig 4.5-01：业界 Multi-Agent 产品与工程实践，四张同类图片合并
 
 这里保留 V1 的单 Agent 与多 Agent 对比图。
 
-Fig 4.5-02：单 Agent 与多 Agent 的计算结构。保留 V1 的原理图。
+Fig 3.4-02：单 Agent 与多 Agent 的计算结构。保留 V1 的原理图。
 
 需要明确 Multi-Agent 与多采样、模型集成、普通模型流水线之间的区别。
 
@@ -172,7 +172,7 @@ Hybrid
 
 Dynamic
 
-Fig 4.5-03：多 Agent 的典型组织拓扑与动态组织。复用 V1/V3；Dynamic 是组织调整机制，而非一种固定拓扑。
+Fig 3.4-03：多 Agent 的典型组织拓扑与动态组织。复用 V1/V3；Dynamic 是组织调整机制，而非一种固定拓扑。
 
 在此基础上引入 Google 官方的执行模式图，而不再自行绘制另一套相似架构。
 
@@ -184,7 +184,7 @@ Fig 4.5-03：多 Agent 的典型组织拓扑与动态组织。复用 V1/V3；Dyn
 
 (d) Hierarchical Decomposition
 
-Fig 4.5-04：Google 官方 Agent 执行设计模式组图。
+Fig 3.4-04：Google 官方 Agent 执行设计模式组图。
 
 原图统一来源：Google Cloud — Choose a design pattern for your agentic AI system。
 
@@ -196,7 +196,7 @@ Google Cloud Documentation
 
 
 
-Fig 4.5-03 解释组织关系，Fig 4.5-04 解释实际执行方式，两张图各自解决不同问题，不属于重复绘图。
+Fig 3.4-03 解释组织关系，Fig 3.4-04 解释实际执行方式，两张图各自解决不同问题，不属于重复绘图。
 
 ### **任务依赖图与协作计算图**
 
@@ -216,7 +216,7 @@ Fig 4.5-03 解释组织关系，Fig 4.5-04 解释实际执行方式，两张图�
 
 一个任务可以被分配给一个或多个 Agent，一个 Agent 也可以处理多个不同任务。
 
-Fig 4.5-05：任务依赖图与 Agent 协作图。完整保留 V1 的核心技术图。
+Fig 3.4-05：任务依赖图与 Agent 协作图。完整保留 V1 的核心技术图。
 
 进一步介绍 DAG Executor、Ready Queue、Running Task、Event-driven Execution、同步屏障和异步任务完成事件。
 
@@ -264,7 +264,7 @@ while not graph.finished():    for task in graph.ready_tasks():        agent = s
 
 完整保留 V1 中同构与异构 Agent 的对比结构。
 
-Fig 4.5-06：同构 Agent 与异构模型能力协作。复用 V1，保留 Dense、MoE、多模态及生成模型。
+Fig 3.4-06：同构 Agent 与异构模型能力协作。复用 V1，保留 Dense、MoE、多模态及生成模型。
 
 需要强调，Diffusion、VLM、World Model 本身不一定具备 Agent 的完整决策能力。如果仅承担模型计算，则应作为 Agent 的模型工具；只有具备任务状态、行动接口和决策逻辑的执行实体，才将其视为独立 Agent。
 
@@ -274,7 +274,7 @@ Fig 4.5-06：同构 Agent 与异构模型能力协作。复用 V1，保留 Dense
 
 任务分工不是简单地给 Agent 设置不同的角色名称，而是根据任务需求、模型能力、可用工具及运行状态，选择适合的执行实体。
 
-Fig 4.5-07：任务级能力感知路由。完整保留 V3 的核心技术图。
+Fig 3.4-07：任务级能力感知路由。完整保留 V3 的核心技术图。
 
 定义任务 \\(i\\) 与 Agent \\(j\\) 之间的匹配得分：
 
@@ -311,7 +311,7 @@ GitHub+2
 
 
 
-Fig 4.5-08：两类任务委派与控制权转移机制。复用前序版本。
+Fig 3.4-08：两类任务委派与控制权转移机制。复用前序版本。
 
 在此基础上，引入 Claude Code Agent Teams、OpenAI Codex 和 DeerFlow 的实际任务创建与执行方式，讲解 Spawn、Delegate、Wait、Resume、Cancel、Retire 等操作的语义。
 
@@ -327,7 +327,7 @@ Fig 4.5-08：两类任务委派与控制权转移机制。复用前序版本。
 
 (b) DeerFlow：子 Agent 与执行环境
 
-Fig 4.5-09：实际 Multi-Agent 系统的角色分工与子 Agent 执行结构。
+Fig 3.4-09：实际 Multi-Agent 系统的角色分工与子 Agent 执行结构。
 
 图片来源：[Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams)、[DeerFlow Architecture](https://github.com/bytedance/deer-flow/blob/main/docs/ARCHITECTURE.md)。
 
@@ -385,7 +385,7 @@ Fig 4.5-09：实际 Multi-Agent 系统的角色分工与子 Agent 执行结构�
 
 冲突处理、验证与一致性提交
 
-Fig 4.5-10：四种基础协同推理机制。完整复用 V3 的优秀组图。
+Fig 3.4-10：四种基础协同推理机制。完整复用 V3 的优秀组图。
 
 建立统一的 Agent 状态更新方程：
 
@@ -415,7 +415,7 @@ Fig 4.5-10：四种基础协同推理机制。完整复用 V3 的优秀组图。
 
 (c) DyLAN：动态参与与提前终止
 
-Fig 4.5-11：三种代表性协同推理算法的论文原图组图。
+Fig 3.4-11：三种代表性协同推理算法的论文原图组图。
 
 | 分图  | 原始技术来源                                                                               |
 | --- | ------------------------------------------------------------------------------------ |
@@ -423,7 +423,7 @@ Fig 4.5-11：三种代表性协同推理算法的论文原图组图。
 | (b) | [Mixture-of-Agents](https://arxiv.org/abs/2406.04692)         |
 | (c) | [Dynamic LLM-Agent Network](https://arxiv.org/abs/2310.02170) |
 
-Fig 4.5-10 建立统一技术认知，Fig 4.5-11 说明这些机制在实际研究中如何实现。
+Fig 3.4-10 建立统一技术认知，Fig 3.4-11 说明这些机制在实际研究中如何实现。
 
 不要将两张图理解为重复：前者是教材的知识抽象，后者是算法的真实结构。
 
@@ -433,7 +433,7 @@ Fig 4.5-10 建立统一技术认知，Fig 4.5-11 说明这些机制在实际研�
 
 建议完整保留 V1 中的视频生成协商案例。例如分镜 Agent、构图 Agent 和色彩 Agent 对同一场景提出不同修改方案，由协调 Agent 结合硬约束、质量评价和已有任务状态决定最终提交的版本。
 
-Fig 4.5-12：多模态 Agent 的协商、仲裁与提交机制。复用 V1 原图并增加步骤编号。
+Fig 3.4-12：多模态 Agent 的协商、仲裁与提交机制。复用 V1 原图并增加步骤编号。
 
 实际系统中的协作终止需要考虑任务完成状态、验证结果、最大交互轮数、Token 预算及连续多轮无有效进展。
 
@@ -443,7 +443,7 @@ Fig 4.5-12：多模态 Agent 的协商、仲裁与提交机制。复用 V1 原�
 
 [learn.microsoft.com](https://learn.microsoft.com/ja-jp/semantic-kernel/frameworks/agent/agent-orchestration/magentic)
 
-Fig 4.5-13：Microsoft Magentic-One 的任务状态管理与双层协调循环。
+Fig 3.4-13：Microsoft Magentic-One 的任务状态管理与双层协调循环。
 
 **原始图片链接：** [Magentic-One 技术报告，第 5 页 Figure 2](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5)
 
@@ -498,7 +498,7 @@ while not task.completed():    progress = evaluate_progress(task.state)    if pr
 
 先解释 Agent 之间到底需要交换什么信息，再介绍这些信息通过什么协议进行交换。
 
-Fig 4.5-14：Agent 通信的五个技术维度。完整保留 V3 的统一认知图；不是正式标准协议栈。
+Fig 3.4-14：Agent 通信的五个技术维度。完整保留 V3 的统一认知图；不是正式标准协议栈。
 
 不同信息对象具有不同的生命周期与处理方式。
 
@@ -512,7 +512,7 @@ Fig 4.5-14：Agent 通信的五个技术维度。完整保留 V3 的统一认知
 
 接下来进一步介绍对话通信与共享工作空间通信。
 
-Fig 4.5-15：对话通信与共享工作空间通信。复用 V1。
+Fig 3.4-15：对话通信与共享工作空间通信。复用 V1。
 
 这张图可以结合 Anthropic Research 的真实工程经验进行解释。Anthropic 发现，让子 Agent 将大型报告、代码与图表直接保存到外部工作空间，再将轻量引用交给主 Agent，可以减少逐级转述造成的信息损失和上下文开销。
 
@@ -532,7 +532,7 @@ MCP 的核心不是提供更多工具，而是建立模型应用与外部能力�
 
 [liwenzhou.com](https://liwenzhou.com/courses/ai-agent/06-tools-mcp-skills/)
 
-Fig 4.5-16：MCP 官方 Host–Client–Server 架构。
+Fig 3.4-16：MCP 官方 Host–Client–Server 架构。
 
 原始图源：MCP 2026-07-28 Architecture 官方源码。
 
@@ -583,7 +583,7 @@ Agent 之间不必了解对方使用的模型参数、Prompt、内部工具和�
 
 (b) A2A 的任务生命周期
 
-Fig 4.5-17：A2A 官方协议对象与任务生命周期组图。
+Fig 3.4-17：A2A 官方协议对象与任务生命周期组图。
 
 **原始资料：**
 
@@ -595,7 +595,7 @@ Fig 4.5-17：A2A 官方协议对象与任务生命周期组图。
 
 完整保留 V2 的 A2A 交互时序图。
 
-Fig 4.5-18：A2A 长任务交互时序。复用 V2，保留步骤编号。
+Fig 3.4-18：A2A 长任务交互时序。复用 V2，保留步骤编号。
 
 这里需要结合实际消息结构讲解 Agent Card、Message、Part、Task、Artifact、Context ID、Task ID 等对象。
 
@@ -622,7 +622,7 @@ A2A Protocol
 
 (b) 多模态视频生成的 MCP + A2A 协作，复用 V2
 
-Fig 4.5-19：从协议通信原理到异构多模态系统的完整实现。
+Fig 3.4-19：从协议通信原理到异构多模态系统的完整实现。
 
 结合 Google 官方云端架构，再展示真正的跨系统部署方式。
 
@@ -630,7 +630,7 @@ Fig 4.5-19：从协议通信原理到异构多模态系统的完整实现。
 
 [codelabs.developers.google.com](https://codelabs.developers.google.com/ai-creative-studio-adk-a2a)
 
-Fig 4.5-20：Google Cloud Multi-Agent AI System 参考架构。
+Fig 3.4-20：Google Cloud Multi-Agent AI System 参考架构。
 
 图源：[Google Cloud — Multi-agent AI system](https://docs.cloud.google.com/architecture/multiagent-ai-system)。
 
@@ -650,7 +650,7 @@ ANP、ACP、AGNTCY 等其他协议和基础设施保留简短比较，但不另�
 
 其中 \\(\mathcal P\\) 表示必要的特征映射或对齐过程。
 
-Fig 4.5-21：离散文本通信与潜空间通信的模型计算路径。完整保留 V2 的模型结构图。
+Fig 3.4-21：离散文本通信与潜空间通信的模型计算路径。完整保留 V2 的模型结构图。
 
 在这张统一原理图后，再引入两张论文原图进行对比。
 
@@ -662,7 +662,7 @@ Fig 4.5-21：离散文本通信与潜空间通信的模型计算路径。完整�
 
 (b) KVCOMM：跨上下文缓存复用
 
-Fig 4.5-22：两种基于模型内部状态的协作技术。
+Fig 3.4-22：两种基于模型内部状态的协作技术。
 
 原图及代码来源：
 
@@ -723,7 +723,7 @@ Token ID（INT32）
 
 12.5% 层
 
-Fig 4.5-23：标准 GQA 状态通信量理论模型。Head Dimension 固定为 128，不代表不同表示具有相同的语义能力。
+Fig 3.4-23：标准 GQA 状态通信量理论模型。Head Dimension 固定为 128，不代表不同表示具有相同的语义能力。
 
 正式仿真需要进一步读取 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的实际模型配置，分别处理 GQA、MLA 与混合 Attention 的状态结构，不使用同一个公式强行计算所有架构。
 
@@ -775,7 +775,7 @@ Fig 4.5-23：标准 GQA 状态通信量理论模型。Head Dimension 固定为 1
 
 根据反馈增加执行节点
 
-Fig 4.5-24：动态 Agent 组织的四种基础机制，完整保留 V3。
+Fig 3.4-24：动态 Agent 组织的四种基础机制，完整保留 V3。
 
 对通信连接进行参数化：
 
@@ -785,7 +785,7 @@ Fig 4.5-24：动态 Agent 组织的四种基础机制，完整保留 V3。
 
 \\[ \max\_\theta \mathbb E\_{G\sim p\_\theta} [Q(G)-\lambda C(G)] \\]
 
-这不是重新讲第三章的强化学习优化过程，而是重点解释邻接矩阵、节点掩码、连接概率与协作计算图之间的关系。
+这不是重新讲第二章的强化学习优化过程，而是重点解释邻接矩阵、节点掩码、连接概率与协作计算图之间的关系。
 
 ### **任务感知的协作拓扑生成**
 
@@ -803,9 +803,9 @@ Fig 4.5-24：动态 Agent 组织的四种基础机制，完整保留 V3。
 
 这一部分完整保留 V2 的 Agentic Supernet 原理图。
 
-Fig 4.5-25：Agentic Supernet 与执行子图采样。保留 V2 的教学结构图。
+Fig 3.4-25：Agentic Supernet 与执行子图采样。保留 V2 的教学结构图。
 
-这个图可以自然连接第二章 MoE：MoE 选择模型内部专家，而 Agentic Architecture Search 选择系统级计算节点、协作算子及执行路径。
+这个图可以自然连接第一章 MoE：MoE 选择模型内部专家，而 Agentic Architecture Search 选择系统级计算节点、协作算子及执行路径。
 
 ### **代表性论文原图组图**
 
@@ -827,7 +827,7 @@ Fig 4.5-25：Agentic Supernet 与执行子图采样。保留 V2 的教学结构�
 
 (d) MaAS：协作架构搜索
 
-Fig 4.5-26：多 Agent 组织优化与动态架构的代表性研究原图。
+Fig 3.4-26：多 Agent 组织优化与动态架构的代表性研究原图。
 
 | 分图  | 论文原始来源                                                                              | 核心算法                   |
 | --- | ----------------------------------------------------------------------------------- | ---------------------- |
@@ -878,7 +878,7 @@ Agent 数量
 
 剪枝后邻接矩阵
 
-Fig 4.5-27：协作图及其邻接矩阵的同步变化。使用确定性的示例连接选择规则，不代表 AgentPrune 的学习算法或实际任务质量。
+Fig 3.4-27：协作图及其邻接矩阵的同步变化。使用确定性的示例连接选择规则，不代表 AgentPrune 的学习算法或实际任务质量。
 
 这个仿真比单纯绘制 Token 消耗曲线更加直观，因为它可以同时展示：
 
@@ -909,7 +909,7 @@ Agent 计算结构变化 → 邻接矩阵变化 → 通信边数量变化 → �
 
 \\[ \rho\_{\mathrm{coord}} =\frac{C\_{\mathrm{coord}}}{C\_{\mathrm{total}}} \\]
 
-这里将 Multi-Agent Scaling 与第一章 Scaling Law 联系起来，但避免将特定实验规律描述为已经成熟的普适 Scaling Law。
+这里将 Multi-Agent Scaling 与概述 Scaling Law 联系起来，但避免将特定实验规律描述为已经成熟的普适 Scaling Law。
 
 ### **协作收益与错误传播**
 
@@ -923,7 +923,7 @@ Agent 计算结构变化 → 邻接矩阵变化 → 通信边数量变化 → �
 
 (b) 模型能力与协调成本
 
-Fig 4.5-28：Google Research 对 Agent Scaling 的受控实验研究。
+Fig 3.4-28：Google Research 对 Agent Scaling 的受控实验研究。
 
 图源：Google Research — Towards a science of scaling agent systems
 
@@ -945,7 +945,7 @@ Google Research
 
 [benjaminhan.net](https://benjaminhan.net/posts/20250802-mast-multi-agent-failures/)
 
-Fig 4.5-29：Multi-Agent System Failure Taxonomy。
+Fig 3.4-29：Multi-Agent System Failure Taxonomy。
 
 原图：[Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657)
 
@@ -957,7 +957,7 @@ Fig 4.5-29：Multi-Agent System Failure Taxonomy。
 
 (b) 引入独立验证
 
-Fig 4.5-30：协作错误传播与验证阻断机制。复用 V1。
+Fig 3.4-30：协作错误传播与验证阻断机制。复用 V1。
 
 统一采用简化错误传播模型：
 
@@ -987,13 +987,13 @@ Fig 4.5-30：协作错误传播与验证阻断机制。复用 V1。
 
 引入验证
 
-Fig 4.5-31：错误传播理论仿真，复用 V1。假设传播概率为 70%，采用未饱和分支过程，不是实测 Agent 错误率。
+Fig 3.4-31：错误传播理论仿真，复用 V1。假设传播概率为 70%，采用未饱和分支过程，不是实测 Agent 错误率。
 
 ### **质量、延迟与计算成本**
 
 保留 V1 的多 Agent Prefill/Decode 执行时间线。这是连接 Agent 技术原理与大模型推理系统的重要图片，之前几版都没有充分重视。
 
-Fig 4.5-32：多 Agent 协作产生的 Prefill、Decode 与等待时间线。复用 V1。
+Fig 3.4-32：多 Agent 协作产生的 Prefill、Decode 与等待时间线。复用 V1。
 
 多 Agent 不仅增加模型调用，还改变了系统负载的组织方式，包括：
 
@@ -1027,7 +1027,7 @@ Fig 4.5-32：多 Agent 协作产生的 Prefill、Decode 与等待时间线。复
 
 考虑协调开销
 
-Fig 4.5-33：协作规模与理论加速收益。复用 V1，采用线性协调时间假设。
+Fig 3.4-33：协作规模与理论加速收益。复用 V1，采用线性协调时间假设。
 
 最后保留 V1 的通信规模分析。
 
@@ -1057,7 +1057,7 @@ Tokens / Round
 
 全连接
 
-Fig 4.5-34：中心化与全连接通信开销理论曲线。假设每条有向连接每轮发送一次消息，不含历史重读。
+Fig 3.4-34：中心化与全连接通信开销理论曲线。假设每条有向连接每轮发送一次消息，不含历史重读。
 
 最终建立统一的系统优化问题：
 
@@ -1194,22 +1194,22 @@ LLMSys-50B 与 LLMSys-500B-A40 是假想参考模型，不能直接声称已经�
 
 | 最终编号       | 图片主题                | 继承候选图    | 来源           |
 | ---------- | ------------------- | -------- | ------------ |
-| Fig 4.5-01 | 大厂 Multi-Agent 产品   | 01       | 业界原图，2×2     |
-| Fig 4.5-02 | 单 Agent、协作拓扑与任务图    | 02、03、05 | V1/V3        |
-| Fig 4.5-03 | 典型协作执行模式            | 04       | Google 官方组图  |
-| Fig 4.5-04 | 同构与异构 Agent、能力路由    | 06、07    | V1/V3        |
-| Fig 4.5-05 | 动态委派与实际系统           | 08、09    | V2、业界原图      |
-| Fig 4.5-06 | 四种基础协同推理机制          | 10       | V3           |
-| Fig 4.5-07 | Debate、MoA、DyLAN    | 11       | 论文原图组图       |
-| Fig 4.5-08 | 协商仲裁与 Magentic-One  | 12、13    | V1、Microsoft |
-| Fig 4.5-09 | 通信维度与共享工作空间         | 14、15    | V1/V3        |
-| Fig 4.5-10 | MCP、A2A 架构与任务时序     | 16、17、18 | 官方原图、V2      |
-| Fig 4.5-11 | MCP+A2A 异构协作实例      | 19、20    | V2/V3、Google |
-| Fig 4.5-12 | Text、Latent、KV 通信机制 | 21、22    | V2、论文原图      |
-| Fig 4.5-13 | 动态组织与架构搜索           | 24、25、26 | V2/V3、论文原图   |
-| Fig 4.5-14 | 协作图与邻接矩阵变化          | 27       | 可复现仿真        |
-| Fig 4.5-15 | Agent Scaling 与错误传播 | 28、29、30 | Google、论文、V1 |
-| Fig 4.5-16 | Multi-Agent 模型执行时间线 | 32       | V1           |
+| Fig 3.4-01 | 大厂 Multi-Agent 产品   | 01       | 业界原图，2×2     |
+| Fig 3.4-02 | 单 Agent、协作拓扑与任务图    | 02、03、05 | V1/V3        |
+| Fig 3.4-03 | 典型协作执行模式            | 04       | Google 官方组图  |
+| Fig 3.4-04 | 同构与异构 Agent、能力路由    | 06、07    | V1/V3        |
+| Fig 3.4-05 | 动态委派与实际系统           | 08、09    | V2、业界原图      |
+| Fig 3.4-06 | 四种基础协同推理机制          | 10       | V3           |
+| Fig 3.4-07 | Debate、MoA、DyLAN    | 11       | 论文原图组图       |
+| Fig 3.4-08 | 协商仲裁与 Magentic-One  | 12、13    | V1、Microsoft |
+| Fig 3.4-09 | 通信维度与共享工作空间         | 14、15    | V1/V3        |
+| Fig 3.4-10 | MCP、A2A 架构与任务时序     | 16、17、18 | 官方原图、V2      |
+| Fig 3.4-11 | MCP+A2A 异构协作实例      | 19、20    | V2/V3、Google |
+| Fig 3.4-12 | Text、Latent、KV 通信机制 | 21、22    | V2、论文原图      |
+| Fig 3.4-13 | 动态组织与架构搜索           | 24、25、26 | V2/V3、论文原图   |
+| Fig 3.4-14 | 协作图与邻接矩阵变化          | 27       | 可复现仿真        |
+| Fig 3.4-15 | Agent Scaling 与错误传播 | 28、29、30 | Google、论文、V1 |
+| Fig 3.4-16 | Multi-Agent 模型执行时间线 | 32       | V1           |
 
 合并是候选排版方案，不应机械地将所有子图塞入一张超大图片。如果两张技术图的字体过小或信息层次不同，应继续保留为独立图，而不是为了减少图号牺牲可读性。
 
@@ -1227,9 +1227,9 @@ LLMSys-50B 与 LLMSys-500B-A40 是假想参考模型，不能直接声称已经�
 
 | 实验组图       | 包含内容                         |
 | ---------- | ---------------------------- |
-| Fig 4.5-17 | 通信量与 KV Cache 数据量            |
-| Fig 4.5-18 | 并行加速、错误传播与协作规模               |
-| Fig 4.5-19 | 实际任务成功率、成本分解、Pareto Frontier |
+| Fig 3.4-17 | 通信量与 KV Cache 数据量            |
+| Fig 3.4-18 | 并行加速、错误传播与协作规模               |
+| Fig 3.4-19 | 实际任务成功率、成本分解、Pareto Frontier |
 
 图 19 必须在真实实验完成后才能生成，不能人为构造质量数据。
 

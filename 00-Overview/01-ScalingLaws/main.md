@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.1 Scaling Law (DONE)
+# 0.1 Scaling Law (DONE)
 
 ::: {.source-credit}
 By: 侯宇博, ZOMI
@@ -140,7 +140,7 @@ $$
 | 单 token 激活Backbone参数 | 约 50B | 约 40B |
 | 单 token 的主要计算 | 稠密矩阵乘 | 稀疏激活部分专家 |
 
-500B-A40 的总权重显著更多，每 token 的参数相关计算却与 50B Dense 处在同一量级。是否能在固定训练预算下处理更多 token，还取决于专家负载、跨设备通信与放置。模型层序、权重容量与算子核算见 [1.5《参考大模型》](../05-Models/section.qmd)。
+500B-A40 的总权重显著更多，每 token 的参数相关计算却与 50B Dense 处在同一量级。是否能在固定训练预算下处理更多 token，还取决于专家负载、跨设备通信与放置。模型层序、权重容量与算子核算见 [0.5《参考大模型》](../05-Models/section.qmd)。
 
 **数据组成变化时，总 token 相同也可能学到不同的东西。** Aghajanyan 等 [[6]](#ref-6) 将混合模态训练与单模态基线对照，观察到不同模态之间有时能共享学习信号，有时会竞争同一模型容量。Shukor 等 [[8]](#ref-8) 把域权重与模型大小、训练 token 数一起拟合。@fig-data-optima 的三个顶点分别对应纯文本、图文描述和图文交错数据，每个点的位置表示三类数据的配比。点的形状区分模型大小，颜色表示训练 token 数。图上标的是联合 Scaling Law 预测的最优配比，说明改变模型和数据预算时，最优配比也会变。
 
@@ -150,7 +150,7 @@ $$
 
 ![多模态数据配比研究图 3。模态迁移矩阵与音频、视觉数据的重复利用](images/paper-multimodal-transfer.png){#fig-multimodal-transfer}
 
-**Diffusion 的训练规模还取决于每张图要处理多少 patch。** Peebles 与 Xie [[7]](#ref-7) 用 DiT 处理带噪的潜空间表示。设潜空间边长为 $I$、patch 边长为 $p$，每张图对应 $(I/p)^2$ 个位置。缩小 patch 时，同一个参数规模也要做更多计算。@fig-dit-fid 固定训练步数为 400K，横轴是单次前向 GFLOPs，纵轴是 ImageNet FID-50K，颜色区分 Transformer 规格。图中前向计算较高的配置通常有较低的 FID，表明模型规模和 patch 数都需要计入。同一模型训练完成后，推理还可以增加去噪或搜索计算，后文再比较两种投入。生成架构细节见 [2.8《扩散模型与生成架构》](../../01-Foundations/01-Models/08-Diffusion/section.qmd)。
+**Diffusion 的训练规模还取决于每张图要处理多少 patch。** Peebles 与 Xie [[7]](#ref-7) 用 DiT 处理带噪的潜空间表示。设潜空间边长为 $I$、patch 边长为 $p$，每张图对应 $(I/p)^2$ 个位置。缩小 patch 时，同一个参数规模也要做更多计算。@fig-dit-fid 固定训练步数为 400K，横轴是单次前向 GFLOPs，纵轴是 ImageNet FID-50K，颜色区分 Transformer 规格。图中前向计算较高的配置通常有较低的 FID，表明模型规模和 patch 数都需要计入。同一模型训练完成后，推理还可以增加去噪或搜索计算，后文再比较两种投入。生成架构细节见 [1.8《扩散模型与生成架构》](../../01-Foundations/01-Models/08-Diffusion/section.qmd)。
 
 ![Peebles 与 Xie 图 8。固定训练步数下，DiT 的前向 GFLOPs 与 FID-50K](images/paper-dit-fid.png){#fig-dit-fid}
 
@@ -178,7 +178,7 @@ Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage
 
 预训练得到可继续使用的模型。要让数学助手更常给出可检查的解答，监督微调可以提供题目与示范解答，偏好优化可以对照候选质量，强化学习则从当前策略采样、根据反馈更新权重。这几种方式共享一个特点：今天付出的训练成本会改变之后多个请求使用的策略。单次请求在权重固定时生成更多答案，属于另一笔预算。
 
-@fig-rl-loop 展开了 RL 的计算闭环。训练端给定 prompt，rollout 端生成候选，环境或验证器返回结果和奖励，训练端据此更新策略。实际运行中，长输出可能拖慢整批采样，奖励进程可能在等工具，训练进程可能在等轨迹。生成和训练分开后可以重叠一部分工作，也可能用上较旧的权重，因此轨迹要记录策略版本、生成配置与奖励。GRPO 等更新算法见 [大模型 RL 算法](../../01-Foundations/02-PostTraining/06-LLMRL/section.qmd)。
+@fig-rl-loop 展开了 RL 的计算闭环。训练端给定 prompt，rollout 端生成候选，环境或验证器返回结果和奖励，训练端据此更新策略。实际运行中，长输出可能拖慢整批采样，奖励进程可能在等工具，训练进程可能在等轨迹。生成和训练分开后可以重叠一部分工作，也可能用上较旧的权重，因此轨迹要记录策略版本、生成配置与奖励。GRPO 等更新算法见 [大模型强化学习与训练稳定性](../../01-Foundations/02-PostTraining/05-RLFoundations/section.qmd#updates)。
 
 ![后训练中的 rollout、环境、验证与策略更新](images/rl-loop.png){#fig-rl-loop width="100%"}
 
@@ -267,7 +267,7 @@ $$
 
 ### 生成式 Verifier 与 Diffusion 推理扩展
 
-验证器本身也可以从增加计算中获益。DeepSeek-GRM [[20]](#ref-20) 为同一个输入采样多组评价原则和评语，再投票或用 Meta RM 筛选。@fig-grm-performance 横轴是采样的评分结果数 $k$，纵轴是基准分数。Pointwise GRM 从 1 次增加到 32 次时，投票和 Meta RM 聚合分别改善约 3 分和 5 分。在这类配置中，系统要给评语生成与 Meta RM 的评分分别计费。SPCT 用于训练这种 Verifier，RFT、规则强化学习与奖励建模细节见 [3.4《奖励建模与偏好优化》](../../01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd)。
+验证器本身也可以从增加计算中获益。DeepSeek-GRM [[20]](#ref-20) 为同一个输入采样多组评价原则和评语，再投票或用 Meta RM 筛选。@fig-grm-performance 横轴是采样的评分结果数 $k$，纵轴是基准分数。Pointwise GRM 从 1 次增加到 32 次时，投票和 Meta RM 聚合分别改善约 3 分和 5 分。在这类配置中，系统要给评语生成与 Meta RM 的评分分别计费。SPCT 用于训练这种 Verifier，RFT、规则强化学习与奖励建模细节见 [2.4《奖励建模与偏好优化》](../../01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd)。
 
 ![DeepSeek-GRM。评分样本数量与投票、Meta RM 聚合的收益](images/paper-deepseek-grm-sampling.png){#fig-grm-performance}
 
@@ -295,7 +295,7 @@ Diffusion 也有相同的预算选择。单纯增加去噪步骤，把计算用�
 
 ![Agent 与环境的交互。行动产生新观测，观测进入下一轮决策](images/agent-loop.png){#fig-agent-loop width="100%"}
 
-@fig-agent-loop 上半部是在给定输入内做推理，下半部多了来自环境的观测。若模型、工具和等待顺序执行，任务时延近似为 $\sum_t(T_{{\rm model},t}+T_{{\rm tool},t}+T_{{\rm wait},t})$，存在重叠时按关键路径核算。仓库 W08 的示例里，10 次调用累计有 81,920 个输入 token，命中历史前缀后需要新做 prefill 的是 45,056 个。本例说明复用状态可以降低一部分模型开销，工具运行时间仍要实测。prefill、decode 与 Prefix Cache 的实现见 [推理执行流程](../../03-Software/14-Inference/01-InferenceFlow/section.qmd) 和 [KV Cache 管理](../../03-Software/14-Inference/05-KVCache/section.qmd)。
+@fig-agent-loop 上半部是在给定输入内做推理，下半部多了来自环境的观测。若模型、工具和等待顺序执行，任务时延近似为 $\sum_t(T_{{\rm model},t}+T_{{\rm tool},t}+T_{{\rm wait},t})$，存在重叠时按关键路径核算。仓库 W08 的示例里，10 次调用累计有 81,920 个输入 token，命中历史前缀后需要新做 prefill 的是 45,056 个。本例说明复用状态可以降低一部分模型开销，工具运行时间仍要实测。prefill、decode 与 Prefix Cache 的实现见 [推理执行流程](../../03-Software/13-Inference/01-InferenceFlow/section.qmd) 和 [KV Cache 管理](../../03-Software/13-Inference/05-KVCache/section.qmd)。
 
 ### Reliability Scaling：验证与重试能挽回多少失败？
 

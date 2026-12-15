@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.2 大模型系统架构 (DONE)
+# 0.2 大模型系统架构 (DONE)
 
 同样是让加速器执行一次前向计算，50B Dense 和 500B-A40 MoE 对系统资源的要求差别很大。Dense 层反复使用同一组权重。MoE 层为每个 token 选出少量专家，但不同 token 可能用到不同专家，因此大模型系统仍要为整套专家分配存储。如果目标专家位于另一块加速器，还要把激活传过去。**一个 token 要算多少、整个大模型要存多少、每次计算要移动什么数据，分别决定了对算力、存储容量与互联的要求。** 这三类需求共同决定大模型系统架构如何分层。
 
@@ -113,7 +113,7 @@
 
 假设每块设备可分给主干权重 80 GB，使用未取整的权重容量除以单设备预算，再向上取整。理想均分且权重不复制时，BF16 的 50B Dense 至少需要 2 块设备，500B-A40 MoE 至少需要 13 块；FP8 分别至少需要 1 块和 7 块。这里用的是十进制 GB。实际部署还要检查分片是否可行、公共权重是否复制，以及运行状态、工作区和量化元数据占用多少额外空间。
 
-两个模型各有一套 80B 参数的 N-gram 查表模块。按参考放置方式，主干权重常驻设备 HBM，四张哈希表放在主机 DDR。整套表在 BF16 下占约 160 GB，计算时只传被选中的行。因此设备权重容量和主机查表容量需要分别核算。完整配置见[第 1.5 节](../05-Models/section.qmd#sec-reference-system-resources)。
+两个模型各有一套 80B 参数的 N-gram 查表模块。按参考放置方式，主干权重常驻设备 HBM，四张哈希表放在主机 DDR。整套表在 BF16 下占约 160 GB，计算时只传被选中的行。因此设备权重容量和主机查表容量需要分别核算。完整配置见[第 0.5 节](../05-Models/section.qmd#sec-reference-system-resources)。
 
 ### 数据移动路径与访问机制
 
@@ -195,7 +195,7 @@ Scale-up 扩大紧耦合的设备域，Scale-out 把设备域或服务器接入�
 
 ![超节点 Scale-up 互联与集群 Scale-out 网络拓扑](images/fabric-tiers.png){#fig-fabric-tiers}
 
-即使域内链路很快，如果跨域流量集中在同一组叶交换机的上联端口，跨域传输也会受这组端口限制。并行任务怎样组织设备见[第 1.3 节「大模型计算范式」](../03-Execution/section.qmd)，割带宽和通信时间见[第 1.4 节「大模型性能建模」](../04-Performance/section.qmd#sec-performance-network)。
+即使域内链路很快，如果跨域流量集中在同一组叶交换机的上联端口，跨域传输也会受这组端口限制。并行任务怎样组织设备见[第 0.3 节「大模型计算范式」](../03-Execution/section.qmd)，割带宽和通信时间见[第 0.4 节「大模型性能建模」](../04-Performance/section.qmd#sec-performance-network)。
 
 ### 千卡与万卡集群架构
 
@@ -315,17 +315,17 @@ compiled_forward = torch.compile(forward)
 
 ![从模型数值精度到矩阵单元的低精度协同](images/low-precision-stack.png){#fig-low-precision-stack}
 
-计算时可以用原生低精度矩阵指令直接读取低精度权重，也可以先在内核中解码再用较高精度计算。前者需要指令和布局支持，后者仍可减少权重存储。Chen 的量化文章 [[21]](#ref-21) 给出了块缩放格式和硬件运算的例子。矩阵形状与数据复用对性能的影响见[第 1.4 节的 GEMM 算例](../04-Performance/section.qmd#sec-performance-ffn-intensity)。
+计算时可以用原生低精度矩阵指令直接读取低精度权重，也可以先在内核中解码再用较高精度计算。前者需要指令和布局支持，后者仍可减少权重存储。Chen 的量化文章 [[21]](#ref-21) 给出了块缩放格式和硬件运算的例子。矩阵形状与数据复用对性能的影响见[第 0.4 节的 GEMM 算例](../04-Performance/section.qmd#sec-performance-ffn-intensity)。
 
 **MoE 与高速互联。** 专家权重存放在哪块设备上，决定了专家在哪里计算，以及激活需要发往哪里。如 @fig-moe-system-mapping 所示，左列的路由器（Router）为每个 token 选择目标专家，运行时据此安排变长缓冲区。中列的算子库用 Grouped GEMM 组织多个专家的矩阵乘，各专家的输入行数由它们收到的 token 数决定。右列的通信库负责将激活发往目标专家，再把结果送回并汇合。
 
 ![MoE 的动态路由、专家计算和专家数据交换对应的软硬件资源](images/moe-system-mapping.png){#fig-moe-system-mapping}
 
-系统需要在可用的设备内存中为所有专家存放权重。路由选中远端专家时，右列的 Dispatch 和 Combine 会产生跨设备的数据交换。若目标设备与源设备同域，可以使用图中的 Scale-up 互联。如果跨域，就需要使用更外层的网络。DeepSeek-V3 的跨节点 All-to-All [[22]](#ref-22) 展示了路由与通信实现怎样联合设计。路由宽度、专家覆盖和跨域流量的定量对照见[第 1.5 节](../05-Models/section.qmd#sec-reference-routing-sensitivity)。
+系统需要在可用的设备内存中为所有专家存放权重。路由选中远端专家时，右列的 Dispatch 和 Combine 会产生跨设备的数据交换。若目标设备与源设备同域，可以使用图中的 Scale-up 互联。如果跨域，就需要使用更外层的网络。DeepSeek-V3 的跨节点 All-to-All [[22]](#ref-22) 展示了路由与通信实现怎样联合设计。路由宽度、专家覆盖和跨域流量的定量对照见[第 0.5 节](../05-Models/section.qmd#sec-reference-routing-sensitivity)。
 
 **Embedding 与异构存储。** 条件查表 [[23]](#ref-23) 让模型从大表中按地址取少数行。表的行数可以增加，而每次送到设备的数据形状保持原样。这样一来，系统既要找地方容纳整张表，也要保证小块数据能在使用前送达。
 
-HBM 适合放经常访问的行，DDR 可以为整表提供主机侧容量。支持 CXL 扩展内存的平台还能扩充主机侧容量，加速器能否访问这部分内存，取决于 CXL 设备的接入方式及平台支持的数据路径。若反复跨链路传送候选数据，近存过滤或查找可以把一部分工作留在数据附近。行数、行宽与实际传输量的关系见[第 1.5 节「条件记忆与运行状态」](../05-Models/section.qmd#sec-reference-ngram-sensitivity)。
+HBM 适合放经常访问的行，DDR 可以为整表提供主机侧容量。支持 CXL 扩展内存的平台还能扩充主机侧容量，加速器能否访问这部分内存，取决于 CXL 设备的接入方式及平台支持的数据路径。若反复跨链路传送候选数据，近存过滤或查找可以把一部分工作留在数据附近。行数、行宽与实际传输量的关系见[第 0.5 节「条件记忆与运行状态」](../05-Models/section.qmd#sec-reference-ngram-sensitivity)。
 
 ## 总结与思考 {.unnumbered}
 

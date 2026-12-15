@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.5 参考大模型 (DONE)
+# 0.5 参考大模型 (DONE)
 
 <style>
 @page { margin: 14mm 15mm; }
@@ -47,7 +47,7 @@ $$
 
 沿着残差流，隐藏状态保持相同的形状。经过最后一层后，LM Head 根据隐藏状态为词表中的每个候选 token 计算采样前的分数，即 logits。推理读入一整段提示词时，通常只计算末位置的 logits 来生成首个 token。训练可以在多个位置计算监督信号，因此词表投影的计算量取决于实际需要 logits 的位置数。
 
-两种模型的 FFN 都采用 SwiGLU。它使用两张 $[d,f]$ 的升维矩阵，其中一条分支控制另一条分支的特征强度，再用一张 $[f,d]$ 的矩阵映射回原来的宽度。三张矩阵共有 $3df$ 个权重。参数量由矩阵形状确定，执行时一次乘加计为 2 FLOPs。[第 2.1 节](../../01-Foundations/01-Models/01-Transformer/section.qmd)给出完整的 Transformer 前向过程。
+两种模型的 FFN 都采用 SwiGLU。它使用两张 $[d,f]$ 的升维矩阵，其中一条分支控制另一条分支的特征强度，再用一张 $[f,d]$ 的矩阵映射回原来的宽度。三张矩阵共有 $3df$ 个权重。参数量由矩阵形状确定，执行时一次乘加计为 2 FLOPs。[第 1.1 节](../../01-Foundations/01-Models/01-Transformer/section.qmd)给出完整的 Transformer 前向过程。
 
 ## Dense 与 MoE 参考模型
 
@@ -59,7 +59,7 @@ LLMSys-50B 的 FFN 对所有 token 使用同一组权重。它的主要变化发
 
 Dense 将 64 层分为 16 组，每组 3 层 GDN 和 1 层 Gated GQA。GDN 用固定大小的递归状态保存已经读过的信息。处理下一个 token 时，会读取并更新这份状态，因此无需为每个历史位置单独保存 KV。短卷积另外保存最近几个位置的特征。
 
-Gated GQA 保留可按位置访问的 KV Cache。32 个 Query 头分成 4 组，每组共享一对 KV 头。门控根据当前输入调节 Attention 输出。@fig-ref-dense 右侧画出了两种状态。16 层 GQA 的 K 和 V 各为 $[B,S,4,256]$，48 层 GDN 各维护 $[B,64,128,128]$ 的递归状态与 $[B,12288,4]$ 的短卷积状态。长请求只会扩大前一条分支的缓存。混合布局可参照 Qwen3.8-Next 报告 [[1]](#ref-1) 的 §2.1，递归更新在[第 2.5 节](../../01-Foundations/01-Models/05-LinearAttention/section.qmd)展开。
+Gated GQA 保留可按位置访问的 KV Cache。32 个 Query 头分成 4 组，每组共享一对 KV 头。门控根据当前输入调节 Attention 输出。@fig-ref-dense 右侧画出了两种状态。16 层 GQA 的 K 和 V 各为 $[B,S,4,256]$，48 层 GDN 各维护 $[B,64,128,128]$ 的递归状态与 $[B,12288,4]$ 的短卷积状态。长请求只会扩大前一条分支的缓存。混合布局可参照 Qwen3.8-Next 报告 [[1]](#ref-1) 的 §2.1，递归更新在[第 1.5 节](../../01-Foundations/01-Models/05-LinearAttention/section.qmd)展开。
 
 ![Dense 的残差流与两种历史状态。右侧分别是随长度增长的 KV 和定长 GDN 状态](images/reference-dense.png){#fig-ref-dense}
 
@@ -77,13 +77,13 @@ Dense FFN 占约 36.24B，是最大的权重项。增加上下文长度不改变
 
 LLMSys-500B-A40 先压缩每个历史位置的存储，再限制主 Attention 读取的位置数。MLA 把可以用于构造各头 Key 和 Value 的信息保存为 512 维向量，另存 64 维带旋转位置编码的 Key。每个历史位置仍有一条记录，只是供不同 Attention 头共用的表示比展开后的 K 和 V 窄。
 
-在此基础上，DSA 通过 Indexer 筛选访问位置。Indexer 先对历史位置做轻量打分，再将分数较高的至多 2048 个位置交给主 Attention。@fig-ref-moe 的虚线表示索引复用。每四层只计算一次位置索引，后面三层沿用选中的位置。主 Attention 依然读取本层保存的数据。GLM-5.3 配置 [[2]](#ref-2) 提供了共享索引的实现参照，[第 2.4 节](../../01-Foundations/01-Models/04-AttentionVariants/section.qmd)进一步比较各类机制。
+在此基础上，DSA 通过 Indexer 筛选访问位置。Indexer 先对历史位置做轻量打分，再将分数较高的至多 2048 个位置交给主 Attention。@fig-ref-moe 的虚线表示索引复用。每四层只计算一次位置索引，后面三层沿用选中的位置。主 Attention 依然读取本层保存的数据。GLM-5.3 配置 [[2]](#ref-2) 提供了共享索引的实现参照，[第 1.4 节](../../01-Foundations/01-Models/04-AttentionVariants/section.qmd)进一步比较各类机制。
 
 ![MoE Backbone 的历史读取、位置索引复用与专家数据流](images/reference-moe.png){#fig-ref-moe}
 
 FFN 侧的每个专家是一组独立的 SwiGLU 权重。Router 给 256 个路由专家打分，每个 token 只执行选中的 16 个（Top-16）以及一个始终启用的共享专家。这样可以扩大整层的权重规模，同时控制每个 token 需要执行的 FFN 数量。
 
-路由分数的形状是 $[B,S,256]$，选出的索引为 $[B,S,16]$。第 $i$ 个专家如果分到 $T_i$ 个 token，就组成 $[T_i,6144]$ 的输入，并升维得到 $[T_i,2176]$ 的中间结果。每个专家只处理自己收到的 token。算完后，系统按原 token 位置把各专家的输出加权合并。[第 2.6 节](../../01-Foundations/01-Models/06-MoE/section.qmd)讨论路由和负载均衡。
+路由分数的形状是 $[B,S,256]$，选出的索引为 $[B,S,16]$。第 $i$ 个专家如果分到 $T_i$ 个 token，就组成 $[T_i,6144]$ 的输入，并升维得到 $[T_i,2176]$ 的中间结果。每个专家只处理自己收到的 token。算完后，系统按原 token 位置把各专家的输出加权合并。[第 1.6 节](../../01-Foundations/01-Models/06-MoE/section.qmd)讨论路由和负载均衡。
 
 单专家参数量 $X=3de=40\,108\,032$。设 $P=6\,612\,268\,032$ 为非专家部分，包含两张词表矩阵、48 层 MLA、12 个 Indexer、Router、归一化和条件记忆投影。每层保存 257 个专家，每个 token 在该层执行其中 17 个，得到
 
@@ -235,7 +235,7 @@ $$
 
 生成视频时，Backbone 编码提示词，接口向 DiT 提供 256 个宽度为 6144 的语义向量。每个条件分支只做一次条件投影。投影的输出在每轮评估开始时与当前视频 token 拼接，随后参与本轮所有 DiT block 的联合 Attention。下一轮更新的是视频 latent，语义条件仍取自该分支的投影结果。
 
-视频本身在压缩后的时空网格上生成，网格中的连续特征称为视频 latent。DiT 多轮更新这个网格，最后由 Video VAE 的 Decoder 还原成视频帧。DiT [[6]](#ref-6) 提供了在 latent 上使用 Transformer 的计算框架。看 @fig-ref-video 右侧的反馈箭头，同一个网格会参与每一轮评估。生成目标和求解方法见[第 2.8 节](../../01-Foundations/01-Models/08-Diffusion/section.qmd)。
+视频本身在压缩后的时空网格上生成，网格中的连续特征称为视频 latent。DiT 多轮更新这个网格，最后由 Video VAE 的 Decoder 还原成视频帧。DiT [[6]](#ref-6) 提供了在 latent 上使用 Transformer 的计算框架。看 @fig-ref-video 右侧的反馈箭头，同一个网格会参与每一轮评估。生成目标和求解方法见[第 1.8 节](../../01-Foundations/01-Models/08-Diffusion/section.qmd)。
 
 | 组成 | W11 教学配置 |
 | --- | --- |
@@ -282,7 +282,7 @@ $$
 
 ![世界模型的观测、状态预测、动作输出和环境反馈](images/reference-world.png){#fig-ref-world}
 
-世界模型的状态预测模块可以直接预测 latent 中的未来状态，也可以用视频网络生成未来观测。前者给规划模块提供状态特征，后者还要处理时空网格。V-JEPA 2 [[7]](#ref-7) 展示了潜状态预测用于规划的实例，[第 2.11 节](../../01-Foundations/01-Models/11-WorldModels/section.qmd)介绍动作与环境的闭环。
+世界模型的状态预测模块可以直接预测 latent 中的未来状态，也可以用视频网络生成未来观测。前者给规划模块提供状态特征，后者还要处理时空网格。V-JEPA 2 [[7]](#ref-7) 展示了潜状态预测用于规划的实例，[第 1.11 节](../../01-Foundations/01-Models/11-WorldModels/section.qmd)介绍动作与环境的闭环。
 
 | 模块 | 教学配置 | 已定义参数 |
 | --- | --- | ---: |
@@ -402,13 +402,13 @@ Prefill 小计包括矩阵乘、显式 Attention 配对、索引打分、GDN 短
 
 [打开权重容量仿真](images/reference-model-lab.html?view=weights)
 
-[第 1.1 节](../01-ScalingLaws/section.qmd)以模型规模和训练 token 数描述计算预算。把这两个量代入具体 Backbone 时，先数每个 token 实际执行的矩阵。对 $Y=XW$，前向、输入梯度和权重梯度各有一次同阶矩阵乘，所以用 $6DP_{\rm mat}$ 估计 $D$ 个训练 token 的矩阵计算。$P_{\rm mat}$ 包含执行的 FFN、Attention 投影、Router 与融合投影，并按 logits 实际覆盖位置计 LM Head。按照 W01 的 1T token，假设每个位置计算 logits，Dense 的矩阵计算约为 $2.93\times10^{23}$ FLOPs，MoE 约为 $2.31\times10^{23}$ FLOPs。Attention 的历史配对、GDN 状态更新、激活重计算和优化器更新分别计量。Ultra-Scale Playbook [[8]](#ref-8) 的训练计数方法可用于对照这些口径。
+[第 0.1 节](../01-ScalingLaws/section.qmd)以模型规模和训练 token 数描述计算预算。把这两个量代入具体 Backbone 时，先数每个 token 实际执行的矩阵。对 $Y=XW$，前向、输入梯度和权重梯度各有一次同阶矩阵乘，所以用 $6DP_{\rm mat}$ 估计 $D$ 个训练 token 的矩阵计算。$P_{\rm mat}$ 包含执行的 FFN、Attention 投影、Router 与融合投影，并按 logits 实际覆盖位置计 LM Head。按照 W01 的 1T token，假设每个位置计算 logits，Dense 的矩阵计算约为 $2.93\times10^{23}$ FLOPs，MoE 约为 $2.31\times10^{23}$ FLOPs。Attention 的历史配对、GDN 状态更新、激活重计算和优化器更新分别计量。Ultra-Scale Playbook [[8]](#ref-8) 的训练计数方法可用于对照这些口径。
 
 权重用 FP8 存储，只说明存储时每个元素按 1 字节估算。训练还需要分别指定矩阵计算的数据类型与累加精度、保存的权重、梯度和优化器状态。例如按 BF16 AdamW 估算，若同时保存 BF16 权重与梯度、FP32 主权重和两组 FP32 矩，每个参数合计占 16 字节，激活另计。推理状态也要单列。本节基准用 BF16 保存 KV、索引键和短卷积状态，用 FP32 保存递归状态。切换 KV 存储精度时，递归状态的精度不会随之改变。
 
 按上述精度和存储方式，W01 的 Dense Backbone 权重和梯度各约 100.83 GB，FP32 主权重约 201.67 GB，两组 FP32 矩合计约 403.33 GB。MoE 对应为各约 1002.77 GB、2005.54 GB 和 4011.08 GB。训练激活随 microbatch、序列长度和重计算策略变化。例如 W01 中单条 8K 序列的一份 BF16 隐藏状态 $[1,8192,6144]$ 就占 96 MiB。保留多少份中间结果，需要结合实际反向传播和重计算方案。
 
-[第 1.3 节](../03-Execution/section.qmd)里的后训练与任务执行涉及多次模型调用。W04 的一次 RL Rollout 为同一个 2K 提示采样 8 条响应。按每条独立 Prefill，合计读入 16,384 个输入 token，最多生成 65,536 个输出 token。奖励模型若逐条读取完整序列来打分，最多再处理 81,920 个位置。策略学习还要对这些轨迹执行前向与反向。统一脚本单列一次学习遍历，奖励模型结构及后续更新次数由训练方案决定。扩大采样数量会先增加生成负载，再增加需要评分和学习的数据量。
+[第 0.3 节](../03-Execution/section.qmd)里的后训练与任务执行涉及多次模型调用。W04 的一次 RL Rollout 为同一个 2K 提示采样 8 条响应。按每条独立 Prefill，合计读入 16,384 个输入 token，最多生成 65,536 个输出 token。奖励模型若逐条读取完整序列来打分，最多再处理 81,920 个位置。策略学习还要对这些轨迹执行前向与反向。统一脚本单列一次学习遍历，奖励模型结构及后续更新次数由训练方案决定。扩大采样数量会先增加生成负载，再增加需要评分和学习的数据量。
 
 W08 把计算扩展到有工具反馈的长任务。10 轮累计提交 81,920 个输入 token 并生成 5120 个输出 token。冷缓存需要对全部输入做 Prefill。若第 2–10 轮均能复用前 4096 个 token 的对应状态，新 Prefill 总量降为 $8192+9\times4096=45\,056$ 个 token。前缀之外的新位置仍要访问历史，所以新增 token 数和计算量的降幅可能不同。工具实际执行和等待环境返回分别计时。这样既能分析模型的执行开销，也能解释用户看到的端到端时间。
 

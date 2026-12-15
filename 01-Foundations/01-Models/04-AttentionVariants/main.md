@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.4 Attention 架构演进 (DONE)
+# 1.4 Attention 架构演进 (DONE)
 
 ::: {.source-credit}
 By 张志达，ZOMI
@@ -229,7 +229,7 @@ DeepSeek-V4.1-Flash 的 CSA2 [[22]](#ref-22) 将主 KV 和 Indexer Key 的共享
 | IndexShare | 主 KV 随各层 | 各层独立保存主 KV | 各层按共享位置读取自己的主 KV | 减少 $L_{\mathrm{index}}$ |
 | CSA2 | 主 KV 派生 Indexer Key | 完整摘要和局部窗口 | 各层按自己的或共享的位置读取 | 分别复用主 KV、Indexer Key 和位置 |
 
-[2.5 Linear Attention 与混合架构](../05-LinearAttention/section.qmd) 讨论以固定形状状态递推的层。包含 Full Attention 的混合模型仍有随上下文增长的缓存部分。
+[1.5 Linear Attention 与混合架构](../05-LinearAttention/section.qmd) 讨论以固定形状状态递推的层。包含 Full Attention 的混合模型仍有随上下文增长的缓存部分。
 
 ## LLMSys 模型负载
 

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 431" font-family="Inter, PingFang SC, Microsoft YaHei, sans-serif"><rect width="100%" height="100%" fill="white"/>
+<text x="26" y="38" fill="#183148" text-anchor="start" font-weight="650" font-size="26">一条日志怎样拆成两次决策</text>
+<rect x="24" y="60" width="228" height="60" rx="9" fill="#eaf2fd"/>
+<text x="138.0" y="98" fill="#245a9d" text-anchor="middle" font-weight="600" font-size="22">执行记录</text>
+<rect x="280" y="60" width="402" height="60" rx="9" fill="#f1f4f7"/>
+<text x="481.0" y="98" fill="#183148" text-anchor="middle" font-weight="600" font-size="22">修改右端点 → 运行相邻页测试</text>
+<rect x="710" y="60" width="266" height="60" rx="9" fill="#e3f6f1"/>
+<text x="843.0" y="98" fill="#04766c" text-anchor="middle" font-weight="600" font-size="22">观测：重复记录</text>
+<text x="266" y="97" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<text x="696" y="97" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<rect x="24" y="138" width="228" height="60" rx="9" fill="#eaf2fd"/>
+<text x="138.0" y="176" fill="#245a9d" text-anchor="middle" font-weight="600" font-size="22">状态与动作</text>
+<rect x="280" y="138" width="402" height="60" rx="9" fill="#f1f4f7"/>
+<text x="481.0" y="176" fill="#183148" text-anchor="middle" font-weight="600" font-size="22">已有前缀 + 日志 → 查调用约定</text>
+<rect x="710" y="138" width="266" height="60" rx="9" fill="#e3f6f1"/>
+<text x="843.0" y="176" fill="#04766c" text-anchor="middle" font-weight="600" font-size="22">下一状态：半开区间</text>
+<text x="266" y="175" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<text x="696" y="175" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<rect x="24" y="216" width="228" height="60" rx="9" fill="#eaf2fd"/>
+<text x="138.0" y="254" fill="#245a9d" text-anchor="middle" font-weight="600" font-size="22">状态与动作</text>
+<rect x="280" y="216" width="402" height="60" rx="9" fill="#f1f4f7"/>
+<text x="481.0" y="254" fill="#183148" text-anchor="middle" font-weight="600" font-size="22">区间约定 + 测试 → 修正并重试</text>
+<rect x="710" y="216" width="266" height="60" rx="9" fill="#e3f6f1"/>
+<text x="843.0" y="254" fill="#04766c" text-anchor="middle" font-weight="600" font-size="22">下一状态：通过</text>
+<text x="266" y="253" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<text x="696" y="253" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<rect x="24" y="294" width="228" height="60" rx="9" fill="#eaf2fd"/>
+<text x="138.0" y="332" fill="#245a9d" text-anchor="middle" font-weight="600" font-size="22">训练接口</text>
+<rect x="280" y="294" width="402" height="60" rx="9" fill="#f1f4f7"/>
+<text x="481.0" y="332" fill="#183148" text-anchor="middle" font-weight="600" font-size="22">将终局反馈关联到各步转移</text>
+<rect x="710" y="294" width="266" height="60" rx="9" fill="#e3f6f1"/>
+<text x="843.0" y="332" fill="#04766c" text-anchor="middle" font-weight="600" font-size="22">动作掩码与优势</text>
+<text x="266" y="331" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<text x="696" y="331" fill="#556778" text-anchor="middle" font-weight="500" font-size="21">→</text>
+<text x="26" y="396" fill="#556778" text-anchor="start" font-weight="500" font-size="19">依据 Agent Lightning 图 2 的转移接口，以分页任务演示。</text>
+</svg>

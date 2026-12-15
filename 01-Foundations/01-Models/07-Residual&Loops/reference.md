@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.7 残差连接与循环 Transformer (DONE)
+# 1.7 残差连接与循环 Transformer (DONE)
 
 ## 目录大纲
 
@@ -63,11 +63,11 @@
 
 ## 关联章节
 
-- [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md)
-- [2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md)
-- [2.10 超越传统 Transformer](../10-Predictive/reference.md)
+- [1.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md)
+- [1.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md)
+- [1.10 超越传统 Transformer](../10-Predictive/reference.md)
 
-2.4、2.5 与 2.10 分别承担序列上的 Attention 机制、跨 token 状态更新及相关递归架构；本节聚焦网络深度轴。2.3 的输出 token 生成、2.8 的去噪迭代和第 15 章的 Agent 调用循环各有自己的迭代对象，本节只用来划清术语边界。
+1.4、1.5 与 1.10 分别承担序列上的 Attention 机制、跨 token 状态更新及相关递归架构；本节聚焦网络深度轴。1.3 的输出 token 生成、1.8 的去噪迭代和第 14 章的 Agent 调用循环各有自己的迭代对象，本节只用来划清术语边界。
 
 ## REFERENCE 资料与阅读定位
 
@@ -135,10 +135,10 @@
 
 - **同一资料的原文链接** [ACT 原论文](<https://arxiv.org/pdf/1603.08983>) — 对应原文「5. 自适应深度与循环加速」中的相关机制或论述。
 
-- **内部资料** [2.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) — 对应原文「关联章节」中的相关机制或论述。
+- **内部资料** [1.1 Transformer 基本原理 (DONE)](../01-Transformer/reference.md) — 对应原文「关联章节」中的相关机制或论述。
 
-- **内部资料** [2.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) — 对应原文「关联章节」中的相关机制或论述。
+- **内部资料** [1.5 Linear Attention 与混合架构 (DONE)](../05-LinearAttention/reference.md) — 对应原文「关联章节」中的相关机制或论述。
 
-- **内部资料** [2.10 超越传统 Transformer](../10-Predictive/reference.md) — 对应原文「关联章节」中的相关机制或论述。
+- **内部资料** [1.10 超越传统 Transformer](../10-Predictive/reference.md) — 对应原文「关联章节」中的相关机制或论述。
 
 - **编写说明** [算例与证据核对](#目录大纲) — 资料按已确认的六节组织。论文链接指向核对过的版本或原文，课程与教程用于建立读图和执行基础，模型代码用于定位公开实现。图号供写作定位，发布时按相应版本确认转载依据。 账本与图表映射。 仿真 A 用 mHC 报告的单 kernel 读写和 AttnRes 图 1–2 约束事件定义，在 8K/32K 输入下绘候选读取热图。仿真 B 用 GLM-5.4 的公开布局和 MoR 表 2 校验容量与读取量的区别。教学窗口取独立变量 $W$。在固定 KV 字节宽度的简化算例中，每个共享核心执行位置的逐轮 KV 条目是 $RS$，首轮全历史加各后续轮窗口的条目是 $S+(R-1)\min(S,W)$。Indexer 项独立计，重叠位置的不同来源也独立计。动态批图以同平均轮数的两组深度分布核对活跃请求、锁步空槽与重组事件。此处是后续仿真的计量依据，暂无运行结果。

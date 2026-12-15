@@ -1,0 +1,94 @@
+---
+title: "进阶｜训练与推理概率偏差的定位和路由重放"
+search: false
+---
+
+<!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
+
+[返回 2.5 大模型强化学习与训练稳定性](section.qmd)
+
+## 训练推理一致性与系统稳定性
+
+即使奖励和损失都定义正确，更新时还要回答一个问题。训练引擎算出的概率，究竟对应当时采样的策略，还是另一个版本、另一条计算路径上的策略？
+
+@fig-rl-engines 左右两端依次列出权重版本、计算内核、精度与路由。诊断时先固定同一批 Token 和前缀，逐层排除差异。如果让两端各自自由生成，一次选词不同便改变了后续所有条件分布。
+
+![Rollout 与训练两端的概率一致性检查](images/engine-mismatch.png){#fig-rl-engines width=90%}
+
+### 分离版本滞后与执行偏差
+
+记 $q_b$ 为采样时实际使用的行为分布，$\pi_b$ 为训练引擎加载同版本权重后重算的分布，$\pi_k$ 为当前更新策略。省略相同的 $(a_t\mid s_t)$，插入再减去 $\log\pi_b$，就能把一次观测拆成两项。
+
+$$
+\log\frac{\pi_k}{q_b}
+=\underbrace{\log\frac{\pi_k}{\pi_b}}_{\text{版本变化}}
++\underbrace{\log\frac{\pi_b}{q_b}}_{\delta_t}.
+$$
+
+异步 Rollout 期间，训练端可能已更新多步。旧批次因而偏离当前的 on-policy 分布。Zheng 等人 [[1]](#ref-1) 分析了策略滞后与训练推理偏差如何影响 Token 级代理目标的近似。工程上可按版本差分桶观察策略 KL 和裁剪比例，再决定限制队列深度或加快权重同步。即使版本号相同，第二项仍可能非零。
+
+要把 $\delta_t$ 解释成纯执行偏差，须先对齐温度、Top-P、掩码与重新归一化规则。否则记录原始 softmax 概率会漏掉采样变换。若 Top-P 已将某动作概率置零，目标策略却保留该动作，单靠已有样本的重要性加权无法补回缺失的支持集。
+
+对齐解码后，再检查 BF16 与 FP8 的转换、Attention 内核、算子融合、并行切分及归约顺序。Zhong 等人 [[2]](#ref-2) 的表 1 追踪了同一份 BF16 Qwen3-8B 权重在一道 AIME 2024 题上的贪心生成。下面摘出四个位置的模型 log 概率，贪心选择本身没有按这些概率随机采样。
+
+| 前缀后选中的 Token | The | problem | states | that |
+|---|---:|---:|---:|---:|
+| 推理端 | −0.279 | −0.063 | −0.314 | −0.694 |
+| 训练端 | −0.278 | −0.063 | −0.314 | −0.827 |
+
+前三列相差极小，第四列训练端却给“冒号加换行”更高的 log 概率（−0.577），首选已经翻转。只看批平均值很容易漏掉这种位置。Google 的 Zero-TIM [[3]](#ref-3) 在 TPU 上将两端计算对齐到逐位一致，为区分数值误差与算法问题提供了对照。
+
+### 长序列概率比与有效样本量
+
+沿固定回答把各步条件概率相乘，同版本两端的路径概率比为
+
+$$
+\rho_{\rm seq}=\prod_{t=1}^{L}\frac{\pi_b(a_t\mid s_t)}{q_b(a_t\mid s_t)}
+=\exp\!\left(\sum_{t=1}^L\delta_t\right).
+$$
+
+如果所选路径每步都有 $+0.0001$ 的偏差，1K、4K、16K、32K 的概率比分别为 1.108、1.506、5.147 和 26.491。相反，等幅正负交替在偶数步后恰好抵消。这是固定路径压力测试，不能据此推断所有轨迹都会同向漂移。GSPO [[4]](#ref-4) 对新旧策略使用长度归一化的序列比，形式为 $\exp(\sum_t\log r_t/L)$，其中 $r_t$ 为新旧条件概率比。它取几何平均，不能直接拿图中的整条路径比设置裁剪阈值。
+
+对非负重要性权重 $w_i$，令 $u_i=w_i/\sum_j w_j$。若只有 $m$ 条样本平分全部权重，则 $\sum_i u_i^2=1/m$。据此定义有效样本量
+
+$$
+\mathrm{ESS}=\frac{1}{\sum_i u_i^2}
+=\frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
+$$
+
+下方令 16 条轨迹中只有一条按同向偏差累积，其余权重均为 1。把长度从 4K 拉到 32K，ESS 会从接近 16 降至约 2.4。若所有权重都同倍放大，ESS 仍为 16，因此还要查看原始 log 比和异常位置。
+
+<iframe src="images/stability.html#ratio" title="长序列偏差与权重集中度" style="width:100%;height:650px;border:0"></iframe>
+
+[单独打开概率比实验](images/stability.html#ratio)
+
+截断极端权重可以降低方差，也会引入偏差。Yu 等人 [[5]](#ref-5) 的 CIS 在 log-odds 偏移上设置阈值，映射回概率比后，高置信度位置的上限更紧。比较校正方法时，应保留校正前后的 ESS、截断比例和独立评测，避免仅凭权重变均匀就判定训练恢复。
+
+### MoE 路由重放与存储成本
+
+在 MoE 层中，若第 16 和第 17 名专家得分非常接近，微小舍入误差就可能换掉一个专家。两端对同一 Token 的专家集合重合率仍有 $15/16$，但参与计算的 FFN 和接受梯度的专家已经改变。可按层比较集合交集大小除以 $K$，再检查低重合位置的概率差和专家负载。
+
+Ma 等人 [[6]](#ref-6) 提出的 Rollout Routing Replay（R3）在推理时记录路由选择，训练时按位置重放。GSPO 论文图 3 [[4]](#ref-4) 也对比了 MoE 上 GRPO 有无路由重放的训练曲线。重放能固定专家选择，门控权重、专家计算和归约仍需另行检查。多模态任务要一起保存输入变换，随机去噪任务则要对齐时间网格、噪声强度和转移核。
+
+按[全书模型规格](../../../model-spec.md)，LLMSys-500B-A40 的 48 层均从 256 个路由专家中选择 16 个，另有一个固定执行的共享专家。仅保存生成位置的可变专家编号，设每个编号占 $B_{\rm id}$ 字节，则
+
+$$
+M_{\rm route}=N_{\rm token}\,L_{\rm MoE}\,K_{\rm expert}\,B_{\rm id}.
+$$
+
+采用 2 字节编号时，每个 Token 产生 $48\times16\times2=1{,}536$ 字节，每条 4K 回答对应 6 MiB。前述 16,384 条回答共需 **96 GiB**。切换到 Dense，路由记录为零。若按 0 到 255 编号且无需预留哨兵值，1 字节即可表示全部专家，整批降至 48 GiB。
+
+<iframe src="images/stability.html#route" title="模型结构与路由重放容量" style="width:100%;height:680px;border:0"></iframe>
+
+[单独打开路由实验](images/stability.html#route)
+
+上述容量只算一份编号，不含提示词、路由权重、位置索引和副本。若采样端将整批交给训练端，系统还要传输这些记录，并在序列打包后保持样本、位置和层号对应。异步队列里积压多批数据时，版本滞后与元数据驻留量会一起增加。
+
+## 参考与引用
+
+1. []{#ref-1}**原始论文** Zheng 等，[Stabilizing Reinforcement Learning with LLMs: Formulation and Practices](https://arxiv.org/abs/2512.01374)，2025，arXiv:2512.01374
+2. []{#ref-2}**原始论文** Zhong 等，[Diagnosing Training-Inference Mismatch in LLM Reinforcement Learning via a Zero-Mismatch Reference](https://arxiv.org/abs/2605.14220)，2026，arXiv:2605.14220
+3. []{#ref-3}**技术文章** Zhang 等，[Unlocking Stable On-Policy RL on TPU with Bitwise-Zero Train–Inference Mismatch](https://developers.googleblog.com/en/unlocking-stable-on-policy-rl-on-tpu-with-bitwise-zero-traininference-mismatch/)，Google Developers Blog，2026
+4. []{#ref-4}**原始论文** Zheng 等，[Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071)，2025，arXiv:2507.18071
+5. []{#ref-5}**原始论文** Yu 等，[Rethinking Training-Inference Mismatch in LLM Reinforcement Learning: Where It Arises and How to Correct It](https://arxiv.org/abs/2609.32444)，2026，arXiv:2609.32444
+6. []{#ref-6}**原始论文** Ma 等，[Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers](https://proceedings.mlr.press/v306/ma26aw.html)，ICML 2026，PMLR 306，85320–85343

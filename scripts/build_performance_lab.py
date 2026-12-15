@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the data for the four fixed HTML experiments in LLMSys 1.4."""
+"""Generate the data for the four fixed HTML experiments in LLMSys 0.4."""
 
 import argparse
 import json

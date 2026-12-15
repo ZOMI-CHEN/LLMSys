@@ -29,17 +29,17 @@ python3 scripts/book.py preview --rebuild
 
 只构建整站时，运行 `python3 scripts/book.py render`，输出位于 `_book/`。
 
-例如只更新 **14.2 GPU 推理架构**，在项目根目录复制执行：
+例如只更新 **13.2 GPU 推理架构**，在项目根目录复制执行：
 
 ```bash
-python3 scripts/book.py render 03-Software/14-Inference/02-GPUInference/section.qmd
+python3 scripts/book.py render 03-Software/13-Inference/02-GPUInference/section.qmd
 ```
 
-命令参数是 `section.qmd`，输出是 `_book/03-Software/14-Inference/02-GPUInference/section.html`。若目录发生变化，例如正文标题增删 `(DONE)`，同一命令会自动重建全书，更新每页的侧栏。已有本地预览时刷新即可。
+命令参数是 `section.qmd`，输出是 `_book/03-Software/13-Inference/02-GPUInference/section.html`。若目录发生变化，例如正文标题增删 `(DONE)`，同一命令会自动重建全书，更新每页的侧栏。已有本地预览时刷新即可。
 
 ### 写一节正文
 
-下面是 2.1 的目录布局。
+下面是 1.1 的目录布局。
 
 ```json
 01-Foundations/01-Models/01-Transformer/
@@ -114,7 +114,7 @@ def kv_bytes(tokens: int, heads: int, width: int, bytes_per_value: int) -> int:
 
 ## LLMSys 参考大模型配置
 
-本仓库的 `configs/` 和 `scripts/` 为 1.5《参考大模型》提供张量形状与解析负载计算，Backbone 和标准工作负载对应 [Model Spec V1.2](model-spec.md)。多模态、DiT 和世界模型配置用于独立教学工作负载。Codec Decoder、图像生成器和 Video VAE 全量参数仍缺少完整结构。
+本仓库的 `configs/` 和 `scripts/` 为 0.5《参考大模型》提供张量形状与解析负载计算，Backbone 和标准工作负载对应 [Model Spec V1.2](model-spec.md)。多模态、DiT 和世界模型配置用于独立教学工作负载。Codec Decoder、图像生成器和 Video VAE 全量参数仍缺少完整结构。
 
 ### 快速开始
 

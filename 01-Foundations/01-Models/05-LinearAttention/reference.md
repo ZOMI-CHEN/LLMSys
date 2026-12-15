@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.5 Linear Attention 与混合架构 (DONE)
+# 1.5 Linear Attention 与混合架构 (DONE)
 
 ## 目录大纲
 
@@ -16,7 +16,7 @@
 
 ### 2.5.1 从历史检索到状态记忆
 
-- **长上下文改变了什么**　承接 2.4，追踪查询一次性检索远端关联时访问哪些 KV。分开解释参数规模、序列长度、训练及 Prefill 的因果配对数，以及 Decode 单步的历史访问需求。
+- **长上下文改变了什么**　承接 1.4，追踪查询一次性检索远端关联时访问哪些 KV。分开解释参数规模、序列长度、训练及 Prefill 的因果配对数，以及 Decode 单步的历史访问需求。
 - **从核分解到因果递推**　由可分解的相似度、矩阵乘法结合律和因果前缀累积推出矩阵状态与归一化向量。保留核化形式的分母，交代特征映射和维度。明确并行式与递推式的等价性针对同一个核化算子。
 - **有限状态为何会干扰检索**　比较历史 KV 的逐条访问与状态的聚合读取。用重复或相似 key 展示关联叠加，并引出两种问题：怎样衰减历史，怎样定向修改已有的 key–value 关联。
 
@@ -51,7 +51,7 @@
 ### 2.5.5 混合 Attention 与状态成本
 
 - **为什么保留 Full Attention 层**　回到精确复制和远距离检索，解释全局层如何补足固定状态的逐条检索能力。简述按层与按头混合的差异，对照 Qwen3-Next 的 GDN + Gated GQA 与 Kimi Linear 的 KDA + 全局 MLA。以两者的 3:1 布局和 Kimi Linear 的比例消融说明全局层比例、插入位置及质量与成本之间的取舍。用模块图标清 Gated Attention 的输出门与递推分支的遗忘门、写入率。混合比例对质量、计算量、缓存容量的影响。
-- **混合模型保留哪些状态**　跟踪一次 Prefill 到 Decode，说明逐 token KV 的追加与矩阵状态、卷积历史的覆盖更新。用候选 token 被拒绝的例子点明 KV 可按接受长度截断，递推层须恢复到相应前缀状态。快照、回滚和前缀复用的实现由第 14 章展开。
+- **混合模型保留哪些状态**　跟踪一次 Prefill 到 Decode，说明逐 token KV 的追加与矩阵状态、卷积历史的覆盖更新。用候选 token 被拒绝的例子点明 KV 可按接受长度截断，递推层须恢复到相应前缀状态。快照、回滚和前缀复用的实现由第 13 章展开。
 - **贯穿模型的简短算例**　以 V1.2 的 LLMSys-50B Dense（48 GDN + 16 Gated GQA）和同头配置的 64 层 Full GQA 教学对照比较单序列逻辑缓存。将 FP32 矩阵状态和 BF16 卷积历史合计为约 0.192 GiB 固定项，再加随长度增长的 BF16 KV。交叉点为 1,048 token，32K 时 Hybrid 约 2.192 GiB、Full GQA 为 8.000 GiB。
 
 通过图表，来表示这里能够引出几个有技术含量的结论：
@@ -64,11 +64,11 @@
 
 ## 章节边界
 
-| 对应章节或已有材料 | 第 2.5 节的展开边界 |
+| 对应章节或已有材料 | 第 1.5 节的展开边界 |
 |---|---|
-| 2.1 Transformer 基本原理 (DONE)、2.2 位置编码、2.4 Attention 架构演进 (DONE) | 复用标准因果注意力、位置编码、GQA、MLA、稀疏索引与 KV 压缩的定义；本节着重历史状态与算子的变化。 |
-| 2.6 MoE、2.7 残差与循环计算、2.10 超越传统 Transformer | 案例点出 MoE 所在位置；递推指跨 token 更新。RetNet 用于引入衰减，SSM、SSD、Mamba、RWKV 只衔接状态视角，独立推导留给对应章节。 |
-| 8.8、12.5、12.9 与 14.5/14.6/14.8/14.10 | 本节解释块内并行的代数结构、缓存状态依赖与回滚语义。分布式切分、kernel 实现、分页、复用策略、回滚机制、状态调度及系统实测由对应章节展开。 |
+| 1.1 Transformer 基本原理 (DONE)、1.2 位置编码、1.4 Attention 架构演进 (DONE) | 复用标准因果注意力、位置编码、GQA、MLA、稀疏索引与 KV 压缩的定义；本节着重历史状态与算子的变化。 |
+| 1.6 MoE、1.7 残差与循环计算、1.10 超越传统 Transformer | 案例点出 MoE 所在位置；递推指跨 token 更新。RetNet 用于引入衰减，SSM、SSD、Mamba、RWKV 只衔接状态视角，独立推导留给对应章节。 |
+| 7.8、11.5、11.9 与 13.5/13.6/13.8/13.10 | 本节解释块内并行的代数结构、缓存状态依赖与回滚语义。分布式切分、kernel 实现、分页、复用策略、回滚机制、状态调度及系统实测由对应章节展开。 |
 | 现有正文中的 Lightning Attention、MiniMax-Text-01、AFT、Longformer | Lightning Attention 与 MiniMax-Text-01 可在分块或混合布局中简短承接；AFT 与 Longformer 移出本节主体，稀疏访问衔接 2.4。 |
 
 ## 拟用图表
@@ -107,7 +107,7 @@
 
 - **原始论文与开源源码** [Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free\]()、\[Transformers v4.57.1 的 Qwen3-Next 实现](<https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/qwen3_next/modeling_qwen3_next.py>) — 论文 §3.2.1、表 1 对比门控位置。源码追踪 Qwen3NextAttention.forward 中 SDPA 后、输出投影前的 sigmoid 乘法，再看 Qwen3NextGatedDeltaNet.forward 的短卷积与递推缓存，确认已缓存的单 token 路径与 chunk 路径的输入状态差别。
 
-- **官方设计文档与开源源码** [vLLM v0.19.0 Hybrid KV Cache Manager\]()、\[vLLM v0.12.0 Qwen3-Next 源码文档](<https://docs.vllm.ai/en/v0.12.0/api/vllm/model_executor/models/qwen3_next/>) — 设计文档用于核对不同层的状态尺寸与分组。源码中定位 num_accepted_tokens 同时传给短卷积更新与融合递推分支的路径，解释已接受前缀为何需要两类状态对齐；引擎的具体缓存管理留给第 14 章。
+- **官方设计文档与开源源码** [vLLM v0.19.0 Hybrid KV Cache Manager\]()、\[vLLM v0.12.0 Qwen3-Next 源码文档](<https://docs.vllm.ai/en/v0.12.0/api/vllm/model_executor/models/qwen3_next/>) — 设计文档用于核对不同层的状态尺寸与分组。源码中定位 num_accepted_tokens 同时传给短卷积更新与融合递推分支的路径，解释已接受前缀为何需要两类状态对齐；引擎的具体缓存管理留给第 13 章。
 
 - **技术资料** [Qwen3-Next-80B-A3B-Thinking](<https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking#model-overview>) — 原文已有资料入口，结合所在段落阅读。
 

@@ -1,10 +1,10 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.1 Scaling Law (DONE)
+# 0.1 Scaling Law (DONE)
 
 ## 第三轮结构重构 PLAN（已确认）
 
-本轮提交结构、内容取舍、配图位置和校验方案。以下 1–7 为 **1.1《Scaling Law》内部结构**。全书编号仍为 1.1《Scaling Law》，下一节为 1.2《大模型系统架构》。两段作者手写开篇逐字保留。下方既有目录、研究记录、论文和素材供确认后查阅。
+本轮提交结构、内容取舍、配图位置和校验方案。以下 1–7 为 **0.1《Scaling Law》内部结构**。全书编号仍为 0.1《Scaling Law》，下一节为 0.2《大模型系统架构》。两段作者手写开篇逐字保留。下方既有目录、研究记录、论文和素材供确认后查阅。
 
 ### 1. 当前章节结构的问题
 
@@ -43,12 +43,12 @@
 | **4.1 推理时计算的基本机制** | 训练/推理对照、o1、生成/搜索/验证的成本拆分 | 固定权重，在单次预算下将计算分给生成、搜索还是验证？分别追踪质量、算力、KV 容量与时延。 |
 | **4.2 深度扩展**、**4.3 宽度扩展** | CoT / Long Reasoning、Best-of-N、Beam、PRM、Verifier | 先问同一条路径能走多远，再问多看几条路径为何有用。Best-of-N 区分产生正确候选和选对候选，Beam 与 PRM 说明扩展和剪枝。Lookahead 简述为一种分支评价。 |
 | **4.4 自适应扩展** | Snell、Adaptive Budget | 以固定预算下的题目难度对照解释何时串行修改、何时并行探索、何时停止。FLOPs 对齐的训练与测试对照用于说明适用范围。 |
-| **4.5 生成式 Verifier 与 Diffusion 推理扩展** | DeepSeek-GRM、SPCT、Meta RM，Novikov、Noise Trajectory Search | 两个短案例说明增加验证或搜索的计算如何起效。GRM 保留采样收益，训练细节归全书 3.4。Diffusion 按总 NFE 比较多去噪与搜噪声/轨迹，并交代分辨率和引导开销。 |
+| **4.5 生成式 Verifier 与 Diffusion 推理扩展** | DeepSeek-GRM、SPCT、Meta RM，Novikov、Noise Trajectory Search | 两个短案例说明增加验证或搜索的计算如何起效。GRM 保留采样收益，训练细节归全书 2.4。Diffusion 按总 NFE 比较多去噪与搜噪声/轨迹，并交代分辨率和引导开销。 |
 | **5.1 Task Horizon**、**5.2 Interaction Scaling** | METR、Agent loop、工具与环境反馈 | 先定义以人类基准时长衡量的成功率时域，再看工具产生的新观察怎样改变后续决策。人类基准时长、Agent 实际执行时间和预算分别统计。 |
 | **5.3 Reliability Scaling**、**5.4 Deep Research** | 失败累积、验证和重试、TTD-DR、W08 | 先用失败累积和重试模型解释长链路何时失效，再用 TTD-DR 串起整篇报告的修订与单组件的候选修订。W08 只留缓存命中对成本的影响，具体实现归 14.1/14.5。 |
 | **6.1 任务并行与分工**、**6.2 协作拓扑与通信机制** | Anthropic、五种拓扑、TUMIX | Anthropic 回答任务为何值得拆分。以 Single Agent 为基线，说明 Independent、Centralized、Decentralized 与 Hybrid 怎样分工或交换信息。TUMIX 回答多轮共享能改进什么、会丢掉什么。 |
 | **6.3 Agent 数量、协调成本与错误传播**、**6.4 最优规模与扩展边界** | Kim 等四基准、数量对照、表 5、协调模型与最优数量算例 | 先比较可并行任务和强顺序任务的实验结果，再推导串行、并行和协调时延。用整数仿真判断加到多少个合适，论文成功率与教学加速比分开核算。 |
-| **7. 总结与思考** | 生命周期关系、复现命令、对 1.2 的承接 | 回答新增计算该放在哪一层，五种机制怎样配合，以及评估时该固定什么、测什么。复现命令集中出现一次。 |
+| **7. 总结与思考** | 生命周期关系、复现命令、对 0.2 的承接 | 回答新增计算该放在哪一层，五种机制怎样配合，以及评估时该固定什么、测什么。复现命令集中出现一次。 |
 
 ### 4. 逐项保留、合并与迁移来源
 
@@ -60,26 +60,26 @@
 | [2] Kaplan | 主证据。三条幂律、参数/数据瓶颈和样本效率保留；跨语料评测收进适用边界。 |
 | [3] Step Law | 归 2.3，固定 token 下的超参对照独立展示。 |
 | [4] Chinchilla | 主证据。三种方法与数学推导全部保留。优先展示 IsoFLOP，包络和联合拟合各自紧随对应解释，指数表按适合阅读的方式呈现。 |
-| [5] Routed Language Models | 保留 Dense/MoE 的对照。详细模型层序、容量和算子清单归全书 1.5《参考大模型》。 |
+| [5] Routed Language Models | 保留 Dense/MoE 的对照。详细模型层序、容量和算子清单归全书 0.5《参考大模型》。 |
 | [6] Aghajanyan 等 | 并入多模态竞争的动机，论文的完整多组原图留资料。 |
-| [7] DiT | 保留以训练规模、前向 GFLOPs 与 FID 建立关系的原图。在 2.5 设独立技术段，详细架构引 2.8。 |
+| [7] DiT | 保留以训练规模、前向 GFLOPs 与 FID 建立关系的原图。在 2.5 设独立技术段，详细架构引 1.8。 |
 | [8] Shukor 等 | 保留数据配比随预算变化的结论。三元图作为独立原图备选。 |
 | [9] Khandelwal、Tarun 等 | 保留代表性迁移系数与不确定性，作为数据扩展的主要定量对照。 |
 | [10] Wei 涌现、[11] Schaeffer 指标效应 | 都保留。分别交代观察到的现象和指标效应。两项研究的图各自呈现。 |
 | [12] Beyond Chinchilla | 保留原图与生命周期公式，归 2.4。 |
 | [13] o1 | 在 4.1 集中解读原始对照，3.1 引用训练侧结论。 |
 | [14] Tan 等 ACL 2026 | 归 3.4，保留模型规模、独立数据量、复用和过拟合的条件与代表数值。 |
-| [15] DeepSeek-R1-Zero | 在 3.2 保留同一训练过程的 AIME 与长度。若二者本就在同一论文原图，保留作者原版版式。Prompt 和 GRPO 教程退出 1.1 正文。 |
+| [15] DeepSeek-R1-Zero | 在 3.2 保留同一训练过程的 AIME 与长度。若二者本就在同一论文原图，保留作者原版版式。Prompt 和 GRPO 教程退出 0.1 正文。 |
 | [16] ScaleRL | 保留 ICLR 2026 的验证外推、饱和拟合与 GPU Hours 和 FLOPs 的区别。 |
 | [17] IsoCompute Playbook | 保留 ICML 2026 的三维资源分配实验，紧跟 3.3 变量定义。 |
 | [18] Wei CoT | 在 4.2 保留代表例，其他 Prompt 示例进资料。 |
 | [19] Snell | 4.3 引用其搜索设定，4.4 解读难度分组实验。FLOPs 对齐对照留原图与结论。 |
-| [20] DeepSeek-GRM | 4.5 正文优先放采样收益原图，保留 Verifier 的运行机制。现有 SPCT 流程图作为备选。RFT、规则 GRPO、Meta RM 的训练细节归全书 3.4。 |
+| [20] DeepSeek-GRM | 4.5 正文优先放采样收益原图，保留 Verifier 的运行机制。现有 SPCT 流程图作为备选。RFT、规则 GRPO、Meta RM 的训练细节归全书 2.4。 |
 | [21] Novikov、[22] Noise Trajectory Search | 合并为一个测试时预算问题，来源和图分开。正文优先保留同 NFE 下的质量对照，算法过程图留资料。 |
 | [23] METR、[24] METR 更新 | [23] 主证据，用于读懂 50% 时域与成功率曲线。[24] 交代任务集变化和外推边界。 |
 | [25] TTD-DR | 保留 5.4 的代表案例。用一个检索缺口贯穿报告与组件两个修改层次。 |
 | [26] Anthropic Research | 保留 6.1 的工程例子，以及两条结果的不同基线。架构图留作备选。 |
-| [27] TUMIX | 保留 6.2 中多轮共享、覆盖率和早停的对照。流程图作为资料，详细协议归全书 4.5。 |
+| [27] TUMIX | 保留 6.2 中多轮共享、覆盖率和早停的对照。流程图作为资料，详细协议归全书 3.4。 |
 | [28] Kim 等 | 6.3 主读跨任务拓扑对照和表 5。数量、成本图继续留档，正文保留它们说明的观察。6.4 仿真只验证教学模型。 |
 
 ### 5. 图文和仿真位置
@@ -252,7 +252,7 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 ![ LLM 训练计算量的历史趋势与 Scaling 研究里程碑](images/scaling-trend.png)
 
-建议开篇依然使用现有 main 中的 Next Token Prediction 例子，但是只用来解释预训练 Loss 为什么可被量化，而不要过多展开 Tokenization 和生成过程，这些内容在第二章会详细介绍。
+建议开篇依然使用现有 main 中的 Next Token Prediction 例子，但是只用来解释预训练 Loss 为什么可被量化，而不要过多展开 Tokenization 和生成过程，这些内容在第一章会详细介绍。
 
 随后建立三个核心认知：
 
@@ -565,7 +565,7 @@ OpenAI
 
 但注意，推理轨迹变长不意味着推理质量一定变高。应该同时观察 Reward、正确率、Token 成本以及不同难度任务上的表现。
 
-GRPO 的具体公式不需要在这里展开，第三章 3.6《大模型 RL 算法》会详细介绍。
+GRPO 的具体公式不需要在这里展开，第二章 2.5《大模型强化学习与训练稳定性》会详细介绍。
 
 #### RL Scaling Law 与最优 Rollout 配置
 
@@ -625,7 +625,7 @@ aclanthology.org+1
 
 随着 RL Compute 扩展，会出现新的系统挑战，包括 Rollout 吞吐瓶颈、长短序列负载不均衡、训练与推理资源配比以及异步执行中的策略版本差异。
 
-这里点到为止，为第三章和后续训练系统章节埋下伏笔。
+这里点到为止，为第二章和后续训练系统章节埋下伏笔。
 
 ### Inference-Time Scaling：推理时扩展
 
@@ -713,7 +713,7 @@ aclanthology.org+1
 - SPCT 为什么能够使奖励模型具备更好的计算扩展能力。
 - Meta RM 如何进一步筛选生成式评价。
 
-但是 Pointwise、Pairwise、Bradley–Terry 等具体奖励模型的数学定义，建议迁移至 3.4《奖励建模与偏好优化》。
+但是 Pointwise、Pairwise、Bradley–Terry 等具体奖励模型的数学定义，建议迁移至 2.4《奖励建模与偏好优化》。
 
 本节重点讨论生成和验证之间的计算分配：
 
@@ -791,7 +791,7 @@ Agentic Scaling 与 Inference-Time Scaling 有一定重叠，但为了建立明�
 | Tool Budget       | 搜索、代码执行、数据库、外部服务调用预算 |
 | State and Memory  | 长期任务中状态、上下文及经验的管理能力  |
 
-这些内容在第四章会详细展开，因此本节不需要重新介绍 ReAct、Memory、RAG 或 Agent 框架的所有技术。
+这些内容在第三章会详细展开，因此本节不需要重新介绍 ReAct、Memory、RAG 或 Agent 框架的所有技术。
 
 #### Task Horizon 与长程任务能力
 
@@ -1064,15 +1064,15 @@ MoE Transformer
 | 模型与数据相互制约                | 完整保留                | Pre-Training   |
 | Critical Batch Size      | 适当压缩                | Pre-Training   |
 | Learning Rate 与 Step Law | 保留核心实验图             | Pre-Training   |
-| 上下文长度与位置 Loss            | 压缩或迁移               | 第二章            |
+| 上下文长度与位置 Loss            | 压缩或迁移               | 第一章            |
 | 数据分布偏移                   | 保留核心结论              | Pre-Training   |
 | Chinchilla 三种拟合方法        | 完整保留，增加推导           | Pre-Training   |
 | Emergent Abilities       | 保留，补充反方研究           | Pre-Training   |
 | CoT                      | 保留                  | Inference-Time |
 | PRM Search               | 保留主要机制和图            | Inference-Time |
 | DeepSeek-R1-Zero         | 迁移并补充 RL Scaling 研究 | Post-Training  |
-| GRPO 算法过程                | 压缩，引用第三章            | Post-Training  |
-| Reward Model 分类          | 压缩，引用第三章            | Inference-Time |
+| GRPO 算法过程                | 压缩，引用第二章            | Post-Training  |
+| Reward Model 分类          | 压缩，引用第二章            | Inference-Time |
 | DeepSeek-GRM、SPCT        | 保留关键原理与实验图          | Inference-Time |
 | TTD-DR                   | 保留并独立展开             | Agentic        |
 | TUMIX                    | 保留并对比真实系统           | Multi-Agent    |
@@ -1146,19 +1146,19 @@ arXiv
 
 ## 与其他章节的边界
 
-为了避免 1.1 变成整本书的知识点集合，这一节需要严格限制技术展开的深度。
+为了避免 0.1 变成整本书的知识点集合，这一节需要严格限制技术展开的深度。
 
-| 关联章节          | 1.1 主要介绍                      | 后续章节详细介绍                 |
+| 关联章节          | 0.1 主要介绍                      | 后续章节详细介绍                 |
 | ------------- | ----------------------------- | ------------------------ |
-| 1.2 大模型系统架构 (DONE)   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
-| 1.3 大模型计算范式 | 五种 Scaling 的计算形态              | 实际执行流程、资源池与执行组织          |
-| 1.4 大模型性能建模 | Scaling 实验中的评价目标              | 指标体系、系统性能建模              |
-| 1.5 参考大模型 (DONE)     | 两类模型的规模对比                     | 模型配置与完整参数校验              |
-| 第二章 模型架构      | Dense、MoE、Diffusion Scaling   | 模型结构与计算原理                |
-| 第三章 后训练       | RL Compute Scaling            | SFT、GRPO、RLVR、Agentic RL |
-| 第四章 Agent     | Agentic 与 Multi-Agent Scaling | 规划、记忆、工具、协作、RSI          |
-| 第五章 数据        | 数据量与数据配比 Scaling              | 数据管道、组织、蒸馏               |
-| 第六章 模型评测      | Loss、Reward、Success Rate      | 完整模型能力评测体系               |
+| 0.2 大模型系统架构 (DONE)   | Scaling 对计算资源的需求              | 芯片、互联、超节点、集群、系统软件        |
+| 0.3 大模型计算范式 | 五种 Scaling 的计算形态              | 实际执行流程、资源池与执行组织          |
+| 0.4 大模型性能建模 | Scaling 实验中的评价目标              | 指标体系、系统性能建模              |
+| 0.5 参考大模型 (DONE)     | 两类模型的规模对比                     | 模型配置与完整参数校验              |
+| 第一章 模型架构      | Dense、MoE、Diffusion Scaling   | 模型结构与计算原理                |
+| 第二章 后训练       | RL Compute Scaling            | SFT、GRPO、RLVR、Agentic RL |
+| 第三章 Agent     | Agentic 与 Multi-Agent Scaling | 规划、记忆、工具、协作、RSI          |
+| 第四章 数据        | 数据量与数据配比 Scaling              | 数据管道、组织、蒸馏               |
+| 第四章 模型评测      | Loss、Reward、Success Rate      | 完整模型能力评测体系               |
 
 **本节负责回答为什么扩展、扩展什么、扩展多少以及扩展的收益与边界；后续章节负责回答具体如何实现这些扩展。**
 

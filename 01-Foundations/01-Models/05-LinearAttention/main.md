@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.5 Linear Attention 与混合架构 (DONE)
+# 1.5 Linear Attention 与混合架构 (DONE)
 
 ::: {.source-credit}
 By：张嘉瑶，ZOMI
@@ -281,7 +281,7 @@ $$
 
 **混合比例也决定并发上限。** 若有 32 GiB 专供逻辑缓存，32K 时，64 层 Full GQA 对照可容纳 4 条等长序列，48+16 的 Hybrid 可容纳 14 条。将全局层减到 8 层、其余 56 层按同一 GDN 配置估算，单序列约 1.224 GiB，可容纳 26 条。这是只看容量的示例，质量仍需测量，实际并发还受权重、临时显存与带宽预算约束。
 
-第 2.4 节的 DSA 在保留逐 token 历史的同时，用索引筛选参与主 Attention 的条目。V1.2 规范 [[14]](#la-ref-spec) 中的 LLMSys-500B-A40B 是 **48 层 DSA**，上面的 **64 层 Hybrid** 属于 LLMSys-50B Dense。表格比较的是检索和存储机制，容量数字不能直接作为不同模型整机效率的排名。
+第 1.4 节的 DSA 在保留逐 token 历史的同时，用索引筛选参与主 Attention 的条目。V1.2 规范 [[14]](#la-ref-spec) 中的 LLMSys-500B-A40B 是 **48 层 DSA**，上面的 **64 层 Hybrid** 属于 LLMSys-50B Dense。表格比较的是检索和存储机制，容量数字不能直接作为不同模型整机效率的排名。
 
 | 维度 | Full GQA | DSA | Hybrid Attention |
 |---|---|---|---|
