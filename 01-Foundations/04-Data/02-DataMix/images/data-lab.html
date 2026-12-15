@@ -224,12 +224,14 @@
           1,
           "100%",
         ]], 0);
-        slider("p", "单次成功率", 0, 1, 0.01, 0.2);
+        control("p", "单次成功率", [0, .01, .05, .1, .2, .5, 1, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100]
+          .map(percent => [percent / 100, percent + "%"]), .2);
+        nums("gpu", "生成 GPU 数", [1, 2, 4, 8, 16], 1);
         nums("g", "每题候选", [2, 4, 8, 16, 32], 16);
         nums("tasks", "任务数", [1000, 10000, 100000], 10000);
         nums("prompt", "提示长度", [512, 1024, 4096], 1024);
         nums("len", "生成长度", [1024, 4096, 8192], 4096);
-        nums("rate", "生成 token/s", [5000, 10000, 20000], 10000);
+        nums("rate", "集群生成 token/s", [5000, 10000, 20000], 10000);
         break;
       case "mask":
         nums("obs", "工具返回长度", [0, 1024, 4096, 8192, 16384, 32768], 8192);
@@ -331,13 +333,21 @@
         (100*(1-q)*informative(.01,g)).toFixed(2) + '% 增至 ' +
         (100*(1-q)*informative(.2,g)).toFixed(2) + '%。</p>';
       const gs = [...new Set([2, g, 32])];
+      const mixed = (1 - q) * informative(p, g);
+      const trajectories = 10000 * g / mixed;
+      const tokens = trajectories * v.len;
+      structure += mixed > 0
+        ? '<p>获得 1 万个混合组，期望生成 ' + fmt(trajectories) + ' 条轨迹、' +
+          fmt(tokens) + ' Token，约 ' + (tokens * v.gpu / v.rate / 3600).toFixed(2) + ' GPU·h。</p>'
+        : '<p>混合组概率为零，无法靠重复采样获得混合组。</p>';
+      const limit = p <= .01 ? 1 : 100;
       plot(
-        seq(101, (i) => i / 100),
-        gs.map((n) => ["G = " + n, (x) => 100 * (1 - q) * informative(x, n)]),
-        "单次成功率 p",
+        seq(101, (i) => i * limit / 100),
+        gs.map((n) => ["G = " + n, (x) => 100 * (1 - q) * informative(x / 100, n)]),
+        "单次成功率（%）",
         "出现奖励差异的组（%）",
-        100,
-        p,
+        limit === 1 ? 30 : 100,
+        p * 100,
       );
       result = fmt(r.count) + " 条轨迹　逻辑输入 " + fmt(r.inputs) + "　生成 " +
         fmt(r.generated) + " token　理想生成 " + r.hours.toFixed(2) + " h";

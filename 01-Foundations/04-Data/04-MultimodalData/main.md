@@ -555,38 +555,38 @@ Cosmos-Transfer2.5 的官方演示 [[34]](#ref-21) 给出了可直接对照的�
 
 ## 参考与引用
 
-1. []{#ref-1}**技术报告** Bai 等，[**Qwen2.5-VL Technical Report**](https://arxiv.org/html/2502.13923)，2025
-2. []{#ref-27}**官方训练说明与原图** LLaVA-VL，[**LLaVA-OneVision 训练阶段**](https://github.com/LLaVA-VL/LLaVA-NeXT/blob/main/docs/LLaVA_OneVision.md)，[论文图 5](https://arxiv.org/html/2408.03326v3#S4.F5)
-3. []{#ref-2}**模型规格** LLMSys，[**统一模型规格与工作负载**](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，W09
-4. []{#ref-3}**原始论文** Laurençon 等，[**OBELICS: An Open Web-Scale Filtered Dataset of Interleaved Image-Text Documents**](https://arxiv.org/abs/2306.16527)，NeurIPS 2023
-5. []{#ref-4}**数据集** MINT-1T 团队，[**MINT-1T**](https://github.com/mlfoundations/MINT-1T)，2024
-6. []{#ref-28}**数据记录** Hugging Face M4，[**OBELICS 默认训练集首个分片**](https://huggingface.co/datasets/HuggingFaceM4/OBELICS/blob/08b7dca61ec09bacd68234ba6c388209b126d31c/data/train-00000-of-01432-7868eeeadb5c6c6d.parquet)，[Green Car Reports 原始报道](https://www.greencarreports.com/news/1070275_toyota-gives-hybrids-testosterone-plans-hybrid-tundra-pickup)
-7. []{#ref-29}**处理器配置** Qwen 团队，[**Qwen2.5-VL-3B-Instruct**](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)，Transformers 4.57.3
-8. []{#ref-5}**原始论文** Bain 等，[**Frozen in Time: A Joint Video and Image Encoder for End-to-End Retrieval**](https://arxiv.org/abs/2104.00650)，ICCV 2021
-9. []{#ref-30}**数据集与动作定义** Hugging Face，[**LeRobot PushT**](https://huggingface.co/datasets/lerobot/pusht/tree/7628202a2180972f291ba1bc6723834921e72c19)，[Gym PushT](https://github.com/huggingface/gym-pusht)
-10. []{#ref-6}**技术报告** Wan 团队，[**Wan: Open and Advanced Large-Scale Video Generative Models**](https://arxiv.org/html/2503.20314)，2025
-11. []{#ref-22}**摄影作品** Markus Henttonen，[**Singer-songwriter Paula Mattheus for Seat**](https://www.behance.net/gallery/160486105/Singer-songwriter-Paula-Mattheus-for-Seat)
-12. []{#ref-8}**原始论文** Copet 等，[**Simple and Controllable Music Generation**](https://arxiv.org/abs/2306.05284)，NeurIPS 2023
-13. []{#ref-31}**语音样本** ggml-org，[**whisper.cpp 示例录音**](https://github.com/ggml-org/whisper.cpp/blob/master/samples/jfk.wav)
-14. []{#ref-7}**开源项目** Tencent AI Lab，[**SongPrep**](https://github.com/tencent-ailab/SongPrep)
-15. []{#ref-9}**原始论文** Liu 等，[**SongGen: A Single Stage Auto-regressive Transformer for Text-to-Song Generation**](https://arxiv.org/abs/2502.13128)，2025
-16. []{#ref-10}**原始论文** YuE 团队，[**YuE: Scaling Open Foundation Models for Long-Form Music Generation**](https://arxiv.org/abs/2503.08638)，2025
-17. []{#ref-11}**开源项目** ACE-Music，[**ACE-Step**](https://github.com/ACE-Music/ACE-Step)
-18. []{#ref-12}**原始论文** Radford 等，[**Learning Transferable Visual Models From Natural Language Supervision**](https://arxiv.org/abs/2103.00020)，ICML 2021
-19. []{#ref-13}**技术报告** Qwen 团队，[**Qwen-Image-2.0 Technical Report**](https://arxiv.org/abs/2605.10730)，2026
-20. []{#ref-14}**原始论文** Ye 等，[**ImgEdit: A Unified Image Editing Dataset and Benchmark**](https://arxiv.org/abs/2505.20275)，2025
-21. []{#ref-15}**原始论文** Liu 等，[**Step1X-Edit: A Practical Framework for General Image Editing**](https://arxiv.org/abs/2504.17761)，2025
-22. []{#ref-16}**技术报告** Xu 等，[**Qwen2.5-Omni Technical Report**](https://arxiv.org/html/2503.20215)，2025
-23. []{#ref-32}**技术报告** Qwen 团队，[**Qwen3-Omni Technical Report**](https://arxiv.org/html/2509.17765v1)，2025
-24. []{#ref-17}**原始论文** Walke 等，[**BridgeData V2: A Dataset for Robot Learning at Scale**](https://arxiv.org/abs/2308.12952)，CoRL 2023
-25. []{#ref-23}**设备图源** Trossen Robotics，[**What is an Aloha Machine Learning Research Kit?**](https://www.trossenrobotics.com/post/what-is-an-aloha-machine-learning-research-kit)
-26. []{#ref-24}**官方图源** NVIDIA Developer，[**Isaac Sim — Robotics Simulation and Synthetic Data Generation**](https://developer.nvidia.com/isaac/sim)
-27. []{#ref-25}**项目图源** Hausman、Chebotar，[**Multi-Task Robotic Reinforcement Learning at Scale**](https://research.google/blog/multi-task-robotic-reinforcement-learning-at-scale/)，Google Research，2021
-28. []{#ref-33}**数据集与项目原图** Khazatsky 等，[**DROID: A Large-Scale In-the-Wild Robot Manipulation Dataset**](https://droid-dataset.github.io/)，2024
-29. []{#ref-34}**数据集与论文原图** EgoVerse 团队，[**EgoVerse: An Egocentric Human Dataset for Robot Learning from Around the World**](https://arxiv.org/html/2604.07607v2#S3.F2)，[项目主页](https://egoverse.ai/)，2026
-30. []{#ref-18}**数据集** Open X-Embodiment Collaboration，[**Open X-Embodiment: Robotic Learning Datasets and RT-X Models**](https://robotic-transformer-x.github.io/)
-31. []{#ref-19}**格式文档** Hugging Face，[**LeRobotDataset v3.0**](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
-32. []{#ref-26}**原始论文与设备图** Niu 等，[**Pre-training Auto-regressive Robotic Models with 4D Representations**](https://proceedings.mlr.press/v267/niu25d.html)，ICML 2025
-33. []{#ref-20}**技术报告与模型** NVIDIA，[**Cosmos-Predict2.5**](https://research.nvidia.com/labs/cosmos-lab/cosmos-predict2.5/)
-34. []{#ref-21}**技术报告与模型** NVIDIA，[**Cosmos-Transfer2.5**](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/)
+1. []{#ref-1}**技术报告** Bai 等，[Qwen2.5-VL Technical Report](https://arxiv.org/html/2502.13923)，2025
+2. []{#ref-27}**官方训练说明与原图** LLaVA-VL，[LLaVA-OneVision 训练阶段](https://github.com/LLaVA-VL/LLaVA-NeXT/blob/main/docs/LLaVA_OneVision.md)，[LLaVA-OneVision: Easy Visual Task Transfer](https://arxiv.org/html/2408.03326v3#S4.F5)
+3. []{#ref-2}**模型规格** LLMSys，[统一模型规格与工作负载](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，W09
+4. []{#ref-3}**原始论文** Laurençon 等，[OBELICS: An Open Web-Scale Filtered Dataset of Interleaved Image-Text Documents](https://arxiv.org/abs/2306.16527)，NeurIPS 2023
+5. []{#ref-4}**数据集** MINT-1T 团队，[MINT-1T](https://github.com/mlfoundations/MINT-1T)，2024
+6. []{#ref-28}**数据记录** Hugging Face M4，[OBELICS 默认训练集首个分片](https://huggingface.co/datasets/HuggingFaceM4/OBELICS/blob/08b7dca61ec09bacd68234ba6c388209b126d31c/data/train-00000-of-01432-7868eeeadb5c6c6d.parquet)，[Green Car Reports 原始报道](https://www.greencarreports.com/news/1070275_toyota-gives-hybrids-testosterone-plans-hybrid-tundra-pickup)
+7. []{#ref-29}**处理器配置** Qwen 团队，[Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)，Transformers 4.57.3
+8. []{#ref-5}**原始论文** Bain 等，[Frozen in Time: A Joint Video and Image Encoder for End-to-End Retrieval](https://arxiv.org/abs/2104.00650)，ICCV 2021
+9. []{#ref-30}**数据集与动作定义** Hugging Face，[LeRobot PushT](https://huggingface.co/datasets/lerobot/pusht/tree/7628202a2180972f291ba1bc6723834921e72c19)，[Gym PushT](https://github.com/huggingface/gym-pusht)
+10. []{#ref-6}**技术报告** Wan 团队，[Wan: Open and Advanced Large-Scale Video Generative Models](https://arxiv.org/html/2503.20314)，2025
+11. []{#ref-22}**摄影作品** Markus Henttonen，[Singer-songwriter Paula Mattheus for Seat](https://www.behance.net/gallery/160486105/Singer-songwriter-Paula-Mattheus-for-Seat)
+12. []{#ref-8}**原始论文** Copet 等，[Simple and Controllable Music Generation](https://arxiv.org/abs/2306.05284)，NeurIPS 2023
+13. []{#ref-31}**语音样本** ggml-org，[whisper.cpp 示例录音](https://github.com/ggml-org/whisper.cpp/blob/master/samples/jfk.wav)
+14. []{#ref-7}**开源项目** Tencent AI Lab，[SongPrep](https://github.com/tencent-ailab/SongPrep)
+15. []{#ref-9}**原始论文** Liu 等，[SongGen: A Single Stage Auto-regressive Transformer for Text-to-Song Generation](https://arxiv.org/abs/2502.13128)，2025
+16. []{#ref-10}**原始论文** YuE 团队，[YuE: Scaling Open Foundation Models for Long-Form Music Generation](https://arxiv.org/abs/2503.08638)，2025
+17. []{#ref-11}**开源项目** ACE-Music，[ACE-Step](https://github.com/ACE-Music/ACE-Step)
+18. []{#ref-12}**原始论文** Radford 等，[Learning Transferable Visual Models From Natural Language Supervision](https://arxiv.org/abs/2103.00020)，ICML 2021
+19. []{#ref-13}**技术报告** Qwen 团队，[Qwen-Image-2.0 Technical Report](https://arxiv.org/abs/2605.10730)，2026
+20. []{#ref-14}**原始论文** Ye 等，[ImgEdit: A Unified Image Editing Dataset and Benchmark](https://arxiv.org/abs/2505.20275)，2025
+21. []{#ref-15}**原始论文** Liu 等，[Step1X-Edit: A Practical Framework for General Image Editing](https://arxiv.org/abs/2504.17761)，2025
+22. []{#ref-16}**技术报告** Xu 等，[Qwen2.5-Omni Technical Report](https://arxiv.org/html/2503.20215)，2025
+23. []{#ref-32}**技术报告** Qwen 团队，[Qwen3-Omni Technical Report](https://arxiv.org/html/2509.17765v1)，2025
+24. []{#ref-17}**原始论文** Walke 等，[BridgeData V2: A Dataset for Robot Learning at Scale](https://arxiv.org/abs/2308.12952)，CoRL 2023
+25. []{#ref-23}**设备图源** Trossen Robotics，[What is an Aloha Machine Learning Research Kit?](https://www.trossenrobotics.com/post/what-is-an-aloha-machine-learning-research-kit)
+26. []{#ref-24}**官方图源** NVIDIA Developer，[Isaac Sim — Robotics Simulation and Synthetic Data Generation](https://developer.nvidia.com/isaac/sim)
+27. []{#ref-25}**项目图源** Hausman、Chebotar，[Multi-Task Robotic Reinforcement Learning at Scale](https://research.google/blog/multi-task-robotic-reinforcement-learning-at-scale/)，Google Research，2021
+28. []{#ref-33}**数据集与项目原图** Khazatsky 等，[DROID: A Large-Scale In-the-Wild Robot Manipulation Dataset](https://droid-dataset.github.io/)，2024
+29. []{#ref-34}**数据集与论文原图** EgoVerse 团队，[EgoVerse: An Egocentric Human Dataset for Robot Learning from Around the World](https://arxiv.org/html/2604.07607v2#S3.F2)，[EgoVerse](https://egoverse.ai/)，2026
+30. []{#ref-18}**数据集** Open X-Embodiment Collaboration，[Open X-Embodiment: Robotic Learning Datasets and RT-X Models](https://robotic-transformer-x.github.io/)
+31. []{#ref-19}**格式文档** Hugging Face，[LeRobotDataset v3.0](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
+32. []{#ref-26}**原始论文与设备图** Niu 等，[Pre-training Auto-regressive Robotic Models with 4D Representations](https://proceedings.mlr.press/v267/niu25d.html)，ICML 2025
+33. []{#ref-20}**技术报告与模型** NVIDIA，[Cosmos-Predict2.5](https://research.nvidia.com/labs/cosmos-lab/cosmos-predict2.5/)
+34. []{#ref-21}**技术报告与模型** NVIDIA，[Cosmos-Transfer2.5](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/)
 35. []{#ref-35}**研究论文** Pang 等，[ViSculpt: Visual-Centric Agentic Geometry Editing](https://arxiv.org/abs/2608.24169)

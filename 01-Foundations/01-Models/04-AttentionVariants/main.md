@@ -354,29 +354,29 @@ for (const frame of labs) {
 
 以下资料对应注意力变体的结构、实现和开销分析。
 
-1. []{#ref-1}**原始论文** Vaswani 等，[**Attention Is All You Need**](https://arxiv.org/pdf/1706.03762)，arXiv:1706.03762
-2. []{#ref-2}**课程讲义** Anay Mehrotra，[**KV Caching, Sparse Attention, and Compression**](https://web.stanford.edu/class/msande319/lectures/lecture-5-notes.pdf)，Stanford MS&E 319
-3. []{#ref-3}**原始论文** Dao 等，[**FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness**](https://arxiv.org/html/2205.14135v2)，arXiv:2205.14135v2
-4. []{#ref-4}**原始论文** Noam Shazeer，[**Fast Transformer Decoding: One Write-Head is All You Need**](https://arxiv.org/pdf/1911.02150v1)，arXiv:1911.02150v1
-5. []{#ref-5}**原始论文** Ainslie 等，[**GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints**](https://aclanthology.org/2023.emnlp-main.298.pdf)
-6. []{#ref-6}**技术报告** DeepSeek-AI，[**DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model**](https://arxiv.org/html/2405.04434)，arXiv:2405.04434
-7. []{#ref-7}**源码** DeepSeek-AI，[**DeepSeek-V3 推理参考实现**](https://github.com/deepseek-ai/DeepSeek-V3/blob/main/inference/model.py)
-8. []{#ref-8}**技术报告** Jiang 等，[**Mistral 7B**](https://arxiv.org/html/2310.06825v1)，arXiv:2310.06825v1
-9. []{#ref-9}**原始论文** Child 等，[**Generating Long Sequences with Sparse Transformers**](https://arxiv.org/pdf/1904.10509)，arXiv:1904.10509
-10. []{#ref-10}**原始论文** Lu 等，[**MoBA: Mixture of Block Attention for Long-Context LLMs**](https://arxiv.org/html/2502.13189v1)，arXiv:2502.13189v1
-11. []{#ref-11}**原始论文** Yuan 等，[**Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention**](https://arxiv.org/html/2502.11089v2)，arXiv:2502.11089v2
-12. []{#ref-12}**技术报告** DeepSeek-AI，[**DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models**](https://arxiv.org/html/2512.02556v1)，arXiv:2512.02556v1
-13. []{#ref-13}**原始论文** Lai 等，[**MiniMax Sparse Attention**](https://arxiv.org/html/2606.13392v2)，arXiv:2606.13392v2
-14. []{#ref-14}**原始论文** Xu 等，[**HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention**](https://arxiv.org/html/2603.28458v5)，arXiv:2603.28458v5
-15. []{#ref-15}**原始论文** Fu 等，[**SPIN: Shadow Predictive Indexer for Sparse Attention**](https://arxiv.org/html/2610.09025v3)，arXiv:2610.09025v3
-16. []{#ref-16}**技术报告** DeepSeek-AI，[**DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence**](https://arxiv.org/html/2606.19348v1)，arXiv:2606.19348v1
-17. []{#ref-17}**源码** DeepSeek-AI，[**DeepSeek-V4-Flash 推理参考实现**](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/inference/model.py)
-18. []{#ref-18}**原始论文** Brandon 等，[**Reducing Transformer Key-Value Cache Size with Cross-Layer Attention**](https://arxiv.org/html/2405.12981v1)，arXiv:2405.12981v1
-19. []{#ref-19}**原始论文** Sun 等，[**You Only Cache Once: Decoder-Decoder Architectures for Language Models**](https://arxiv.org/html/2405.05254v2)，arXiv:2405.05254v2
-20. []{#ref-20}**技术文章** Z.ai，[**GLM-5.2: Built for Long-Horizon Tasks**](https://huggingface.co/blog/zai-org/glm-52-blog)
-21. []{#ref-21}**原始论文** [**IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse**](https://arxiv.org/html/2603.12201)，arXiv:2603.12201
-22. []{#ref-22}**技术报告** DeepSeek-AI，[**DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression**](https://arxiv.org/html/2609.19969v1)，arXiv:2609.19969v1
-23. []{#ref-23}**教材** [**Scaling Machine Learning Systems — Performance Engineering**](https://harvard-edge.github.io/cs249r_book_dev/vol2/09_performance_engineering/09_performance_engineering.html)
+1. []{#ref-1}**原始论文** Vaswani 等，[Attention Is All You Need](https://arxiv.org/pdf/1706.03762)，arXiv:1706.03762
+2. []{#ref-2}**课程讲义** Anay Mehrotra，[KV Caching, Sparse Attention, and Compression](https://web.stanford.edu/class/msande319/lectures/lecture-5-notes.pdf)，Stanford MS&E 319
+3. []{#ref-3}**原始论文** Dao 等，[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/html/2205.14135v2)，arXiv:2205.14135v2
+4. []{#ref-4}**原始论文** Noam Shazeer，[Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/pdf/1911.02150v1)，arXiv:1911.02150v1
+5. []{#ref-5}**原始论文** Ainslie 等，[GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://aclanthology.org/2023.emnlp-main.298.pdf)
+6. []{#ref-6}**技术报告** DeepSeek-AI，[DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/html/2405.04434)，arXiv:2405.04434
+7. []{#ref-7}**源码** DeepSeek-AI，[DeepSeek-V3 推理参考实现](https://github.com/deepseek-ai/DeepSeek-V3/blob/main/inference/model.py)
+8. []{#ref-8}**技术报告** Jiang 等，[Mistral 7B](https://arxiv.org/html/2310.06825v1)，arXiv:2310.06825v1
+9. []{#ref-9}**原始论文** Child 等，[Generating Long Sequences with Sparse Transformers](https://arxiv.org/pdf/1904.10509)，arXiv:1904.10509
+10. []{#ref-10}**原始论文** Lu 等，[MoBA: Mixture of Block Attention for Long-Context LLMs](https://arxiv.org/html/2502.13189v1)，arXiv:2502.13189v1
+11. []{#ref-11}**原始论文** Yuan 等，[Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention](https://arxiv.org/html/2502.11089v2)，arXiv:2502.11089v2
+12. []{#ref-12}**技术报告** DeepSeek-AI，[DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/html/2512.02556v1)，arXiv:2512.02556v1
+13. []{#ref-13}**原始论文** Lai 等，[MiniMax Sparse Attention](https://arxiv.org/html/2606.13392v2)，arXiv:2606.13392v2
+14. []{#ref-14}**原始论文** Xu 等，[HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention](https://arxiv.org/html/2603.28458v5)，arXiv:2603.28458v5
+15. []{#ref-15}**原始论文** Fu 等，[SPIN: Shadow Predictive Indexer for Sparse Attention](https://arxiv.org/html/2610.09025v3)，arXiv:2610.09025v3
+16. []{#ref-16}**技术报告** DeepSeek-AI，[DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/html/2606.19348v1)，arXiv:2606.19348v1
+17. []{#ref-17}**源码** DeepSeek-AI，[DeepSeek-V4-Flash 推理参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/inference/model.py)
+18. []{#ref-18}**原始论文** Brandon 等，[Reducing Transformer Key-Value Cache Size with Cross-Layer Attention](https://arxiv.org/html/2405.12981v1)，arXiv:2405.12981v1
+19. []{#ref-19}**原始论文** Sun 等，[You Only Cache Once: Decoder-Decoder Architectures for Language Models](https://arxiv.org/html/2405.05254v2)，arXiv:2405.05254v2
+20. []{#ref-20}**技术文章** Z.ai，[GLM-5.2: Built for Long-Horizon Tasks](https://huggingface.co/blog/zai-org/glm-52-blog)
+21. []{#ref-21}**原始论文** [IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse](https://arxiv.org/html/2603.12201)，arXiv:2603.12201
+22. []{#ref-22}**技术报告** DeepSeek-AI，[DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression](https://arxiv.org/html/2609.19969v1)，arXiv:2609.19969v1
+23. []{#ref-23}**教材** [Scaling Machine Learning Systems — Performance Engineering](https://harvard-edge.github.io/cs249r_book_dev/vol2/09_performance_engineering/09_performance_engineering.html)
 
 **本节视频**
 

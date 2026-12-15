@@ -363,21 +363,21 @@ Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示�
 
 以下资料对应 Transformer 的原始设计、关键变体和参考实现。
 
-1. []{#ref-1}**原始论文** Vaswani 等，[**Attention Is All You Need**](https://arxiv.org/pdf/1706.03762)，2017，arXiv v7
-2. []{#ref-2}**教材** Jurafsky 和 Martin，[**Speech and Language Processing，第 7 章**](https://web.stanford.edu/~jurafsky/slp3/7.pdf)
-3. []{#ref-3}**教材** Zhang、Lipton、Li 和 Smola，[**Dive into Deep Learning: Transformer Block**](https://d2l.ai/chapter_transformers/transformer-block.html)、[**Decoder-Only Language Models**](https://d2l.ai/chapter_transformers/gpt.html)
-4. []{#ref-4}**原始论文** Shazeer，[**GLU Variants Improve Transformer**](https://arxiv.org/pdf/2002.05202)，2020
-5. []{#ref-5}**原始论文** Xiong 等，[**On Layer Normalization in the Transformer Architecture**](https://proceedings.mlr.press/v119/xiong20b.html)，ICML 2020
-6. []{#ref-6}**原始论文** Zhang 和 Sennrich，[**Root Mean Square Layer Normalization**](https://arxiv.org/html/1910.07467)，NeurIPS 2019
-7. []{#ref-7}**原始论文** Henry 等，[**Query-Key Normalization for Transformers**](https://aclanthology.org/2020.findings-emnlp.379/)，Findings of EMNLP 2020
-8. []{#ref-8}**技术报告** Qwen Team，[**Qwen3 Technical Report**](https://arxiv.org/html/2505.09388#S2)，arXiv:2505.09388
-9. []{#ref-9}**源码** Hugging Face，[**Qwen3 实现**](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py)，Transformers v4.51.3
-10. []{#ref-10}**技术报告** Kimi Team，[**Kimi K2: Open Agentic Intelligence**](https://arxiv.org/html/2507.20534v2#S2.SS1)，arXiv:2507.20534v2
-11. []{#ref-11}**原始论文** Dao 等，[**FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness**](https://arxiv.org/html/2205.14135)，NeurIPS 2022
-12. []{#ref-12}**项目规范** LLMSys，[**参考模型与计算规范**](../../../model-spec.md)，V1.2
-13. []{#ref-13}**技术报告** Qwen Team，[**On the Design of Qwen3.8-Next Architecture**](https://arxiv.org/html/2608.30320)，arXiv:2608.30320
-14. []{#ref-14}**技术报告** DeepSeek-AI，[**DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models**](https://arxiv.org/html/2512.02556)，arXiv:2512.02556
-15. []{#ref-15}**技术报告** DeepSeek-AI，[**DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model**](https://arxiv.org/html/2405.04434#S2.SS1)，arXiv:2405.04434
+1. []{#ref-1}**原始论文** Vaswani 等，[Attention Is All You Need](https://arxiv.org/pdf/1706.03762)，2017，arXiv v7
+2. []{#ref-2}**教材** Jurafsky 和 Martin，[Speech and Language Processing，第 7 章](https://web.stanford.edu/~jurafsky/slp3/7.pdf)
+3. []{#ref-3}**教材** Zhang、Lipton、Li 和 Smola，[Dive into Deep Learning: Transformer Block](https://d2l.ai/chapter_transformers/transformer-block.html)、[Decoder-Only Language Models](https://d2l.ai/chapter_transformers/gpt.html)
+4. []{#ref-4}**原始论文** Shazeer，[GLU Variants Improve Transformer](https://arxiv.org/pdf/2002.05202)，2020
+5. []{#ref-5}**原始论文** Xiong 等，[On Layer Normalization in the Transformer Architecture](https://proceedings.mlr.press/v119/xiong20b.html)，ICML 2020
+6. []{#ref-6}**原始论文** Zhang 和 Sennrich，[Root Mean Square Layer Normalization](https://arxiv.org/html/1910.07467)，NeurIPS 2019
+7. []{#ref-7}**原始论文** Henry 等，[Query-Key Normalization for Transformers](https://aclanthology.org/2020.findings-emnlp.379/)，Findings of EMNLP 2020
+8. []{#ref-8}**技术报告** Qwen Team，[Qwen3 Technical Report](https://arxiv.org/html/2505.09388#S2)，arXiv:2505.09388
+9. []{#ref-9}**源码** Hugging Face，[Qwen3 实现](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3/modeling_qwen3.py)，Transformers v4.51.3
+10. []{#ref-10}**技术报告** Kimi Team，[Kimi K2: Open Agentic Intelligence](https://arxiv.org/html/2507.20534v2#S2.SS1)，arXiv:2507.20534v2
+11. []{#ref-11}**原始论文** Dao 等，[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/html/2205.14135)，NeurIPS 2022
+12. []{#ref-12}**项目规范** LLMSys，[参考模型与计算规范](../../../model-spec.md)，V1.2
+13. []{#ref-13}**技术报告** Qwen Team，[On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability](https://arxiv.org/html/2608.30320)，arXiv:2608.30320
+14. []{#ref-14}**技术报告** DeepSeek-AI，[DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/html/2512.02556)，arXiv:2512.02556
+15. []{#ref-15}**技术报告** DeepSeek-AI，[DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/html/2405.04434#S2.SS1)，arXiv:2405.04434
 
 <details>
 <summary>配图来源与授权</summary>

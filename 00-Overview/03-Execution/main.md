@@ -403,23 +403,23 @@ $$
 
 以下资料对应正文的模型执行、集群部署和任务调度实例。
 
-1. []{#ref-1}**官方规格** NVIDIA，[**GB200 NVL72**](https://www.nvidia.com/en-us/data-center/gb200-nvl72/)、[**IMEX Overview**](https://docs.nvidia.com/multi-node-nvlink-systems/imex-guide/overview.html#nvidia-gb200-nvl72)
-2. []{#ref-2}**本书规范** LLMSys，[**参考大模型**](../05-Models/section.qmd)，V1.2
-3. []{#ref-3}**官方文档** NVIDIA，[**Using FP8 and FP4 with Transformer Engine**](https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html)
-4. []{#ref-4}**原始论文** Jiang 等，[**MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs**](https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng)，NSDI 2024
-5. []{#ref-5}**原始论文** Kwon 等，[**Efficient Memory Management for Large Language Model Serving with PagedAttention**](https://arxiv.org/abs/2309.06180)，SOSP 2023
-6. []{#ref-6}**原始论文** Lipman 等，[**Flow Matching for Generative Modeling**](https://arxiv.org/abs/2210.02747)，ICLR 2023
-7. []{#ref-7}**原始论文** Peebles 与 Xie，[**Scalable Diffusion Models with Transformers**](https://arxiv.org/abs/2212.09748)，ICCV 2023
-8. []{#ref-8}**官方文档** vLLM-Omni，[**Architecture Overview**](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/design/architecture_overview/)，v0.34.0
-9. []{#ref-9}**原始论文** Snell 等，[**Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters**](https://arxiv.org/abs/2408.03314)，ICLR 2025
-10. []{#ref-10}**工程实测** vLLM，[**Driving vLLM WideEP and Large-Scale Serving Toward Maturity on Blackwell (Part I)**](https://vllm.ai/blog/2026-02-03-dsr1-gb200-part1)，2026
-11. []{#ref-11}**原始论文** Zhong 等，[**DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving**](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin)，OSDI 2024
-12. []{#ref-12}**开源源码** vLLM，[**AFD Plugin Configuration**](https://github.com/vllm-project/afd-plugin/blob/main/docs/configuration.md)
-13. []{#ref-13}**系统报告** Zuo 等，[**Serving Large Language Models on Huawei CloudMatrix384**](https://arxiv.org/html/2506.12708v3)，arXiv:2506.12708v3
-14. []{#ref-14}**官方文档** NVIDIA，[**Train with Async GRPO**](https://docs.nvidia.com/nemo/rl/latest/guides/async-grpo.html)、[**Train with Single-Controller**](https://docs.nvidia.com/nemo/rl/latest/guides/single-controller.html)
-15. []{#ref-15}**官方工程文章** Anthropic，[**Effective Harnesses for Long-Running Agents**](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)、[**Harness Design for Long-Running Apps**](https://www.anthropic.com/research/harness-design-long-running-apps)
-16. []{#ref-16}**设施文档** Jülich Supercomputing Centre，[**JUPITER**](https://www.fz-juelich.de/en/jsc/systems/supercomputers/jupiter)
-17. []{#ref-17}**工程报告** EUROPA Consortium，[**Training a 1T-Parameter MoE on EU Public Infrastructure with PyTorch and TorchTitan**](https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/)，2026
+1. []{#ref-1}**官方规格** NVIDIA，[GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/)、[IMEX Overview](https://docs.nvidia.com/multi-node-nvlink-systems/imex-guide/overview.html#nvidia-gb200-nvl72)
+2. []{#ref-2}**本书规范** LLMSys，[参考大模型](../05-Models/section.qmd)，V1.2
+3. []{#ref-3}**官方文档** NVIDIA，[Using FP8 and FP4 with Transformer Engine](https://docs.nvidia.com/deeplearning/transformer-engine/user-guide/examples/fp8_primer.html)
+4. []{#ref-4}**原始论文** Jiang 等，[MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs](https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng)，NSDI 2024
+5. []{#ref-5}**原始论文** Kwon 等，[Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180)，SOSP 2023
+6. []{#ref-6}**原始论文** Lipman 等，[Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747)，ICLR 2023
+7. []{#ref-7}**原始论文** Peebles 与 Xie，[Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748)，ICCV 2023
+8. []{#ref-8}**官方文档** vLLM-Omni，[Architecture Overview](https://docs.vllm.ai/projects/vllm-omni/en/v0.34.0/design/architecture_overview/)，v0.34.0
+9. []{#ref-9}**原始论文** Snell 等，[Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314)，ICLR 2025
+10. []{#ref-10}**工程实测** vLLM，[Driving vLLM WideEP and Large-Scale Serving Toward Maturity on Blackwell (Part I)](https://vllm.ai/blog/2026-02-03-dsr1-gb200-part1)，2026
+11. []{#ref-11}**原始论文** Zhong 等，[DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin)，OSDI 2024
+12. []{#ref-12}**开源源码** vLLM，[AFD Plugin Configuration](https://github.com/vllm-project/afd-plugin/blob/main/docs/configuration.md)
+13. []{#ref-13}**系统报告** Zuo 等，[Serving Large Language Models on Huawei CloudMatrix384](https://arxiv.org/html/2506.12708v3)，arXiv:2506.12708v3
+14. []{#ref-14}**官方文档** NVIDIA，[Train with Async GRPO](https://docs.nvidia.com/nemo/rl/latest/guides/async-grpo.html)、[Train with Single-Controller (Async GRPO and PPO)](https://docs.nvidia.com/nemo/rl/latest/guides/single-controller.html)
+15. []{#ref-15}**官方工程文章** Anthropic，[Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)、[Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps)
+16. []{#ref-16}**设施文档** Jülich Supercomputing Centre，[JUPITER](https://www.fz-juelich.de/en/jsc/systems/supercomputers/jupiter)
+17. []{#ref-17}**工程报告** EUROPA Consortium，[Training a 1T-Parameter MoE on EU public infrastructure with PyTorch and TorchTitan - PyTorch](https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/)，2026
 
 <details>
 <summary>配图来源与授权</summary>

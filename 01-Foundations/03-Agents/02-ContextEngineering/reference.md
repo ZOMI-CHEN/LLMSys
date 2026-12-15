@@ -854,3 +854,7 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 | --- | --- | --- |
 | Graphiti 的事件与事实关系 | [PNG](images/graphiti-project.png) | [SVG](images/graphiti-project.svg) |
 | MemGPT Figure 3 的分层上下文 | [PNG](images/memgpt-system.png) | [SVG](images/memgpt-system.svg) |
+
+## 应用操作案例
+
+[出图案例](../03-AgentApplications/section.html#绘图案例从失败观测到交付)用于说明截图、当前图源与正文约束如何共同进入修订工作集。

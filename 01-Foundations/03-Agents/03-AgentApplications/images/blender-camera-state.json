@@ -1,0 +1,10 @@
+{
+  "blender_version": "4.3.2",
+  "camera": "CaseCamera",
+  "lens_mm_before": 35,
+  "lens_mm_after_reopen": 55.0,
+  "resolution_px": [
+    640,
+    400
+  ]
+}

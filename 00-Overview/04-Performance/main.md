@@ -669,21 +669,21 @@ $$
 
 以下资料提供性能边界、训练与推理指标以及工程基准的原始定义。
 
-1. []{#ref-1}**官方文档** NVIDIA Transformer Engine，[**Using FP8 and FP4 with Transformer Engine**](https://docs.nvidia.com/deeplearning/transformer-engine/examples/fp8_primer.html)
-2. []{#ref-2}**原始论文** Samuel Williams、Andrew Waterman、David Patterson，[**Roofline: An Insightful Visual Performance Model for Floating-Point Programs and Multicore Architectures**](https://escholarship.org/content/qt78h8v7mr/qt78h8v7mr.pdf#page=2)，2009
-3. []{#ref-3}**官方文档** NVIDIA，[**Nsight Compute Profiling Guide**](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline)
-4. []{#ref-4}**官方规格** NVIDIA，[**H100 GPU Specifications**](https://www.nvidia.com/en-us/data-center/h100/#specifications)
-5. []{#ref-5}**官方规格** NVIDIA，[**GB200 NVL72 Specifications**](https://www.nvidia.com/en-us/data-center/gb200-nvl72/#specifications)
-6. []{#ref-6}**原始论文** Gene M. Amdahl，[**Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities**](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf)，AFIPS，1967
-7. []{#ref-7}**原始论文** John D. C. Little，[**A Proof for the Queuing Formula: L = λW**](https://doi.org/10.1287/opre.9.3.383)，Operations Research，1961
-8. []{#ref-8}**原始论文** Aakanksha Chowdhery 等，[**PaLM: Scaling Language Modeling with Pathways**](https://arxiv.org/abs/2204.02311)，2022
-9. []{#ref-9}**官方基准** MLCommons，[**MLPerf Training**](https://mlcommons.org/benchmarks/training/)
-10. []{#ref-10}**原始论文** Musa Cim 等，[**Pretraining Large Language Models with MXFP4 on Native FP4 Hardware**](https://arxiv.org/html/2605.09825v4)，2026
-11. []{#ref-11}**官方文档** verl，[**Training Configuration Parameters and Metrics**](https://verl.readthedocs.io/en/latest/ascend_tutorial/en/dev_guide/model_dev/parameter_and_metrics.html)
-12. []{#ref-12}**官方基准** MLCommons，[**MLPerf Training v6.1: First LLM Post-Training Benchmark**](https://mlcommons.org/2026/09/mlperf-training-llm-post-training/)
-13. []{#ref-13}**官方文档** NVIDIA AIPerf，[**Metrics Reference**](https://docs.nvidia.com/aiperf/dev/reference/ai-perf-metrics-reference)
-14. []{#ref-14}**原始论文** Yinmin Zhong 等，[**DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving**](https://arxiv.org/html/2401.09670)，OSDI 2024
-15. []{#ref-15}**官方规范** MLCommons，[**MLPerf Inference Rules**](https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc)
-16. []{#ref-16}**官方文档** vLLM Speculators，[**Throughput vs. Interactivity**](https://docs.vllm.ai/projects/speculators/en/stable/user_guide/tutorials/throughput_interactivity/)
-17. []{#ref-17}**教材** Richard C. Larson、Amedeo R. Odoni，[**Urban Operations Research §4.7 The M/G/1 Queueing System**](https://www.mit.edu/course/other/urban_or_book/www/book/chapter4/4.7.html)
-18. []{#ref-18}**原始论文** Charlie Snell 等，[**Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters**](https://arxiv.org/html/2408.03314)
+1. []{#ref-1}**官方文档** NVIDIA Transformer Engine，[Using FP8 and FP4 with Transformer Engine](https://docs.nvidia.com/deeplearning/transformer-engine/examples/fp8_primer.html)
+2. []{#ref-2}**原始论文** Samuel Williams、Andrew Waterman、David Patterson，[Roofline: An Insightful Visual Performance Model for Floating-Point Programs and Multicore Architectures](https://escholarship.org/content/qt78h8v7mr/qt78h8v7mr.pdf#page=2)，2009
+3. []{#ref-3}**官方文档** NVIDIA，[Nsight Compute Profiling Guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline)
+4. []{#ref-4}**官方规格** NVIDIA，[H100 GPU Specifications](https://www.nvidia.com/en-us/data-center/h100/#specifications)
+5. []{#ref-5}**官方规格** NVIDIA，[GB200 NVL72 Specifications](https://www.nvidia.com/en-us/data-center/gb200-nvl72/#specifications)
+6. []{#ref-6}**原始论文** Gene M. Amdahl，[Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities](https://www.cs.cmu.edu/~18742/papers/Amdahl1967.pdf)，AFIPS，1967
+7. []{#ref-7}**原始论文** John D. C. Little，[A Proof for the Queuing Formula: L = λW](https://doi.org/10.1287/opre.9.3.383)，Operations Research，1961
+8. []{#ref-8}**原始论文** Aakanksha Chowdhery 等，[PaLM: Scaling Language Modeling with Pathways](https://arxiv.org/abs/2204.02311)，2022
+9. []{#ref-9}**官方基准** MLCommons，[MLCommons MLPerf Training Benchmark](https://mlcommons.org/benchmarks/training/)
+10. []{#ref-10}**原始论文** Musa Cim 等，[Pretraining large language models with MXFP4 on Native FP4 Hardware](https://arxiv.org/html/2605.09825v4)，2026
+11. []{#ref-11}**官方文档** verl，[Training Configuration Parameters and Metrics Description](https://verl.readthedocs.io/en/latest/ascend_tutorial/en/dev_guide/model_dev/parameter_and_metrics.html)
+12. []{#ref-12}**官方基准** MLCommons，[MLPerf Training v6.1: First LLM Post-Training Benchmark](https://mlcommons.org/2026/09/mlperf-training-llm-post-training/)
+13. []{#ref-13}**官方文档** NVIDIA AIPerf，[AIPerf Metrics Reference](https://docs.nvidia.com/aiperf/dev/reference/ai-perf-metrics-reference)
+14. []{#ref-14}**原始论文** Yinmin Zhong 等，[DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](https://arxiv.org/html/2401.09670)，OSDI 2024
+15. []{#ref-15}**官方规范** MLCommons，[MLPerf Inference Rules](https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc)
+16. []{#ref-16}**官方文档** vLLM Speculators，[Throughput vs. Interactivity](https://docs.vllm.ai/projects/speculators/en/stable/user_guide/tutorials/throughput_interactivity/)
+17. []{#ref-17}**教材** Richard C. Larson、Amedeo R. Odoni，[Urban Operations Research §4.7 The M/G/1 Queueing System](https://www.mit.edu/course/other/urban_or_book/www/book/chapter4/4.7.html)
+18. []{#ref-18}**原始论文** Charlie Snell 等，[Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/html/2408.03314)

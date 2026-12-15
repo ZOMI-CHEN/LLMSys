@@ -10,17 +10,26 @@ h3{margin:0}output{display:block;color:#155b53;font-weight:600}
 svg{width:100%;display:block;margin-top:14px}
 </style>
 <main>
-<h3>每条合格轨迹花多少 GPU 时间？</h3>
+<h3>一百万条合格轨迹需要多久？</h3>
 <div id="controls"></div>
 <output aria-live="polite"></output>
+<div id="capacity"></div>
 <svg viewBox="0 0 680 255" role="img" aria-label="通过率与每条合格轨迹 GPU 秒数，双对数坐标"></svg>
-</main>
+<small>独立资源池，流水线充分填满。GPU 时间按忙时累计，存储按十进制 TB 计。各项默认值均为教学假设。</small></main>
 <script>
 const settings = [
   ["通过率",1,100,20,"%"],
   ["每轮视角",1,8,4," 个"],
   ["交互轮数",1,16,5," 轮"],
-  ["教师规模（假设）",0,2,1,""]
+  ["教师规模（假设）",0,2,1,""],
+  ["推理 GPU",1,32,4," 张"],
+  ["渲染 GPU",1,32,4," 张"],
+  ["环境实例",1,32,4," 个"],
+  ["验证 Worker",1,16,2," 个"],
+  ["每轮输入",1,16,2," KiToken"],
+  ["每轮输出",1,16,4," × 128 Token"],
+  ["渲染边长",1,8,2," × 256 px"],
+  ["失败截图保留率",0,100,10,"%"]
 ];
 const teachers = ["8B","32B","72B"];
 const controls = settings.map(([name,min,max,value,unit])=>{
@@ -40,16 +49,34 @@ const controls = settings.map(([name,min,max,value,unit])=>{
   };
 });
 function draw(){
-  const [rate,views,rounds,teacher] = controls.map(read=>read());
-  const model = [.5,1,2][teacher];
-  const attempt = rounds*(model+.25*views);
-  const valid = attempt*100/rate;
+  const [rate,views,rounds,teacher,inference,renderers,envs,workers,input,output,side,keep] = controls.map(read=>read());
+  const probability = rate / 100;
+  const pixels = (side / 2) ** 2;
+  const model = [.5,1,2][teacher] * (input * 1024 / 4096 + output * 128 / 1024);
+  const render = .25 * views * pixels;
+  const attempt = rounds * (model + render);
+  const valid = attempt / probability;
+  const capacities = [
+    ["推理", inference / (rounds * model)],
+    ["环境", envs / (1 + .2 * rounds)],
+    ["渲染", renderers / (rounds * render)],
+    ["验证", workers / (.4 + .1 * views)]
+  ];
+  const slowest = Math.min(...capacities.map(row=>row[1]));
+  const throughput = probability * slowest;
+  const saved = 1e6 * (1 + (1 / probability - 1) * keep / 100);
+  const storage = saved * views * rounds * pixels * .2 / 1e6;
+  document.querySelector("#capacity").innerHTML = capacities.map(([name,value])=>
+    '<p style="margin:8px 0">' + name + '　' + value.toFixed(3) + ' 次/秒 ' +
+    (value === slowest ? ' · 瓶颈' : '') + '</p>').join("");
   document.querySelector("output").textContent =
-    '每轮生成 '+model+' GPU·s　每次尝试 '+attempt+' GPU·s　每条合格 '+valid.toFixed(2)+' GPU·s　万条约 '+Math.round(valid*10000/3600).toLocaleString()+' GPU·h';
+    '每条合格 ' + valid.toFixed(2) + ' GPU·s　有效吞吐 ' + throughput.toFixed(4) +
+    ' 条/秒　百万条约 ' + (1e6 / throughput / 86400).toFixed(2) +
+    ' 天　截图 ' + storage.toFixed(2) + ' TB';
   const x = p=>80+280*Math.log10(p);
-  const y = cost=>204-40*Math.log10(cost/.5);
+  const y = cost=>204-175*Math.log10(cost/.1)/6;
   let plot = '<text x="80" y="18">GPU·s / 条</text><text x="350" y="251" text-anchor="middle">通过率（%）</text>';
-  for(const n of [1,10,100,1000,10000]){
+  for(const n of [.1,1,10,100,1000,10000,100000]){
     plot += '<path stroke="#d8e4e2" d="M80 '+y(n)+'H640"/><text x="69" y="'+(y(n)+5)+'" text-anchor="end">'+n+'</text>';
   }
   for(const p of [1,2,5,10,20,50,100]){

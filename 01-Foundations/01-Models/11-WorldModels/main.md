@@ -504,7 +504,7 @@ GR00T 2 Turbo 在 Unitree G1 的部署把这些接口落在三个时间尺度。
 15. []{#ref-15}**原始论文** Pertsch 等，[FAST: Efficient Action Tokenization for Vision-Language-Action Models](<https://arxiv.org/abs/2501.09747>)，2025
 16. []{#ref-16}**原始论文** Zhao 等，[Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware](<https://arxiv.org/abs/2304.13705>)，2023，§IV
 17. []{#ref-17}**原始论文** Chi 等，[Diffusion Policy: Visuomotor Policy Learning via Action Diffusion](<https://arxiv.org/abs/2303.04137>)，2023，§III
-18. []{#ref-18}**原始论文** Black 等，[π₀: A Vision-Language-Action Flow Model for General Robot Control](<https://arxiv.org/html/2410.24164v4>)，2024，图 1、§IV 和附录 A-B、A-D
+18. []{#ref-18}**原始论文** Black 等，[$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control](<https://arxiv.org/html/2410.24164v4>)，2024，图 1、§IV 和附录 A-B、A-D
 19. []{#ref-19}**技术报告** NVIDIA，[GR00T N1: An Open Foundation Model for Generalist Humanoid Robots](<https://arxiv.org/html/2503.14734v2>)，2025，§2.1、图 3、图 8
 20. []{#ref-20}**官方技术资料** Physical Intelligence，[Physical Intelligence Research](<https://www.pi.website/blog>)，π₀.₅、π*₀.₆ 与 RECAP
 21. []{#ref-21}**技术报告** Physical Intelligence，[π₀.₇: a Steerable Generalist Robotic Foundation Model with Emergent Capabilities](<https://www.pi.website/download/pi07.pdf>)，2026

@@ -291,11 +291,22 @@ diff experiments/metrics.csv /tmp/warp-run/metrics.csv
 
 作者对 1 万条记录做人工交叉核验，报告与模型判断的一致率为 89.7%。一致率衡量两者判断相同的比例，无法排除共同漏检。最终 BlendNet [[25]](#ref-25) 含 2,000 条人工确认的样本和 6,000 条仅经模型验证的样本。首轮微调 Qwen2.5-Coder-7B-Instruct 用前 2,000 条。图右侧再由学生生成候选，经过筛选后训练下一轮。审计时应分开记录指令数、成功执行数和合格指令脚本对数。
 
+### 从正确状态反向构造任务
+
+对于可以保存和重置的工程，设合格状态为 $s^*$，扰动参数为 $\phi$，初态为 $s_0=T_\phi(s^*)$。让策略只看已产生的观察与动作，环境逐步更新，最后交给独立验证器。
+
+$$
+a_t\sim\pi_\theta(\cdot\mid o_{\le t},a_{<t}),\qquad
+s_{t+1}=\mathcal E(s_t,a_t),\qquad r=V(s_T,s^*,g).
+$$
+
+同一个目标可以派生许多初态。入库前做四项对照：用合法动作回放逆变换检验**可解性**；比较初态和目标在允许视角里的差异检验**可观测性**；分别提交未修改文件与正确结果检验**可验证性**；用采样进程的权限核查挂载目录、历史记录和对象元数据，检验**隔离性**。尤其要清除副本里的撤销记录和直接编码目标位置的自定义属性。
+
 **有成品，缺过程。** BlenderFORGE [[26]](#ref-26) 从完成的场景中选择可编辑属性，对物体摆放、形状键、照明或材质施加扰动。@fig-forge-pairs 中相机对齐和可见性筛选决定了任务是否有足够证据。若变化完全被沙发遮住，即使能精确计算几何误差，也应补视角或剔除任务。
 
 ![从资产清理到初态与目标图配对。Guo 等，BlenderFORGE 图 3 [[26]](#ref-26)](images/blender-data_pipeline.png){#fig-forge-pairs}
 
-以第 5.2 节的教学记录为例，目标茶几的世界坐标为 $(1.0,0.5,0)$ m，程序沿 $x$ 轴移动 0.8 m。验收器保管原始工程和扰动参数，工作区只挂载扰动副本与参考图。先用逆变换检查任务可解，再用原样提交检查初态确实不合格。按源场景划分训练集和测试集后再生成变体，避免同一个客厅换个偏移量就进入测试集。
+以第 5.2 节的教学记录为例，目标茶几的世界坐标为 $(0,0,0.006)$ m，程序沿 $x$ 轴移动 0.8 m。验收器保管原始工程和扰动参数，工作区只挂载扰动副本与参考图。先用逆变换检查任务可解，再用原样提交检查初态确实不合格。按源场景划分训练集和测试集后再生成变体，避免同一个客厅换个偏移量就进入测试集。
 
 相同构造可以用于工作簿：清空公式后要求恢复计算，验收时更换输入，排除直接填入旧数值的解法。代码仓库可以注入缺陷，再运行隐藏测试。三者都能从终态构造验收依据，原作者当时的操作顺序仍然未知。
 
@@ -307,19 +318,40 @@ diff experiments/metrics.csv /tmp/warp-run/metrics.csv
 
 成功轨迹可以提供 SFT 示范，在线 RL 则从当前策略重新采样。@fig-forge-ablation 对照 Qwen3-VL-8B-Thinking 在物体摆放任务上的六种训练配置，每行评测 200 个样本。SR@0.5 按论文的归一化 P-Chamfer 距离阈值统计，0.5 是归一化阈值，不能读成 0.5 米。
 
+按论文公式（4），令 $s_s,s_m,s_g$ 分别表示初始、编辑后和目标场景。对初始距离大于零的摆放任务，记 $d$ 为论文使用的 P-Chamfer 距离，则
+
+$$
+\mathrm{SR}@\tau=\Pr\left[\frac{d(s_m,s_g)}{d(s_s,s_g)}\leq\tau\right].
+$$
+
+例如距离从 0.8 降到 0.3，残差比为 0.375，达到 0.5 的要求，未达到更严格的 0.3。两个任务即使残差比相同，剩余绝对偏差也可能相差十倍。第 5.5 节交付家具时还要按实际尺寸验收。
+
 ![物体摆放的阈值成功率与平均交互轮数，按 BlenderFORGE 表 2 重绘 [[26]](#ref-26)](images/placement-results.png){#fig-forge-ablation}
 
 仅做 RL 时有 17 次通过，轨迹 SFT 有 48 次。轨迹 SFT 后再做 RL 降到 42 次，加入通用 SFT 后再做 RL 则达到 72 次。后者相比两种 SFT 合用多通过 21 次，平均轮数也从 5.76 增至 6.49。单看这六行，不能断定任意任务上增加 RL 都有益，也不能把 6 次的差距直接当作显著退化。
+
+图中右侧的编号与左侧配置逐行对应。将阈值从 0.5 收紧到 0.1，完整训练流程的成功率从 36% 降到 8.5%，200 次里仅 17 次通过。轨迹加通用 SFT 在严格阈值下通过 13 次。两者只差 4 次，同时完整流程平均多用 0.73 轮。对精度要求高的交付任务，应先固定验收阈值，再比较每次成功消耗的轮数和算力。
 
 ### 一条合格轨迹的成本
 
 把模型生成、环境初始化与执行、渲染、验证和存储折为同一货币单位，单次成本为五项之和。长期每条合格轨迹的成本为总支出除以合格数。在稳定分布、通过率 $p_{\rm valid}>0$ 时，这个比值趋于 $\mathbb E[C_{\rm attempt}]/p_{\rm valid}$。分子要计入失败尝试，分母按最终能入库的轨迹计数。
 
-下面只算 GPU 时间。教学设定中每轮生成和渲染各耗 $m$ 与 $0.25v$ GPU·s，$v$ 是每轮视角数，交互 $r$ 轮共耗 $r(m+0.25v)$ GPU·s。横轴是通过率，纵轴是每条合格轨迹消耗的 GPU 秒，两轴均取对数。切换教师时使用假设的生成耗时，实际通过率需独立测量。
+把尝试拆成四个独立资源池。每轮输入 $I$、输出 $O$ 个 Token，推理耗时按 $m=k(I/4096+O/1024)$ GPU·s 估算，三档教师的假设系数 $k$ 分别为 0.5、1、2。设每轮渲染 $v$ 个边长为 $L$ 的方形视图，耗时 $b=0.25v(L/512)^2$ GPU·s。交互 $r$ 轮后，单次 GPU 忙时为 $r(m+b)$。所有参数均为教学假设，实际部署需用目标硬件的测量值替换。
+
+若有 $M$ 张推理卡、$R$ 张渲染卡、$E$ 个环境实例和 $W$ 个验证 Worker，环境每次初始化 1 秒、每轮执行 0.2 秒，末轮验证用 $0.4+0.1v$ 秒。在任务充分并发、等待推理时可释放执行资源、各池独立且存储充足的条件下，有效吞吐上限为
+
+$$
+Q_{\rm valid}=p_{\rm valid}\min\left(\frac M{rm},\frac E{1+0.2r},
+\frac R{rb},\frac W{0.4+0.1v}\right).
+$$
+
+下面横轴为通过率，纵轴为每条合格轨迹的 GPU 忙时，均取对数。吞吐读数另外计入环境和验证等待。假设每张 512 像素边长的截图压缩后为 0.2 MB，大小随像素数增长，保留所有成功截图和指定比例的失败截图。
 
 <iframe src="images/trajectory-cost.html" title="合格轨迹的 GPU 成本" style="width:100%;height:560px;border:0"></iframe>
 
 默认每次 10 GPU·s。要交付一万条，若通过率依次为 1%、5%、20%、50%，期望尝试数分别为 100 万、20 万、5 万、2 万，约需 2,778、556、139、56 GPU·h。若增加视角使单次成本提高 40%，通过率需从 20% 提高到超过 28% 才能节省 GPU 时间。这个门槛没有计入 CPU、存储和人工复核。
+
+默认推理和渲染各能处理 0.8 次/秒，两边同时受限。只把推理卡从 4 张增加到 8 张，渲染仍卡在 0.8 次/秒。通过率为 20% 时每秒交付 0.16 条，百万条约需 72.34 天。若失败截图保留 10%，每条尝试保存 20 张图，累计约 5.6 TB。把失败保留率降为零能省下 1.6 TB，同时也会失去检查失败过程的画面。
 
 ## 多模态与物理世界数据合成
 
@@ -415,6 +447,18 @@ for round_id in range(rounds):
 
 可以让出题策略提出扰动，让解题策略探索多条路径。先用已知可行解排除无解题，再优先采集有成有败的任务。若策略靠移动相机提高图像相似度，就冻结验收相机并检查对象变换。每轮保存出题器、策略、验证器版本与被拒原因，保留固定比例的真实任务和低频资产，由专家抽查高奖励样本。这样才有机会发现出题器和解题器共同偏向少数容易得分的场景。
 
+下面用两轮独立开发任务说明如何调整采样。表中数值为教学假设，各桶使用相同的来源划分、任务预算和验收器。成功率的变化需要在同一批配对任务上测量。
+
+|任务桶|初始|更新后|下一步|
+|---|---:|---:|---|
+|单对象平移|85%|98%|减少重复，保留回归样本|
+|多对象布局|35%|68%|增加物体数和相邻约束|
+|父级坐标变换|12%|39%|采集纠正方向的轨迹|
+|遮挡编辑|8%|21%|加入额外可查询视角|
+|材质修改|2%|5%|专家排查接口与依赖，补短示范|
+
+设每个桶的近期提升为 $\Delta p_j$，当前成功率为 $p_j$，每次尝试成本为 $c_j$。一种试验性分配规则是先留 20% 预算均分给五个桶，其余按 $(1-p_j)\max(0,\Delta p_j)/c_j$ 归一化分配。若成本相同，父级变换得分为 $0.61\times0.27=0.1647$，材质仅为 $0.95\times0.03=0.0285$。后者失败多，继续盲采的收益却可能很低。若全部得分为零，退回均分并审查奖励。该规则用近期进展估计探索价值，容易受小样本波动影响，应同时保留均匀采样对照和按家族分层的回归检查。
+
 ### 历史保留与长尾覆盖
 
 递归生成可能损失低频事件。即使某类题仍有概率被采出，有限批次中也可能一条都没有；下一代若只见到这个批次，恢复该类题的机会会更少。Shumailov 等 [[17]](#ref-17) 研究了递归训练中的分布退化。Kazdan 等 [[18]](#ref-18) 进一步比较全量替换、累积及有限训练预算等条件，在所研究设置下发现保留原始与历代合成数据可以抑制一部分退化。全量替换会移走此前的记录，累积策略允许学生继续抽到旧样本（@fig-history-update）。保存历史与训练时给历史多少采样权重，是两个独立决定。
@@ -445,28 +489,28 @@ $$
 
 ## 参考与引用
 
-1. []{#ref-1}**技术报告** Gunasekar 等，[**Textbooks Are All You Need**](https://arxiv.org/abs/2306.11644)，2023
-2. []{#ref-2}**原始论文** Wang 等，[**Self-Instruct**](https://aclanthology.org/2023.acl-long.754/)，ACL 2023
-3. []{#ref-3}**原始论文** Xu 等，[**WizardLM**](https://arxiv.org/abs/2304.12244)
-4. []{#ref-4}**原始论文** Ge 等，[**Scaling Synthetic Data Creation with 1,000,000,000 Personas**](https://arxiv.org/abs/2406.20094)
-5. []{#ref-5}**原始论文** Xu 等，[**Magpie**](https://arxiv.org/abs/2406.08464)
-6. []{#ref-6}**技术报告** DeepSeek-AI，[**DeepSeek-R1**](https://arxiv.org/html/2501.12948v1)，2025
-7. []{#ref-7}**原始论文** OpenThoughts，[**Data Recipes for Reasoning Models**](https://arxiv.org/html/2506.04178v2)，v2，2025
-8. []{#ref-8}**原始论文** Mitra 等，[**AgentInstruct**](https://arxiv.org/abs/2407.03502)
-9. []{#ref-9}**原始论文** Yang 等，[**SWE-smith**](https://arxiv.org/abs/2504.21798)
-10. []{#ref-10}**官方文档** NVIDIA，[**NeMo Gym v0.7.0 · Generating Training Data**](https://docs.nvidia.com/nemo/gym/v0.7.0/environment-tutorials/real-world-environment/generating-training-data/)
-11. []{#ref-11}**原始论文** Lee 等，[**Simulate to Generalize**](https://arxiv.org/abs/2607.16900)
-12. []{#ref-12}**原始论文** Tan 等，[**SKT**](https://arxiv.org/abs/2608.02287)
-13. []{#ref-13}**原始论文** Yang 等，[**Know What You Don't Know**](https://arxiv.org/abs/2610.12593)
-14. []{#ref-14}**原始论文** Brooks 等，[**InstructPix2Pix**](https://arxiv.org/abs/2211.09800)
-15. []{#ref-15}**原始论文** Ren 等，[**Cosmos-Drive-Dreams**](https://arxiv.org/abs/2506.09042)
-16. []{#ref-16}**技术博客** NVIDIA，[**Build Efficient AI Agents Through Model Distillation**](https://developer.nvidia.com/blog/build-efficient-ai-agents-through-model-distillation-with-nvidias-data-flywheel-blueprint/)
-17. []{#ref-17}**原始论文** Shumailov 等，[**AI models collapse when trained on recursively generated data**](https://www.nature.com/articles/s41586-024-07566-y)
-18. []{#ref-18}**原始论文** Kazdan 等，[**Collapse or Thrive**](https://proceedings.mlr.press/v267/kazdan25a.html)，ICML 2025
-19. []{#ref-19}**公开数据集** Hugging Face Open R1，[**OpenR1-Math-220k**](https://huggingface.co/datasets/open-r1/OpenR1-Math-220k)
-20. []{#ref-20}**公开数据集** Microsoft，[**Orca AgentInstruct 1M**](https://huggingface.co/datasets/microsoft/orca-agentinstruct-1M-v1)
-21. []{#ref-21}**公开数据集** SWE-bench，[**SWE-smith Tasks**](https://huggingface.co/datasets/SWE-bench/SWE-smith) 与 [**SWE-smith Trajectories**](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories)
-22. []{#ref-22}**工程实现** NVIDIA，[**NeMo Gym Workplace Assistant**](https://github.com/NVIDIA-NeMo/Gym/tree/af13b4390c717b296b66723fcd8bd22097eaf48f/resources_servers/workplace_assistant)，af13b43
+1. []{#ref-1}**技术报告** Gunasekar 等，[Textbooks Are All You Need](https://arxiv.org/abs/2306.11644)，2023
+2. []{#ref-2}**原始论文** Wang 等，[Self-Instruct: Aligning Language Models with Self-Generated Instructions](https://aclanthology.org/2023.acl-long.754/)，ACL 2023
+3. []{#ref-3}**原始论文** Xu 等，[WizardLM: Empowering large pre-trained language models to follow complex instructions](https://arxiv.org/abs/2304.12244)
+4. []{#ref-4}**原始论文** Ge 等，[Scaling Synthetic Data Creation with 1,000,000,000 Personas](https://arxiv.org/abs/2406.20094)
+5. []{#ref-5}**原始论文** Xu 等，[Magpie: Alignment Data Synthesis from Scratch by Prompting Aligned LLMs with Nothing](https://arxiv.org/abs/2406.08464)
+6. []{#ref-6}**技术报告** DeepSeek-AI，[DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/html/2501.12948v1)，2025
+7. []{#ref-7}**原始论文** OpenThoughts，[OpenThoughts: Data Recipes for Reasoning Models](https://arxiv.org/html/2506.04178v2)，v2，2025
+8. []{#ref-8}**原始论文** Mitra 等，[AgentInstruct: Toward Generative Teaching with Agentic Flows](https://arxiv.org/abs/2407.03502)
+9. []{#ref-9}**原始论文** Yang 等，[SWE-smith: Scaling Data for Software Engineering Agents](https://arxiv.org/abs/2504.21798)
+10. []{#ref-10}**官方文档** NVIDIA，[NeMo Gym v0.7.0 · Generating Training Data](https://docs.nvidia.com/nemo/gym/v0.7.0/environment-tutorials/real-world-environment/generating-training-data/)
+11. []{#ref-11}**原始论文** Lee 等，[Simulate to Generalize: Scaling Stateful Supervision for API-calling Agents using LLM World Models](https://arxiv.org/abs/2607.16900)
+12. []{#ref-12}**原始论文** Tan 等，[SKT: Skill-Use Training at Scale via Verified Synthetic Data Generation](https://arxiv.org/abs/2608.02287)
+13. []{#ref-13}**原始论文** Yang 等，[Know What You Don't Know: Agentic Data Synthesis by Evolving Generation Space for Closed-Loop Learning](https://arxiv.org/abs/2610.12593)
+14. []{#ref-14}**原始论文** Brooks 等，[InstructPix2Pix: Learning to Follow Image Editing Instructions](https://arxiv.org/abs/2211.09800)
+15. []{#ref-15}**原始论文** Ren 等，[Cosmos-Drive-Dreams: Scalable Synthetic Driving Data Generation with World Foundation Models](https://arxiv.org/abs/2506.09042)
+16. []{#ref-16}**技术博客** NVIDIA，[Build Efficient AI Agents Through Model Distillation With the NVIDIA Data Flywheel Blueprint](https://developer.nvidia.com/blog/build-efficient-ai-agents-through-model-distillation-with-nvidias-data-flywheel-blueprint/)
+17. []{#ref-17}**原始论文** Shumailov 等，[AI models collapse when trained on recursively generated data](https://www.nature.com/articles/s41586-024-07566-y)
+18. []{#ref-18}**原始论文** Kazdan 等，[Collapse or Thrive: Perils and Promises of Synthetic Data in a Self-Generating World](https://proceedings.mlr.press/v267/kazdan25a.html)，ICML 2025
+19. []{#ref-19}**公开数据集** Hugging Face Open R1，[OpenR1-Math-220k](https://huggingface.co/datasets/open-r1/OpenR1-Math-220k)
+20. []{#ref-20}**公开数据集** Microsoft，[Orca AgentInstruct 1M](https://huggingface.co/datasets/microsoft/orca-agentinstruct-1M-v1)
+21. []{#ref-21}**公开数据集** SWE-bench，[SWE-smith Tasks](https://huggingface.co/datasets/SWE-bench/SWE-smith) 与 [SWE-smith Trajectories](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories)
+22. []{#ref-22}**工程实现** NVIDIA，[NeMo Gym Workplace Assistant](https://github.com/NVIDIA-NeMo/Gym/tree/af13b4390c717b296b66723fcd8bd22097eaf48f/resources_servers/workplace_assistant)，af13b43
 23. []{#ref-23}**研究论文** Pang 等，[ViSculpt: Visual-Centric Agentic Geometry Editing](https://arxiv.org/abs/2608.24169)
 24. []{#ref-24}**研究论文** Du 等，[BlenderLLM: Training Large Language Models for Computer-Aided Design with Self-improvement](https://arxiv.org/abs/2412.14203v1)
 25. []{#ref-25}**数据集** FreedomIntelligence，[BlendNet](https://huggingface.co/datasets/FreedomIntelligence/BlendNet)

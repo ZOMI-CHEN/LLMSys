@@ -178,6 +178,19 @@ $$
 
 ### 专业技能与 Agent 冷启动
 
+先让基础模型在固定预算内试做一批开发任务。任务分成选取、移动、恢复和交付四步，每一步都记录进入数与通过数。假设 100 次尝试中只有 60 次选对茶几，其中 54 次位移正确，那么端到端通过这两步的比例是 54%，而选对后的位移成功率是 90%。直接按最终失败数补平移脚本，会把上游选错对象的 40 次也算到坐标变换上。
+
+|子能力|首批数据从哪里来|独立验收与补数方向|
+|---|---|---|
+|API 调用|版本化文档、最小可执行脚本|检查异常类型，补接口迁移示范|
+|对象选择|设计师标明同名对象和层级|比对对象 ID，补遮挡和同名干扰|
+|空间变换|程序产生平移、旋转与父级变换|量世界坐标误差，补坐标转换|
+|几何与材质|工程部件、修改器和贴图|检查拓扑、尺寸、材质依赖|
+|异常恢复|教师重放失败并修复|比较修复前后状态，保留触发观察|
+|交付|专家演示打包、重载和继续编辑|在干净目录复测，补外部依赖缺失案例|
+
+每个能力桶至少同时报告独立资产数、首次成功率和每条合格轨迹的成本。按源资产聚合后再比较新旧策略，避免一个高频客厅反复出现，掩盖其余布局上的失败。
+
 有了成品，专家可以只示范难以从终态反推的决策，例如两个同名对象中该编辑哪一个。程序保存原场景、扰动目标对象，教师在副本上尝试恢复。筛选时单列“首次成功”和“发现错误后恢复”两个桶。后者要保留触发修正的观察，例如桌子朝相反方向移动后，模型检查父对象旋转，再改用世界坐标。
 
 在独立同分布的二元奖励下，每组 $G$ 条轨迹全错的概率为 $(1-p)^G$，同时出现两种奖励的概率为 $1-p^G-(1-p)^G$。取 $G=16$，可读出 @fig-rl-lab 中独立采样曲线的几个工作点。
@@ -246,19 +259,26 @@ policy_version = ["v3","v3"]
 
 ~~~json
 {
+"task_id": "placement-001",
   "task": "按参考图恢复茶几的位置",
-  "environment": {"software": "Blender 4.3", "scene": "room_01.blend", "seed": 42},
+  "environment": {"software": "Blender 4.3.2", "scene": "room.blend", "seed": 42},
+  "asset_hash": "sha256:<资产摘要>",
+  "camera_config": {"type": "ORTHO", "scale_m": 3.1, "resolution": [720, 470]},
+  "policy_version": "student-07",
   "visible": ["initial.png", "reference.png"],
   "actions": ["inspect", "translate"],
   "trajectory": [
-    {"action": "inspect", "object": "table", "xyz": [1.8, 0.5, 0]},
-    {"action": "translate", "object": "table", "delta": [-0.8, 0, 0], "view": "after.png"}
+    {"t_ms": 0, "action": "inspect", "object": "Coffee table", "xyz": [0.8, 0, 0.006]},
+    {"t_ms": 820, "action": "translate", "delta": [-0.8, 0, 0], "view": "after.png"}
   ],
-  "audit": {"verifier": "placement-v1", "error_m": 0, "other_edits": false}
+  "termination_reason": "submitted",
+  "audit": {"verifier_version": "placement-v1", "error_m": 0,
+            "reward_components": {"position": 1, "preservation": 1}}
 }
+
 ~~~
 
-采样器只把截至当前的可见历史交给模型。归档时再关联资产摘要、相机、策略版本和验收日志。若把末尾的审计字段拼回初始提示，就泄露了未来反馈。
+摘要占位符和时间戳用于示意。外部验收服务按任务 ID 保存目标工程与阈值，执行环境仅挂载初始副本。采样器只把截至当前的可见历史交给模型。归档时再关联资产摘要、相机、策略版本和验收日志。若把末尾的审计字段拼回初始提示，就泄露了未来反馈。
 
 |用途|训练器或评测器读取的内容|
 |---|---|
@@ -274,6 +294,8 @@ policy_version = ["v3","v3"]
 对同一任务，若每条轨迹以概率 $p$ 独立通过二值验证，$G$ 条候选中成功数 $K\sim\mathrm{Binomial}(G,p)$。全对与全错互斥，故 $P(0<K<G)=1-p^G-(1-p)^G$。当 $p=0.5,G=8$ 时两端各占 0.39%，中间占 99.22%。仅依赖组内相对奖励时，常数奖励组无法产生这一项的相对优势。DAPO [[8]](#ref-8) 的动态采样会筛掉组内准确率为 0 或 1 的组，并继续采样补足更新批次。
 
 @fig-rl-lab 对照小组和大组的曲线。对 $Q$ 个任务，轨迹数为 $QG$，逻辑输入量为 $QGL_{\rm prompt}$，生成量为 $QGL_{\rm out}$。假设 10,000 个任务、每题 16 条、提示长 1,024、生成长 4,096，得到 160,000 条轨迹和 655,360,000 个生成 token。按假设的集群聚合速率 10,000 token/s，仅生成需 18.20 小时。共享前缀可减少物理 prefill，环境、验证和更新仍要另计。
+
+将单次成功率调到 0.1%，图会放大到 0–1% 区间。设共享同一结果的组占 $q$，其余组独立，混合组概率为 $(1-q)[1-p^G-(1-p)^G]$。获得一万个混合组的期望轨迹数等于 $10000G$ 除以这个概率。把共享比例调到 100%，增加采样量也无法得到混合组。实验用集群实测或假设的总速率换算墙钟时间，再乘 GPU 数计算设备时间。
 
 ::: {#fig-rl-lab .training-data-experiment}
 
@@ -613,43 +635,43 @@ processed_tokens, supervised_tokens = 7, 4
 
 ## 参考与引用
 
-1. []{#ref-1}**技术报告** Penedo 等，[**The FineWeb Datasets**](https://arxiv.org/abs/2406.17557)，2024
-2. []{#ref-2}**原始论文** Li 等，[**DataComp-LM: In Search of the Next Generation of Training Sets for Language Models**](https://arxiv.org/abs/2406.11794)，2024
-3. []{#ref-3}**技术报告** Qwen Team，[**Qwen3.5-Omni Technical Report**](https://arxiv.org/abs/2604.15804)，2026
-4. []{#ref-4}**原始论文** Hoffmann 等，[**Training Compute-Optimal Large Language Models**](https://arxiv.org/abs/2203.15556)，2022
-5. []{#ref-5}**技术资料** Ai2，[**Olmo 3: Charting a Path Through the Model Flow**](https://allenai.org/blog/olmo3)，2025
-6. []{#ref-6}**原始论文** Singhal 等，[**Priming Base Models for Agentic Post-Training**](https://arxiv.org/abs/2610.22019)，2026
-7. []{#ref-7}**官方文档** Hugging Face，[**TRL SFT Trainer**](https://huggingface.co/docs/trl/sft_trainer)
-8. []{#ref-8}**原始论文** Yu 等，[**DAPO: An Open-Source LLM Reinforcement Learning System at Scale**](https://arxiv.org/abs/2503.14476)，2025
-9. []{#ref-9}**技术报告** Kimi Team，[**Kimi K2: Open Agentic Intelligence**](https://arxiv.org/abs/2507.20534)，2025
-10. []{#ref-10}**技术报告** GLM Team，[**GLM-5: from Vibe Coding to Agentic Engineering**](https://arxiv.org/abs/2602.15763)，2026
-11. []{#ref-11}**技术报告** DeepSeek-AI，[**DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning**](https://arxiv.org/html/2501.12948v1)，2025
-12. []{#ref-12}**技术报告** Yang 等，[**Qwen3 Technical Report**](https://arxiv.org/abs/2505.09388)，2025
-13. []{#ref-13}**技术报告** DeepSeek-AI，[**DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models**](https://arxiv.org/abs/2512.02556)，2025
-14. []{#ref-14}**原始论文** Xie 等，[**DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining**](https://arxiv.org/abs/2305.10429)，NeurIPS 2023
-15. []{#ref-15}**原始论文** Liu 等，[**RegMix: Data Mixture as Regression for Language Model Pre-training**](https://arxiv.org/abs/2407.01492)，2024
-16. []{#ref-16}**原始论文** Zhao 等，[**RegMix-D: Dynamic Data Mixing via Proxy Training Trajectories**](https://arxiv.org/abs/2606.18663)，2026
-17. []{#ref-17}**技术报告** Kimi Team，[**Kimi K2.5: Visual Agentic Intelligence**](https://arxiv.org/abs/2602.02276)，2026
-18. []{#ref-18}**官方源码** NVIDIA，[**Megatron Core · GPTDataset**](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.12.0/megatron/core/datasets/gpt_dataset.py)，core_v0.12.0
-19. []{#ref-19}**技术资料** NVIDIA，[**Cosmos 3: Omnimodal World Models for Physical AI**](https://research.nvidia.com/labs/cosmos-lab/cosmos3/)，2026
-20. []{#ref-20}**技术报告** Team Olmo 等，[**Olmo 3**](https://arxiv.org/abs/2512.13961)，2025
+1. []{#ref-1}**技术报告** Penedo 等，[The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale](https://arxiv.org/abs/2406.17557)，2024
+2. []{#ref-2}**原始论文** Li 等，[DataComp-LM: In search of the next generation of training sets for language models](https://arxiv.org/abs/2406.11794)，2024
+3. []{#ref-3}**技术报告** Qwen Team，[Qwen3.5-Omni Technical Report](https://arxiv.org/abs/2604.15804)，2026
+4. []{#ref-4}**原始论文** Hoffmann 等，[Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556)，2022
+5. []{#ref-5}**技术资料** Ai2，[Olmo 3: Charting a Path Through the Model Flow](https://allenai.org/blog/olmo3)，2025
+6. []{#ref-6}**原始论文** Singhal 等，[Priming Base Models for Agentic Post-Training: An Open Midtraining Recipe](https://arxiv.org/abs/2610.22019)，2026
+7. []{#ref-7}**官方文档** Hugging Face，[TRL SFT Trainer](https://huggingface.co/docs/trl/sft_trainer)
+8. []{#ref-8}**原始论文** Yu 等，[DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476)，2025
+9. []{#ref-9}**技术报告** Kimi Team，[Kimi K2: Open Agentic Intelligence](https://arxiv.org/abs/2507.20534)，2025
+10. []{#ref-10}**技术报告** GLM Team，[GLM-5: from Vibe Coding to Agentic Engineering](https://arxiv.org/abs/2602.15763)，2026
+11. []{#ref-11}**技术报告** DeepSeek-AI，[DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/html/2501.12948v1)，2025
+12. []{#ref-12}**技术报告** Yang 等，[Qwen3 Technical Report](https://arxiv.org/abs/2505.09388)，2025
+13. []{#ref-13}**技术报告** DeepSeek-AI，[DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556)，2025
+14. []{#ref-14}**原始论文** Xie 等，[DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining](https://arxiv.org/abs/2305.10429)，NeurIPS 2023
+15. []{#ref-15}**原始论文** Liu 等，[RegMix: Data Mixture as Regression for Language Model Pre-training](https://arxiv.org/abs/2407.01492)，2024
+16. []{#ref-16}**原始论文** Zhao 等，[RegMix-D: Dynamic Data Mixing via Proxy Training Trajectories](https://arxiv.org/abs/2606.18663)，2026
+17. []{#ref-17}**技术报告** Kimi Team，[Kimi K2.5: Visual Agentic Intelligence](https://arxiv.org/abs/2602.02276)，2026
+18. []{#ref-18}**官方源码** NVIDIA，[Megatron Core · GPTDataset](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.12.0/megatron/core/datasets/gpt_dataset.py)，core_v0.12.0
+19. []{#ref-19}**技术资料** NVIDIA，[Cosmos 3: Omnimodal World Models for Physical AI](https://research.nvidia.com/labs/cosmos-lab/cosmos3/)，2026
+20. []{#ref-20}**技术报告** Team Olmo 等，[Olmo 3](https://arxiv.org/abs/2512.13961)，2025
 
-21. []{#ref-21}**公开数据集** HuggingFaceFW，[**FineWeb**](https://huggingface.co/datasets/HuggingFaceFW/fineweb/tree/9bb295ddab0e05d785b879661af7260fed5140fc)，版本 `9bb295dd`
+21. []{#ref-21}**公开数据集** HuggingFaceFW，[FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb/tree/9bb295ddab0e05d785b879661af7260fed5140fc)，版本 `9bb295dd`
 
-22. []{#ref-22}**公开数据集** Ai2，[**Tülu 3 SFT Mixture**](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture/tree/b14afda60f1bbebe55d5d2fa1e4df5042f97f8be)，版本 `b14afda6`
+22. []{#ref-22}**公开数据集** Ai2，[Tülu 3 SFT Mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture/tree/b14afda60f1bbebe55d5d2fa1e4df5042f97f8be)，版本 `b14afda6`
 
-23. []{#ref-23}**公开数据集** OpenThoughts，[**OpenThoughts3-1.2M**](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M/tree/61bcf9d4eb38b30295efc2021227a63cc5bb34c8)，版本 `61bcf9d4`
+23. []{#ref-23}**公开数据集** OpenThoughts，[OpenThoughts3-1.2M](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M/tree/61bcf9d4eb38b30295efc2021227a63cc5bb34c8)，版本 `61bcf9d4`
 
-24. []{#ref-24}**公开数据集** BytedTsinghua-SIA，[**DAPO-Math-17k**](https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k/tree/65877096c24ffa7abc4e4fa5edb95cf3413a5674)，版本 `65877096`
+24. []{#ref-24}**公开数据集** BytedTsinghua-SIA，[DAPO-Math-17k](https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k/tree/65877096c24ffa7abc4e4fa5edb95cf3413a5674)，版本 `65877096`
 
-25. []{#ref-25}**公开数据集** SWE-Gym，[**SWE-Gym**](https://huggingface.co/datasets/SWE-Gym/SWE-Gym/tree/bb94ed9e39bbeb96a7fcbfb533b80f25a7fd59cb)，版本 `bb94ed9e`
+25. []{#ref-25}**公开数据集** SWE-Gym，[SWE-Gym](https://huggingface.co/datasets/SWE-Gym/SWE-Gym/tree/bb94ed9e39bbeb96a7fcbfb533b80f25a7fd59cb)，版本 `bb94ed9e`
 
-26. []{#ref-26}**公开数据集** SWE-Gym，[**OpenHands SFT Trajectories**](https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories/tree/4aaa5a4a4b5861f4799d2336908760c190ac3b17)，版本 `4aaa5a4a`
+26. []{#ref-26}**公开数据集** SWE-Gym，[OpenHands SFT Trajectories](https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories/tree/4aaa5a4a4b5861f4799d2336908760c190ac3b17)，版本 `4aaa5a4a`
 
-27. []{#ref-27}**公开数据集** OpenBMB，[**UltraFeedback**](https://huggingface.co/datasets/openbmb/UltraFeedback/tree/40b436560ca83a8dba36114c22ab3c66e43f6d5e)，版本 `40b43656`
+27. []{#ref-27}**公开数据集** OpenBMB，[UltraFeedback](https://huggingface.co/datasets/openbmb/UltraFeedback/tree/40b436560ca83a8dba36114c22ab3c66e43f6d5e)，版本 `40b43656`
 
-28. []{#ref-28}**公开数据集** Ai2，[**Dolmino Mix 1124**](https://huggingface.co/datasets/allenai/dolmino-mix-1124/tree/0712510b8ad35d5ee5995ed0109f32da75dbcf72)，版本 `0712510b`
+28. []{#ref-28}**公开数据集** Ai2，[Dolmino Mix 1124](https://huggingface.co/datasets/allenai/dolmino-mix-1124/tree/0712510b8ad35d5ee5995ed0109f32da75dbcf72)，版本 `0712510b`
 
-29. []{#ref-29}**模型与分词器** Ai2，[**Llama 3.1 Tülu 3 8B**](https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B/tree/666943798adbde0b1aff34626007e26986a3c107)，版本 `66694379`
+29. []{#ref-29}**模型与分词器** Ai2，[Llama 3.1 Tülu 3 8B](https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B/tree/666943798adbde0b1aff34626007e26986a3c107)，版本 `66694379`
 
-30. []{#ref-30}**机器人数据集** Berkeley，[**Berkeley Cable Routing**](https://www.tensorflow.org/datasets/catalog/berkeley_cable_routing)，Open X-Embodiment，0.1.0
+30. []{#ref-30}**机器人数据集** Berkeley，[Berkeley Cable Routing](https://www.tensorflow.org/datasets/catalog/berkeley_cable_routing)，Open X-Embodiment，0.1.0

@@ -195,3 +195,7 @@ LLMSys 的 Dense 与 MoE 参考模型用于按冻结规格做计算成本映射�
 - **项目规范** [LLMSys 贯穿参考模型技术规格](<../../../model-spec.md>) — 核对贯穿模型配置和任务成本估算的规格基础。
 
 ToT v2 Figure 1 以原图使用，许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
+## 应用操作案例
+
+[三条应用执行路径的源图](images/app-execution-paths.drawio)与[预览](images/app-execution-paths.png)。Codex 的界面观察、点击与输入见 [Codex for (almost) everything](https://openai.com/index/codex-for-almost-everything/)。

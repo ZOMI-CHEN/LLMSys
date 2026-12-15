@@ -376,31 +376,31 @@ $$
 
 以下研究覆盖预训练、后训练、推理预算和 Agent 任务的扩展规律。
 
-1. []{#ref-1}**数据集** Epoch AI，[**Data on AI Models**](https://epoch.ai/data/ai-models)，2026
-2. []{#ref-2}**原始论文** Kaplan 等，[**Scaling Laws for Neural Language Models**](https://arxiv.org/abs/2001.08361)，2020
-3. []{#ref-3}**原始论文** Li 等，[**Predictable Scale: Part I, Step Law — Optimal Hyperparameter Scaling Law in Large Language Model Pretraining**](https://arxiv.org/html/2503.04715v7)，2025
-4. []{#ref-4}**原始论文** Hoffmann 等，[**Training Compute-Optimal Large Language Models**](https://arxiv.org/html/2203.15556)，2022
-5. []{#ref-5}**原始论文** Clark 等，[**Unified Scaling Laws for Routed Language Models**](https://proceedings.mlr.press/v162/clark22a.html)，2022
-6. []{#ref-6}**原始论文** Aghajanyan 等，[**Scaling Laws for Generative Mixed-Modal Language Models**](https://proceedings.mlr.press/v202/aghajanyan23a.html)，2023
-7. []{#ref-7}**原始论文** Peebles 与 Xie，[**Scalable Diffusion Models with Transformers**](https://arxiv.org/abs/2212.09748)，2023
-8. []{#ref-8}**原始论文** Shukor 等，[**Scaling Laws for Optimal Data Mixtures**](https://arxiv.org/html/2507.09404v2)，2025
-9. []{#ref-9}**预印本** Khandelwal、Tarun 等，[**Scaling Laws for Multimodal Data Mixtures**](https://arxiv.org/html/2610.14423v3)，2026
-10. []{#ref-10}**原始论文** Wei 等，[**Emergent Abilities of Large Language Models**](https://arxiv.org/abs/2206.07682)，2022
-11. []{#ref-11}**原始论文** Schaeffer 等，[**Are Emergent Abilities of Large Language Models a Mirage?**](https://arxiv.org/abs/2304.15004)，2023
-12. []{#ref-12}**原始论文** Sardana 等，[**Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws**](https://proceedings.mlr.press/v235/sardana24a.html)，2024
-13. []{#ref-13}**官方技术资料** OpenAI，[**Learning to reason with LLMs**](https://openai.com/index/learning-to-reason-with-llms/)，2024
-14. []{#ref-14}**原始论文** Tan 等，[**Scaling Behaviors of LLM Reinforcement Learning Post-Training: An Empirical Study in Mathematical Reasoning**](https://aclanthology.org/2026.acl-long.1444/)，2026
-15. []{#ref-15}**原始论文** DeepSeek-AI，[**DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning**](https://arxiv.org/html/2501.12948)，2025
-16. []{#ref-16}**原始论文** Khatri、Madaan 等，[**The Art of Scaling Reinforcement Learning Compute for LLMs**](https://proceedings.iclr.cc/paper_files/paper/2026/hash/75ea88aca02640cca54c1231db8cacdd-Abstract-Conference.html)，2026
-17. []{#ref-17}**原始论文** Cheng 等，[**IsoCompute Playbook: Optimally Scaling Sampling Compute for LLM RL**](https://proceedings.mlr.press/v306/cheng26n.html)，2026
-18. []{#ref-18}**原始论文** Wei 等，[**Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**](https://arxiv.org/abs/2201.11903)，2022
-19. []{#ref-19}**原始论文** Snell 等，[**Scaling LLM Test-Time Compute Optimally Can Be More Effective than Scaling Model Parameters**](https://arxiv.org/html/2408.03314)，2025
-20. []{#ref-20}**原始论文** DeepSeek-AI，[**Inference-Time Scaling for Generalist Reward Modeling**](https://arxiv.org/abs/2504.02495)，2025
-21. []{#ref-21}**原始论文** Novikov 等，[**Inference-Time Scaling for Diffusion Models beyond Scaling Denoising Steps**](https://arxiv.org/abs/2501.09732)，2025
-22. []{#ref-22}**原始论文** Ramesh 与 Mardani，[**Test-Time Scaling of Diffusion Models via Noise Trajectory Search**](https://proceedings.neurips.cc/paper_files/paper/2025/hash/7e62167d35d1e830fd6afe5c899ed124-Abstract-Conference.html)，2025
-23. []{#ref-23}**原始论文** METR，[**Measuring AI Ability to Complete Long Software Tasks**](https://arxiv.org/html/2503.14499)，2025
-24. []{#ref-24}**官方研究报告** METR，[**AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure**](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)，2026
-25. []{#ref-25}**原始论文** Google Cloud AI Research，[**Deep Researcher with Test-Time Diffusion**](https://arxiv.org/html/2507.16075)，2025
-26. []{#ref-26}**官方技术资料** Anthropic，[**How we built our multi-agent research system**](https://www.anthropic.com/engineering/multi-agent-research-system)，2025
-27. []{#ref-27}**原始论文** Google Research，[**TUMIX: Multi-Agent Test-time Scaling with Tool-Use Mixture**](https://arxiv.org/html/2510.01279)，2025
-28. []{#ref-28}**原始论文** Kim 等，[**Towards a Science of Scaling Agent Systems**](https://arxiv.org/html/2512.08296v1)，2025
+1. []{#ref-1}**数据集** Epoch AI，[Data on AI models](https://epoch.ai/data/ai-models)，2026
+2. []{#ref-2}**原始论文** Kaplan 等，[Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361)，2020
+3. []{#ref-3}**原始论文** Li 等，[Predictable Scale: Part I, Step Law -- Optimal Hyperparameter Scaling Law in Large Language Model Pretraining](https://arxiv.org/html/2503.04715v7)，2025
+4. []{#ref-4}**原始论文** Hoffmann 等，[Training Compute-Optimal Large Language Models](https://arxiv.org/html/2203.15556)，2022
+5. []{#ref-5}**原始论文** Clark 等，[Unified Scaling Laws for Routed Language Models](https://proceedings.mlr.press/v162/clark22a.html)，2022
+6. []{#ref-6}**原始论文** Aghajanyan 等，[Scaling Laws for Generative Mixed-Modal Language Models](https://proceedings.mlr.press/v202/aghajanyan23a.html)，2023
+7. []{#ref-7}**原始论文** Peebles 与 Xie，[Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748)，2023
+8. []{#ref-8}**原始论文** Shukor 等，[Scaling Laws for Optimal Data Mixtures](https://arxiv.org/html/2507.09404v2)，2025
+9. []{#ref-9}**预印本** Khandelwal、Tarun 等，[Scaling Laws for Multimodal Data Mixtures](https://arxiv.org/html/2610.14423v3)，2026
+10. []{#ref-10}**原始论文** Wei 等，[Emergent Abilities of Large Language Models](https://arxiv.org/abs/2206.07682)，2022
+11. []{#ref-11}**原始论文** Schaeffer 等，[Are Emergent Abilities of Large Language Models a Mirage?](https://arxiv.org/abs/2304.15004)，2023
+12. []{#ref-12}**原始论文** Sardana 等，[Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws](https://proceedings.mlr.press/v235/sardana24a.html)，2024
+13. []{#ref-13}**官方技术资料** OpenAI，[Learning to reason with LLMs](https://openai.com/index/learning-to-reason-with-llms/)，2024
+14. []{#ref-14}**原始论文** Tan 等，[Scaling Behaviors of LLM Reinforcement Learning Post-Training: An Empirical Study in Mathematical Reasoning](https://aclanthology.org/2026.acl-long.1444/)，2026
+15. []{#ref-15}**原始论文** DeepSeek-AI，[DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/html/2501.12948)，2025
+16. []{#ref-16}**原始论文** Khatri、Madaan 等，[The Art of Scaling Reinforcement Learning Compute for LLMs](https://proceedings.iclr.cc/paper_files/paper/2026/hash/75ea88aca02640cca54c1231db8cacdd-Abstract-Conference.html)，2026
+17. []{#ref-17}**原始论文** Cheng 等，[IsoCompute Playbook: Optimally Scaling Sampling Compute for LLM RL](https://proceedings.mlr.press/v306/cheng26n.html)，2026
+18. []{#ref-18}**原始论文** Wei 等，[Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903)，2022
+19. []{#ref-19}**原始论文** Snell 等，[Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/html/2408.03314)，2025
+20. []{#ref-20}**原始论文** DeepSeek-AI，[Inference-Time Scaling for Generalist Reward Modeling](https://arxiv.org/abs/2504.02495)，2025
+21. []{#ref-21}**原始论文** Novikov 等，[Inference-Time Scaling for Diffusion Models beyond Scaling Denoising Steps](https://arxiv.org/abs/2501.09732)，2025
+22. []{#ref-22}**原始论文** Ramesh 与 Mardani，[Test-Time Scaling of Diffusion Models via Noise Trajectory Search](https://proceedings.neurips.cc/paper_files/paper/2025/hash/7e62167d35d1e830fd6afe5c899ed124-Abstract-Conference.html)，2025
+23. []{#ref-23}**原始论文** METR，[Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/html/2503.14499)，2025
+24. []{#ref-24}**官方研究报告** METR，[AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)，2026
+25. []{#ref-25}**原始论文** Google Cloud AI Research，[Deep Researcher with Test-Time Diffusion](https://arxiv.org/html/2507.16075)，2025
+26. []{#ref-26}**官方技术资料** Anthropic，[How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)，2025
+27. []{#ref-27}**原始论文** Google Research，[TUMIX: Multi-Agent Test-Time Scaling with Tool-Use Mixture](https://arxiv.org/html/2510.01279)，2025
+28. []{#ref-28}**原始论文** Kim 等，[Towards a Science of Scaling Agent Systems](https://arxiv.org/html/2512.08296v1)，2025

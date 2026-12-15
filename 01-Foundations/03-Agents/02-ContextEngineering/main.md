@@ -31,6 +31,8 @@ Lewis 等人的 RAG [[1]](#ref-1) 将生成模型的参数记忆和外部文档�
 
 OpenAI Agents SDK 的证据审查示例 [[2]](#ref-2) 用 Sandbox Agent 的 `Compaction()` 管理会话长度，并演示如何通过 `OpenAIResponsesCompactionSession.run_compaction({"force": True})` 在应用选定的阶段边界触发压缩。示例要求保留后续审查需要的批次、引用、未决问题和交付物路径。强制压缩的示例函数只返回压缩前后的会话条目数，审查结论则另写成带引用的备忘录。
 
+改图也需要同时装配几种状态。在[出图案例](../03-AgentApplications/section.html#绘图案例从失败观测到交付)中，最新预览定位失败箭头，确定版本的 `.drawio` 源稿给出边的 ID 和端点，正文规定失败观测应进入模型的下一轮决策。修订这一条边时，将三者连同产物版本号放进工作集即可。如果预览来自旧版，先按当前源稿重新导出，避免把旧截图里的节点位置当作当前状态。
+
 映射到规格核验时，@fig-agent-workspace 四个分区各自拥有不同的生命周期。任务状态记录“做到了哪一步”，证据清单记录“事实从哪里来”，长期记忆记录“今后可能复用什么”，交付物保存“已经对用户给出的结果”。下面的 `workspace/` 是 LLMSys 的应用层教学设计。应用需要显式写入 `task_state.json`，并自行约定如何从检查点恢复。SDK 的会话压缩只负责缩短后续推理所需的上下文。
 
 ![LLMSys 证据核验工作空间。根据 OpenAI Cookbook 的实现抽象，保留 Evidence、Task State、Memory 与 Artifacts 的独立角色。](images/agent-workspace.png){#fig-agent-workspace width="75%"}
@@ -547,22 +549,22 @@ $$
 
 ## 参考与引用
 
-1. []{#ref-1}**原始论文** Lewis 等，[**Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks**](https://arxiv.org/abs/2005.11401)，NeurIPS 2020，arXiv:2005.11401
-2. []{#ref-2}**工程示例** Pasfield 与 Okcular，[**Building Reliable Agents with Memory and Compaction**](https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction)，OpenAI Cookbook，2026
-3. []{#ref-3}**综述** Robertson 与 Zaragoza，[**The Probabilistic Relevance Framework: BM25 and Beyond**](https://doi.org/10.1561/1500000019)，2009
-4. []{#ref-4}**原始论文** Cormack、Clarke 与 Büttcher，[**Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods**](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)，SIGIR 2009
-5. []{#ref-5}**工程文章** Anthropic，[**Introducing Contextual Retrieval**](https://www.anthropic.com/research/contextual-retrieval)，2024
-6. []{#ref-6}**官方文档** Anthropic，[**Claude Code Tools Reference**](https://code.claude.com/docs/en/tools-reference)
-7. []{#ref-7}**官方文档** Microsoft，[**GraphRAG Indexing Architecture and Dataflow**](https://microsoft.github.io/graphrag/index/architecture/)
-8. []{#ref-8}**原始论文** Faysse 等，[**ColPali: Efficient Document Retrieval with Vision Language Models**](https://arxiv.org/html/2407.01449v6)，2024，arXiv:2407.01449v6
-9. []{#ref-9}**工程文章** Anthropic，[**Effective context engineering for AI agents**](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)，2025
-10. []{#ref-10}**技术报告** Hong、Troynikov 与 Huber，[**Context Rot: How Increasing Input Tokens Impacts LLM Performance**](https://www.trychroma.com/research/context-rot)，Chroma，2025
-11. []{#ref-11}**原始论文** Packer 等，[**MemGPT: Towards LLMs as Operating Systems**](https://arxiv.org/html/2310.08560v2)，arXiv:2310.08560v2
-12. []{#ref-12}**工程示例** Anthropic，[**Context engineering: memory, compaction, and tool clearing**](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools)
-13. []{#ref-13}**接口文档** Anthropic，[**Context Editing**](https://platform.claude.com/docs/en/build-with-claude/context-editing)
-14. []{#ref-14}**官方文档** Claude Code，[**How Claude remembers your project**](https://code.claude.com/docs/en/memory)
-15. []{#ref-15}**工程文章** Anthropic，[**The Components of Agent Memory**](https://www.anthropic.com/research/components-of-agent-memory)，2026
-16. []{#ref-16}**原始论文** Rasmussen 等，[**Zep: A Temporal Knowledge Graph Architecture for Agent Memory**](https://arxiv.org/html/2501.13956)，2025，arXiv:2501.13956
-17. []{#ref-17}**原始论文** Ruan 等，[**Brain-inspired spatial intelligence for embodied agents**](https://www.nature.com/articles/s41467-026-74358-5)，Nature Communications 17, 8061，2026
-18. []{#ref-18}**项目规范** LLMSys，[**LLMSys 贯穿参考模型技术规格**](../../../model-spec.md)，配置版本 1.2
-19. []{#ref-19}**原始论文** Di Wu 等，[**LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory**](https://arxiv.org/abs/2410.10813)，arXiv:2410.10813
+1. []{#ref-1}**原始论文** Lewis 等，[Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)，NeurIPS 2020，arXiv:2005.11401
+2. []{#ref-2}**工程示例** Pasfield 与 Okcular，[Building Reliable Agents with Memory and Compaction](https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction)，OpenAI Cookbook，2026
+3. []{#ref-3}**综述** Robertson 与 Zaragoza，[The Probabilistic Relevance Framework: BM25 and Beyond](https://doi.org/10.1561/1500000019)，2009
+4. []{#ref-4}**原始论文** Cormack、Clarke 与 Büttcher，[Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)，SIGIR 2009
+5. []{#ref-5}**工程文章** Anthropic，[Introducing Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)，2024
+6. []{#ref-6}**官方文档** Anthropic，[Claude Code Tools Reference](https://code.claude.com/docs/en/tools-reference)
+7. []{#ref-7}**官方文档** Microsoft，[GraphRAG Indexing Architecture and Dataflow](https://microsoft.github.io/graphrag/index/architecture/)
+8. []{#ref-8}**原始论文** Faysse 等，[ColPali: Efficient Document Retrieval with Vision Language Models](https://arxiv.org/html/2407.01449v6)，2024，arXiv:2407.01449v6
+9. []{#ref-9}**工程文章** Anthropic，[Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)，2025
+10. []{#ref-10}**技术报告** Hong、Troynikov 与 Huber，[Context Rot: How Increasing Input Tokens Impacts LLM Performance](https://www.trychroma.com/research/context-rot)，Chroma，2025
+11. []{#ref-11}**原始论文** Packer 等，[MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/html/2310.08560v2)，arXiv:2310.08560v2
+12. []{#ref-12}**工程示例** Anthropic，[Context engineering: memory, compaction, and tool clearing](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools)
+13. []{#ref-13}**接口文档** Anthropic，[Context Editing](https://platform.claude.com/docs/en/build-with-claude/context-editing)
+14. []{#ref-14}**官方文档** Claude Code，[How Claude remembers your project](https://code.claude.com/docs/en/memory)
+15. []{#ref-15}**工程文章** Anthropic，[The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)，2026
+16. []{#ref-16}**原始论文** Rasmussen 等，[Zep: A Temporal Knowledge Graph Architecture for Agent Memory](https://arxiv.org/html/2501.13956)，2025，arXiv:2501.13956
+17. []{#ref-17}**原始论文** Ruan 等，[Brain-inspired spatial intelligence for embodied agents](https://www.nature.com/articles/s41467-026-74358-5)，Nature Communications 17, 8061，2026
+18. []{#ref-18}**项目规范** LLMSys，[LLMSys 贯穿参考模型技术规格](../../../model-spec.md)，配置版本 1.2
+19. []{#ref-19}**原始论文** Di Wu 等，[LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory](https://arxiv.org/abs/2410.10813)，arXiv:2410.10813

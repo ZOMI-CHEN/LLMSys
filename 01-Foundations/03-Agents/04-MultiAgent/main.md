@@ -97,6 +97,8 @@ while graph.has_pending_work():
 
 ![同构模型角色分工与异构模型、工具的协作](images/heterogeneous-model-pool.png){#fig-hetero}
 
+在[出图案例](../03-AgentApplications/section.html#绘图案例从失败观测到交付)中，若需要独立验收，可以让绘图 Agent 交付同一版本的源图和预览，验收 Agent 根据正文核对节点、箭头和缺失分支，并返回边 ID、期望目标和实际目标。像只改一条回边的小任务，同一个 Agent 用规则检查并重新预览即可。涉及多张依赖图时，应把分工收益与版本交接、重复读取和等待的开销一起比较。
+
 ### 能力感知与任务路由
 
 先按数据访问权限、模态、容量和剩余预算筛选可行集合，再在其中按 $s_{ij}=q_{ij}-\lambda_c c_{ij}-\lambda_t t_{ij}-\lambda_r r_{ij}$ 排序。这里 $q,c,t,r$ 分别是任务 $i$ 在执行者 $j$ 上的预期质量、成本、含排队的延迟及风险，需归一到可比较的尺度。规则匹配适合硬约束，向量检索可从庞大能力目录召回候选，评分或模型判断再做选择。若慢速视觉模型是下一项任务唯一可用的执行者，把眼前的纯文本任务也派给它，即使局部得分最高也会延长整条路径。
@@ -510,37 +512,37 @@ MAST [[34]](#ref-34) 从系统规格、Agent 间不一致、验证与终止三�
 
 ## 参考与引用
 
-1. []{#ref-1}**工程文章** Anthropic，[**How we built our multi-agent research system**](https://www.anthropic.com/research/multi-agent-research-system)，2025
-2. []{#ref-2}**官方文档** OpenAI，[**Codex Subagents**](https://developers.openai.com/codex/subagents)
-3. []{#ref-3}**官方文档** Anthropic，[**Claude Code Agent Teams**](https://code.claude.com/docs/en/agent-teams)
-4. []{#ref-4}**开源文档** ByteDance，[**DeerFlow Architecture**](https://github.com/bytedance/deer-flow/blob/main/docs/ARCHITECTURE.md)
-5. []{#ref-5}**架构文档** Google Cloud，[**Multi-agent AI System**](https://docs.cloud.google.com/architecture/multiagent-ai-system)
-6. []{#ref-6}**架构文档** Google Cloud，[**Choose a Design Pattern for Your Agentic AI System**](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system)
-7. []{#ref-7}**原始论文** Qingyun Wu 等，[**AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation**](https://arxiv.org/abs/2308.08155)，arXiv:2308.08155
-8. []{#ref-8}**原始论文** Sirui Hong 等，[**MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework**](https://arxiv.org/abs/2308.00352)，arXiv:2308.00352
-9. []{#ref-9}**官方文档** OpenAI，[**Handoffs**](https://openai.github.io/openai-agents-python/handoffs/)
-10. []{#ref-10}**原始论文** Xuezhi Wang 等，[**Self-Consistency Improves Chain of Thought Reasoning in Language Models**](https://arxiv.org/abs/2203.11171)，ICLR 2023，arXiv:2203.11171
-11. []{#ref-11}**原始论文** Andries Petrus Smit 等，[**Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs**](https://proceedings.mlr.press/v235/smit24a.html)，ICML 2024
-12. []{#ref-12}**原始论文** Yilun Du 等，[**Improving Factuality and Reasoning in Language Models through Multiagent Debate**](https://arxiv.org/html/2305.14325v1#S2.F2)，arXiv:2305.14325v1
-13. []{#ref-13}**原始论文** Junlin Wang 等，[**Mixture-of-Agents Enhances Large Language Model Capabilities**](https://arxiv.org/html/2406.04692v1#S1.F2)，arXiv:2406.04692v1
-14. []{#ref-14}**原始论文** Zijun Liu 等，[**A Dynamic LLM-Powered Agent Network for Task-Oriented Agent Collaboration**](https://arxiv.org/html/2310.02170v2#S3)，arXiv:2310.02170v2
-15. []{#ref-15}**技术报告** Adam Fourney 等，[**Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks**](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5)，2024
-16. []{#ref-16}**协议规范** Model Context Protocol，[**Architecture**](https://modelcontextprotocol.io/specification/2025-06-18/architecture)，2025-06-18 版
-17. []{#ref-17}**协议规范** Model Context Protocol，[**Tools**](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)，2025-06-18 版
-18. []{#ref-18}**协议规范** Model Context Protocol，[**Lifecycle**](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)，2025-06-18 版
-19. []{#ref-19}**协议规范** Model Context Protocol，[**Transports**](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)，2025-06-18 版
-20. []{#ref-20}**协议规范** Model Context Protocol，[**Authorization**](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)，2025-06-18 版
-21. []{#ref-21}**协议文档** A2A Project，[**Life of a Task**](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/)，v0.3.0
-22. []{#ref-22}**协议规范** A2A Project，[**Agent2Agent Protocol Specification**](https://a2a-protocol.org/v0.3.0/specification/)，v0.3.0
-23. []{#ref-23}**协议规范** Model Context Protocol，[**Changelog**](https://modelcontextprotocol.io/specification/2026-07-28/changelog)，2026-07-28 版
-24. []{#ref-24}**协议文档** A2A Project，[**What's New in A2A v1.0**](https://a2a-protocol.org/v1.0.1/whats-new-v1/)，文档 v1.0.1
-25. []{#ref-25}**工程示例** Google，[**Build a Multi-Agent Creative Studio with Google's Agent Stack**](https://codelabs.developers.google.com/ai-creative-studio-adk-a2a)
-26. []{#ref-26}**原始论文** Jiaru Zou 等，[**Latent Collaboration in Multi-Agent Systems**](https://arxiv.org/html/2511.20639v4#S2.F3)，arXiv:2511.20639v4
-27. []{#ref-27}**原始论文** Hancheng Ye 等，[**KVCOMM: Online Cross-context KV-cache Communication for Efficient LLM-based Multi-agent Systems**](https://arxiv.org/abs/2510.12872v2)，arXiv:2510.12872v2
-28. []{#ref-28}**开源项目** FastMAS，[**KVCOMM**](https://github.com/FastMAS/KVCOMM)
-29. []{#ref-29}**原始论文** Mingchen Zhuge 等，[**Language Agents as Optimizable Graphs**](https://arxiv.org/abs/2402.16823)，arXiv:2402.16823
-30. []{#ref-30}**原始论文** Guibin Zhang 等，[**Cut the Crap: An Economical Communication Pipeline for LLM-based Multi-Agent Systems**](https://arxiv.org/html/2410.02506)，arXiv:2410.02506
-31. []{#ref-31}**原始论文** Guibin Zhang 等，[**G-Designer: Architecting Multi-agent Communication Topologies via Graph Neural Networks**](https://arxiv.org/html/2410.11782v3#S3.F3)，arXiv:2410.11782v3
-32. []{#ref-32}**原始论文** Guibin Zhang 等，[**Multi-agent Architecture Search via Agentic Supernet**](https://arxiv.org/html/2502.04180)，arXiv:2502.04180
-33. []{#ref-33}**原始论文** Yubin Kim 等，[**Towards a Science of Scaling Agent Systems**](https://arxiv.org/html/2512.08296v3)，arXiv:2512.08296v3
-34. []{#ref-34}**原始论文** Mert Cemri 等，[**Why Do Multi-Agent LLM Systems Fail?**](https://arxiv.org/html/2503.13657v3#A14)，arXiv:2503.13657v3
+1. []{#ref-1}**工程文章** Anthropic，[How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system)，2025
+2. []{#ref-2}**官方文档** OpenAI，[Codex Subagents](https://developers.openai.com/codex/subagents)
+3. []{#ref-3}**官方文档** Anthropic，[Claude Code Agent Teams](https://code.claude.com/docs/en/agent-teams)
+4. []{#ref-4}**开源文档** ByteDance，[DeerFlow Architecture](https://github.com/bytedance/deer-flow/blob/main/docs/ARCHITECTURE.md)
+5. []{#ref-5}**架构文档** Google Cloud，[Multi-agent AI System](https://docs.cloud.google.com/architecture/multiagent-ai-system)
+6. []{#ref-6}**架构文档** Google Cloud，[Choose a Design Pattern for Your Agentic AI System](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system)
+7. []{#ref-7}**原始论文** Qingyun Wu 等，[AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)，arXiv:2308.08155
+8. []{#ref-8}**原始论文** Sirui Hong 等，[MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework](https://arxiv.org/abs/2308.00352)，arXiv:2308.00352
+9. []{#ref-9}**官方文档** OpenAI，[Handoffs](https://openai.github.io/openai-agents-python/handoffs/)
+10. []{#ref-10}**原始论文** Xuezhi Wang 等，[Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171)，ICLR 2023，arXiv:2203.11171
+11. []{#ref-11}**原始论文** Andries Petrus Smit 等，[Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs](https://proceedings.mlr.press/v235/smit24a.html)，ICML 2024
+12. []{#ref-12}**原始论文** Yilun Du 等，[Improving Factuality and Reasoning in Language Models through Multiagent Debate](https://arxiv.org/html/2305.14325v1#S2.F2)，arXiv:2305.14325v1
+13. []{#ref-13}**原始论文** Junlin Wang 等，[Mixture-of-Agents Enhances Large Language Model Capabilities](https://arxiv.org/html/2406.04692v1#S1.F2)，arXiv:2406.04692v1
+14. []{#ref-14}**原始论文** Zijun Liu 等，[A Dynamic LLM-Powered Agent Network for Task-Oriented Agent Collaboration](https://arxiv.org/html/2310.02170v2#S3)，arXiv:2310.02170v2
+15. []{#ref-15}**技术报告** Adam Fourney 等，[Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks](https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=5)，2024
+16. []{#ref-16}**协议规范** Model Context Protocol，[Architecture](https://modelcontextprotocol.io/specification/2025-06-18/architecture)，2025-06-18 版
+17. []{#ref-17}**协议规范** Model Context Protocol，[Tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)，2025-06-18 版
+18. []{#ref-18}**协议规范** Model Context Protocol，[Lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)，2025-06-18 版
+19. []{#ref-19}**协议规范** Model Context Protocol，[Transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)，2025-06-18 版
+20. []{#ref-20}**协议规范** Model Context Protocol，[Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)，2025-06-18 版
+21. []{#ref-21}**协议文档** A2A Project，[Life of a Task](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/)，v0.3.0
+22. []{#ref-22}**协议规范** A2A Project，[Agent2Agent Protocol Specification](https://a2a-protocol.org/v0.3.0/specification/)，v0.3.0
+23. []{#ref-23}**协议规范** Model Context Protocol，[Changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)，2026-07-28 版
+24. []{#ref-24}**协议文档** A2A Project，[What's New in A2A v1.0](https://a2a-protocol.org/v1.0.1/whats-new-v1/)，文档 v1.0.1
+25. []{#ref-25}**工程示例** Google，[Build a Multi-Agent Creative Studio with Google's Agent Stack](https://codelabs.developers.google.com/ai-creative-studio-adk-a2a)
+26. []{#ref-26}**原始论文** Jiaru Zou 等，[Latent Collaboration in Multi-Agent Systems](https://arxiv.org/html/2511.20639v4#S2.F3)，arXiv:2511.20639v4
+27. []{#ref-27}**原始论文** Hancheng Ye 等，[KVCOMM: Online Cross-context KV-cache Communication for Efficient LLM-based Multi-agent Systems](https://arxiv.org/abs/2510.12872v2)，arXiv:2510.12872v2
+28. []{#ref-28}**开源项目** FastMAS，[KVCOMM](https://github.com/FastMAS/KVCOMM)
+29. []{#ref-29}**原始论文** Mingchen Zhuge 等，[Language Agents as Optimizable Graphs](https://arxiv.org/abs/2402.16823)，arXiv:2402.16823
+30. []{#ref-30}**原始论文** Guibin Zhang 等，[Cut the Crap: An Economical Communication Pipeline for LLM-based Multi-Agent Systems](https://arxiv.org/html/2410.02506)，arXiv:2410.02506
+31. []{#ref-31}**原始论文** Guibin Zhang 等，[G-Designer: Architecting Multi-agent Communication Topologies via Graph Neural Networks](https://arxiv.org/html/2410.11782v3#S3.F3)，arXiv:2410.11782v3
+32. []{#ref-32}**原始论文** Guibin Zhang 等，[Multi-agent Architecture Search via Agentic Supernet](https://arxiv.org/html/2502.04180)，arXiv:2502.04180
+33. []{#ref-33}**原始论文** Yubin Kim 等，[Towards a Science of Scaling Agent Systems](https://arxiv.org/html/2512.08296v3)，arXiv:2512.08296v3
+34. []{#ref-34}**原始论文** Mert Cemri 等，[Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/html/2503.13657v3#A14)，arXiv:2503.13657v3

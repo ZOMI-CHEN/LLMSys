@@ -287,6 +287,8 @@ RSIFlow [[20]](#ref-20) 从任务轨迹诊断瓶颈，据此选取面向组件�
 
 Self-Improvement Memory [[21]](#ref-21) 的接收方也是优化器。其条目围绕反复出现的 Harness 问题保存理由、预期、结果和评价条件。更换数据集或策略模型时，旧 Harness 告诉优化器当前做了什么，记忆还告诉它为何这样做以及此前哪些变体失败过。论文的十次代码源运行配对延续中，加入记忆相对只继承 Harness 的末轮分数平均高 2.36 点。
 
+在[出图案例](../03-AgentApplications/section.html#绘图案例从失败观测到交付)中，把一条失败回边接到下一轮决策属于本次任务修订。把重复错接的形式写进验收规则，再用从未见过的图比较错接漏检率和返工次数，才检验了规则能否跨任务复用。进一步允许系统更新产生验收规则的方法，并从相同起点、在相同预算及留出新图上比较下一轮产生有效规则的效率，才是在检验改进机制本身。
+
 例如，任务记忆可以保存某次检索用到的证据。改进记忆则记录为什么某种裁剪策略在长任务中不可靠，以及下一次修改该用什么任务验证。下面是教学记录，字段为本文示例。
 
 ~~~yaml
@@ -508,32 +510,32 @@ $2P_{\rm active}$ 是每 token 的参数乘加代理。全书贯穿模型的激�
 
 ## 参考与引用
 
-1. []{#ref-1}**原始论文** Aman Madaan 等，[**Self-Refine: Iterative Refinement with Self-Feedback**](https://arxiv.org/abs/2303.17651)，NeurIPS 2023，arXiv:2303.17651
-2. []{#ref-2}**原始论文** Noah Shinn 等，[**Reflexion: Language Agents with Verbal Reinforcement Learning**](https://arxiv.org/abs/2303.11366)，NeurIPS 2023，arXiv:2303.11366
-3. []{#ref-3}**原始论文** Weizhe Yuan 等，[**Self-Rewarding Language Models**](https://arxiv.org/abs/2401.10020)，ICML 2024，arXiv:2401.10020
-4. []{#ref-4}**原始论文** Jenny Zhang 等，[**Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents**](https://arxiv.org/html/2505.22954v3)，arXiv:2505.22954v3
-5. []{#ref-5}**原始论文** Mert Yuksekgonul 等，[**TextGrad: Automatic "Differentiation" via Text**](https://arxiv.org/abs/2406.07496v1)，arXiv:2406.07496v1
-6. []{#ref-6}**原始论文** Lakshya A. Agrawal 等，[**GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning**](https://arxiv.org/html/2507.19457v2)，arXiv:2507.19457v2
-7. []{#ref-7}**开源项目** GEPA 项目，[**GEPA Artifact**](https://github.com/gepa-ai/gepa-artifact)
-8. []{#ref-8}**原始论文** Bernardino Romera-Paredes 等，[**Mathematical discoveries from program search with large language models**](https://www.nature.com/articles/s41586-023-06924-6)，Nature 2024
-9. []{#ref-9}**工程文章** Google DeepMind，[**AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms**](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)，2025
-10. []{#ref-10}**技术报告** Alexander Novikov 等，[**AlphaEvolve: A coding agent for scientific and algorithmic discovery**](https://arxiv.org/html/2506.13131)，arXiv:2506.13131
-11. []{#ref-11}**原始论文** Tong Zheng 等，[**Dream-RSI: Recursive Self-Improvement through Evolving Worlds**](https://arxiv.org/html/2609.14858v2)，arXiv:2609.14858v2
-12. []{#ref-12}**原始论文** Shengran Hu、Cong Lu 和 Jeff Clune，[**Automated Design of Agentic Systems**](https://arxiv.org/abs/2408.08435)，arXiv:2408.08435
-13. []{#ref-13}**原始论文** Jiayi Zhang 等，[**AFlow: Automating Agentic Workflow Generation**](https://arxiv.org/html/2410.10762v4)，arXiv:2410.10762v4
-14. []{#ref-14}**原始论文** Yoonho Lee 等，[**Meta-Harness: End-to-End Optimization of Model Harnesses**](https://arxiv.org/abs/2603.28052v1)，arXiv:2603.28052v1
-15. []{#ref-15}**项目演示** Yoonho Lee 等，[**Meta-Harness Project Demo**](https://yoonholee.com/meta-harness/)
-16. []{#ref-16}**实验数据** Meta-Harness 项目，[**Meta-Harness Demo Evolution Data**](https://yoonholee.com/meta-harness/static/data/evo.js)
-17. []{#ref-17}**原始论文** Jürgen Schmidhuber，[**Gödel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements**](https://arxiv.org/abs/cs/0309048)，arXiv:cs/0309048
-18. []{#ref-18}**工程文章** Sakana AI，[**The Darwin Gödel Machine: AI that improves itself by rewriting its own code**](https://sakana.ai/dgm/)，2025
-19. []{#ref-19}**原始论文** Jenny Zhang 等，[**Hyperagents**](https://arxiv.org/pdf/2603.19461v2)，arXiv:2603.19461v2
-20. []{#ref-20}**原始论文** Huan Zhang 等，[**RSIFlow: Adaptive Self-Improvement Workflows with an Evolving Meta-Agent**](https://arxiv.org/abs/2610.21791)，arXiv:2610.21791
-21. []{#ref-21}**原始论文** Xin Yu 等，[**Self-Improvement Memory Enables Continual Recursive Self-Improvement**](https://arxiv.org/abs/2611.18856v2)，arXiv:2611.18856v2
-22. []{#ref-22}**开源项目** Andrej Karpathy，[**autoresearch**](https://github.com/karpathy/autoresearch)
-23. []{#ref-23}**原始论文** Zhanjiang Yang 和 Xinan Xu，[**Grounded Recursive Self-Improvement of Robot Agents**](https://arxiv.org/abs/2611.39595v2)，arXiv:2611.39595v2
-24. []{#ref-24}**原始论文** Adam Zweiger 等，[**Self-Adapting Language Models**](https://arxiv.org/abs/2506.10943v2)，arXiv:2506.10943v2
-25. []{#ref-25}**原始论文** Wanying Qu 等，[**RSI-Env: An Open-Ended Environment for Recursive Self-Improvement of Agents**](https://arxiv.org/html/2611.01736v1)，arXiv:2611.01736v1
-26. []{#ref-26}**原始论文** Fanqing Meng 等，[**RSIGym: A Flexible Environment for Recursive Self-Improvement**](https://arxiv.org/abs/2610.10310)，arXiv:2610.10310
-27. []{#ref-27}**原始论文** Jiaqi Su 等，[**CoEvo-RSI: When Harnesses Evolve, Which Models Should Follow?**](https://arxiv.org/html/2610.25078v1)，arXiv:2610.25078v1
-28. []{#ref-28}**原始论文** Junde Wu 等，[**CoEvo-RSI: A Recursive Self-Improvement Framework for Long-Horizon Model–Harness Co-Evolution**](https://arxiv.org/html/2612.06756v1)，arXiv:2612.06756v1
-29. []{#ref-29}**原始论文** Peng Xia 等，[**RRSI: Regularized Recursive Self-Improvement of Agent Harnesses**](https://arxiv.org/html/2609.24972v3)，arXiv:2609.24972v3
+1. []{#ref-1}**原始论文** Aman Madaan 等，[Self-Refine: Iterative Refinement with Self-Feedback](https://arxiv.org/abs/2303.17651)，NeurIPS 2023，arXiv:2303.17651
+2. []{#ref-2}**原始论文** Noah Shinn 等，[Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)，NeurIPS 2023，arXiv:2303.11366
+3. []{#ref-3}**原始论文** Weizhe Yuan 等，[Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020)，ICML 2024，arXiv:2401.10020
+4. []{#ref-4}**原始论文** Jenny Zhang 等，[Darwin Godel Machine: Open-Ended Evolution of Self-Improving Agents](https://arxiv.org/html/2505.22954v3)，arXiv:2505.22954v3
+5. []{#ref-5}**原始论文** Mert Yuksekgonul 等，[TextGrad: Automatic "Differentiation" via Text](https://arxiv.org/abs/2406.07496v1)，arXiv:2406.07496v1
+6. []{#ref-6}**原始论文** Lakshya A. Agrawal 等，[GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](https://arxiv.org/html/2507.19457v2)，arXiv:2507.19457v2
+7. []{#ref-7}**开源项目** GEPA 项目，[GEPA Artifact](https://github.com/gepa-ai/gepa-artifact)
+8. []{#ref-8}**原始论文** Bernardino Romera-Paredes 等，[Mathematical discoveries from program search with large language models](https://www.nature.com/articles/s41586-023-06924-6)，Nature 2024
+9. []{#ref-9}**工程文章** Google DeepMind，[AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/)，2025
+10. []{#ref-10}**技术报告** Alexander Novikov 等，[AlphaEvolve: A coding agent for scientific and algorithmic discovery](https://arxiv.org/html/2506.13131)，arXiv:2506.13131
+11. []{#ref-11}**原始论文** Tong Zheng 等，[Dream-RSI: Recursive Self-Improvement through Evolving Worlds](https://arxiv.org/html/2609.14858v2)，arXiv:2609.14858v2
+12. []{#ref-12}**原始论文** Shengran Hu、Cong Lu 和 Jeff Clune，[Automated Design of Agentic Systems](https://arxiv.org/abs/2408.08435)，arXiv:2408.08435
+13. []{#ref-13}**原始论文** Jiayi Zhang 等，[AFlow: Automating Agentic Workflow Generation](https://arxiv.org/html/2410.10762v4)，arXiv:2410.10762v4
+14. []{#ref-14}**原始论文** Yoonho Lee 等，[Meta-Harness: End-to-End Optimization of Model Harnesses](https://arxiv.org/abs/2603.28052v1)，arXiv:2603.28052v1
+15. []{#ref-15}**项目演示** Yoonho Lee 等，[Meta-Harness: End-to-End Optimization of Model Harnesses](https://yoonholee.com/meta-harness/)
+16. []{#ref-16}**实验数据** Meta-Harness 项目，[Meta-Harness Demo Evolution Data](https://yoonholee.com/meta-harness/static/data/evo.js)
+17. []{#ref-17}**原始论文** Jürgen Schmidhuber，[Goedel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements](https://arxiv.org/abs/cs/0309048)，arXiv:cs/0309048
+18. []{#ref-18}**工程文章** Sakana AI，[The Darwin Gödel Machine: AI that improves itself by rewriting its own code](https://sakana.ai/dgm/)，2025
+19. []{#ref-19}**原始论文** Jenny Zhang 等，[Hyperagents](https://arxiv.org/pdf/2603.19461v2)，arXiv:2603.19461v2
+20. []{#ref-20}**原始论文** Huan Zhang 等，[RSIFlow: Adaptive Self-Improvement Workflows with an Evolving Meta-Agent](https://arxiv.org/abs/2610.21791)，arXiv:2610.21791
+21. []{#ref-21}**原始论文** Xin Yu 等，[Self-Improvement Memory Enables Continual Recursive Self-Improvement](https://arxiv.org/abs/2611.18856v2)，arXiv:2611.18856v2
+22. []{#ref-22}**开源项目** Andrej Karpathy，[autoresearch](https://github.com/karpathy/autoresearch)
+23. []{#ref-23}**原始论文** Zhanjiang Yang 和 Xinan Xu，[Grounded Recursive Self-Improvement of Robot Agents](https://arxiv.org/abs/2611.39595v2)，arXiv:2611.39595v2
+24. []{#ref-24}**原始论文** Adam Zweiger 等，[Self-Adapting Language Models](https://arxiv.org/abs/2506.10943v2)，arXiv:2506.10943v2
+25. []{#ref-25}**原始论文** Wanying Qu 等，[RSI-Env: An Open-Ended Environment for Recursive Self-Improvement of Agents](https://arxiv.org/html/2611.01736v1)，arXiv:2611.01736v1
+26. []{#ref-26}**原始论文** Fanqing Meng 等，[RSIGym: A Flexible Environment for Recursive Self-Improvement](https://arxiv.org/abs/2610.10310)，arXiv:2610.10310
+27. []{#ref-27}**原始论文** Jiaqi Su 等，[CoEvo-RSI: When Harnesses Evolve, Which Models Should Follow?](https://arxiv.org/html/2610.25078v1)，arXiv:2610.25078v1
+28. []{#ref-28}**原始论文** Junde Wu 等，[CoEvo-RSI: A Recursive Self-Improvement Framework for Long-Horizon Model--Harness Co-Evolution](https://arxiv.org/html/2612.06756v1)，arXiv:2612.06756v1
+29. []{#ref-29}**原始论文** Peng Xia 等，[RRSI: Regularized Recursive Self-Improvement of Agent Harnesses](https://arxiv.org/html/2609.24972v3)，arXiv:2609.24972v3

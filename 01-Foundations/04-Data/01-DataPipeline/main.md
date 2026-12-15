@@ -18,7 +18,7 @@
 
 如果要训练一个能在 Blender 中摆放家具的助手，十万个布置好的客厅能提供十万条操作示范吗？工程文件保存了茶几最后的位置，却未必留下设计师如何定位、试错和修正的记录。要从成品得到第一批示范，可以先约定怎样验收，再挪动茶几，让教师尝试复位。等模型已经能处理常见布局，下一批任务就要从它仍会犯的错误中寻找。
 
-沿 @fig-data-cycle 的上路看，5.1 将原始文件交付为可追溯的快照，5.2 决定各训练阶段读取什么。沿下路看，5.4 提供可观测的场景和动作，5.3 用它们生产并筛选轨迹。两条路径都要经过 5.5 的交付验收。开发任务中反复出现的错误可以改变下一批资产和扰动的选择，封存测试场景单独保管。
+读 @fig-data-cycle 时先看顶层。专家约定茶几应当放在哪里、哪些家具不能动，再按源资产划分开发和封存集合。中层有两条供数路径：离线管线把资产交付为版本快照，在线管线从快照重置环境，交付动作轨迹与奖励。底层按阶段消费这些记录，再拿交付物做独立检查。开发失败可能暴露两种缺口：缺少小客厅时补资产，坐标变换反复出错时补任务。
 
 ![从目标能力到训练数据，再从开发集失败回到任务构造](images/data-cycle.png){#fig-data-cycle}
 
@@ -35,6 +35,19 @@ Common Crawl [[13]](#ref-13) 为同一次抓取提供了不同的读取入口。
 @fig-pipeline 顶部的三类来源经接入层汇入原始存储，再由可追溯的输入记录进入下半部。紫色反馈回路修改下一版配方；已经发布的训练样本仍指向生成它的源记录和配方版本。
 
 ![从三类数据源、可追溯的原始记录到训练反馈](images/pipeline.png){#fig-pipeline}
+
+### 专业工程文件的入库检查
+
+例如接收一批客厅工程，先复制到隔离目录，禁用自动执行的脚本，按声明的软件版本加载。把外部纹理、链接库和字体解析成依赖清单，记录相对路径、摘要和加载结果。一个工程在作者机器上显示正常，搬到干净目录后可能只剩紫色占位材质。只给主文件做校验和无法捕捉这种变化。
+
+|关口|可批量执行的检查|保留的证据|
+|---|---|---|
+|解析与依赖|重开工程，逐项解析外部资源|软件版本、缺失路径、依赖摘要|
+|几何与单位|统计空网格、退化面、异常包围盒|对象 ID、单位比例、异常类型|
+|可观察性|固定相机低分辨率试渲染，检查目标可见面积|相机矩阵、缩略图、遮挡比例|
+|去重与划分|用几何摘要召回候选，再按视图与来源复核|资产家族 ID、划分、父版本|
+
+按训练用途分别决定去留。木纹缺失的场景仍可供位置恢复，材质编辑任务则应隔离。若同一客厅的两个版本只换了沙发颜色，先把它们归入同一家族，再按家族分配训练和评测。第 5.3 节从它们派生的扰动继承原划分。
 
 ### 从一条网页记录到一段训练序列
 
@@ -458,20 +471,20 @@ $$
 
 以下资料分别给出数据配方、执行阶段、训练消融或数据格式的原始依据。
 
-1. []{#ref-1}**技术报告** Su 等，[**Nemotron-CC: Transforming Common Crawl into a Refined Long-Horizon Pretraining Dataset**](https://research.nvidia.com/labs/adlr/Nemotron-CC/)，2024
-2. []{#ref-2}**论文** Penedo 等，[**The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale**](https://arxiv.org/html/2406.17557)，NeurIPS 2024
-3. []{#ref-3}**源码** Hugging Face，[**DataTrove — MinHash Deduplication**](https://github.com/huggingface/datatrove/blob/main/src/datatrove/pipeline/dedup/minhash.py)
-4. []{#ref-4}**数据卡** Hugging Face，[**FineWeb-Edu**](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu)
-5. []{#ref-5}**项目与论文** PKU-YuanGroup，[**ImgEdit: A Unified Image Editing Dataset and Benchmark**](https://github.com/PKU-YuanGroup/ImgEdit)，NeurIPS 2025
-6. []{#ref-6}**系统文档** NVIDIA，[**NeMo Curator — Process Data**](https://docs.nvidia.com/nemo/curator/curate-video/process-data)
-7. []{#ref-7}**模型与代码** Tencent AI Lab，[**SongPrep: A Preprocessing Framework and End-to-end Model for Full-song Structure Parsing and Lyrics Transcription**](https://github.com/tencent-ailab/SongPrep)
-8. []{#ref-8}**格式文档** Hugging Face，[**LeRobotDataset v3.0**](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
-9. []{#ref-9}**开源项目** OpenDCAI，[**DataFlow**](https://github.com/OpenDCAI/DataFlow)
-10. []{#ref-10}**系统蓝图** NVIDIA，[**Cosmos Data Factory**](https://github.com/NVIDIA/cosmos-data-factory)
-11. []{#ref-11}**研究代码** Data-Juicer，[**Agentic Data Engineering for LLMs: System Design and a Controlled Empirical Study**](https://github.com/datajuicer/agentic-data-engineering)
-12. []{#ref-12}**论文** Li 等，[**DataComp-LM: In Search of the Next Generation of Training Sets for Language Models**](https://arxiv.org/abs/2406.11794)，arXiv:2406.11794
-13. []{#ref-13}**数据格式** Common Crawl，[**Get Started — WARC, WAT and WET**](https://commoncrawl.org/get-started)
-14. []{#ref-14}**公开标注集** Hugging Face，[**FineWeb-Edu Llama 3 Annotations**](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu-llama3-annotations)
-15. []{#ref-15}**源文档与解析器** Python Software Foundation，[**Floating Point Arithmetic**](https://docs.python.org/release/3.12.0/tutorial/floatingpoint.html)，3.12.0；Barbaresi，[**Trafilatura**](https://github.com/adbar/trafilatura/releases/tag/v2.0.0)，2.0.0
-16. []{#ref-16}**源码** OpenDCAI，[**DataFlow CPU Text Filter Pipeline**](https://github.com/OpenDCAI/DataFlow/blob/3025ae6a7928ce08203ad93860d07de69e3ed061/dataflow/statics/pipelines/cpu_pipelines/text_pt_filter.py)，3025ae6
-17. []{#ref-17}**论文与源码** Data-Juicer，[**Agentic Data Engineering for LLMs**](https://arxiv.org/html/2610.14238)，图 6；[**Experiment Package**](https://github.com/datajuicer/agentic-data-engineering/blob/3501e1585e9c0bd3ac62c50c0376a7e5bd8a44ef/ade/agent_runtime/experiment_package.py)，3501e15
+1. []{#ref-1}**技术报告** Su 等，[Nemotron-CC: Transforming Common Crawl into a Refined Long-Horizon Pretraining Dataset](https://research.nvidia.com/labs/adlr/Nemotron-CC/)，2024
+2. []{#ref-2}**论文** Penedo 等，[The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale](https://arxiv.org/html/2406.17557)，NeurIPS 2024
+3. []{#ref-3}**源码** Hugging Face，[DataTrove — MinHash Deduplication](https://github.com/huggingface/datatrove/blob/main/src/datatrove/pipeline/dedup/minhash.py)
+4. []{#ref-4}**数据卡** Hugging Face，[FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu)
+5. []{#ref-5}**项目与论文** PKU-YuanGroup，[ImgEdit: A Unified Image Editing Dataset and Benchmark](https://github.com/PKU-YuanGroup/ImgEdit)，NeurIPS 2025
+6. []{#ref-6}**系统文档** NVIDIA，[NeMo Curator — Process Data](https://docs.nvidia.com/nemo/curator/curate-video/process-data)
+7. []{#ref-7}**模型与代码** Tencent AI Lab，[SongPrep: A Preprocessing Framework and End-to-end Model for Full-song Structure Parsing and Lyrics Transcription](https://github.com/tencent-ailab/SongPrep)
+8. []{#ref-8}**格式文档** Hugging Face，[LeRobotDataset v3.0](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
+9. []{#ref-9}**开源项目** OpenDCAI，[DataFlow](https://github.com/OpenDCAI/DataFlow)
+10. []{#ref-10}**系统蓝图** NVIDIA，[Cosmos Data Factory](https://github.com/NVIDIA/cosmos-data-factory)
+11. []{#ref-11}**研究代码** Data-Juicer，[Agentic Data Engineering for LLMs: System Design and a Controlled Empirical Study](https://github.com/datajuicer/agentic-data-engineering)
+12. []{#ref-12}**论文** Li 等，[DataComp-LM: In search of the next generation of training sets for language models](https://arxiv.org/abs/2406.11794)，arXiv:2406.11794
+13. []{#ref-13}**数据格式** Common Crawl，[Get Started — WARC, WAT and WET](https://commoncrawl.org/get-started)
+14. []{#ref-14}**公开标注集** Hugging Face，[FineWeb-Edu Llama 3 Annotations](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu-llama3-annotations)
+15. []{#ref-15}**源文档与解析器** Python Software Foundation，[15. Floating Point Arithmetic: Issues and Limitations](https://docs.python.org/release/3.12.0/tutorial/floatingpoint.html)，3.12.0；Barbaresi，[Trafilatura](https://github.com/adbar/trafilatura/releases/tag/v2.0.0)，2.0.0
+16. []{#ref-16}**源码** OpenDCAI，[DataFlow CPU Text Filter Pipeline](https://github.com/OpenDCAI/DataFlow/blob/3025ae6a7928ce08203ad93860d07de69e3ed061/dataflow/statics/pipelines/cpu_pipelines/text_pt_filter.py)，3025ae6
+17. []{#ref-17}**论文与源码** Data-Juicer，[Agentic Data Engineering for LLMs: System Design and a Controlled Empirical Study](https://arxiv.org/html/2610.14238)，图 6；[Experiment Package](https://github.com/datajuicer/agentic-data-engineering/blob/3501e1585e9c0bd3ac62c50c0376a7e5bd8a44ef/ade/agent_runtime/experiment_package.py)，3501e15

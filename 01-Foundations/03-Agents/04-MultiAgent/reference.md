@@ -1431,3 +1431,7 @@ Gate 1
 | Google Cloud 多 Agent 研究助手 | [PNG](images/google-multiagent-research.png) | [SVG](images/google-multiagent-research.svg) |
 | Multiagent Debate Figure 2 | [PNG](images/multiagent-debate.png) | [SVG](images/multiagent-debate.svg) |
 | Mixture-of-Agents Figure 2 | [PNG](images/moa-layered.png) | [SVG](images/moa-layered.svg) |
+
+## 应用操作案例
+
+[出图案例](../03-AgentApplications/section.html#绘图案例从失败观测到交付)提供独立验收的交接样例。验收者需要同版图源、预览与正文约束。

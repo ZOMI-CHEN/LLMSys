@@ -1176,3 +1176,7 @@ CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/b
 | --- | --- | --- |
 | CoEvo-RSI Figure 1 的留出曲线 | [PNG](images/coevo-progress.png) | [SVG](images/coevo-progress.svg) |
 | SEAL Figure 1 的内外层更新 | [PNG](images/seal.png) | [SVG](images/seal.svg) |
+
+## 应用操作案例
+
+[出图案例](../03-AgentApplications/section.html#绘图案例从失败观测到交付)区分一次改图、验收规则复用和接受可继承的改进机制。

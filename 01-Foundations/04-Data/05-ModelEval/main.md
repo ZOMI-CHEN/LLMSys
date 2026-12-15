@@ -605,97 +605,85 @@ $$
 
 ## 参考与引用
 
-HLE、Olmo 3、Signal and Noise、Fluid Benchmarking、RULER、SWE-bench、τ²-bench 与 METR 的论文图均使用作者原图，保留原图标签与配色。图注链接到具体版本和图号，这八张原图以及 GEditBench v2、音乐偏好研究、LIBERO 的原图均按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。
+1. []{#ref-1}**研究论文** Turing，[Computing Machinery and Intelligence](https://doi.org/10.1093/mind/LIX.236.433)
 
+2. []{#ref-2}**研究论文** Jones、Bergen，[Large language models pass a standard three-party Turing test](https://doi.org/10.1073/pnas.2524472123)
 
-VBench 项目概览和 VideoPhy-2 两组节选沿用项目页的 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，视频样本经等比转码、去音轨与抽帧。Frank Vincentz 的车站实拍节选、乱序版本、单帧及音轨采用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。WorldScore 采用作者代码仓库中的 MIT 版本。各项授权适用于相应素材。
+3. []{#ref-3}**研究论文** Liang 等，[Holistic Evaluation of Language Models](https://arxiv.org/abs/2211.09110)
 
-1. []{#ref-1}**研究论文** Turing，[**Computing Machinery and Intelligence**](https://doi.org/10.1093/mind/LIX.236.433)
+4. []{#ref-4}**研究论文** Hendrycks 等，[Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300)
 
-2. []{#ref-2}**研究论文** Jones、Bergen，[**Large language models pass a standard three-party Turing test**](https://doi.org/10.1073/pnas.2524472123)
+5. []{#ref-5}**研究论文** Rein 等，[GPQA: A Graduate-Level Google-Proof Q&A Benchmark](https://arxiv.org/abs/2311.12022)
 
-3. []{#ref-3}**研究论文** Liang 等，[**Holistic Evaluation of Language Models**](https://arxiv.org/abs/2211.09110)
+6. []{#ref-6}**研究论文** Phan 等，[Humanity's Last Exam](https://arxiv.org/abs/2501.14249)
 
-4. []{#ref-4}**研究论文** Hendrycks 等，[**Measuring Massive Multitask Language Understanding**](https://arxiv.org/abs/2009.03300)
+7. []{#ref-7}**研究论文** ARC Prize，[ARC-AGI-3: A New Challenge for Frontier Agentic Intelligence](https://arxiv.org/abs/2603.24621)
 
-5. []{#ref-5}**研究论文** Rein 等，[**GPQA**](https://arxiv.org/abs/2311.12022)
+8. []{#ref-8}**研究论文** Zheng 等，[Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)
 
-6. []{#ref-6}**研究论文** Phan 等，[**Humanity’s Last Exam**](https://arxiv.org/abs/2501.14249)
+9. []{#ref-9}**研究论文** Chiang 等，[Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference](https://arxiv.org/abs/2403.04132)
 
-7. []{#ref-7}**研究论文** ARC Prize，[**ARC-AGI-3**](https://arxiv.org/abs/2603.24621)
+10. []{#ref-10}**研究论文** Olmo Team，[Olmo 3](https://arxiv.org/html/2512.13961v1)
 
-8. []{#ref-8}**研究论文** Zheng 等，[**Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena**](https://arxiv.org/abs/2306.05685)
+11. []{#ref-11}**研究论文** Mayilvahanan 等，[LLMs on the Line: Data Determines Loss-to-Loss Scaling Laws](https://arxiv.org/abs/2502.12120)
 
-9. []{#ref-9}**研究论文** Chiang 等，[**Chatbot Arena**](https://arxiv.org/abs/2403.04132)
+12. []{#ref-12}**项目资料** Ai2，[olmo-eval](https://allenai.org/blog/olmo-eval)
 
-10. []{#ref-10}**研究论文** Olmo Team，[**Olmo 3，§3.4–3.5**](https://arxiv.org/html/2512.13961v1)
+13. []{#ref-13}**项目资料** EleutherAI，[LM Evaluation Harness Task Guide](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/task_guide.md)
 
-11. []{#ref-11}**研究论文** Mayilvahanan 等，[**LLMs on the Line**](https://arxiv.org/abs/2502.12120)
+14. []{#ref-14}**项目资料** OpenCompass，[OpenCompass](https://github.com/open-compass/opencompass)
 
-12. []{#ref-12}**项目资料** Ai2，[**olmo-eval**](https://allenai.org/blog/olmo-eval)
+15. []{#ref-15}**项目资料** UK AI Security Institute，[Inspect AI](https://inspect.aisi.org.uk/)
 
-13. []{#ref-13}**项目资料** EleutherAI，[**LM Evaluation Harness Task Guide**](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/task_guide.md)
+16. []{#ref-16}**官方教程** UK AI Security Institute，[Inspect AI Tutorial](https://inspect.aisi.org.uk/tutorial.html)
 
-14. []{#ref-14}**项目资料** OpenCompass，[**OpenCompass**](https://github.com/open-compass/opencompass)
+17. []{#ref-17}**研究论文** Heineman 等，[Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation](https://arxiv.org/abs/2508.13144)
 
-15. []{#ref-15}**项目资料** UK AI Security Institute，[**Inspect AI**](https://inspect.aisi.org.uk/)
+18. []{#ref-18}**研究论文** Hofmann 等，[Fluid Language Model Benchmarking](https://arxiv.org/abs/2509.11106)
 
-16. []{#ref-16}**官方教程** UK AI Security Institute，[**Inspect AI Tutorial**](https://inspect.aisi.org.uk/tutorial.html)
+19. []{#ref-19}**研究论文** Chen 等，[Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374)
 
-17. []{#ref-17}**研究论文** Heineman 等，[**Signal and Noise**](https://arxiv.org/abs/2508.13144)
+20. []{#ref-20}**研究论文** Yao 等，[$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
 
-18. []{#ref-18}**研究论文** Hofmann 等，[**Fluid Language Model Benchmarking**](https://arxiv.org/abs/2509.11106)
+21. []{#ref-21}**实验档案** Greg Kamradt，[Needle In A Haystack，2023 年 GPT-4 128K 首轮 225 格评分](https://github.com/gkamradt/needle-in-a-haystack/blob/021385d68d3202e37893e9d3cd29011c569abe30/original_results/OpenAI_Original_Results/OpenAI_OriginalResults.json)
 
-19. []{#ref-19}**研究论文** Chen 等，[**Evaluating Large Language Models Trained on Code，§2.1**](https://arxiv.org/abs/2107.03374)
+22. []{#ref-22}**研究论文** Hsieh 等，[RULER: What's the Real Context Size of Your Long-Context Language Models?](https://arxiv.org/html/2404.06654v3)
 
-20. []{#ref-20}**研究论文** Yao 等，[**τ-bench**](https://arxiv.org/abs/2406.12045)
+23. []{#ref-23}**研究论文** Bai 等，[LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks](https://arxiv.org/abs/2412.15204)
 
-21. []{#ref-21}**实验档案** Greg Kamradt，[**Needle In A Haystack，2023 年 GPT-4 128K 首轮 225 格评分**](https://github.com/gkamradt/needle-in-a-haystack/blob/021385d68d3202e37893e9d3cd29011c569abe30/original_results/OpenAI_Original_Results/OpenAI_OriginalResults.json)
+24. []{#ref-24}**研究论文** Jimenez 等，[SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
 
-22. []{#ref-22}**研究论文** Hsieh 等，[**RULER，v3**](https://arxiv.org/html/2404.06654v3)
+25. []{#ref-25}**研究论文** Barres 等，[$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment](https://arxiv.org/abs/2506.07982)
 
-23. []{#ref-23}**研究论文** Bai 等，[**LongBench v2**](https://arxiv.org/abs/2412.15204)
+26. []{#ref-26}**项目资料** OpenAI，[Measuring the performance of our models on real-world tasks](https://openai.com/index/gdpval/)
 
-24. []{#ref-24}**研究论文** Jimenez 等，[**SWE-bench**](https://arxiv.org/abs/2310.06770)
+27. []{#ref-27}**研究论文** Kwa 等，[Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/html/2503.14499)
 
-25. []{#ref-25}**研究论文** Barres 等，[**τ²-bench**](https://arxiv.org/abs/2506.07982)
+28. []{#ref-28}**项目资料** METR，[Horizon v1.1 公开阈值及区间](https://metr.org/assets/benchmark_results_1_1.yaml)
 
-26. []{#ref-26}**项目资料** OpenAI，[**GDPval**](https://openai.com/index/gdpval/)
+29. []{#ref-29}**研究论文** Yue 等，[MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI](https://arxiv.org/abs/2311.16502)
 
-27. []{#ref-27}**研究论文** Kwa 等，[**Measuring AI Ability to Complete Long Software Tasks**](https://arxiv.org/html/2503.14499)
+30. []{#ref-30}**研究论文** Fu 等，[Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis](https://arxiv.org/abs/2405.21075)
 
-28. []{#ref-28}**项目资料** METR，[**Horizon v1.1 公开阈值及区间**](https://metr.org/assets/benchmark_results_1_1.yaml)
+31. []{#ref-31}**研究论文** Sakshi 等，[MMAU: A Massive Multi-Task Audio Understanding and Reasoning Benchmark](https://arxiv.org/abs/2410.19168)
 
-29. []{#ref-29}**研究论文** Yue 等，[**MMMU**](https://arxiv.org/abs/2311.16502)
+32. []{#ref-32}**实拍视频** Frank Vincentz，[Schwebebahn station Oberbarmen (mT) 04](https://commons.wikimedia.org/wiki/File:Wuppertal_Oberbarmen_-_Berliner_Platz_-_Schwebebahn_station_Oberbarmen_%28mT%29_04_ies.ogv)，2012
 
-30. []{#ref-30}**研究论文** Fu 等，[**Video-MME**](https://arxiv.org/abs/2405.21075)
+33. []{#ref-33}**研究论文** Lin 等，[Full-Duplex-Bench: A Benchmark to Evaluate Full-duplex Spoken Dialogue Models on Turn-taking Capabilities](https://arxiv.org/html/2503.04721v1)，2025
 
-31. []{#ref-31}**研究论文** Sakshi 等，[**MMAU**](https://arxiv.org/abs/2410.19168)
+34. []{#ref-34}**研究论文** Ghosh、Hajishirzi、Schmidt，[GenEval: An Object-Focused Framework for Evaluating Text-to-Image Alignment](https://arxiv.org/html/2310.11513)
 
-32. []{#ref-32}**实拍视频** Frank Vincentz，[**Schwebebahn station Oberbarmen (mT) 04**](https://commons.wikimedia.org/wiki/File:Wuppertal_Oberbarmen_-_Berliner_Platz_-_Schwebebahn_station_Oberbarmen_%28mT%29_04_ies.ogv)，2012
+35. []{#ref-35}**研究论文** Jiang 等，[GEditBench v2: A Human-Aligned Benchmark for General Image Editing](https://arxiv.org/html/2603.28547v1)，2026
 
-33. []{#ref-33}**研究论文** Lin 等，[**Full-Duplex-Bench**](https://arxiv.org/html/2503.04721v1)，2025
+36. []{#ref-36}**研究论文** Huang 等，[VBench: Comprehensive Benchmark Suite for Video Generative Models](https://arxiv.org/abs/2311.17982)
 
-34. []{#ref-34}**研究论文** Ghosh、Hajishirzi、Schmidt，[**GenEval，图 1**](https://arxiv.org/html/2310.11513)
-
-35. []{#ref-35}**研究论文** Jiang 等，[**GEditBench v2**](https://arxiv.org/html/2603.28547v1)，2026
-
-36. []{#ref-36}**研究论文** Huang 等，[**VBench**](https://arxiv.org/abs/2311.17982)
-
-37. []{#ref-37}**研究论文** Bansal 等，[**VideoPhy-2**](https://arxiv.org/html/2503.06800v1)，2025
-
-38. []{#ref-38}**研究论文** Grötschla 等，[**Benchmarking Music Generation Models and Metrics via Human Preference Studies**](https://arxiv.org/html/2506.19085v1)，2025
-
-39. []{#ref-39}**研究论文** Duan 等，[**WorldScore**](https://arxiv.org/abs/2504.00983)
-
-40. []{#ref-40}**研究论文** Liu 等，[**LIBERO**](https://arxiv.org/abs/2306.03310)
-
-41. []{#ref-41}**研究论文** Wijk 等，[**RE-Bench**](https://arxiv.org/abs/2411.15114)
-
-42. []{#ref-42}**研究论文** Wu 等，[**LongMemEval**](https://arxiv.org/abs/2410.10813)
-
-43. []{#ref-43}**研究论文** Kelly 等，[**Humanity’s First Exam**](https://arxiv.org/abs/2611.39374)
-
-44. []{#ref-44}**研究论文** Buchanan 等，[**Benchmarks as Software**](https://arxiv.org/abs/2611.08417)
+37. []{#ref-37}**研究论文** Bansal 等，[VideoPhy-2: A Challenging Action-Centric Physical Commonsense Evaluation in Video Generation](https://arxiv.org/html/2503.06800v1)，2025
+38. []{#ref-38}**研究论文** Grötschla 等，[Benchmarking Music Generation Models and Metrics via Human Preference Studies](https://arxiv.org/html/2506.19085v1)，2025
+39. []{#ref-39}**研究论文** Duan 等，[WorldScore: A Unified Evaluation Benchmark for World Generation](https://arxiv.org/abs/2504.00983)
+40. []{#ref-40}**研究论文** Liu 等，[LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning](https://arxiv.org/abs/2306.03310)
+41. []{#ref-41}**研究论文** Wijk 等，[RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts](https://arxiv.org/abs/2411.15114)
+42. []{#ref-42}**研究论文** Wu 等，[LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory](https://arxiv.org/abs/2410.10813)
+43. []{#ref-43}**研究论文** Kelly 等，[Humanity's First Exam: Measuring the Reliability Floor of LLMs](https://arxiv.org/abs/2611.39374)
+44. []{#ref-44}**研究论文** Buchanan 等，[Benchmarks as Software: Terminal-Bench and the Case for Continuous Benchmarks](https://arxiv.org/abs/2611.08417)
 45. []{#ref-45}**评测项目** Gu 等，[BlenderGym: Benchmarking Foundational Model Systems for Graphics Editing](https://blendergym.github.io/)
 46. []{#ref-46}**研究论文** Fang 等，[BlenderWorld: Benchmarking Visual Agents for 3D Creation from Real-World References](https://arxiv.org/abs/2610.23986)

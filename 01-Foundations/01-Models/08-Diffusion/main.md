@@ -491,7 +491,7 @@ BF16 下教学Backbone按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全�
 6. []{#ref-6} [Diffusion Transformers with Representation Autoencoders](https://arxiv.org/abs/2510.11690).
 7. []{#ref-7} Ho, Salimans. [Classifier-Free Diffusion Guidance](https://arxiv.org/html/2207.12598). 2022.
 8. []{#ref-8} Hugging Face. [Stable Diffusion Text-to-Image Pipeline, Diffusers v0.35.1](https://github.com/huggingface/diffusers/blob/v0.35.1/src/diffusers/pipelines/stable_diffusion/pipeline_stable_diffusion.py).
-9. []{#ref-9} Dosovitskiy et al. [An Image Is Worth 16×16 Words](https://arxiv.org/html/2010.11929). ICLR 2021.
+9. []{#ref-9} Dosovitskiy et al. [An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale](https://arxiv.org/html/2010.11929). ICLR 2021.
 10. []{#ref-10} Peebles, Xie. [Scalable Diffusion Models with Transformers](https://arxiv.org/html/2212.09748). ICCV 2023.
 11. []{#ref-11} Peebles, Xie. [DiT Official Implementation](https://github.com/facebookresearch/DiT/blob/main/models.py).
 12. []{#ref-12} Esser et al. [Scaling Rectified Flow Transformers for High-Resolution Image Synthesis](https://arxiv.org/html/2403.03206#S4). ICML 2024.
@@ -502,18 +502,18 @@ BF16 下教学Backbone按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全�
 17. []{#ref-17} [SiT: Exploring Flow and Diffusion-based Generative Models with Scalable Interpolant Transformers](https://arxiv.org/abs/2401.08740).
 18. []{#ref-18} Liu, Gong, Liu. [Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/html/2209.03003). ICLR 2023.
 19. []{#ref-19} Holderrieth, Erives. [An Introduction to Flow Matching and Diffusion Models](https://arxiv.org/html/2506.02070). MIT 6.S184 讲义.
-20. []{#ref-20} [Lu et al. DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps](https://arxiv.org/abs/2206.00927).
-21. []{#ref-21} [Salimans, Ho. Progressive Distillation for Fast Sampling of Diffusion Models](https://arxiv.org/abs/2202.00512).
+20. []{#ref-20} Lu et al. [DPM-Solver: A Fast ODE Solver for Diffusion Probabilistic Model Sampling in Around 10 Steps](https://arxiv.org/abs/2206.00927).
+21. []{#ref-21} Salimans, Ho. [Progressive Distillation for Fast Sampling of Diffusion Models](https://arxiv.org/abs/2202.00512).
 22. []{#ref-22} Song et al. [Consistency Models](https://arxiv.org/html/2303.01469). ICML 2023.
 23. []{#ref-23} Yin et al. [One-step Diffusion with Distribution Matching Distillation](https://arxiv.org/html/2311.18828). CVPR 2024.
-24. []{#ref-24} [Yin et al. Improved Distribution Matching Distillation for Fast Image Synthesis](https://arxiv.org/abs/2405.14867).
+24. []{#ref-24} Yin et al. [Improved Distribution Matching Distillation for Fast Image Synthesis](https://arxiv.org/abs/2405.14867).
 25. []{#ref-25} Geng et al. [Mean Flows for One-step Generative Modeling](https://arxiv.org/html/2505.13447). 2025.
 26. []{#ref-26} [Transition Matching Distillation for Fast Video Generation](https://arxiv.org/abs/2601.09881).
-27. []{#ref-27} OpenAI. [Video Generation Models as World Simulators](https://openai.com/index/video-generation-models-as-world-simulators/). 2024.
-28. []{#ref-28} [Yang et al. CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer](https://arxiv.org/abs/2408.06072).
+27. []{#ref-27} OpenAI. [Video generation models as world simulators](https://openai.com/index/video-generation-models-as-world-simulators/). 2024.
+28. []{#ref-28} Yang et al. [CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer](https://arxiv.org/abs/2408.06072).
 29. []{#ref-29} Ho et al. [Video Diffusion Models](https://arxiv.org/html/2204.03458#S3). NeurIPS 2022.
 30. []{#ref-30} Wang et al. [MotionCtrl: A Unified and Flexible Motion Controller for Video Generation](https://arxiv.org/html/2312.03641). 2024.
-31. []{#ref-31} [Zhang et al. Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543).
+31. []{#ref-31} Zhang et al. [Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543).
 32. []{#ref-32} Chen et al. [Diffusion Forcing: Next-token Prediction Meets Full-Sequence Diffusion](https://arxiv.org/html/2407.01392). NeurIPS 2024.
 33. []{#ref-33} Yin et al. [From Slow Bidirectional to Fast Autoregressive Video Diffusion Models](https://arxiv.org/html/2412.07772#S4). CVPR 2025.
 34. []{#ref-34} Huang et al. [Self Forcing: Bridging the Train-Test Gap in Autoregressive Video Diffusion](https://arxiv.org/html/2506.08009). NeurIPS 2025.
@@ -528,8 +528,8 @@ BF16 下教学Backbone按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全�
 43. []{#ref-43} [Kandinsky Lab. Kandinsky 6.0 Video 官方实现](https://github.com/kandinskylab/kandinsky-6).
 44. []{#ref-44} Wan Team. [Wan: Open and Advanced Large-Scale Video Generative Models](https://arxiv.org/html/2503.20314#S4). 2025.
 45. []{#ref-45} Wan Team. [Wan2.2 官方仓库](https://github.com/Wan-Video/Wan2.2) · [T2V 采样代码](https://github.com/Wan-Video/Wan2.2/blob/main/wan/text2video.py).
-46. []{#ref-46} Kong et al. [HunyuanVideo: A Systematic Framework for Large Video Generative Models](https://arxiv.org/html/2412.03603#S4). 2024.
-47. []{#ref-47} [Blattmann et al. Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets](https://arxiv.org/abs/2311.15127).
+46. []{#ref-46} Kong et al. [HunyuanVideo: A Systematic Framework For Large Video Generative Models](https://arxiv.org/html/2412.03603#S4). 2024.
+47. []{#ref-47} Blattmann et al. [Stable Video Diffusion: Scaling Latent Video Diffusion Models to Large Datasets](https://arxiv.org/abs/2311.15127).
 48. []{#ref-48} Austin et al. [Structured Denoising Diffusion Models in Discrete State-Spaces](https://arxiv.org/html/2107.03006). NeurIPS 2021.
 49. []{#ref-49} Sahoo et al. [Simple and Effective Masked Diffusion Language Models](https://arxiv.org/html/2406.07524). NeurIPS 2024.
 50. []{#ref-50} Chang et al. [MaskGIT: Masked Generative Image Transformer](https://arxiv.org/html/2202.04200). CVPR 2022.
@@ -537,7 +537,7 @@ BF16 下教学Backbone按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。全�
 52. []{#ref-52} Bie et al. [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/html/2602.08676v3). 2026.
 53. []{#ref-53} [Dream 7B: Diffusion Large Language Models](https://arxiv.org/abs/2508.15487).
 54. []{#ref-54} Arriola et al. [Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models](https://arxiv.org/html/2503.09573). ICLR 2025.
-55. []{#ref-55} [Google. DiffusionGemma Technical Report](https://arxiv.org/abs/2608.00146).
+55. []{#ref-55} Google. [DiffusionGemma Technical Report](https://arxiv.org/abs/2608.00146).
 56. []{#ref-56} [ByteDance Seed. Seed Diffusion Preview](https://seed.bytedance.com/en/seed_diffusion).
 57. []{#ref-57} [Inception. Introducing Mercury 2](https://www.inceptionlabs.ai/blog/introducing-mercury-2).
 58. []{#ref-58} [Improved Large Language Diffusion Models](https://arxiv.org/abs/2606.25331).

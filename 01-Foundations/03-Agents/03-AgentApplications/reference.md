@@ -2012,3 +2012,9 @@ Manus [文件系统原图](images/manus-context-file.png)留在「上下文与�
 | Codex 工具执行与审批 | [PNG](images/codex-protocol.png) | [SVG](images/codex-protocol.svg) |
 | Codex Thread 与 Turn | [PNG](images/codex-turn.png) | [SVG](images/codex-turn.svg) |
 | OpenClaw Gateway 连接与执行时序 | [PNG](images/harness-openclaw-gateway.png) | [SVG](images/harness-openclaw-gateway.svg) |
+
+## 应用操作案例
+
+出图案例保留[错误版源图](images/drawio-feedback-before.drawio)、[修订版源图](images/drawio-feedback-after.drawio)和对应的[首稿](images/drawio-feedback-before.png)与[最终预览](images/drawio-feedback-after.png)。结构检查比较 `feedback` 边的目标 ID，视觉检查基于重新导出的预览。
+
+Blender 4.3.2 案例使用[脚本](images/blender-camera-case.py)，可从终端以 `blender -b --python-exit-code 1 --python blender-camera-case.py -- 输出目录` 复跑，生成[项目](images/blender-camera-final.blend)、[状态摘要](images/blender-camera-state.json)和[调整前](images/blender-camera-initial.png)与[调整后](images/blender-camera-final.png)的预览。后台渲染见 [Rendering From The Command Line](https://docs.blender.org/manual/en/4.3/advanced/command_line/render.html)。

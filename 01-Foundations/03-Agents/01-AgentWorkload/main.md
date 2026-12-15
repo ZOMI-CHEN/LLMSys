@@ -377,6 +377,14 @@ Anthropic 在长周期开发中观察到 [[19]](#ref-19)，Sonnet 4.5 有时会�
 
 同一坐标在页面滚动后可能对应另一元素。将动作与产生它的观测关联，可以在页面已切换时先重新观察。视觉编码、模型生成动作、浏览器等待和截图传输分别占用不同资源，延迟也应分开记录。
 
+### 同一个画图任务的三种执行路径
+
+把一次 Agent 循环画成时序图，标明失败观测怎样回到下一轮决策，再交付可编辑源图和预览。这个任务可以用桌面 GUI 完成。OpenAI 介绍的 Codex 桌面操作通过观察、点击和输入与应用交互 [[24]](#ref-24)。模型看到当前画布后可以选中失败箭头，Harness 执行拖动，再以新截图确认箭头是否接到了目标节点。
+
+同一个目标也可以通过直接修改文件或调用结构化工具完成。沿 @fig-agent-app-execution-paths 的实线看模型提议怎样到达应用，再沿同一行的虚线观看模型获得的反馈。修改 `.drawio` XML 时，日志和目标 ID 让编辑可追踪。调用 `@drawio` 时，本例提交带有节点和边的 XML，工具返回可编辑图。三条路径都要检查保存后的产物。截图能验证箭头在画面中是否清楚，源图则能验证它究竟连接了哪两个节点。[4.3 的出图验收](../03-AgentApplications/section.html#绘图案例从失败观测到交付)
+
+![画图任务的三种执行路径。实线传递动作，虚线回传新观测。](images/app-execution-paths.png){#fig-agent-app-execution-paths}
+
 ### 多模态生成 Agent
 
 制作一段带旁白的教学视频时，LLM可以先拆出镜头脚本和解说词。Video DiT 根据分镜经过多次去噪生成视频片段，Audio Model 合成旁白；台词确定后，两支可以并发。VLM 再抽取关键帧，检查物体是否出现、镜头顺序是否符合脚本，程序则直接对齐音轨和时间戳。
@@ -512,26 +520,28 @@ $$
 
 ## 参考与引用
 
-1. []{#ref-1}**工程文章** Anthropic，[**Building Effective Agents**](https://www.anthropic.com/research/building-effective-agents)，Anthropic Engineering，2024
-2. []{#ref-2}**工程文章** Anthropic，[**Scaling Managed Agents: Decoupling the Brain from the Hands**](https://www.anthropic.com/research/managed-agents)，Anthropic Engineering，2026
-3. []{#ref-3}**工程文章** Michael Bolin，[**Unrolling the Codex Agent Loop**](https://openai.com/index/unrolling-the-codex-agent-loop/#model-inference)，OpenAI Engineering，2026
-4. []{#ref-4}**技术报告** Chaokun Chang 等，[**From LLM Inference to Agentic Workloads: Characterization and Implications for Serving Systems**](https://arxiv.org/html/2608.15127#S4.SS3)，arXiv:2608.15127v1，2026
-5. []{#ref-5}**工程文章** Anthropic，[**The Components of Agent Memory**](https://www.anthropic.com/research/components-of-agent-memory)，Anthropic Engineering，2026
-6. []{#ref-6}**协议规范** Model Context Protocol，[**Server Features: Tools**](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)，2025-11-25 版
-7. []{#ref-7}**工程文章** Anthropic，[**Code Execution with MCP: Building More Efficient Agents**](https://www.anthropic.com/research/code-execution-with-mcp)，Anthropic Engineering，2025
-8. []{#ref-8}**工程文章** Anthropic，[**Introducing Advanced Tool Use on the Claude Developer Platform**](https://www.anthropic.com/research/advanced-tool-use)，Anthropic Engineering，2025
-9. []{#ref-9}**工程文章** Anthropic，[**Equipping Agents for the Real World with Agent Skills**](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)，Anthropic Engineering，2025
-10. []{#ref-10}**架构文档** Google Cloud，[**Choose a Design Pattern for Your Agentic AI System**](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system)
-11. []{#ref-11}**原始论文** Shunyu Yao 等，[**ReAct: Synergizing Reasoning and Acting in Language Models**](https://arxiv.org/abs/2210.03629)，ICLR 2023，arXiv:2210.03629
-12. []{#ref-12}**原始论文** Sehoon Kim 等，[**An LLM Compiler for Parallel Function Calling**](https://arxiv.org/html/2312.04511#S3)，ICML 2024，arXiv:2312.04511
-13. []{#ref-13}**技术文章** Google，[**Introducing Deep Research and Deep Research Max**](https://blog.google/innovation-and-ai/models-and-research/gemini-models/next-Generation-gemini-deep-research/)，Google，2026
-14. []{#ref-14}**接口文档** OpenAI，[**Reasoning Models**](https://platform.openai.com/docs/guides/reasoning)
-15. []{#ref-15}**接口文档** Google，[**Gemini Thinking**](https://ai.google.dev/gemini-api/docs/thinking)
-16. []{#ref-16}**原始论文** Shunyu Yao 等，[**Tree of Thoughts: Deliberate Problem Solving with Large Language Models**](https://arxiv.org/abs/2305.10601v2)，NeurIPS 2023，arXiv:2305.10601v2
-17. []{#ref-17}**原始论文** Andy Zhou 等，[**Language Agent Tree Search Unifies Reasoning, Acting, and Planning in Language Models**](https://arxiv.org/abs/2310.04406v2)，ICML 2024，arXiv:2310.04406v2
-18. []{#ref-18}**工程文章** Ryan Lopopolo，[**Harness Engineering: Leveraging Codex in an Agent-First World**](https://openai.com/index/harness-engineering/)，OpenAI Engineering，2026
-19. []{#ref-19}**工程文章** Prithvi Rajasekaran，[**Harness Design for Long-Running Application Development**](https://www.anthropic.com/research/harness-design-long-running-apps)，Anthropic Engineering，2026
-20. []{#ref-20}**技术报告** METR，[**Measuring AI Ability to Complete Long Tasks**](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/)，2025
-21. []{#ref-21}**工程文章** Google DeepMind，[**Introducing the Gemini 2.5 Computer Use Model**](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/)，Google，2025
-22. []{#ref-22}**官方文档** NVIDIA，[**NVIDIA Cosmos World Foundation Models**](https://www.nvidia.com/en-us/ai/cosmos/)
-23. []{#ref-23}**项目规范** LLMSys，[**LLMSys 贯穿参考模型技术规格**](../../../model-spec.md)，配置版本 1.2
+1. []{#ref-1}**工程文章** Anthropic，[Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)，Anthropic Engineering，2024
+2. []{#ref-2}**工程文章** Anthropic，[Scaling Managed Agents with stable interfaces](https://www.anthropic.com/research/managed-agents)，Anthropic Engineering，2026
+3. []{#ref-3}**工程文章** Michael Bolin，[Unrolling the Codex Agent Loop](https://openai.com/index/unrolling-the-codex-agent-loop/#model-inference)，OpenAI Engineering，2026
+4. []{#ref-4}**技术报告** Chaokun Chang 等，[From LLM Inference to Agentic Workloads: Characterization and Implications for Serving Systems](https://arxiv.org/html/2608.15127#S4.SS3)，arXiv:2608.15127v1，2026
+5. []{#ref-5}**工程文章** Anthropic，[The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)，Anthropic Engineering，2026
+6. []{#ref-6}**协议规范** Model Context Protocol，[Server Features: Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)，2025-11-25 版
+7. []{#ref-7}**工程文章** Anthropic，[Code Execution with MCP: Building More Efficient Agents](https://www.anthropic.com/research/code-execution-with-mcp)，Anthropic Engineering，2025
+8. []{#ref-8}**工程文章** Anthropic，[Introducing Advanced Tool Use on the Claude Developer Platform](https://www.anthropic.com/research/advanced-tool-use)，Anthropic Engineering，2025
+9. []{#ref-9}**工程文章** Anthropic，[Equipping Agents for the Real World with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)，Anthropic Engineering，2025
+10. []{#ref-10}**架构文档** Google Cloud，[Choose a Design Pattern for Your Agentic AI System](https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system)
+11. []{#ref-11}**原始论文** Shunyu Yao 等，[ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)，ICLR 2023，arXiv:2210.03629
+12. []{#ref-12}**原始论文** Sehoon Kim 等，[An LLM Compiler for Parallel Function Calling](https://arxiv.org/html/2312.04511#S3)，ICML 2024，arXiv:2312.04511
+13. []{#ref-13}**技术文章** Google，[Introducing Deep Research and Deep Research Max](https://blog.google/innovation-and-ai/models-and-research/gemini-models/next-Generation-gemini-deep-research/)，Google，2026
+14. []{#ref-14}**接口文档** OpenAI，[Reasoning Models](https://platform.openai.com/docs/guides/reasoning)
+15. []{#ref-15}**接口文档** Google，[Gemini Thinking](https://ai.google.dev/gemini-api/docs/thinking)
+16. []{#ref-16}**原始论文** Shunyu Yao 等，[Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://arxiv.org/abs/2305.10601v2)，NeurIPS 2023，arXiv:2305.10601v2
+17. []{#ref-17}**原始论文** Andy Zhou 等，[Language Agent Tree Search Unifies Reasoning Acting and Planning in Language Models](https://arxiv.org/abs/2310.04406v2)，ICML 2024，arXiv:2310.04406v2
+18. []{#ref-18}**工程文章** Ryan Lopopolo，[Harness Engineering: Leveraging Codex in an Agent-First World](https://openai.com/index/harness-engineering/)，OpenAI Engineering，2026
+19. []{#ref-19}**工程文章** Prithvi Rajasekaran，[Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps)，Anthropic Engineering，2026
+20. []{#ref-20}**技术报告** METR，[Measuring AI Ability to Complete Long Software Tasks](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/)，2025
+21. []{#ref-21}**工程文章** Google DeepMind，[Introducing the Gemini 2.5 Computer Use Model](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/)，Google，2025
+22. []{#ref-22}**官方文档** NVIDIA，[NVIDIA Cosmos World Foundation Models](https://www.nvidia.com/en-us/ai/cosmos/)
+23. []{#ref-23}**项目规范** LLMSys，[LLMSys 贯穿参考模型技术规格](../../../model-spec.md)，配置版本 1.2
+
+24. []{#ref-24}**产品文章** OpenAI，[Codex for (almost) everything](https://openai.com/index/codex-for-almost-everything/)，2026

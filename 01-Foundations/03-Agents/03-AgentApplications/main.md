@@ -458,6 +458,24 @@ Prompt 解释约束意图，Schema 检查数据或调用形状，Linter 扫描�
 Codex 的浏览器观测与服务端可观测性。OpenAI 官方原图。
 :::
 
+### 绘图案例：从失败观测到交付 {#绘图案例从失败观测到交付}
+
+接着 [4.1 的三条执行路径](../01-AgentWorkload/section.html#同一个画图任务的三种执行路径)，这里用 `@drawio` 走一遍结构化接口。任务是交付一张可编辑图，表现模型提出动作、Harness 分派、应用执行以及失败后的下一轮决策。提交节点和边的结构描述后，工具返回可编辑图。为检验验收能否发现语义错误，首稿故意将失败回边接回应用本身。这个首稿仍可打开并导出，因此工具返回成功只说明图可生成。
+
+沿 @fig-harness-drawio-review 的虚线核对返回点。读取源图后，检查发现 `feedback` 边从 `obs` 接到了 `editor`，预期目标是 `next`。修订只修改这条边的终点及入线方向。重新打开修订版源图导出预览，再核对节点、边以及画面上箭头的指向。其余节点和连线保持一致。最终交付包括[可编辑源图](images/drawio-feedback-after.drawio)和 [PNG 预览](images/drawio-feedback-after.png)。读者也可以打开[注入错误的首稿](images/drawio-feedback-before.drawio)查看区别。
+
+::: {#fig-harness-drawio-review layout-ncol=2}
+
+![首稿。失败观测回到了应用。](images/drawio-feedback-before.png){#fig-harness-drawio-before}
+
+![修订。失败观测进入模型的下一轮决策。](images/drawio-feedback-after.png){#fig-harness-drawio-after}
+
+同一张图的故障注入与修订。沿虚线检查失败分支的目的地。
+
+:::
+
+### 从产物验收回到任务状态
+
 同一思路适用于报告核对。文件读取接口返回版本、页码及原文，检查器返回具体冲突字段，Harness 只把需要修复的证据放回上下文。@fig-harness-observability 显示从应用、浏览器、文件系统或生成模型获得观测，经适配器编码后交给模型，再通过策略与分派执行修复的闭环。观察信息应允许回到同一文件、页面或产物版本；如果日志只有“失败”，模型通常只能重跑整段任务。
 
 ![环境观测、信息转换、上下文装配、模型决策与授权执行。](images/harness-observability.png){#fig-harness-observability}
@@ -808,7 +826,27 @@ $$
 
 :::
 
-四个资源槽足够同时容纳任一重试批时，减少的作业不会进一步降低本例的墙钟时间。同一类机制也适用于语音片段、图片变体和其他有可验证中间产物的任务。Google Agent Executor [[26]](#ref-26) 将事件日志、快照和持久执行抽成可供 Agent 组件复用的 Runtime。重启或收到人工响应时，运行时从已提交的位置恢复。检查点还支持将同一已保存状态分支出去，分别试跑不同后续策略。@fig-harness-runtime 从上至下画出应用、Harness、稳定的运行接口、Runtime 与基础设施。推理模型承担理解和生成，Harness 管理任务策略，Runtime 管理事件与恢复，Compute 提供实际资源，Governance 处理身份、策略和审计。这样的划分让两套 Harness 可以复用运行基础设施，所需的适配语义仍需各自落实。
+四个资源槽足够同时容纳任一重试批时，减少的作业不会进一步降低本例的墙钟时间。同一类机制也适用于语音片段、图片变体和其他有可验证中间产物的任务。
+
+### Blender：相机构图与产物验收
+
+在 Blender 里，将同一场景的活动相机从 35 mm 调到 55 mm，并交付项目与预览。GUI 路径可以先观察相机视图，再在相机数据属性中编辑焦距并重新查看取景。代码路径则用 `bpy` 写入活动相机的镜头参数，在后台保存新项目并渲染 [[27]](#ref-27)。若环境提供结构化 Blender 工具，同一个动作也可以表示为相机 ID 与焦距字段。
+
+@fig-harness-blender-camera 对照实际运行 Blender 4.3.2 得到的两张 Workbench 预览。脚本保留相机位置和场景，改动焦距后保存并重新打开 [.blend 项目](images/blender-camera-final.blend)，确认活动相机为 `CaseCamera`、焦距为 55 mm，再渲染 640 × 400 像素的预览。[场景状态摘要](images/blender-camera-state.json)用于检查参数确实落盘，图像用于检查构图是否符合预期。缩窄视野会让主体更突出，也可能裁掉边缘，验收时应回到用户指定的画面要求。
+
+::: {#fig-harness-blender-camera layout-ncol=2}
+
+![初始相机视图的预览。焦距 35 mm。](images/blender-camera-initial.png){#fig-harness-blender-initial}
+
+![重新打开项目后的预览。焦距 55 mm。](images/blender-camera-final.png){#fig-harness-blender-final}
+
+同一场景的两次 Blender Workbench 预览。
+
+:::
+
+### 持久执行与运行时
+
+Google Agent Executor [[26]](#ref-26) 将事件日志、快照和持久执行抽成可供 Agent 组件复用的 Runtime。重启或收到人工响应时，运行时从已提交的位置恢复。检查点还支持将同一已保存状态分支出去，分别试跑不同后续策略。@fig-harness-runtime 从上至下画出应用、Harness、稳定的运行接口、Runtime 与基础设施。推理模型承担理解和生成，Harness 管理任务策略，Runtime 管理事件与恢复，Compute 提供实际资源，Governance 处理身份、策略和审计。这样的划分让两套 Harness 可以复用运行基础设施，所需的适配语义仍需各自落实。
 
 在 Agent Executor 官方图 @fig-harness-runtime-b（来源 [[26]](#ref-26)） 中，Controller 和 Event Log 与运行 Actor 分列。Actor 可是 Harness，也可对应工具、Skill 或 Sandbox。独立日志为这些参与者的恢复与分支提供共同的事件顺序。
 
@@ -835,29 +873,31 @@ Agent Harness 将基础模型的推理与生成能力组织为完整的任务执
 
 ## 参考与引用
 
-1. []{#ref-1}**工程文章** OpenAI，[**Unlocking the Codex harness: how we built the App Server**](https://openai.com/index/unlocking-the-codex-harness/)
-2. []{#ref-2}**协议文档** OpenAI，[**Codex App Server**](https://developers.openai.com/codex/app-server/)
-3. []{#ref-3}**工程文章** Manus，[**Understanding Manus sandbox**](https://www.manus.im/blog/manus-sandbox)
-4. []{#ref-4}**官方文档** Manus，[**What is the Cloud Computer?**](https://help.manus.im/en/articles/15392111-what-is-the-cloud-computer)
-5. []{#ref-5}**工程文章** Anthropic，[**Scaling Managed Agents: Decoupling the Brain from the Hands**](https://www.anthropic.com/research/managed-agents)，2026
-6. []{#ref-6}**官方文档** OpenAI，[**Agents API Architecture**](https://developers.openai.com/api/docs/guides/agents-api/architecture)
-7. []{#ref-7}**工程文章** Yichao Ji，[**Context Engineering for AI Agents: Lessons from Building Manus**](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)，Manus，2025
-8. []{#ref-8}**产品公告** Meta，[**Meet Muse: Your Personal AI Agent, Now in the EU**](https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/)
-9. []{#ref-9}**产品视频** Meta，[**Introducing Muse — Launch Demo**](https://about.fb.com/wp-content/uploads/2026/09/Introducing-Muse_Sizzle-Video.mp4)
-10. []{#ref-10}**开源文档** OpenClaw，[**Agent Loop**](https://github.com/openclaw/openclaw/blob/main/docs/concepts/agent-loop.md)
-11. []{#ref-11}**官方文档** OpenClaw，[**Gateway Architecture**](https://docs.openclaw.ai/concepts/architecture)
-12. []{#ref-12}**工程文章** Anthropic，[**Effective harnesses for long-running agents**](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
-13. []{#ref-13}**官方文档** Google ADK，[**Event Loop**](https://adk.dev/runtime/event-loop/)
-14. []{#ref-14}**工程文章** Ryan Lopopolo，[**Harness engineering: leveraging Codex in an agent-first world**](https://openai.com/index/harness-engineering/)，OpenAI，2026
-15. []{#ref-15}**工程文章** Anthropic，[**Harness design for long-running application development**](https://www.anthropic.com/research/harness-design-long-running-apps)
-16. []{#ref-16}**工程文章** Anthropic，[**Demystifying evals for AI agents**](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
-17. []{#ref-17}**工程文章** Muse，[**How We Built Safety Into Muse**](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)
-18. []{#ref-18}**工程文章** Anthropic，[**How we built Claude Code auto mode**](https://www.anthropic.com/research/claude-code-auto-mode)
-19. []{#ref-19}**工程文章** Anthropic，[**How we contain Claude across products**](https://www.anthropic.com/research/how-we-contain-claude)
-20. []{#ref-20}**官方文档** Google，[**Gemini CLI Policy Engine**](https://geminicli.com/docs/reference/policy-engine/)
-21. []{#ref-21}**官方文档** Google Cloud，[**Use Agent Identity with Agent Runtime**](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)
-22. []{#ref-22}**官方文档** Google Cloud，[**Agent Gateway for Runtime and Gemini Enterprise**](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview)
-23. []{#ref-23}**工程文章** OpenAI，[**How enabling two settings tripled our scores on the ARC-AGI-3 benchmark**](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/)
-24. []{#ref-24}**原始论文** Yilun Yao 等，[**Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows**](https://arxiv.org/html/2605.27922v2)，arXiv:2605.27922v2
-25. []{#ref-25}**开源文档** LangChain，[**Deep Agents Architecture**](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)
-26. []{#ref-26}**工程文章** Jaana Dogan、Ethan Bao，[**Introducing Agent Executor, Google’s distributed Agent Runtime**](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime)
+1. []{#ref-1}**工程文章** OpenAI，[Unlocking the Codex harness: how we built the App Server](https://openai.com/index/unlocking-the-codex-harness/)
+2. []{#ref-2}**协议文档** OpenAI，[Codex App Server](https://developers.openai.com/codex/app-server/)
+3. []{#ref-3}**工程文章** Manus，[Understanding Manus sandbox - your cloud computer](https://www.manus.im/blog/manus-sandbox)
+4. []{#ref-4}**官方文档** Manus，[What is the Cloud Computer?](https://help.manus.im/en/articles/15392111-what-is-the-cloud-computer)
+5. []{#ref-5}**工程文章** Anthropic，[Scaling Managed Agents with stable interfaces](https://www.anthropic.com/research/managed-agents)，2026
+6. []{#ref-6}**官方文档** OpenAI，[Agents API Architecture](https://developers.openai.com/api/docs/guides/agents-api/architecture)
+7. []{#ref-7}**工程文章** Yichao Ji，[Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)，Manus，2025
+8. []{#ref-8}**产品公告** Meta，[Meet Muse: Your Personal AI Agent, Now in the EU](https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/)
+9. []{#ref-9}**产品视频** Meta，[Introducing Muse — Launch Demo](https://about.fb.com/wp-content/uploads/2026/09/Introducing-Muse_Sizzle-Video.mp4)
+10. []{#ref-10}**开源文档** OpenClaw，[Agent Loop](https://github.com/openclaw/openclaw/blob/main/docs/concepts/agent-loop.md)
+11. []{#ref-11}**官方文档** OpenClaw，[Gateway Architecture](https://docs.openclaw.ai/concepts/architecture)
+12. []{#ref-12}**工程文章** Anthropic，[Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
+13. []{#ref-13}**官方文档** Google ADK，[Event Loop](https://adk.dev/runtime/event-loop/)
+14. []{#ref-14}**工程文章** Ryan Lopopolo，[Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)，OpenAI，2026
+15. []{#ref-15}**工程文章** Anthropic，[Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps)
+16. []{#ref-16}**工程文章** Anthropic，[Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+17. []{#ref-17}**工程文章** Muse，[How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse)
+18. []{#ref-18}**工程文章** Anthropic，[How we built Claude Code auto mode](https://www.anthropic.com/research/claude-code-auto-mode)
+19. []{#ref-19}**工程文章** Anthropic，[How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude)
+20. []{#ref-20}**官方文档** Google，[Gemini CLI Policy Engine](https://geminicli.com/docs/reference/policy-engine/)
+21. []{#ref-21}**官方文档** Google Cloud，[Use Agent Identity with Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)
+22. []{#ref-22}**官方文档** Google Cloud，[Agent Gateway for Runtime and Gemini Enterprise](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview)
+23. []{#ref-23}**工程文章** OpenAI，[How enabling two settings tripled our scores on the ARC-AGI-3 benchmark](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/)
+24. []{#ref-24}**原始论文** Yilun Yao 等，[Harness-Bench: Evaluating Agent Harnesses across Models and Realistic Workflows](https://arxiv.org/html/2605.27922v2)，arXiv:2605.27922v2
+25. []{#ref-25}**开源文档** LangChain，[Deep Agents Architecture](https://github.com/langchain-ai/deepagents/blob/main/libs/ARCHITECTURE.md)
+26. []{#ref-26}**工程文章** Jaana Dogan、Ethan Bao，[Introducing Agent Executor, Google’s distributed Agent Runtime](https://cloud.google.com/blog/products/ai-machine-learning/agent-executor-googles-distributed-agent-runtime)
+
+27. []{#ref-27}**官方手册** Blender，[Rendering From The Command Line](https://docs.blender.org/manual/en/4.3/advanced/command_line/render.html)，Blender 4.3
