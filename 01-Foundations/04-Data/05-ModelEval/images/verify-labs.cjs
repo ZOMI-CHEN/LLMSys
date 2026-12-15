@@ -28,3 +28,15 @@ for (const n of [32768, 131072, 262144, 1048576]) {
 }
 assert.deepEqual(needlePositions(131072,.5,1), [65536]);
 console.log('Checkpoint, IRT, token budgets, six METR thresholds and 60 insertion configurations passed.');
+const {delivery, upper} = require('./eval-model.js');
+close(delivery(.35,8,.8), .8*(1-.65**8));
+close(delivery(.35,8,0),0);
+assert.ok(upper(2994)>.001 && upper(2995)<.001);
+const fs = require('node:fs');
+const path = require('node:path');
+const result = JSON.parse(fs.readFileSync(path.join(__dirname,'../results/scheduler.json')));
+close(result.grid[8][9].delay,5.012);
+close(result.grid[8][9].tokens / result.grid[8][0].tokens,.11125);
+const payload = fs.readFileSync(path.join(__dirname,'scheduler-data.js'),'utf8');
+assert.deepEqual(JSON.parse(payload.slice('const schedule = '.length,-2)),result);
+console.log('Verifier, zero-failure bounds and scheduler data passed.');

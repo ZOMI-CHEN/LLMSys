@@ -25,11 +25,43 @@ const labs = {
     ],
     run(b,s){return {read:fmt(b)+" 带 × "+128/b+" 行；候选概率 "+fmt(candidate(s,b)*100)+"%；半数候选点 "+fmt(medianSimilarity(b),3),path:[0.5,0.7,0.9].map(x=>"s = "+x+" → "+fmt(100*candidate(x,b))+"%"),x:"Jaccard 相似度",y:"候选概率（%）",max:1,at:s,curves:[8,16,32,64].map(n=>track(n+" × "+128/n,x=>100*candidate(x,n))),note:"竖线为当前相似度，各交点对应同一签名预算下的四种候选策略。"};}
   },
-  cost:{title:"复核预算与级联成本",controls:[
-      {label:"复核比例", unit:"%", min:0, max:100, initial:25},
-      {label:"单位成本比", unit:"倍", stops:[10,30,100], initial:100}
+  cost: {
+    title:"教师标注回放：复核多少页才能满足质量约束？",
+    controls:[
+      {label:"复核预算", unit:"%", min:0, max:100, initial:25},
+      {label:"复核 / 轻量评分成本", unit:"倍", stops:[10,30,100], initial:100}
     ],
-    run(p,r){return {read:"级联 "+fmt(routing(p,r))+"% 全量成本；平衡点 p = "+fmt(100-100/r)+"%",path:["全量小模型 "+fmt(100/r)+"%","困难样本复核 "+p+"%"],x:"进入复核的比例（%）",y:"相对成本（%）",max:100,at:p,curves:[10,30,100].map(n=>track(n+" 倍",x=>routing(x,n))).concat(track("全量 LLM",()=>100)),note:"以全量 LLM 成本为 100%。预算相同仍需比较复核覆盖和错误率。"};}
+    run(p,r) {
+      const m=qualityAudit.curve[p], n=qualityAudit.size;
+      const reviewed=Math.round(p*n/100);
+      const cost=x=>routing(100*Math.round(x*n/100)/n,r);
+      return {
+        read:"复核 "+reviewed+" / "+n+" 页 · 误删 "+fmt(m.frr)+"% · 误留 "+fmt(m.far)+"%",
+        path:["全量复核成本占比 "+fmt(cost(p))+"%","整体保留 "+fmt(m.coverage)+"%",".com 正例保留 "+fmt(m.domainRecall)+"%", "学科词切片保住 "+m.subjectHits+" / "+qualityAudit.subjectTotal+" 个正例"],
+        x:"复核预算（%）",y:"错误率 / 相对成本（%）",max:100,at:p,
+        curves:[track("误删 FRR",x=>qualityAudit.curve[Math.round(x)].frr),
+          track("误留 FAR",x=>qualityAudit.curve[Math.round(x)].far),
+          track("相对成本",cost),track("错误率上限",()=>10)],
+        note:"质量来自留出网页的教师分数回放；成本采用所选单位成本比。虚线标出当前复核预算。"
+      };
+    }
+  },
+  cache: {
+    title:"潜变量缓存何时回本",
+    controls:[
+      {label:"每个片段读取次数",unit:"次",min:1,max:16,initial:4},
+      {label:"在线编码单次成本",min:1,max:12,initial:6},
+      {label:"读取缓存单次成本",min:1,max:12,initial:2},
+      {label:"首次写入成本",min:1,max:20,initial:8}
+    ],
+    run(e,encode,read,write) {
+      const threshold=encode>read?Math.floor((encode+write)/(encode-read))+1:null;
+      return {read:threshold?"第 "+threshold+" 次读取起缓存成本更低":"当前读缓存成本达到或超过在线编码成本",
+        path:["在线 "+e*encode,"预计算与写入 "+(encode+write),"重复读取 "+e*read,"缓存合计 "+(encode+write+e*read)],
+        min:1,max:16,at:e,x:"片段读取次数",y:"累计成本（统一成本单位）",
+        curves:[track("在线编码",x=>x*encode),track("缓存后读取",x=>encode+write+x*read)],
+        note:"每个工作点对应整次读取，连线辅助阅读。两种方案共同的下游训练成本已约去。"};
+    }
   },
   video:{title:"RGB 帧栈与 VAE 潜变量",controls:[
       {label:"片段时长", unit:"s", min:1, max:10, initial:5},

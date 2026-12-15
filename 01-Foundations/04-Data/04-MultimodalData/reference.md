@@ -817,6 +817,12 @@ Cosmos Lab+1
 
 [图像预算](images/sampling-lab.html?mode=image) · [视频预算](images/sampling-lab.html?mode=video) · [同步误差](images/sampling-lab.html?mode=robot) · [计算函数与边界断言](images/sampling-model.js) · [样本与公式复算](images/verify-samples.py)
 
+[多图输入](images/quality-lab.html?mode=load) · [短时事件](images/quality-lab.html?mode=hit) · [同预算采样](images/quality-lab.html?mode=budget) · [时间偏差](images/quality-lab.html?mode=iou)
+
+[读取三类记录](images/read-records.py) 锁定 Python 依赖、数据快照和媒体校验值。OBELICS 默认训练集第 0 分片的行 409 取自 Green Car Reports，记录两张图的 URL 和三段原文，按原序交给 Qwen2.5-VL Processor。音频取 whisper.cpp 的 jfk.wav。PushT 使用 v3 的 MP4、Parquet 和任务元数据，窗口检查覆盖第 0、100、158、160 步。[逐帧实验](images/pusht-events.py) 独立读取全部 206 条轨迹，状态只用于评测，输出[原始计数](images/pusht-counts.js)，由[曲线代码](images/quality-lab.js)计算比率。环境与复算命令在各脚本开头。
+
+作者示例的四张可编辑图稿分别为[数据组成](images/training-corpus.drawio)、[码本排列](images/codec-order.drawio)、[交互时钟](images/stream-turns.drawio)和[轨迹窗口](images/episode-window.drawio)。在原有要素上补充动作轨迹、延迟交错、播放尾段与秒刻度。轨迹图直接嵌入 [LeRobot PushT](https://huggingface.co/datasets/lerobot/pusht) 第 0 条轨迹第 97 至 104 帧，状态坐标取整，数据集卡标注 MIT。短事件、时间偏移两张示例由实时计算生成。
+
 ### 第三方原图与指定素材的去向
 
 以下图像用于本节相邻段落的技术讲解。论文单图保留作者图中的面板、标记与图例，书页图号由 Quarto 生成。独立素材和组图均存于本节 images/。论文页面的许可与模型权重、代码、数据集的许可分别核对。
@@ -832,7 +838,11 @@ Cosmos Lab+1
 | [查看图](images/arm4r-camera-setup.jpg) | [Niu 等，ARM4R，附录 F 图 8](https://arxiv.org/html/2502.13142) | 沿用 Reference 给定的设备照片，保留 left camera 和 right camera 原始标注 |
 | [查看图](images/lerobot-shards.png) | [Hugging Face，LeRobotDataset v3.0 / Format design](https://huggingface.co/docs/lerobot/lerobot-dataset-v3#format-design) | 按官方文档图像路径从同一公开 documentation-images 数据集镜像获取，保留完整目录树 |
 | [查看图](images/cosmos-depth-pair.png) | [NVIDIA，Cosmos-Transfer2.5 / Depth](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/) | 取官方 Depth input 和 Depth output 两个 GIF 各自的首帧；同一 Draw.io 画布等比例并列，增加分图标签 |
-
+| [查看图](images/onevision-mixture.png) | [Li 等，LLaVA-OneVision v3 图 5](https://arxiv.org/html/2408.03326v3#S4.F5) | 采用独立发布的左侧完整分布图 ov_stage_pie.png，右侧为论文另排的统计表。[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| [查看图](images/imgedit-comparison.png) | [Ye 等，ImgEdit v1 图 6](https://arxiv.org/html/2505.20275v1#S5.F6) | 完整保留原图的源图、指令、模型列及全部对照行。CC BY 4.0 |
+| [查看图](images/qwen3-omni.png) | [Qwen 团队，Qwen3-Omni v1 图 2](https://arxiv.org/html/2509.17765v1#S2.F2) | 全图，右上角展示 0 至 15 号码本与流式解码。CC BY 4.0 |
+| [查看图](images/droid-interactions.png) | [Khazatsky 等，DROID 官方项目](https://droid-dataset.github.io/) | [原始交互点图](https://droid-dataset.github.io/figures/droid_interaction_points.png)，保留四组相对基座的点云。项目页面未列出此图的单独许可 |
+| [查看图](images/egoverse-capture.jpg) | [EgoVerse 团队，v2 图 2](https://arxiv.org/html/2604.07607v2#S3.F2) | 完整保留采集装置与三维标注。页面标注 arXiv 非独占分发许可，未确认独立转载许可 |
 | [采集现场组图](images/robot-acquisition-originals.png) | 上文 Reference 的 ALOHA、Isaac Sim、MT-Opt 三个原文图源 | 依次为 Trossen Robotics 设备照片、NVIDIA Developer 仿真画面、Google Robotics 现场照片。直接采用给定图源，等比例并排，加分图标签 |
 
 摄影参考取自 Markus Henttonen 的 [Paula Mattheus for Seat 原作页](https://www.behance.net/gallery/160486105/Singer-songwriter-Paula-Mattheus-for-Seat)。该作品标注 © All Rights Reserved 并要求显式许可，正文采用作品链接讨论静态画面的标注边界。未把作品集照片纳入本地图片包。

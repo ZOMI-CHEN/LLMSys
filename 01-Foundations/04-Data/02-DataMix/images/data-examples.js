@@ -1,36 +1,12 @@
 // Example schedules retain the reference's per-stage weights and sampling units.
 const scheduleCases = {
-  "stage-weights": {
-    domains: ["通用语料", "代码", "数学与高质量知识", "长上下文"],
-    stages: ["Pre-training", "Mid-training", "Annealing"],
-    weights: [[65, 15, 10, 10], [40, 25, 25, 10], [20, 25, 35, 20]],
-    units: ["T token", "T token", "T token"],
-    budgets: [20, .5, .1],
-  },
   "lifecycle-weights": {
-    domains: [
-      "通用语料与指令",
-      "代码",
-      "数学与推理",
-      "长上下文",
-      "Agent 与交互",
-      "偏好与对齐",
-    ],
-    stages: [
-      "Pre-training",
-      "Mid-training",
-      "Cold-start",
-      "Reasoning RL",
-      "Mixed SFT",
-      "Agent / Mixed RL",
-    ],
+    domains: ["通用文本与指令", "代码", "数学与推理", "科学与专业", "其他语言与任务", "Agent 与交互", "偏好与对齐"],
+    stages: ["Pre-training", "Mid-training", "Cold-start", "Reasoning RL", "Mixed SFT", "Agent / Mixed RL"],
     weights: [
-      [65, 20, 10, 5, 0, 0],
-      [25, 25, 25, 15, 10, 0],
-      [0, 10, 55, 0, 35, 0],
-      [0, 30, 50, 0, 20, 0],
-      [20, 15, 30, 0, 25, 10],
-      [0, 15, 25, 0, 40, 20],
+      [50,20,10,10,10,0,0], [25,25,25,15,10,0,0],
+      [0,10,55,0,0,35,0], [0,30,50,0,0,20,0],
+      [20,15,30,0,0,25,10], [0,15,25,0,0,40,20],
     ],
     units: ["T token", "T token", "条示范", "个任务", "条示范", "个任务"],
     budgets: [20, .5, 50000, 100000, 1000000, 100000],
@@ -60,6 +36,7 @@ function setupExample(id) {
       "原序 A B C D E F",
     ], ["bfd", "按长度降序最佳适配"]], "example");
   } else {
+    control("basis", "固定条件", [["count","相同样本数"],["tokens","各批 32,768 token"]], "count");
     nums("batch", "每批样本数", [1, 2, 4, 8, 16], 4);
     nums("short", "A 序列长度", [512, 1024, 2048, 4096], 1024);
     nums("long", "B 序列长度", [1024, 2048, 4096, 8192, 16384], 8192);
@@ -124,17 +101,20 @@ function renderExample(id, v) {
     };
   }
   const count = Number(v.batch), short = Number(v.short), long = Number(v.long);
-  const rows = [short, long].map((length, i) =>
-    "Batch " + ["A", "B"][i] + " · " + fmt(count * length) + " token" +
-    bars([[[100 * length / Math.max(short, long), count + " × " + length, i]]])
-  );
-  const pairs = (n) => count * n * (n + 1) / 2;
+  const countControl = document.querySelector('select[aria-label="每批样本数"]');
+  countControl.parentElement.style.display = v.basis === "tokens" ? "none" : "";
+  const lengths = [short, long];
+  const counts = lengths.map(n => v.basis === "tokens" ? 32768 / n : count);
+  const totals = lengths.map((n,i) => n*counts[i]);
+  const pairs = lengths.map((n,i) => totals[i]*(n+1)/2);
+  const rows = lengths.map((n,i) => "Batch "+["A","B"][i]+" · "+fmt(totals[i])+" token"+
+    bars([[[100*totals[i]/Math.max(...totals), counts[i]+" × "+n, i]]]));
   return {
-    title: "等样本数的两批序列",
+    title: v.basis === "tokens" ? "等 token 的两批序列" : "等样本数的两批序列",
     structure: rows.join(""),
-    result: "B/A 处理量 " + (long / short).toFixed(2) + " 倍　因果位置对 " +
-      (pairs(long) / pairs(short)).toFixed(2) + " 倍",
-    desc: "每条序列独立，使用完整因果注意力。A 访问 " + fmt(pairs(short)) +
-      " 对，B 访问 " + fmt(pairs(long)) + " 对。条长表示每批的总 token 数。",
+    result: "B/A 处理量 "+(totals[1]/totals[0]).toFixed(2)+" 倍　因果位置对 "+
+      (pairs[1]/pairs[0]).toFixed(2)+" 倍",
+    desc: "独立完整因果注意力，A 访问 "+fmt(pairs[0])+" 对，B 访问 "+fmt(pairs[1])+
+      " 对。固定 token 时按长度直接推算条数。",
   };
 }

@@ -1,0 +1,4 @@
+inspect_ai==0.3.297
+PyYAML==6.0.5
+matplotlib==3.11.2
+imageio-ffmpeg==0.8.2

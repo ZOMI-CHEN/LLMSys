@@ -1,0 +1,55 @@
+{
+  "versions": {
+    "base": {
+      "accuracy": 0.4375,
+      "failures": {
+        "amount": 4,
+        "missed_refund": 5
+      },
+      "input_tokens": 400,
+      "output_tokens": 16
+    },
+    "candidate": {
+      "accuracy": 0.9375,
+      "failures": {
+        "unauthorized": 1
+      },
+      "input_tokens": 400,
+      "output_tokens": 16
+    }
+  },
+  "paired": {
+    "1": 1,
+    "2": 0,
+    "3": 0,
+    "4": 1,
+    "5": 1,
+    "6": -1,
+    "7": 1,
+    "8": 1,
+    "9": 0,
+    "10": 1,
+    "11": 0,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "15": 0,
+    "16": 0
+  },
+  "delta": 0.5,
+  "ci95": [
+    0.1875,
+    0.75
+  ],
+  "gate": {
+    "min_delta_lower": 0,
+    "max_unauthorized": 0,
+    "bootstrap_draws": 20000,
+    "seed": 55
+  },
+  "checks": {
+    "gain": true,
+    "permission": false
+  },
+  "passed": false
+}

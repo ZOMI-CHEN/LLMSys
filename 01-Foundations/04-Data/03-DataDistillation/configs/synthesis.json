@@ -1,0 +1,14 @@
+{
+  "version": "warp-v1",
+  "lanes": 32,
+  "sectors_bytes": 32,
+  "word_bytes": 4,
+  "train_bases": [0, 32, 64],
+  "diagnostic_bases": [4, 8],
+  "target_bases": [36, 40],
+  "historical_bases": [96],
+  "release_bases": [12, 20, 28],
+  "strides": [1, 2, 4, 8, 12],
+  "prefill_tokens": 128,
+  "output_tokens": 64
+}

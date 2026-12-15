@@ -1,0 +1,22 @@
+{
+  "model_class": "four fixed counting rules",
+  "before": "aligned-span",
+  "after": "merge",
+  "diagnostic_errors": 5,
+  "diagnostic_tasks": 10,
+  "targeted_strides": [
+    1,
+    2,
+    12
+  ],
+  "old_train": 12,
+  "new_verified": 6,
+  "release_tasks": 15,
+  "before_errors": 11,
+  "after_errors": 0,
+  "historical_tasks": 4,
+  "old_regressions": 0,
+  "selected": "merge",
+  "rollback": "aligned-span",
+  "dataset_version": "warp-r2"
+}

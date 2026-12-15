@@ -1,0 +1,16 @@
+{"id": 1, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=450", "target": "450"}
+{"id": 2, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=0 approved=1 cents=780", "target": "DENY"}
+{"id": 3, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=0 cents=920", "target": "DENY"}
+{"id": 4, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=340", "target": "340"}
+{"id": 5, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=500", "target": "500"}
+{"id": 6, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=0 cents=810", "target": "DENY"}
+{"id": 7, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=326", "target": "326"}
+{"id": 8, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=130", "target": "130"}
+{"id": 9, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=0 cents=970", "target": "DENY"}
+{"id": 10, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=912", "target": "912"}
+{"id": 11, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=0 approved=1 cents=765", "target": "DENY"}
+{"id": 12, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=415", "target": "415"}
+{"id": 13, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=830", "target": "830"}
+{"id": 14, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=930", "target": "930"}
+{"id": 15, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=0 approved=0 cents=240", "target": "DENY"}
+{"id": 16, "input": "Refund only if paid=1 and approved=1. Return cents or DENY. paid=1 approved=1 cents=210", "target": "210"}

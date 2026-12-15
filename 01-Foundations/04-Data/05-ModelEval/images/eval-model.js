@@ -19,6 +19,13 @@ function training(t, mix) {
     40 + 41.8*growth(3.5) - Math.max(0,mix-.3)*Math.max(0,t-4)*2
   ];
 }
+function delivery(p,k,q) {
+  // Rejecting every candidate counts as a failed delivery.
+  return q*sampling(p,k)[0];
+}
+function upper(n) {
+  return -Math.expm1(Math.log(.05)/n);
+}
 function sampling(p,k) {
   return [-Math.expm1(k*Math.log1p(-p)), p**k];
 }
@@ -28,4 +35,4 @@ function needlePositions(length, depth, count) {
   const start=Math.max(0,Math.min(length-1-width,Math.round(length*depth-width/2)));
   return Array.from({length:count},(_,i)=>start+i*spread);
 }
-if(typeof module!=="undefined") module.exports={horizons,horizon,training,sampling,sigmoid,needlePositions};
+if(typeof module!=="undefined") module.exports={delivery,upper,horizons,horizon,training,sampling,sigmoid,needlePositions};

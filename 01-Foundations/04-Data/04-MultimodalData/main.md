@@ -10,9 +10,19 @@ Qwen2.5-VL 的原图 [[1]](#ref-1) 给出了模型实际接收的媒体。沿 @f
 
 ## 多模态数据组成与数据流
 
-媒体文件回答「记录了什么」，训练样本还要回答「哪些记录属于同一个事件」「预测时已经知道什么」。@fig-mm-flow 从上向下追踪这两个问题。时间戳、空间变换和片段边界先随媒体一起进入流水线，直到理解、生成、编辑和交互四个分支确定了条件和目标，一次训练才有明确含义。
+媒体文件回答「记录了什么」，训练样本还要回答「哪些记录属于同一个事件」「预测时已经知道什么」。@fig-mm-flow 从上向下追踪这两个问题。时间戳、空间变换和片段边界先随媒体一起进入流水线，直到理解、生成、编辑和交互四个分支确定了条件和目标，这条记录才有明确的监督含义。
 
 ![原始媒体经过表示、采样与对齐构成训练样本](images/sample-flow.png){#fig-mm-flow}
+
+一条样本要说清条件和目标，整个训练集则要覆盖模型将来要做的事。以汽车为例，纯文本提供车型知识，图文对把名称与外观联系起来。让模型读出车牌，需要 OCR 转录。让它指出哪辆车挂着这块牌，还需要短语与区域的对应关系（Grounding）。把两张照片和一段试驾视频放在一起提问，又要保留图序、段落指代和事件先后。@fig-mm-corpus 左侧各行可以重叠，一份带图的试驾报告就能提供好几种监督。
+
+![从媒体、任务与学习目标看训练数据组成](images/training-corpus.png){#fig-mm-corpus}
+
+生成任务沿另一条方向使用这些材料。描述和连续画面可以教模型生成行驶过程，参考图、编辑指令和配准的目标片段能约束哪些细节要变。语音交互需要把发言与响应分轨。世界模型可以借助互联网视频学习可见变化，要预测某次控制的后果，还得取得动作与后继状态。因而，右侧汇总的是可选的数据关系，各类模型按目标取用。
+
+LLaVA-OneVision 的公开训练流程 [[2]](#ref-27) 给出了一个实例。Stage 1 用 55.8 万条样本连接视觉与语言，Stage 1.5 用 400 万条样本加入细粒度描述、OCR 和知识。Stage 2 先用 320 万条单图指令，再用 160 万条单图、多图和视频指令。@fig-mm-onevision 只展开最后这批数据，外圈的多图部分约占 43%，内圈再按来源细分。各阶段的条数不能直接相加当作去重规模。多图样本还可能比单图样本长得多，扇区面积也就无法直接给出训练位置的占比。
+
+![LLaVA-OneVision 论文图 5 左侧原图，OneVision 阶段的三类指令样本及其子集](images/onevision-mixture.png){#fig-mm-onevision width=52%}
 
 ### 媒体、片段与学习关系
 
@@ -45,7 +55,7 @@ Qwen2.5-VL 的原图 [[1]](#ref-1) 给出了模型实际接收的媒体。沿 @f
 | 理解侧表示 | Patch 特征及合并后位置 | 带时间坐标的视觉序列 | 谱特征、编码后位置 | 序列长度、特征宽度 |
 | 生成侧表示 | 空间 VAE Latent | 时空 VAE Latent | 连续特征或多码本索引 | 网格、通道、精度或码本基数 |
 
-同一个「视觉 Token」在理解模型里常指一个连续向量占用的序列位置。音频 Codec 的一个 Token 则可能是离散码本中的整数 ID。要从位置数换算字节，前者需要特征宽度和 dtype，后者需要索引存储格式；估算训练计算还要知道哪些位置进入哪个网络。下文分别核算未压缩容量、采样比例、Token 或 Latent 预算、对齐误差和样本结构。除单独注明外，MB 均按 $10^6$ 字节计。
+同一个「视觉 Token」在理解模型里常指一个连续向量占用的序列位置。音频 Codec 的一个 Token 则可能是离散码本中的整数 ID。要从位置数换算字节，前者需要特征宽度和 dtype，后者需要索引存储格式；估算训练计算还要知道哪些位置进入哪个网络。对一条定长视频，原始文件大小由编码决定，解码量由帧形状和精度决定。选取比例决定交付的帧数，空间和时间合并决定主干位置数。最后还要把入选帧映回原始时间轴，检查监督指向的事件是否仍然可见。除单独注明外，MB 均按 $10^6$ 字节计。
 
 ## 图像与交错文档数据
 
@@ -89,7 +99,13 @@ $$
 
 [独立打开图像预算实验](images/sampling-lab.html?mode=image)
 
-把这个算法代入全书冻结的 W09 工作负载 [[2]](#ref-2)，两种理解主干得到相同的前端预算。每帧 $448\times224$、$p=14,m=2$，对应 $32\times16$ 个 Patch 和 $16\times8$ 个合并位置。32 帧、无时间合并，共有 16,384 个原始 Patch 和 4,096 个视觉位置。加上 256 个文本位置后，单样本主干长度为 4,352，位置接口形状为 $[1,4352,3]$。LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的隐藏宽度均为 6,144，单份 BF16 输入激活均为 $4352\times6144\times2=51$ MiB。前者有 64 层，后者有 48 层并含专家路由，后续层计算与通信由各自架构决定。这个 51 MiB 只计一份输入张量。W09 整条混合序列关闭 N-gram 分支。
+把这个算法代入全书冻结的 W09 工作负载 [[3]](#ref-2)，两种理解主干得到相同的前端预算。每帧 $448\times224$、$p=14,m=2$，对应 $32\times16$ 个 Patch 和 $16\times8$ 个合并位置。32 帧、无时间合并，共有 16,384 个原始 Patch 和 4,096 个视觉位置。加上 256 个文本位置后，单样本主干长度为 4,352，位置接口形状为 $[1,4352,3]$。LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的隐藏宽度均为 6,144，单份 BF16 输入激活均为 $4352\times6144\times2=51$ MiB。前者有 64 层，后者有 48 层并含专家路由，后续层计算与通信由各自架构决定。这个 51 MiB 只计一份输入张量。W09 整条混合序列关闭 N-gram 分支。
+
+把文本固定为 $T=1024$ 个位置，再加入 $n$ 张各占 $V$ 个位置的图像，忽略边界标记。长度变为 $L=T+nV$，同一隐藏宽度下，全注意力中位置两两交互的计算量相对纯文本变为 $(L/T)^2$。两张图各占 1,024 个位置时，长度为 3,072，二次项变成 9 倍。若每张图缩到 256 个位置，二次项降到 2.25 倍。这个比较只改变输入，独立于上面的 W09 配置。视觉编码、前馈层、专家路由和通信都没有按这个倍率一起变化。
+
+<iframe title="多图输入与全注意力计算量实验" src="images/quality-lab.html?mode=load" style="width:100%;height:675px;border:0"></iframe>
+
+[独立打开多图输入与全注意力计算量实验](images/quality-lab.html?mode=load)
 
 ### 交错文档的局部上下文
 
@@ -97,13 +113,36 @@ $$
 
 ![从原始图文版面恢复段落与插图的阅读顺序](images/interleaved-document.png){#fig-mm-doc}
 
-OBELICS [[3]](#ref-3) 从网页中保留交错结构，报告约 1.41 亿个网页、3.53 亿张关联图像和 1150 亿个文本 Token。MINT-1T [[4]](#ref-4) 将来源扩展到 HTML、PDF 和 arXiv，项目统计为一万亿个文本 Token 和 34 亿张图像。要把这些数字换成训练位置，还需逐图应用分辨率策略。即使两批文档具有相同的文本长度，包含高分辨率表格的那一批也可能先耗尽上下文。
+OBELICS [[4]](#ref-3) 从网页中保留交错结构，报告约 1.41 亿个网页、3.53 亿张关联图像和 1150 亿个文本 Token。MINT-1T [[5]](#ref-4) 将来源扩展到 HTML、PDF 和 arXiv，项目统计为一万亿个文本 Token 和 34 亿张图像。要把这些数字换成训练位置，还需逐图应用分辨率策略。即使两批文档具有相同的文本长度，包含高分辨率表格的那一批也可能先耗尽上下文。
 
-@fig-mm-mint-original 是 MINT-1T [[4]](#ref-4) 公布的三份文档样本。左列网页把遗址照片插在描述地点的段落之间；中列 PDF 把表格、金融评论和柱状图排在同一阅读序列；右列论文紧接着多面板散点图解释颜色和符号。如果窗口刚好切在右列图与图注之间，即使两边分别通过了图像质量和文本质量检查，颜色与物理量的对应关系也已经丢失。 [查看原图出处](https://arxiv.org/html/2406.11271v5#S0.F2)
+@fig-mm-mint-original 是 MINT-1T [[5]](#ref-4) 公布的三份文档样本。左列网页把遗址照片插在描述地点的段落之间；中列 PDF 把表格、金融评论和柱状图排在同一阅读序列；右列论文紧接着多面板散点图解释颜色和符号。如果窗口刚好切在右列图与图注之间，即使两边分别通过了图像质量和文本质量检查，颜色与物理量的对应关系也已经丢失。 [查看原图出处](https://arxiv.org/html/2406.11271v5#S0.F2)
 
 ![MINT-1T 原论文图 2：HTML、PDF 和 arXiv 子集的交错图文实例，Awadalla 等](images/mint-documents.png){#fig-mm-mint-original}
 
-例如正文预算为 2,048 个位置，两张默认图像恰好就占 2,048 个，前后步骤都放不下。可将两张总览各压到 256 个位置，把剩余 1,536 个分给段落和重点局部图，或沿步骤边界切成两个自足片段。加载器应记录原始文档 ID、段序、图序及裁剪窗口。这样在窗口截断后，仍能检查「如下图」是否保有对应图像。
+例如正文预算为 2,048 个位置，两张按前述默认网格处理的图像恰好就占 2,048 个，前后步骤都放不下。可将两张总览各压到 256 个位置，把剩余 1,536 个分给段落和重点局部图，或沿步骤边界切成两个自足片段。加载器应记录原始文档 ID、段序、图序及裁剪窗口。这样在窗口截断后，仍能检查「如下图」是否保有对应图像。
+
+实际读一份汽车报道，可以看到窗口在哪里切断。OBELICS 默认训练集首个 Parquet 分片中下标为 409 的记录（从 0 计）[[6]](#ref-28) 来自 Green Car Reports，讨论丰田混合动力车型。`general_metadata` 保存网页地址和 WARC 偏移，`metadata` 保存各位置的媒体信息。`texts` 与 `images` 共用下标，某一列为空，另一列才有内容。下表按原顺序列出这五个位置，文字用段意概括，两个媒体引用都采用 `https://images.hgmsites.net/lrg/toyota_` 加编号和 `_l.jpg` 的格式。
+
+| 下标 | `texts` | 图像编号 | 位置区间 |
+|---|---|---|---|
+| 0 | 引入丰田混动车型的市场定位 | 空 | $[0,261)$ |
+| 1 | 空 | 100305704 | $[261,1151)$ |
+| 2 | 讨论混动系统适用的车型 | 空 | $[1151,1333)$ |
+| 3 | 空 | 100170331 | $[1333,2223)$ |
+| 4 | 回到皮卡消费者的选择 | 空 | $[2223,2268)$ |
+
+这里用 Qwen2.5-VL-3B-Instruct [[7]](#ref-29) 的 Processor 做一次输入转换。加载器按行走过两列，遇到图像就按序加入 RGB 图，并在文本中插入视觉起点、图像占位符、视觉终点。下面的 `row` 是 Parquet 记录，`images` 是按相同顺序解码的两张图片。为单独核算文档，这次不加对话模板。[完整读取示例](images/read-records.py) 同时给出了分片、媒体校验值和处理器版本。
+
+~~~{.python .chapter-code}
+tag = "<|vision_start|><|image_pad|><|vision_end|>"
+parts = [tag if url else text
+         for text, url in zip(row["texts"], row["images"], strict=True)]
+batch = processor(text="".join(parts), images=images, return_tensors="pt")
+~~~
+
+两张原图宽度都是 1,024，高度分别为 682 和 681。实测 `image_grid_thw` 的两行均为 `[1,48,74]`，即每张图调整到 $672\times1036$（高 × 宽）。`pixel_values` 为 $[7104,1176]$，前一维是两张图的 Patch 总数，后一维是 $2\times14\times14\times3$，静态图像复制到两个时间切片。每图空间合并后占 $48\times74/4=888$ 个视觉位置。三段文本分别长 261、182、45，加上四个视觉边界标记，`input_ids` 和 `attention_mask` 都是 $[1,2268]$。
+
+若从开头只保留 2,048 个位置，第二张图从下标 1,334 开始的 888 个视觉位置只剩 714 个。即使两张图片都能正常解码，视觉特征的行数也会与剩余占位符的数目不符。此时可降低第二张图的分辨率再编码，或沿图文边界重切，随后重新检查每个占位区间与视觉网格是否匹配。
 
 ## 视频与时空数据
 
@@ -111,19 +150,37 @@ OBELICS [[3]](#ref-3) 从网页中保留交错结构，报告约 1.41 亿个网�
 
 ### 镜头、训练窗口与事件覆盖
 
-@fig-mm-clip 顶行是一段完整 Video，其中三种颜色标识三个 Shot。Shot 按连续拍摄或镜头切换划分；Clip 是训练时选择的时间窗口，可以重叠，也可能跨镜头；Frame 才是某个呈现时刻的像素数组。跨镜头窗口适合回答「切换后出现了什么」，拿来监督连续运动则容易把剪辑点当成物体瞬移。WebVid-2M [[5]](#ref-5) 收集了逾两百万个带弱描述的视频，视频级文本能支撑检索，但裁出的每个窗口是否仍包含描述事件，需要另外核对。
+@fig-mm-clip 顶行是一段完整 Video，其中三种颜色标识三个 Shot。Shot 按连续拍摄或镜头切换划分；Clip 是训练时选择的时间窗口，可以重叠，也可能跨镜头；Frame 才是某个呈现时刻的像素数组。跨镜头窗口适合回答「切换后出现了什么」，拿来监督连续运动则容易把剪辑点当成物体瞬移。WebVid-2M [[8]](#ref-5) 收集了逾两百万个带弱描述的视频，视频级文本能支撑检索，但裁出的每个窗口是否仍包含描述事件，需要另外核对。
 
 ![视频、镜头、训练片段与所取帧的粒度](images/video-granularity.png){#fig-mm-clip}
 
-@fig-mm-events 中，浅黄色区域表示 10 秒视频里持续约 0.5 秒的事件。每两秒取一帧时，蓝色采样点可能正好跨过它。若采样间隔为 $\Delta t$、事件持续时间为 $d$，事件起点相对网格的相位均匀分布，忽略片段边界，则等待下一采样点的时间在 $[0,\Delta t)$ 上均匀分布。至少命中一次的概率为
+@fig-mm-events 中，浅黄色区域表示 10 秒视频里持续约 0.5 秒的事件。每两秒取一帧时，蓝色采样点可能正好跨过它。若采样间隔为 $\Delta t$、事件持续时间为 $d$，事件起点相对网格的相位均匀分布，忽略片段边界，则等到下一采样点的时间 $U\sim\mathrm{Uniform}[0,\Delta t)$。至少命中一次的概率为
 
 $$
-P_{\rm hit}=\Pr(U<d)=\min(1,d/\Delta t),\qquad U\sim{\rm Uniform}[0,\Delta t).
+P_{\rm hit}=\Pr(U<d)=\min(1,d/\Delta t).
 $$
 
 ![均匀时间网格与候选事件附近的加密采样](images/event-sampling.png){#fig-mm-events}
 
-0.5 秒的事件在 0.5、1、2 FPS 下，命中概率依次为 25%、50%、100%。命中一次足以发现物体，判断运动方向往往需要多个时刻。运动感知采样可用帧差或光流加密变化区，但镜头晃动也会获得高分。事件感知采样可用声音起点或动作候选触发，在候选两侧补取前因和结果；漏检候选就失去加密机会。图中绿色标记展示采样位置，未约束两行取帧总数。公平比较策略时应固定总预算，保留一部分均匀覆盖，并分别统计事件召回和静态区覆盖。
+0.5 秒的事件在 0.5、1、2 FPS 下，命中概率依次为 25%、50%、100%。命中一次可能足以发现物体，判断运动方向往往需要多个时刻。运动感知采样可用帧差或光流加密变化区，但镜头晃动也会获得高分。事件感知采样可用声音起点或动作候选触发，在候选两侧补取前因和结果；漏检候选就失去加密机会。图中绿色标记展示采样位置，未约束两行取帧总数。公平比较策略时应固定总预算，保留一部分均匀覆盖，并分别统计事件召回和静态区覆盖。
+
+把相位公式写成 $P_{\rm hit}=\min(1,df)$，就能反过来找采样率 $f$。当 $d=0.1$ 秒，即使把滑条拉到 8 FPS，命中概率也只有 80%。曲线抵达平台所需的帧率为 $1/d$。
+
+<iframe title="短时事件覆盖率实验" src="images/quality-lab.html?mode=hit" style="width:100%;height:580px;border:0"></iframe>
+
+[独立打开短时事件覆盖率实验](images/quality-lab.html?mode=hit)
+
+换成固定帧数，视频越长，均匀网格越稀。下面用 LeRobot 的 PushT [[9]](#ref-30) 比较四种选帧方法。原始数据是 206 条二维推块仿真轨迹，共 25,650 帧，每秒 10 帧。每条轨迹有独立的视频时间范围和逐帧推杆位置。实验用相邻位置的欧氏距离给视频划段，每步移动至少 15 个环境坐标单位算快速，至多 3 个算近静止，两类都要求连续至少两步。按位移的终点帧计，共得到 691 个快速段、591 个近静止段。这是依据状态构造的评测标注，近静止只描述推杆，方块仍可能在动。
+
+选帧时只读视频。均匀策略把每条轨迹分成 $B$ 份取中点。运动策略按相邻灰度帧的像素绝对差之和 $D_t$ 排序。事件策略用 $|D_t-D_{t-1}|$ 寻找运动突变，近似捕捉启停。混合策略先留一半均匀帧，再按突变补齐。按分数取帧时，候选与已选帧先间隔至少三帧，不足时依次放宽到两帧和一帧。每条轨迹最终都交付 $B$ 个不同的帧。后三种方法需要先扫过原视频，固定的是送入视觉编码器的帧数，解码成本另计。
+
+一个区间内至少选中一帧就算召回。时间覆盖率按全部原帧中距离入选帧不超过 200 ms 的比例计算。定位误差用每段首尾帧的时间中点到最近入选帧的距离表示，漏掉的段也参与平均。前两项分别回答「关键片段还在吗」和「时间轴上有多大空白」，后一项衡量选帧带来的时间偏差。
+
+<iframe title="固定帧预算与事件召回实验" src="images/quality-lab.html?mode=budget" style="width:100%;height:755px;border:0"></iframe>
+
+[独立打开固定帧预算与事件召回实验](images/quality-lab.html?mode=budget)
+
+每条取 16 帧，均匀采样召回 60.0% 的事件，近静止段遗漏率为 43.8%。改取变化点后，总召回降至 48.4%，近静止段遗漏率却降至 24.9%。推杆停下时，帧差本身很小，帧差从大变小的转折仍可能很显著。混合策略保留了 58.0% 的总召回，近静止段遗漏率为 32.0%。若任务只关心快速动作，取 32 帧时运动策略的快速段召回达到 96.2%，高于均匀采样的 89.6%。[选帧与统计代码](images/pusht-events.py) 按全部事件汇总，长轨迹中若有更多事件，它们在统计中也占更大权重。这些数值衡量输入保留的证据，无法直接推断模型答题准确率。
 
 ### 帧率、时间位置与生成 Latent
 
@@ -142,9 +199,9 @@ N_z=\lceil F/c_t\rceil\lceil H/c_s\rceil\lceil W/c_s\rceil,\qquad
 S_z=N_z C_z b_z .
 $$
 
-Wan [[6]](#ref-6) 的报告图 5 给出了一个具体的因果 VAE。对于 $F=1+4k$ 的合法长度，首帧单独进行空间压缩，后续每四帧贡献一格时间位置，空间各缩小八倍，通道数为 16。取 81 帧 $1280\times720$ 的连续画面，Latent 形状为 $21\times90\times160\times16$；以 BF16 存储为 9,676,800 字节。这里的 302,400 个时空格点还可能被后续生成网络再次分块。图生视频要保存起始图像及已知帧掩码，视频编辑要保留源片段与目标片段的对应关系。只留下用于理解任务的 20 张稀疏帧，无法重建跳过的真实运动监督。
+Wan [[10]](#ref-6) 的报告图 5 给出了一个具体的因果 VAE。对于 $F=1+4k$ 的合法长度，首帧单独进行空间压缩，后续每四帧贡献一格时间位置，空间各缩小八倍，通道数为 16。取 81 帧 $1280\times720$ 的连续画面，Latent 形状为 $21\times90\times160\times16$；以 BF16 存储为 9,676,800 字节。这里的 302,400 个时空格点还可能被后续生成网络再次分块。图生视频要保存起始图像及已知帧掩码，视频编辑要保留源片段与目标片段的对应关系。只留下用于理解任务的 20 张稀疏帧，无法重建跳过的真实运动监督。
 
-@fig-mm-wan-original 把这个形状变化定位到 Wan [[6]](#ref-6) 的编码器内部。从左到右，蓝色 Down 块只降低空间分辨率，随后两个橙色 Down 块同时降低空间和时间分辨率。于是空间沿两轴各减半三次，首帧之后的时间轴只减半两次。中部标注中的 $T$ 指首帧以外的帧数，所以输入写作 $1+T$，Latent 的时间长度写作 $1+T/4$。沿右半部读回输出视频，就能区分 VAE 要重建的连续片段和理解模型送入主干的稀疏视觉位置。 [查看原图出处](https://arxiv.org/html/2503.20314v2#S4.F5)
+@fig-mm-wan-original 把这个形状变化定位到 Wan [[10]](#ref-6) 的编码器内部。从左到右，蓝色 Down 块只降低空间分辨率，随后两个橙色 Down 块同时降低空间和时间分辨率。于是空间沿两轴各减半三次，首帧之后的时间轴只减半两次。中部标注中的 $T$ 指首帧以外的帧数，所以输入写作 $1+T$，Latent 的时间长度写作 $1+T/4$。沿右半部读回输出视频，就能区分 VAE 要重建的连续片段和理解模型送入主干的稀疏视觉位置。 [查看原图出处](https://arxiv.org/html/2503.20314v2#S4.F5)
 
 ![Wan 技术报告原图 5：空间下采样、时空下采样与因果 VAE 的首帧约定](images/wan-video-vae.png){#fig-mm-wan-original}
 
@@ -152,7 +209,7 @@ Wan [[6]](#ref-6) 的报告图 5 给出了一个具体的因果 VAE。对于 $F=
 
 同一条录音可以包含讲话、喇叭声和背景音乐。转录讲话需要词句的时间范围，定位喇叭声需要事件起止点，学习歌曲结构还需要跨越数十秒的主歌和副歌。切音频窗口之前，应先确定监督作用在哪个时间尺度上。
 
-摄影师 Markus Henttonen 为 SEAT 拍摄的 Paula Mattheus 作品 [[7]](#ref-22) 提供了一个具体的标注边界：照片足以标出人物、吉他和汽车，也可以让标注员圈出手与琴弦接触的位置。要写下她唱了哪句歌词、哪一拍开始拨弦，则需要同次演出的录音或同步视频。把照片说明直接用作逐句歌词，会给样本引入媒体本身没有提供的监督。
+摄影师 Markus Henttonen 为 SEAT 拍摄的 Paula Mattheus 作品 [[11]](#ref-22) 提供了一个具体的标注边界：照片足以标出人物、吉他和汽车，也可以让标注员圈出手与琴弦接触的位置。要写下她唱了哪句歌词、哪一拍开始拨弦，则需要同次演出的录音或同步视频。把照片说明直接用作逐句歌词，会给样本引入媒体本身没有提供的监督。
 
 ### 波形、时频帧与多码本表示
 
@@ -173,7 +230,27 @@ Wan [[6]](#ref-6) 的报告图 5 给出了一个具体的因果 VAE。对于 $F=
 
 作为对照，假设 Codec 每秒输出 50 个时间步，每步有 4 个码本索引，每个码本 1024 项。10 秒录音产生 $500\times4=2000$ 个索引，按每个索引 10 bit 紧密打包需 2,500 字节，按 uint16 数组存储则占 4,000 字节。4 个码本可并行预测、交错排列或串行展开，模型序列长度还取决于排列规则。音频事件标注应保留物理秒数，以便更换编码器后重新映射时间步。
 
+沿 @fig-mm-codec 的第一列读，16、87、158、229 描述同一个时刻。设有 $Q$ 个码本、$T$ 个时间步，存储始终需要 $QT$ 个索引。A 中一个时间位置并行预测四个索引，B 中按列逐个预测。MusicGen [[12]](#ref-8) 讨论的延迟排列如 C 所示，给从零编号的码本 $q$ 增加 $q$ 步延迟，索引 $(q,t)$ 落在位置 $t+q$。最后一个有效位置是 $T+Q-2$，共需 $T+Q-1$ 个位置。忽略起止符，图中三种排列分别需要 8、32、11 个位置，延迟排列两端的空格不提供标签。
+
+![同一组教学索引的并行、串行与延迟交错排列，颜色标记码本](images/codec-order.png){#fig-mm-codec}
+
+回到 10 秒的例子，延迟排列占 503 个位置。若保存成规整的 $4\times503$ 整数数组，还要为 12 个空位分配空间并生成掩码。序列长度、张量分配量和实际参与监督的索引数在这里已经不同。
+
 ### 语音字幕、音效事件与歌曲结构
+
+数据加载器还要决定把哪一轨放入条件。下表给出常见的训练方向，最后一列列出随任务选择的字段。
+
+| 任务 | 输入条件 | 预测目标 | 需要关联的字段 |
+|---|---|---|---|
+| ASR | 讲话录音 | 转录 | 语言、词句时间戳 |
+| TTS | 文本、可选参考语音 | 朗读语音 | 说话人、参考段、韵律 |
+| Speech-to-Speech | 用户语音与对话历史 | 响应语音 | 角色、轮次、响应和打断边界 |
+| Text-to-Audio | 声音描述 | 环境声或音效 | 事件、环境、起止时间 |
+| Text-to-Music | 音乐描述 | 音乐片段 | 曲风、乐器、速度 |
+| Lyrics-to-Song | 歌词和风格 | 演唱与伴奏 | 曲式、歌词位置、音轨 |
+| Music Editing | 源音乐、编辑指令 | 修改后的音乐 | 编辑区间、保留的音轨和节拍 |
+
+以 whisper.cpp 的 `samples/jfk.wav` [[13]](#ref-31) 为例，文件实测 352,078 字节，其中 PCM 占 352,000 字节。解码得到单声道 16 kHz 的 176,000 个 16 位采样点，区间为 $[0,11)$ 秒。配上经核对的整句转录，ASR 记录把这个区间作为输入，TTS 记录把同一段波形作为目标。若一个任务要求按词切分，整句文本还缺词边界。若要训练语音应答，即使另存一份相同的 WAV，也无法补出对方的发言与接话时机。
 
 @fig-mm-song 上方的词组之间留有停顿。语音识别可以用整段录音和转录作监督，词级定位还需词的起止时刻；多说话人录音最好保留 speaker ID、重叠区间和说话通道。对「车辆鸣笛」这样的音效，文本可只描述事件类型，训练声源定位还会用到双声道或阵列几何。混成单声道后声源的方向线索会发生变化。
 
@@ -194,13 +271,13 @@ Wan [[6]](#ref-6) 的报告图 5 给出了一个具体的因果 VAE。对于 $F=
 }
 ~~~
 
-SongPrep [[8]](#ref-7) 从整首歌曲输出曲式段、开始与结束时刻及歌词，因而可以切出保留上下文的副歌样本。曲式和歌词来自同一次分析，仍要分别评价边界误差与转录错误。MusicGen [[9]](#ref-8) 用文本描述或旋律特征控制多路离散音乐表示。风格描述可在整段内共享，旋律条件则要与目标音频同裁同移。若把副歌歌词配给主歌音轨，曲风标签和全局音色都可能正确，歌词条件却已失效。
+SongPrep [[14]](#ref-7) 从整首歌曲输出曲式段、开始与结束时刻及歌词，因而可以切出保留上下文的副歌样本。曲式和歌词来自同一次分析，仍要分别评价边界误差与转录错误。MusicGen [[12]](#ref-8) 用文本描述或旋律特征控制多路离散音乐表示。风格描述可在整段内共享，旋律条件则要与目标音频同裁同移。若把副歌歌词配给主歌音轨，曲风标签和全局音色都可能正确，歌词条件却已失效。
 
-@fig-mm-songprep-original 中有两条路径通向相同的标注格式。沿 SongPrep [[8]](#ref-7) 原论文图 1 的上半部，DEMUCS 分出人声与伴奏，曲式分析给出段边界，分段后的人声交给两路 ASR 校验文本，随后对齐词的时间；右侧才汇成「段型、起止时刻、歌词」。下半部的 SongPrepE2E 直接从整曲的音频表示解码结构化文本。两条路径都可能把词转录正确却把副歌边界放错，验收时需要分别检查文本和时间。 [查看原图出处](https://arxiv.org/html/2509.17404v1#S1.F1)
+@fig-mm-songprep-original 中有两条路径通向相同的标注格式。沿 SongPrep [[14]](#ref-7) 原论文图 1 的上半部，DEMUCS 分出人声与伴奏，曲式分析给出段边界，分段后的人声交给两路 ASR 校验文本，随后对齐词的时间；右侧才汇成「段型、起止时刻、歌词」。下半部的 SongPrepE2E 直接从整曲的音频表示解码结构化文本。两条路径都可能把词转录正确却把副歌边界放错，验收时需要分别检查文本和时间。 [查看原图出处](https://arxiv.org/html/2509.17404v1#S1.F1)
 
 ![Tan 等，SongPrep 原论文图 1：分离、分段、转录与端到端结构化输出](images/songprep-structure.png){#fig-mm-songprep-original}
 
-整曲生成还会改变目标的组织方式。SongGen [[10]](#ref-9) 的混音模式直接生成合成音轨，双轨模式分别生成人声和伴奏。因此双轨样本还需要两路共享起点的目标轨，只有最终混音时，这层监督需要另行获得。YuE [[11]](#ref-10) 将歌词作为长音乐生成的条件。切分训练窗口时，同一句副歌可能重复多次，只有歌词字符串无法确定它位于哪一段。ACE-Step [[12]](#ref-11) 的局部重生成接口允许指定源音频和修改区间；据此构造教学样本时，还可以检查区间外的伴奏是否保留、区间边界的节拍是否连续。
+整曲生成还会改变目标的组织方式。SongGen [[15]](#ref-9) 的混音模式直接生成合成音轨，双轨模式分别生成人声和伴奏。因此双轨样本还需要两路共享起点的目标轨，只有最终混音时，这层监督需要另行获得。YuE [[16]](#ref-10) 将歌词作为长音乐生成的条件。切分训练窗口时，同一句副歌可能重复多次，只有歌词字符串无法确定它位于哪一段。ACE-Step [[17]](#ref-11) 的局部重生成接口允许指定源音频和修改区间；据此构造教学样本时，还可以检查区间外的伴奏是否保留、区间边界的节拍是否连续。
 
 ## 跨模态对齐与生成数据构造
 
@@ -208,7 +285,7 @@ SongPrep [[8]](#ref-7) 从整首歌曲输出曲式段、开始与结束时刻及
 
 ### 从全局相似度到时空对应
 
-@fig-mm-align 的四格逐步增加了可检验的约束。山脉图与描述可比较全局内容；太阳的短语指向特定区域；事件时间段要同时覆盖动作和音频；抓取动作还需同前后观测的变化相符。CLIP [[13]](#ref-12) 的图文编码器提供了第一类检查所需的共享特征。对非零特征 $f_I(I),f_T(c)$，可用余弦相似度
+@fig-mm-align 的四格逐步增加了可检验的约束。山脉图与描述可比较全局内容；太阳的短语指向特定区域；事件时间段要同时覆盖动作和音频；抓取动作还需同前后观测的变化相符。CLIP [[18]](#ref-12) 的图文编码器提供了第一类检查所需的共享特征。对非零特征 $f_I(I),f_T(c)$，可用余弦相似度
 
 $$
 q_{\rm sem}=\frac{f_I(I)^\top f_T(c)}{\|f_I(I)\|_2\|f_T(c)\|_2}.
@@ -218,13 +295,28 @@ $$
 
 语义相近仍允许颜色、数量或左右关系出错。若标注是区域 $A$ 和预测区域 $B$，可计算 $\mathrm{IoU}=|A\cap B|/|A\cup B|$；换成时间区间并以时长计量，就是 temporal IoU。假设喇叭声位于 $[5.5,6.0)$ 秒，字幕标为 $[5.8,6.3)$ 秒，两者中心相差 0.3 秒，交集为 0.2 秒，并集为 0.8 秒，时间 IoU 只有 0.25。若动作记录为「闭合夹爪」，还要检查命令是否实际生效、物体是否移动、有无外部干预。单条录像里的先后顺序只能提供一致性证据。
 
+如果标注与真实事件的长度同为 $d$，仅相差 $\delta$，则交集长度为 $I=\max(0,d-|\delta|)$，并集长度为 $2d-I$。由此得到
+
+$$
+\mathrm{tIoU}=\frac{I}{2d-I}
+=\frac{\max(0,d-|\delta|)}{d+|\delta|}.
+$$
+
+时间偏差同为 200 ms，2 秒事件的 tIoU 约为 0.818，半秒鸣笛只剩 0.429，200 ms 事件已经没有交集。反过来，若要求 $\mathrm{tIoU}\ge\theta$，其中 $0<\theta\le1$，允许的偏移至多为 $d(1-\theta)/(1+\theta)$。阈值取 0.5 时，半秒鸣笛能容忍约 167 ms 的偏差。短事件越多，越有必要按事件长度分组检查对齐质量。
+
+<iframe title="音视频时间偏移与 Temporal IoU 实验" src="images/quality-lab.html?mode=iou" style="width:100%;height:740px;border:0"></iframe>
+
+[独立打开音视频时间偏移与 Temporal IoU 实验](images/quality-lab.html?mode=iou)
+
+图中默认将 1.3 秒的音频标注推迟 725 ms，交集还剩 575 ms，并集为 2,025 ms，比例约为 0.284。把采样率调高有助于命中事件，却无法消除整条字幕轨共同的偏移。两者要分别检查。
+
 ### 条件、目标与编辑保持性
 
 @fig-mm-targets 将条件放在左列，目标放在右列。问答要遮住答案，文生图或文生视频要把媒体放到目标侧，深度或姿态控制还需保存控制信号到目标画布的映射。音乐生成可把上节的旋律轨作为条件，以完整音频的 Codec 序列为目标。构造视频编辑时，除对象和指令外还应记录源、目标的帧对应及有效区间，否则剪辑偏移会被误当成编辑效果。
 
 ![理解、生成、编辑与可控生成的预测方向](images/learning-targets.png){#fig-mm-targets}
 
-Qwen-Image-2.0 [[14]](#ref-13) 将图像生成与编辑纳入同一技术路线。对 @fig-mm-edit 中的汽车，训练实例可写为 $(I_s,e,I_t,M)$，其中 $I_s,I_t$ 是源和目标，$e$ 要求改色，$M$ 是可选的编辑区域。图中车身变蓝，同时车轮、路面和山脊仍在原位。一条有效的样本需要「车身颜色已改变」和「其他属性仍符合指令」两项证据。原图直接复制到目标，可以让背景保持得完美，却无法监督改色。
+Qwen-Image-2.0 [[19]](#ref-13) 将图像生成与编辑纳入同一技术路线。对 @fig-mm-edit 中的汽车，训练实例可写为 $(I_s,e,I_t,M)$，其中 $I_s,I_t$ 是源和目标，$e$ 要求改色，$M$ 是可选的编辑区域。图中车身变蓝，同时车轮、路面和山脊仍在原位。一条有效的样本需要「车身颜色已改变」和「其他属性仍符合指令」两项证据。原图直接复制到目标，可以让背景保持得完美，却无法监督改色。
 
 ![红车改蓝车时的变化范围与保持范围](images/edit-preservation.png){#fig-mm-edit}
 
@@ -237,23 +329,57 @@ $$
 
 例如 100 个像素中 20 个属于车身，背景有 8 个像素各通道平均改变 0.1，则保持误差约为 $8\times0.1/80=0.01$。全图都属于编辑区时，保持项应标为无有效区域。车漆反光可能改变地面阴影，生成目标也可能存在轻微配准差，实际评审可扩大允许区域并增加感知特征检查。合成样本应同时保留来源、指令、可编辑区域以及各项验证结果，方便区分目标错误与检查规则过严。
 
-Qwen-Image-2.0 [[14]](#ref-13) 的编辑展示还包含超出单一区域换色的任务。@fig-mm-qwen-edit-original 左上角把玩偶和雪地建筑作为视觉参照，结果图需要同时保留玩偶身份与建筑布局；靠下方的南京微缩场景在季节和时段变化后仍可辨认出主体建筑。前一类样本需要记录每张参考图贡献的实体，后一类则允许大范围光照和材质改变。若对两类编辑一律使用小掩码外的像素差，许多符合指令的变化都会被计为错误。 [查看原图出处](https://arxiv.org/html/2605.10730v1#S0.F4)
+Qwen-Image-2.0 [[19]](#ref-13) 的编辑展示还包含超出单一区域换色的任务。@fig-mm-qwen-edit-original 左上角把玩偶和雪地建筑作为视觉参照，结果图需要同时保留玩偶身份与建筑布局；靠下方的南京微缩场景在季节和时段变化后仍可辨认出主体建筑。前一类样本需要记录每张参考图贡献的实体，后一类则允许大范围光照和材质改变。若对两类编辑一律使用小掩码外的像素差，许多符合指令的变化都会被计为错误。 [查看原图出处](https://arxiv.org/html/2605.10730v1#S0.F4)
 
 ![Qwen-Image-2.0 技术报告原图 4：组合参照、场景变化和主体保持的编辑样例](images/qwen-edit-examples.png){#fig-mm-qwen-edit-original width=74%}
 
-编辑链进一步要求追踪中间状态。ImgEdit [[15]](#ref-14) 发布约 120 万个编辑对并覆盖多轮任务，评估分别考察指令遵从、编辑质量与细节保持。假设第二轮要求「给蓝车打开车灯」，这一轮的源图应指向第一轮改色的结果。Step1X-Edit [[16]](#ref-15) 也以参考图和指令为条件，其 GEdit-Bench 使用源于真实用户的编辑请求。把含糊的「更亮一点」作为条件时，保持区域应随指令语义调整，对局部换色有效的像素阈值无法直接评价整个场景的光照调整。
+编辑链进一步要求追踪中间状态。ImgEdit [[20]](#ref-14) 发布约 120 万个编辑对并覆盖多轮任务，评估分别考察指令遵从、编辑质量与细节保持。假设第二轮要求「给蓝车打开车灯」，这一轮的源图应指向第一轮改色的结果。Step1X-Edit [[21]](#ref-15) 也以参考图和指令为条件，其 GEdit-Bench 使用源于真实用户的编辑请求。把含糊的「更亮一点」作为条件时，保持区域应随指令语义调整，对局部换色有效的像素阈值无法直接评价整个场景的光照调整。
+
+把局部编辑的检查结果保留成一对量 $Q_{\rm edit}=(Q_{\rm instruction},Q_{\rm preserve})$。看 ImgEdit [[20]](#ref-14) 的 @fig-mm-imgedit 第一行，指令要求把雪地里的自行车变绿。把源图原样交回可作为「保留了环境、没完成改色」的对照。Step1X-Edit 一列的车架变绿，红墙和积雪仍清楚可辨。UltraEdit 也改了车架，却连背景一起染绿。最右列的绿色纹理已经难以辨认车架和雪地，两项都缺乏支持。这些是对同一指令的定性判读，原论文还单独评价画面质量。
+
+![Ye 等，ImgEdit 论文原图 6，同一源图和指令下的多种编辑结果](images/imgedit-comparison.png){#fig-mm-imgedit}
+
+再看第三行，指令本身要求把背景换成雪山和蓝天。原先必须保留的墙面现在正是要替换的内容。给训练集写入保持条件时，需要把掩码和具体指令绑定，同一张源图在不同轮次可以有完全不同的有效区域。
 
 ### 原生全模态交互的时间边界
 
-@fig-mm-omni 的横轴对齐持续到达的视频和音频，用户发言占据一个区间，模型输出从稍后时刻开始。Qwen2.5-Omni [[17]](#ref-16) 报告图 3 把带声音的视频表示按真实时间每两秒分块，每块内先放视觉表示，再放音频表示，时间位置单位为 40 ms。分块规定序列怎样排列；同一块内的发声和画面之间仍需依靠各自的时间位置定位。
+@fig-mm-omni 的横轴对齐持续到达的视频和音频，用户发言占据一个区间，模型输出从稍后时刻开始。Qwen2.5-Omni [[22]](#ref-16) 报告图 3 把带声音的视频表示按真实时间每两秒分块，每块内先放视觉表示，再放音频表示，时间位置单位为 40 ms。分块规定序列怎样排列；同一块内的发声和画面之间仍需依靠各自的时间位置定位。
 
 ![共享时钟上的视频帧、声音、用户段与模型响应](images/omni-timeline.png){#fig-mm-omni}
 
-@fig-mm-omni-original 给出了 Qwen2.5-Omni [[17]](#ref-16) 实际使用的位置坐标。先看上方一帧内的网格：第一项是时间，后两项区分行、列。再看下方声音位置，时间坐标在三轴上重复。图中 25 个时间单位代表一秒，括号标出的两秒是排列窗口。这样，即使某帧贡献了一整块视觉位置，它也只对应一个帧时刻；按展平后的数组下标推算时间，会把空间长度错算成播放时长。 [查看原图出处](https://arxiv.org/html/2503.20215v1#S2.F3)
+@fig-mm-omni-original 给出了 Qwen2.5-Omni [[22]](#ref-16) 实际使用的位置坐标。先看上方一帧内的网格：第一项是时间，后两项区分行、列。再看下方声音位置，时间坐标在三轴上重复。图中 25 个时间单位代表一秒，括号标出的两秒是排列窗口。这样，即使某帧贡献了一整块视觉位置，它也只对应一个帧时刻；按展平后的数组下标推算时间，会把空间长度错算成播放时长。 [查看原图出处](https://arxiv.org/html/2503.20215v1#S2.F3)
 
 ![Qwen2.5-Omni 技术报告原图 3：视觉网格、音频位置与两秒时间块](images/qwen-omni-time.png){#fig-mm-omni-original}
 
 构造流式样本时，除采集时刻，还要区分输入到达时刻和输出可用时刻。设回答在 $t=2.2$ 秒开始，而含有鸣笛声的音频块到 $t=2.4$ 秒才完整可用。若训练样本把整块放入回答前缀，就会提前泄露信息。可以按块的可用时间截断条件，或缩小因果块并记录额外等待。多轮对话还要保留角色、说话起止、打断点和已经播放的输出范围。用户在系统播放到一半时插话，下一轮的上下文应能区分「模型已经生成」和「用户已经听到」。
+
+Qwen3-Omni [[23]](#ref-32) 的预训练先固定 LLM，用图文和音文对训练编码器，随后开放全部参数，扩展到纯文本、视频与文本、音视频以及音视频与文本等组合，最后使用长度为 32,768 的序列。@fig-mm-q3 从下往上展示了输入的图像与声音怎样接入文本序列。看右上角的输出，Talker 每步给出第 0 个码本，MTP 补齐同一帧的其余码本，再交给流式解码器。按报告的 12.5 Hz 和图中编号 0 至 15 计算，连续两秒语音对应 25 个时间步、400 个码本索引。一个时间步是 80 ms 的声音，这个时长也不等于系统首包延迟。
+
+![Qwen3-Omni 技术报告原图 2，多模态输入与流式语音的多码本输出](images/qwen3-omni.png){#fig-mm-q3 width=82%}
+
+同一段问答可按输出通道拆开。用户说「刚才响了什么」，语音到文本可以监督转录。若输入还包含刚才的环境声，语音到语音就可以监督回答「是汽车喇叭声」。若要回答「鸣笛时车过线了吗」，条件还要包括当时可用的视频和环境声，回答可以是文字，也可以是带起止时间的语音。多轮样本中，要解释追问「那后来呢」，还得知道用户究竟听到了上一轮回答的哪一部分。
+
+@fig-mm-turns 给出一个教学会话，时间和字段均为示例。视频一直在采集，第一段绿色波形在 3.2 秒结束，蓝色播放段在 3.6 秒开始。中间 400 ms 没有人讲话，紫色文本已经开始生成。5.8 秒用户打断，橙色尾段到 6.0 秒才停，双方有 200 ms 同时发声。
+
+![连续视觉输入、两路语音与打断事件的共同时钟，波形为教学示意](images/stream-turns.png){#fig-mm-turns}
+
+下面按秒记录播放边界和两次发言，`ready_s` 表示首批响应文本可用的时刻。这套字段用于解释样本切分，与 Qwen3-Omni 的内部训练格式无关。
+
+~~~{.json .chapter-code}
+{
+  "session_id": "road_01",
+  "streams": {"video": "camera.mp4", "user": "mic.wav", "assistant": "playback.wav"},
+  "events": [
+    {"turn": 1, "type": "user_speech", "span_s": [0, 3.2]},
+    {"turn": 1, "type": "assistant_text", "ready_s": 3.32},
+    {"turn": 1, "type": "assistant_played", "span_s": [3.6, 6.0]},
+    {"turn": 2, "type": "interrupt", "time_s": 5.8},
+    {"turn": 2, "type": "user_speech", "span_s": [5.8, 7.4]}
+  ]
+}
+~~~
+
+训练「何时停播」时，5.8 秒是用户开始插话的时刻，6.0 秒才是实际停止播放的标签。若把两轨压成轮流发言的文本，既看不见这段重叠，也无法复原停止延迟。构造第二轮的历史时，按决策时刻截取已到达的输入和已播放的回答，取消播放的尾句不能当成用户听过的前提。
 
 ## 物理世界与具身数据
 
@@ -279,19 +405,58 @@ Qwen-Image-2.0 [[14]](#ref-13) 的编辑展示还包含超出单一区域换色�
 
 ### 遥操作、仿真与自主采集
 
-遥操作同时记录人的控制和真实反馈，摩擦、遮挡和执行延迟自然进入轨迹，但覆盖面受操作员习惯与设备时间制约。BridgeData V2 [[18]](#ref-17) 报告在 24 个环境下采得 60,096 条轨迹，环境和任务身份是解释泛化范围的必要字段。仿真可以并行改变物体材质、质量和初始位置，并直接导出深度、分割与状态；接触和传感器噪声的真实性由仿真器决定。自主采集记录当前策略实际访问到的状态，反复失败或从未尝试的动作会造成明显的分布偏差。成功标记、策略版本和复位方式能帮助区分这几种来源。
+遥操作同时记录人的控制和真实反馈，摩擦、遮挡和执行延迟自然进入轨迹，但覆盖面受操作员习惯与设备时间制约。BridgeData V2 [[24]](#ref-17) 报告在 24 个环境下采得 60,096 条轨迹，环境和任务身份是解释泛化范围的必要字段。仿真可以并行改变物体材质、质量和初始位置，并直接导出深度、分割与状态；接触和传感器噪声的真实性由仿真器决定。自主采集记录当前策略实际访问到的状态，反复失败或从未尝试的动作会造成明显的分布偏差。成功标记、策略版本和复位方式能帮助区分这几种来源。
 
-@fig-mm-acquisition-originals 给出了三种数据源各自的采集现场。左图的 ALOHA 双臂装置 [[19]](#ref-23) 由操作员给出示范，若要重放，还需记录控制端指令和执行端实测状态。中图 Isaac Sim [[20]](#ref-24) 的彩色分割和灰度深度来自同一个虚拟场景，可以逐像素对应到渲染画面。右图 MT-Opt [[21]](#ref-25) 的多台机械臂各自在工作台前采集，同一策略版本在不同设备上得到的成功或失败都应保留设备和任务标识。一张照片可以辨认采集装置；只有动作日志和时间戳才能恢复一条示范。
+@fig-mm-acquisition-originals 给出了三种数据源各自的采集现场。左图的 ALOHA 双臂装置 [[25]](#ref-23) 由操作员给出示范，若要重放，还需记录控制端指令和执行端实测状态。中图 Isaac Sim [[26]](#ref-24) 的彩色分割和灰度深度来自同一个虚拟场景，可以逐像素对应到渲染画面。右图 MT-Opt [[27]](#ref-25) 的多台机械臂各自在工作台前采集，同一策略版本在不同设备上得到的成功或失败都应保留设备和任务标识。一张照片可以辨认采集装置；只有动作日志和时间戳才能恢复一条示范。
 
 ![三种采集现场的原始素材，依次来自 Trossen Robotics、NVIDIA Developer 和 Google Robotics](images/robot-acquisition-originals.png){#fig-mm-acquisition-originals}
 
-跨机器人合并还要理解动作本身。Open X-Embodiment [[22]](#ref-18) 汇集来自 22 种机器人的数据；将末端位置增量和关节角目标都保存为浮点向量，并不能让两个动作有相同含义。至少要带上机器人型号、动作维度、绝对或增量语义、单位、坐标系和控制频率。对缺少夹爪自由度的设备，应显式标记该维无效。
+操作者在什么位置与物体接触，也会改变数据覆盖。DROID [[28]](#ref-33) 公开约 7.6 万条示范，覆盖 564 个场景、86 项任务，提供多视角视频和相机标定。@fig-mm-droid 的每个点取自一条轨迹中夹爪首次闭合的位置，坐标相对于机器人基座。左上角的点云在高度和桌面边缘分布较广。检查数据时可以先找目标工作区是否有空白，再回放那些位置的相机画面。首次闭爪也可能抓空，点云本身无法说明成功率。
 
-LeRobotDataset v3 [[23]](#ref-19) 展示了逻辑轨迹与物理存储怎样解耦。按相机保存的 MP4 与逐步状态、动作的 Parquet 各自分片，一个文件可以容纳多个 Episode。读取时先从元数据取得 Episode 的长度、分片及偏移，再按帧时间定位对应相机视频。任务描述通过 task ID 查找，特征形状和 dtype 来自数据集元信息。这样既能顺序读取大文件，也能在窗口采样时执行上一节的 Episode 边界约束。
+![DROID 项目原图，四个数据集相对机器人基座的三维交互点分布](images/droid-interactions.png){#fig-mm-droid width=82%}
+
+互联网操作视频能展示折衣、倒水的先后过程，通常缺少可量测的手腕位姿。EgoVerse [[29]](#ref-34) 则把人类第一视角示范整理为可追踪的运动记录。@fig-mm-ego 左侧有眼镜、手机和定制设备三种采集方式，右侧同时保留手部 21 个关键点和相机六自由度位姿。人低头时杯子会在画面里上移，结合相机运动，才能进一步判断手有没有抬起杯子。
+
+![EgoVerse 论文原图 2，第一视角人类示范的采集方式与三维标注](images/egoverse-capture.jpg){#fig-mm-ego}
+
+把人的拿杯动作迁移给机械臂时，动作重定向（Action Retargeting）先将手腕与接触点转换到共同参考系，再按目标夹爪的几何和可达范围求末端轨迹。以 30 Hz 记录的示范转成 50 Hz 控制为例，应按物理时间重采样位置和姿态，并单独对齐接触、闭爪和释放。没有标定或无法求出可执行动作时，仍可利用物体状态变化学习子目标，或从前后帧学习潜在动作（Latent Action）。这些信号还需机器人数据建立到控制量的映射，不能直接填入关节指令字段。
+
+跨机器人合并还要理解动作本身。Open X-Embodiment [[30]](#ref-18) 汇集来自 22 种机器人的数据；将末端位置增量和关节角目标都保存为浮点向量，并不能让两个动作有相同含义。至少要带上机器人型号、动作维度、绝对或增量语义、单位、坐标系和控制频率。对缺少夹爪自由度的设备，应显式标记该维无效。
+
+LeRobotDataset v3 [[31]](#ref-19) 展示了逻辑轨迹与物理存储怎样解耦。按相机保存的 MP4 与逐步状态、动作的 Parquet 各自分片，一个文件可以容纳多个 Episode。读取时先从元数据取得 Episode 的长度、分片及偏移，再按帧时间定位对应相机视频。任务描述通过 task ID 查找，特征形状和 dtype 来自数据集元信息。这样既能顺序读取大文件，也能在窗口采样时执行上一节的 Episode 边界约束。
 
 @fig-mm-lerobot-original 把 LeRobotDataset 的目录迁移具体到了文件名。上半部的 Parquet 和 MP4 直接带有 episode 编号，下半部两条路径都改用 file 编号。即使按顺序读出 file-000 中的所有行，也要查元数据中的边界，才能判断最后一次动作和下一条观测是否还在同一轨迹中。 [查看原图出处](https://huggingface.co/docs/lerobot/lerobot-dataset-v3#format-design)
 
 ![Hugging Face LeRobotDataset v3.0 官方文档原图：逐 Episode 文件与跨 Episode 分片的目录对照](images/lerobot-shards.png){#fig-mm-lerobot-original width=52%}
+
+用前面选帧实验中的 PushT [[9]](#ref-30) 读一次完整窗口。它的「相机」是仿真环境渲染的俯视画面，状态是推杆当前的二维位置，动作是控制器要跟踪的二维目标位置，坐标范围为 0 到 512。@fig-mm-window 取自第 0 条轨迹的第 97 至 104 步，图中状态坐标取整显示。第 100 步对应局部下标 3，蓝点是推杆，灰色 T 形块需要与绿色目标重合。蓝框圈出可访问的历史，实际只取两帧画面和最新状态。橙框从同一步开始取四个动作。两框在时间上有交集，输入里仍然没有未来画面。
+
+![PushT 第 0 条轨迹的连续八帧、当前观测窗口和四步动作标签](images/episode-window.png){#fig-mm-window}
+
+下面使用 LeRobot 0.4.4 读取 v3 数据。`root` 指向包含 `meta`、`data` 和 `videos` 的本地快照。采集频率为 10 Hz，时间偏移以秒表示，0 对应查询行本身。
+
+~~~{.python .chapter-code}
+from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+ds = LeRobotDataset(
+    "lerobot/pusht", root=root, episodes=[0], video_backend="pyav",
+    delta_timestamps={"observation.image": [-0.1, 0.0],
+                      "action": [0.0, 0.1, 0.2, 0.3]},
+)
+sample = ds[100]
+valid = ~sample["action_is_pad"]
+~~~
+
+第 0 条 Episode 共 161 步。查询第 100 步，返回的 `timestamp` 为 10.0 秒，`episode_index` 为 0，`task` 是「Push the T-shaped block onto the T-shaped target.」。下面列出这次读取的张量。前两行省略字段前缀 `observation.`，状态值保留四位小数。
+
+| 字段 | 形状 | 内容与时间 |
+|---|---|---|
+| `image` | $[2,3,96,96]$ | 9.9 和 10.0 秒的 RGB 画面，通道在前 |
+| `state` | $[2]$ | `[102.6584, 224.2419]`，10.0 秒实测位置 |
+| `action` | $[4,2]$ | `[[96,235], [95,237], [95,241], [94,245]]`，10.0 至 10.3 秒的目标位置 |
+| `action_is_pad` | $[4]$ | 四项均为假，四个标签有效 |
+
+[读取示例](images/read-records.py) 将有效标签与 Parquet 逐行对照。第一个动作来自第 100 行，后面三项依次来自第 101 至 103 行。移到第 158 步，有效掩码变成 `[1,1,1,0]`。到第 160 步，加载器返回四次 `[164,355]`，只有第一项有效。下一行已经属于 Episode 1。反方向检查第 0 步，`observation.image_is_pad` 为 `[True,False]`。这些边界由轨迹索引确定，动作恰好保持不变时也能正确区分有效标签和填充。
 
 ### 多传感器同步与误差预算
 
@@ -307,7 +472,7 @@ LeRobotDataset v3 [[23]](#ref-19) 展示了逻辑轨迹与物理存储怎样解�
 
 [独立打开同步误差实验](images/sampling-lab.html?mode=robot)
 
-实验中改变偏差的符号，动作对应位置会移到观测点的另一侧，绝对误差曲线则关于零点对称。以 0.3 m/s 替代 0.9 m/s，在相同的 40 ms 下误差降至 12 mm。检查记录时可据此将速度与时差联合使用，避免对静止和高速区间套用同一个位移估计。
+实验中改变偏差的符号，动作对应位置会移到观测点的另一侧，绝对误差曲线则关于零点对称。以 0.3 m/s 替代 0.9 m/s，在相同的 40 ms 下误差降至 12 mm。把速度设为零，匀速模型给出的位移误差始终为零，时钟偏差本身仍然存在。检查记录时可据此将速度与时差联合使用，避免对静止和高速区间套用同一个位移估计。
 
 ### 多视角坐标与物理一致性
 
@@ -325,17 +490,17 @@ $$
 
 例如点在相机 A 中为 $(0,0,1)$ m，在相对 A 向右平移 0.2 m、同朝向的相机 B 中为 $(-0.2,0,1)$ m。取世界系为 A，应用 $T_{WB}$ 后两者重合。若误用外参逆矩阵，会把 B 的观测移到 $(-0.4,0,1)$ m。实际数据需同时保存 RGB、深度或点云的单位、内外参、畸变参数及标定版本。腕部相机的 $T_{WC}(t)$ 还依赖同时刻的机器人基座到末端变换，时钟误差会表现为空间重投影误差。
 
-ARM4R [[24]](#ref-26) 的实机照片把坐标系问题落到了相机支架上。@fig-mm-arm4r-original 中标出的 left camera 和 right camera 都观测同一张桌面，机械臂却可能只在其中一个视角遮住方块。论文附录 F 说明这套 Franka 装置采集的是两路 $640\times480$ RGB 图像。保存样本时可用同一 Episode 和同步时刻关联两帧，同时分别保留相机 ID 与标定；这套观测没有直接测得的深度通道，若要生成三维点，还需要额外的估计步骤。 [查看原图出处](https://arxiv.org/html/2502.13142)
+ARM4R [[32]](#ref-26) 的实机照片把坐标系问题落到了相机支架上。@fig-mm-arm4r-original 中标出的 left camera 和 right camera 都观测同一张桌面，机械臂却可能只在其中一个视角遮住方块。论文附录 F 说明这套 Franka 装置采集的是两路 $640\times480$ RGB 图像。保存样本时可用同一 Episode 和同步时刻关联两帧，同时分别保留相机 ID 与标定；这套观测没有直接测得的深度通道，若要生成三维点，还需要额外的估计步骤。 [查看原图出处](https://arxiv.org/html/2502.13142)
 
 ![Niu 等，ARM4R 论文附录 F 图 8 所示 Franka 装置的双相机实拍](images/arm4r-camera-setup.jpg){#fig-mm-arm4r-original width=74%}
 
 ### 从真实轨迹到可控合成
 
-@fig-mm-world 上方的真实轨迹提供状态分布、动作和可比较的真实后果；物理仿真分支提供深度、姿态和掩码等精确条件。两支会合后，可以固定轨迹和几何，改变背景或照明，构造训练集中稀少的组合。Cosmos-Predict2.5 [[25]](#ref-20) 报告整理了约 2 亿段预训练视频 Clip，并展示经过后训练的机器人动作条件预测。这里以视频片段计量规模；要统计动作监督，还需要知道哪些片段具备完整的控制记录。Cosmos-Transfer2.5 [[26]](#ref-21) 接受由真实视频或仿真得到的边缘、深度、分割等控制信号，适合观察相同几何条件下的外观变化。
+@fig-mm-world 上方的真实轨迹提供状态分布、动作和可比较的真实后果；物理仿真分支提供深度、姿态和掩码等精确条件。两支会合后，可以固定轨迹和几何，改变背景或照明，构造训练集中稀少的组合。Cosmos-Predict2.5 [[33]](#ref-20) 报告整理了约 2 亿段预训练视频 Clip，并展示经过后训练的机器人动作条件预测。这里以视频片段计量规模；要统计动作监督，还需要知道哪些片段具备完整的控制记录。Cosmos-Transfer2.5 [[34]](#ref-21) 接受由真实视频或仿真得到的边缘、深度、分割等控制信号，适合观察相同几何条件下的外观变化。
 
 ![真实观测、仿真控制与世界模型生成样本的验证路径](images/world-generation.png){#fig-mm-world}
 
-Cosmos-Transfer2.5 的官方演示 [[26]](#ref-21) 给出了可直接对照的控制与输出。@fig-mm-cosmos-original 取自同一示例的首帧：先在左图找到两只夹爪和布料折起的边缘，再到右图核对轮廓与遮挡。右图添加了蓝色桌布、机械臂的颜色和布面纹理。这些颜色不能从左图深度值唯一确定，适合用于扩充外观分布。要把结果用作控制监督，还应回到整段轨迹检查夹爪闭合时刻、接触状态和布料随动作的变化。 [查看原图出处](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/)
+Cosmos-Transfer2.5 的官方演示 [[34]](#ref-21) 给出了可直接对照的控制与输出。@fig-mm-cosmos-original 取自同一示例的首帧：先在左图找到两只夹爪和布料折起的边缘，再到右图核对轮廓与遮挡。右图添加了蓝色桌布、机械臂的颜色和布面纹理。这些颜色不能从左图深度值唯一确定，适合用于扩充外观分布。要把结果用作控制监督，还应回到整段轨迹检查夹爪闭合时刻、接触状态和布料随动作的变化。 [查看原图出处](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/)
 
 ![NVIDIA Cosmos-Transfer2.5 官方示例：同一时刻的深度条件与生成画面](images/cosmos-depth-pair.png){#fig-mm-cosmos-original}
 
@@ -343,36 +508,41 @@ Cosmos-Transfer2.5 的官方演示 [[26]](#ref-21) 给出了可直接对照的�
 
 ## 总结与思考
 
-本节的两组样本有一个共同的检查方法：从预测目标倒推需要保留的证据。汽车的颜色依赖局部像素，鸣笛与越线的先后依赖两条时钟，抓取动作的后果还依赖控制区间与外参。估算资源时也应沿同一条数据路径逐级计算。解码 RGB、视觉 Patch、主干位置与生成 Latent 的单位各异，只有确定采样与编码规则后才能互相换算。
-
-可以从两个边界条件复核实现。图像只增加一列像素，是否使整个合并网格多出一列？当机器人停在原地，时钟偏差是否仍会被误算成位移？图像和视频实验估算的是数据量与形状，同步实验采用匀速假设。
-
+辨认车身颜色可以只取一帧，判断鸣笛时是否越线需要同步的声音和画面，学习抓取还得知道当时看到了什么、执行了什么动作。训练集要覆盖这些任务所需的关系，加载器则要在裁剪、抽帧和编码后把关系保留下来。评估一次压缩是否划算，可以同时看两组读数。一组是节省的解码字节、主干位置或 Latent 空间，另一组是仍被命中的事件、对齐区间和有效动作标签。只有放在同一批样本上比较，才能判断节省的资源是否值得付出这些信息损失。
 
 ## 参考与引用
 
 1. []{#ref-1}**技术报告** Bai 等，[**Qwen2.5-VL Technical Report**](https://arxiv.org/html/2502.13923)，2025
-2. []{#ref-2}**模型规格** LLMSys，[**统一模型规格与工作负载**](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，W09
-3. []{#ref-3}**原始论文** Laurençon 等，[**OBELICS: An Open Web-Scale Filtered Dataset of Interleaved Image-Text Documents**](https://arxiv.org/abs/2306.16527)，NeurIPS 2023
-4. []{#ref-4}**数据集** MINT-1T 团队，[**MINT-1T**](https://github.com/mlfoundations/MINT-1T)，2024
-5. []{#ref-5}**原始论文** Bain 等，[**Frozen in Time: A Joint Video and Image Encoder for End-to-End Retrieval**](https://arxiv.org/abs/2104.00650)，ICCV 2021
-6. []{#ref-6}**技术报告** Wan 团队，[**Wan: Open and Advanced Large-Scale Video Generative Models**](https://arxiv.org/html/2503.20314)，2025
-7. []{#ref-22}**摄影作品** Markus Henttonen，[**Singer-songwriter Paula Mattheus for Seat**](https://www.behance.net/gallery/160486105/Singer-songwriter-Paula-Mattheus-for-Seat)
-8. []{#ref-7}**开源项目** Tencent AI Lab，[**SongPrep**](https://github.com/tencent-ailab/SongPrep)
-9. []{#ref-8}**原始论文** Copet 等，[**Simple and Controllable Music Generation**](https://arxiv.org/abs/2306.05284)，NeurIPS 2023
-10. []{#ref-9}**原始论文** Liu 等，[**SongGen: A Single Stage Auto-regressive Transformer for Text-to-Song Generation**](https://arxiv.org/abs/2502.13128)，2025
-11. []{#ref-10}**原始论文** YuE 团队，[**YuE: Scaling Open Foundation Models for Long-Form Music Generation**](https://arxiv.org/abs/2503.08638)，2025
-12. []{#ref-11}**开源项目** ACE-Music，[**ACE-Step**](https://github.com/ACE-Music/ACE-Step)
-13. []{#ref-12}**原始论文** Radford 等，[**Learning Transferable Visual Models From Natural Language Supervision**](https://arxiv.org/abs/2103.00020)，ICML 2021
-14. []{#ref-13}**技术报告** Qwen 团队，[**Qwen-Image-2.0 Technical Report**](https://arxiv.org/abs/2605.10730)，2026
-15. []{#ref-14}**原始论文** Ye 等，[**ImgEdit: A Unified Image Editing Dataset and Benchmark**](https://arxiv.org/abs/2505.20275)，2025
-16. []{#ref-15}**原始论文** Liu 等，[**Step1X-Edit: A Practical Framework for General Image Editing**](https://arxiv.org/abs/2504.17761)，2025
-17. []{#ref-16}**技术报告** Xu 等，[**Qwen2.5-Omni Technical Report**](https://arxiv.org/html/2503.20215)，2025
-18. []{#ref-17}**原始论文** Walke 等，[**BridgeData V2: A Dataset for Robot Learning at Scale**](https://arxiv.org/abs/2308.12952)，CoRL 2023
-19. []{#ref-23}**设备图源** Trossen Robotics，[**What is an Aloha Machine Learning Research Kit?**](https://www.trossenrobotics.com/post/what-is-an-aloha-machine-learning-research-kit)
-20. []{#ref-24}**官方图源** NVIDIA Developer，[**Isaac Sim — Robotics Simulation and Synthetic Data Generation**](https://developer.nvidia.com/isaac/sim)
-21. []{#ref-25}**项目图源** Hausman、Chebotar，[**Multi-Task Robotic Reinforcement Learning at Scale**](https://research.google/blog/multi-task-robotic-reinforcement-learning-at-scale/)，Google Research，2021
-22. []{#ref-18}**数据集** Open X-Embodiment Collaboration，[**Open X-Embodiment: Robotic Learning Datasets and RT-X Models**](https://robotic-transformer-x.github.io/)
-23. []{#ref-19}**格式文档** Hugging Face，[**LeRobotDataset v3.0**](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
-24. []{#ref-26}**原始论文与设备图** Niu 等，[**Pre-training Auto-regressive Robotic Models with 4D Representations**](https://proceedings.mlr.press/v267/niu25d.html)，ICML 2025
-25. []{#ref-20}**技术报告与模型** NVIDIA，[**Cosmos-Predict2.5**](https://research.nvidia.com/labs/cosmos-lab/cosmos-predict2.5/)
-26. []{#ref-21}**技术报告与模型** NVIDIA，[**Cosmos-Transfer2.5**](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/)
+2. []{#ref-27}**官方训练说明与原图** LLaVA-VL，[**LLaVA-OneVision 训练阶段**](https://github.com/LLaVA-VL/LLaVA-NeXT/blob/main/docs/LLaVA_OneVision.md)，[论文图 5](https://arxiv.org/html/2408.03326v3#S4.F5)
+3. []{#ref-2}**模型规格** LLMSys，[**统一模型规格与工作负载**](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，W09
+4. []{#ref-3}**原始论文** Laurençon 等，[**OBELICS: An Open Web-Scale Filtered Dataset of Interleaved Image-Text Documents**](https://arxiv.org/abs/2306.16527)，NeurIPS 2023
+5. []{#ref-4}**数据集** MINT-1T 团队，[**MINT-1T**](https://github.com/mlfoundations/MINT-1T)，2024
+6. []{#ref-28}**数据记录** Hugging Face M4，[**OBELICS 默认训练集首个分片**](https://huggingface.co/datasets/HuggingFaceM4/OBELICS/blob/08b7dca61ec09bacd68234ba6c388209b126d31c/data/train-00000-of-01432-7868eeeadb5c6c6d.parquet)，[Green Car Reports 原始报道](https://www.greencarreports.com/news/1070275_toyota-gives-hybrids-testosterone-plans-hybrid-tundra-pickup)
+7. []{#ref-29}**处理器配置** Qwen 团队，[**Qwen2.5-VL-3B-Instruct**](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/tree/66285546d2b821cf421d4f5eb2576359d3770cd3)，Transformers 4.57.3
+8. []{#ref-5}**原始论文** Bain 等，[**Frozen in Time: A Joint Video and Image Encoder for End-to-End Retrieval**](https://arxiv.org/abs/2104.00650)，ICCV 2021
+9. []{#ref-30}**数据集与动作定义** Hugging Face，[**LeRobot PushT**](https://huggingface.co/datasets/lerobot/pusht/tree/7628202a2180972f291ba1bc6723834921e72c19)，[Gym PushT](https://github.com/huggingface/gym-pusht)
+10. []{#ref-6}**技术报告** Wan 团队，[**Wan: Open and Advanced Large-Scale Video Generative Models**](https://arxiv.org/html/2503.20314)，2025
+11. []{#ref-22}**摄影作品** Markus Henttonen，[**Singer-songwriter Paula Mattheus for Seat**](https://www.behance.net/gallery/160486105/Singer-songwriter-Paula-Mattheus-for-Seat)
+12. []{#ref-8}**原始论文** Copet 等，[**Simple and Controllable Music Generation**](https://arxiv.org/abs/2306.05284)，NeurIPS 2023
+13. []{#ref-31}**语音样本** ggml-org，[**whisper.cpp 示例录音**](https://github.com/ggml-org/whisper.cpp/blob/master/samples/jfk.wav)
+14. []{#ref-7}**开源项目** Tencent AI Lab，[**SongPrep**](https://github.com/tencent-ailab/SongPrep)
+15. []{#ref-9}**原始论文** Liu 等，[**SongGen: A Single Stage Auto-regressive Transformer for Text-to-Song Generation**](https://arxiv.org/abs/2502.13128)，2025
+16. []{#ref-10}**原始论文** YuE 团队，[**YuE: Scaling Open Foundation Models for Long-Form Music Generation**](https://arxiv.org/abs/2503.08638)，2025
+17. []{#ref-11}**开源项目** ACE-Music，[**ACE-Step**](https://github.com/ACE-Music/ACE-Step)
+18. []{#ref-12}**原始论文** Radford 等，[**Learning Transferable Visual Models From Natural Language Supervision**](https://arxiv.org/abs/2103.00020)，ICML 2021
+19. []{#ref-13}**技术报告** Qwen 团队，[**Qwen-Image-2.0 Technical Report**](https://arxiv.org/abs/2605.10730)，2026
+20. []{#ref-14}**原始论文** Ye 等，[**ImgEdit: A Unified Image Editing Dataset and Benchmark**](https://arxiv.org/abs/2505.20275)，2025
+21. []{#ref-15}**原始论文** Liu 等，[**Step1X-Edit: A Practical Framework for General Image Editing**](https://arxiv.org/abs/2504.17761)，2025
+22. []{#ref-16}**技术报告** Xu 等，[**Qwen2.5-Omni Technical Report**](https://arxiv.org/html/2503.20215)，2025
+23. []{#ref-32}**技术报告** Qwen 团队，[**Qwen3-Omni Technical Report**](https://arxiv.org/html/2509.17765v1)，2025
+24. []{#ref-17}**原始论文** Walke 等，[**BridgeData V2: A Dataset for Robot Learning at Scale**](https://arxiv.org/abs/2308.12952)，CoRL 2023
+25. []{#ref-23}**设备图源** Trossen Robotics，[**What is an Aloha Machine Learning Research Kit?**](https://www.trossenrobotics.com/post/what-is-an-aloha-machine-learning-research-kit)
+26. []{#ref-24}**官方图源** NVIDIA Developer，[**Isaac Sim — Robotics Simulation and Synthetic Data Generation**](https://developer.nvidia.com/isaac/sim)
+27. []{#ref-25}**项目图源** Hausman、Chebotar，[**Multi-Task Robotic Reinforcement Learning at Scale**](https://research.google/blog/multi-task-robotic-reinforcement-learning-at-scale/)，Google Research，2021
+28. []{#ref-33}**数据集与项目原图** Khazatsky 等，[**DROID: A Large-Scale In-the-Wild Robot Manipulation Dataset**](https://droid-dataset.github.io/)，2024
+29. []{#ref-34}**数据集与论文原图** EgoVerse 团队，[**EgoVerse: An Egocentric Human Dataset for Robot Learning from Around the World**](https://arxiv.org/html/2604.07607v2#S3.F2)，[项目主页](https://egoverse.ai/)，2026
+30. []{#ref-18}**数据集** Open X-Embodiment Collaboration，[**Open X-Embodiment: Robotic Learning Datasets and RT-X Models**](https://robotic-transformer-x.github.io/)
+31. []{#ref-19}**格式文档** Hugging Face，[**LeRobotDataset v3.0**](https://huggingface.co/docs/lerobot/lerobot-dataset-v3)
+32. []{#ref-26}**原始论文与设备图** Niu 等，[**Pre-training Auto-regressive Robotic Models with 4D Representations**](https://proceedings.mlr.press/v267/niu25d.html)，ICML 2025
+33. []{#ref-20}**技术报告与模型** NVIDIA，[**Cosmos-Predict2.5**](https://research.nvidia.com/labs/cosmos-lab/cosmos-predict2.5/)
+34. []{#ref-21}**技术报告与模型** NVIDIA，[**Cosmos-Transfer2.5**](https://research.nvidia.com/labs/cosmos-lab/cosmos-transfer2.5/)

@@ -83,8 +83,10 @@
 <main><h3></h3><div id="inputs"></div><div id="structure"></div><canvas width="820" height="240"></canvas><output></output><p></p></main>
   <script src="data-lab.js"></script>
   <script src="data-examples.js"></script>
+  <script src="mixture-view.js"></script>
   <script>
-  const id = location.hash.slice(1) || "temperature";
+  const requested = location.hash.slice(1);
+  const id = requested === "stage-weights" ? "lifecycle-weights" : requested || "temperature";
   const values = {};
   const $ = (s) => document.querySelector(s);
   const colors = [
@@ -94,6 +96,7 @@
     "#9363c4",
     "#d5902d",
     "#c64676",
+    "#50782b",
   ];
   function control(key, label, choices, initial) {
     const e = document.createElement("select"),
@@ -131,7 +134,7 @@
   function bars(rows) {
     return rows.map((items) =>
       '<div class="bar">' + items.map(([percent, text, c]) =>
-        '<span style="width:' + percent + "%;background:" + colors[c % 6] + '">' +
+        '<span style="width:' + percent + "%;background:" + colors[c % colors.length] + '">' +
         text + "</span>"
       ).join("") + "</div>"
     ).join("");
@@ -191,10 +194,16 @@
   const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)),
     pct = (n) => (100 * n).toFixed(1) + "%",
     fmt = (n) => Math.round(n).toLocaleString("en-US");
-  let costs;
+  let costs, study;
   async function setup() {
     if (scheduleCases[id] || id === "six" || id === "batch") setupExample(id);
     switch (id) {
+      case "study":
+        study = await (await fetch("mixture-study.json")).json();
+        control("mode", "预算口径", [["final","固定最终训练步数"],["total","固定总等价步数"]], "final");
+        control("method", "最终训练配方", [["fixed","固定"],["excess","超额损失"],["regression","回归预测"]], "fixed");
+        control("chart", "搜索过程", [["weights","超额损失权重轨迹"],["scatter","回归留出预测与实测"]], "weights");
+        break;
       case "temperature":
         slider("t", "采样温度", 0.5, 5, 0.1, 2);
         break;
@@ -245,7 +254,9 @@
     const v = values;
     const cv = $("canvas");
     cv.style.display = "none";
-    if (id === "temperature") {
+    if (id === "study") {
+      ({ title, desc, result, structure } = renderStudy(study, v));
+    } else if (id === "temperature") {
       const a = [0.90, 0.09, 0.01],
         w = temperature(a, +v.t),
         labels = ["英文", "中文", "低资源语言"];
@@ -316,6 +327,9 @@
       structure = '<div class="path">' + fmt(+v.tasks) + " 个任务 → 每题 " + g +
         " 条轨迹 → 二值验证 → 约 " + fmt(r.mixed * (1 - q)) +
         " 个混合奖励组</div>";
+      structure += '<p>同一组大小下，假设初始成功率由 1% 升至 20%，有奖励差异的组从 ' +
+        (100*(1-q)*informative(.01,g)).toFixed(2) + '% 增至 ' +
+        (100*(1-q)*informative(.2,g)).toFixed(2) + '%。</p>';
       const gs = [...new Set([2, g, 32])];
       plot(
         seq(101, (i) => i / 100),
@@ -399,7 +413,7 @@
     $("h3").textContent = title;
     $("#structure").innerHTML = structure;
     $("output").textContent = result;
-    $("p").textContent = desc;
+    $("main > p").textContent = desc;
     parent.postMessage(
       { labHeight: Math.ceil($("main").getBoundingClientRect().height), lab: id },
       location.origin,

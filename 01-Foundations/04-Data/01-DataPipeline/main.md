@@ -16,9 +16,19 @@
 }
 </style>
 
-## 数据怎样流进训练系统
+## 大模型数据流水线 {#数据怎样流进训练系统}
 
 在[第 1.1 节](../../../00-Overview/01-ScalingLaws/section.qmd)的训练预算分析中，数据规模按训练实际消耗的 Token 计量。现在把起点往前移：存储系统收到的是网页字节或媒体文件，从中能提取多少独特内容，以及再次抽样时各类内容出现多少次，是两个需要分别记账的问题。
+
+### 数据获取与原始记录
+
+互联网知识通常按 URL 抓取，数字媒体可以用数据集版本和对象键定位，机器人记录器则按设备、会话和采样时钟写入。接入器要为每次观察分配 Source ID，记录来源定位符、时间戳、授权依据和原始字节摘要。同一 URL 今天可能已经换了正文，两次抓取应保留各自的观察记录；同一串字节也可能从不同许可条件的来源抵达，内容存储可以去重，来源关系仍要分别保留。许可待核的对象先进入待审分区。
+
+Common Crawl [[13]](#ref-13) 为同一次抓取提供了不同的读取入口。WARC 保存抓取记录，包括 HTTP 响应头和页面载荷；WAT 提供派生元数据，如响应信息和出链；WET 提供已经抽取的纯文本。统计出链可直接读 WAT，试算语料规模可读 WET，要找回公式所在的 DOM 节点则需回到 WARC。工程上可在索引中保存 WARC 文件、压缩记录的字节偏移和长度，按范围读取；校验记录摘要后再推进断点。同理，重跑镜头检测需要原视频，重新对齐机器人动作需要带原始时基的日志。
+
+@fig-pipeline 顶部的三类来源经接入层汇入原始存储，再由可追溯的输入记录进入下半部。紫色反馈回路修改下一版配方；已经发布的训练样本仍指向生成它的源记录和配方版本。
+
+![从三类数据源、可追溯的原始记录到训练反馈](images/pipeline.png){#fig-pipeline}
 
 ### 从一条网页记录到一段训练序列
 
@@ -32,17 +42,13 @@
 <footer>相关推荐 | 联系我们</footer>
 ```
 
-解析器把标题、段落和代码恢复为有序块，清洗器消除无效编码，去重器为同源转载建立代表文档。策展阶段再附加语言、领域、难度、质量分与置信度。此时还可以重新选择分词器，也可以把同一个技术段落用于代码解释任务。等到下游决定训练目标，才写入 Token ID、文档边界、目标掩码和分片索引。如 @fig-pipeline 所示，紫色回路允许根据训练结果调整算子，上方的原始数据仍可复用。
-
-![原始数据、处理算子、样本构造与训练反馈](images/pipeline.png){#fig-pipeline}
+解析器把标题、段落和代码恢复为有序块，清洗器消除无效编码，去重器为同源转载建立代表文档。策展阶段再附加语言、领域、难度、质量分与置信度。此时还可以重新选择分词器，也可以把同一个技术段落用于代码解释任务。等到下游决定训练目标，才写入 Token ID、文档边界、目标掩码和分片索引。
 
 算子的输入输出约定影响执行方式。读取器可按对象分配工作，正文提取通常一条输入对应一条输出，镜头切分可能一进多出，过滤器则允许零输出。@fig-operators 中，Annotate 添加歌词或标签时保留原内容，Generate 增加新内容，Verify 为入库决定提供证据。若把标签更新和样本生成都当成普通覆盖写入，重试时很难辨认新样本的父记录。
 
 ![五类算子及其输入输出变化](images/operators.png){#fig-operators}
 
-对图像与视频，第一步要解码，对歌曲要保留音轨时基，对机器人日志要关联相机和控制器的时钟。@fig-media-path 的三条入口在结构恢复之后共享评分、验证、版本管理等能力，底部再按模型分流。Dense 与 MoE 可以使用同一份文本快照，却可能使用不同词表和上下文预算；VLM 需要把描述与视觉内容绑定，世界模型还要能定位动作发生前后的状态。
-
-![从三类原始记录到模型专用数据集](images/media-path.png){#fig-media-path}
+对生成任务，解码后的坐标与时基也要随记录传递。Dense 与 MoE 可以读取同一文本快照，再选择各自的词表和上下文预算；VLM 需要绑定描述与图像，世界模型还要定位动作前后的状态。训练时的混合与打包见[第 5.2 节](../02-DataMix/section.qmd)。
 
 ### 数据规模、训练效率与模型口径
 
@@ -76,13 +82,46 @@ $$
 
 恢复文档结构决定了随后比较的对象。如果每条网页都带有相同的导航菜单，去重器会在菜单上看到大量相同片段；如果 PDF 两栏串读，则两份内容一致的文档反而可能匹配不上。工程上先抽取有效载荷，再讨论相似性的尺度。
 
-### 从页面和视频恢复结构
+### 从 HTML 和 PDF 恢复阅读顺序
 
-对示例网页，DOM 提取可以比较候选子树的正文长度、链接密度和段落连续性，再保留标题、列表及代码块边界。FineWeb 的正文抽取消融 [[2]](#ref-2) 比较了从 WARC 中重新抽取 HTML 与读取已有 WET 文本的效果。对于双栏 PDF，应先建立文本框、公式区、图题及阅读顺序；扫描页可以路由给 OCR 或 VLM。文本块最好带页号、坐标和置信度。一个可执行的检查是将公式区回投到页面，核对分母的根号是否覆盖完整变量，而非仅比较字符数。
+从网页取出所有可见字符，很容易把导航栏与正文拼成一句话。DOM 树提供了另一组证据：正文常有连续段落和较长的文本节点，菜单则有密集的短链接。对候选块可以计算链接字符数与可见字符数之比 $\rho_{\rm link}=L_{\rm anchor}/\max(1,L_{\rm visible})$，再结合标签、相邻块和跨页面重复频率决策。参考手册中的索引也有很高的链接密度，因此要保留原始节点位置，允许按页面类型改变规则。
 
-视频里的结构是镜头边界。可将连续帧下采样后计算颜色直方图差异，把超过阈值的位置作为切点，再用邻近帧和最短持续时间排除闪光造成的误切。@fig-video-window 中八个采样时刻按两个切点分为三个片段；若在第三秒附近跨镜头截取固定窗口，模型会收到突然跳变的位置监督。分割时保存原视频 ID 及起止时间，使训练端可以从同一时间轴取回更高帧率的数据。
+@fig-html-extraction 左侧的导航、广告和页脚属于页面外壳，蓝框内的标题、段落和公式才是一次连贯的技术说明。右侧按阅读顺序保存各块。来源 URL、语言和抓取时间走元数据通道，避免进入每个段落的训练文本。
 
-![八个采样时刻的镜头切分与训练窗口](images/video-window.png){#fig-video-window}
+![同一网页的 HTML 布局与解析后的标题、段落、代码或公式、元数据](images/html-extraction.png){#fig-html-extraction}
+
+以 Python 3.12.0 官方教程的浮点数一章 [[15]](#ref-15) 为例，下载的 HTML 为 43,220 字节。Trafilatura 2.0.0 的纯文本输出为 11,648 个 Unicode 字符，首行恢复了第 15 章标题，正文保留了浮点数方法 `as_integer_ratio`。字节与字符的计量单位不同，不能把这两个数直接相除解释为正文保留率。下面的调用对教程原文件与本节的注意力页面均可执行。
+
+```{.python .chapter-code}
+from pathlib import Path
+from trafilatura import extract
+
+source = Path("floatingpoint.html").read_bytes()
+body = extract(source, include_comments=False, output_format="txt")
+assert body and "as_integer_ratio" in body
+print(len(source), len(body), body.splitlines()[0])
+```
+
+同一解析器在注意力页面上留下了代码块，却丢掉 MathML 的替代文本。此时语言识别和长度检查都能通过，但读者已经无法从结果还原缩放分母。可以在抽取前读取正文中带 `alttext` 的 MathML 节点，把替代文本就地保存在同一位置，再核对源公式与输出块。遇到没有替代文本的公式，须另走数学解析或人工检查；直接忽略节点会选择性损害数学文档。后面的配方试跑会重现这次失败。
+
+PDF 的顺序问题可以在一页真实论文上看到。@fig-nemotron-layout 是 Nemotron-CC [[1]](#ref-1) 正式出版版的第 2 页。取页面上半部的一条水平线，左右栏都包含文字。按整页纵坐标聚合字符时，本次提取把左栏谈“四次重复”的句子接到了右栏谈“高质量 Token”的句子上；在约 297.64 pt 的中线处分栏，再读左栏，下一行才接回关于训练轮数的原句。对带文本层的页面，保留页码、块边界与阅读顺序；对扫描页先做版面检测和 OCR，并把公式或表格交给相应识别器。验证时按页检查两栏是否串行、公式符号是否一致、图注是否跟对图。
+
+![Nemotron-CC 正式出版版第 2 页的双栏版面，Su 等，ACL 2025 [[1]](#ref-1)](images/nemotron-layout.png){#fig-nemotron-layout width=78%}
+
+结构恢复之后，每一步清洗都要留下能解释“为什么改了这条记录”的中间证据。下表按检查发生的位置列出常见处理决定。
+
+| 检查 | 证据与处理 | 容易损伤的内容 |
+|---|---|---|
+| 编码与 Unicode | 按声明解码，统计替换字符，对普通正文使用 NFC；保留原始字节 | 兼容折叠会改变数学符号和代码标识符 |
+| 语言识别 | 在净化过的正文块上记录语言、置信度和模型版本；混合语言可以分块保留 | 短代码、术语和低资源语言容易低置信 |
+| 模板与异常重复 | 在同站采样识别重复页眉页脚，再统计正文内重复行、重复 n-gram 占比 | 表格列名、诗歌副歌和代码样板也会重复 |
+| 长度与内容密度 | 按块检查正文长度、链接密度和符号比例，边界样本按来源抽检 | 公式、命令速查和短问答常有较少自然语言 |
+| 个人信息 | 用规则召回邮箱、号码等候选，结合实体上下文脱敏或隔离，限制原文访问 | 版本号可能形似电话，测试地址可能形似真实地址 |
+| 评测污染 | 把冻结评测题及答案建成精确与近似索引，对正文和派生样本都检查，记录命中跨度 | 公共题干与独立解法可能部分重合，应复核再隔离 |
+
+这些选择最终要回到训练效用。@fig-fineweb-filters 的横轴是训练 Token，纵轴是聚合任务准确率。同一基线依次加入按抓取批次去重、C4 规则及 FineWeb [[2]](#ref-2) 的附加规则，论文在相同预算处比较各条学习曲线。读到 350B Token 附近，绿色基线约为 47%，橙色完整配方约为 49%。曲线间的差反映该阶段组合的增量，无法单独证明其中某一条正则对每个领域都有益。
+
+![FineWeb 从基础过滤到整套清洗配方的累积消融，Penedo 等，原论文图 9 [[2]](#ref-2)](images/fineweb-filter-ablation.png){#fig-fineweb-filters width=82%}
 
 ### 从精确哈希到 MinHash 签名
 
@@ -108,6 +147,8 @@ $$
 :::
 
 在上述六元素并集上独立生成 4,000 对随机签名，单行碰撞频率为 0.6662，16 × 8 分带的候选频率为 0.4635。代入 $s=2/3$ 得理论概率 0.4710，抽样标准误约 0.0079。可在 @fig-lsh 改变带数，观察同一确认阈值需要复核多少额外候选。
+
+候选概率还要落实为“最终找回多少转载”。从上述 Python 教程取前 12 个至少含 25 个词的段落，每段生成一个附转载尾注的版本和一个删除开头五分之一、附出处的摘录。36 个文本共有 630 个无序对，其中 36 对同源。固定词级 3-gram、128 个带独立键的哈希和 16 带 × 8 行，候选再按原集合的 Jaccard 复核。阈值 0.70 时检出 26 对、误报 0 对、漏掉 10 对，精确率为 1，召回率为 0.722；阈值 0.85 时只检出 12 对，召回降至 0.333。这里的真值是受控改写的段落来源；跨站转载与同题独立写作仍需要单独标注。
 
 ### 十亿文档的签名、Shuffle 与删除清单
 
@@ -139,23 +180,36 @@ $$
 
 ### 强模型标注与轻量模型筛选 {#用强模型标少量样本用轻量模型扫完整语料}
 
-FineWeb-Edu [[4]](#ref-4) 把“是否具有教育价值”落实为教师标注和回归问题。作者用 Llama 3 70B Instruct 生成评分，在冻结的文本编码器上训练线性回归头，约 41 万个标注用于训练、5 万个用于验证。模型输出取整到 0–5，以 3 为保留阈值时，对教师标签的二分类 F1 为 82%。这里的验证集衡量学生复现教师判断的能力；教师本身偏爱哪些主题，还要另外抽检。
+FineWeb-Edu [[4]](#ref-4) 把“是否具有教育价值”落实为教师标注和回归问题。作者用 Llama 3 70B Instruct 生成评分，在冻结的文本编码器上训练线性回归头，约 41 万个标注用于训练、5 万个用于验证。模型输出取整并限制到 0–5，以 3 为保留阈值时，对教师标签的二分类 F1 为 82%。这里的验证集衡量学生复现教师判断的能力；教师本身偏爱哪些主题，还要另外抽检。
 
-@fig-judge 中，上方样本和评价标准一起生成监督信号，左下的万亿 Token 原始语料只流经训练好的便宜分类器。FineWeb-Edu 报告对 15T Token 语料评分耗费约 6,000 H100 GPU·h。将语料规模除以 GPU 时间得 $15\times10^{12}/(6000\times3600)\approx6.94\times10^5$ 个语料 Token/(GPU·s)。这个数用于估算同类作业规模，分类器输入截断、分词器与批大小都会影响实际设备处理的序列长度。阈值从 3 放宽到 2 时，公开语料由约 1.3T 增至 5.4T Token，资源规划和覆盖面也随之变化。
+FineWeb-Edu 报告对 15T Token 语料评分耗费约 6,000 H100 GPU·h。将语料规模除以 GPU 时间得 $15\times10^{12}/(6000\times3600)\approx6.94\times10^5$ 个语料 Token/(GPU·s)。这个数用于估算同类作业规模，分类器输入截断、分词器与批大小都会影响实际设备处理的序列长度。阈值从 3 放宽到 2 时，公开语料由约 1.3T 增至 5.4T Token，资源规划和覆盖面也随之变化。
 
-![教师标注、学生分类器与全量打分的数据流](images/judge.png){#fig-judge}
+教师使用累积评分标准。文章含有少量可学事实可以得到 1 分，能提供初步但零散的教学内容可到 2 分，适合学校教学、有连贯介绍而仍不完整可到 3 分；有组织地深入解释主题可到 4 分，系统、清楚、可直接用于相应年级教学的材料可到 5 分。这些等级来自 FineWeb 附录 F.1 的教师提示。下表按公开标注集 [[14]](#ref-14) 的行号列出实际分数，第三列解释读者能在文本中核对的依据。
+
+| 公开训练行（从 0 起） | 教师分 | 读者能在文本中核查的依据 |
+|---|---:|---|
+| 100，磁性吊坠商品页 | 1 | 主要篇幅介绍商品和选购，缺少概念解释 |
+| 117，修改旧稿的写作练习 | 3 | 给出可执行的修改任务和提示，教学范围集中在一次练习 |
+| 155，儿童网络安全 | 4 | 围绕明确的学习目标组织安全知识和具体建议 |
+| 43637，反讽写作练习 | 5 | 先解释字面含义与说话意图的差别，再给三个情境，让学生任选其一写出含反讽的对话 |
+
+阈值每升一档，都会改变学生类别构成和可用语料量。FineWeb 在 1.71B 模型和 28B 训练 Token 的同一协议下扫描教育阈值，论文图 17 的聚合准确率在阈值 3 最好；阈值 2 带来更大的语料池。选择取决于目标任务、训练时长和需要覆盖的领域。
 
 有些任务很难用一个固定分数作最终决定。@fig-cascade 将一亿条待处理记录全量交给规则与轻量模型，高置信可用样本直接通过，确定异常的样本隔离，中间的不确定区进入 LLM 或 VLM 复核。每一条路径都应保留理由，并从“直接通过”和“隔离”两端再分层抽样，否则只能看到复核队列内的错误。
 
 ![按置信度分配复核资源](images/cascade.png){#fig-cascade}
 
-设轻量模型和大模型的单条成本分别为 $c_s,c_l$，进入复核的比例为 $p$。忽略共同的读取成本，级联总成本为 $N(c_s+p c_l)$。除以全量大模型的 $Nc_l$ 得 $c_s/c_l+p$，故平衡点是 $p=1-c_s/c_l$。取 $c_l/c_s=100,p=0.25$，全量轻量打分占基线的 1%，复核占 25%，合计 26%。在误留率、误删率和域覆盖均达标的条件下，这才构成可实现的成本节约。@fig-cost-routing 中三条斜线的截距就是轻量打分的固定开销。
+设轻量模型和大模型的单条成本分别为 $c_s,c_l$，进入复核的比例为 $p$。忽略共同的读取成本，级联总成本为 $N(c_s+p c_l)$。除以全量大模型的 $Nc_l$ 得 $c_s/c_l+p$，故平衡点是 $p=1-c_s/c_l$。取 $c_l/c_s=100,p=0.25$，全量轻量打分占基线的 1%，复核占 25%，合计 26%。在误留率、误删率和域覆盖均达标的条件下，这才构成可实现的成本节约。用教师标签作参照，令 $\mathrm{FRR}=FN/(TP+FN)$ 表示可用页中的误删比例，$\mathrm{FAR}=FP/(TN+FP)$ 表示不可用页中的误留比例。在两个误差预算 $\epsilon_r,\epsilon_a$ 下，选择使 $N c_s+n_l c_l$ 最小且满足两项约束的复核量 $n_l$，再分域核对正例召回。保留页数多并不保证保住了稀少领域的正例。
+
+@fig-cost-routing 使用公开教师标注集 [[14]](#ref-14) 的连续 700 条网页（行 100–799），以教育分至少 3 为正例。每页前 1,000 个字符提取教学、推理、购物等九项二值特征，按主机名哈希分割，463 页训练加一平滑、等类先验的伯努利朴素贝叶斯，237 页留出，其中 20 页为正例。按预测分数到 0.5 的距离从小到大复核；距离仅用于排序。复核操作回放该页的教师标签，因此测量的是与教师的一致性，未估计教师自身的误判。
+
+只按购物词过滤会保留 83.12% 的页面，误留率为 81.57%。改用轻量模型，零复核时误删 30%、误留 35.02%。默认复核 59 页时，误删降至 25%、误留降至 21.20%；13 个来自 .com 主机的正例中保住 9 个。另一切片用历史、科学等学科词定位主题，4 个正例全部保住；分母很小，宜同时报告计数。把两项错误率上限都设为 10%，在整数百分比网格上首次同时达标的是复核 70%（166 页），以百倍单位成本折算为全量复核成本的 71.04%。这是用留出集回看得到的工作点，上线前还应冻结预算，再用新的时间段验收。
 
 ::: {#fig-cost-routing}
 
 <iframe src="images/pipeline-lab.html#cost" title="大小模型级联成本" width="100%" height="505" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-复核比例与大小模型级联成本（[独立运行](images/pipeline-lab.html#cost)）
+教师标注留出集上的误删、误留与复核成本（[独立运行](images/pipeline-lab.html#cost)）
 
 :::
 
@@ -171,7 +225,7 @@ Nemotron-CC [[1]](#ref-1) 结合多个质量分类器和合成改写，在较长
 
 ![相同训练预算下的语料配方比较。Su 等 [[1]](#ref-1)，原论文图 1](images/nemotron-mmlu.png){#fig-nemotron-mmlu width=54%}
 
-## 面向学习目标的数据构造
+## 多模态数据处理实践 {#面向学习目标的数据构造}
 
 保留一份高质量文件，还没有定义训练样本。自回归文本需要上下文和下一 Token，图像生成需要条件与目标，编辑需要源图、指令和目标图，世界模型则要求动作与未来状态配对。不同任务最容易出错的地方，正是文件之间的这些关系。
 
@@ -181,29 +235,23 @@ Nemotron-CC [[1]](#ref-1) 结合多个质量分类器和合成改写，在较长
 
 ![自然、设计及文字图像的条件构造](images/image-condition.png){#fig-image-condition}
 
-给定图像编码 $f_I(I)$ 和文本编码 $f_T(c)$，跨模态对齐可以先用余弦相似度筛查：
-
-$$
-q_{\rm align}=\frac{f_I(I)^\top f_T(c)}{\lVert f_I(I)\rVert_2\,\lVert f_T(c)\rVert_2}.
-$$
-
-高分能支持图文主题相近，未必能区分“两只杯子”和“三只杯子”，也难保证海报中文字逐字正确。生成条件需要细粒度验证，而编辑样本还多一项保持约束。@fig-car-edit 中两辆车轮廓、车轮和路面相同，指令仅要求车身由红变蓝。若目标图连车轮位置也变了，即使目标中确实有一辆蓝车，监督仍会教给模型多余的变化。
-
-![车身改色的源图、指令与目标图](images/car-edit.png){#fig-car-edit}
-
-在 ImgEdit 的真实样本 [[5]](#ref-5) 中，同一条“改色”指令比示意图更难检查。@fig-imgedit-examples 第四行右侧要求把汽车改成红色，读者可以沿车身边缘比较两图，同时检查轮毂、地板格纹和背景。第三行右侧的蛋糕样本则要求移除覆盆子，除了检查物体消失，还要看被遮挡区域的填充能否接上周围纹理。这两种任务需要不同的局部验证证据。
+图文嵌入的余弦相似度可以筛掉主题不相关的描述，却难以检出指令区域以外的意外变化。@fig-imgedit-examples 第四行右侧要求把汽车改成红色，读者可以沿车身边缘比较两图，同时检查轮毂、地板格纹和背景。第三行右侧的蛋糕样本则要求移除覆盆子，除了检查物体消失，还要看被遮挡区域的填充能否接上周围纹理。这两种任务需要不同的局部验证证据。
 
 ![ImgEdit 的单轮编辑样本，含指令、源图与目标图。ImgEdit 作者 [[5]](#ref-5)，原论文图 8](images/imgedit-paper-examples.png){#fig-imgedit-examples}
 
-ImgEdit [[5]](#ref-5) 的构造流程先生成框与分割掩码，再生成编辑指令，通过任务相关的编辑器得到目标图，最后检查编辑质量。@fig-editing 中的返回路径表示可修订任务或重做样本。设掩码 $M=1$ 表示允许修改的像素，已配准图对在其余区域的平均绝对误差可写为 $\sum (1-M)|I'-I|/\sum(1-M)$（单通道，要求非编辑区域非空）。这个量衡量背景漂移；区域内是否完成“改蓝”仍要另验。几何变换或重光照任务会改变允许修改的范围，需要随指令重定义掩码。
+对已配准、相同色彩空间与数值范围的图对，令 $M_{uv}=1$ 表示可编辑像素，$C$ 为通道数。非编辑区的平均绝对误差为
 
-![区域定位、编辑指令、生成器和验证器](images/editing.png){#fig-editing}
+$$
+e_{\rm bg}=\frac{\sum_{u,v,c}(1-M_{uv})\,|I'_{uvc}-I_{uvc}|}{C\sum_{u,v}(1-M_{uv})}.
+$$
+
+分母要求非编辑区域非空。误差很小可以支持背景保持，车身是否改对还需在掩码内验收。移除遮挡物和整体重光照都有不同的允许变化区；样本合成与监督设计见[第 5.3 节](../03-DataDistillation/section.qmd)。
 
 @fig-imgedit-paper 把数据工程与训练接口画在同一张图中。左侧从编辑类型、标签和边界框构造提示，经分割、图像填充和 GPT 筛选得到样本；右侧在“给猫加围巾”的例子中，将源图视觉条件和指令送入 ImgEdit-E1。图中的 GPT-Based Filter 属于数据制作成本，DiT 属于后续训练模型，两者应在资源账本里分列。
 
 ![ImgEdit 的样本构造流水线与 ImgEdit-E1 架构。ImgEdit 作者 [[5]](#ref-5)，原论文图 2](images/imgedit-paper-pipeline.png){#fig-imgedit-paper}
 
-### 视频与音乐的时序事件筛选 {#视频与音乐共用时间轴各自保留什么事件}
+### 视频切分、描述与缓存 {#视频与音乐共用时间轴各自保留什么事件}
 
 @fig-motion-caption 把“一个人走向桌子”拆为四个采样时刻。训练条件可以明确人物先靠近、后减速、最后伸手；机位和背景保持稳定也具有监督价值。若镜头一直向前推，在图像坐标系中静止物体同样会出现大面积运动，因此运动幅度与主体动作要分开标注。
 
@@ -213,33 +261,27 @@ ImgEdit [[5]](#ref-5) 的构造流程先生成框与分割掩码，再生成编�
 
 ![从长视频切出可描述的连续片段](images/video-clips.png){#fig-video-clips}
 
-选定模型后还可以缓存 VAE 潜变量。设片段有 $F$ 帧、尺寸 $H\times W$，原始 RGB 为 UINT8，潜变量有 $C$ 个 BF16 通道，时间和单轴空间压缩倍率为 $r_t,r_s$。对规则网格按轴向上取整，有
+镜头确定之后，可以在线编码视觉潜变量，也可以先写缓存。以 5 秒、24 FPS、720 × 1280 的片段为例，解码 RGB 为 331.776 MB；若时间压缩 4 倍、空间各轴压缩 8 倍、潜变量为 16 通道 BF16，规则网格约占 13.824 MB。编码器权重、裁剪与采样策略都应进入缓存键。不同模型的[时空网格实验](images/pipeline-lab.html#video)可以单独调整，表示与序列长度的关系见[第 5.4 节](../04-MultimodalData/section.qmd)。
 
-$$
-B_{\rm RGB}=3FHW,\quad
-G=\left\lceil F/r_t\right\rceil\left\lceil H/r_s\right\rceil\left\lceil W/r_s\right\rceil,\quad
-B_{\rm latent}=2CG.
-$$
-
-@fig-video-simulation 取 5 秒、24 FPS、720 × 1280、$r_t=4,r_s=8,C=16$，120 帧变为 $30\times90\times160$ 的网格，432,000 个时空位置占 13.824 MB。解码 RGB 占 331.776 MB，两者之比为 24。若把潜通道增至 32，位置数相同，体积翻倍；换用八倍时间压缩则时间维降到 15。因果 VAE 的首帧处理可能给出不同形状，训练端须使用编码器实际输出。磁盘 MP4 的字节数、潜变量位置数以及 patchify 后的 Transformer 序列长度分别记账。
+同一片段读取 $E$ 次，每次在线编码成本为 $c_e$，读缓存为 $c_r$，首次写缓存为 $c_w$。在线总成本是 $Ec_e$，缓存总成本是 $c_e+c_w+Ec_r$。仅当 $c_e>c_r$ 且 $E>(c_e+c_w)/(c_e-c_r)$ 时缓存更便宜。@fig-video-simulation 把编码、写入和每次读取都折成同一个成本单位。默认三者分别为 6、8、2，交点为 3.5 次；读第 4 次时，在线累计 24，缓存累计 22。把读缓存成本拖到 6，两条线斜率相同，首次写入成本无法摊回。
 
 ::: {#fig-video-simulation}
 
-<iframe src="images/pipeline-lab.html#video" title="VAE 结构与时空网格" width="100%" height="570" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="images/pipeline-lab.html#cache" title="视频潜变量缓存的回本条件" width="100%" height="570" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-视频形状、潜变量体积及三种时间压缩曲线（[独立运行](images/pipeline-lab.html#video)）
+视频在线编码与潜变量缓存的累计成本（[独立运行](images/pipeline-lab.html#cache)）
 
 :::
 
-若同一片段被读取 $E$ 次，每次在线编码成本为 $c_e$，每次读取缓存成本为 $c_r$，首次写缓存成本为 $c_w$，则在其余成本相同且 $c_e>c_r$ 时，预计算的条件为 $E>(c_e+c_w)/(c_e-c_r)$。VAE 权重或裁剪位置发生变化时，缓存键也必须变化。可以在 @fig-video-simulation 中把时间倍率从 4 改为 8，再把潜通道从 16 改为 32。此时潜变量总字节数回到起点，时间网格却只剩一半，缓存仍不能共用。
+### 歌曲的解析与验收
 
-歌曲的事件不服从固定帧数。@fig-song-timeline 把前奏、主歌、副歌和尾段放在波形下方，歌词只覆盖有人声的区间，节拍则可穿过段落边界。一个音乐生成窗口若从副歌中间开始，应保存相对整曲的偏移、窗口内可听到的歌词和节奏标签。直接把整首歌词复制到每个窗口，会制造内容正确但时间错误的监督。
-
-![歌曲波形、段落、歌词与节拍共用时间轴](images/song-timeline.png){#fig-song-timeline}
+歌词、段落和节拍各有时间尺度。把整首歌词复制到副歌中间的十秒窗口，会产生文本正确、时间错误的监督。处理时先将解析输出对齐到整曲的原始时基，再按窗口起止截取相交的事件，并保存窗口相对整曲的偏移。
 
 @fig-song-parsing 左侧可分别检查分离音轨、ASR 和曲式边界，缺点是前端分离误差会传到歌词识别。右侧的端到端解析可以联合利用伴奏和人声。SongPrep [[7]](#ref-7) 提供整曲结构与带时间戳歌词的推理模型，无需额外的音源分离。验证时既要抽查歌词内容，也要对照音轨检查字句起点和段落边界；只报文本错误率会漏掉整段字幕平移的问题。
 
 ![分阶段解析与端到端整曲解析](images/song-parsing.png){#fig-song-parsing}
+
+SongPrep [[7]](#ref-7) 的论文表 2 同时报告段落边界、歌词和速度：完整流水线的段落标注错误率 DER 为 15.8%，词错误率 WER 为 27.7%，实时因子为 0.235；用 WER 小于 0.1 的子集训练的端到端模型分别为 18.8%、27.3% 和 0.108。实时因子表示处理时间除以音频时长。后者更快、词错误率略低，段落标签和时间区间的综合错误率却上升，这两路验收需要分别保留。
 
 ### 动作条件如何进入世界模型
 
@@ -247,30 +289,7 @@ $$
 
 ![世界模型的数据来源、采样通道与 Episode 构造](images/world-data.png){#fig-world-data}
 
-@fig-robot-clock 中，相机只在少数时刻拍到接近、闭合、提起，状态和动作通道更密。设相机 30 FPS、状态 100 Hz、控制 50 Hz，以状态时间为基准建立时间映射；对连续位姿可在允许的间隔内插值，对离散开合指令则取最近一次已经生效的值。构造在线策略输入时只能使用当前可见的观测；构造未来观测标签时才向前取帧。跨 Episode 的最近邻即使时间戳接近也不能配对。
-
-![抓取过程中三种采样频率的对齐](images/robot-clock.png){#fig-robot-clock}
-
-匀速近似下空间误差为 $|\Delta x|=|v\Delta t|$。机械臂以 0.5 m/s 运动，60 ms 的错位就是 30 mm。如果允许误差为 5 mm，时间预算仅 10 ms，已经小于 30 FPS 相机的一个帧周期。@fig-clock-offset 中曲线的斜率由速度决定；加速、滚动快门与夹爪开合的离散跳变还需独立验证。时钟的固定偏移可以通过同步事件校正，持续漂移则要估计随时间变化的映射。
-
-::: {#fig-clock-offset}
-
-<iframe src="images/pipeline-lab.html#clock" title="时间偏差与动作标签误差" width="100%" height="500" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
-
-采集时间偏差与动作标签的空间误差（[独立运行](images/pipeline-lab.html#clock)）
-
-:::
-
-把这些例子放在一起，可以按监督关系决定交付契约。同一个视频容器既能承载普通生成样本，也能承载动作条件预测，两者在必填字段和验证方法上有显著差别。
-
-| 学习关系 | 交付的最小关系 | 首要校验 |
-|---|---|---|
-| LLM 自回归 | 上下文、下一 Token、损失掩码 | 文档边界、分词器版本、目标移位 |
-| 条件生成 | 描述与目标图像 | 对象、位置、数量、文字是否可见 |
-| 局部编辑 | 源图、指令、目标图 | 区域内变化与区域外保持 |
-| 视频或音乐生成 | 时间窗口与对应事件 | 镜头、歌词、节拍与时间戳 |
-| 动作条件预测 | 当前观测、动作区间、未来观测 | 时钟、坐标系和 Episode 边界 |
-| Agent 行为学习 | 观测、工具调用、返回值、任务结果 | 调用是否执行、结果能否独立验证 |
+流水线验收先检查 Episode 边界，再检查时间、单位与坐标系。相机暂停或控制器重启后，可把缺帧区间标为不可配对；不能从下一条轨迹借帧填满当前窗口。仿真与生成数据还需在入库前检查动作可达性、接触结果及源轨迹的许可。多传感器同步与误差传播详见[第 5.4 节](../04-MultimodalData/section.qmd)。
 
 ## Agentic 数据流水线
 
@@ -285,6 +304,10 @@ $$
 控制面需要一个算子注册表。以镜头切分为例，注册项声明输入为视频与时间基，输出为含父 ID 和半开时间区间的片段表，另有资源需求、版本和失败类型。规划器通过工具调用生成有向无环图，执行器先校验字段依赖，再在固定样本上试跑。若下游需要帧级动作标签，其中途却只保留了整段描述，即使算子都返回成功，计划也不满足交付契约。
 
 DataFlow [[9]](#ref-9) 提供面向目标的数据分析、自定义算子与流水线编排；Cosmos Data Factory [[10]](#ref-10) 的蓝图把检索、标注、扩增、生成和评估组织为物理 AI 数据工作流。前者适合观察如何把任务意图转成可执行步骤，后者能看到生成视频后还需检查对象保真和物理合理性。两类系统中，运行结果都应能追溯到具体工具、输入和配置。
+
+以 DataFlow 的公开 CPU 配方 [[16]](#ref-16) 为例，`PTTextFilter_CPUPipeline.forward()` 依次调用文本规整、MinHash 去重和质量过滤等算子。每次调用通过 `storage.step()` 取得中间存储并读取 `raw_content` 字段。该配方使用 128 个置换、5-gram 和 0.9 的去重阈值，后续词数门限为 20–100,000。把词数过滤移到去重之前，能减少签名计算，也会改变重复簇中可选的代表文档。这里给出的是实际源码的执行顺序，性能影响需要试跑验证。
+
+前述公式丢失提供了一个可以执行的配方决策。注册表中 `extract` 接受 HTML、返回文本，在 CPU 上运行 Trafilatura 2.0.0；`protect_math@1` 接受并返回 HTML，在 CPU 上保存公式替代文本。规划目标是保住输入中的公式且去掉侧栏。实际运行 v1，将 HTML 直接送入抽取器，验收器报告缺少 `softmax(QK^T/sqrt(d))V`。此时在抽取器之后做字符串清洗已经太晚。规划规则查找输出类型与抽取器输入相容的修复工具，在抽取之前插入它，得到 v2。相同页面再次运行时缺失列表为空，订阅侧栏消失；冻结后换一条公式的同模板页面也通过了检查。此处的计划调整由确定性策略触发，验证了工具选择、顺序调整和重跑机制。两页试跑的覆盖面只限这类模板。
 
 ### 百万视频的配方试跑
 
@@ -302,9 +325,11 @@ DataFlow [[9]](#ref-9) 提供面向目标的数据分析、自定义算子与流
 
 :::
 
-默认配方满足两个教学约束，却还不能说明生成模型学会了稳定的动作。需要把选定的配方、预算和验收协议共同冻结，再用独立来源评估。@fig-agent-loop 中，Controlled Experiment 将同一协议交给每一轮，Analyzer 把失败类型写回 Plan / Run Memory，虚线只回传开发反馈。Data-Juicer ADE [[11]](#ref-11) 在固定训练和评价协议下研究数据策略的迭代，报告中也观察到循环内分数上升有时不能转化为独立评测收益。
+默认配方满足两个教学约束。实际全量执行前，需要冻结算子与权重版本、抽样种子、预算和验收协议，在未参与调整的来源上测试，再按相同版本分片提交作业。在 Cosmos Data Factory [[10]](#ref-10) 的官方示例里，给定夜间车流素材和“生成车辆抛锚场景”的目标，Agent 将检索、生成、评估与导出编为 Airflow DAG。检索工具先缩小待处理片段集合，增强工具生成目标情境，Cosmos Evaluator 检查物体属性与物理合理性。工具之间传递的是片段定位符和生成结果，因此评估耗时与失败重试也要计入预算。
 
-![Agent 配方迭代、实验记忆与独立验收](images/agent-loop.png){#fig-agent-loop}
+@fig-ade-trace 中蓝、绿、紫三行分别记录三个协调器的提案。看蓝行带星的 C1/P3，其循环内 Pass@3 为 48.06%；再沿橙色 K4、K5 看证据怎样跨提案传递：C3/P2 暴露的可调用对象缺陷，被 C1/P4 用于检查函数定义与调用；C1/P4 的图像占位符问题又被 C1/P5 使用。C1/P5 的策略父节点仍是 C1/P3。由此可见，继承配方和读取失败证据是两种不同的依赖。Builder 根据记忆提出候选，Experimental Engine 在固定协议下执行，Analyzer 把可检索的诊断写回。源码中的实验包构建器 [[17]](#ref-17) 要求清单版本为 2、包含实验单元列表，并核对引用，以便下一轮读取对应实验的证据。
+
+![代码数据选择实验中的配方父节点、证据复用与循环内得分。Data-Juicer ADE，原论文图 6 [[17]](#ref-17)](images/ade-code-trajectory.png){#fig-ade-trace}
 
 ADE 的官方系统图 [[11]](#ref-11) 给出了这条边界的实际实现。@fig-ade-original 上排 Experimental Engine 运行训练、检查点选择及循环内评估，把证据打包交给下排 Analyzer。右侧 Frozen Selected Trial 才连到 Held-out Benchmark：独立评测针对已经选定的方案。若把这一分数也写回 Builder 反复选择下一版配方，就改变了实验协议。
 
@@ -343,31 +368,31 @@ $$
 
 同一批数据会经历四种不同的存储契约。原始层保存 WARC、JPEG、MP4 或 WAV 及其来源；中间层可以用 Parquet 保存解析块和时间戳，以单独文件保存嵌入；策展层用分片及清单描述通过验证的记录；训练层按框架写出 Token 数组与索引，或打包视觉样本与条件。图像编辑需要从同一条记录取齐源图、指令、目标图，不能仅靠两个目录中文件的排列顺序建立对应。
 
-@fig-lineage 中的 Raw v1、Clean v2、Curated v3 都连接到 Manifest。假如技术段落被重写两次，内容摘要用来校验字节，父 ID 用来追踪派生关系，配方摘要区分不同版本的算子、Prompt、模型权重、阈值和随机种子。下面是单条清单记录的字段示意；发布时摘要字段应写入真实计算值，半开区间便于对齐长度和索引。
+@fig-lineage 中的 Raw v1、Clean v2、Curated v3 都连接到 Manifest。假如技术段落被重写两次，内容摘要用来校验字节，父 ID 用来追踪派生关系，配方摘要区分不同版本的算子、Prompt、模型权重、阈值和随机种子。下面以注意力页面修复实验的 v2 输出为例。内容与配方的 SHA-256 均由实例计算；定位符指向仓库内可重建的输入。这个阶段交付 UTF-8 正文，没有调用评分模型、Prompt 或分词器，因此对应版本显式为空。
 
 ![三个数据版本与样本级来源清单](images/lineage.png){#fig-lineage}
 
 ```{.json .chapter-code}
 {
-  "sample_id": "attention-017-rewrite-1",
-  "parent_ids": ["crawl-017"],
-  "source_locator": "crawl.warc#record-017",
-  "recipe_version": "web-clean-v3",
-  "split": "train",
-  "shard": "tokens-0002.bin",
-  "token_interval": [2048, 2176],
-  "tokenizer_version": "dense-v1",
-  "quality": {"formula_checked": true, "domain": "systems"}
+  "sample_id": "attention-fixture/v2",
+  "parent_ids": ["attention-fixture/raw"],
+  "source_locator": "extract_pilot.py#PAGE",
+  "license": {"id": "Apache-2.0", "evidence": "LICENSE-AIInfra"},
+  "operators": ["protect_math@1", "extract@trafilatura-2.0.0"],
+  "model_revision": null, "prompt_revision": null, "tokenizer_revision": null,
+  "recipe_sha256": "054249e9e1c862c973077020e3814a7b45a9fb954eaa0a1605885410adddbbe6",
+  "content_sha256": "dd9160538d0bf9a9668c15da53db86c8dc6644224d64d3dd5241a78dc548bb77",
+  "index": {"unit": "record", "ordinal": 0, "encoding": "utf-8"}
 }
 ```
+
+对重写或评分阶段，清单还需写入实际权重修订号、提示模板摘要与解码参数。训练分片的索引要改为文件键和半开 Token 区间；记录序号只有在该快照的分片顺序固定时才能用于复读。
 
 工程交付可先写临时分片，验证长度、摘要和索引范围，再原子发布引用这些分片的 Manifest。重试以输入摘要、算子版本和参数作为幂等键。训练端固定快照和分词器，检查 Token ID 小于词表大小，检查文档末尾的目标掩码，并按约定决定是否允许跨文档注意力。PII 检查与许可条件应从采集阶段随样本传递；与评测集的精确或近似匹配要覆盖原文及衍生版本，隔离清单也要按父样本传播。这样才能在撤回源记录或发现评测污染时定位受影响的训练版本。
 
 ### 用受控训练测量 Data Utility
 
-@fig-ablation 从同一数据池分出规则过滤、模型过滤和生成式精炼三路。用相同初始化、分词器、优化器、训练 Token 数和评测集，才能将配方改变与训练预算改变分开。DCLM [[12]](#ref-12) 为数据集比较提供标准化语料池、训练配方和下游评测；FineWeb 的消融还展示了去重范围和教育阈值如何改变任务表现。运行多组种子并报告离散程度，能避免把一次抽样波动写成稳定增益。
-
-![固定代理模型与预算的数据消融设计](images/ablation.png){#fig-ablation}
+要比较原始、去重、质量过滤和生成式精炼，可从同一语料池产生四个快照，固定模型初始化、分词器、优化器、训练 Token 数和测试集。DCLM [[12]](#ref-12) 为此提供标准化语料池、训练配方及下游评测。重复多个种子并按领域记录误差，可以区分平均改善、切片退化与抽样波动。
 
 记配方为 $\pi$、模型初值为 $\theta_0$、训练预算为 $B$。用开发集选择配方后，在封存测试集上测量
 
@@ -387,7 +412,20 @@ $$
 这里降低损失的机制可以逐条解释。原始高频广告挤占了技术转移的抽样预算，去重恢复频率平衡，过滤进一步贴近以技术内容为主的测试分布。但过滤后订阅目标只剩平滑项赋予的概率，它在该切片上的损失反而增加。真实 LLM 还要测知识、代码、少数语言等多个切片。
 
 
-@fig-utility 在三条训练路径下方加入数据成本与训练成本。对于固定质量目标 $u$，可比较 $C_{\rm total}(u)=C_{\rm curation}+C_{\rm training}(u)$，两项先折为同一货币或设备时间口径。若精炼增加的成本低于达到同一目标所节省的训练成本，精炼才在本次训练上回本。多次复用可摊薄一次性成本，协议变化、缓存失效或新增验证则会缩小收益。代理模型用于低成本筛选，最后仍需在目标模型和目标训练时长上确认。
+真实 Transformer 的结果可分两组读。FineWeb [[2]](#ref-2) 使用约 1.71B 参数的代理模型、GPT-2 分词器、2,048 上下文和约 2M Token 的全局批量。@fig-fineweb-filters 在 350B Token 训练规模上逐步加入去重和规则；在同预算的教育过滤比较中，FineWeb-Edu 相对 FineWeb 的 MMLU 约从 33% 升至 37%，ARC 约从 46% 升至 57%。这一步由教师监督的分类器选择原文，改变的是样本分布。
+
+生成式改写改变了内容本身。Nemotron-CC [[1]](#ref-1) 表 10 固定 8B 模型、超参数、1T 训练 Token 与评测套件，分别在低质量来源和高质量重复来源中设置配对对照。两组都提高了平均分，但某项能力仍可能下降。下面的数字是各自实验的论文结果。
+
+| 同协议内改变的配方 | 基准组合平均分 | MMLU | ARC-Challenge |
+|---|---:|---:|---:|
+| 含低质量文档的原始混合 | 52.5 | 48.2 | 41.8 |
+| 改写其中的低质量文档 | 54.0 | 47.1 | 45.2 |
+| 高质量文档重复八轮的混合 | 55.8 | 53.4 | 47.7 |
+| 将其中四轮替换为合成内容 | 56.7 | 53.6 | 49.2 |
+
+第一组平均增 1.5 分，MMLU 却降 1.1 分；第二组用新表达替换重复材料，平均增 0.9 分。FineWeb 的去重与过滤、Nemotron-CC 的改写分别在各自协议内作比较，两篇论文的分数不能相减得到某个算子的净收益。
+
+@fig-utility 在三条训练路径下方加入数据成本与训练成本。对于固定质量目标 $u$，可比较 $C_{\rm total}(u)=C_{\rm curation}+C_{\rm training}(u)$，异构设备可按 $\sum_j n_j h_j p_j+C_{\rm storage}+C_{\rm IO}$ 统一折价，$n_j$、$h_j$、$p_j$ 分别为各类设备数量、计费时长和单位时价。若精炼增加的成本低于达到同一目标所节省的训练成本，精炼才在本次训练上回本。多次复用可摊薄一次性成本，协议变化、缓存失效或新增验证则会缩小收益。代理模型用于低成本筛选，最后仍需在目标模型和目标训练时长上确认。
 
 ![传统清洗、AI 精炼与 Agent 优化的端到端成本对照](images/utility.png){#fig-utility}
 
@@ -398,11 +436,21 @@ $$
 ## 参考与引用
 
 <details>
+<summary>实验代码与数据</summary>
+
+- [网页与 PDF 解析、去重及配方试跑](images/extract_pilot.py)使用 Python 3.12、Trafilatura 2.0.0 和 lxml 6.2.1。传入教程 HTML 可复算 36 个文本的检索结果，传入 `--pdf` 和正式出版 PDF 可用 pdfplumber 0.11.9 对照双栏顺序。
+- [教师标注回放](images/quality-routing.js)从同目录的[数值快照](images/annotation-features.js)训练轻量模型并输出错误率。[特征提取脚本](images/annotation_features.py)可以从原始标注重建快照。
+- [最小概率模型与 MinHash 抽样](images/pilot.py)使用 Python 标准库，可直接运行；[容量与资源公式](images/pipeline-model.js)含 Node.js 复算入口。
+
+</details>
+
+<details>
 <summary>原图出处与使用说明</summary>
 
-- **FineWeb** 由 Penedo 等绘制，取自[论文图 11](https://arxiv.org/html/2406.17557v2#S4.F11)，原版矢量图转为 PNG。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Nemotron-CC** 由 Su 等绘制，图中模型、预算及数据对应 [ACL 2025 论文图 1](https://aclanthology.org/2025.acl-long.123/)，使用同图的作者矢量版转为 PNG。[ACL Anthology 许可说明](https://aclanthology.org/faq/copyright/)
+- **FineWeb** 由 Penedo 等绘制，取自[论文图 9](https://arxiv.org/html/2406.17557v2#S3.F10.fig1) 和[图 11](https://arxiv.org/html/2406.17557v2#S4.F11)，原版矢量图转为 PNG。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Nemotron-CC** 由 Su 等绘制，图中模型、预算及数据对应 [ACL 2025 论文图 1](https://aclanthology.org/2025.acl-long.123/)，使用同图的作者矢量版转为 PNG。双栏版面为正式出版 PDF 第 2 页整页导出。[ACL Anthology 许可说明](https://aclanthology.org/faq/copyright/)
 - **ImgEdit** 的两幅图取自作者论文的[图 2 和附录图 8](https://arxiv.org/html/2505.20275v1)，沿用原始 PNG，保留全部分图、标注和样本。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **ADE 配方执行轨迹** 采用作者[论文图 6](https://arxiv.org/html/2610.14238v1#S4.F6)，保留全部提案、评分与证据索引，转为 PNG。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Data-Juicer ADE** 工作流采用作者仓库的[系统原图](https://github.com/datajuicer/agentic-data-engineering/blob/main/docs/assets/ade-pipeline.png)，完整保留英文标注。[MIT 许可与版权声明](images/ade-MIT.txt)
 - **NeMo Curator** 架构图取自 NVIDIA 项目的[官方图稿](https://github.com/NVIDIA-NeMo/Curator/blob/main/fern/assets/images/architecture-diagram.png)，保留会议标识和原图署名。[项目许可](https://github.com/NVIDIA-NeMo/Curator/blob/main/LICENSE)
 
@@ -422,3 +470,8 @@ $$
 10. []{#ref-10}**系统蓝图** NVIDIA，[**Cosmos Data Factory**](https://github.com/NVIDIA/cosmos-data-factory)
 11. []{#ref-11}**研究代码** Data-Juicer，[**Agentic Data Engineering for LLMs: System Design and a Controlled Empirical Study**](https://github.com/datajuicer/agentic-data-engineering)
 12. []{#ref-12}**论文** Li 等，[**DataComp-LM: In Search of the Next Generation of Training Sets for Language Models**](https://arxiv.org/abs/2406.11794)，arXiv:2406.11794
+13. []{#ref-13}**数据格式** Common Crawl，[**Get Started — WARC, WAT and WET**](https://commoncrawl.org/get-started)
+14. []{#ref-14}**公开标注集** Hugging Face，[**FineWeb-Edu Llama 3 Annotations**](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu-llama3-annotations)
+15. []{#ref-15}**源文档与解析器** Python Software Foundation，[**Floating Point Arithmetic**](https://docs.python.org/release/3.12.0/tutorial/floatingpoint.html)，3.12.0；Barbaresi，[**Trafilatura**](https://github.com/adbar/trafilatura/releases/tag/v2.0.0)，2.0.0
+16. []{#ref-16}**源码** OpenDCAI，[**DataFlow CPU Text Filter Pipeline**](https://github.com/OpenDCAI/DataFlow/blob/3025ae6a7928ce08203ad93860d07de69e3ed061/dataflow/statics/pipelines/cpu_pipelines/text_pt_filter.py)，3025ae6
+17. []{#ref-17}**论文与源码** Data-Juicer，[**Agentic Data Engineering for LLMs**](https://arxiv.org/html/2610.14238)，图 6；[**Experiment Package**](https://github.com/datajuicer/agentic-data-engineering/blob/3501e1585e9c0bd3ac62c50c0376a7e5bd8a44ef/ade/agent_runtime/experiment_package.py)，3501e15

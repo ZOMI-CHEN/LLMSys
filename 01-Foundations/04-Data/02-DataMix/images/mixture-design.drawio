@@ -1,0 +1,121 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="mixture-design">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="冻结数据资产与代理训练预算　·　Text / Code / Math" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=21;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="218" y="4" width="590" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="513" y="60" as="sourcePoint" />
+            <mxPoint x="513" y="92" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="163" y="92" as="sourcePoint" />
+            <mxPoint x="863" y="92" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="163" y="92" as="sourcePoint" />
+            <mxPoint x="163" y="118" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;strokeWidth=2.4;fillOpacity=37;">
+          <mxGeometry x="8" y="118" width="310" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Static Mixing" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=20;fillColor=none;strokeColor=none;strokeWidth=1.4;fontStyle=1;">
+          <mxGeometry x="11" y="121" width="304" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="固定数据权重" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="21" y="169" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="按域采样" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="21" y="214" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="固定训练预算" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
+          <mxGeometry x="21" y="259" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="163" y="323" as="sourcePoint" />
+            <mxPoint x="163" y="353" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="513" y="92" as="sourcePoint" />
+            <mxPoint x="513" y="118" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;strokeWidth=2.4;fillOpacity=37;">
+          <mxGeometry x="358" y="118" width="310" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="DoReMi 式" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=20;fillColor=none;strokeColor=none;strokeWidth=1.4;fontStyle=1;">
+          <mxGeometry x="361" y="121" width="304" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="Reference Model" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="371" y="169" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="Excess Loss" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="371" y="214" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="域权重更新" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
+          <mxGeometry x="371" y="259" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="513" y="323" as="sourcePoint" />
+            <mxPoint x="513" y="353" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="863" y="92" as="sourcePoint" />
+            <mxPoint x="863" y="118" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;strokeWidth=2.4;fillOpacity=37;">
+          <mxGeometry x="708" y="118" width="310" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="RegMix 式" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=20;fillColor=none;strokeColor=none;strokeWidth=1.4;fontStyle=1;">
+          <mxGeometry x="711" y="121" width="304" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="多组代理实验" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="721" y="169" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="拟合验证 Loss" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="721" y="214" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="搜索最优配比" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="721" y="259" width="284" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="863" y="323" as="sourcePoint" />
+            <mxPoint x="863" y="353" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="163" y="353" as="sourcePoint" />
+            <mxPoint x="863" y="353" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" parent="1" edge="1" style="endArrow=none;strokeWidth=2;strokeColor=#657b90;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="513" y="353" as="sourcePoint" />
+            <mxPoint x="513" y="372" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" value="统一评估&lt;br&gt;各域 Loss · 综合 Loss · 实际曝光 · 配比搜索成本" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=18;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
+          <mxGeometry x="94" y="373" width="838" height="63" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

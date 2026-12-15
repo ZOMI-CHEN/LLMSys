@@ -68,9 +68,9 @@
 
 **章节边界**
 
-5.1 负责数据加工流水线，5.2 负责训练阶段的数据组织与配比，5.3 负责主动数据生产及数据飞轮。
+5.1 负责数据加工流水线，5.2 负责训练阶段的数据组织与配比，5.3 负责主动数据生产及数据飞轮，5.4《多模态数据》负责采集、标注、对齐和组织，5.5《大模型测评》负责评测体系。
 
-3.9 负责蒸馏学习算法，3.8 负责 Agentic RL 的学习过程，3.10 负责持续学习，4.6 负责递归自我改进机制。本节聚焦数据侧实现，不重复上述章节的核心算法。
+3.9 负责蒸馏学习算法，3.8 负责 Agentic RL 的学习过程，3.10 负责持续学习，4.5 负责递归自我改进（RSI）机制。本节聚焦数据侧实现，不重复上述章节的核心算法。
 
 - **DeepSeek-R1 + OpenThoughts3：** 讲明白一个模型怎样为另一个模型生产训练数据。
 - **AgentInstruct + SWE-smith + Nemotron：** 讲明白模型、Agent、工具和环境怎样协作生产复杂训练数据。
@@ -799,3 +799,17 @@ arXiv+1
 | [cosmos-drive-fig13.png](images/cosmos-drive-fig13.png) | [Ren 等，Cosmos-Drive-Dreams，图 13](https://arxiv.org/pdf/2506.09042v3#page=12) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [nvidia-flywheel-architecture.png](images/nvidia-flywheel-architecture.png) | [NVIDIA，Data Flywheel Blueprint 官方架构图](https://github.com/NVIDIA-AI-Blueprints/data-flywheel/blob/main/docs/01-architecture.md) | 官方仓库原始 PNG；[项目许可与第三方声明](https://github.com/NVIDIA-AI-Blueprints/data-flywheel#license) |
 | [collapse-or-thrive-fig3.png](images/collapse-or-thrive-fig3.png) | [Kazdan 等，ICML 2025，图 3](https://proceedings.mlr.press/v267/kazdan25a.html) | [PMLR 出版许可](https://proceedings.mlr.press/faq.html) |
+
+
+### 第二轮增补的数据与复算位置
+
+| 材料 | 核查位置与用途 |
+|---|---|
+| Phi-1 | [技术报告 §2.2，第 6 页](https://arxiv.org/pdf/2306.11644#page=6) 的奇异矩阵教材样本，正文用中文转述 |
+| DeepSeek-R1 | [官方报告 v2，表 5 与清单 5–7](https://arxiv.org/html/2501.12948v2)，正文取数学 SFT 清单中的 Question 与 Response，以向量和及整数因子独立验算 $n=12$。 |
+| OpenR1 | [OpenR1-Math-220k，default/train/0](https://huggingface.co/datasets/open-r1/OpenR1-Math-220k/viewer/default/train?row=0)，Apache 2.0。用 UUID 核对两条回答、验证标记与公开 messages，导出脚本可重放 |
+| OpenThoughts | [v2 §4.4–4.6，表 6–8](https://arxiv.org/pdf/2506.04178v2#page=8)；训练集行 [42](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M/viewer/default/train?row=42) 与 [335](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M/viewer/default/train?row=335) 共享题面，本章回放两份代码与九个公开输入。代码测试筛选的表 18 沿用 v1 编号 |
+| AgentInstruct / SWE-smith | [微软 code_ 行 0](https://huggingface.co/datasets/microsoft/orca-agentinstruct-1M-v1/viewer/default/code_?row=0) 与 [SWE-smith tool 行 0](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories/viewer/default/tool?row=0)。后者为表单数据类型修复，正文摘述真实工具回执 |
+| NeMo Gym | [Workplace Assistant 的固定源码快照](https://github.com/NVIDIA-NeMo/Gym/tree/af13b4390c717b296b66723fcd8bd22097eaf48f/resources_servers/workplace_assistant)，核对 data/example.jsonl、data/example_rollouts.jsonl、configs/workplace_assistant.yaml 和 app.py 的 verify 方法；代码与示例数据 Apache 2.0 |
+| InstructPix2Pix | [Brooks 等，图 2(c)](https://arxiv.org/pdf/2211.09800v2#page=3)，CC BY 4.0。原训练对及英文指令截自作者论文，嵌入 paired-edit.drawio 并随图一次导出 |
+| 本节实验 | configs/synthesis.json、scripts/run_synthesis.py 与 experiments/ 保存规则教师、有限假设类学生与独立枚举验证结果；脚本化轨迹、解析算量和论文结果分别计量 |

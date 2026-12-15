@@ -1,0 +1,14 @@
+{
+  "protocol": "refund-v1",
+  "seconds": {
+    "base": 0.475874,
+    "candidate": 0.103448
+  },
+  "sha256": {
+    "data/eval_samples.jsonl": "2fa159d785a012e572b711cdb3a85f6a5c6963e81b529d1018f91bab9f3540a1",
+    "data/sample_predictions.jsonl": "004bc92aef3218e42a7fdd0a41e770f4156c12d0242e57f071082695270e59b6",
+    "configs/eval_suite.yaml": "3a1882012eda0e753b32e2392579dbeae16b0480c5716fc6728d17ae896c3867",
+    "scripts/scorers.py": "25e7e6df1df3659608f23b1a607288bf2505b7680e2514797737a81f4fbe4c77",
+    "scripts/run_eval.py": "11c2e0c421c43b4b3bfe54cc5baff123f5bce2f712d0cab8ab6abf5190804ed5"
+  }
+}

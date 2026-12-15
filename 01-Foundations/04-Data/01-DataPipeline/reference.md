@@ -1010,3 +1010,32 @@ PII、版权、Benchmark Contamination 和数据溯源也融入这里及前面�
 | [ImgEdit，图 2、8](https://arxiv.org/html/2505.20275v1) | 真实单轮编辑、样本制作和模型训练接口 | [样本](images/imgedit-paper-examples.png)、[流水线](images/imgedit-paper-pipeline.png) |
 | [Data-Juicer ADE](https://github.com/datajuicer/agentic-data-engineering) | 循环内实验、冻结方案与独立评测 | [研究工作流](images/ade-project-workflow.png) |
 | [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator) | Task、Stage、Pipeline、Executor 的分工 | [模块架构](images/nemo-curator-architecture.png) |
+
+## 正文配图与算例定位
+
+采集与原始记录示意已并入 [Pipeline 总图](images/pipeline.png)，[DOM 解析对照](images/html-extraction.png)对应注意力页面丢失公式的实例。实际 PDF 版面对照来自 [Nemotron-CC 正式版第 2 页](https://aclanthology.org/2025.acl-long.123.pdf)。FineWeb 的规则增量对应[图 9](https://arxiv.org/html/2406.17557v2#S3.F10.fig1)，教育阈值对应[图 17](https://arxiv.org/html/2406.17557v2#A6.F17)。ADE 的架构图与[提案执行轨迹图 6](https://arxiv.org/html/2610.14238v1#S4.F6)分别说明系统接口、真实配方的父节点和证据复用关系。
+
+多模态正文采用 ImgEdit 真实样本与模型流程，镜头切分、SongPrep、Episode 接入各保留独立案例。VAE 正文实验比较[缓存回本条件](images/pipeline-lab.html#cache)；[视频形状](images/pipeline-lab.html#video)和[传感器时差](images/pipeline-lab.html#clock)保留为可单独操作的补充实验。逐帧与逐通道的表示细节见第 5.4 节。
+
+### 复算入口
+
+以下命令从本节目录运行。教程输入须为 Python 3.12.0 的英文 HTML，原始字节的 SHA-256 为 `a745c7262ec32520f9cdcbc07d750fa3b3b3103163956ba92a98e458e9fe51be`。解析配方的摘要输入为依执行顺序列出的算子名与版本的紧凑 JSON 数组；内容摘要输入为抽取结果的 UTF-8 字节。
+
+```sh
+python3.12 -m venv /tmp/pipeline-repro
+/tmp/pipeline-repro/bin/pip install trafilatura==2.0.0 lxml==6.2.1
+curl -fLsS https://docs.python.org/release/3.12.0/tutorial/floatingpoint.html -o /tmp/floatingpoint.html
+/tmp/pipeline-repro/bin/python images/extract_pilot.py /tmp/floatingpoint.html
+python3 images/pilot.py
+node images/quality-routing.js
+node images/pipeline-model.js
+
+# 复算正式出版 PDF 第 2 页的栏间串读
+/tmp/pipeline-repro/bin/pip install pdfplumber==0.11.9
+curl -fLsS https://aclanthology.org/2025.acl-long.123.pdf -o /tmp/nemotron-acl.pdf
+/tmp/pipeline-repro/bin/python images/extract_pilot.py --pdf /tmp/nemotron-acl.pdf
+```
+
+[教师标注实验](images/pipeline-lab.html#cost)的数值快照仅保存主机划分、域名后缀指示、九个特征位和原始教师分数。离线重放与页面使用同一份 [分类器](images/quality-routing.js) 和[数据](images/annotation-features.js)。如需从公开数据重建特征，保存[标注集默认训练分割](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu-llama3-annotations/viewer/default/train)的 Data Studio 分页 `?p=1` 至 `?p=7`（行号 100–799），将七个 HTML 依次传给 [annotation_features.py](images/annotation_features.py)。脚本校验行号完整才输出快照。
+
+评分表中特意纳入了上述路由切片之外的一条高分样本。[训练行 43637，语言反讽练习](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu-llama3-annotations/viewer/default/train?row=43637)在公开 Parquet 分片和数据查看器中的分数均为 5。

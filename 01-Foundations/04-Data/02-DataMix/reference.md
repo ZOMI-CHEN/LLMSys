@@ -133,7 +133,7 @@
 
 5.2 负责从数据资产到模型训练的完整数据生命周期，包括各阶段训练数据构造、数据消费、RL 动态数据及数据回流。
 
-5.4 建议集中介绍合成数据生产、自我对话、自举学习、自我博弈、动态任务生成、模型退化及数据反馈闭环，重点展开数据生成算法，不再重复介绍 SFT 和 RL 的基本数据结构。
+5.3《数据合成与蒸馏》展开候选生成、验证与蒸馏算法；5.4《多模态数据》展开各模态的表示、对齐与构造。5.2 追踪它们在哪个训练阶段产生监督、进入哪版模型和怎样记账。5.5《大模型测评》的能力反馈用于修订配比与任务选择。
 
 第三章负责 SFT、DPO、GRPO、Reasoning RL、Agentic RL、蒸馏等具体学习算法及数学推导。后续训练系统章节负责分布式训练、Rollout Infrastructure、环境调度与计算优化。
 
@@ -442,7 +442,7 @@ Pre-training → SFT → RL。
 
 ![Assistant-only Loss Mask](images/assistant-mask.png)
 
-保留原 5.4 中的单轮、多轮对话数据，并补充多模态指令数据、工具调用数据。
+保留单轮、多轮对话数据，并补充多模态指令数据、工具调用数据。
 
 但是需要从 JSON 进一步讲到模型实际输入。
 
@@ -958,29 +958,11 @@ arXiv+2
 
 ### 跨训练阶段的数据配比变化
 
-下面先用三个训练阶段说明同一组数据域的采样权重如何变化。比例为教学示例。
+使用同一份阶段账本。预训练的五域读取量合计 20T，其中代码 4T；中间训练读取 500B，其中代码 125B。后续 SFT 与 RL 改按示范条数或任务数采样，退火作为阶段内的调度处理。
 
-![预训练、中间训练和 Annealing 的示例采样权重](images/stage-weights.png)
+![跨阶段配比与实际消费](images/lifecycle-weights.png)
 
-#### 不同训练阶段的数据分布变化示意
-
-![训练阶段的数据分布变化示意](images/lifecycle-weights.png)
-
-通用语料与指令
-
-代码
-
-数学与推理
-
-长上下文
-
-Agent 与交互
-
-偏好与对齐
-
-各阶段人为设定的示例性采样权重。不同阶段的数据单位和总预算可能不同，因此柱子的面积不能用于比较实际数据规模；正式仿真应将数据类别定义为互斥类别或明确多标签统计方式。
-
-这张图比单独介绍 Curriculum 更有意义，因为它直接与前面各个训练阶段建立联系。
+[交互实验](images/data-lab.html#lifecycle-weights) 可调整权重和预算，并按各阶段本身的单位换算消费量。
 
 不过需要强调，Annealing 主要描述训练后期的调度策略，Curriculum 强调学习顺序，Adaptive Sampling 强调根据训练反馈调整采样概率。三者可以联合使用，但不能混为一谈。
 
@@ -1340,3 +1322,28 @@ NVIDIA Newsroom
 |[RegMix，Figure 3](https://arxiv.org/pdf/2407.01492#page=4)|[regmix-mixture-search.png](images/regmix-mixture-search.png)|从代理实验预测域配比|
 |[Kimi K2.5，Figure 9](https://arxiv.org/pdf/2602.02276#page=22)|[kimi-vision-mix.png](images/kimi-vision-mix.png)|固定视觉文本预算的注入时机消融|
 |[Cosmos 3，Vision-Language Reasoning](https://research.nvidia.com/labs/cosmos-lab/cosmos3/assets/vision-language/action-cot-input.png)|[cosmos-gripper-input.png](images/cosmos-gripper-input.png)|二维轨迹任务的输入图像|
+
+## 数据记录、版本与工程复算
+
+[公开记录摘录及指纹](images/public-records.json) 保留原字段。每行的 `row_sha256` 对完整行的 UTF-8 规范 JSON 计算（键排序，保留 Unicode，分隔符为逗号和冒号）；`fields` 只含正文使用的选择或截断。行号从 0 起算。Tülu 保留完整对话以复算分词。DAPO 从原文件读取，Task 与生成后的 Experience 分开。
+
+|源与版本|可复核的记录|用途|
+|---|---|---|
+|[HuggingFaceFW/fineweb](https://huggingface.co/datasets/HuggingFaceFW/fineweb/tree/9bb295ddab0e05d785b879661af7260fed5140fc) · `9bb295dd`|sample-10BT / train / 3|文档与上游 token 计数|
+|[allenai/tulu-3-sft-mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture/tree/b14afda60f1bbebe55d5d2fa1e4df5042f97f8be) · `b14afda6`|default / train / 15|两轮助手回复与监督范围|
+|[open-thoughts/OpenThoughts3-1.2M](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M/tree/61bcf9d4eb38b30295efc2021227a63cc5bb34c8) · `61bcf9d4`|default / train / 605014|数学示范及独立枚举验证|
+|[BytedTsinghua-SIA/DAPO-Math-17k](https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k/tree/65877096c24ffa7abc4e4fa5edb95cf3413a5674) · `65877096`|default / train / 0|规则型任务与 ground truth|
+|[SWE-Gym/SWE-Gym](https://huggingface.co/datasets/SWE-Gym/SWE-Gym/tree/bb94ed9e39bbeb96a7fcbfb533b80f25a7fd59cb) · `bb94ed9e`|default / train / 0|指定基础提交、回归测试与新测试|
+|[SWE-Gym/OpenHands-SFT-Trajectories](https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories/tree/4aaa5a4a4b5861f4799d2336908760c190ac3b17) · `4aaa5a4a`|default / train.success.oss / 0|目录查看调用与环境返回|
+|[openbmb/UltraFeedback](https://huggingface.co/datasets/openbmb/UltraFeedback/tree/40b436560ca83a8dba36114c22ab3c66e43f6d5e) · `40b43656`|default / train / 0|同题四种回答的 helpfulness 评分|
+
+- Dolmino 使用 [1124 固定版本的分片](https://huggingface.co/datasets/allenai/dolmino-mix-1124/blob/0712510b8ad35d5ee5995ed0109f32da75dbcf72/data/dclm/0000/dclm-0000.json.zst) 中第一条 JSON。Open X 使用 [Berkeley Cable Routing 的固定 GCS 对象](https://storage.googleapis.com/gresearch/robotics/berkeley_cable_routing/0.1.0/berkeley_cable_routing-test.tfrecord-00000-of-00004?generation=1696266241714094) 的首条 TFRecord；样本位于 test。结合 [TFDS 字段](https://www.tensorflow.org/datasets/catalog/berkeley_cable_routing) 解码。
+- [原始行校验脚本](images/verify-records.py) 使用 pyarrow。在 images 目录运行 `python verify-records.py`，逐项比对原行 SHA-256，并独立枚举数学题的答案。已有 DAPO 原文件时可传入 `--dapo-parquet` 避免重复下载。
+- Tülu 的模板及分词器取自 [Ai2 的固定模型版本](https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B/tree/666943798adbde0b1aff34626007e26986a3c107)。在 images 目录运行 `python tokenize-dialog.py tokenizer.json tokenizer_config.json`，需 tokenizers 与 Jinja2。先校验两文件摘要，再按模板字符偏移构造输出掩码。
+- `python batch-example.py` 使用 Python 标准库。种子 52 产生加权抽样和全局 shuffle，种子 87 产生短轨迹和长轨迹；每个 loss 位置、段内注意力及重排后的行为概率均有断言。增加 `--torch` 可用 PyTorch 的 SDPA、交叉熵和 autograd 对比装箱与逐段执行；本次使用 PyTorch 2.15.0、CPU、float64。
+- `python mixture-study.py` 需要 NumPy，重建网页读取的 [数值文件](images/mixture-study.json)。模型、数据生成、随机种子、候选单纯形和预算折算见 [实现](images/mixture-study.py)。综合验证损失用于选配方，未用独立测试集作泛化断言。
+- 四幅可编辑图按作者提供的截图组织：[生命周期](images/training-lifecycle.drawio)、[训练账本](images/manifest-ledger.drawio)、[三域对照](images/mixture-design.drawio)、[训练张量](images/packed-tensors.drawio)。PNG 用于页面与打印，定量曲线读取计算结果。
+
+### 第三方图版的使用条件
+
+以对应版本摘要页的 Rights to this article 为准。FineWeb、Olmo 3、RegMix 标示 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；Kimi K2.5 标示 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)。图版均摘自原作并裁去页边，保留作者图内的坐标和图例。R1 v1、DAPO、Qwen3、DoReMi 标示 [arXiv 非独占分发许可](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)，该授权对象是 arXiv。Cosmos 观测图来自 [NVIDIA 官方项目页](https://research.nvidia.com/labs/cosmos-lab/cosmos3/)，页面未给该图单独的开放许可。后五图记录的是原作出处，未取得单独的转载授权。
