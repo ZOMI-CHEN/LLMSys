@@ -36,6 +36,7 @@ if (typeof document === 'undefined') {
   const pipe = schedule([16, 32, 8], 0);
   const near = (a, b) => Math.abs(a - b) < 1e-10;
   const checks = [
+    near(probabilities(.1, 8, 1).mixed * 256, 145.80039167999996),
     near(hit, 0.8146979811148158), near(mixed, hit),
     near(probabilities(.1, 16, 4).hit, .3439),
     probabilities(0, 8, 1).mixed === 0,
@@ -180,9 +181,10 @@ if (typeof document !== 'undefined') {
     slider('k', '每题 Rollout 数', candidates, 16);
     slider('shared', '同成败分支宽度', sharedValues, 1);
     if (mode === 'rollout') {
+      slider('questions', '题数', [32, 64, 128, 256, 512], 128);
       slider('tokens', '平均生成长度（Token）', levels, 1024);
       add('model', '参考模型', 'dense', [['dense', 'LLMSys-50B Dense'], ['moe', 'LLMSys-500B-A40 MoE']]);
-      note.textContent = '固定 128 题。横轴按离散档位等距排列。点标当前工作点，曲线对照独立采样和所选分支结构。';
+      note.textContent = '分支宽度为 1 时独立采样。横轴按离散档位等距排列。点标当前工作点，曲线对照独立采样和所选分支结构。';
     } else {
       slider('budget', '总候选预算（条）', [256, 512, 1024, 2048, 4096], 2048);
       note.textContent = '固定题目成功率。完全共享组内的轨迹成败相同，各组相互独立。混合组读数是期望值。';
@@ -215,6 +217,7 @@ if (typeof document !== 'undefined') {
     const chosen = probabilities(p, k, shared);
     const outcomes = candidates.map(count => probabilities(p, count, shared));
     if (mode === 'rollout') {
+      const questions = number('questions');
       const length = number('tokens');
       const model = value('model');
       showPath(modelPaths[model] + ' ｜ ' + chosen.attempts + ' 个独立尝试分支',
@@ -225,9 +228,9 @@ if (typeof document !== 'undefined') {
         {name: '独立采样', values: candidates.map(count => 100 * probabilities(p, count, 1).hit)},
         {name: '当前分支结构', values: outcomes.map(outcome => 100 * outcome.hit)},
       ], candidates.indexOf(k), 100, Math.round);
-      result.textContent = '发现概率 ' + pct(chosen.hit) + '｜' + format.format(128 * k) + ' 条轨迹｜' +
-        format.format(128 * k * length) + ' 生成 Token｜每题 ' + format.format(k * length) +
-        ' Token｜相对基线 ' + k * length / 512 + '×';
+      result.textContent = '发现概率 ' + pct(chosen.hit) + '｜' + format.format(questions * k) + ' 条轨迹｜' +
+        format.format(questions * k * length) + ' 生成 Token｜每题 ' + format.format(k * length) +
+        ' Token｜期望混合组 ' + (questions * chosen.mixed).toFixed(2);
     } else {
       const budget = number('budget');
       const groups = candidates.map((count, i) => Math.floor(budget / count) * outcomes[i].mixed);

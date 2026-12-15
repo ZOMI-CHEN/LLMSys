@@ -4,13 +4,14 @@
 
 ## 内容与阅读顺序
 
-给同一个 50B 模型加一项设备诊断能力，显存只够保存一部分训练状态。把低秩分支从查询和值投影扩到主干线性层，可训练参数会增加约 7.5 倍。每个 Token 的训练计算也会增加这么多吗？先找出梯度必须经过哪些矩阵，再决定把有限的参数放在哪里。
+给同一个 50B 模型加一项设备诊断能力，显存只够保存一部分训练状态。把低秩分支从查询和值投影扩到主干线性层，可训练参数会变为原来的约 7.5 倍。每个 Token 的训练计算也会增加这么多吗？先找出梯度必须经过哪些矩阵，再决定把有限的参数放在哪里。
 
-- Full FT、LoRA 与 QLoRA 的更新路径
-- 目标矩阵、秩预算与训练开销
-- MoE、多模态和生成模型的适配位置
-- 从训练目标到微调方案
-- 总结与思考
+- 参数更新与适配位置
+- LoRA 的计算图与目标矩阵
+- QLoRA 与训练显存
+- MoE 的专家适配
+- 多模态与生成模型的模块适配
+- 微调验证与 Adapter 交付
 
 ## REFERENCE 资料与阅读定位
 
@@ -149,3 +150,7 @@
 ## 配图来源
 
 - [QLoRA 论文图 1](images/qlora-paper-fig1.png)，Tim Dettmers、Artidoro Pagnoni、Ari Holtzman、Luke Zettlemoyer，arXiv:2305.14314v1。[原论文位置](https://arxiv.org/html/2305.14314v1#S1.F1)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。完整原图，未裁剪或改色。
+
+- [LoRA Without Regret 图 4](images/lora-without-regret-fig4.svg)，John Schulman 等，[原文与参数表](https://thinkingmachines.ai/blog/lora/#layers-where-lora-is-applied)。完整 SVG，Tulu3 上的测试 NLL，等预算对照限左图。
+- 依据 [历史参考稿](https://github.com/ZOMI-CHEN/LLMSys/blob/af087da8118cb1d40cb230b14d765bc01ead16c0/01-Foundations/02-PostTraining/03-PEFT/reference.md) 重绘更新方式、反向路径、量化分支、专家选择、视觉与生成路径。目标矩阵按本书 50B 规格绘制。
+- [合成任务实测](images/peft-tiny.svg) 由 [PyTorch 脚本](images/peft-tiny.py) 生成。用 Python 3.9、torch 2.6.0 执行 `python3 images/peft-tiny.py`，CUDA 环境加 `--cuda` 可另测峰值分配字节。脚本会覆盖同名曲线，换设备复测时保留原始输出。

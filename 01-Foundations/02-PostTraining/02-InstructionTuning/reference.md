@@ -1,15 +1,15 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.2 监督微调与指令学习
+# 2.2 监督微调
 
 ## 内容与阅读顺序
 
-用户问「50B 模型用 BF16 存权重，需要多少显存？」助手先调用计算工具，再根据返回值给出答案。线上要生成两次，训练却能把整条对话放进一次前向。关键是找准两次生成从哪里开始。
+从条件似然出发，依次核对示范前缀、标签移位、轨迹筛选和单位监督成本。
 
-- 一条工具对话的两个生成边界
-- 从 Chat Template 到监督标签
-- 从答案监督到推理与工具轨迹
-- 监督密度与训练开销
+- SFT 的训练目标与指令泛化
+- 对话序列化与监督标签
+- 从答案示范到推理与工具轨迹
+- 监督密度、训练成本与评估
 - 总结与思考
 
 ## REFERENCE 资料与阅读定位
@@ -50,7 +50,14 @@
 
 - **内部资料** [4.3 数据合成与蒸馏](../../04-Data/03-DataDistillation/reference.md) — 对照数据生成、清洗和配比流程，区分数据质量评价与学生模型的监督目标。
 
+- **原始论文** Liu 等，[Visual Instruction Tuning](https://arxiv.org/abs/2304.08485)，§4.2 对照图像条件与助手回答的自回归目标。
+- **原始论文** Brooks 等，[InstructPix2Pix: Learning to Follow Image Editing Instructions](https://arxiv.org/abs/2211.09800)，§3.2 核对图像与文本条件下的噪声预测。
+
 ## 配图与复算
+
+[FLAN Figure 1](images/flan-figure-1.png)取自[论文首页](https://arxiv.org/pdf/2109.01652v5#page=1)。上半图留出 NLI，下半图仅展示三类改善较明显的任务。
+
+[目标对照](images/pretrain-sft-objectives.png)、[模板与标签](images/chat-template-pipeline.png)、[四种监督范围](images/sft-loss-masking.png)依次说明条件似然和损失位置。[三种示范](images/sft-supervision-evolution.png)、[候选筛选](images/rejection-sampling-loop.png)和[错误恢复](images/agent-trajectory-sft.png)分别对照监督内容、整条验收与逐步选取动作。
 
 [两个生成边界](images/mask-boundaries.svg)按本节教学记录绘制。[工具数据流程](images/kimi-tools.svg)依据 [Kimi K2 图 8](https://arxiv.org/html/2507.20534#S3.F8) 的机制独立绘制。检查真实工具和合成工具如何产生任务及筛选后的轨迹。
 

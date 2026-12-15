@@ -38,6 +38,10 @@ for(const [i,predicted] of forward(x,a,b).entries()){
 assert.deepEqual(forward(x,a,[[0],[0]]),w.map(row=>dot(row,x)));
 
 assert.deepEqual([0,1,2,3].map(i=>dense(64,i).train),[91_226_112,235_274_240,452_984_832,688_259_072]);
+assert.equal(dense(13,2).train,92_012_544);
+assert.equal((dense(64,3).train/dense(64,0).train).toFixed(2),"7.54");
+assert.equal((100*(dense(64,3).lora/dense(64,0).lora-1)).toFixed(3),"1.886");
+assert.equal(((4+8/64+32/(64*256))/8).toFixed(3),"0.516");
 assert.equal(dense(32,3).train*2,dense(64,3).train);
 assert.equal(dense(64,3).base,47_349_497_856);
 assert.equal(dense(64,3).full,284_096_987_136);

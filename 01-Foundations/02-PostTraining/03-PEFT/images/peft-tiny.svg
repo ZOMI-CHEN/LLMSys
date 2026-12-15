@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
+<rect width="900" height="420" fill="white"/>
+<g font-family="sans-serif" font-size="18" fill="#193d69">
+<path d="M90 60h770" stroke="#dbe3ee"/><text x="26" y="66">1e2</text>
+<path d="M90 108h770" stroke="#dbe3ee"/><text x="26" y="114">1e1</text>
+<path d="M90 156h770" stroke="#dbe3ee"/><text x="26" y="162">1e0</text>
+<path d="M90 204h770" stroke="#dbe3ee"/><text x="26" y="210">1e-1</text>
+<path d="M90 252h770" stroke="#dbe3ee"/><text x="26" y="258">1e-2</text>
+<path d="M90 300h770" stroke="#dbe3ee"/><text x="26" y="306">1e-3</text>
+<path d="M90 348h770" stroke="#dbe3ee"/><text x="26" y="354">1e-4</text>
+<text x="90" y="379" text-anchor="middle">0</text>
+<text x="282" y="379" text-anchor="middle">1600</text>
+<text x="474" y="379" text-anchor="middle">3200</text>
+<text x="666" y="379" text-anchor="middle">4800</text>
+<text x="858" y="379" text-anchor="middle">6400</text>
+<text x="390" y="410">Supervised tokens</text><text x="24" y="30">Test NLL</text>
+<text x="215" y="30" fill="#215bb5">Q/V r=8</text>
+<polyline points="90,95.22 282,125.56 474,196.04 666,250.39 858,266.93" fill="none" stroke="#215bb5" stroke-width="3"/>
+<circle cx="90" cy="95.22" r="5" fill="#215bb5"/>
+<circle cx="282" cy="125.56" r="5" fill="#215bb5"/>
+<circle cx="474" cy="196.04" r="5" fill="#215bb5"/>
+<circle cx="666" cy="250.39" r="5" fill="#215bb5"/>
+<circle cx="858" cy="266.93" r="5" fill="#215bb5"/>
+<text x="450" y="30" fill="#bc5514">QKVO + MLP r=8</text>
+<polyline points="90,95.22 282,182.50 474,297.25 666,317.95 858,323.21" fill="none" stroke="#bc5514" stroke-width="3"/>
+<circle cx="90" cy="95.22" r="5" fill="#bc5514"/>
+<circle cx="282" cy="182.50" r="5" fill="#bc5514"/>
+<circle cx="474" cy="297.25" r="5" fill="#bc5514"/>
+<circle cx="666" cy="317.95" r="5" fill="#bc5514"/>
+<circle cx="858" cy="323.21" r="5" fill="#bc5514"/>
+<text x="685" y="30" fill="#00836a">MLP r=4</text>
+<polyline points="90,95.22 282,217.92 474,305.39 666,336.13 858,341.66" fill="none" stroke="#00836a" stroke-width="3"/>
+<circle cx="90" cy="95.22" r="5" fill="#00836a"/>
+<circle cx="282" cy="217.92" r="5" fill="#00836a"/>
+<circle cx="474" cy="305.39" r="5" fill="#00836a"/>
+<circle cx="666" cy="336.13" r="5" fill="#00836a"/>
+<circle cx="858" cy="341.66" r="5" fill="#00836a"/>
+</g></svg>

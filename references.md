@@ -30,8 +30,8 @@
 
 ### 第02章 后训练与微调算法
 
-- [2.1 后训练流程与训练配方](01-Foundations/02-PostTraining/01-PostTrainingFlow/reference.md)
-- [2.2 监督微调与指令学习](01-Foundations/02-PostTraining/02-InstructionTuning/reference.md)
+- [2.1 后训练流程](01-Foundations/02-PostTraining/01-PostTrainingFlow/reference.md)
+- [2.2 监督微调](01-Foundations/02-PostTraining/02-InstructionTuning/reference.md)
 - [2.3 参数高效微调](01-Foundations/02-PostTraining/03-PEFT/reference.md)
 - [2.4 奖励建模与偏好优化](01-Foundations/02-PostTraining/04-PreferenceOpt/reference.md)
 - [2.5 大模型强化学习与训练稳定性](01-Foundations/02-PostTraining/05-RLFoundations/reference.md)

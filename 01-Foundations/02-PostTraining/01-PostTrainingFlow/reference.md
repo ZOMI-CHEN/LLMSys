@@ -1,15 +1,13 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.1 后训练流程与训练配方
+# 后训练流程
 
 ## 内容与阅读顺序
 
-同一道乘法题，可以给模型一条标准解答，也可以给它两条回答并标出优先顺序。如果程序能判定正误，还可以让模型自己作答，再按得分更新策略。如果有教师模型，甚至能在答案写到一半时，询问它下一步会怎么选。手里有哪种反馈，决定了第一批训练记录怎样准备。
-
-- 同一道任务的四种训练信号
-- 从训练信号到公开训练配方
-- 后训练的生成、验证与更新预算
-- 总结与思考
+- 从基座模型到目标行为。用末尾数字相同的三份回答检查评分规则。
+- 四种反馈怎样进入训练。分别追踪候选来源、训练记录和监督位置。
+- 三种公开配方的检查点与数据流。比较权重传递、拒绝采样和在线教师。
+- 在线后训练的预算与瓶颈。先按批次核算队列和模型开销，再读累计训练曲线。
 
 ## REFERENCE 资料与阅读定位
 
@@ -21,6 +19,12 @@
 
 - **技术报告** [Xiaomi LLM-Core Team，MiMo-V2-Flash Technical Report（2026，arXiv:2601.02780）](<https://arxiv.org/abs/2601.02780>) — 对照图 3 的多教师反馈与表 7 的分任务得分。
 
+- **原始论文** [Wallace 等，Diffusion Model Alignment Using Direct Preference Optimization](https://arxiv.org/abs/2311.12908) — 对照图像偏好对与去噪训练目标。
+
+- **原始论文** [DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning](https://www.nature.com/articles/s41586-025-09422-z) — 图 2 对照两条路线。技术报告的拒绝采样段给出 60 万与 20 万的配比和第二次 SFT 的初始化。
+
+- **原始论文** [Devvrit Khatri 等，The Art of Scaling Reinforcement Learning Compute for LLMs](https://arxiv.org/html/2510.13786v1#S0.F1) — 图 1 的[验证集](https://arxiv.org/html/2510.13786v1/paper_figs/100k.png)与 [AIME 2024](https://arxiv.org/html/2510.13786v1/paper_figs/100k_aime24.png) 原图内嵌于 [Draw.io 组图](images/scalerl-compute.drawio)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+
 ### 延伸阅读
 
 - **技术报告** [Grattafiori 等，The Llama 3 Herd of Models（arXiv:2407.21783）](<https://arxiv.org/abs/2407.21783>) — 比较拒绝采样、SFT 与 DPO 迭代中数据的来源。
@@ -31,7 +35,7 @@
 
 ## 配图与复算
 
-Lambert 等，[Tülu 3 图 1](https://arxiv.org/html/2411.15124#S0.F1)，[v5 论文原图](https://arxiv.org/html/2411.15124v5/tulu3_figure1_v2.png)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 原样收录。多教师段对照 MiMo-V2-Flash 图 3 和表 7。规模曲线与组内信号的分析见 [2.5](../05-RLFoundations/main.md)。
+Lambert 等，[Tülu 3 图 1](https://arxiv.org/html/2411.15124#S0.F1)，[v5 论文原图](https://arxiv.org/html/2411.15124v5/tulu3_figure1_v2.png)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 原样收录。多教师段对照 MiMo-V2-Flash 图 3 和表 7。Tülu 3 表 6 比较 8B 的三个检查点。模型预算依据[全书模型规范](../../../model-spec.md)第 2、4 节。其他规模曲线与组内信号的分析见 [2.5](../05-RLFoundations/main.md)。
 
 ### 本节与 2.5 共用的图源和复算入口
 

@@ -64,8 +64,8 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 2.1 后训练流程与训练配方 | 根据示范、偏好、验证器和教师选择训练路线 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html) | ⭕ |
-|  | 2.2 监督微调与指令学习 | 从工具对话找出生成边界与监督位置 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/02-InstructionTuning/section.html) | ⭕ |
+|  | 2.1 后训练流程 | 根据示范、偏好、验证器和教师选择训练路线 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html) | ⭕ |
+|  | 2.2 监督微调 | 理解条件似然，标注监督位置并估算训练成本 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/02-InstructionTuning/section.html) | ⭕ |
 |  | 2.3 参数高效微调 | 比较目标矩阵、显存状态和反向计算 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html#section-slide-downloads) | ⭕ |
 |  | 2.4 奖励建模与偏好优化 | 用同一对回答训练奖励模型或直接优化策略 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html#section-slide-downloads) | ⭕ |
 |  | 2.5 大模型强化学习与训练稳定性 | 从五步 PPO 到组相对更新与稳定性诊断 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html#section-slide-downloads) | ⭕ |

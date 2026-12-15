@@ -69,13 +69,13 @@ function render(){
  }else{
   const [h,g,o,e,b,p]=a,m=$('select').selectedIndex
   const ctx=t=>2048+t*(g+o),full=t=>2048*t+(g+o)*t*(t-1)/2,reuse=t=>2048+(t-1)*o
-  const dense=t=>(65536*ctx(t)+206045184)/2**30,moe=t=>58368*ctx(t)/2**30
+  const dense=t=>(65536*(ctx(t)-o)+206045184)/2**30,moe=t=>58368*(ctx(t)-o)/2**30
   const f=h*g*(m?80:100)/1e6
-  $('#path').textContent=(m?'48 层 DSA → 12 组索引，逐层保留潜向量 → 共享专家 + 16 / 256 路由专家':'16 × [3 层 GDN + 1 层 GQA] → 递归状态 + 卷积缓存 + KV → 稠密 FFN')+'。末次观测也写入时，每条 '+fmt((m?moe:dense)(h))+' GiB。'
-  stats=[['单轨迹生成 Token',fmt(h*g)],['最终上下文 Token',fmt(ctx(h))],['单轨迹等待',fmt(h*e)+' s'],['全组生成 Token',fmt(b*h*g)],['单轨迹生成计算量',f.toFixed(3)+' PFLOP'],['全组生成计算量',(b*f).toFixed(3)+' PFLOP'],['等时分批环境等待',fmt(Math.ceil(b/p)*e*h)+' s'],['并发满载缓存',fmt(Math.min(b,p)*(m?moe:dense)(h))+' GiB']]
+  $('#path').textContent=(m?'48 层 DSA → 12 组索引，逐层保留潜向量 → 共享专家 + 16 / 256 路由专家':'16 × [3 层 GDN + 1 层 GQA] → 递归状态 + 卷积缓存 + KV → 稠密 FFN')+'。生成结束时缓存覆盖 '+fmt(ctx(h)-o)+' 个位置，每条 '+fmt((m?moe:dense)(h))+' GiB。若再处理末次观测，每条 '+fmt((m?moe:dense)(h)+(m?58368:65536)*o/2**30)+' GiB。'
+  stats=[['单轨迹生成 Token',fmt(h*g)],['轨迹记录 Token',fmt(ctx(h))],['单轨迹等待',fmt(h*e)+' s'],['全组生成 Token',fmt(b*h*g)],['单轨迹生成计算量',f.toFixed(3)+' PFLOP'],['单份 BF16 权重',m?'1,000 GB':'100 GB'],['全组生成计算量',(b*f).toFixed(3)+' PFLOP'],['等时分批环境等待',fmt(Math.ceil(b/p)*e*h)+' s'],['并发缓存（生成结束）',fmt(Math.min(b,p)*(m?moe:dense)(h))+' GiB']]
   $('#bars').innerHTML='<h4>累计 Prefill Token 处理量</h4>'+[['无前缀缓存复用',full(h),blue],['理想前缀缓存复用',reuse(h),green]].map(([l,v,c])=>l+'　'+fmt(v)+'<div class="track"><div style="width:'+100*v/full(h)+'%;background:'+c+'"></div></div>').join('')+'处理量之比 '+(full(h)/reuse(h)).toFixed(2)+' 倍。<small>不代表推理加速比。圆点标记当前轮数，悬停或用左右键查值。</small>'
   plot('累计 Prefill（千 Token）','轮数',64,h,[['全量',blue,t=>full(t)/1000],['复用',green,t=>reuse(t)/1000]])
-  plot('单序列逻辑缓存（GiB，含末次观测）','轮数',64,h,[['Dense',blue,dense],['MoE',green,moe]])
+  plot('单序列逻辑缓存（GiB，未读末次观测）','轮数',64,h,[['Dense',blue,dense],['MoE',green,moe]])
  }
  $('#stats').innerHTML=stats.map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
 }
