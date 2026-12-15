@@ -8,7 +8,7 @@
 
 **贯穿模型写作切入点**　以 LLMSys-50B Dense 作为全章主要教学模型，LLMSys-500B-A40 MoE 作为大规模模型和蒸馏教师的扩展案例。 本节选择简单的数学推理、代码生成和工具调用任务，分别展示监督示范、偏好判断、规则奖励、环境反馈和教师监督。 仅保留轻量级 Rollout 计算规模分析，采用 Prompt 数量、每个 Prompt 的 Rollout 数量及平均生成长度计算生成 Token 总量。 不单独设计复杂仿真，不在本节计算详细 GPU 时间、权重副本、通信成本和显存配置。相关分析放入后续各算法章节及第 13 章后训练系统。
 
-**规划状态**　知识结构与技术方向已确认。REFERENCE 资料与阅读定位待作者确认。
+**规划状态**　知识结构、技术方向与 Reference 已确认。
 
 本节围绕五个基本问题展开：为什么大模型需要后训练，模型通过什么学习信号进行学习，不同学习范式如何组合形成模型能力，如何通过后训练 Scaling 进一步改善能力，以及规模化后训练面临哪些算法和系统挑战。
 
@@ -103,7 +103,7 @@
 
 3.1 的知识组织主线
 
-![后训练导论的五个技术问题](images/ScreenShot_2026-12-05_184415_032@2x.png)
+![后训练导论的五个技术问题](images/post-training-roadmap.png)
 
 ## 每一个小节具体怎么写
 
@@ -188,7 +188,7 @@
 
 对应技术：Reward Modeling、DPO、KTO、SimPO 等。
 
-![监督示范与成对偏好两种学习信号](images/ScreenShot_2026-12-05_184536_425@2x.png)
+![监督示范与成对偏好两种学习信号](images/demonstration-and-preference.png)
 
 **③ 强化学习（Reinforcement Learning）**
 
@@ -202,7 +202,7 @@
 
 对应技术：Offline Distillation、On-Policy Distillation、Self-Distillation。公式仅以 Forward KL 为例。
 
-![强化学习反馈闭环与教师分布蒸馏的对照](images/ScreenShot_2026-12-05_184548_636@2x.png)
+![强化学习反馈闭环与教师分布蒸馏的对照](images/reinforcement-and-distillation.png)
 
 这一节只需要给出上述最基础的数学表达，不需要继续推导。
 
@@ -248,7 +248,7 @@ SFT、DPO、RL、蒸馏描述的是学习目标和学习方式；LoRA、QLoRA、
 
 增加图例，经典 RLHF 训练阶段示意，奖励模型与策略模型是不同的训练分支。
 
-![经典 RLHF 从 SFT 到奖励建模和策略优化](images/ScreenShot_2026-12-05_184631_669@2x.png)
+![经典 RLHF 从 SFT 到奖励建模和策略优化](images/classic-rlhf.png)
 
 这里介绍经典 SFT、Reward Model、RLHF，以及 DPO 如何提供另一种偏好优化路径。
 
@@ -258,7 +258,7 @@ SFT、DPO、RL、蒸馏描述的是学习目标和学习方式；LoRA、QLoRA、
 
 增加图例，依据公开训练流程简化的教学对照，具体训练阶段以技术报告为准。
 
-![DeepSeek-R1-Zero 与 DeepSeek-R1 的后训练路线](images/ScreenShot_2026-12-05_184657_518@2x.png)
+![DeepSeek-R1-Zero 与 DeepSeek-R1 的后训练路线](images/reasoning-rl-routes.png)
 
 通过这个案例引出：
 
@@ -287,7 +287,7 @@ Nathan Lambert 在 2026 年 11 月的后训练技术分享中，也将 Specialis
 
 增加图例，大模型计算规模扩展的三个阶段。前两个阶段通常涉及权重更新，普通 Test-Time Scaling 不更新模型参数。
 
-![预训练、后训练和测试时 Scaling 的资源与目标](images/ScreenShot_2026-12-05_184758_210@2x.png)
+![预训练、后训练和测试时 Scaling 的资源与目标](images/scaling-stages.png)
 
 #### Post-Training Scaling
 
@@ -402,7 +402,7 @@ ACL Anthology+2
 
 缺少奖励差异
 
-![全错、部分成功和全对的采样组及其奖励差异](images/ScreenShot_2026-12-05_184856_808@2x.png)
+![全错、部分成功和全对的采样组及其奖励差异](images/reward-groups.png)
 
 这一简单案例可以自然引出后面的动态采样、难度控制、Curriculum Learning 和探索策略。
 
@@ -414,7 +414,7 @@ ACL Anthology+2
 
 增加图例，SFT 的主要负载是对已有训练样本进行前向和反向计算，而在线 RL 往往包含不断循环的四个过程。
 
-![在线强化学习的采样、奖励、优势估计与策略更新循环](images/ScreenShot_2026-12-05_184912_666@2x.png)
+![在线强化学习的采样、奖励、优势估计与策略更新循环](images/online-rl-loop.png)
 
 从这张图引出四个系统问题：
 
@@ -573,3 +573,14 @@ Rollout 生成 Token 数
 - **原始论文** [Hinton、Vinyals、Dean，Distilling the Knowledge in a Neural Network（2015）](<https://arxiv.org/pdf/1503.02531#page=2>) — §2 读温度 softmax 和软目标，作为区别示范监督、奖励反馈和教师分布迁移的入门资料。
 
 - **原文图标链接** [站点图标：https://aclanthology.org](<https://www.google.com/s2/favicons?domain=https://aclanthology.org&sz=32>) — 原文「后训练 Scaling Law 的最新研究」中的图源或展示入口。
+
+
+### 正文采用的论文图与复算入口
+
+| 正文资源 | 版本与定位 | 资产处理 |
+| --- | --- | --- |
+| [mimo-mopd.png](images/mimo-mopd.png) | [MiMo-V2-Flash 报告 v2 图 3](https://arxiv.org/html/2601.02780v2#S4.F3) | 保留原图各阶段、箭头与训练信号 |
+| [scalerl-compute.png](images/scalerl-compute.png) | [ScaleRL 报告 v1 图 1](https://arxiv.org/html/2510.13786v1#S0.F1)，[a](https://arxiv.org/html/2510.13786v1/paper_figs/100k.png)、[b](https://arxiv.org/html/2510.13786v1/paper_figs/100k_aime24.png) | 两幅原始 PNG 内嵌到同一 Draw.io 画布并导出，保留原坐标和图例 |
+| [rl-scaling-qwen.png](images/rl-scaling-qwen.png) | [Tan 等，ACL 2026 图 1，第 2 页](https://aclanthology.org/2026.acl-long.1444.pdf#page=2) | 从会议版 PDF 裁出四个原始分图 |
+| [dapo-entropy.png](images/dapo-entropy.png) | [Yu 等，NeurIPS 2025 图 2，第 3 页](https://papers.nips.cc/paper_files/paper/2025/file/a4277440d50f1f15d2cb4c14f7e0c0d2-Paper-Conference.pdf#page=3) | 从会议版 PDF 裁出成对的准确率与熵曲线 |
+| [后训练算例](images/post-training-lab.html#rollout) | 发现概率、混合奖励组及训推背压 | 在本节 images 目录运行 `node post-training-lab.mjs` 复算默认值与边界 |

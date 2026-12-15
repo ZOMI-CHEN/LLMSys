@@ -67,10 +67,10 @@
 |  | 3.1 后训练与学习范式 | 后训练是什么，如何进行学习的 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html) | ⭕ |
 |  | 3.2 监督微调与指令学习 | 如何学习给定的指令与行为 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/02-InstructionTuning/section.html) | ⭕ |
 |  | 3.3 参数高效微调 | 低成本更新大模型的参数 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html#section-slide-downloads) | ⭕ |
-|  | 3.4 奖励建模与偏好优化 | 学习人类偏好，让模型更像人 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html#section-slide-downloads) | ⭕ |
+|  | 3.4 RL的奖励与偏好 | 学习人类偏好，让模型更像人 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html#section-slide-downloads) | ⭕ |
 |  | 3.5 强化学习基础 | 从给定的奖励反馈中学习 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html#section-slide-downloads) | ⭕ |
 |  | 3.6 大模型 RL 算法 | 优化大型策略与推理能力 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/06-LLMRL/section.html) | ⭕ |
-|  | 3.7 RL 稳定性与探索 | RL训练难，如何稳定、高效地后训练 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/07-RLStability/section.html) | ⭕ |
+|  | 3.7 RL 训练稳定性 | RL训练难，如何稳定、高效地后训练 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/07-RLStability/section.html) | ⭕ |
 |  | 3.8 Agentic RL 与长轨迹学习 | 从环境交互与长程任务中学习 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/08-AgenticRL/section.html) | ⭕ |
 |  | 3.9 知识蒸馏与能力迁移 | 偷知识，蒸馏来实现知识与能力迁移 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/09-Distillation/section.html) | ⭕ |
 |  | 3.10 持续学习与能力演进 | 每天都保鲜，保持已有能力并持续获得新能力 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/10-ContinualLearning/section.html) | ⭕ |

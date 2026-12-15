@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiT 与生成采样</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<link rel="stylesheet" href="peft-lab.css">
+<script type="module" src="peft-lab.mjs"></script>
+</head>
+<body data-lab="dit">
+<main>
+<div class="experiment-heading"><h3 id="lab-title">DiT 与生成采样</h3><button id="reset" type="reset" form="controls">重置</button></div>
+<form id="controls"></form>
+<div id="output"></div>
+<small>监督更新取单样本单时间点，采样只计网络前向，不含 VAE、奖励模型和策略更新。时空分解复用投影预算以隔离注意力对数的变化。</small>
+</main>
+</body>
+</html>

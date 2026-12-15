@@ -149,7 +149,7 @@
 
 3.3 全文技术框架：学习目标、参数更新、模型架构与系统资源共同决定微调方案。
 
-![学习目标、参数更新、模型架构和系统资源四个维度](images/ScreenShot_2026-12-05_210943_492@2x.png)
+![学习目标、参数更新、模型架构和系统资源四个维度](images/framework.svg)
 
 前三节建立通用技术基础，中间三节分析不同模型架构的微调机制，最后一节将参数高效微调与后训练及模型交付系统连接起来。
 
@@ -223,7 +223,7 @@
 
 建议配图：四种典型参数更新机制。
 
-![全参、选择性更新、低秩重参数化与新增模块](images/ScreenShot_2026-12-05_211042_645@2x.png)
+![全参、选择性更新、低秩重参数化与新增模块](images/taxonomy.svg)
 
 #### 系统分析要求
 
@@ -321,7 +321,7 @@ LoRA 的可训练参数量：
 
 建议配图：Full FT 与 LoRA 的前向、反向计算路径对比。
 
-![全参数微调与 LoRA 的前向和梯度路径](images/ScreenShot_2026-12-05_211119_799@2x.png)
+![全参数微调与 LoRA 的前向和梯度路径](images/lora-path.svg)
 
 #### 贯穿计算案例
 
@@ -419,7 +419,7 @@ Hugging Face
 
 建议配图：QLoRA 的量化权重存储、计算与参数更新路径。
 
-![量化基座的反量化 GEMM 与可训练 Adapter 的并行路径](images/ScreenShot_2026-12-05_211142_205@2x.png)
+![量化基座的反量化 GEMM 与可训练 Adapter 的并行路径](images/qlora-path.svg)
 
 #### 系统计算要求
 
@@ -518,7 +518,7 @@ QLoRA
 
 建议配图：原生 MoE 的共享模块、路由专家与选择性低秩适配。
 
-![MoE 的共享模块、专家路由与选择性 LoRA](images/ScreenShot_2026-12-05_211204_433@2x.png)
+![MoE 的共享模块、专家路由与选择性 LoRA](images/moe-path.svg)
 
 #### 统一数学认知
 
@@ -646,7 +646,7 @@ Hugging Face
 
 建议配图：多模态基础模型不同功能模块的微调位置。此图为模块化架构示例，不代表所有原生多模态模型。
 
-![多模态编码器、连接器、Backbone和任务头的微调位置](images/ScreenShot_2026-12-05_211227_328@2x.png)
+![多模态编码器、连接器、Backbone和任务头的微调位置](images/multimodal-path.svg)
 
 #### 统一数学认知
 
@@ -780,7 +780,7 @@ Flow Matching 模型：
 
 建议配图：DiT 与 Flow 模型的监督微调计算路径。
 
-![DiT 监督微调的潜变量、时间步、文本条件与训练损失](images/ScreenShot_2026-12-05_211248_185@2x.png)
+![DiT 监督微调的潜变量、时间步、文本条件与训练损失](images/dit-path.svg)
 
 #### 系统分析要求
 
@@ -810,7 +810,7 @@ Flow Matching 模型：
 
 需要生成样本并计算奖励，采样轨迹可能成为主要计算成本。
 
-![监督微调的少量时间步采样与生成 RL 的多步采样对照](images/ScreenShot_2026-12-05_211259_625@2x.png)
+![监督微调的少量时间步采样与生成 RL 的多步采样对照](images/generation-rl.svg)
 
 #### 代表模型
 
@@ -892,7 +892,7 @@ LoRA 可以减少权重更新和同步的数据量，但不一定能够显著降
 
 建议配图：共享基座与模块化能力增量的训练和部署体系。各阶段是否能共享物理权重取决于运行时和部署拓扑。
 
-![共享基座与领域、Agent、用户 Adapter 的交付架构](images/ScreenShot_2026-12-05_211315_768@2x.png)
+![共享基座与领域、Agent、用户 Adapter 的交付架构](images/adapter-serving.svg)
 
 #### 统一数学认知
 
@@ -929,7 +929,7 @@ GitHub
 
 #### 共享基座与独立模型的存储成本
 
-![每项能力独立保存模型与共享基座及 Adapter 的权重存储仿真](images/ScreenShot_2026-12-05_211328_063@2x.png)
+[每项能力独立保存模型与共享基座及 Adapter 的权重存储仿真](images/lab-serving.html)
 
 理论权重存储模型，不代表实际推理显存；不考虑模型副本、Adapter 元数据及 KV Cache。
 
@@ -1192,7 +1192,7 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 
 - **原始论文** [LoRAHub](<https://arxiv.org/abs/2307.13269?utm_source=chatgpt.com>) — 原文对应：Adapter 能力组合。
 
-- **原始论文** [Mixture of LoRA Experts](<https://arxiv.org/abs/2402.04964?utm_source=chatgpt.com>) — 原文对应：动态专家组合。
+- **原始论文** [Mixture of LoRA Experts](<https://arxiv.org/abs/2404.13628>) — 原文对应：动态专家组合。
 
 - **原始论文** [TIES-Merging](<https://arxiv.org/abs/2306.01708?utm_source=chatgpt.com>) — 原文对应：参数增量冲突处理。
 
@@ -1229,3 +1229,7 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 - **核对说明** [资料核对与适用边界](#目录大纲) — 2026 年的前沿预印本作为候选参考资料，不将其中某一种专家微调算法直接认定为 2028 年的产业标准。 在 reference 阶段核实论文版本、发表状态、技术机制、实验适用范围和工程支持情况，经确认后再进入 main 正文写作。
 
 - **编写说明** [选材与写作说明](#目录大纲) — CoRe-MoE 等 2026 年工作进一步体现出多模态微调、持续学习和专家化 Adapter 的交叉发展趋势。 按照正文七个小节分别建立 reference，优先采用原始论文、官方技术报告、官方框架文档和可复现工程实现。 重点阅读 LoRA、QLoRA、DoRA、GaLore、LoRA Without Regret、现代 MoE PEFT 研究、多模态 PEFT、DiT/Flow Matching 微调及 Activated LoRA 等资料。
+
+## 配图来源
+
+- [QLoRA 论文图 1](images/qlora-paper-fig1.png)，Tim Dettmers、Artidoro Pagnoni、Ari Holtzman、Luke Zettlemoyer，arXiv:2305.14314v1。[原论文位置](https://arxiv.org/html/2305.14314v1#S1.F1)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。完整原图，未裁剪或改色。

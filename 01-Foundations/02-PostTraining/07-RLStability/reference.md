@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 3.7 RL 稳定性与探索
+# 3.7 RL 训练稳定性
 
 ## 目录大纲
 
@@ -85,7 +85,7 @@ Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynami
 
 图 3.7-1：强化学习反馈闭环及其主要失稳来源
 
-![强化学习反馈闭环及其主要失稳来源](images/ScreenShot_2026-12-05_231634_848@2x.png)
+![强化学习反馈闭环及其主要失稳来源](images/feedback.png)
 
 本节应该区分四种不同含义的稳定性：
 
@@ -194,7 +194,7 @@ arXiv
 
 下图以 33% 为单次正确率，后面的文本算例使用 50%。
 
-![单次正确率为 33% 时的有效 Rollout 组比例仿真](images/ScreenShot_2026-12-05_231935_037@2x.png)
+[单次正确率为 33% 时的有效 Rollout 组比例仿真](images/stability.html#groups)
 
 单次回答正确率
 
@@ -274,7 +274,7 @@ arXiv
 
 图 3.7-3：Rollout 与 Training 之间的三类策略不一致
 
-![Rollout 与 Training 之间的三类策略不一致](images/ScreenShot_2026-12-05_231949_862@2x.png)
+![Rollout 与 Training 之间的三类策略不一致](images/mismatch.png)
 
 建议明确讲清楚以下三个层次。
 
@@ -350,7 +350,7 @@ Diffusion / Flow 模型：去噪生成轨迹
 
 图 3.7-4：不同生成架构的 RL 采样轨迹示意
 
-![不同生成架构的 RL 采样轨迹示意](images/ScreenShot_2026-12-05_232006_889@2x.png)
+![不同生成架构的 RL 采样轨迹示意](images/trajectory.png)
 
 Diffusion / Flow Matching 的探索并不完全等同于 Token-level Exploration。对于确定性 ODE 生成过程，如何引入适当的随机性，以及如何定义轨迹的概率和奖励，是其特有的问题。
 

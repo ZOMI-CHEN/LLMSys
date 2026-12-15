@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoE 训练通信</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<link rel="stylesheet" href="peft-lab.css">
+<script type="module" src="peft-lab.mjs"></script>
+</head>
+<body data-lab="moe">
+<main>
+<div class="experiment-heading"><h3 id="lab-title">MoE 训练通信</h3><button id="reset" type="reset" form="controls">重置</button></div>
+<form id="controls"></form>
+<div id="output"></div>
+<small>均匀独立 Top-k，忽略交换热点、容量裁剪、消息元数据和计算重叠。每 rank 字节是理想等分的逻辑发送量。TP 独立集合通信只估算公共 Attention 的两次聚合。</small>
+</main>
+</body>
+</html>

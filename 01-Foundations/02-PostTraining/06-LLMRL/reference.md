@@ -123,7 +123,7 @@
 
 图 3.6-1 现代基础大模型强化学习算法的知识体系
 
-![现代基础大模型强化学习算法的知识体系](images/ScreenShot_2026-12-05_232413_493@2x.png)
+![现代基础大模型强化学习算法的知识体系](images/map.png)
 
 与 3.5 不同，本节最重要的是第三小节，即不同算法如何改变策略优化目标、梯度权重、概率比和优化粒度。
 
@@ -145,7 +145,7 @@
 
 图 3.6-2 大模型强化学习的两类优势估计路线
 
-![大模型强化学习的两类优势估计路线](images/ScreenShot_2026-12-05_232433_215@2x.png)
+![大模型强化学习的两类优势估计路线](images/baseline.png)
 
 这里不能简单得出 Critic-free 优于 Critic-based 的结论。两者分别使用不同的计算资源估计学习信号。
 
@@ -201,13 +201,13 @@ alphaXiv+1
 
 图 3.6-3 GRPO 组采样与相对优势计算
 
-![GRPO 组采样与相对优势计算](images/ScreenShot_2026-12-05_232447_109@2x.png)
+![GRPO 组采样与相对优势计算](images/group.png)
 
 #### 统一优势估计仿真
 
 #### RLOO 与 GRPO 优势估计对比
 
-![同一组四条回答的 RLOO 与 GRPO 优势估计](images/ScreenShot_2026-12-05_232458_272@2x.png)
+[同一组四条回答的 RLOO 与 GRPO 优势估计](images/lab.html?adv)
 
 同一 Prompt 下采样 4 条 Response，使用总体标准差作为本示例的计算口径。
 
@@ -243,7 +243,7 @@ RLVR 特别值得讲解，因为它使得模型能够在没有逐 Token 标注�
 
 图 3.6-4 RLVR 的生成、验证与学习闭环
 
-![RLVR 的生成、验证与学习闭环](images/ScreenShot_2026-12-05_232511_479@2x.png)
+![RLVR 的生成、验证与学习闭环](images/rlvr.png)
 
 #### Reasoning RL 与学习信号
 
@@ -275,7 +275,7 @@ RLVR 特别值得讲解，因为它使得模型能够在没有逐 Token 标注�
 
 #### GRPO 有效采样概率仿真
 
-![单次成功率与组大小对有效奖励差异组比例的影响](images/ScreenShot_2026-12-05_232523_812@2x.png)
+[单次成功率与组大小对有效奖励差异组比例的影响](images/lab.html?sample)
 
 绿色：有奖励差异；灰色：全部错误；黄色：全部正确。假设组内独立同分布采样，未考虑真实生成轨迹之间的相关性。
 
@@ -315,7 +315,7 @@ RLVR 特别值得讲解，因为它使得模型能够在没有逐 Token 标注�
 
 图 3.6-5 大模型策略优化算法的五个设计维度
 
-![大模型策略优化算法的五个设计维度](images/ScreenShot_2026-12-05_232538_868@2x.png)
+![大模型策略优化算法的五个设计维度](images/components.png)
 
 这样，即使未来出现新的 RL 算法，读者也能够利用这个框架判断它修改了哪一个基础组件。
 
@@ -351,7 +351,7 @@ DAPO 的 Token-level Loss：
 
 #### GRPO 与 DAPO 的 Loss 归约对比
 
-![逐序列平均和逐 Token 平均对长短回答的权重差异](images/ScreenShot_2026-12-05_232551_435@2x.png)
+[逐序列平均和逐 Token 平均对长短回答的权重差异](images/lab.html?loss)
 
 | 单 Token 归约系数 | A        | B        |
 | ------------ | -------- | -------- |
@@ -422,7 +422,7 @@ arXiv
 
 图 3.6-6 正优势条件下不同梯度权重机制的概念示意。SAPO 曲线仅展示软门控趋势，正式正文应严格按照原论文公式重新绘制。
 
-![正优势条件下不同梯度权重机制的概念示意。SAPO 曲线仅展示软门控趋势，正式正文应严格按照原论文公式重新绘制](images/ScreenShot_2026-12-05_232607_576@2x.png)
+[正优势条件下不同梯度权重机制的概念示意。SAPO 曲线仅展示软门控趋势，正式正文应严格按照原论文公式重新绘制](images/lab.html?clip)
 
 本小节最后使用一张统一算法对比表收束全部内容。
 
@@ -459,7 +459,7 @@ arXiv+1
 
 图 3.6-7 Rollout 与 Training Engine 的策略分布差异
 
-![Rollout 与 Training Engine 的策略分布差异](images/ScreenShot_2026-12-05_232620_827@2x.png)
+![Rollout 与 Training Engine 的策略分布差异](images/mismatch.png)
 
 实际分布偏移需要区分三类来源：
 
@@ -512,7 +512,7 @@ MoE 强化学习必须单独讲清楚。
 
 图 3.6-8 MoE 强化学习中的专家路由差异
 
-![MoE 强化学习中的专家路由差异](images/ScreenShot_2026-12-05_232635_277@2x.png)
+![MoE 强化学习中的专家路由差异](images/route.png)
 
 这里重点介绍：
 
@@ -580,7 +580,7 @@ ACL Anthology
 
 图 3.6-9 多模态基础大模型的强化学习计算路径
 
-![多模态基础大模型的强化学习计算路径](images/ScreenShot_2026-12-05_232648_788@2x.png)
+![多模态基础大模型的强化学习计算路径](images/modal.png)
 
 重点讲解：
 
@@ -622,7 +622,7 @@ Diffusion RL 在近几年已经形成两条比较清晰的技术路线。
 
 图 3.6-10 Diffusion RL 的两条主要技术路线
 
-![Diffusion RL 的两条主要技术路线](images/ScreenShot_2026-12-05_232701_936@2x.png)
+![Diffusion RL 的两条主要技术路线](images/flow.png)
 
 #### DDPO：将去噪过程转换为强化学习轨迹
 
@@ -664,7 +664,7 @@ arXiv
 
 图 3.6-11 自回归模型与 Diffusion 模型的策略优化对应关系
 
-![自回归模型与 Diffusion 模型的策略优化对应关系](images/ScreenShot_2026-12-05_232712_215@2x.png)
+![自回归模型与 Diffusion 模型的策略优化对应关系](images/trajectory.png)
 
 #### DiffusionNFT 与 Advantage Weighted Matching
 
@@ -769,7 +769,7 @@ arXiv
 
 ### Critic-free RL 的模型状态节省
 
-![500B-A40 MoE 示例中 PPO 与 GRPO 的全局逻辑模型状态](images/ScreenShot_2026-12-05_232726_063@2x.png)
+[500B-A40 MoE 示例中 PPO 与 GRPO 的全局逻辑模型状态](images/lab.html?cost)
 
 全局逻辑模型状态，非单卡显存。GRPO 移除独立 Critic 不代表整体训练成本同比例下降，因为它可能需要更多 Rollout。
 
@@ -860,3 +860,7 @@ arXiv
 - **同一资料的原文链接** [Flow-GRPO](<https://arxiv.org/abs/2505.05470?utm_source=chatgpt.com>) — 原文对应：Flow RL；Flow Matching 策略梯度。
 
 - **编写说明** [选材与写作说明](#目录大纲) — 建议以原始论文为主，训练框架文档为辅，按照数学组件组织，而不是单纯按照论文发表时间排序。 工程实现建议参考以下项目。
+
+## 书页配图来源
+
+- [ScaleRL 的 AIME-24 曲线](images/100k_aime24.png) 为 Devvrit Khatri 等 [The Art of Scaling Reinforcement Learning Compute for LLMs](https://arxiv.org/abs/2510.13786v1) 图 1 右侧的[独立分图文件](https://arxiv.org/html/2510.13786v1/paper_figs/100k_aime24.png)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原样使用，保留双对数刻度与模型图例。

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后训练交互算例</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px/1.5 system-ui,sans-serif}
+p{margin-block:12px}
+svg{display:block;width:100%;height:auto;margin-block:14px 8px}
+#results{display:block;margin-block:16px;font-variant-numeric:tabular-nums}
+#structure{background:#f5f8f7;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+.path span:nth-child(odd){background:#fff;border:1px solid #b9d6ce;border-radius:5px;padding:3px 7px}
+</style>
+<script src="../../../../assets/simulation.js" defer></script>
+<script type="module" src="post-training-lab.mjs"></script>
+</head>
+<body>
+<main>
+  <div class="experiment-heading"><h3 id="heading"></h3><button id="reset" type="reset" form="lab">重置</button></div>
+  <form id="lab"><div id="controls"></div></form>
+  <p id="structure"></p>
+  <div id="chart"></div>
+  <output id="results" aria-live="polite"></output>
+  <small id="note"></small>
+</main>
+</body>
+</html>

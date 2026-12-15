@@ -25,7 +25,7 @@
 
 建议图 3：持续学习中的稳定性与可塑性困境。曲线为概念示意，并非实验数据。
 
-![持续学习中的稳定性与可塑性困境。曲线为概念示意，并非实验数据](images/ScreenShot_2026-12-06_001608_221@2x.png)
+![持续学习中的稳定性与可塑性困境。曲线为概念示意，并非实验数据](images/balance.png)
 
 统一持续学习优化目标：
 
@@ -63,7 +63,7 @@
 
 下图采用 40% 的历史数据占比，后面的文本算例采用 20%。
 
-![历史数据占总训练数据 40% 时的 Replay 配比与 FLOPs 示例](images/ScreenShot_2026-12-06_001626_772@2x.png)
+[历史数据占总训练数据 40% 时的 Replay 配比与 FLOPs 示例](images/lab.html#budget)
 
 新域 Token 预算（B）
 
@@ -137,7 +137,7 @@ Adapter 隔离、专家扩展、MoE 路由保持
 
 建议图 4：持续后训练的四类能力保持机制。
 
-![持续后训练的四类能力保持机制](images/ScreenShot_2026-12-06_001638_734@2x.png)
+![持续后训练的四类能力保持机制](images/retention.png)
 
 主要内容包括 Continual SFT、Continual Preference Optimization、Continual RL、Self-Distillation for Retention，并适当补充 Model Editing 和 Model Merging。
 
@@ -182,7 +182,7 @@ Model Editing 和 Model Merging 不需要展开 ROME、MEMIT、TIES 等方法的
 
 建议图 5：自我改进的学习闭环。可靠的验证信号是避免错误自我强化的重要条件。
 
-![自我改进的学习闭环。可靠的验证信号是避免错误自我强化的重要条件](images/ScreenShot_2026-12-06_001650_130@2x.png)
+![自我改进的学习闭环。可靠的验证信号是避免错误自我强化的重要条件](images/self.png)
 
 建议重点讲清楚三条技术路线。
 
@@ -238,7 +238,7 @@ Test-Time Training、Test-Time RL、Online Self-Distillation。参数更新可�
 
 建议图 6：部署阶段的三种学习机制，区别在于知识的存储位置及更新的持久性。
 
-![部署阶段的三种学习机制，区别在于知识的存储位置及更新的持久性](images/ScreenShot_2026-12-06_001707_030@2x.png)
+![部署阶段的三种学习机制，区别在于知识的存储位置及更新的持久性](images/experience.png)
 
 重点知识点：
 
@@ -279,7 +279,7 @@ proceedings.neurips.cc+1
 
 建议图 7：大模型持续学习与后训练的系统闭环，也是第三章的总结性架构图。
 
-![大模型持续学习与后训练的系统闭环，也是第三章的总结性架构图](images/ScreenShot_2026-12-06_001719_150@2x.png)
+![大模型持续学习与后训练的系统闭环，也是第三章的总结性架构图](images/cycle.png)
 
 系统闭环中应该包含六个关键环节：
 
@@ -320,7 +320,7 @@ proceedings.neurips.cc+1
 
 图 1：持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系。
 
-![持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系](images/ScreenShot_2026-12-06_001521_548@2x.png)
+![持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系](images/scope.png)
 
 ### 最新研究带来的三个重要变化
 
@@ -376,7 +376,7 @@ Replay、约束、隔离、能力回归测试
 
 图 2：持续学习与能力演进的四个核心问题
 
-![持续学习与能力演进的四个核心问题](images/ScreenShot_2026-12-06_001553_734@2x.png)
+![持续学习与能力演进的四个核心问题](images/questions.png)
 
 用一个统一的数学形式贯穿整个章节：
 
@@ -434,7 +434,7 @@ MoE 基础模型
 
 ### 跨版本能力评估矩阵
 
-![V0 至 V5 在六类能力上的教学评估矩阵](images/ScreenShot_2026-12-06_001731_604@2x.png)
+[V0 至 V5 在六类能力上的教学评估矩阵](images/lab.html#matrix)
 
 示例仿真分数，用于解释评估方法，不代表实测结果。
 

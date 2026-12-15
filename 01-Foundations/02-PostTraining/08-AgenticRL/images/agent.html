@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic RL 长轨迹实验</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px system-ui}main{padding:clamp(12px,3vw,24px)}
+h3,h4{margin:0}.experiment-heading{flex-wrap:wrap}button{min-height:44px;padding:0 16px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:14px;margin:20px 0}
+b{display:block;font-size:18px;color:#11695f}#path{border-left:4px solid #218674;padding-left:12px;margin:16px 0}
+.track{background:#eff3f5;border-radius:4px;margin:4px 0 10px}.track div{height:14px;border-radius:4px}
+svg{display:block;width:100%;margin:8px 0}text{font:12px system-ui;fill:#475d69}section{margin-top:22px;border-top:1px solid #ddd;padding-top:14px}
+small{color:#52636c}article{margin:8px 0;min-height:45px;font-size:14px}output{font-weight:600}
+</style>
+<main><div class="experiment-heading"><h3></h3><button id="reset">恢复默认配置</button></div>
+<div id="controls"></div><div id="path"></div><div id="stats"></div><div id="bars"></div><div id="plots"></div></main>
+<script>
+const $=s=>document.querySelector(s), credit=location.hash==='#credit'
+const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:4})
+const defs=credit?[['折扣因子 γ',0,1,.01,.9],['局部权重 ω',0,6,.1,1],['绕路步数',1,20,1,2],['每步代价',0,.2,.005,0]]:
+ [['交互轮数',1,64,1,20,' 轮'],['每轮生成 Token',128,1536,128,512],['每轮环境返回 Token',0,2048,128,1024],['每轮等待',0,20,.5,2,' 秒'],['组内轨迹数',1,64,1,16],['并发槽位',1,64,1,8]]
+$('h3').textContent=credit?'同一状态下的三次选择':'Agentic RL 长轨迹成本仿真'
+$('#controls').innerHTML=(credit?'':'<label>模型结构<select><option>50B Dense</option><option>500B-A40 MoE</option></select></label>')+defs.map(([name,min,max,step,v])=>'<label>'+name+'<output></output><input aria-label="'+name+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>').join('')
+const sliders=[...document.querySelectorAll('input')]
+function plot(title,unit,n,here,series,first=1){
+ const w=$('#plots').clientWidth,h=200,x=t=>53+(w-68)*(t-first)/Math.max(1,n-first)
+ const rows=series.map(([label,color,fn])=>[label,color,Array.from({length:n-first+1},(_,i)=>fn(i+first))])
+ const values=rows.flatMap(r=>r[2]),lo=Math.min(0,...values),hi=Math.max(.01,...values),y=v=>174-157*(v-lo)/(hi-lo)
+ let svg=''
+ for(let j=0;j<=4;j++){
+  let v=lo+(hi-lo)*j/4
+  svg+='<path stroke="#d9e4e4" d="M49 '+y(v)+'H'+(w-10)+'"/><text text-anchor="end" x="45" y="'+(y(v)+4)+'">'+Number(v.toPrecision(2))+'</text>'
+ }
+ for(const t of new Set([first,Math.round((n+first)/2),n]))svg+='<text text-anchor="middle" x="'+x(t)+'" y="194">'+t+'</text>'
+ for(const [,color,a] of rows){
+  svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.4" points="'+a.map((v,i)=>x(i+first)+','+y(v)).join(' ')+'"/>'
+  svg+='<circle cx="'+x(here)+'" cy="'+y(a[here-first])+'" r="4" fill="'+color+'"/>'
+ }
+ const panel=document.createElement('section')
+ panel.innerHTML='<h4>'+title+'</h4><svg tabindex="0" aria-label="'+title+'，左右键查看读数" viewBox="0 0 '+w+' '+h+'">'+svg+'<path stroke="#697686" stroke-dasharray="3 4" /></svg><article></article>'
+ $('#plots').append(panel)
+ let pos=here
+ function show(t){
+  pos=Math.max(first,Math.min(n,t))
+  panel.querySelector('path:last-child').setAttribute('d','M'+x(pos)+' 10V174')
+  panel.querySelector('article').innerHTML=unit+' '+pos+'　'+rows.map(([l,c,a])=>'<span style="color:'+c+'">● '+l+' '+fmt(a[pos-first])+'</span>').join('　')
+ }
+ const graph=panel.querySelector('svg')
+ graph.onpointermove=e=>show(Math.round(first+(e.clientX-graph.getBoundingClientRect().left-53)*(n-first)/(w-68)))
+ graph.onpointerleave=()=>show(here)
+ graph.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(pos+(e.key==='ArrowLeft'?-1:1))}}
+ show(here)
+}
+function render(){
+ const a=sliders.map((s,i)=>{s.previousElementSibling.value=fmt(+s.value)+(defs[i][5]||'');return +s.value})
+ $('#plots').innerHTML=''
+ let stats
+ const blue='#406eaa',green='#127761',red='#ad592d'
+ if(credit){
+  const [g,w,d,c]=a
+  function advantages(n){
+   let delayed=1
+   for(let i=0;i<n;i++)delayed=g*delayed-c
+   const mean=(1+delayed)/3
+   return [.5+w*(delayed-mean),.5+w*(1-mean),-.5-w*mean,delayed]
+  }
+  $('#path').textContent='成功轨迹：绕路 '+d+' 步 → 回到锚点 → 直接成功（+1）。另一条轨迹：锚点 → 失败（0）。只向绕路步骤收费，整条轨迹按成败分组。'
+  stats=['绕路优势','直接成功优势','失败优势','绕路回报'].map((s,i)=>[s,fmt(advantages(d)[i])])
+  plot('合成优势随绕路步数变化（无量纲）','步数',20,d,[['绕路',blue,n=>advantages(n)[0]],['直接成功',green,n=>advantages(n)[1]],['失败',red,n=>advantages(n)[2]]])
+ }else{
+  const [h,g,o,e,b,p]=a,m=$('select').selectedIndex
+  const ctx=t=>2048+t*(g+o),full=t=>2048*t+(g+o)*t*(t-1)/2,reuse=t=>2048+(t-1)*o
+  const dense=t=>(65536*ctx(t)+206045184)/2**30,moe=t=>58368*ctx(t)/2**30
+  const f=h*g*(m?80:100)/1e6
+  $('#path').textContent=(m?'48 层 DSA → 12 组索引，逐层保留潜向量 → 共享专家 + 16 / 256 路由专家':'16 × [3 层 GDN + 1 层 GQA] → 递归状态 + 卷积缓存 + KV → 稠密 FFN')+'。末次观测也写入时，每条 '+fmt((m?moe:dense)(h))+' GiB。'
+  stats=[['单轨迹生成 Token',fmt(h*g)],['最终上下文 Token',fmt(ctx(h))],['单轨迹等待',fmt(h*e)+' s'],['全组生成 Token',fmt(b*h*g)],['单轨迹生成计算量',f.toFixed(3)+' PFLOP'],['全组生成计算量',(b*f).toFixed(3)+' PFLOP'],['等时分批环境等待',fmt(Math.ceil(b/p)*e*h)+' s'],['并发满载缓存',fmt(Math.min(b,p)*(m?moe:dense)(h))+' GiB']]
+  $('#bars').innerHTML='<h4>累计 Prefill Token 处理量</h4>'+[['无前缀缓存复用',full(h),blue],['理想前缀缓存复用',reuse(h),green]].map(([l,v,c])=>l+'　'+fmt(v)+'<div class="track"><div style="width:'+100*v/full(h)+'%;background:'+c+'"></div></div>').join('')+'处理量之比 '+(full(h)/reuse(h)).toFixed(2)+' 倍。<small>不代表推理加速比。圆点标记当前轮数，悬停或用左右键查值。</small>'
+  plot('累计 Prefill（千 Token）','轮数',64,h,[['全量',blue,t=>full(t)/1000],['复用',green,t=>reuse(t)/1000]])
+  plot('单序列逻辑缓存（GiB，含末次观测）','轮数',64,h,[['Dense',blue,dense],['MoE',green,moe]])
+ }
+ $('#stats').innerHTML=stats.map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
+}
+$('#controls').oninput=render
+$('button').onclick=()=>{sliders.forEach((s,i)=>s.value=defs[i][4]);if($('select'))$('select').selectedIndex=0;render()}
+new ResizeObserver(()=>{if(frameElement)frameElement.style.height=Math.ceil($('main').getBoundingClientRect().height+3)+'px'}).observe($('main'))
+let width
+window.onresize=()=>{if(width!==innerWidth){width=innerWidth;render()}}
+render()
+</script></html>

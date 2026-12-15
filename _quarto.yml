@@ -90,7 +90,7 @@ website:
           - 00-Overview/05-Models/section.qmd
       - section: "第一篇 大模型基础"
         contents:
-          - section: "第02章 大模型算法架构"
+          - section: "第01章 大模型算法架构"
             contents:
               - 01-Foundations/01-Models/01-Transformer/section.qmd
               - 01-Foundations/01-Models/02-Token&Embedding/section.qmd
@@ -103,7 +103,7 @@ website:
               - 01-Foundations/01-Models/09-Multimodal/section.qmd
               - 01-Foundations/01-Models/10-Predictive/section.qmd
               - 01-Foundations/01-Models/11-WorldModels/section.qmd
-          - section: "第03章 后训练与微调算法"
+          - section: "第02章 后训练与微调算法"
             contents:
               - 01-Foundations/02-PostTraining/01-PostTrainingFlow/section.qmd
               - 01-Foundations/02-PostTraining/02-InstructionTuning/section.qmd
@@ -115,14 +115,14 @@ website:
               - 01-Foundations/02-PostTraining/08-AgenticRL/section.qmd
               - 01-Foundations/02-PostTraining/09-Distillation/section.qmd
               - 01-Foundations/02-PostTraining/10-ContinualLearning/section.qmd
-          - section: "第04章 大模型应用与 Agent"
+          - section: "第03章 大模型应用与 Agent"
             contents:
               - 01-Foundations/03-Agents/01-AgentWorkload/section.qmd
               - 01-Foundations/03-Agents/02-ContextEngineering/section.qmd
               - 01-Foundations/03-Agents/03-AgentApplications/section.qmd
               - 01-Foundations/03-Agents/04-MultiAgent/section.qmd
               - 01-Foundations/03-Agents/05-RSI/section.qmd
-          - section: "第05章 数据工程与模型评估"
+          - section: "第04章 数据工程与模型评估"
             contents:
               - 01-Foundations/04-Data/01-DataPipeline/section.qmd
               - 01-Foundations/04-Data/02-DataMix/section.qmd
@@ -131,7 +131,7 @@ website:
               - 01-Foundations/04-Data/05-ModelEval/section.qmd
       - section: "第二篇 大模型计算硬件"
         contents:
-          - section: "第06章 AI 芯片与计算架构"
+          - section: "第05章 AI 芯片与计算架构"
             contents:
               - 02-Hardware/06-Chips/01-ChipWorkloads/section.qmd
               - 02-Hardware/06-Chips/02-NumericFormats/section.qmd
@@ -143,7 +143,7 @@ website:
               - 02-Hardware/06-Chips/08-DigitalCIM/section.qmd
               - 02-Hardware/06-Chips/09-LLMCIM/section.qmd
               - 02-Hardware/06-Chips/10-Chiplets/section.qmd
-          - section: "第07章 AI 互联与网络"
+          - section: "第06章 AI 互联与网络"
             contents:
               - section: "公共互联基础"
                 contents:
@@ -166,7 +166,7 @@ website:
                 contents:
                   - 02-Hardware/07-Networks/12-Optics/section.qmd
                   - 02-Hardware/07-Networks/13-NetworkPerformance/section.qmd
-          - section: "第08章 AI 存储系统"
+          - section: "第07章 AI 存储系统"
             contents:
               - 02-Hardware/08-Storage/01-StorageModel/section.qmd
               - 02-Hardware/08-Storage/02-VolatileMemory/section.qmd
@@ -178,7 +178,7 @@ website:
               - 02-Hardware/08-Storage/08-KVStorage/section.qmd
               - 02-Hardware/08-Storage/09-AgentState/section.qmd
               - 02-Hardware/08-Storage/10-StoragePerformance/section.qmd
-          - section: "第09章 AI 集群与超节点"
+          - section: "第08章 AI 集群与超节点"
             contents:
               - 02-Hardware/09-Clusters/01-AIFactory/section.qmd
               - 02-Hardware/09-Clusters/02-Supernodes/section.qmd
@@ -191,7 +191,7 @@ website:
               - 02-Hardware/09-Clusters/09-ModelBenchmarks/section.qmd
       - section: "第三篇 大模型系统软件"
         contents:
-          - section: "第10章 AI 编译器与运行时"
+          - section: "第09章 AI 编译器与运行时"
             contents:
               - section: "编译基础"
                 contents:
@@ -211,7 +211,7 @@ website:
               - section: "设备执行"
                 contents:
                   - 03-Software/10-Compilers/10-DeviceRuntime/section.qmd
-          - section: "第11章 集合通信与通算协同"
+          - section: "第10章 集合通信与通算协同"
             contents:
               - section: "通信基础"
                 contents:
@@ -227,7 +227,7 @@ website:
                 contents:
                   - 03-Software/11-Collectives/07-ComputeOverlap/section.qmd
                   - 03-Software/11-Collectives/08-CommPerformance/section.qmd
-          - section: "第12章 预训练"
+          - section: "第11章 预训练"
             contents:
               - 03-Software/12-PreTraining/01-TrainingFlow/section.qmd
               - section: "分布式并行"
@@ -247,7 +247,7 @@ website:
                 contents:
                   - 03-Software/12-PreTraining/11-TrainingControl/section.qmd
                   - 03-Software/12-PreTraining/12-TrainingCases/section.qmd
-          - section: "第13章 大模型后训练系统"
+          - section: "第12章 大模型后训练系统"
             contents:
               - section: "后训练基础"
                 contents:
@@ -266,7 +266,7 @@ website:
                 contents:
                   - 03-Software/13-RLSystems/08-DistillationSystems/section.qmd
                   - 03-Software/13-RLSystems/09-PhysicalAI/section.qmd
-          - section: "第14章 大模型推理引擎"
+          - section: "第13章 大模型推理引擎"
             contents:
               - section: "推理基础与架构"
                 contents:
@@ -291,7 +291,7 @@ website:
               - section: "并行推理"
                 contents:
                   - 03-Software/14-Inference/13-ParallelInference/section.qmd
-          - section: "第15章 分布式推理与 Agentic Infra"
+          - section: "第14章 分布式推理与 Agentic Infra"
             contents:
               - section: "分布式推理"
                 contents:

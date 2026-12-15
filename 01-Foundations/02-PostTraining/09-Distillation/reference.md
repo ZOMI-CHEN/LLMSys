@@ -106,7 +106,7 @@
 
 ### 大模型知识蒸馏的技术演进
 
-![分布、行为、轨迹、多教师融合与自蒸馏](images/ScreenShot_2026-12-06_001026_513@2x.png)
+![分布、行为、轨迹、多教师融合与自蒸馏](images/evolution.png)
 
 这是建议采用的教学逻辑，不代表后出现的蒸馏方式一定能够替代前面的方式。
 
@@ -158,7 +158,7 @@ Anthropic+2
 
 ### 白盒蒸馏与黑盒蒸馏
 
-![白盒概率分布监督和黑盒输出序列监督](images/ScreenShot_2026-12-06_001108_399@2x.png)
+![白盒概率分布监督和黑盒输出序列监督](images/signals.png)
 
 黑盒蒸馏不要求获得教师模型的内部参数；白盒蒸馏通常能够提供更丰富的学习信号。
 
@@ -213,7 +213,7 @@ Anthropic+2
 
 这里需要重点解释 Forward KL 和 Reverse KL 的区别。
 
-![Forward KL 的模式覆盖与 Reverse KL 的模式选择示意](images/ScreenShot_2026-12-06_001125_292@2x.png)
+[Forward KL 的模式覆盖与 Reverse KL 的模式选择示意](images/modes.html)
 
 **Forward KL**
 
@@ -265,7 +265,7 @@ Mode Seeking
 
 #### 基于教师输出的能力迁移流程
 
-![教师输出回答、推理或工具轨迹，验证后供学生训练](images/ScreenShot_2026-12-06_001136_138@2x.png)
+![教师输出回答、推理或工具轨迹，验证后供学生训练](images/pipeline.png)
 
 这里需要明确，黑盒蒸馏并没有创造一种完全不同于 SFT 的优化算子。
 
@@ -307,7 +307,7 @@ Google Research+1
 
 #### Off-Policy 与 On-Policy Distillation
 
-![教师生成的固定轨迹与学生生成前缀上的教师监督](images/ScreenShot_2026-12-06_001148_176@2x.png)
+![教师生成的固定轨迹与学生生成前缀上的教师监督](images/policy.png)
 
 建议围绕以下三个概念展开：Exposure Bias、Distribution Shift、On-Policy Learning。
 
@@ -362,7 +362,7 @@ Google DeepMind+1
 
 #### Multi-Teacher On-Policy Distillation（MOPD）
 
-![数学、代码、Agent 和视觉教师经任务路由监督同一学生](images/ScreenShot_2026-12-06_001201_074@2x.png)
+![数学、代码、Agent 和视觉教师经任务路由监督同一学生](images/routing.png)
 
 一个通用基础模型可以从不同的专业教师中获取能力。
 
@@ -396,7 +396,7 @@ Google DeepMind+1
 
 可以让同一个模型分别扮演 Teacher 和 Student，但给予 Teacher 更多的信息。
 
-![共享基础模型的教师通过额外信息监督学生](images/ScreenShot_2026-12-06_001211_225@2x.png)
+![共享基础模型的教师通过额外信息监督学生](images/self.png)
 
 例如教师能够访问正确答案、参考解法、示范轨迹或环境反馈，而学生只能访问原始问题。
 
@@ -453,7 +453,7 @@ Google DeepMind+1
 
 #### 不同基础模型的知识迁移路径
 
-![MoE、 LLM 、VLM 与 Diffusion 的跨架构迁移路径](images/ScreenShot_2026-12-06_001221_481@2x.png)
+![MoE、 LLM 、VLM 与 Diffusion 的跨架构迁移路径](images/transfer.png)
 
 | 模型类型                 | 蒸馏重点       | 系统收益        |
 | -------------------- | ---------- | ----------- |
@@ -491,7 +491,7 @@ proceedings.neurips.cc+1
 
 #### Diffusion 与 Flow Matching 蒸馏
 
-![将多步教师的生成轨迹或分布迁移到少步学生](images/ScreenShot_2026-12-06_001232_444@2x.png)
+![将多步教师的生成轨迹或分布迁移到少步学生](images/steps.png)
 
 Diffusion 蒸馏与 LLM 蒸馏的共同点是教师指导学生学习，但其优化对象不同。
 
@@ -522,7 +522,7 @@ Diffusion 蒸馏与 LLM 蒸馏的共同点是教师指导学生学习，但其�
 
 #### 三种蒸馏的数据路径
 
-![离线序列、离线 Logit 和在线学生采样的蒸馏路径](images/ScreenShot_2026-12-06_001245_527@2x.png)
+![离线序列、离线 Logit 和在线学生采样的蒸馏路径](images/paths.png)
 
 A. 离线序列蒸馏
 
@@ -574,7 +574,7 @@ Policy Update
 
 #### 蒸馏数据存储成本计算器
 
-![完整 Logits、Top-K Logits 和序列 Token ID 的存储成本](images/ScreenShot_2026-12-06_001257_563@2x.png)
+[完整 Logits、Top-K Logits 和序列 Token ID 的存储成本](images/cache.html)
 
 假设 Logit 为 2 Bytes、Token ID 为 4 Bytes，采用十进制存储单位，不包含索引、元数据、额外归一化信息和文件格式开销。
 
@@ -693,3 +693,10 @@ RL 的信号主要来自任务回报，KD 的信号主要来自教师行为或�
 - **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「On-Policy Self-Distillation（OPSD）」中的图源或展示入口。
 
 - **原文图标链接** [站点图标：https://proceedings.neurips.cc](<https://www.google.com/s2/favicons?domain=https://proceedings.neurips.cc&sz=32>) — 原文「Cross-Tokenizer Distillation」中的图源或展示入口。
+
+## 配图来源与复算
+
+- Agarwal 等，[On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes](https://arxiv.org/html/2306.13649v3#S1.F1)，图 1，gkd.svg。保留三任务面板与图例。
+- Hübotter 等，[Reinforcement Learning via Self-Distillation](https://arxiv.org/html/2601.20802v2)，原图 1、2、5、9 依次为 accuracy.svg、feedback.png、timing.svg、credit.png。分别比较生成预算、反馈内容、单步计时与候选词信用分配。
+- 上述两篇均按 arXiv 标示的 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用原图，未裁切或改动。其余机制图由本节例图重绘，仿真为教学算例。
+- 本节目录下使用 Python 3 和 PyTorch 2.8 执行 python3 images/check_kd.py，直接读取正文函数，检查监督移位、梯度、空掩码和默认算例。

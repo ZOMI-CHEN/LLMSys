@@ -103,7 +103,7 @@
 
 图 3.8-1：从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系。
 
-![从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系](images/ScreenShot_2026-12-06_000609_616@2x.png)
+![从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系](images/learning.png)
 
 这里有一个必须讲清楚的区别：
 
@@ -119,7 +119,7 @@
 
 图 3.8-2：单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别。
 
-![单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别](images/ScreenShot_2026-12-06_000644_098@2x.png)
+![单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别](images/interaction.png)
 
 ## 各小节详细写作安排
 
@@ -167,7 +167,7 @@
 
 图 3.8-3：Policy、Harness 与 Environment 的逻辑关系。
 
-![Policy、Harness 与 Environment 的逻辑关系](images/ScreenShot_2026-12-06_000659_357@2x.png)
+![Policy、Harness 与 Environment 的逻辑关系](images/harness.png)
 
 这里需要让读者理解，Agent 的能力不完全等于模型参数中学到的能力。Harness 提供的工具、记忆、上下文组织和执行控制，也会改变策略能够获得的观测以及可执行的动作。
 
@@ -189,7 +189,7 @@
 
 图 3.8-4：Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作。
 
-![Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作](images/ScreenShot_2026-12-06_000709_687@2x.png)
+![Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作](images/trajectory.png)
 
 对于一条完整的轨迹：
 
@@ -257,7 +257,7 @@ Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把
 
 图 3.8-5：稀疏终局奖励与长程信用分配问题。
 
-![稀疏终局奖励与长程信用分配问题](images/ScreenShot_2026-12-06_000724_290@2x.png)
+![稀疏终局奖励与长程信用分配问题](images/credit.png)
 
 #### 需要讲解的四种奖励与信用分配机制
 
@@ -328,7 +328,7 @@ arXiv+2
 
 图 3.8-6：不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage。
 
-![不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage](images/ScreenShot_2026-12-06_000737_309@2x.png)
+![不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage](images/advantages.png)
 
 需要讲清楚两个容易混淆的问题：
 
@@ -397,7 +397,7 @@ arXiv+1
 
 图 3.8-7：环境扩展与自演进学习闭环。
 
-![环境扩展与自演进学习闭环](images/ScreenShot_2026-12-06_000749_621@2x.png)
+![环境扩展与自演进学习闭环](images/curriculum.png)
 
 #### 建议覆盖的四类技术
 
@@ -531,7 +531,7 @@ arXiv+1
 
 图 3.8-8：轨迹长尾、同步等待与异步训练的关系。非实测性能数据。
 
-![轨迹长尾、同步等待与异步训练的关系。非实测性能数据](images/ScreenShot_2026-12-06_000804_741@2x.png)
+![轨迹长尾、同步等待与异步训练的关系。非实测性能数据](images/async.png)
 
 但异步执行又会产生新的算法问题，即 Policy Staleness。
 
@@ -559,7 +559,7 @@ arXiv+1
 
 ### Agentic RL 长轨迹成本仿真
 
-![20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](images/ScreenShot_2026-12-06_000815_834@2x.png)
+[20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](images/agent.html#cost)
 
 理论累计 Prefill Token 处理量差异：15.48 倍。不等价于实际推理加速比。
 
@@ -628,3 +628,13 @@ arXiv+1
 - **编写说明** [选材与写作说明](#目录大纲) — 现有参考资料不需要全部推翻，但需要按新结构重新组织。 P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主要作为补充阅读。
 
 - **核对说明** [资料核对与适用边界](#目录大纲) — 特别是 2026 年的新研究，建议在正式生成 reference.md 时进一步核实论文版本、实验条件与技术细节，不宜仅依据摘要将其确定为教材的核心算法。
+
+## 正文配图与复算入口
+
+八张机制图保留同名 draw.io 源稿，图注与图号由书页生成。[局部信用实验](images/agent.html#credit) 与 [长轨迹成本实验](images/agent.html#cost) 由 [Python 算例](images/verify_agent.py) 独立复算。生成计算采用整数规模近似，完整权重和缓存按 model-spec.md V1.2 计算。
+
+以下原图仅作本节教学分析与评论引文，未裁剪或改编，版权归相应权利人。未取得单独的再授权。
+
+- Feng 等，GiGPO v3 图 3，[原图](https://arxiv.org/html/2505.10978v3/anchor_state.png)，对应 paper-anchor_state.png。
+- Wang 等，RAGEN v2 图 2，[原图](https://arxiv.org/html/2504.20073v2/starpo.png)，对应 paper-starpo.png。表 1、表 2 数据按环境转录。
+- Xia 等，Agent0 v2 图 2，[原图](https://arxiv.org/html/2511.16043v2/method.png)，对应 paper-method.png。

@@ -97,7 +97,7 @@
 
 图 3.5-1 强化学习基础的知识递进关系
 
-![强化学习基础的知识递进关系](images/ScreenShot_2026-12-05_225652_123@2x.png)
+![强化学习基础的知识递进关系](images/roadmap.png)
 
 ## 各小节详细写作安排
 
@@ -113,7 +113,7 @@
 
 图 3.5-2 监督学习与在线强化学习的学习闭环
 
-![监督学习与在线强化学习的学习闭环](images/ScreenShot_2026-12-05_225720_726@2x.png)
+![监督学习与在线强化学习的学习闭环](images/loops.png)
 
 这里需要建立一个基本认知：强化学习的特殊性不仅在于 Loss 的变化，还在于训练数据的生成分布会随着策略更新而变化。
 
@@ -170,7 +170,7 @@
 
 图 3.5-3 不同基础大模型的决策空间与轨迹建模
 
-![不同基础大模型的决策空间与轨迹建模](images/ScreenShot_2026-12-05_225738_433@2x.png)
+![不同基础大模型的决策空间与轨迹建模](images/trajectories.png)
 
 需要特别说明三个技术边界：
 
@@ -245,7 +245,7 @@ Spinning Up documentation+1
 
 图 3.5-4 即时奖励、终止奖励与 Reward-to-Go（示例中 γ=1）
 
-![即时奖励、终止奖励与 Reward-to-Go（示例中 γ=1）](images/ScreenShot_2026-12-05_225753_599@2x.png)
+![即时奖励、终止奖励与 Reward-to-Go（示例中 γ=1）](images/returns.png)
 
 定义：
 
@@ -292,7 +292,7 @@ Value Function → Bellman Equation → MC / TD → Baseline → Advantage → A
 
 图 3.5-5 假设三个动作等概率采样时的 Value、Q 与 Advantage
 
-![假设三个动作等概率采样时的 Value、Q 与 Advantage](images/ScreenShot_2026-12-05_225805_869@2x.png)
+![假设三个动作等概率采样时的 Value、Q 与 Advantage](images/advantage.png)
 
 这里要让读者理解，奖励高不等于优势一定为正，奖励低也不等于优势一定为负。优势描述的是相对于当前策略预期的表现。
 
@@ -311,7 +311,7 @@ Value Function → Bellman Equation → MC / TD → Baseline → Advantage → A
 
 不需要展开 Q-Learning、DQN 等完整算法，只需要解释 Bellman Equation 对价值估计的基础作用。
 
-![学习式价值基线与采样式基线](images/ScreenShot_2026-12-05_225817_078@2x.png)
+![学习式价值基线与采样式基线](images/baselines.png)
 
 从 REINFORCE 的数学公式出发，说明在适当条件下减去与当前动作无关的 Baseline，不会改变期望策略梯度。
 
@@ -365,7 +365,7 @@ arXiv
 
 #### GAE 数值仿真实验
 
-![五步轨迹的 TD 误差与 GAE 仿真](images/ScreenShot_2026-12-05_225828_878@2x.png)
+[五步轨迹的 TD 误差与 GAE 仿真](images/gae.html)
 
 假设模型生成 5 个 Token，最后获得奖励 1，终止状态价值为 0。
 
@@ -401,7 +401,7 @@ arXiv
 
 图 3.5-6 强化学习中的四种策略角色
 
-![强化学习中的四种策略角色](images/ScreenShot_2026-12-05_225840_005@2x.png)
+![强化学习中的四种策略角色](images/policies.png)
 
 需要强调：
 
@@ -438,7 +438,7 @@ arXiv
 
 #### 长序列概率比累积仿真
 
-![固定单步概率比在长轨迹上的累积](images/ScreenShot_2026-12-05_225852_000@2x.png)
+[固定单步概率比在长轨迹上的累积](images/ratio.html)
 
 这是各步概率比恒定的数学示例，并非真实模型的概率分布。用于解释长轨迹下直接连乘概率比可能产生的数值问题。
 
@@ -534,7 +534,7 @@ Spinning Up documentation+1
 
 #### PPO 正优势与负优势裁剪仿真
 
-![正优势下 PPO 裁剪与未裁剪目标](images/ScreenShot_2026-12-05_225907_236@2x.png)
+[正优势下 PPO 裁剪与未裁剪目标](images/clip.html)
 
 仿真支持正优势 A=+1 和负优势 A=−1 两种条件，截图展示正优势。
 
@@ -544,7 +544,7 @@ Spinning Up documentation+1
 
 图 3.5-7 PPO 端到端强化学习计算流程
 
-![PPO 端到端强化学习计算流程](images/ScreenShot_2026-12-05_225917_050@2x.png)
+![PPO 端到端强化学习计算流程](images/ppo-cycle.png)
 
 建议给出一个简洁的算法伪代码，帮助读者建立完整的执行顺序。
 
@@ -562,7 +562,7 @@ initialize actor_policyinitialize criticfor iteration in range(num_iterations): 
 
 图 3.5-8 典型 RLHF-PPO 的四模型逻辑角色
 
-![典型 RLHF-PPO 的四模型逻辑角色](images/ScreenShot_2026-12-05_225931_421@2x.png)
+![典型 RLHF-PPO 的四模型逻辑角色](images/rlhf-roles.png)
 
 | 模型角色            | 作用           | 参数状态 |
 | --------------- | ------------ | ---- |
@@ -629,7 +629,7 @@ initialize actor_policyinitialize criticfor iteration in range(num_iterations): 
 
 #### 强化学习基础计算量仿真
 
-![Rollout Decode 与 Actor 更新计算量仿真](images/ScreenShot_2026-12-05_225945_829@2x.png)
+[Rollout Decode 与 Actor 更新计算量仿真](images/cost.html)
 
 固定 Prompt 长度为 1,024 Token，调整采样规模和策略更新次数。
 
@@ -773,3 +773,8 @@ Actor Loss
 - **同一资料的原文链接** [Proximal Policy Optimization Algorithms](<https://arxiv.org/abs/1707.06347?utm_source=chatgpt.com>) — 原文对应：PPO 与计算流程；PPO-Penalty、PPO-Clip。
 
 - **编写说明** [选材与写作说明](#目录大纲) — 本节 Reference 不需要追求最新论文数量，应该以经典教材、原始论文、大学课程和工程教程为主。 不需要在 3.5 中单独增加最新技术趋势小节，也不需要在文章结尾集中罗列近几年的强化学习论文。 3.5 只需要把长期有效的强化学习基础讲透。
+
+
+### 配图来源
+
+[智能体与环境](images/agent-env.png) 取自 OpenAI [Part 1: Key Concepts in RL](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html) 的 [交互原图](https://spinningup.openai.com/en/latest/_images/rl_diagram_transparent_bg.png)，© 2018 OpenAI，[MIT 许可](images/spinningup-LICENSE.txt)，保留原图。其余机制图按本节所附图例重绘，裁剪实验对应 Schulman 等人 PPO 论文图 1。

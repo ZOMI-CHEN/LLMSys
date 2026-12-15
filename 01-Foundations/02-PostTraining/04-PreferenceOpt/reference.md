@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 3.4 奖励建模与偏好优化
+# 3.4 RL的奖励与偏好
 
 ## 目录大纲
 
@@ -71,7 +71,7 @@
 
 大模型反馈与奖励机制的技术演进不同路线长期并存，并非后一种奖励机制完全取代前一种；2026—2028 部分为技术趋势判断。
 
-![人类偏好、AI 反馈、可验证奖励和环境反馈的演进](images/ScreenShot_2026-12-05_203319_116@2x.png)
+![人类偏好、AI 反馈、可验证奖励和环境反馈的演进](images/reward-history.png)
 
 我认为下面五个变化应该融入文章正文，而不是单独增加一个技术趋势小节。
 
@@ -89,7 +89,7 @@
 
 早期 Reward Model 通常是 Transformer Backbone 加一个 Scalar Head，对整个答案输出一个分数。
 
-![标量奖励头与带 Rubric 的生成式评审对照](images/ScreenShot_2026-12-05_203358_081@2x.png)
+![标量奖励头与带 Rubric 的生成式评审对照](images/reward-heads.png)
 
 现在已经出现能够生成评价理由、检查条件、分析错误并最终输出判断结果的奖励模型。
 
@@ -193,7 +193,7 @@ Ai2 platform documentation+1
 
 可转换为成对偏好、排序或多维评价标签
 
-![同一 MoE 问题的三条回答及偏好排序](images/ScreenShot_2026-12-05_203458_723@2x.png)
+![同一 MoE 问题的三条回答及偏好排序](images/moe-ranking.png)
 
 #### 核心知识点
 
@@ -248,7 +248,7 @@ Ai2 platform documentation+1
 
 奖励模型的二维分类ORM 与 PRM 描述监督粒度；Scalar 与 Generative 描述奖励的模型表达方式。
 
-![按结果或过程粒度与判别或生成形式划分奖励模型](images/ScreenShot_2026-12-05_203514_171@2x.png)
+![按结果或过程粒度与判别或生成形式划分奖励模型](images/reward-matrix.png)
 
 #### Scalar Reward Model
 
@@ -266,7 +266,7 @@ Ai2 platform documentation+1
 
 示意分数，非实测结果。Outcome Reward 关注最终答案；Process Reward 可以发现中间步骤的质量差异。
 
-![结果奖励只看最终答案与过程奖励标记中间步骤的对照](images/ScreenShot_2026-12-05_203526_308@2x.png)
+![结果奖励只看最终答案与过程奖励标记中间步骤的对照](images/process.png)
 
 数学上分别表示为：
 
@@ -360,7 +360,7 @@ LLM Judge
 
 四类奖励来源可以交叉或组合，不是严格互斥的分类。
 
-![学习、验证、Rubric 和环境奖励及其聚合](images/ScreenShot_2026-12-05_203541_931@2x.png)
+![学习、验证、Rubric 和环境奖励及其聚合](images/reward-sources.png)
 
 #### 可验证奖励 Verifiable Reward
 
@@ -447,7 +447,7 @@ Policy / Reference
 
 **优化后的 Policy Model**
 
-![相同偏好数据下的显式奖励加在线 RL 与直接偏好优化](images/ScreenShot_2026-12-05_203600_146@2x.png)
+![相同偏好数据下的显式奖励加在线 RL 与直接偏好优化](images/preference-paths.png)
 
 两种路径具有相关的优化目标，但数据流和计算流程不同。
 
@@ -597,7 +597,7 @@ arXiv
 
 #### 奖励计算工作负载仿真器
 
-![标量奖励模型与生成式评委的 Token 工作量仿真](images/ScreenShot_2026-12-05_203650_133@2x.png)
+[标量奖励模型与生成式评委的 Token 工作量仿真](images/workload.html)
 
 假设每条候选回答独立评分，忽略额外评价模板 Token、Prefix Cache、批处理及 Padding。Token 数不等同于 FLOPs 或执行时间。
 

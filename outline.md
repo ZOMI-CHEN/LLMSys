@@ -50,13 +50,13 @@
 
 3.3 参数高效微调（全参数微调：Full Fine-Tuning；参数高效微调：PEFT、Adapter；低秩适配：LoRA、QLoRA、DoRA；参数效率与显存开销）
 
-3.4 奖励建模与偏好优化（偏好建模：Bradley–Terry、Reward Model；反馈机制：RLHF、RLAIF、Outcome/Process Reward；直接偏好优化：DPO、IPO、SimPO）
+3.4 RL的奖励与偏好（偏好建模：Bradley–Terry、Reward Model；反馈机制：RLHF、RLAIF、Outcome/Process Reward；直接偏好优化：DPO、IPO、SimPO）
 
 3.5 强化学习基础（决策建模：MDP、Reward、Return；策略学习：Policy Gradient、REINFORCE；价值与优势估计：Value Function、Actor-Critic、GAE；策略更新：PPO、KL Constraint；On-policy 与 Off-policy）
 
 3.6 大模型 RL 算法（可验证奖励：RLVR、Verifier；优势估计：RLOO、GRPO；策略更新与采样优化：DAPO、GSPO、CISPO；Importance Sampling、Token/Sequence-level Optimization）
 
-3.7 RL 稳定性与探索（训练稳定性：Entropy Collapse、Length Bias；奖励失效：Reward Hacking、Reward Sparsity；探索与采样：Entropy Regularization、Dynamic Sampling、Curriculum Learning）
+3.7 RL 训练稳定性（训练稳定性：Entropy Collapse、Length Bias；奖励失效：Reward Hacking、Reward Sparsity；探索与采样：Entropy Regularization、Dynamic Sampling、Curriculum Learning）
 
 3.8 Agentic RL 与长轨迹学习（环境交互：POMDP、Multi-turn Rollout、Environment Reward；长程优化：Hierarchical Credit Assignment、Trajectory Learning；能力扩展：Self-Play、Environment Scaling）
 

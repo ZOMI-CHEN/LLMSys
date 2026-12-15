@@ -8,7 +8,7 @@
 
 **贯穿模型写作切入点**　采用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 两类模型，以大模型系统知识问答与显存计算工具调用为统一案例。 从普通指令学习扩展至多轮对话、推理过程及 Agent 交互轨迹，持续追踪输入序列、监督目标、Loss Mask、有效监督 Token 与训练计算量。 所有仿真参数均明确标记为教学假设，不作为真实模型训练数据或实测性能指标。
 
-**状态**　知识结构与技术方向已确认。REFERENCE 资料与阅读定位待作者确认。
+**状态**　PLAN 与 Reference 已确认，已进入正式正文。
 
 **章节定位**　监督微调是现代大模型后训练的重要训练环节，通过目标示范与监督信号塑造模型行为、激发基础能力、迁移知识技能，并为推理学习和智能体学习提供初始策略。随着基础模型能力增强，监督微调逐渐从传统指令遵循扩展到推理过程、结构化动作和复杂交互轨迹学习，并与强化学习、知识蒸馏构成多阶段后训练流程。
 
@@ -104,7 +104,7 @@
 
 ### 图 1：SFT 在现代大模型后训练中的位置
 
-![SFT 在现代大模型后训练中的位置](images/ScreenShot_2026-12-05_195952_536@2x.png)
+![SFT 在现代大模型后训练中的位置](images/post-training-sft.png)
 
 典型多阶段后训练流程示意，并非所有模型必须遵循的固定顺序。
 
@@ -143,7 +143,7 @@
 
 #### 图 2：预训练与监督微调的目标差异
 
-![预训练与监督微调的目标差异](images/ScreenShot_2026-12-05_200046_911@2x.png)
+![预训练与监督微调的目标差异](images/pretrain-sft-objectives.png)
 
 SFT 的条件输入与目标输出可以采用不同监督权重；此处以回答监督为例。
 
@@ -207,7 +207,7 @@ Assistant:
 
 #### 图 3：从指令数据到训练序列
 
-![从指令数据到训练序列](images/ScreenShot_2026-12-05_200113_007@2x.png)
+![从指令数据到训练序列](images/chat-template-pipeline.png)
 
 这一节需要以实际训练框架为参考，说明 Chat Template 如何影响训练结果，以及训练和推理阶段格式不一致为什么可能导致模型行为异常。
 
@@ -232,7 +232,7 @@ Assistant:
 
 #### 图 4：不同监督方式下的 Loss Masking
 
-![不同监督方式下的 Loss Masking](images/ScreenShot_2026-12-05_200127_406@2x.png)
+![不同监督方式下的 Loss Masking](images/sft-loss-masking.png)
 
 直接监督 Token
 
@@ -262,15 +262,11 @@ Dynamic Fine-Tuning：
 
 DFT 是值得纳入教材的近期算法，因为它真正修改了监督学习的优化机制，而不只是改变数据组织形式。Hugging Face TRL 目前也已经提供 DFT 作为可选损失函数。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
-arXiv+1
+[SFT 与 DFT 梯度交互实验](images/sft-lab.html?mode=gradient)。
 
 2026 年进一步出现了 Compatibility-Aware Dynamic Fine-Tuning，讨论训练示范与模型当前策略之间的兼容性问题，可以作为 DFT 的延伸阅读。
 
-[image](https://www.google.com/s2/favicons?domain=https://arxiv.org\&sz=32)
-
-arXiv
+[Compatibility-Aware DFT 原文 §3](https://arxiv.org/html/2606.11206#S3)。
 
 ### 推理与智能体监督学习
 
@@ -280,7 +276,7 @@ arXiv
 
 #### 图 6：SFT 学习对象的演进
 
-![SFT 学习对象的演进](images/ScreenShot_2026-12-05_200153_342@2x.png)
+![SFT 学习对象的演进](images/sft-supervision-evolution.png)
 
 输入上下文
 
@@ -308,7 +304,7 @@ arXiv
 
 #### 图 7：生成、验证与监督学习闭环
 
-![生成、验证与监督学习闭环](images/ScreenShot_2026-12-05_200208_860@2x.png)
+![生成、验证与监督学习闭环](images/rejection-sampling-loop.png)
 
 重点区分 RFT 与 RL：
 
@@ -342,7 +338,7 @@ RFT 可以与 RL 交替执行，两者不是相互排斥的训练方法。
 
 #### 图 8：Agent 交互轨迹的监督机制
 
-![Agent 交互轨迹的监督机制](images/ScreenShot_2026-12-05_200221_845@2x.png)
+![Agent 交互轨迹的监督机制](images/agent-trajectory-sft.png)
 
 未来 Agent SFT 的重点可能进一步转向长程任务、真实环境轨迹、失败恢复和多 Agent 协作。这些趋势自然融入正文即可。
 
@@ -581,8 +577,6 @@ BF16 模型权重存储
 
 - **开源源码** [Hugging Face TRL v0.24.0，sft_trainer.py](<https://github.com/huggingface/trl/blob/v0.24.0/trl/trainer/sft_trainer.py#L133-L190>) — 静态追踪 `DataCollatorForLanguageModeling` 中的 `completion_mask`、`assistant_masks` 与 `labels`，核对 `-100` 的忽略语义和填充位置。
 
-- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「图 5：SFT 与 DFT 梯度特性对比」中的图源或展示入口。
-
 - **同一资料的原文链接** [FLAN](<https://arxiv.org/abs/2109.01652?utm_source=chatgpt.com>) — 原文对应：2021；Instruction Tuning；P1。
 
 - **同一资料的原文链接** [arxiv.org/abs/2109.01652](<https://arxiv.org/abs/2109.01652>) — 对应原文「写作与资料说明」中的相关机制或论述。
@@ -612,3 +606,12 @@ BF16 模型权重存储
 - **核对说明** [资料核对与适用边界](#目录大纲) — Reference 阶段建议优先选择经典论文、官方模型技术报告和训练框架实现，而不是大量第三方解读文章。 后续 Reference 阶段还需要进一步检索 2026 年的 Agent Trajectory SFT 和最新开源模型技术报告，确认具体的训练流程、数据规模及训练目标。当前 PLAN 不对尚未充分核实的最新模型训练配方作具体假设。 Reference 阶段补充检索最新 Agent Trajectory SFT、推理监督学习及开源模型后训练技术报告，优先选择具有公开训练配方和可验证实验结果的资料。
 
 - **编写说明** [选材与写作说明](#目录大纲) — 这里的 DeepSeek-R1 作为后训练学习范式的经典研究案例，而不是替代全书统一的贯穿模型。 InstructGPT：监督微调在后训练流程中的定位。 Compatibility-Aware Dynamic Fine-Tuning：监督数据与模型兼容性。
+
+
+## 正文图源与工程校验
+
+- 七张机制图保持确认稿对应截图的原始结构，依次为 [SFT 阶段](images/post-training-sft.drawio)、[预训练与 SFT 目标](images/pretrain-sft-objectives.drawio)、[对话序列化](images/chat-template-pipeline.drawio)、[Loss Masking](images/sft-loss-masking.drawio)、[监督对象](images/sft-supervision-evolution.drawio)、[RFT 回路](images/rejection-sampling-loop.drawio)与 [Agent 轨迹](images/agent-trajectory-sft.drawio)。同名 PNG 从 draw.io 源图导出。
+- [DeepSeek-R1 训练阶段原图](images/deepseek-r1-training-figure-2.png)为 Guo 等，Nature 645（2025），Figure 2，保持出版方原图。读图时从 Dev1、Dev2 追到 Dev3。授权为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，来源为 [出版方图版](https://www.nature.com/articles/s41586-025-09422-z/figures/2)。
+- [Kimi K2 §3.1.1 与 Figure 8](https://arxiv.org/html/2507.20534)提供任务生成、工具定义、真实执行与轨迹筛选的工程实例。[ProCUA-SFT](https://arxiv.org/abs/2606.17321)可对照多应用桌面环境、前置条件验证与步级监督构造。
+- [交互梯度曲线](images/sft-lab.html?mode=gradient)取同一目标 logit 的 $1-p$ 与 $p(1-p)$，辅以固定权重曲线。[训练负载实验](images/sft-lab.html)先保留已确认的 50B/40B 教学基线，再调用 V1.2 配置和共享估算器分解算子开销。Top-8 与 Top-32 是控制变量实验。
+- 在本节目录运行 `python3 images/build-sft-lab.py` 重新生成交互数据并复算三种场景。在相同目录运行 `python3 images/verify-sft-loss.py` 检查 causal shift、有效位置及 DFT 的 stop-gradient 有限差分。两个脚本使用 Python 标准库。
