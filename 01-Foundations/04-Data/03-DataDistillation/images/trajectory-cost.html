@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合格轨迹的 GPU 成本</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:16px/1.5 system-ui;color:#183647}
+h3{margin:0}output{display:block;color:#155b53;font-weight:600}
+svg{width:100%;display:block;margin-top:14px}
+</style>
+<main>
+<h3>每条合格轨迹花多少 GPU 时间？</h3>
+<div id="controls"></div>
+<output aria-live="polite"></output>
+<svg viewBox="0 0 680 255" role="img" aria-label="通过率与每条合格轨迹 GPU 秒数，双对数坐标"></svg>
+</main>
+<script>
+const settings = [
+  ["通过率",1,100,20,"%"],
+  ["每轮视角",1,8,4," 个"],
+  ["交互轮数",1,16,5," 轮"],
+  ["教师规模（假设）",0,2,1,""]
+];
+const teachers = ["8B","32B","72B"];
+const controls = settings.map(([name,min,max,value,unit])=>{
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  const reading = document.createElement("b");
+  Object.assign(input,{type:"range",min,max,value});
+  input.setAttribute("aria-label",name);
+  label.append(name,reading,input);
+  document.querySelector("#controls").append(label);
+  input.oninput = draw;
+  return ()=>{
+    const n = input.valueAsNumber;
+    reading.textContent = unit ? n+unit : teachers[n];
+    input.setAttribute("aria-valuetext",reading.textContent);
+    return n;
+  };
+});
+function draw(){
+  const [rate,views,rounds,teacher] = controls.map(read=>read());
+  const model = [.5,1,2][teacher];
+  const attempt = rounds*(model+.25*views);
+  const valid = attempt*100/rate;
+  document.querySelector("output").textContent =
+    '每轮生成 '+model+' GPU·s　每次尝试 '+attempt+' GPU·s　每条合格 '+valid.toFixed(2)+' GPU·s　万条约 '+Math.round(valid*10000/3600).toLocaleString()+' GPU·h';
+  const x = p=>80+280*Math.log10(p);
+  const y = cost=>204-40*Math.log10(cost/.5);
+  let plot = '<text x="80" y="18">GPU·s / 条</text><text x="350" y="251" text-anchor="middle">通过率（%）</text>';
+  for(const n of [1,10,100,1000,10000]){
+    plot += '<path stroke="#d8e4e2" d="M80 '+y(n)+'H640"/><text x="69" y="'+(y(n)+5)+'" text-anchor="end">'+n+'</text>';
+  }
+  for(const p of [1,2,5,10,20,50,100]){
+    plot += '<text x="'+x(p)+'" y="226" text-anchor="middle">'+p+'</text>';
+  }
+  plot += '<path d="M80 '+y(attempt*100)+'L640 '+y(attempt)+'" stroke="#11776d" stroke-width="3"/>';
+  plot += '<path d="M'+x(rate)+' 204V'+y(valid)+'" stroke="#b75d22" stroke-dasharray="4 4"/>';
+  document.querySelector("svg").innerHTML = plot+'<circle cx="'+x(rate)+'" cy="'+y(valid)+'" r="6" fill="#b75d22"/>';
+}
+draw();
+const main = document.querySelector("main");
+new ResizeObserver(()=>{
+  if(window.frameElement) window.frameElement.style.height = main.offsetHeight+4+"px";
+}).observe(main);
+</script>
+</html>
