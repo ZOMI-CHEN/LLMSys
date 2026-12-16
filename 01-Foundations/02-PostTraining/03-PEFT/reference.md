@@ -892,7 +892,7 @@ LoRA 可以减少权重更新和同步的数据量，但不一定能够显著降
 
 建议配图：共享基座与模块化能力增量的训练和部署体系。各阶段是否能共享物理权重取决于运行时和部署拓扑。
 
-![共享基座与领域、Agent、用户 Adapter 的交付架构](images/adapter-serving.svg)
+![共享基座与领域、Agent、用户 Adapter 的交付架构](images/adapter-serving.png)
 
 #### 统一数学认知
 
@@ -955,7 +955,7 @@ GitHub
 - 为什么视频生成模型即使采用 LoRA，仍可能需要大量训练显存？
 - 在什么情况下应该放弃 LoRA，而选择 Full Fine-Tuning？
 
-## 贯穿模型与系统仿真规划
+## 贯穿模型与系统仿真实验
 
 本节采用两个全书主模型和两个辅助架构。
 
@@ -990,8 +990,6 @@ GitHub
 **Diffusion / Flow**
 
 时空 Token、生成网络微调及监督训练与 RL 采样成本分析。
-
-### 必须完成的系统仿真实验
 
 | 编号     | 仿真内容                    | 主要变量                  | 输出指标                      |
 | ------ | ----------------------- | --------------------- | ------------------------- |
@@ -1094,7 +1092,7 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 
 ## REFERENCE 资料与阅读定位
 
-[目标矩阵对照原图](images/lora-without-regret-fig4.svg) 对应 [LoRA Without Regret 图 4](https://thinkingmachines.ai/blog/lora/#layers-where-lora-is-applied)。[合成读数实验](images/peft-tiny.py) 使用 PyTorch 2.6.0，运行 `python3 images/peft-tiny.py` 可重绘同名 SVG，附加 `--cuda` 测量设备峰值分配。六个交互页面覆盖 SIM-01 至 SIM-09，运行 `node images/check-peft.mjs` 复算关键工作点。
+[目标矩阵对照原图](images/lora-without-regret-fig4.png) 对应 [LoRA Without Regret 图 4](https://thinkingmachines.ai/blog/lora/#layers-where-lora-is-applied)。[合成读数实验](images/peft-tiny.py) 使用 PyTorch 2.6.0，运行 `python3 images/peft-tiny.py` 可重绘同名 SVG，附加 `--cuda` 测量设备峰值分配。六个交互页面覆盖 SIM-01 至 SIM-09，运行 `node images/check-peft.mjs` 复算关键工作点。
 
 - **原始论文** [Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](<https://arxiv.org/abs/2012.13255?utm_source=chatgpt.com>) — 原文对应：内在学习维度。
 

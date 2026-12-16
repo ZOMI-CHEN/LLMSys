@@ -10,7 +10,7 @@ By: 潘江, ZOMI
 
 如果十位评审中有八位选择后一份回答，这八票怎样变成模型参数的一次更新？我们先用这道题训练一个能给新答案打分的模型，再用同一份记录直接调整生成策略。两条路径都要面对同一个问题。模型越来越擅长拿高分时，工程师收到的答案是否也越来越可靠？
 
-## 从监督学习到偏好学习
+## 从监督学习到偏好学习的答案与判断
 
 固定同一个 Prompt $x$，要求「解释 MoE 为什么能降低每个 Token 的计算量，并指出存储和通信代价」。假设我们已经有一条完整回答 A，另有一条只解释了计算量的回答 B。
 
@@ -32,8 +32,6 @@ By: 潘江, ZOMI
 ![同一 MoE 问题的候选回答与排序](images/moe-ranking.png){#fig-pref-ranking}
 
 训练记录至少保存 `prompt`、`candidates`、`ranking=[A,B,C]` 和 `criteria`。把提示改成「用一句话定义稀疏激活」，B 可能排在 A 前面。若丢掉提示，同一对回答会留下看似冲突的标签。
-
-### 谁提供答案，谁提供判断
 
 同一个问题可以留下多种记录。示范 $(x,y^*)$ 给出目标文本，排序 $(x,y_1,\ldots,y_K,\rho)$ 保留相对次序。若评审只看到 B，能留下的是单条标签 $(x,B,r)$，例如「未满足要求」。再加上评语 $c$ 「缺少跨设备分发的开销」，下一轮改写就有了具体方向。
 
@@ -397,14 +395,14 @@ def pair_loss(policy_logp, reference_logp, beta=0.2):
 
 [原论文图 2 左图](https://openreview.net/attachment?id=53HUHMvQLQ&name=pdf#page=6)（@fig-dpo-frontier）比较情感控制任务的期望奖励和相对参考策略的 KL。先固定横轴上相近的 KL，再看各方法纵轴上的奖励。例如横轴 KL 接近 5 时，黄色 DPO 点接近 1.0，红色 PPO 点约为 0.7。这个比较限于图中的 IMDb 任务。
 
-![Rafailov 等 [[11]](#ref-11) 图 2 左，IMDb 情感控制的奖励与 KL。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-frontier.svg){#fig-dpo-frontier width=75%}
+![Rafailov 等 [[11]](#ref-11) 图 2 左，IMDb 情感控制的奖励与 KL。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-frontier.png){#fig-dpo-frontier width=75%}
 
 ::: {.callout-note collapse="true"}
 ### 延伸阅读：摘要胜率与采样温度
 
 @fig-pref-tldr 改变生成摘要时的采样温度，纵轴是相对基准的胜率。比较不同方法时要先选定同一温度。这里的横轴不能用来估计策略偏离参考分布多少。
 
-![Rafailov 等 [[11]](#ref-11) 图 2 右，摘要任务。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-tldr.svg){#fig-pref-tldr}
+![Rafailov 等 [[11]](#ref-11) 图 2 右，摘要任务。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-tldr.png){#fig-pref-tldr}
 :::
 
 ### IPO、KTO、SimPO 与反馈更新频率

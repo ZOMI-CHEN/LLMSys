@@ -110,7 +110,7 @@ Chat Template [[1]](#ref-1) 把角色、参数和回合结束标记排成模型�
 
 沿 @fig-mask-boundaries 从左向右读。第一次生成前只有系统消息、用户问题和助手头。助手发出调用并生成 EOT 后，服务端执行工具，把带有同一调用 ID 的返回值和新的助手头拼入前缀。第二次生成才能使用这次计算结果。
 
-![同一条工具对话的两次生成、因果上下文与监督标签](images/mask-boundaries.svg){#fig-mask-boundaries}
+![同一条工具对话的两次生成、因果上下文与监督标签](images/mask-boundaries.png){#fig-mask-boundaries}
 
 ## 监督信号与损失优化
 
@@ -340,7 +340,7 @@ Kimi K2 的[原报告 Figure 8](https://arxiv.org/html/2507.20534#S3.F8) [[5]](#
 
 图 (b) 让用户、Agent 和工具环境交互，再依据评分细则筛选整条轨迹。对照 @fig-kimi-tools 的后两行，有状态的模拟器能把上一步的操作结果保留到下一步，例如先写入文件，再读取修改后的内容。需要检查程序能否实际运行时，可以在真实沙箱执行并采集反馈。
 
-![Kimi K2 工具数据流程。大规模合成主要使用有状态的工具模拟器，真实沙箱补充需要实际执行反馈的场景。据 Figure 8 整理 [[5]](#ref-5)](images/kimi-tools.svg){#fig-kimi-tools}
+![Kimi K2 工具数据流程。大规模合成主要使用有状态的工具模拟器，真实沙箱补充需要实际执行反馈的场景。据 Figure 8 整理 [[5]](#ref-5)](images/kimi-tools.png){#fig-kimi-tools}
 
 整条轨迹通过验收后，还要逐步选择训练目标。看 @fig-recovery-mask 下行，助手第一次传错类型，看到报错才改用整数。若要训练故障恢复，错误动作要留在历史里，才能解释下一步为什么改参数。此时直接套用 Assistant-only 会连错误动作一起模仿，需要再用动作级标记排除它。
 

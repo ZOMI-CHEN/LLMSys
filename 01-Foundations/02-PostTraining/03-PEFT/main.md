@@ -147,7 +147,7 @@ LLMSys-50B 的 64 层由 48 层 GDN 与 16 层 Gated GQA 构成。GDN 的 $Q,K,V
 
 参数量能否解释质量差异？@fig-peft-tml 横轴为训练步数，纵轴为测试集负对数似然（NLL），越低越好。左图红线的参数略多于黄色虚线，损失却更高。右图也能看到只改 Attention 与只改 MLP 的差距，但左图的参数预算不能套到右图的专家上。
 
-![Thinking Machines Lab《LoRA Without Regret》图 4 [[17]](#ref-17)。Tulu3 指令微调，左为 Llama-3.1-8B（Attention Rank 256 约 0.25B，MLP Rank 128 约 0.24B），右为 Qwen3-30B-A3B-Base。](images/lora-without-regret-fig4.svg){#fig-peft-tml}
+![Thinking Machines Lab《LoRA Without Regret》图 4 [[17]](#ref-17)。Tulu3 指令微调，左为 Llama-3.1-8B（Attention Rank 256 约 0.25B，MLP Rank 128 约 0.24B），右为 Qwen3-30B-A3B-Base。](images/lora-without-regret-fig4.png){#fig-peft-tml}
 
 在这组实验中，联合覆盖的蓝线与只改 MLP 的曲线接近。设备诊断换了数据和架构，需要分别验证两个问题。增加同一矩阵的秩能否降低损失？把同样多的参数移到另一组矩阵又会怎样？
 
@@ -415,7 +415,7 @@ LLMSys-DiT 取 40 层、宽度 $d=6144$，每层四个方阵投影和两个连�
 
 @fig-peft-tiny 每隔 1600 个监督 Token 记录一次测试 NLL。固定 Rank 8 看 Q/V 与全部六个投影，扩大覆盖后损失下降更快。配平到 1536 个参数再看 Q/V 与 MLP，后者在这个数字映射任务上更快适应。模型只在最后一个位置运行输出投影和 MLP，单独训练 MLP 时还能截断此前的反向路径。这两个条件都会影响吞吐。
 
-![合成读数任务的单种子实测。纵轴为对数刻度，蓝线与橙线同秩，蓝线与绿线同参数量。](images/peft-tiny.svg){#fig-peft-tiny}
+![合成读数任务的单种子实测。纵轴为对数刻度，蓝线与橙线同秩，蓝线与绿线同参数量。](images/peft-tiny.png){#fig-peft-tiny}
 
 下表为 Apple Silicon 单线程 CPU、PyTorch 2.6.0、FP32 的一次运行。吞吐排除前 10 步和评测时间。三组均在 CPU 上运行，GPU 峰值显存未测，CUDA 复测时在预热后重置峰值计数，记录训练期间分配的显存峰值。
 
@@ -455,7 +455,7 @@ Model Soup 对兼容检查点求平均，Task Arithmetic 对相同起点的任�
 
 @fig-peft-serving 上排的领域、Agent 和用户 Adapter 独立管理。中间管理器按请求完成 Load、Switch、Merge 或 Route，下方 Training、RL Rollout、Serving 共用基座标识。物理权重能否复用取决于副本与设备布局。请求应关联基座版本、Tokenizer、目标层、Rank、Scaling、量化与 Adapter 版本，否则同名增量可能得到不同预测。端侧设备也可采用这一契约，下载能力增量并保留可切换的策略版本。
 
-![共享基座上的训练、Rollout 与多 Adapter 服务](images/adapter-serving.svg){#fig-peft-serving}
+![共享基座上的训练、Rollout 与多 Adapter 服务](images/adapter-serving.png){#fig-peft-serving}
 
 Punica [[14]](#ref-14) 和 S-LoRA [[15]](#ref-15) 的服务设计把同一基座的请求并入批次，按请求或 token 聚合低秩算子、加载或分页不同 Adapter。适配请求越分散，冷加载、显存缓存、分桶效率和尾延迟越重要。
 
@@ -464,7 +464,7 @@ Punica [[14]](#ref-14) 和 S-LoRA [[15]](#ref-15) 的服务设计把同一基座
 
 若在激活前整个因果前缀走相同基座路径，则可以复用已有基座 KV。Activated LoRA [[16]](#ref-16) 通过调用序列建立这一边界。如 @fig-peft-alora 所示，触发串之前使用基座，匹配触发串后从其起点应用 Adapter。触发串及之后产生的缓存取决于所用增量。复用前缀还要求 token、位置、Mask、基座版本及实现兼容，不能仅凭文本内容相同复用缓存。
 
-![Activated LoRA 的调用边界与可复用基座前缀](images/alora-cache.svg){#fig-peft-alora}
+![Activated LoRA 的调用边界与可复用基座前缀](images/alora-cache.png){#fig-peft-alora}
 
 调用序列若从第 101 个 Token 开始，最多可直接复用此前 100 个 Token 的兼容基座缓存。切回基座时要丢弃从第 101 个 Token 起由增量生成的缓存，并按基座路径重新计算。
 :::

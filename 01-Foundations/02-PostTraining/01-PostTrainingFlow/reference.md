@@ -441,7 +441,7 @@ Rollout 数量
 
 这部分点到为止，具体算法交给 2.9 和 2.10。
 
-## 是否需要做 LLMSys 模型仿真？
+## LLMSys 仿真与后训练 Rollout 计算规模
 
 **我的建议是不需要独立的仿真小节。**
 
@@ -456,8 +456,6 @@ Rollout 数量
 此时直接给出 LLMSys-50B 和 LLMSys-500B-A40 的详细 GPU 时间、显存容量和权重副本分析，会重蹈 2.8 正文过早进入系统成本分析的问题。
 
 建议只保留一个轻量级的计算负载案例。
-
-### 后训练 Rollout 计算规模
 
 教学案例：每轮训练处理 128 个不同 Prompt每个 Prompt 的 Rollout 数量
 
@@ -537,7 +535,7 @@ Rollout 生成 Token 数
 
 围绕这三句话展开，我认为就足够了。
 
-## REFERENCE 资料与阅读定位
+## REFERENCE 资料、正文图源与复算入口
 
 - **原始论文** [Tulu 3: Pushing Frontiers in Open Language Model Post-Training](<https://arxiv.org/abs/2411.15124>) — 读完整 SFT、DPO、RLVR 配方及各阶段输入数据。
 
@@ -568,8 +566,6 @@ Rollout 生成 Token 数
 - **原始论文** [DeepSeek-AI，DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning（2025）](<https://arxiv.org/html/2501.12948>) — §3「DeepSeek-R1」的四阶段流程。比较 Zero 直接 RL 与完整流程中的冷启动、推理 RL、拒绝采样后监督训练和再强化学习。
 
 - **原始论文** [Hinton、Vinyals、Dean，Distilling the Knowledge in a Neural Network（2015）](<https://arxiv.org/pdf/1503.02531#page=2>) — §2 读温度 softmax 和软目标，作为区别示范监督、奖励反馈和教师分布迁移的入门资料。
-
-### 正文图源与复算入口
 
 - [Tülu 3 原图 1](https://arxiv.org/html/2411.15124#S0.F1) 与表 6，比较 8B 模型的 GSM8K 和安全评测。原图按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。
 - [MiMo-V2-Flash 图 3](https://arxiv.org/html/2601.02780v2#S4.F3) 与表 7，核对学生轨迹、Reverse KL、结果奖励和分项变化。

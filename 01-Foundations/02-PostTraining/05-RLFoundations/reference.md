@@ -75,7 +75,7 @@
 - 数学推导较多，正式 Main 需要避免变成传统强化学习教材的公式堆砌。
 - 第五小节的系统计算分析应与 2.6 的算法和资源开销对比保持边界。
 
-## 章节定位与核心目标
+## 章节定位、核心目标与知识主线
 
 **2.5 的核心不是介绍强化学习算法，而是建立面向基础大模型的统一强化学习数学体系，以经典 PPO 串联完整的学习过程，为 2.6 大模型 RL 算法提供理论基础。**
 
@@ -92,8 +92,6 @@
 这五个问题构成本节的完整技术主线。
 
 2.5 不追逐算法数量，而是建立一套在未来数年仍然有效的基础知识体系。
-
-### 知识体系与逻辑主线
 
 图 2.5-1 强化学习基础的知识递进关系
 
@@ -724,9 +722,9 @@ Actor Loss
 
 ## 配图与复算入口
 
-九张决策与训练流程图对应同名 `.drawio` 文件。智能体与环境的交互图使用 [Spinning Up 原图](https://spinningup.openai.com/en/latest/_images/rl_diagram_transparent_bg.png)，保留 [MIT 许可](images/spinningup-LICENSE.txt)。[PPO 原文第 3 页图 1](https://arxiv.org/pdf/1707.06347#page=3) 对应[目标曲线](images/ppo-fig1.png)和[分段导数](images/ppo-slope.svg)。
+九张决策与训练流程图对应同名 `.drawio` 文件。智能体与环境的交互图使用 [Spinning Up 原图](https://spinningup.openai.com/en/latest/_images/rl_diagram_transparent_bg.png)，保留 [MIT 许可](images/spinningup-LICENSE.txt)。[PPO 原文第 3 页图 1](https://arxiv.org/pdf/1707.06347#page=3) 对应[目标曲线](images/ppo-fig1.png)和[分段导数](images/ppo-slope.png)。
 
-[三动作基线实验](images/variance.html)枚举梯度方差，[五步静态图](images/gae-five.svg)与 GAE 实验共用同一组数据，[二元分布实验](images/dist.html)核对双向 KL 和熵。算量实验的完整配置可调 Top-k，21 和 22 分处 Dense 算量两侧。
+[三动作基线实验](images/variance.html)枚举梯度方差，[五步静态图](images/gae-five.png)与 GAE 实验共用同一组数据，[二元分布实验](images/dist.html)核对双向 KL 和熵。算量实验的完整配置可调 Top-k，21 和 22 分处 Dense 算量两侧。
 
 在本节目录执行 `node images/verify.cjs`，核对多步回报混合、基线方差、裁剪梯度、模型配置和算量。执行 `python3 images/ppo_step.py`，独立复现固定抽样下的两轮采样和中间 12 次更新。
 
