@@ -110,7 +110,7 @@ Anthropic 的报告用 $1-\mathrm{Recall@20}$ 评估前 20 个切片的检索失
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#recall" title="检索排序与候选召回" width="100%" height="400" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#recall" title="检索排序与候选召回" width="100%" height="400" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -159,7 +159,7 @@ stateDiagram-v2
 
 ![从查询到原文证据和当轮上下文。示意值取自全章共享报告快照，附录路径和证据 ID 是教学标记。](images/evidence-graph.png){#fig-agent-evidence-graph}
 
-[全章共享报告快照](../01-AgentWorkload/images/report-fixture.json)中的 Orion v2 在第 12 页记录共享专家数为 2。核验表同时保留数值和证据指针 `Orion/v2/p12/shared`。后续版本出现勘误时，可以据该指针回读原文，并找出哪些交付字段需要重核。这里沿用全章任务快照，前面的检索实验使用本节独立的 16 片段语料。
+[全章共享报告快照](../01-AgentWorkload/labs/report-fixture.json)中的 Orion v2 在第 12 页记录共享专家数为 2。核验表同时保留数值和证据指针 `Orion/v2/p12/shared`。后续版本出现勘误时，可以据该指针回读原文，并找出哪些交付字段需要重核。这里沿用全章任务快照，前面的检索实验使用本节独立的 16 片段语料。
 
 ### 多模态知识检索
 
@@ -253,7 +253,7 @@ MemGPT [[11]](#ref-11) 把固定的 Main Context 与外部 Recall Storage、Arch
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#evidence" title="证据完整性与任务正确性" width="100%" height="390" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#evidence" title="证据完整性与任务正确性" width="100%" height="390" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -390,7 +390,7 @@ Graphiti 项目示例 @fig-agent-graphiti 用 MENTIONS 边连接播客记录与�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#memory" title="跨会话记忆与版本更新" width="100%" height="480" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#memory" title="跨会话记忆与版本更新" width="100%" height="480" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -442,7 +442,7 @@ $\Delta L>0$ 时累计量随轮数二次增长。只保留 $W$ 轮、且每轮�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#prefix" title="上下文管理与缓存复用" width="100%" height="535" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#prefix" title="上下文管理与缓存复用" width="100%" height="535" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -479,7 +479,7 @@ $$
 
 索引选取要先对历史位置评分，仓库模型将索引评分与稀疏主计算分列。跨过 Top-$k$ 边界后，稀疏主计算的单 Query 配对数受限，索引评分仍随可见历史变化。GDN 的循环状态与短卷积状态为每序列固定容量，GQA 的 KV 与 MoE 的 MLA 潜状态和索引 Key 随保留的序列增长。DSA 计算只访问选中的位置，当前参考配置仍保存完整历史。命中前缀能降低新算量，保持同一个逻辑工作集时，其驻留状态没有按命中率缩小。以 8,192 token、无前缀命中为例，Dense 和 MoE 分别需要约 794 和 650 TFLOPs 的算子小计，序列状态约为 709 和 456 MiB。将观察范围切至 2Ki 附近，可对照 DSA 的平均选中历史和可见历史如何逐渐分离。
 
-[参考模型分层算例](../01-AgentWorkload/images/chapter-labs.html#structures)默认列出 Prefill 与完整状态容量，展开后可核对 GDN 固定状态、主 KV 与 Index Key。2048 token 附近的 DSA 主 Attention 和索引分项沿用同一套规格数据。
+[参考模型分层算例](../01-AgentWorkload/labs/chapter-labs.html#structures)默认列出 Prefill 与完整状态容量，展开后可核对 GDN 固定状态、主 KV 与 Index Key。2048 token 附近的 DSA 主 Attention 和索引分项沿用同一套规格数据。
 
 上述曲线复用仓库的 `estimate_model_flops.py` 与参考模型的状态容量计算。KV、MLA 潜状态、索引 Key 与短卷积状态按 BF16 计，Dense 的 GDN 循环状态按 FP32 计。模型在相同 $L_t,P_t$ 下比较单序列、末位置输出头的算子小计。Dense 默认的 GDN chunkwise 核、部分逐元素算子、MoE 专家通信和实际内核访存不在小计内，不能用算子小计排序实测速度。系统层按模型调用的用途分别统计计算开销，再加入独立的编码器、索引和其他计算。Dense 的前缀复用假设命中的位置已有对应的 GDN 循环状态与短卷积检查点。只有 KV 命中而没有该检查点时，必须从更早的状态恢复或重算相应前缀。
 
@@ -505,7 +505,7 @@ $$
 
 教学设定中 $C_q=50\text{K}$、$C_d=2\text{M}$、$\Delta C_q=20\text{K}$，单位均设为等效 token。维护为零时，100 次复用能平衡一次整理。加入每任务 5K 维护后，阈值上移到 134 次。热力图使用同一净收益式 $N(\Delta C_q-c_m)-C_d$。每个格子的颜色和正负号由当前维护成本及整理成本实时计算，默认维护成本为 5K。若任务分布快速变化，导致每次节省少于维护投入，就需要减少整理范围或重新估计跨任务复用率。这是等质量假设下的成本比较，前文 Claude 实验的得分和 token 变化保留原报告口径。
 
-**算例 · 数学推导**　[查看记忆维护成本扫描](images/agent-lab.html#amortize)。
+**算例 · 数学推导**　[查看记忆维护成本扫描](labs/agent-lab.html#amortize)。
 
 ### 知识和记忆评测
 
@@ -537,7 +537,7 @@ $$
 :::::: {.callout-note collapse="true"}
 ## 实验资源
 
-[评测脚本](images/agent_experiment.py) · [完整数据](images/experiment-data.json) · [原始综合工作台](images/agent-lab.html#evaluation) · [长历史和缓存工作台](images/agent-lab.html#context)
+[评测脚本](labs/agent_experiment.py) · [完整数据](labs/experiment-data.json) · [原始综合工作台](labs/agent-lab.html#evaluation) · [长历史和缓存工作台](labs/agent-lab.html#context)
 
 ::::::
 

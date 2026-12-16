@@ -1176,7 +1176,7 @@ Flow Matching 函数求值次数
 | `dreamzero-figure4-reference.jpg` | Ye 等，[World Action Models are Zero-shot Policies，图 4](https://arxiv.org/html/2602.15922v1#S2.F4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图内的两个面板及原图注 |
 | `cosmos3-figure1-reference.jpg` | NVIDIA，[Cosmos 3: Omnimodal World Models for Physical AI，图 1](https://arxiv.org/html/2606.02800v4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图及原图注 |
 | `rtc-figure3.png` | Black、Galliker 与 Levine，[Real-Time Execution of Action Chunking Flow Policies，图 3](https://arxiv.org/html/2506.07339v2#S2.F3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
-| `world-lab.html` | `images/world-lab.js` | 从交互仿真共用的函数生成，教学假设 |
+| `world-lab.html` | `labs/world-lab.js` | 从交互仿真共用的函数生成，教学假设 |
 
 Reference 正文链接中的图片已保存到本地学习资料目录，公开书页使用上表的论文图片和重绘图。第三方站点图标仅用于辨认来源。
 
@@ -1210,6 +1210,6 @@ Genie 3、Marble、OpenVLA、ACT、Diffusion Policy、Cosmos Policy 和 GR00T 2 
 交互计算复算（在本节目录运行）
 
 ~~~bash
-node images/structure.js
-node images/world-lab.js --verify
+node labs/structure.js
+node labs/world-lab.js --verify
 ~~~

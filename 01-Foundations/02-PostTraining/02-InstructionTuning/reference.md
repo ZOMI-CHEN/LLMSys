@@ -260,7 +260,7 @@ Dynamic Fine-Tuning：
 
 DFT 是值得纳入教材的近期算法，因为它真正修改了监督学习的优化机制，而不只是改变数据组织形式。Hugging Face TRL 目前也已经提供 DFT 作为可选损失函数。
 
-[局部梯度实验](images/sft-lab.html?mode=gradient)
+[局部梯度实验](labs/sft-lab.html?mode=gradient)
 
 2026 年进一步出现了 Compatibility-Aware Dynamic Fine-Tuning，讨论训练示范与模型当前策略之间的兼容性问题，可以作为 DFT 的延伸阅读。
 
@@ -610,7 +610,7 @@ BF16 模型权重存储
 
 - [FLAN Figure 1](https://arxiv.org/pdf/2109.01652v5#page=1) 对照 [任务簇留出原图](images/flan-figure-1.png)。[DeepSeek-R1 Figure 2](https://www.nature.com/articles/s41586-025-09422-z/figures/2) 对照 [原图](images/deepseek-r1-training-figure-2.png)，Guo 等，Nature 2025，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 - [Kimi K2 Figure 8](https://arxiv.org/html/2507.20534#S3.F8) 区分有状态模拟器与真实执行。[ProCUA-SFT](https://arxiv.org/abs/2606.17321) 区分步级样本、轨迹和环境前置条件。
-- [拒绝采样实验](images/sft-lab.html?mode=sampling) 与 [模型负载实验](images/sft-lab.html) 分别检查首次通过的分布、算子分解和路由数量。各场景的算量是教学估算。
-- 本节目录运行 `python3 images/build-sft-lab.py` 生成模型数据、核对采样预算与三种场景。运行 `python3 images/verify-sft-loss.py` 检查移位、前缀、有效目标、归一化及梯度。两者都只需 Python 标准库。
+- [拒绝采样实验](labs/sft-lab.html?mode=sampling) 与 [模型负载实验](labs/sft-lab.html) 分别检查首次通过的分布、算子分解和路由数量。各场景的算量是教学估算。
+- 本节目录运行 `python3 labs/build-sft-lab.py` 生成模型数据、核对采样预算与三种场景。运行 `python3 labs/verify-sft-loss.py` 检查移位、前缀、有效目标、归一化及梯度。两者都只需 Python 标准库。
 - [TRL v1.5.1 SFT Trainer](https://huggingface.co/docs/trl/v1.5.1/en/sft_trainer) 与 [分块 NLL 实现](https://github.com/huggingface/trl/blob/v1.5.1/trl/trainer/sft_trainer.py#L114-L190) 对照标签移位、投影前选行及分块交叉熵。
 - [LIMA §5 与 Figures 5–6](https://proceedings.neurips.cc/paper_files/paper/2023/file/ac662d74829e4407ce1d126477f4a03a-Paper-Conference.pdf#page=8) 的 [7B 消融双面板](images/lima-ablations.png) 分开比较筛选方式与同源样本数量。

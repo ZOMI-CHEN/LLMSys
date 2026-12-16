@@ -795,7 +795,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 3.3-16(a)：Checkpoint 间隔与恢复成本**
 
-[检查点间隔与成本曲线](../01-AgentWorkload/images/chapter-labs.html#checkpoint)
+[检查点间隔与成本曲线](../01-AgentWorkload/labs/chapter-labs.html#checkpoint)
 
 60步任务 · 解析概率模型
 
@@ -819,7 +819,7 @@ Checkpoint 本身不提供外部操作的 Exactly-once 保证。只有外部服�
 
 ### **Fig 3.3-16(b)：最优 Checkpoint 间隔热力图**
 
-[检查点参数热图，可切换视图](../01-AgentWorkload/images/chapter-labs.html#checkpoint)
+[检查点参数热图，可切换视图](../01-AgentWorkload/labs/chapter-labs.html#checkpoint)
 
 由解析公式计算，不是实际 Agent 产品 Benchmark。
 
@@ -1361,7 +1361,7 @@ Fig 3.3-26(b)：Harness 的知识工作集。外部资源实际访问仍需要�
 
 ### **Fig 3.3-28(b)：累计逻辑输入量**
 
-[文件外置的输入与回读算例](../01-AgentWorkload/images/chapter-labs.html#external)
+[文件外置的输入与回读算例](../01-AgentWorkload/labs/chapter-labs.html#external)
 
 全文回填
 
@@ -1425,7 +1425,7 @@ LLMSys-500B-A40 MoE
 
 ### **Fig 3.3-28(c)：文件外置与前缀复用联合仿真**
 
-[文件外置与前缀复用仿真](../01-AgentWorkload/images/chapter-labs.html#external)
+[文件外置与前缀复用仿真](../01-AgentWorkload/labs/chapter-labs.html#external)
 
 冷启动、相邻调用输入前缀复用模型。
 
@@ -1748,7 +1748,7 @@ DiT 预测和 Denoising Scheduler 更新分别成框，最后一步的 latent �
 
 ### **Fig 3.3-37(b)：局部重试与全量重试**
 
-[视频局部重试离散事件仿真](../01-AgentWorkload/images/chapter-labs.html#retry)
+[视频局部重试离散事件仿真](../01-AgentWorkload/labs/chapter-labs.html#retry)
 
 完整保留 V7 的解析仿真。
 
@@ -1962,11 +1962,11 @@ Dense 图中的 GQA KV 随 $S$ 增长，GDN 的递归状态和短卷积状态按
 
 以检查点、外部操作收据和局部重试讲恢复。解析式与故障注入共用旧计算模块。持久执行实验使用模拟账本，文件外置和冷状态搬运分别作为扩展算例。
 
-[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#checkpoint) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#recovery) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+[统一报告快照](../01-AgentWorkload/labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/labs/chapter-labs.html#checkpoint) · [对照实验入口](../01-AgentWorkload/labs/chapter-labs.html#recovery) · [数值校验](../01-AgentWorkload/labs/chapter-labs-check.mjs)
 
 ## 定稿图与实验
 
-Manus [文件系统原图](images/manus-context-file.png)留在「上下文与执行效率」正文，来源为 [Manus 工程文章](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)。检查点间隔与重复提交由[解析仿真](../01-AgentWorkload/images/chapter-labs.html#checkpoint)和[故障轨迹](../01-AgentWorkload/images/chapter-labs.html#recovery)分别讲解。
+Manus [文件系统原图](images/manus-context-file.png)留在「上下文与执行效率」正文，来源为 [Manus 工程文章](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)。检查点间隔与重复提交由[解析仿真](../01-AgentWorkload/labs/chapter-labs.html#checkpoint)和[故障轨迹](../01-AgentWorkload/labs/chapter-labs.html#recovery)分别讲解。
 
 [镜头依赖图](images/harness-video.png) · [源稿](images/harness-video.drawio)在「异构执行与系统演进」，紧接局部重试实验，默认保留镜头 1、2、4，改变共享条件时检查镜头 4 是否随镜头 3 一同重做。
 
@@ -2017,4 +2017,4 @@ Manus [文件系统原图](images/manus-context-file.png)留在「上下文与�
 
 出图案例保留[错误版源图](images/drawio-feedback-before.drawio)、[修订版源图](images/drawio-feedback-after.drawio)和对应的[首稿](images/drawio-feedback-before.png)与[最终预览](images/drawio-feedback-after.png)。结构检查比较 `feedback` 边的目标 ID，视觉检查基于重新导出的预览。
 
-Blender 4.3.2 案例使用[脚本](images/blender-camera-case.py)，可从终端以 `blender -b --python-exit-code 1 --python blender-camera-case.py -- 输出目录` 复跑，生成[项目](images/blender-camera-final.blend)、[状态摘要](images/blender-camera-state.json)和[调整前](images/blender-camera-initial.png)与[调整后](images/blender-camera-final.png)的预览。后台渲染见 [Rendering From The Command Line](https://docs.blender.org/manual/en/4.3/advanced/command_line/render.html)。
+Blender 4.3.2 案例使用[脚本](labs/blender-camera-case.py)，可从终端以 `blender -b --python-exit-code 1 --python blender-camera-case.py -- 输出目录` 复跑，生成[项目](labs/blender-camera-final.blend)、[状态摘要](labs/blender-camera-state.json)和[调整前](images/blender-camera-initial.png)与[调整后](images/blender-camera-final.png)的预览。后台渲染见 [Rendering From The Command Line](https://docs.blender.org/manual/en/4.3/advanced/command_line/render.html)。

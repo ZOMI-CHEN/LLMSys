@@ -313,9 +313,9 @@ $$
 回到三个等概率动作。为了只测动作采样带来的波动，令三个分支的回报固定为 0.9、0.6、0.3，直接对三个 logits 求梯度。抽到动作 $i$ 时，梯度向量是 $(Q_i-b)(e_i-\pi)$，其中 $e_i$ 是第 $i$ 个单位向量。枚举三种结果就能精确求出总方差。
 
 ::: {.callout-note collapse="true" title="展开实验 · 三动作基线与方差"}
-<iframe src="images/variance.html" title="基线如何改变三动作策略梯度的总方差" style="width:100%;height:660px;border:0"></iframe>
+<iframe src="labs/variance.html" title="基线如何改变三动作策略梯度的总方差" style="width:100%;height:660px;border:0"></iframe>
 
-[单独打开实验](images/variance.html)
+[单独打开实验](labs/variance.html)
 :::
 
 三个动作等概率时，把基线从 0 调到 0.6，期望梯度保持在 $(0.1,0,-0.1)$，总方差却从 0.26 降至 0.02。切到 $(0.8,0.1,0.1)$ 后，状态价值升至 0.81，方差曲线的最低点却移到约 0.514。此时选中第一个动作很常见，$e_1-\pi$ 很短。罕见的另外两个动作一旦被选中，梯度向量更长，最优基线也更受这两个低分分支影响。
@@ -392,7 +392,7 @@ $$
 
 实验中先把 $\lambda$ 调到 0，再缓慢增加到 1。横条按当前位置显示优势，曲线把第一、第三、第五个位置在全部 $\lambda$ 下的取值画在一起。保持价值预测固定，将终止奖励改为 0，可以观察一次意外失败怎样改变前面动作的权重。
 
-<iframe src="images/gae.html" title="五步轨迹的 TD 误差与 GAE" style="width:100%;height:990px;border:0"></iframe>
+<iframe src="labs/gae.html" title="五步轨迹的 TD 误差与 GAE" style="width:100%;height:990px;border:0"></iframe>
 
 第五步的曲线始终水平，因为已经没有后续残差。第一步从 0.0465 增至 $0.960596-0.30=0.660596$。默认设置下，第一步优势为 0.571266，价值目标约为 0.871266。只改最后一分时，首步优势变化量是 $(\gamma\lambda)^4$ 乘以分数变化量。这个实验展示信号传递距离，估计方差还需要对相同条件重复采样。
 
@@ -477,9 +477,9 @@ $$
 下面实验的第一幅图只改变一条给定路径的比值，第二幅图改变整个二元目标分布。两图的横轴共用同一个长度，纵轴分别对权重和权重二阶矩取常用对数。先固定 $p=0.51$，把长度从 4K 切到 32K。
 
 ::: {.callout-note collapse="true" title="展开实验 · 长轨迹权重与有效样本比例"}
-<iframe src="images/ratio.html" title="固定路径概率比与独立二元采样的权重方差" style="width:100%;height:950px;border:0"></iframe>
+<iframe src="labs/ratio.html" title="固定路径概率比与独立二元采样的权重方差" style="width:100%;height:950px;border:0"></iframe>
 
-[单独打开实验](images/ratio.html)
+[单独打开实验](labs/ratio.html)
 :::
 
 常用的有效样本数估计为 $(\sum_i w_i)^2/\sum_i w_i^2$。在独立同分布且样本足够多时，除以样本数得到的比例趋于 $(\mathbb E w)^2/\mathbb E[w^2]$。这里它从约 19.4% 降到约百万分之二。真实生成的各步相互依赖，这个数值不能照搬到 LLM，却解释了为何单纯提高浮点精度解决不了样本利用率问题。
@@ -498,9 +498,9 @@ $$
 以第五步为例，假设词表恰好只有“选中”和“其他”两个动作，旧分布为 $(0.40,0.60)$，当前分布为 $(0.52,0.48)$。此时 $D_{\rm KL}(\pi_{\rm old}\|\pi_\theta)=0.02894$，当前熵为 0.69235。单个样本的 $\log(0.40/0.52)$ 甚至是负数，只有按旧分布求期望才得到这个方向的 KL。
 
 ::: {.callout-note collapse="true" title="展开实验 · 双向 KL 与熵"}
-<iframe src="images/dist.html" title="完整二元动作分布上的双向 KL 与熵" style="width:100%;height:650px;border:0"></iframe>
+<iframe src="labs/dist.html" title="完整二元动作分布上的双向 KL 与熵" style="width:100%;height:650px;border:0"></iframe>
 
-[单独打开实验](images/dist.html)
+[单独打开实验](labs/dist.html)
 :::
 
 拖动当前概率，两条 KL 曲线在新旧概率相等处同时触底，绿色熵曲线在 0.5 达到 $\log 2$。切到第三步，旧概率变为 0.20，两种极值的位置就明显分开了。真实词表中，合并“其他”会丢失其内部的概率重排。按 KL 的链式分解，完整 KL 还要加上旧策略“其他”的质量乘以该组内部的条件 KL。
@@ -626,7 +626,7 @@ $$
 
 裁剪实验的横轴 $\rho$ 表示 $\rho_t^{\rm PPO}$。先固定优势的绝对值为 1。取 $\epsilon=0.2$，先让 $A=+1,\rho=1.3$，蓝色实线停在 1.2。切到 $A=-1$，同一点的目标变为 $-1.3$。把概率比向左拖到 0.7，才会看到负优势的平台。
 
-<iframe src="images/clip.html" title="PPO 的有符号裁剪与五步损失" style="width:100%;height:650px;border:0"></iframe>
+<iframe src="labs/clip.html" title="PPO 的有符号裁剪与五步损失" style="width:100%;height:650px;border:0"></iframe>
 
 :::
 
@@ -714,7 +714,7 @@ for iteration in range(iterations):
 
 ### 把更新后的权重送回采样端
 
-第三步有两组读数。$0.20\to0.25$ 来自预设表，用于复算裁剪和 $-0.5095354$ 的策略损失。$0.20\to0.2484$ 来自[五步更新程序](images/ppo_step.py)，从旧权重出发实际执行了 12 次优化器更新。下面把同一个动作 `3` 在三个时刻的读数并排核对。
+第三步有两组读数。$0.20\to0.25$ 来自预设表，用于复算裁剪和 $-0.5095354$ 的策略损失。$0.20\to0.2484$ 来自[五步更新程序](labs/ppo_step.py)，从旧权重出发实际执行了 12 次优化器更新。下面把同一个动作 `3` 在三个时刻的读数并排核对。
 
 | 检查时刻 | 当前概率 | 本批冻结的旧概率 | $\rho_2^{\rm PPO}$ |
 |---|---:|---:|---:|
@@ -819,12 +819,12 @@ $$
 
 把 $K$ 从 1 提到 2，复用原有回答，额外处理 $512\times(1024+4096)=2{,}621{,}440$ 个训练位置。Dense 多做约 786.4 PFLOPs，MoE 多做约 629.1 PFLOPs。这里的 PFLOPs 表示以 $10^{15}$ 次浮点运算为单位的累计量。表中没有计入预填充、其他模型、注意力分数与聚合、重计算和通信。
 
-[计算量实验](images/cost.html)默认复现表中两项合计。切到完整配置，按实际参与矩阵乘的参数计算，Dense 和 MoE 分别约为 974.0 和 767.7 PFLOPs。再调每层选通的专家数，可以看到计算量变化时，专家池的训练状态保持不变。
+[计算量实验](labs/cost.html)默认复现表中两项合计。切到完整配置，按实际参与矩阵乘的参数计算，Dense 和 MoE 分别约为 974.0 和 767.7 PFLOPs。再调每层选通的专家数，可以看到计算量变化时，专家池的训练状态保持不变。
 
 ::: {.callout-note collapse="true" title="展开实验 · Dense 与 MoE 的算量和专家数"}
-<iframe src="images/cost.html" title="Dense 与 MoE 的采样、训练状态和专家激活计算量" style="width:100%;height:1040px;border:0"></iframe>
+<iframe src="labs/cost.html" title="Dense 与 MoE 的采样、训练状态和专家激活计算量" style="width:100%;height:1040px;border:0"></iframe>
 
-[单独打开实验](images/cost.html)
+[单独打开实验](labs/cost.html)
 :::
 
 矩阵算量怎样换算成等待时间？@fig-hybrid-throughput 给出另一组系统实验。HybridFlow [[16]](#ref-16) 使用同规模的四个 Llama 7B 模型，输入和回答各 1,024 个 Token，全局批次含 1,024 条提示，PPO 遍历一次，在这一轮内更新 8 次。纵轴用全批提示和回答的 Token 总数除以一次完整 RLHF 迭代的秒数，预热 10 次后取 5 次平均。

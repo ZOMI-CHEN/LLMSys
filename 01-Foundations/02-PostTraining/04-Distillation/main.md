@@ -95,7 +95,7 @@ $$
 
 把三个候选依次理解为重试、追问和直接回答。教师给出 $(4,3,0)$，学生给出 $(3,1,0)$。温度从 1 升到 2，教师给「追问」的概率从 26.54% 上升到 34.82%。实验中的正向 KL 从 0.09546 降到 0.04467，乘回温度平方后却升到 0.1787。比较训练日志前，要先知道其中记录的是哪一个量。
 
-<iframe src="images/kd.html#temp" title="温度、软目标与双向 KL" style="width:100%;height:740px;border:0;display:block"></iframe>
+<iframe src="labs/kd.html#temp" title="温度、软目标与双向 KL" style="width:100%;height:740px;border:0;display:block"></iframe>
 
 ### 同一前缀上的硬目标与软目标 {#prefix-target}
 
@@ -110,7 +110,7 @@ $$
 
 在下面的实验中，学生写到「24 = 20 +」。硬目标只保留教师首选的 4，软目标保留四项概率。两者从同一个学生分布出发，每步把 $z$ 减去梯度的 0.5 倍。横轴是更新步数，纵轴统一用教师到学生的 KL。把滑条推到 40 步，再切换到学生已经写错的前缀，看教师希望学生如何续写。
 
-<iframe src="images/prefix-target.html" title="相同学生前缀上的硬目标与软目标" style="width:100%;height:780px;border:0;display:block"></iframe>
+<iframe src="labs/prefix-target.html" title="相同学生前缀上的硬目标与软目标" style="width:100%;height:780px;border:0;display:block"></iframe>
 
 在第一个前缀上，硬目标把 4 的概率从 38% 推到 96.2%，已经超过教师的 65%，因此相对教师的 KL 会先降后升。软目标最终给 4 约 64.7%，还给 3 保留约 22.5%。知道教师把多少概率分给其他选项，与确信首选答案正确，是两种不同的训练要求。这里仅更新一个位置的四个分数，不能用 KL 的下降代替解题正确率。
 
@@ -225,7 +225,7 @@ $$
 
 取 $e=2\%$、$r=10\%$，64 步内至少偏离一次的概率为 72.55%，**第 64 步仍处于偏离状态的概率为 16.66%**。若每次预测都有效，第 $t$ 个动作看到的是前一步的状态，故全程偏离前缀的期望占比为 $\sum_{t=0}^{63}d_t/64=14.50\%$。等长的正常示范与在线轨迹各占一半时，绿色曲线读作 7.25%。真实批次应按有效动作掩码汇总偏离位置数和总位置数。
 
-<iframe src="images/kd.html#drift" title="前缀偏移、恢复与混合采样" style="width:100%;height:800px;border:0;display:block"></iframe>
+<iframe src="labs/kd.html#drift" title="前缀偏移、恢复与混合采样" style="width:100%;height:800px;border:0;display:block"></iframe>
 
 ### 从序列 KL 到 MiniLLM
 
@@ -308,7 +308,7 @@ $\lambda=0$ 对应固定轨迹，$\lambda=1$ 且及时刷新学生时对应 On-P
 
 为比较总成本，给学生每次更新、一次教师评分、一次学生采样、一次工具调用各记 1 单位，生成一项硬标签记 2 单位。B 筛掉的超时调用也计生成和工具成本。下图横轴累加这四类开销。每个有效位置独立计费，固定前缀不另计在线采样费。部署另计每个请求固定 1 单位，每次工具调用 2 单位，失败请求照常计费。这些是教学价格。曲线始终显示自然运行结果，改变下方配对条件只影响恢复表。
 
-<iframe src="images/recovery.html" title="五种订单查询训练方式的成本与成功率" style="width:100%;height:870px;border:0;display:block"></iframe>
+<iframe src="labs/recovery.html" title="五种订单查询训练方式的成本与成功率" style="width:100%;height:870px;border:0;display:block"></iframe>
 
 总成本上限为 1000 时，A 在拿到正确结果后有 98.72% 的概率能答对，端到端却只有 50.22%。B 把首次成功率从 26.31% 提到 76.24%，失败后的恢复率仍是随机选择的 33.33%。C 见过三类错误，恢复率提高到 73.18%，每次成功平均消耗 1.41 次调用。
 
@@ -520,7 +520,7 @@ $$
 
 下面用 $\dot x=-ax,\ x(0)=1$ 做可解的对照。教师在单位时间做 $M$ 步显式 Euler，终点 $x_T=(1-a/M)^M$。直接减到 $n$ 步得到 $(1-a/n)^n$，若学生每步乘 $x_T^{1/n}$ 则精确复现教师终点。默认 $a=1,M=32,n=2$，三者分别给出 0.3621、0.2500 和 0.3621。解析解却是 $e^{-1}\approx0.3679$。即便蒸馏误差为零，教师的离散化误差仍留在结果里。
 
-<iframe src="images/kd.html#flow" title="直接减少步数与学习区间映射" style="width:100%;height:750px;border:0;display:block"></iframe>
+<iframe src="labs/kd.html#flow" title="直接减少步数与学习区间映射" style="width:100%;height:750px;border:0;display:block"></iframe>
 
 :::
 
@@ -548,7 +548,7 @@ $$
 
 假设有效读取带宽为 $B$ 字节每秒，学生每秒消费 $R$ 个位置。全量供应条件为 $B\ge RVb$，稀疏供应条件为 $K\le\lfloor B/[R(b+b_i)]\rfloor$。默认 25 GB/s、每秒 10 万个位置时，全量需要 25.6 GB/s，刚好超出预算。将带宽提高到 26 GB/s，再切换到 LLMSys-50B 的词表，观察为何又一次供不上。
 
-<iframe src="images/kd.html#cache" title="蒸馏数据存储成本与读取带宽计算器" style="width:100%;height:850px;border:0;display:block"></iframe>
+<iframe src="labs/kd.html#cache" title="蒸馏数据存储成本与读取带宽计算器" style="width:100%;height:850px;border:0;display:block"></iframe>
 
 384 GB 仅包含 Top-64 分数和 ID。若每个位置另存一个 FP32 的全词表 `logsumexp`，十亿位置增加 4 GB，合计 388 GB。仅保存 Top-K 原始 Logits 后在集合 $A$ 内做 Softmax，得到的是 $p(i\mid i\in A)$。若还保存全词表 LogSumExp，或者直接保存归一化后的概率，就可以恢复 $p_A=\sum_{i\in A}p_i$。把尾部合成一个事件，可计算
 
@@ -591,7 +591,7 @@ $$
 
 默认用 MoE 教师与 Dense 学生，三段各处理一千万个 Token，估算分别为学生生成 1008.33 PFLOP、教师评分 786.81 PFLOP、学生更新 3025.00 PFLOP。将评分教师增加到 4 位，评分量升到 3147.23 PFLOP，超过学生更新。若只是四个领域各自处理四分之一的数据，评分总量并不会这样翻倍，常驻的教师权重却仍可能有四份。
 
-<iframe src="images/kd.html#compute" title="Dense、MoE 与多教师的结构及计算量对照" style="width:100%;height:840px;border:0;display:block"></iframe>
+<iframe src="labs/kd.html#compute" title="Dense、MoE 与多教师的结构及计算量对照" style="width:100%;height:840px;border:0;display:block"></iframe>
 
 两套模型的词表不同。上面的等长假设用于隔离结构影响，跨模型训练时应记录重分词后的实际长度并使用可比较的监督目标。即便长度相同，学生逐步生成受内存带宽和串行依赖制约，教师整段评分往往能使用更大的矩阵乘。计算量占比不能直接当作墙钟时间占比。
 

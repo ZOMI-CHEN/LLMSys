@@ -336,7 +336,7 @@ Emergence Abilities 不需要单独成为一个一级小节，而应该放在 Pr
 
 基于 Chinchilla 参数化 Loss 拟合形式的教学计算
 
-[交互算例：固定算力下的 Chinchilla 教学拟合，比较 50B 与拟合最优规模](images/scaling-lab.html?mode=pre)
+[交互算例：固定算力下的 Chinchilla 教学拟合，比较 50B 与拟合最优规模](labs/scaling-lab.html?mode=pre)
 
 该仿真使用历史拟合系数，不代表现代模型的实际训练结果，不能直接用于 2028 年模型选型。
 
@@ -478,7 +478,7 @@ NeurIPS Papers
 
 #### 仿真：评测指标如何放大能力变化
 
-[交互算例：20 步任务中单步正确率与全步正确率的关系](images/scaling-lab.html?mode=metric)
+[交互算例：20 步任务中单步正确率与全步正确率的关系](labs/scaling-lab.html?mode=metric)
 
 该仿真仅用于说明非线性评价指标的作用，并非对实际模型涌现现象的证明。
 
@@ -1001,7 +1001,7 @@ Google Research
 
 #### 仿真：Multi-Agent 的最优扩展数量
 
-[交互算例：简化协调开销下 Agent 数量与任务加速比](images/scaling-lab.html?mode=multi)
+[交互算例：简化协调开销下 Agent 数量与任务加速比](labs/scaling-lab.html?mode=multi)
 
 原创教学仿真，采用理想并行与简化协调成本假设，只分析时延，不预测真实 Agent 成功率，也不是 Google 论文拟合公式。
 

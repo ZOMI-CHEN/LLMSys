@@ -962,7 +962,7 @@ arXiv+2
 
 ![跨阶段配比与实际消费](images/lifecycle-weights.png)
 
-[交互实验](images/data-lab.html#lifecycle-weights) 可调整权重和预算，并按各阶段本身的单位换算消费量。
+[交互实验](labs/data-lab.html#lifecycle-weights) 可调整权重和预算，并按各阶段本身的单位换算消费量。
 
 不过需要强调，Annealing 主要描述训练后期的调度策略，Curriculum 强调学习顺序，Adaptive Sampling 强调根据训练反馈调整采样概率。三者可以联合使用，但不能混为一谈。
 
@@ -1325,7 +1325,7 @@ NVIDIA Newsroom
 
 ## 数据记录、版本与工程复算
 
-[公开记录摘录及指纹](images/public-records.json) 保留原字段。每行的 `row_sha256` 对完整行的 UTF-8 规范 JSON 计算（键排序，保留 Unicode，分隔符为逗号和冒号）；`fields` 只含正文使用的选择或截断。行号从 0 起算。Tülu 保留完整对话以复算分词。DAPO 从原文件读取，Task 与生成后的 Experience 分开。
+[公开记录摘录及指纹](labs/public-records.json) 保留原字段。每行的 `row_sha256` 对完整行的 UTF-8 规范 JSON 计算（键排序，保留 Unicode，分隔符为逗号和冒号）；`fields` 只含正文使用的选择或截断。行号从 0 起算。Tülu 保留完整对话以复算分词。DAPO 从原文件读取，Task 与生成后的 Experience 分开。
 
 |源与版本|可复核的记录|用途|
 |---|---|---|
@@ -1338,10 +1338,10 @@ NVIDIA Newsroom
 |[openbmb/UltraFeedback](https://huggingface.co/datasets/openbmb/UltraFeedback/tree/40b436560ca83a8dba36114c22ab3c66e43f6d5e) · `40b43656`|default / train / 0|同题四种回答的 helpfulness 评分|
 
 - Dolmino 使用 [1124 固定版本的分片](https://huggingface.co/datasets/allenai/dolmino-mix-1124/blob/0712510b8ad35d5ee5995ed0109f32da75dbcf72/data/dclm/0000/dclm-0000.json.zst) 中第一条 JSON。Open X 使用 [Berkeley Cable Routing 的固定 GCS 对象](https://storage.googleapis.com/gresearch/robotics/berkeley_cable_routing/0.1.0/berkeley_cable_routing-test.tfrecord-00000-of-00004?generation=1696266241714094) 的首条 TFRecord；样本位于 test。结合 [TFDS 字段](https://www.tensorflow.org/datasets/catalog/berkeley_cable_routing) 解码。
-- [原始行校验脚本](images/verify-records.py) 使用 pyarrow。在 images 目录运行 `python verify-records.py`，逐项比对原行 SHA-256，并独立枚举数学题的答案。已有 DAPO 原文件时可传入 `--dapo-parquet` 避免重复下载。
-- Tülu 的模板及分词器取自 [Ai2 的固定模型版本](https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B/tree/666943798adbde0b1aff34626007e26986a3c107)。在 images 目录运行 `python tokenize-dialog.py tokenizer.json tokenizer_config.json`，需 tokenizers 与 Jinja2。先校验两文件摘要，再按模板字符偏移构造输出掩码。
+- [原始行校验脚本](labs/verify-records.py) 使用 pyarrow。在 labs 目录运行 `python verify-records.py`，逐项比对原行 SHA-256，并独立枚举数学题的答案。已有 DAPO 原文件时可传入 `--dapo-parquet` 避免重复下载。
+- Tülu 的模板及分词器取自 [Ai2 的固定模型版本](https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B/tree/666943798adbde0b1aff34626007e26986a3c107)。在 labs 目录运行 `python tokenize-dialog.py tokenizer.json tokenizer_config.json`，需 tokenizers 与 Jinja2。先校验两文件摘要，再按模板字符偏移构造输出掩码。
 - `python batch-example.py` 使用 Python 标准库。种子 52 产生加权抽样和全局 shuffle，种子 87 产生短轨迹和长轨迹；每个 loss 位置、段内注意力及重排后的行为概率均有断言。增加 `--torch` 可用 PyTorch 的 SDPA、交叉熵和 autograd 对比装箱与逐段执行；本次使用 PyTorch 2.15.0、CPU、float64。
-- `python mixture-study.py` 需要 NumPy，重建网页读取的 [数值文件](images/mixture-study.json)。模型、数据生成、随机种子、候选单纯形和预算折算见 [实现](images/mixture-study.py)。综合验证损失用于选配方，未用独立测试集作泛化断言。
+- `python mixture-study.py` 需要 NumPy，重建网页读取的 [数值文件](labs/mixture-study.json)。模型、数据生成、随机种子、候选单纯形和预算折算见 [实现](labs/mixture-study.py)。综合验证损失用于选配方，未用独立测试集作泛化断言。
 - 四幅可编辑图按作者提供的截图组织：[生命周期](images/training-lifecycle.drawio)、[训练账本](images/manifest-ledger.drawio)、[三域对照](images/mixture-design.drawio)、[训练张量](images/packed-tensors.drawio)。PNG 用于页面与打印，定量曲线读取计算结果。
 
 ### 第三方图版的使用条件

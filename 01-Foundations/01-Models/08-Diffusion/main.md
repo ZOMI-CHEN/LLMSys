@@ -238,7 +238,7 @@ FFN 子层接收 $X'$，再用另一组缩放、平移和残差门。AdaLN-Zero 
 
 在下面的实验里把 Patch 边长从 2 调到 4。图像行数从 1024 降到 256，联合评分从 $1101^2$ 降到 $333^2$。橙色矩形的绝对面积对应的配对数也变小了，所占比例却上升了。切换到 Cross Attention，右侧只显示额外的条件读取，图像内部仍需单独计算。
 
-<iframe src="images/mechanisms.html?patch" title="Patch、条件与评分矩阵" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
+<iframe src="labs/mechanisms.html?patch" title="Patch、条件与评分矩阵" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
 
 ### 专家按位置选，还是按噪声等级选
 
@@ -307,7 +307,7 @@ $$
 
 把竖直速度改成 $1+x+\lambda x^2$，解析轨迹就多出 $\lambda x^3/3$。先保持一步，将二次项系数从 0 推到 3。此时解析终点是 0.75，Heun 算到 0.8125，已经不能精确到达。再比较两步 Euler 和一步 Heun，两者都用两次评估。这里的误差仅来自积分，实验没有训练网络，也没有用终点距离代替图像质量。
 
-<iframe src="images/mechanisms.html?flow" title="Euler 与 Heun 的等评估次数对照" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
+<iframe src="labs/mechanisms.html?flow" title="Euler 与 Heun 的等评估次数对照" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
 
 看 @fig-sit-nfe 的横轴。同一 SiT-B 检查点下，少量评估时 ODE 的 FID 较低，增加评估次数后，图上有 SDE 采样器取得更低的 FID。比较求解器时，应同时记录评估次数和对应的输出质量。
 
@@ -384,7 +384,7 @@ $$ {#eq-video-attention}
 
 下面默认选中第二帧第二列。块因果模式每个时间位置自成一块，三个块各有 4 个查询，分别读 4、8、12 个键，共 96 对。把查询移到第一帧，蓝色区域缩小，总对数保持不变。再换成局部窗口，最后一帧会落在不足两行的尾窗，实际对数需要逐窗相加。
 
-<iframe src="images/mechanisms.html?grid" title="视频注意力可见性与配对计数" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
+<iframe src="labs/mechanisms.html?grid" title="视频注意力可见性与配对计数" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
 
 ### 视频条件生成与控制
 
@@ -485,7 +485,7 @@ $$
 
 下方实验固定优先级为 C、G、A、B、D、H、E、F，每轮只从当前块选取，已写入的位置保持不动。把每轮写入调成 3，第一轮就能提交 A，第二轮可以提交到 D。若把块宽缩为 4，第一轮 G 还没有进入候选集合。黑色竖线标记块边界，比较不同块宽下完成八个位置一共要重算多少行。
 
-<iframe src="images/mechanisms.html?mask" title="语言块的写入、等待与提交" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
+<iframe src="labs/mechanisms.html?mask" title="语言块的写入、等待与提交" width="100%" height="640" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body; new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+4).observe(b)"></iframe>
 
 ### 块扩散与混合生成
 
@@ -552,9 +552,9 @@ BF16 下教学 Backbone 按 $12Ld^2$ 个矩阵参数计，权重约 1.36 GB。�
 
 媒体实验默认另付 30 ms 启动和 53 ms 解码、传输，均按串行常数处理。首块从空历史计算，后续按满窗口；首个双潜帧块只有 $1+4=5$ 帧，稳态才是 8 帧。整段音视频等两路都完成再交付，音频默认 25 Token/s、宽度 768。语言从已缓存的提示开始，用启动时间代理请求准备，首个提交单元耗时可用作整块提交策略的 TTFT 估算。真实 Prefill、流式提前提交和不同负载下的解码时间需要另测。
 
-[在独立页面打开生成模型资源仿真](images/generation-lab.html)。
+[在独立页面打开生成模型资源仿真](labs/generation-lab.html)。
 
-<iframe id="generation-resource-lab" src="images/generation-lab.html" title="生成模型算力、带宽与存储交互式仿真" width="100%" height="1050" style="display:block;border:0" loading="lazy"></iframe>
+<iframe id="generation-resource-lab" src="labs/generation-lab.html" title="生成模型算力、带宽与存储交互式仿真" width="100%" height="1050" style="display:block;border:0" loading="lazy"></iframe>
 <script>
 (() => {
   const frame = document.getElementById('generation-resource-lab');

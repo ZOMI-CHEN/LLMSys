@@ -358,7 +358,7 @@ $$
 
 实验假设每条回答独立答对的概率为 10%，默认分支宽度为 1。上图比较单题发现率和混合组概率，下图给出同一生成预算下整批混合组数的期望。
 
-<iframe src="images/post-training-lab.html#rollout" title="固定候选数或生成 Token 数时的发现概率与混合组" style="width:100%;height:1080px;border:0;display:block"></iframe>
+<iframe src="labs/post-training-lab.html#rollout" title="固定候选数或生成 Token 数时的发现概率与混合组" style="width:100%;height:1080px;border:0;display:block"></iframe>
 
 长度为 1,024 时，下表两行都验证 2,048 次。采样次数减半，单题发现率下降，但覆盖的题数翻倍，最终有分差的题组反而更多。
 

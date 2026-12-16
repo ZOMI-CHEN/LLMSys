@@ -261,9 +261,9 @@ $$
 
 下面的模拟器直接用上面的公式。8K 时，Hybrid 的 0.692 GiB 由 0.1875 GiB 的矩阵状态、约 0.0044 GiB 的卷积缓存和 0.5000 GiB 的 KV 组成。切到 128K 可以比较增长斜率。放大短上下文，两条曲线在 $206{,}045{,}184/(262{,}144-65{,}536)=1{,}048$ token 相交。
 
-<iframe src="images/la-cache-simulator.html" title="混合 Attention 交互式缓存容量模拟" width="100%" height="780" style="display:block;border:0;" loading="lazy"></iframe>
+<iframe src="labs/la-cache-simulator.html" title="混合 Attention 交互式缓存容量模拟" width="100%" height="780" style="display:block;border:0;" loading="lazy"></iframe>
 
-[独立打开缓存容量模拟器](images/la-cache-simulator.html)
+[独立打开缓存容量模拟器](labs/la-cache-simulator.html)
 
 **短上下文可能更贵。** 单层 GDN 的固定状态约 4.09 MiB，而单层 GQA 缓存 512 token 只用 2 MiB。叠到整模，Hybrid 用到 0.223 GiB，高于 Full GQA 的 0.125 GiB。过了 1,048 token 才开始节省。Hybrid 的 16 个全局层仍写逐 token KV，每增长一个 token 就增加 64 KiB。整模缓存是「固定项 + 线性项」，长度翻倍时，全局层的 KV 仍然翻倍。
 

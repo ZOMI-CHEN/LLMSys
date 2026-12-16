@@ -139,9 +139,9 @@ $$
 
 以 $N=100$ B 为例，20% 回放需要 25 B 历史 Token，总计 125 B。40% 则需要 66.7 B，总计约 166.7 B。两次增加同样的 20 个百分点，第一次多训练 25 B，第二次多训练约 41.7 B。下面默认显示第二个工作点，切到固定总量后，观察合计曲线和新域曲线如何变化。
 
-<iframe src="images/lab.html#replay" title="持续预训练 Replay 预算计算器" style="width:100%;height:690px;border:0;display:block"></iframe>
+<iframe src="labs/lab.html#replay" title="持续预训练 Replay 预算计算器" style="width:100%;height:690px;border:0;display:block"></iframe>
 
-[单独打开持续预训练 Replay 预算计算器](images/lab.html#replay)
+[单独打开持续预训练 Replay 预算计算器](labs/lab.html#replay)
 
 固定 $T=100$ B 时，$N=(1-\rho)T$。从 20% 调到 40%，新域数据从 80 B 减到 60 B。第一组实验回答「读完同一批新资料，还要付出多少代价」，第二组回答「同样的训练额度，愿意让出多少新域覆盖」。比较保持收益应同时画出新旧验证损失随已消费 Token 的变化，并保留零回放对照。这里的曲线只计算预算。
 
@@ -237,9 +237,9 @@ x_s=(1-\rho)\left[1-(1-\eta)^s\right].
 \end{gathered}
 $$
 
-<iframe src="images/lab.html#fit" title="共享参数与独立分支的梯度实验" style="width:100%;height:690px;border:0;display:block"></iframe>
+<iframe src="labs/lab.html#fit" title="共享参数与独立分支的梯度实验" style="width:100%;height:690px;border:0;display:block"></iframe>
 
-[单独打开共享参数与独立分支的梯度实验](images/lab.html#fit)
+[单独打开共享参数与独立分支的梯度实验](labs/lab.html#fit)
 
 取 $\rho=0.2,\eta=0.2$，第 10 步共享参数约为 0.7141，旧损失从 0 升至约 0.2550。继续训练，参数逼近 0.8，**旧损失** $0.8^2/2=0.32$，**新损失** $(0.8-1)^2/2=0.02$。提高回放占比会移动这个折中点，却无法同时满足两个目标。
 
@@ -266,9 +266,9 @@ L_1=\frac{16Ms}{32},\quad L_2=\frac{16M(1-s)}{224+e},\\
 \end{gathered}
 $$
 
-<iframe src="images/lab.html#route" title="专家扩展与分派负载" style="width:100%;height:690px;border:0;display:block"></iframe>
+<iframe src="labs/lab.html#route" title="专家扩展与分派负载" style="width:100%;height:690px;border:0;display:block"></iframe>
 
-[单独打开专家扩展与分派负载](images/lab.html#route)
+[单独打开专家扩展与分派负载](labs/lab.html#route)
 
 默认 $s=40\%$ 时，前组每个专家平均收到 13,107.2 次分派，全局平均为 4,096，峰均比 3.2。每层新增 32 个专家、保持 $s$ 不变，前组绝对负载没动，峰均比却升到 3.6。拖动占比到接近 $32/288$，两条曲线才相交。**扩容能否让忙碌的专家减负，取决于新路由能否分走它们的请求。**
 
@@ -330,9 +330,9 @@ P(\mathrm{正确}\mid\mathrm{通过})=\frac{pu}{q}\quad(q>0).
 \end{gathered}
 $$
 
-<iframe src="images/lab.html#quality" title="验证器误差与有效轨迹" style="width:100%;height:690px;border:0;display:block"></iframe>
+<iframe src="labs/lab.html#quality" title="验证器误差与有效轨迹" style="width:100%;height:690px;border:0;display:block"></iframe>
 
-[单独打开验证器误差与有效轨迹](images/lab.html#quality)
+[单独打开验证器误差与有效轨迹](labs/lab.html#quality)
 
 默认每千条候选有 200 条正确。真通过率 90%、误通过率 5% 时，保留 180 条正确和 40 条错误，精度约 81.82%。把候选正确率降到 5%，两条曲线反转，正确通过只有 45 条，错误通过却有 47.5 条。交点 $p=v/(u+v)$ 约为 5.26%。因此课程突然变难时，即使验证器完全没换，进入训练池的多数样本也可能变错。
 
@@ -420,9 +420,9 @@ ASCENT [[20]](#ref-20) 的研究预印本给出另一条路径。沿 @fig-cl-asc
 
 令 $A_{t,j}$ 表示版本 $t$ 在任务 $j$ 上的得分，分数越高越好。下图按**列放版本、行放任务**，所以 $A_{3,1}$ 在 V3 列、领域知识行，数值为 75。每个版本都测全部六项，尚未正式训练的任务用于观察迁移。教学矩阵用 V5-M 代表第五轮，沿用统一的百分制，与下文按请求计数的发布表分开计算。实际验收要为两个模型分别填表。
 
-<iframe src="images/lab.html#matrix" title="跨版本能力评估矩阵" style="width:100%;height:690px;border:0;display:block"></iframe>
+<iframe src="labs/lab.html#matrix" title="跨版本能力评估矩阵" style="width:100%;height:690px;border:0;display:block"></iframe>
 
-[单独打开跨版本能力评估矩阵](images/lab.html#matrix)
+[单独打开跨版本能力评估矩阵](labs/lab.html#matrix)
 
 先固定一列，只对已引入的任务求平均。再沿每个旧任务所在的行向左找，从该任务正式学完开始，取此前达到过的最好成绩。两者分别得到平均历史能力和非负平均遗忘量，
 
@@ -495,9 +495,9 @@ $$
 
 每步 4 条示范，每条按 3 个输入符号和 1 个监督动作计。仅新版组每步看 4 条新版，混合组每步看 3 条新版和 1 条旧版。两组按同样的教学编码都消耗 96 个前向位置和 24 个监督位置，回放把新版动作的学习次数从 24 次降到 18 次。下面按请求查看实际执行结果，默认选中设备 C 的旧版请求 C1。
 
-<iframe src="images/release.html" title="从网关故障到发布判定的逐请求实验" style="width:100%;height:860px;border:0;display:block"></iframe>
+<iframe src="labs/release.html" title="从网关故障到发布判定的逐请求实验" style="width:100%;height:860px;border:0;display:block"></iframe>
 
-[单独打开实验并下载逐请求记录](images/release.html)
+[单独打开实验并下载逐请求记录](labs/release.html)
 
 **先隔离输入链路。** 切换「移除版本」和「线上基座」，C1 从追问变成按秒调用，返回 B、C。再看 C2，恢复版本后规则回答已经是毫秒，调用仍传秒，结果为空。这说明该补的是动作监督。缺版本和退役请求各有四条，四组都必须保持零查询。退役状态由独立的设备清单给出，移除版本不会擦除这个标记。
 

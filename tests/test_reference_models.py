@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
-from build_reference_lab import TARGET, dataset, serialized, static_assets
+from build_reference_lab import IMAGE_DIR, TARGET, dataset, serialized, static_assets
 from estimate_communication import estimate as communication
 from estimate_decode_workload import estimate as decode
 from estimate_memory import estimate as memory
@@ -90,7 +90,7 @@ class ReferenceModels(unittest.TestCase):
         from xml.etree.ElementTree import parse
 
         def labels(name):
-            graph = parse(TARGET.with_name(name))
+            graph = parse(IMAGE_DIR / name)
             return ' '.join(cell.get('value', '') for cell in graph.iter('mxCell'))
 
         dense = labels('reference-dense.drawio')

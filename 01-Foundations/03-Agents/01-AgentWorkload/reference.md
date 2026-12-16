@@ -144,9 +144,9 @@ LLMSys 的 Dense 与 MoE 参考模型用于按冻结规格做计算成本映射�
 | 依赖图 | [LLMCompiler](images/llmcompiler.png) · [v3 第 4 页图 2](https://arxiv.org/pdf/2312.04511v3#page=4) | 结果替换占位符后解锁下游调用 |
 | 多候选搜索 | [教学拓扑](images/search-topologies.png) · [draw.io 重绘源稿](images/search-topologies.drawio) · [ToT 原文 v2 第 2 页图 1](https://arxiv.org/pdf/2305.10601v2#page=2) · [LATS](images/lats.png) · [v2 第 3 页图 2](https://arxiv.org/pdf/2310.04406v2#page=3) | 中间状态评价、环境观测与价值回传 |
 | 验证与生成 | [Evaluator–Optimizer](images/evaluator.png) · [Gemini Computer Use](images/gemini.webp) · [多模态生成](images/multimodal-generation.drawio) | 评价改变下一步行动；浏览器返回新观测；生成失败局部重做 |
-| 异构执行 | [AgentSysBench](images/agentsysbench.png) · [v1 第 6 页图 4](https://arxiv.org/pdf/2608.15127v1#page=6) · [本地实测时间轴](images/decision-curves.html#trace) | 分别读取研究中的组件占比和本地事件的微秒计时 |
-| 解析计算 | [Context](images/decision-curves.html#context) · [工具定义](images/decision-curves.html#tools) · [并行度](images/decision-curves.html#dag) · [候选覆盖](images/decision-curves.html#search) · [搜索宽度](images/decision-curves.html#width) · [重试](images/decision-curves.html#reliability) | 参数与假设在对应小节给出 |
-| 控制策略仿真 | [通过率–成本前沿](images/decision-curves.html#pareto) · [独立模块消融](images/agent-ablation.csv) · [仿真脚本](images/agent-lab.py) | 种子 410、720 个配对任务；消融固定在 240 个中等任务与 12 次调用预算 |
+| 异构执行 | [AgentSysBench](images/agentsysbench.png) · [v1 第 6 页图 4](https://arxiv.org/pdf/2608.15127v1#page=6) · [本地实测时间轴](labs/decision-curves.html#trace) | 分别读取研究中的组件占比和本地事件的微秒计时 |
+| 解析计算 | [Context](labs/decision-curves.html#context) · [工具定义](labs/decision-curves.html#tools) · [并行度](labs/decision-curves.html#dag) · [候选覆盖](labs/decision-curves.html#search) · [搜索宽度](labs/decision-curves.html#width) · [重试](labs/decision-curves.html#reliability) | 参数与假设在对应小节给出 |
+| 控制策略仿真 | [通过率–成本前沿](labs/decision-curves.html#pareto) · [独立模块消融](labs/agent-ablation.csv) · [仿真脚本](labs/agent-lab.py) | 种子 410、720 个配对任务；消融固定在 240 个中等任务与 12 次调用预算 |
 
 正文所用的论文图由指定版本 PDF 按 360 DPI 裁出，图内保留原标注。ToT v2 标注 CC BY 4.0；LATS v2、LLMCompiler v3 与 AgentSysBench v1 页面标注 arXiv 非独占分发许可。厂商图按官方资源保留署名。正式出版的第三方图使用权限仍需按出版方式核对。[ToT 版本与许可](https://arxiv.org/html/2305.10601) · [LATS 版本](https://arxiv.org/html/2310.04406v2) · [LLMCompiler 版本](https://arxiv.org/html/2312.04511v3) · [AgentSysBench 版本](https://arxiv.org/html/2608.15127)
 
@@ -154,7 +154,7 @@ LLMSys 的 Dense 与 MoE 参考模型用于按冻结规格做计算成本映射�
 
 以相同报告核验任务对照验证预算、重试相关性和执行恢复。显式过期标记案例作为历史对照，主实验可切换到未标明过期的旧版本。模型内部缓存和算子推导归 3.2。
 
-[统一报告快照](images/report-fixture.json) · [首要实验入口](images/chapter-labs.html#search) · [对照实验入口](images/chapter-labs.html#budget) · [数值校验](images/chapter-labs-check.mjs)
+[统一报告快照](labs/report-fixture.json) · [首要实验入口](labs/chapter-labs.html#search) · [对照实验入口](labs/chapter-labs.html#budget) · [数值校验](labs/chapter-labs-check.mjs)
 
 ## 正文配图去向
 

@@ -105,7 +105,7 @@ DeepMind 报告了两种不同的成功标准。对 $4\times4$ 复数矩阵乘�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#archive" title="搜索、归档与分支继承" width="100%" height="560" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#archive" title="搜索、归档与分支继承" width="100%" height="560" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -207,7 +207,7 @@ Meta-Harness [[14]](#ref-14) 将可执行 Harness 代码作为外层搜索对象
 
 实验假定每个节点处理相同的基础输入，串行节点还读取直接前驱的输出，聚合节点读取全部结果。调整分支数和槽位后，可以从时序图检查等待发生在哪一批，再对照调用数、token 和条件路径的 p95。
 
-**算例 · 数学推导**　调度对照见 [3.4 DAG 实验](../04-MultiAgent/section.qmd#任务依赖图与协作计算图)。[原工作流算例](images/rsi-lab.html?panel=graph)保留输入输出开销扫描。
+**算例 · 数学推导**　调度对照见 [3.4 DAG 实验](../04-MultiAgent/section.qmd#任务依赖图与协作计算图)。[原工作流算例](labs/rsi-lab.html?panel=graph)保留输入输出开销扫描。
 
 ## 递归自我改进 RSI
 
@@ -228,7 +228,7 @@ DGM [[4]](#ref-4) 选择一个历史编程 Agent 作为父本，让父本修改�
 以下实验固定 A、B、D 三个候选的分数及子代数，只改候选 C。上图读未归一化的 $w_i$，下方四条读归一化后的 $p_i$。提高分数增加分子，增加可编辑子代则扩大分母。即使另一候选自身没变，它的采样概率也会因归一化分母改变。这四个候选是教学设定。
 
 
-[原父本权重算例](images/rsi-lab.html?panel=dgm)保留归一化概率。双峰实验的展开区展示合成的继承树，关注归档如何保留不同路径。
+[原父本权重算例](labs/rsi-lab.html?panel=dgm)保留归一化概率。双峰实验的展开区展示合成的继承树，关注归档如何保留不同路径。
 
 **候选如何进入历史。** 父本得到一次改写自身实现的任务，产生新的 Agent 仓库，随后以独立任务测子代。论文 [[4]](#ref-4) 保留能完成代码编辑的子代，允许其中一部分暂时弱于父本。固定基础模型和外层评价的前提下，反复更新的是工具和执行程序。Sakana AI [[18]](#ref-18) 记录过补丁验证、文件查看方式及编辑工具的变化，也记录了生成并排序多个解和保留失败尝试历史。补丁验证能在提交前发现无效补丁，多候选选择则把一次任务执行变成多次生成与额外筛选，收益和开销都需要计算。
 
@@ -438,7 +438,7 @@ $$
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#noise" title="评价噪声与选择偏差" width="100%" height="490" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#noise" title="评价噪声与选择偏差" width="100%" height="490" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -463,9 +463,9 @@ $2P_{\rm active}$ 是每 token 的参数乘加代理。全书贯穿模型的激�
 
 设离线搜索额外投入 $S$ 元，旧版和新版每任务成本分别为 $c_0,c_1$。当 $c_1<c_0$ 时，部署 $N$ 个任务后的净节省为 $N(c_0-c_1)-S$，盈亏平衡量为 $S/(c_0-c_1)$。例如，离线投入 2,000 元、每任务降本 0.04 元，需要 50,000 个任务回收。若新版更贵，应把成功率提升折成每任务业务收益，与单位成本增量一起算，并另查延迟、吞吐与留出集是否满足部署要求。两种参考模型的前向代理应先按实际推理价格或测得吞吐换成同一货币单位，再用于摊销。
 
-实际计费还要看每道任务的平均 token 和提案开销。下方的计算量实验将候选数、任务数和重复次数换算成总 token 与前向计算量。Decode 的专家触达、HBM 读取和跨卡流量留在[扩展实验](images/rsi-lab.html?panel=decode)，供需要估算部署延迟时对照。推理集合通信和专家并行分别见第 10.5、10.6 节。
+实际计费还要看每道任务的平均 token 和提案开销。下方的计算量实验将候选数、任务数和重复次数换算成总 token 与前向计算量。Decode 的专家触达、HBM 读取和跨卡流量留在[扩展实验](labs/rsi-lab.html?panel=decode)，供需要估算部署延迟时对照。推理集合通信和专家并行分别见第 10.5、10.6 节。
 
-**算例 · 数学推导**　[前向计算量计算器](images/rsi-lab.html?panel=cost)。
+**算例 · 数学推导**　[前向计算量计算器](labs/rsi-lab.html?panel=cost)。
 
 ## 改进机制与跨任务迁移
 
@@ -476,7 +476,7 @@ $2P_{\rm active}$ 是每 token 的参数乘加代理。全书贯穿模型的激�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#recursive" title="改进机制与跨任务迁移" width="100%" height="550" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#recursive" title="改进机制与跨任务迁移" width="100%" height="550" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -488,7 +488,7 @@ $2P_{\rm active}$ 是每 token 的参数乘加代理。全书贯穿模型的激�
 :::::: {.callout-note collapse="true"}
 ## 实验资源与复现
 
-[旧工作台](images/rsi-lab.html) · [旧工作台仿真](images/rsi-lab.mjs) · [Node 校验](images/rsi-check.mjs) · [Python 独立复核](images/rsi-check.py) · [静态图生成](images/rsi-figures.py)
+[旧工作台](labs/rsi-lab.html) · [旧工作台仿真](labs/rsi-lab.mjs) · [Node 校验](labs/rsi-check.mjs) · [Python 独立复核](labs/rsi-check.py) · [静态图生成](labs/rsi-figures.py)
 
 ::::::
 

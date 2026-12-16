@@ -275,7 +275,7 @@ Qwen3-VL 报告表 12[[12]](#ref-12) 使用内部 15B-A2B 模型，预训练 2,0
 
 下面把视觉和文本都缩到 4 个位置。因果拼接有 $10+16+10=36$ 对，切换到交叉注意力，文本侧只计算 $10+16=26$ 对。再切到 DeepStack，观察额外注入的 12 行向量有没有在矩阵里增加新列。这里按完整可见性计数，尚未施加稀疏选择。
 
-<iframe src="images/lab.html#fusion" title="不同融合方式的注意力矩阵" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
+<iframe src="labs/lab.html#fusion" title="不同融合方式的注意力矩阵" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
 
 ### Early Fusion 与模态专属计算
 
@@ -334,7 +334,7 @@ Qwen2.5-VL[[19]](#ref-19)用动态 FPS 训练模型适应不同采样密度，�
 
 在下面的四秒片段中，默认事件位于 $(1.15,1.35)$ 秒。均匀取 8 帧，最近两帧是 1.0 和 1.5 秒。把其中四个名额移到一个滞后 100 ms 的检测峰值附近，会有两帧落在区间内。把事件缩短到 100 ms，再移动中心，比较两条时间线上没有覆盖的区域。
 
-<iframe src="images/lab.html#sampling" title="均匀采样与变化驱动采样" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
+<iframe src="labs/lab.html#sampling" title="均匀采样与变化驱动采样" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
 
 如果编码器接收 $G$ 个时间组、每组 $R$ 个空间位置，完整时空注意力每头需要 $(GR)^2$ 对。按 ViViT 的分解思路[[2]](#ref-2)，先在组内做空间注意力，再在同一网格位置沿时间做注意力，需要 $GR^2+RG^2$ 对。取 $G=60,R=256$，两者分别为 235,929,600 和 4,853,760。后者通过两次交互传递跨帧跨位置的信息。移动中的物体可能跨过多个网格，固定坐标的时间注意力还需要空间层协助跟踪。
 
@@ -424,7 +424,7 @@ def revisit(frames, start=12.0, stop=12.5):
 
 在下面的合成录像里，实际翻页时刻固定在 12.235 秒。先把回看帧率降到 2 FPS，再调回 20 FPS，观察橙色的切换区间如何收窄。保持 20 FPS，把两路时钟误差之和增至 60 ms，原先足够的 50 ms 余量就会被耗尽。实验假定每帧都能正确读出页码，单独考察时间不确定性。
 
-<iframe src="images/lab.html#revisit" title="回看帧率、音视频时钟误差与证据区间" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
+<iframe src="labs/lab.html#revisit" title="回看帧率、音视频时钟误差与证据区间" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
 
 这个闭环改变了推理负载。一次 Prefill 后的连续文本 Decode 中间，插入了一次媒体读取、视觉编码和增量 Prefill。保留旧前缀并追加新证据时，新行需要访问前缀，旧行无需重新编码。把新图插回最初的问题前面，则会改变后面位置的可见上下文。
 
@@ -690,7 +690,7 @@ $$
 
 下面保持 60 秒、2 FPS、两帧一组和 $2\times2$ 合并。把边长从 224 调到 448、896、1,344，视频行数依次为 3,840、15,360、61,440、138,240。观察 896 到 1,344 之间主注意力和评分的大小关系，再把空间合并边长调到 4，检查 ViT 的计算是否跟着下降。
 
-<iframe src="images/lab.html#budget" title="多模态输入、Prefill 与主 KV 和 Indexer Cache 计算器" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
+<iframe src="labs/lab.html#budget" title="多模态输入、Prefill 与主 KV 和 Indexer Cache 计算器" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
 
 生成第一个答案 Token 的分布已经由末位输出头给出。再向前推进一个位置，按已有 16,384 行计算，理想情况下主 KV 只需读取 $2048\times54$ KiB，即 108 MiB；完整扫描索引键还要 $16384\times3$ KiB，即 48 MiB。下一次请求的 Top-k 集合可以完全不同，所以保存空间仍需覆盖所有位置。这里按选中向量每层只读一次估算，未计写入、新位置和任何实际访存放大。
 
@@ -730,7 +730,7 @@ $$
 
 相等时 $N=6.5d=39{,}936$。默认 30 步、单分支，线性层约 127.500 PFLOPs，联合注意力约 345.618 PFLOPs。加入逐步 Patch 输入输出、时间嵌入和每分支只算一次的条件投影，总计约 473.123 PFLOPs，不含条件主干与 VAE。缩短视频使 $N$ 降低，减少步数则同比缩小两个主项。
 
-<iframe src="images/lab.html#generation" title="视频生成的 DiT 负载与语音实时率" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
+<iframe src="labs/lab.html#generation" title="视频生成的 DiT 负载与语音实时率" width="100%" height="680" style="display:block;border:0" loading="lazy"></iframe>
 
 试着把宽度减到 640，保持宽高比和 120 帧。高度 360 除以有效步长 16 需要向上取整到 23，联合长度为 $30\times23\times40+256=27{,}856$，线性层开始超过注意力。只把步数减半不会改变它们的比例。下方的语音实验采用独立的假设耗时，调整它不会改变上方视频模型的运算量。
 

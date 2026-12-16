@@ -572,7 +572,7 @@ Policy Update
 
 #### 蒸馏数据存储成本计算器
 
-[完整 Logits、Top-K Logits 和序列 Token ID 的存储成本](images/kd.html#cache)
+[完整 Logits、Top-K Logits 和序列 Token ID 的存储成本](labs/kd.html#cache)
 
 假设 Logit 为 2 Bytes、Token ID 为 4 Bytes，采用十进制存储单位，不包含索引、元数据、额外归一化信息和文件格式开销。
 

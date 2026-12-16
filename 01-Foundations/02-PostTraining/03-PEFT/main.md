@@ -118,7 +118,7 @@ $$
 
 如果还能容纳额外约 9.55 GB 的聚合分支状态，可以先做同秩的覆盖实验，观察诊断准确率和旧任务表现。若分支状态已经挤满显存，先做等预算的位置对照。下面固定宽度 6144，切换目标矩阵。曲线给出算术预算，实际步时还要在相同微批、序列长度和硬件上测量。
 
-<iframe src="images/lab-dense.html" title="Dense LoRA 参数量和训练 FLOPs" loading="lazy" style="width:100%;height:690px;border:0"></iframe>
+<iframe src="labs/lab-dense.html" title="Dense LoRA 参数量和训练 FLOPs" loading="lazy" style="width:100%;height:690px;border:0"></iframe>
 
 ### 覆盖范围和更新位置怎样分开验证
 
@@ -132,7 +132,7 @@ $$
 
 这两组是 50B 的实验设计。按标准 LoRA 令 $s=\alpha/r$，可取 Q/V 和主干的 $(r,\alpha)=(64,64)$，MLP 取 $(13,13)$，使三组的显式缩放都为 1。若把 $\alpha$ 固定为 64，MLP 的缩放会升到 $64/13\approx4.92$，难以分辨收益来自位置还是步幅。即便缩放相同，改变秩仍会改变可表示的方向和优化动态，所以还应记录每层 $\Vert sBA\Vert_F/\Vert W_0\Vert_F$。
 
-[小模型实验](images/peft-tiny.py) 用宽度 48 的单层因果注意力模型，从六个干扰符号和一个数字中读出数字，在第八个位置回答。基座先学原样读数，微调时要求把读数加一并对 10 取模。各组共用初始基座和 6400 个监督 Token，分别尝试 0.003、0.01、0.03 三个学习率，按末步验证集 NLL 选取曲线。验证集和测试集各含 1024 个样本。
+[小模型实验](labs/peft-tiny.py) 用宽度 48 的单层因果注意力模型，从六个干扰符号和一个数字中读出数字，在第八个位置回答。基座先学原样读数，微调时要求把读数加一并对 10 取模。各组共用初始基座和 6400 个监督 Token，分别尝试 0.003、0.01、0.03 三个学习率，按末步验证集 NLL 选取曲线。验证集和测试集各含 1024 个样本。
 
 脚本直接把 $B(Ax)$ 加到基座输出，等价于 $\alpha=r$。按下表顺序，三组的 $(r,\alpha)$ 分别为 $(8,8)$、$(8,8)$、$(4,4)$。每组各跑三个学习率，每次 100 步，验证集选出的学习率依次为 0.01、0.01、0.03。固定秩的比较允许参数量变化，等参数量的比较允许秩变化，两者都不能单独证明某个位置对所有任务都更好。
 
@@ -169,7 +169,7 @@ console.log(y.map(value => value.toFixed(2)));
 
 这里 $z=0.2\times0.5-0.4=-0.3$。若从 $B=0$ 开始，$sBz=0$，首次前向恰好输出基座的两个数。取 $g=(1,-1)^\mathsf T$，首次反传时 $B^\mathsf T g=0$，所以 $dA=0$，而 $dB=2gz=(-0.6,0.6)^\mathsf T$。只要 $z$ 和 $g$ 非零，单样本的 $dB$ 就可以启动学习。若两个因子都置零，两条参数梯度都会消失。
 
-[配套校验程序](images/check-peft.mjs) 在同一工作点对 $A$、$B$ 和 $x$ 做中心差分，并核对显式双分支与合并后一次 GEMM 的输出。这样可以在引入 GPU kernel、量化与并行之前，先定位矩阵方向、缩放和合并误差。
+[配套校验程序](labs/check-peft.mjs) 在同一工作点对 $A$、$B$ 和 $x$ 做中心差分，并核对显式双分支与合并后一次 GEMM 的输出。这样可以在引入 GPU kernel、量化与并行之前，先定位矩阵方向、缩放和合并误差。
 
 ### 缩放、秩分配与初始化
 
@@ -277,7 +277,7 @@ $$
 
 全覆盖量化可节省约 74.82 GB，微批为 1 时交点约为 95K Token，微批为 4 时约为 23.8K Token。两套分支的交点相同，因为比较时分支状态抵消了。这个长度只用于比较两项容量，实际可训练长度还受段内激活、重算和工作区限制。
 
-<iframe src="images/lab-memory.html" title="不同微调方法的静态状态和长序列激活" loading="lazy" style="width:100%;height:740px;border:0"></iframe>
+<iframe src="labs/lab-memory.html" title="不同微调方法的静态状态和长序列激活" loading="lazy" style="width:100%;height:740px;border:0"></iframe>
 
 ### 显存不足时先改 Rank 还是序列长度
 
@@ -364,7 +364,7 @@ $$
 
 把固定命中前 16 个专家的比例从 0 调到 50%，其余 Token 仍均匀路由。前 32 个专家都安装分支时，平均命中从 2 增至 9，EP 总发送估算保持不变。每个热门专家却平均要处理这批输入中的 136 个 Token，冷门专家只有 8 个。即使总字节数不变，最忙设备也可能拖长整步时间。
 
-<iframe src="images/lab-moe.html" title="专家覆盖、共享因子与每个并行进程的通信量" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
+<iframe src="labs/lab-moe.html" title="专家覆盖、共享因子与每个并行进程的通信量" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
 
 类似的计数也适用于循环和混合架构。若一个 Recurrent Transformer 块重复调用四次并共享分支，持久状态只付一次，分支前向却要算四次。GDN 或 SSM 的门控和状态投影会改变信息在时间上的保留方式。比较它们与输出投影时，还要记录反向跨越的时间长度和保存的状态。
 
@@ -404,7 +404,7 @@ $$
 
 两层 Projector 的形状为 $2048\to4096\to6144$，共 33.55M 个权重。与主干 Rank 64 联合训练时共 721.81M 个参数。令两块权重元素数为 $P_1,P_2$。视觉端冻结时，第一层只做前向和权重梯度，第二层还要算输入梯度，故每个视觉 Token 共约 $4P_1+6P_2$ FLOPs。再解冻视觉端，第一层多出 $2P_1$，视觉骨干也要恢复反传。
 
-<iframe src="images/lab-vlm.html" title="分辨率、帧数、视觉特征缓存与训练策略" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
+<iframe src="labs/lab-vlm.html" title="分辨率、帧数、视觉特征缓存与训练策略" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
 
 图文混合训练可以按合并后的长度分桶，打包时隔离不同样本的注意力。若把 Dense 换成 MoE，还应分模态观察路由直方图。大量视觉 Token 可能挤占少数专家的容量，此时只给文本高频专家增加秩，未必能改善感知。原生多模态或 Omni 模型可能共享早期层，可对照模态专属分支和共享分支，同时验收语音、文本等输出。
 
@@ -468,7 +468,7 @@ $$
 
 LLMSys-DiT 取 40 层、宽度 $d=6144$，每层四个方阵投影和两个连接 18432 维的前馈投影。令 $P,P_L$ 为这些矩阵和分支的全模型元素数，$S=tn+c$，$C_a=4LdJ$ 为注意力前向运算量。单次前向约为 $2(P+P_L)S+C_a$，一次监督更新约为 $(4P+6P_L)S+3C_a$。采样按网络评估次数、条件分支数、候选数相乘，每次只算前向。默认全局注意力下，监督更新约为 4.75 PFLOPs，30 次采样约为 56.83 PFLOPs，尚未加奖励与策略更新。
 
-<iframe src="images/lab-dit.html" title="视频时空分解、低秩激活与多步生成成本" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
+<iframe src="labs/lab-dit.html" title="视频时空分解、低秩激活与多步生成成本" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
 
 在帧数曲线上把 Rank 从 64 提到 256。若每层六个分支都保存 BF16 的 $Ax$，这部分为 $2LS\cdot6r$ 字节，增长四倍，而每层入口隐藏态 $2LSd$ 不变。使用整层检查点时可以重算前者，两条曲线展示不同张量的大小，不能直接相加当作峰值。
 
@@ -526,7 +526,7 @@ Punica [[14]](#ref-14) 和 S-LoRA [[15]](#ref-15) 的服务设计把同一基座
 
 ### 同一份 Adapter 怎样验收
 
-以目标矩阵实验中的 Q/V 分支为例。把导出的因子重新加载到干净基座上，先确认与训练结束的模型输出一致。随后从同一份基座分别构建合并版和量化版。下面是[验收脚本](images/peft-tiny.py)在 CPU 上生成的记录，表中摘要取 SHA-256 前 12 位，脚本输出完整值。
+以目标矩阵实验中的 Q/V 分支为例。把导出的因子重新加载到干净基座上，先确认与训练结束的模型输出一致。随后从同一份基座分别构建合并版和量化版。下面是[验收脚本](labs/peft-tiny.py)在 CPU 上生成的记录，表中摘要取 SHA-256 前 12 位，脚本输出完整值。
 
 |记录项|本次交付值|
 |---|---|
@@ -559,7 +559,7 @@ QLoRA 训练还要保存量化基座版本、码表、分块与尺度。若要�
 
 计算总量时使用未舍入的元素数。若每项能力都独立保存一份合并后的 BF16 模型，100 份约为 10.08 TB。一般地，独立交付需 $NS_0$，共享需 $S_0+NS_A$。当 $S_A<S_0$，共享方案在 $N>S_0/(S_0-S_A)$ 时开始节省空间。这里不计文件元数据、KV 缓存和额外副本。
 
-<iframe src="images/lab-serving.html" title="共享基座与独立模型的权重存储和加载量" loading="lazy" style="width:100%;height:690px;border:0"></iframe>
+<iframe src="labs/lab-serving.html" title="共享基座与独立模型的权重存储和加载量" loading="lazy" style="width:100%;height:690px;border:0"></iframe>
 
 这一曲线可以反过来做服务容量设计。将常用增量驻留设备，冷 Adapter 放主机或存储层，按实测命中分布检查 P99；不断加载基座副本的服务拓扑则要把每个副本计入常驻预算。在线采用 per-request Adapter 时，还需权衡保持独立分支带来的计算与调度开销，以及合并后牺牲的切换能力。
 

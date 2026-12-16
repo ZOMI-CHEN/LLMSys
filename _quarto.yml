@@ -18,6 +18,8 @@ project:
     - LICENSE-AIInfra
     - "00-Overview/*/images/**"
     - "0[1-3]-*/*/*/images/**"
+    - "00-Overview/*/labs/*"
+    - "0[1-3]-*/*/*/labs/*"
     - "00-Overview/*/*.ppt"
     - "0[1-3]-*/*/*/*.ppt"
     - "00-Overview/*/*.pptx"

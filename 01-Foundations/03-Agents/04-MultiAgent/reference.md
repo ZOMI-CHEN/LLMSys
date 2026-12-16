@@ -1339,7 +1339,7 @@ Gate 1
 
 ## 教材图及实验输出
 
-下列技术示意均可直接打开同名 Draw.io 源稿。[多页源稿](images/screenshot-reconstructions.drawio)保留作者的原始画布。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/images/chapter-labs.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](images/transfer-lab.html)。
+下列技术示意均可直接打开同名 Draw.io 源稿。[多页源稿](images/screenshot-reconstructions.drawio)保留作者的原始画布。[拓扑与邻接矩阵](images/topology.svg)解释有向边的计数，[协作拓扑与通信仿真](../01-AgentWorkload/labs/chapter-labs.html#topology)对照每轮通信负载与节点失效。潜状态一节新增 [带宽与结构联动实验](labs/transfer-lab.html)。
 
 - [单 Agent 与多 Agent](images/agent-coordination.png) · [Draw.io 源稿](images/agent-coordination.drawio)
 - [六种组织拓扑](images/organization-topologies.png) · [Draw.io 源稿](images/organization-topologies.drawio)
@@ -1372,13 +1372,13 @@ Gate 1
 
 七节点 DAG 和拓扑模块支持调度与通信复算。六组规则在 42 个逐报告注入故障的任务上比较验收。计算完整路径后按所选上限截断对应统计量，收益归于整套配置。
 
-[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#schedule) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#scaling) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+[统一报告快照](../01-AgentWorkload/labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/labs/chapter-labs.html#schedule) · [对照实验入口](../01-AgentWorkload/labs/chapter-labs.html#scaling) · [数值校验](../01-AgentWorkload/labs/chapter-labs-check.mjs)
 
 ## 正文配图去向
 
 | 正文位置 | 图稿与证据 |
 | --- | --- |
-| 任务依赖图与协作计算图 | [七节点 DAG 与甘特图](../01-AgentWorkload/images/chapter-labs.html#schedule)为本节主图，由离散事件仿真绘制。[导出轨迹](images/schedule.csv)。 |
+| 任务依赖图与协作计算图 | [七节点 DAG 与甘特图](../01-AgentWorkload/labs/chapter-labs.html#schedule)为本节主图，由离散事件仿真绘制。[导出轨迹](labs/schedule.csv)。 |
 | A2A 与跨 Agent 任务交互 | [生命周期](images/a2a-task-lifecycle.png) · [源稿](images/a2a-task-lifecycle.drawio)位于 JSON 前。规范为 [A2A 0.3.0](https://a2a-protocol.org/v0.3.0/topics/life-of-a-task/)。 |
 | MCP 与 A2A 的联合实现 | [联合时序](images/a2a-mcp-report-trace.png)留在正文。追踪 `task-001`、MCP 调用 3 和 `spec-001`。 |
 | 交叉反馈与层次化融合 | [Debate 与 MoA 组图](images/reasoning-papers.png)留在正文。图注链接 [Debate 单图](images/multiagent-debate.png)和 [MoA 单图](images/moa-layered.png)。 |

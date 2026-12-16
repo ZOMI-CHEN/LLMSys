@@ -149,7 +149,7 @@ Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynami
 
 模型学会正确答案后，概率分布趋于集中，是正常的学习过程。但如果模型过早丧失探索能力，不能发现新的正确推理路径，训练便可能提前进入平台期。
 
-[持续探索与过早坍塌](images/stability.html#explore) · [温度与解法覆盖](images/stability.html#branch)
+[持续探索与过早坍塌](labs/stability.html#explore) · [温度与解法覆盖](labs/stability.html#branch)
 
 图 2.9-2：策略熵与能力增长的可能关系。概念示意图，非论文实测数据。
 
@@ -182,7 +182,7 @@ Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynami
 
 #### 固定轨迹预算下的组内奖差
 
-[采样实验](images/stability.html#groups) 以组内独立、固定单次成功率、二值奖励为前提。固定 16,384 条轨迹，每题一组，每条 4,096 个生成 Token。将单题出现奖差的概率乘以题数 16,384/G。成功率为 1% 时，G 从 8 增到 16，期望有奖差的组数从 158.22 降为 152.11。成功率为 50% 时，从 2,032 降为 1,023.97。反过来，若固定收满 1,024 个有奖差的组，成功率 50%、G 为 8 时平均要采样约 8,257 条。
+[采样实验](labs/stability.html#groups) 以组内独立、固定单次成功率、二值奖励为前提。固定 16,384 条轨迹，每题一组，每条 4,096 个生成 Token。将单题出现奖差的概率乘以题数 16,384/G。成功率为 1% 时，G 从 8 增到 16，期望有奖差的组数从 158.22 降为 152.11。成功率为 50% 时，从 2,032 降为 1,023.97。反过来，若固定收满 1,024 个有奖差的组，成功率 50%、G 为 8 时平均要采样约 8,257 条。
 
 这一现象可以用非常简单的数学表达式来解释：
 
@@ -349,7 +349,7 @@ Diffusion / Flow Matching 的探索并不完全等同于 Token-level Exploration
 
 以上为独立采样、固定正确率和固定序列长度假设下的数学期望，并非真实模型实测结果。有奖差的组内的 Token 也不意味着每个 Token 都产生有价值的梯度。
 
-[固定预算与动态补采](images/stability.html#groups)
+[固定预算与动态补采](labs/stability.html#groups)
 
 引出一个比单纯 Rollout TPS 更有意义的辅助系统指标：
 
@@ -376,7 +376,7 @@ Diffusion / Flow Matching 的探索并不完全等同于 Token-level Exploration
 | 16K  | 1.6384       | 5.147  |
 | 32K  | 3.2768       | 26.491 |
 
-[长序列概率比与 ESS](images/stability.html#ratio)
+[长序列概率比与 ESS](labs/stability.html#ratio)
 
 注意，这里假设误差同方向累积，属于用于解释风险的简化案例，并不意味着真实训练中一定会出现指数级的同方向误差累积。
 
@@ -415,7 +415,7 @@ Dense 路由元数据
 
 **0**
 
-这里只计算未压缩的 Expert ID，不包含路由权重、Prompt Token、索引以及其他元数据。[路由重放实验](images/stability.html#route)采用 48 层、Top-16 和 2 字节编号，合计 96 GiB。上述 64 GiB 可在自定义 MoE 中复现。
+这里只计算未压缩的 Expert ID，不包含路由权重、Prompt Token、索引以及其他元数据。[路由重放实验](labs/stability.html#route)采用 48 层、Top-16 和 2 字节编号，合计 96 GiB。上述 64 GiB 可在自定义 MoE 中复现。
 
 这个案例就能够非常自然地将 MoE 算法稳定性引向第 12 章中的数据存储、通信和 Routing Replay 系统实现。
 
@@ -462,9 +462,9 @@ Dense 路由元数据
 
 - 策略熵与探索对照文献 1 图 1、文献 2 §3.1 和文献 3 的 ODE 到 SDE 转换。两类题和四分叉实验均为教学构造。
 - 奖励有效性对照文献 4 图 8、文献 5 的组优势实现以及文献 2 表 1 的逐项累加实验。
-- 长度偏差对照文献 6 图 4、图 5 及[损失归一化实验](images/stability.html#length)。区分每位置系数与整条回答的总权重。
+- 长度偏差对照文献 6 图 4、图 5 及[损失归一化实验](labs/stability.html#length)。区分每位置系数与整条回答的总权重。
 - 训练推理一致性对照文献 7 的策略偏差分析、文献 8 表 1 的逐位置记录与文献 9 的执行对齐。文献 10 图 3、文献 11 的校正方法、文献 12 的路由重放分别对应序列归一化、权重截断与专家选择。
-- 在本节目录运行 `node images/verify.mjs`，用安装 NumPy 的 Python 运行 `python3 images/check_examples.py`。
+- 在本节目录运行 `node labs/verify.mjs`，用安装 NumPy 的 Python 运行 `python3 labs/check_examples.py`。
 
 1. []{#source-1}**论文** Cui 等，[The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](https://arxiv.org/abs/2505.22617v1)，2025，arXiv:2505.22617
 2. []{#source-2}**技术报告** Yu 等，[DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476v2)，2025，arXiv:2503.14476

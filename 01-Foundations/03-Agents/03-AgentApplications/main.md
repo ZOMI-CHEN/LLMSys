@@ -377,7 +377,7 @@ $$
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#checkpoint" title="检查点间隔与恢复成本" width="100%" height="510" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#checkpoint" title="检查点间隔与恢复成本" width="100%" height="510" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -389,7 +389,7 @@ $$
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#recovery" title="持久执行与重复提交" width="100%" height="515" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#recovery" title="持久执行与重复提交" width="100%" height="515" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -399,7 +399,7 @@ $$
 :::::: {.callout-note collapse="true"}
 ## 检查点和故障注入资源
 
-[独立打开检查点仿真](../01-AgentWorkload/images/chapter-labs.html#checkpoint) · [Node 复算](images/harness-check.cjs) · [解析和注入实现](images/harness-lab.js)
+[独立打开检查点仿真](../01-AgentWorkload/labs/chapter-labs.html#checkpoint) · [Node 复算](labs/harness-check.cjs) · [解析和注入实现](labs/harness-lab.js)
 
 ::::::
 
@@ -666,12 +666,12 @@ $$
 
 模型侧的 Prefill 和状态容量统一在 [3.2 参考模型计算](../02-ContextEngineering/section.qmd#参考模型计算分析) 推导。这里比较发送给模型的数据量，以及回读后是否仍能获得原始证据。
 
-**扩展实验 · 解析仿真**　[文件外置与按需回读](../01-AgentWorkload/images/chapter-labs.html#external)可以分别调节全文回填和文件外置的前缀利用比例。默认复现上文的 13,000 和 4,425 token，再增加回读量即可观察盈亏平衡。
+**扩展实验 · 解析仿真**　[文件外置与按需回读](../01-AgentWorkload/labs/chapter-labs.html#external)可以分别调节全文回填和文件外置的前缀利用比例。默认复现上文的 13,000 和 4,425 token，再增加回读量即可观察盈亏平衡。
 
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#external" title="文件外置与按需回读" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#external" title="文件外置与按需回读" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -681,7 +681,7 @@ $$
 :::::: {.callout-note collapse="true"}
 ## 冷状态恢复资源
 
-[冷状态恢复扩展工作台](images/harness-lab.html?view=cache)
+[冷状态恢复扩展工作台](labs/harness-lab.html?view=cache)
 
 ::::::
 
@@ -821,7 +821,7 @@ $$
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#retry" title="多模态生成与局部重试" width="100%" height="600" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#retry" title="多模态生成与局部重试" width="100%" height="600" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -832,7 +832,7 @@ $$
 
 在 Blender 里，将同一场景的活动相机从 35 mm 调到 55 mm，并交付项目与预览。GUI 路径可以先观察相机视图，再在相机数据属性中编辑焦距并重新查看取景。代码路径则用 `bpy` 写入活动相机的镜头参数，在后台保存新项目并渲染 [[27]](#ref-27)。若环境提供结构化 Blender 工具，同一个动作也可以表示为相机 ID 与焦距字段。
 
-@fig-harness-blender-camera 对照实际运行 Blender 4.3.2 得到的两张 Workbench 预览。脚本保留相机位置和场景，改动焦距后保存并重新打开 [.blend 项目](images/blender-camera-final.blend)，确认活动相机为 `CaseCamera`、焦距为 55 mm，再渲染 640 × 400 像素的预览。[场景状态摘要](images/blender-camera-state.json)用于检查参数确实落盘，图像用于检查构图是否符合预期。缩窄视野会让主体更突出，也可能裁掉边缘，验收时应回到用户指定的画面要求。
+@fig-harness-blender-camera 对照实际运行 Blender 4.3.2 得到的两张 Workbench 预览。脚本保留相机位置和场景，改动焦距后保存并重新打开 [.blend 项目](labs/blender-camera-final.blend)，确认活动相机为 `CaseCamera`、焦距为 55 mm，再渲染 640 × 400 像素的预览。[场景状态摘要](labs/blender-camera-state.json)用于检查参数确实落盘，图像用于检查构图是否符合预期。缩窄视野会让主体更突出，也可能裁掉边缘，验收时应回到用户指定的画面要求。
 
 ::: {#fig-harness-blender-camera layout-ncol=2}
 

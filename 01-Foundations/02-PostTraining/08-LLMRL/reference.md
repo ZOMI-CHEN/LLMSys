@@ -206,7 +206,7 @@ alphaXiv+1
 
 #### RLOO 与 GRPO 优势估计对比
 
-[同一组四条回答的 RLOO 与 GRPO 优势估计](images/lab.html#advantage)
+[同一组四条回答的 RLOO 与 GRPO 优势估计](labs/lab.html#advantage)
 
 同一 Prompt 下采样 4 条 Response，使用总体标准差作为本示例的计算口径。
 
@@ -274,7 +274,7 @@ RLVR 特别值得讲解，因为它使得模型能够在没有逐 Token 标注�
 
 #### GRPO 有效采样概率仿真
 
-[单次成功率与组大小对有效奖励差异组比例的影响](images/lab.html#sample)
+[单次成功率与组大小对有效奖励差异组比例的影响](labs/lab.html#sample)
 
 绿色：有奖励差异；灰色：全部错误；黄色：全部正确。假设组内独立同分布采样，未考虑真实生成轨迹之间的相关性。
 
@@ -350,7 +350,7 @@ DAPO 的 Token-level Loss：
 
 #### GRPO 与 DAPO 的 Loss 归约对比
 
-[逐序列平均和逐 Token 平均对长短回答的权重差异](images/lab.html#length)
+[逐序列平均和逐 Token 平均对长短回答的权重差异](labs/lab.html#length)
 
 | 单 Token 归约系数 | A        | B        |
 | ------------ | -------- | -------- |
@@ -420,7 +420,7 @@ arXiv
 
 图 2.8-6 正负优势下的对数概率梯度系数，SAPO 按公式（8）并乘概率比计算。
 
-[正负优势下的对数概率梯度系数，SAPO 按公式（8）并乘概率比计算](images/lab.html#gate)
+[正负优势下的对数概率梯度系数，SAPO 按公式（8）并乘概率比计算](labs/lab.html#gate)
 
 本小节最后使用一张统一算法对比表收束全部内容。
 
@@ -754,7 +754,7 @@ arXiv
 
 ### Critic-free RL 的模型状态节省
 
-[500B-A40 MoE 示例中 PPO 与 GRPO 的全局逻辑模型状态](images/lab.html#state)
+[500B-A40 MoE 示例中 PPO 与 GRPO 的全局逻辑模型状态](labs/lab.html#state)
 
 全局逻辑模型状态，非单卡显存。GRPO 移除独立 Critic 不代表整体训练成本同比例下降，因为它可能需要更多 Rollout。
 
@@ -848,7 +848,7 @@ arXiv
 
 [DeepSeekMath 图 4](images/GRPO.svg) 放在基线对照与 GRPO 公式之间，保留论文图例。图中黄色为训练模块，蓝色为冻结模块。原图版权归原作者。
 
-[路由记录](images/lab.html#route) 与 [去噪端点](images/lab.html#flow) 分别对应案例 B、C。使用 [统一复算脚本](images/replay.py) 的 --csv 选项导出七列上升系数。各列的分母和裁剪设置见正文逐位置复算表。执行侧 R2、R3 对照 [verl 文档](https://verl.readthedocs.io/en/latest/advance/deepseek_v4_integration.html)。
+[路由记录](labs/lab.html#route) 与 [去噪端点](labs/lab.html#flow) 分别对应案例 B、C。使用 [统一复算脚本](labs/replay.py) 的 --csv 选项导出七列上升系数。各列的分母和裁剪设置见正文逐位置复算表。执行侧 R2、R3 对照 [verl 文档](https://verl.readthedocs.io/en/latest/advance/deepseek_v4_integration.html)。
 
 ## 实验原图与实现定位
 

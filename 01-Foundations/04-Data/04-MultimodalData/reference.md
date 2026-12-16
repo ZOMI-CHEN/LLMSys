@@ -815,11 +815,11 @@ Cosmos Lab+1
 
 上文图 4.4-1 至 4.4-17 依作者提供的机制示意重绘。各图的 PNG 与同名 Draw.io 源稿位于 images/，图中的场景、轨迹、色块和波形均为可编辑的教学示意。数据组成图与学习关系图按本篇图例绘制，曲式、码本与传感器时间轴用于说明结构，未使用论文实测波形。图像和视频实验的静态视图取自本节交互页的默认状态。采样曲线按输入参数实时计算，同步实验沿用上述 0.9 m/s 与 40 ms 的算例。
 
-[图像预算](images/sampling-lab.html?mode=image) · [视频预算](images/sampling-lab.html?mode=video) · [同步误差](images/sampling-lab.html?mode=robot) · [计算函数与边界断言](images/sampling-model.js) · [样本与公式复算](images/verify-samples.py)
+[图像预算](labs/sampling-lab.html?mode=image) · [视频预算](labs/sampling-lab.html?mode=video) · [同步误差](labs/sampling-lab.html?mode=robot) · [计算函数与边界断言](labs/sampling-model.js) · [样本与公式复算](labs/verify-samples.py)
 
-[多图输入](images/quality-lab.html?mode=load) · [短时事件](images/quality-lab.html?mode=hit) · [同预算采样](images/quality-lab.html?mode=budget) · [时间偏差](images/quality-lab.html?mode=iou)
+[多图输入](labs/quality-lab.html?mode=load) · [短时事件](labs/quality-lab.html?mode=hit) · [同预算采样](labs/quality-lab.html?mode=budget) · [时间偏差](labs/quality-lab.html?mode=iou)
 
-[读取三类记录](images/read-records.py) 锁定 Python 依赖、数据快照和媒体校验值。OBELICS 默认训练集第 0 分片的行 409 取自 Green Car Reports，记录两张图的 URL 和三段原文，按原序交给 Qwen2.5-VL Processor。音频取 whisper.cpp 的 jfk.wav。PushT 使用 v3 的 MP4、Parquet 和任务元数据，窗口检查覆盖第 0、100、158、160 步。[逐帧实验](images/pusht-events.py) 独立读取全部 206 条轨迹，状态只用于评测，输出[原始计数](images/pusht-counts.js)，由[曲线代码](images/quality-lab.js)计算比率。环境与复算命令在各脚本开头。
+[读取三类记录](labs/read-records.py) 锁定 Python 依赖、数据快照和媒体校验值。OBELICS 默认训练集第 0 分片的行 409 取自 Green Car Reports，记录两张图的 URL 和三段原文，按原序交给 Qwen2.5-VL Processor。音频取 whisper.cpp 的 jfk.wav。PushT 使用 v3 的 MP4、Parquet 和任务元数据，窗口检查覆盖第 0、100、158、160 步。[逐帧实验](labs/pusht-events.py) 独立读取全部 206 条轨迹，状态只用于评测，输出[原始计数](labs/pusht-counts.js)，由[曲线代码](labs/quality-lab.js)计算比率。环境与复算命令在各脚本开头。
 
 作者示例的四张可编辑图稿分别为[数据组成](images/training-corpus.drawio)、[码本排列](images/codec-order.drawio)、[交互时钟](images/stream-turns.drawio)和[轨迹窗口](images/episode-window.drawio)。在原有要素上补充动作轨迹、延迟交错、播放尾段与秒刻度。轨迹图直接嵌入 [LeRobot PushT](https://huggingface.co/datasets/lerobot/pusht) 第 0 条轨迹第 97 至 104 帧，状态坐标取整，数据集卡标注 MIT。短事件、时间偏移两张示例由实时计算生成。
 

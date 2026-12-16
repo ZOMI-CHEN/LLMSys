@@ -74,7 +74,7 @@ Cui 等人 [[1]](#ref-1) 在未施加熵干预的实验中观察到，@fig-rl-en
 
 把题目分成等大的两组。常规题的成功率从 50% 升到 90%，难题从 20% 降到零。平均 Pass@1 从 35% 升到 45%，Pass@8 却从约 91.4% 降到 50%。下图把每题简化为成功和失败两条路径，将二元熵除以 $\log 2$ 后与成功率同轴显示。横轴只表示这两类概率的线性变化进度。
 
-<iframe src="images/stability.html#explore" title="两类题的探索退化与成功率" style="width:100%;height:760px;border:0"></iframe>
+<iframe src="labs/stability.html#explore" title="两类题的探索退化与成功率" style="width:100%;height:760px;border:0"></iframe>
 
 改选「保留正确路径」，再把 K 从 8 提到 32。难题仍有 20% 的单次成功率时，重试能显著增加覆盖。若所有难题的成功率都已归零，同样的计算只能填补常规题那一点剩余空间。线上应单列从偶尔成功变成持续失败的题，扩大复测次数，防止把有限样本中的零命中误判成零概率。
 
@@ -99,7 +99,7 @@ $$
 
 默认错误路径 A 的 logit 比 B 高 2。温度为 1.10 时，B 只占 12.94%，采样 8 次至少命中一次的概率约为 67.01%，平均能看到 2.17 条路径。把 A 的 logit 降到 $-2$，再升高温度。此时 B 已经排第一，覆盖面扩大反而可能降低单次成功率。
 
-<iframe src="images/stability.html#branch" title="固定四条推理路径的采样温度实验" style="width:100%;height:760px;border:0"></iframe>
+<iframe src="labs/stability.html#branch" title="固定四条推理路径的采样温度实验" style="width:100%;height:760px;border:0"></iframe>
 
 :::
 
@@ -184,7 +184,7 @@ $$
 
 第二式假定不断独立抽取同分布的新组，直到收满 $M$ 个有奖差的组。平均每接受一组要尝试 $1/q$ 次。下方默认 $p=33\%$、$G=8$，绿色曲线给出 $q\approx95.9\%$。实验把总预算固定为 16,384 条轨迹，另列出收满指定组数需要的采样量。把正确率调到 50%，全对和全错各占约 0.4%，获得 1,024 个有奖差的组平均需要约 8,257 条轨迹。
 
-<iframe src="images/stability.html#groups" title="固定轨迹预算下的组内奖差" style="width:100%;height:745px;border:0"></iframe>
+<iframe src="labs/stability.html#groups" title="固定轨迹预算下的组内奖差" style="width:100%;height:745px;border:0"></iframe>
 
 筛选前，把全对组和全错组各自除以原始组数。若所有回答都获得了二值评分，两者之和从 1 中扣除就得到有奖差的组占比。验证器报错或环境超时的组单列，否则系统故障也会被统计成探索失败。
 
@@ -280,7 +280,7 @@ $$
 
 下面固定一条短回答，再放入 $n$ 条长度为 $L$ 的长回答。按回答平均时，长回答合计占 $n/(n+1)$，按 Token 平均则占 $nL/(128+nL)$。固定 $n=1$ 拉长回答，再固定长度增加回答数量，便能分清长度偏好和批次构成的影响。
 
-<iframe src="images/stability.html#length" title="长短回答的损失归一化与单位置系数" style="width:100%;height:760px;border:0"></iframe>
+<iframe src="labs/stability.html#length" title="长短回答的损失归一化与单位置系数" style="width:100%;height:760px;border:0"></iframe>
 
 分布式训练还有一次容易忽略的平均。若两张卡分别只有 128 和 512 个有效位置，先在卡内求均值再等权平均，会让两张卡各占一半。要复现全局 Token 均值，应在整个更新批次汇总有效位置数。若通信库对两卡梯度取平均，每卡可用本地损失之和乘 $2/640$ 再反传。梯度累积时，分母还要覆盖所有微批次。
 
@@ -419,7 +419,7 @@ $$
 
 每条轨迹等长时，这一批所有动作的有符号平均偏差仅为 $0.0001/16=0.00000625$。按从小到大排序取最近秩，绝对偏差的 P95 和 P99 都是 0.0001，因为有 6.25% 的位置来自同一条异常轨迹。把这条轨迹的偏差全部反号，两个分位数不变，权重却从约 26.49 变为约 0.038。因此要同时记录方向、尾部和 ESS。
 
-<iframe src="images/stability.html#ratio" title="长序列偏差与权重集中度" style="width:100%;height:790px;border:0"></iframe>
+<iframe src="labs/stability.html#ratio" title="长序列偏差与权重集中度" style="width:100%;height:790px;border:0"></iframe>
 
 截断极端权重可以降低方差，也会引入偏差。Yu 等人 [[11]](#ref-11) 的 CIS 在 log-odds 偏移上设置阈值，映射回概率比后，高置信度位置的上限更紧。比较校正方法时，应保留校正前后的 ESS、截断比例和独立评测，避免仅凭权重变均匀就判定训练恢复。
 
@@ -480,7 +480,7 @@ $$
 
 采用 2 字节编号时，每个 Token 产生 $48\times16\times2=1{,}536$ 字节，每条 4K 回答对应 6 MiB。前述 16,384 条回答共需 **96 GiB**。切换到 Dense，路由记录为零。若按 0 到 255 编号且无需预留哨兵值，1 字节即可表示全部专家，整批降至 48 GiB。
 
-<iframe src="images/stability.html#route" title="模型结构与路由重放容量" style="width:100%;height:680px;border:0"></iframe>
+<iframe src="labs/stability.html#route" title="模型结构与路由重放容量" style="width:100%;height:680px;border:0"></iframe>
 
 上述容量只算一份编号，不含提示词、路由权重、位置索引和副本。若采样端将整批交给训练端，系统还要传输这些记录，并在序列打包后保持样本、位置和层号对应。异步队列里积压多批数据时，版本滞后与元数据驻留量会一起增加。
 

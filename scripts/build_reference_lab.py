@@ -13,7 +13,8 @@ from estimate_multimodal_workload import estimate as omni
 from estimate_video_workload import estimate as video
 from llmsys_common import ROOT, backbone, cache_components, compressed_cache_components, load_config, require, run
 
-TARGET = ROOT / '00-Overview/05-Models/images/reference-model-data.js'
+TARGET = ROOT / '00-Overview/05-Models/labs/reference-model-data.js'
+IMAGE_DIR = TARGET.parent.parent / 'images'
 
 
 def cache_series(dense, moe, w):
@@ -176,8 +177,8 @@ def static_assets(data):
     dit=svg_chart(xs,xs,[('计算总量',pflops('total')),('全局注意力配对',pflops('attention')),
                          ('逐位置投影与 FFN',pflops('linear'))],
         range(0,2001,500),'PFLOPs','时长（秒）','W11 默认分辨率、帧率和评估次数的 DiT 解析计算量')
-    return {TARGET.with_name('reference-cache-scaling.svg'):capacity,
-            TARGET.with_name('reference-video-scaling.svg'):dit}
+    return {IMAGE_DIR / 'reference-cache-scaling.svg':capacity,
+            IMAGE_DIR / 'reference-video-scaling.svg':dit}
 
 
 def main():

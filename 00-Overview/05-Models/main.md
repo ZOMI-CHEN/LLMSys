@@ -5,7 +5,7 @@
 <style>
 @page { margin: 14mm 15mm; }
 @media print {
-  iframe[src^="images/reference-model-lab.html"], #quarto-sidebar, #quarto-margin-sidebar { display: none !important; }
+  iframe[src^="labs/reference-model-lab.html"], #quarto-sidebar, #quarto-margin-sidebar { display: none !important; }
   #quarto-content { display: block !important; }
   #quarto-document-content { width: auto !important; max-width: none !important; margin: 0 !important; }
   .quarto-figure { break-inside: avoid; }
@@ -144,7 +144,7 @@ $$
 
 后两项按每 token 计。参考模型以 BF16 存表，查表有效载荷为 4096 bytes，融合投影约为 25.166 MFLOP。只将行数翻倍，或只将行宽翻倍，都会将总容量增至 320 GB。只增加行数时，每个 token 读取的字节数和投影计算量保持不变。行宽翻倍时，两者分别增至 8192 bytes 和约 50.332 MFLOP。
 
-若设备端查表缓存的字节命中率为 $h$，每 token 需要从主机补 $(1-h)mw b_e$ 个有效字节。以基线 BF16 表和 75% 命中率为例，缺失行对应 1024 bytes/token。缓存行、重复地址、预取粒度、NUMA 路径和总线请求开销会改变物理流量，命中率也要根据访问轨迹估计。[比较 N-gram 扩容曲线](images/architecture-lab.html?experiment=lookup&metric=bytes)
+若设备端查表缓存的字节命中率为 $h$，每 token 需要从主机补 $(1-h)mw b_e$ 个有效字节。以基线 BF16 表和 75% 命中率为例，缺失行对应 1024 bytes/token。缓存行、重复地址、预取粒度、NUMA 路径和总线请求开销会改变物理流量，命中率也要根据访问轨迹估计。[比较 N-gram 扩容曲线](labs/architecture-lab.html?experiment=lookup&metric=bytes)
 
 权重和记忆表加载后可以服务许多请求。KV Cache、索引键和递归状态则隶属于各个请求。Prefill 建立这些状态，Decode 逐 token 更新，请求结束后释放。
 
@@ -225,9 +225,9 @@ $$
 
 如果在视觉编码后把每两帧合并为一帧的特征，Vision Encoder 仍处理 16,384 个 patch。进入 Backbone 的长度却降到 2304。全局因果 Attention 的位置配对数约为合并前的 28%。这个比例只解释语言阶段能省下哪部分计算。
 
-<iframe title="多模态 Prefill 仿真" src="images/reference-model-lab.html?view=omni" loading="lazy" style="width:100%;height:460px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="多模态 Prefill 仿真" src="labs/reference-model-lab.html?view=omni" loading="lazy" style="width:100%;height:460px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开多模态 Prefill 仿真](images/reference-model-lab.html?view=omni)
+[打开多模态 Prefill 仿真](labs/reference-model-lab.html?view=omni)
 
 语音输出先由 Audio Talker 使用 Backbone 的输出特征，自回归生成音频 token。Codec Decoder 再把这些 token 还原为波形。流式部署需要同时维护语言生成和音频输出的进度。W10 中的 token 速率给出的是接口负载。
 
@@ -272,9 +272,9 @@ $$
 
 ![固定 720p、24 fps 和 30 次评估时，DiT 解析计算量随视频时长的变化](images/reference-video-scaling.svg){#fig-ref-video-scaling}
 
-<iframe title="视频 DiT 计算负载仿真" src="images/reference-model-lab.html?view=video" loading="lazy" style="width:100%;height:490px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="视频 DiT 计算负载仿真" src="labs/reference-model-lab.html?view=video" loading="lazy" style="width:100%;height:490px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开视频 DiT 仿真](images/reference-model-lab.html?view=video)
+[打开视频 DiT 仿真](labs/reference-model-lab.html?view=video)
 
 ### 世界模型与动作生成
 
@@ -328,9 +328,9 @@ Prefill 和训练默认按块执行 GDN（chunk-wise GDN）。块内计算和块
 
 ![单序列逻辑状态容量。KV 和索引键使用 BF16，Dense 固定状态采用前述精度。横轴按上下文档位等距排列](images/reference-cache-scaling.svg){#fig-ref-cache-scaling}
 
-<iframe title="上下文长度与推理状态容量仿真" src="images/reference-model-lab.html?view=cache" loading="lazy" style="width:100%;height:490px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="上下文长度与推理状态容量仿真" src="labs/reference-model-lab.html?view=cache" loading="lazy" style="width:100%;height:490px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开推理状态容量仿真](images/reference-model-lab.html?view=cache)
+[打开推理状态容量仿真](labs/reference-model-lab.html?view=cache)
 
 ### Decode 与 Batch 执行
 
@@ -358,9 +358,9 @@ $$
 
 如果选中的专家位于其他设备，输入特征需要先发给专家，计算结果再送回原位置。设跨设备路由比例为 $\rho$，每个激活元素占 $b_a$ 字节，每层的 Dispatch 和 Combine 各需发送约 $\rho Tkd b_a$ 的有效数据。取 $\rho=87.5\%$ 且用 BF16，每个方向为 5.25 MiB。这是专家并行组的逻辑通信量，链路拓扑、每设备负载和通信重叠会影响实际开销。
 
-<iframe title="Batch 与专家覆盖仿真" src="images/reference-model-lab.html?view=routing" loading="lazy" style="width:100%;height:470px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="Batch 与专家覆盖仿真" src="labs/reference-model-lab.html?view=routing" loading="lazy" style="width:100%;height:470px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开专家覆盖仿真](images/reference-model-lab.html?view=routing)
+[打开专家覆盖仿真](labs/reference-model-lab.html?view=routing)
 
 #### 路由宽度与跨域放置 {#sec-reference-routing-sensitivity}
 
@@ -370,9 +370,9 @@ $$
 
 若 $\rho_{\mathrm{cut}}$ 为分派里跨过指定域边界的比例，沿用逐专家传输、返回形状和精度相同的假设，则 Dispatch 与 Combine 在该边界的有效载荷各为 $\rho_{\mathrm{cut}}Tkd b_a$。两阶段合计 $2\rho_{\mathrm{cut}}Tkd b_a$。取 $T=256$、$k=16$、$d=6144$、BF16 激活，当跨域比例为 12.5% 和 50% 时，两阶段合计分别约为 12.583 MB 和 50.332 MB。跨域比例需要由路由和专家位置共同决定。这个算例按逐专家有效字节汇总，索引、对齐、去重和传输开销需按实现另计。
 
-<iframe src="images/architecture-lab.html?experiment=traffic" title="参考模型结构变化与跨域流量" style="width:100%;height:600px;border:0;display:block" loading="lazy"></iframe>
+<iframe src="labs/architecture-lab.html?experiment=traffic" title="参考模型结构变化与跨域流量" style="width:100%;height:600px;border:0;display:block" loading="lazy"></iframe>
 
-[打开 Top-k 专家覆盖对照](images/architecture-lab.html?experiment=coverage) · [打开跨域流量对照](images/architecture-lab.html?experiment=traffic)
+[打开 Top-k 专家覆盖对照](labs/architecture-lab.html?experiment=coverage) · [打开跨域流量对照](labs/architecture-lab.html?experiment=traffic)
 
 ### 系统资源与性能分析 {#sec-reference-system-resources}
 
@@ -398,9 +398,9 @@ Prefill 小计包括矩阵乘、显式 Attention 配对、索引打分、GDN 短
 | FP8 | 50.417 GB | 501.385 GB | 80 GB | 130.417 / 581.385 GB | 1 / 7 |
 | INT4 理想打包 | 25.208 GB | 250.692 GB | 40 GB | 65.208 / 290.692 GB | 1 / 4 |
 
-<iframe title="Backbone 与条件记忆权重仿真" src="images/reference-model-lab.html?view=weights" loading="lazy" style="width:100%;height:325px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="Backbone 与条件记忆权重仿真" src="labs/reference-model-lab.html?view=weights" loading="lazy" style="width:100%;height:325px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开权重容量仿真](images/reference-model-lab.html?view=weights)
+[打开权重容量仿真](labs/reference-model-lab.html?view=weights)
 
 [第 0.1 节](../01-ScalingLaws/section.qmd)以模型规模和训练 token 数描述计算预算。把这两个量代入具体 Backbone 时，先数每个 token 实际执行的矩阵。对 $Y=XW$，前向、输入梯度和权重梯度各有一次同阶矩阵乘，所以用 $6DP_{\rm mat}$ 估计 $D$ 个训练 token 的矩阵计算。$P_{\rm mat}$ 包含执行的 FFN、Attention 投影、Router 与融合投影，并按 logits 实际覆盖位置计 LM Head。按照 W01 的 1T token，假设每个位置计算 logits，Dense 的矩阵计算约为 $2.93\times10^{23}$ FLOPs，MoE 约为 $2.31\times10^{23}$ FLOPs。Attention 的历史配对、GDN 状态更新、激活重计算和优化器更新分别计量。Ultra-Scale Playbook [[8]](#ref-8) 的训练计数方法可用于对照这些口径。
 
@@ -428,7 +428,7 @@ python3 scripts/estimate_model_flops.py --model dense --mode decode --seq 32768 
 python3 scripts/estimate_model_flops.py --model moe --mode decode --seq 32768 --mla-mode latent
 python3 scripts/estimate_video_workload.py --model dense
 python3 scripts/build_reference_lab.py --check
-python3 00-Overview/05-Models/images/architecture_lab.py
+python3 00-Overview/05-Models/labs/architecture_lab.py
 ~~~
 
 ## 从参考模型到大模型系统

@@ -241,9 +241,9 @@ DeepSeek-V4.1-Flash 的 CSA2 [[22]](#ref-22) 将主 KV 和 Indexer Key 的共享
 
 **案例 A · 为什么减少 KV Heads 非常重要？** 用独立教学配置固定 64 层、64 个 Query Heads、Head Dimension 为 128，FP8 按每元素 1 byte 计，默认 Batch 为 1。长度为 128 Ki token 时，MHA 的缓存为 128 GiB，GQA-8 为 16 GiB，MQA 为 2 GiB。GQA-8 每序列每步写入 128 KiB KV，MHA 则写入 1 MiB。容量之比来自同样多的 Query Heads 连接到不同数量的 KV 组。以下交互图同步改变 Head 分组、容量和逻辑写入量。
 
-<iframe class="attention-lab-frame" src="images/attention-lab.html?view=heads" title="KV Heads 缓存仿真" width="100%" height="765" style="border:0" loading="lazy"></iframe>
+<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=heads" title="KV Heads 缓存仿真" width="100%" height="765" style="border:0" loading="lazy"></iframe>
 
-[独立打开 KV Heads 仿真](images/attention-lab.html?view=heads)
+[独立打开 KV Heads 仿真](labs/attention-lab.html?view=heads)
 
 
 ### Prefill 与 Decode 负载
@@ -275,9 +275,9 @@ MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072
 
 选择模型、长度和 Batch 后，先数执行主 Attention 和 Indexer 的层，再根据各层访问范围累计配对运算和逻辑读取。图中的节点按层类型计数。对 MoE，第二行的 12 个索引执行层属于上方 48 个主 Attention 层。
 
-<iframe class="attention-lab-frame" src="images/attention-lab.html?view=load" title="LLMSys Prefill 与 Decode 理论负载仿真" width="100%" height="700" style="border:0" loading="lazy"></iframe>
+<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=load" title="LLMSys Prefill 与 Decode 理论负载仿真" width="100%" height="700" style="border:0" loading="lazy"></iframe>
 
-[独立打开 LLMSys 模型负载仿真](images/attention-lab.html?view=load)
+[独立打开 LLMSys 模型负载仿真](labs/attention-lab.html?view=load)
 
 ### 核算稀疏成本
 
@@ -295,9 +295,9 @@ MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072
 
 若各方案有相同的 Query Heads 和执行宽度，表内条目之比也是 QK+AV FLOPs 之比。例如 8 Ki 时，DSA 的主 Attention 为 Full 的 25%，CSA 为 26.56%，HCA 为 2.34%。同一位置上，DSA 和 CSA 的 Indexer 还分别要对 8,192 和 2,048 个候选评分。走到 1 Mi 时，HCA 无需选择却要逐次读 8,192 条全局摘要，超过 CSA 的 2,048 条选择预算。比较总成本要再加入投影、压缩、不同宽度及评分和选择。交互图可切换长度并核对候选和主 Attention 的不同增长曲线。
 
-<iframe class="attention-lab-frame" src="images/attention-lab.html?view=access" title="主 Attention 与 Indexer 访问仿真" width="100%" height="925" style="border:0" loading="lazy"></iframe>
+<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=access" title="主 Attention 与 Indexer 访问仿真" width="100%" height="925" style="border:0" loading="lazy"></iframe>
 
-[独立打开稀疏访问仿真](images/attention-lab.html?view=access)
+[独立打开稀疏访问仿真](labs/attention-lab.html?view=access)
 
 ### 四组控制变量
 
@@ -322,9 +322,9 @@ $$
 
 宽度取 $1/4$，序列压缩 $16\times$，只看一半摘要，再每四层共享一份主 KV。常驻容量约为原来的 $1/256$，单步逻辑读取约为 $1/128$。四个消费者仍分开读取共享池。这比把四个因子都乘到两个指标上更接近模型的数据流。交互图用一个小型层栈显示哪些层产生缓存、哪些层访问同一个缓存，以及每次读取哪几条。
 
-<iframe class="attention-lab-frame" src="images/attention-lab.html?view=combined" title="四维 Attention 架构组合仿真" width="100%" height="950" style="border:0" loading="lazy"></iframe>
+<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=combined" title="四维 Attention 架构组合仿真" width="100%" height="950" style="border:0" loading="lazy"></iframe>
 
-[独立打开四维组合仿真](images/attention-lab.html?view=combined)
+[独立打开四维组合仿真](labs/attention-lab.html?view=combined)
 
 ```{=html}
 <script>

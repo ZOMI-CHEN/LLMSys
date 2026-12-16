@@ -131,9 +131,9 @@ $$
 
 按规模名做粗略心算，若把实际参与乘法的权重近似为 50B 或 40B，每 Token 的矩阵计算约为 100 或 80 GFLOPs。准确计算需要从激活参数中扣除查表权重，按实际 logits 位置计 LM Head，另外加入 Attention、索引、递归状态和其他算子。这个例子解释了 MoE 总容量与单 Token 算术量为何可以朝不同方向变化。批次覆盖的专家数继续增加时，系统还要为新增的权重访问和跨设备路由付出代价。
 
-<iframe title="权重精度与驻留容量" src="images/execution-lab.html?view=weights" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="权重精度与驻留容量" src="labs/execution-lab.html?view=weights" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开权重精度与驻留容量仿真](images/execution-lab.html?view=weights)
+[单独打开权重精度与驻留容量仿真](labs/execution-lab.html?view=weights)
 
 同一个 MoE 层在不同 Token 上可能激活不同专家。以六专家、Top-2 为例，路由器先挑出两个专家，把输入分别派发，两个结果都就绪后再加权合并。专家分布到不同设备时，原本的层内分支就变成设备间的派发与回收。Dense 层的 FFN 则在这个例子中沿同一条固定路径执行。
 
@@ -199,9 +199,9 @@ $$
 
 第一项随周期拉长而下降，第二项上升。对 $C$ 求导得近似最优值 $C^\star=\sqrt{2dM/N}$。当 $M=10$ 年、$N=10{,}240$ 时，平均间隔约 8.55 小时。若 $d=1$ 分钟，$C^\star$ 约 32 分钟。相关故障、持续写入争用和异步快照会改变这个最优点。
 
-<iframe title="设备规模与 Checkpoint" src="images/execution-lab.html?view=failure" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="设备规模与 Checkpoint" src="labs/execution-lab.html?view=failure" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开设备规模与 Checkpoint仿真](images/execution-lab.html?view=failure)
+[单独打开设备规模与 Checkpoint仿真](labs/execution-lab.html?view=failure)
 
 ## 大模型推理 {#sec-execution-inference}
 
@@ -217,9 +217,9 @@ $$
 
 状态会进一步限制同一设备能并发处理多少请求。完整历史 KV 随上下文增长，固定形状的递归状态则跨步更新，混合模型可能同时保存两者。分页管理可以改善 KV 块的放置和共享 [[5]](#ref-5)。稀疏访问减少一次查询读取的位置，保留完整历史的配置仍需保存旧位置的 KV。下方仿真从各参考模型的层组出发，在改变上下文和活跃序列数后，分别显示主 KV、索引或递归状态的容量。
 
-<iframe title="上下文长度与推理状态" src="images/execution-lab.html?view=cache" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="上下文长度与推理状态" src="labs/execution-lab.html?view=cache" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开上下文长度与推理状态仿真](images/execution-lab.html?view=cache)
+[单独打开上下文长度与推理状态仿真](labs/execution-lab.html?view=cache)
 
 当权重和状态挤不进单卡，可以在单节点内用张量并行切分矩阵，或用专家并行把专家放到不同设备上。张量并行需要在层内合并部分结果，专家并行需要随路由派发及回收 Token。如果单卡能放下模型，增加独立副本也能提高吞吐。这样一来，单卡的容量问题变成节点内的通信问题，或者变成副本之间的请求分配问题。
 
@@ -278,9 +278,9 @@ $$
 
 取 $(u_P,u_A,u_F)=(2000,1600,600)$、$I=4096$。输出为 512 Token 时，Prefill 先到 62.5 请求/s。把输出拉长到 8192 Token，Prefill 容量不变，Attention 降到 43.75 请求/s，成为新的瓶颈。下面的仿真可以调配 Prefill 域数和 Decode 域内的卡数，观察瓶颈如何移动。
 
-<iframe title="千卡推理资源配比" src="images/execution-lab.html?view=serving" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="千卡推理资源配比" src="labs/execution-lab.html?view=serving" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开千卡推理资源配比仿真](images/execution-lab.html?view=serving)
+[单独打开千卡推理资源配比仿真](labs/execution-lab.html?view=serving)
 
 配比通过吞吐初筛后，还要检查显存和关键路径。一个 Decode 域同时保留 128 条 32 Ki Token 的请求时，主 KV 和索引缓存合计 228 GiB。均摊到 32 张 Attention 卡约 7.125 GiB/卡，仍需为权重、工作区和分片副本留出空间。若 48 层都按前述口径跨池传输，每层双向共 48 MiB，一轮合计 2.25 GiB。假设走单条串行等效路径且要求 20 ms 内完成，链路至少需要约 121 GB/s 有效带宽，计算和排队另计。专家侧也要核对最忙设备能否在同一轮内完成。
 
@@ -325,9 +325,9 @@ $a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。生产者
 
 异步还带来 $\Delta v=v_{\rm trainer}-v_{\rm rollout}$。策略版本差需要和轨迹一起记录，旧版本样本能否消费取决于算法和滞后约束。NeMo RL Async GRPO [[14]](#ref-14) 将采样与策略训练并行化，Single-Controller 路径仍标为 Beta。其 Ray 控制器经共享 TransferQueue 协调两个独立循环，采样端按提示组提交结果，训练端根据版本和队列状态选取样本。工程上还要区分已采样但尚未评分、已评分未入队以及已入队未被消费的轨迹。流水线时间缩短只表明固定批次数更早完成。如果版本滞后降低样本价值，达到同等质量可能需要更多更新，因此还须在相同质量目标下比较总耗时。
 
-<iframe title="同步和异步 RL 执行" src="images/execution-lab.html?view=rl" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="同步和异步 RL 执行" src="labs/execution-lab.html?view=rl" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开同步和异步 RL 执行仿真](images/execution-lab.html?view=rl)
+[单独打开同步和异步 RL 执行仿真](labs/execution-lab.html?view=rl)
 
 ### 万卡 RL 集群与权重同步
 
@@ -339,9 +339,9 @@ $a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。生产者
 
 若固定评分池后还有 9,216 卡，令 $n$ 为 Rollout 卡数，假设生成与训练耗时理想反比缩放，$a(n)=12(5120/n)$ 秒，$b(n)=8[4096/(9216-n)]+2$ 秒，其中 2 秒为教学设置的同步开销。实验把卡数、资源池与同步和异步时间线放在一起。拖动 Rollout 卡数后，训练池随之调整，评分池固定不动。默认曲线比较的是固定批次数的完工时间。生成卡数从左侧增加时先缩短 Rollout，再因为训练资源被挤占而拉长更新；长流水线的最优区间靠近两个阶段等速的位置。环境响应太慢或评分池成为瓶颈时，继续扩展生成池的收益下降。
 
-<iframe title="万卡 RL 的资源配比与流水线" src="images/execution-lab.html?view=pools" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="万卡 RL 的资源配比与流水线" src="labs/execution-lab.html?view=pools" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开万卡 RL 的资源配比与流水线仿真](images/execution-lab.html?view=pools)
+[单独打开万卡 RL 的资源配比与流水线仿真](labs/execution-lab.html?view=pools)
 
 ## 任务与基础设施 {#sec-execution-agent}
 
@@ -391,9 +391,9 @@ $$
 
 取 $n=8,\tau=0.5$ 秒、$o=600,v=100$ Token/s，模型执行 52 秒。运行 5 次工具，每次 8 秒，再加 40 秒，总计 92 秒。把 Decode 速度翻倍后模型端降至 28 秒，任务缩短到 68 秒，整体约加速 1.35 倍。若五次工具调用彼此独立，且都位于同一个模型前后的汇合点，等待从 $5w$ 降至 $w$，默认参数下总时延由 92 秒降至 60 秒。中间若有观察后才能规划的串行依赖，这些等待仍需相加。设备用量与费用则单独按各分支实际占用量加总。对于长任务，重试、缓存复用和排队通常也要作为独立项记录。
 
-<iframe title="Decode 速度与 Agent 任务时延" src="images/execution-lab.html?view=task" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="Decode 速度与 Agent 任务时延" src="labs/execution-lab.html?view=task" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[单独打开Decode 速度与 Agent 任务时延仿真](images/execution-lab.html?view=task)
+[单独打开Decode 速度与 Agent 任务时延仿真](labs/execution-lab.html?view=task)
 
 ## 总结与思考
 

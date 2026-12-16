@@ -295,11 +295,11 @@ $$
 
 先在 Prefill 仿真中选 $S=8192$，Attention 核心只占两项计算之和的 10.6%。再选交叉点，两项各占 50%，移到 $S=131072$ 时 Attention 升到 65.5%。默认 $S=65{,}536$ 的 70.37 和 74.22 TFLOPs 可以逐项代回公式。虚线标出交叉点，实线标出当前长度。横轴按对数变化，超过 Dense 参考模型上下文目标的部分为数学外推。
 
-<iframe id="transformer-prefill-lab" data-transformer-lab src="images/transformer-layer-lab.html?stage=prefill" title="单层 Prefill 的 Attention 与 FFN 计算交叉点仿真" width="100%" height="600" loading="lazy" style="display:block;border:0"></iframe>
+<iframe id="transformer-prefill-lab" data-transformer-lab src="labs/transformer-layer-lab.html?stage=prefill" title="单层 Prefill 的 Attention 与 FFN 计算交叉点仿真" width="100%" height="600" loading="lazy" style="display:block;border:0"></iframe>
 
 Decode 每步每序列只有一个 query，使用 $4Bhat$ 与 $6Bdf$。用 Decode 仿真的默认点 $B=32,t=32768$ 核对两项合计 70.60 GFLOPs/步、2.21 GFLOPs/token。保持 $t$，把 $B$ 从 32 提到 128，对照每步量变为 4 倍而每 token 量不变，权重读取口径的算术强度从 32 提到 128 FLOPs/byte。再固定 $B$ 将 $t$ 从 8K 提到 32K，单层 KV 逻辑容量和 Attention 核心计算增加 4 倍，FFN 的矩阵形状保持相同。
 
-<iframe id="transformer-decode-lab" data-transformer-lab src="images/transformer-layer-lab.html?stage=decode" title="单层 Decode 并发、上下文与权重复用仿真" width="100%" height="510" loading="lazy" style="display:block;border:0"></iframe>
+<iframe id="transformer-decode-lab" data-transformer-lab src="labs/transformer-layer-lab.html?stage=decode" title="单层 Decode 并发、上下文与权重复用仿真" width="100%" height="510" loading="lazy" style="display:block;border:0"></iframe>
 
 ### 整模型分项和换算口径
 
@@ -313,7 +313,7 @@ DSA 按展开表示统计主 Attention [[14]](#ref-14) 的两次核心矩阵乘�
 
 在下方仿真中切换参考模型和执行阶段。长文档 Prefill 取 $B=1$，扫描 8K、32K、128K，并保留末位置词表投影。云端 Decode 取 $B=32,128,256$，可见长度取 8K、32K。选择 MoE 后可切换 DSA 的计算表示。控件同时给出相同输入下两种表示的对照总量，分项表随所选路径变化。Decode 的每 token 分母为当步产生的 $B$ 个输出，Prefill 的分母为处理的 $BS$ 个输入 token。
 
-<iframe id="transformer-load-lab" data-transformer-lab src="images/transformer-load-lab.html" title="LLMSys Transformer Prefill 与 Decode 负载仿真" width="100%" height="780" loading="lazy" style="display:block;border:0"></iframe>
+<iframe id="transformer-load-lab" data-transformer-lab src="labs/transformer-load-lab.html" title="LLMSys Transformer Prefill 与 Decode 负载仿真" width="100%" height="780" loading="lazy" style="display:block;border:0"></iframe>
 
 ~~~{=html}
 <script>

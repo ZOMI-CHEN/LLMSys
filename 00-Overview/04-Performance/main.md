@@ -149,9 +149,9 @@ $$
 
 缓存仿真比较的是驻留字节。读取量则要按实际访问的历史范围另算。单序列 DSA 从 8K 增到 128K，主 KV 的**每步历史读取**按 2048 个选中位置仍为 108 MiB，索引键单步逻辑读取却从 24 MiB 增至 384 MiB。若仅测主 Attention Kernel，会遗漏瓶颈转移到索引扫描的条件。优化索引后，应同时确认读字节、索引打分时间和选点质量。
 
-<iframe title="注意力结构与缓存仿真" src="images/performance-lab.html?view=cache" loading="lazy" style="width:100%;height:450px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="注意力结构与缓存仿真" src="labs/performance-lab.html?view=cache" loading="lazy" style="width:100%;height:450px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开注意力结构与缓存仿真](images/performance-lab.html?view=cache)
+[打开注意力结构与缓存仿真](labs/performance-lab.html?view=cache)
 
 也可以在保持 Top-16 与每 token 专家计算量不变的条件下只改变路由。把 256 个路由专家分成 64 个热点专家和 192 个其余专家。每个 token 分别以 $q$、$1-q$ 的概率进入两组，并在组内选出 16 个不同专家。设某组有 $E_g$ 个专家，被选中概率为 $q_g$，其期望独立专家数为 $E_g[1-(1-q_gk_e/E_g)^B]$。当 $B=32$、$q$ 从 25% 增到 80%，两组的专家覆盖之和从 223.54 降到 143.82，热点组 Token 分配却达到均衡值的 3.2 倍。若只看覆盖变少，会倾向认为权重搬运改善。若热点集中在少数 Rank，同步和收发瓶颈可能同时加重。实际部署应结合专家放置和流量矩阵验证这种权衡。
 
@@ -216,9 +216,9 @@ $$
 
 设 HBM 为 2 TB/s，四种精度的抽象计算峰值依次为 0.5、1、1、2 PFLOP/s。FP8 含一个摊销可忽略的张量缩放因子。MXFP8 按每 32 个 8 位元素额外存 1 字节计。FP4 取每 16 个 4 位元素额外存 1 字节的教学布局，全局缩放和转换暂略。于是四种平衡点分别是 250、500、500、1000 FLOP/B。$m=32$ 时，BF16、FP8 与 FP4 的强度约为 31.7、63.0 和 111.1 FLOP/B，三者均受 HBM 上界支配。到 $m=512$，BF16、FP8、FP4 这三种精度的上界已由峰值算力决定。在下面的 Roofline 仿真中，拖动 Batch 会沿屋顶移动工作点。同一个矩阵形状可以对应不同的算术强度，因为各精度的字节数不同。面板中的方阵 GEMM 固定输入、输出为 BF16，便于单独观察权重精度的影响。也可以选 8K 历史下的 LLMSys Dense 或 MoE，比较按逻辑流量估计的整模型工作点。峰值算力与 HBM 带宽独立设置。对于整模型选项，两者是聚合预算，算子间同步、互联与 HBM 流量放大还需要另算。
 
-<iframe title="混合精度 Roofline仿真" src="images/performance-lab.html?view=roofline" loading="lazy" style="width:100%;height:420px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="混合精度 Roofline仿真" src="labs/performance-lab.html?view=roofline" loading="lazy" style="width:100%;height:420px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开 Roofline 仿真](images/performance-lab.html?view=roofline)
+[打开 Roofline 仿真](labs/performance-lab.html?view=roofline)
 
 []{#sec-performance-ffn-intensity}**对照 Dense FFN 与专家上投影。** 将上面的通用公式应用于参考模型的一条 SwiGLU 输入投影。两种模型的输入宽度均为 6144。Dense 投影输出宽度为 30720，单个专家的宽度为 2176。固定输入与输出为 BF16，忽略缩放元数据与重读，并假设各张量只穿过 HBM 一次。
 
@@ -228,7 +228,7 @@ $$
 | 单专家 FFN 单分支 | 32 | 31.38 FLOP/byte | 61.55 FLOP/byte |
 | 单专家 FFN 单分支 | 16 | 15.84 FLOP/byte | 31.38 FLOP/byte |
 
-若一层有 256 个 token，每个 token 均匀选择 16 个路由专家，256 个专家平均各收到 16 行输入。单专家上投影使用表中的 16 行作形状对照，真实行数由路由决定。1 byte 权重列只折算搬运量，设备算力需要按内核实际使用的指令选择。[比较 Dense 与专家投影曲线](../05-Models/images/architecture-lab.html?experiment=gemm)
+若一层有 256 个 token，每个 token 均匀选择 16 个路由专家，256 个专家平均各收到 16 行输入。单专家上投影使用表中的 16 行作形状对照，真实行数由路由决定。1 byte 权重列只折算搬运量，设备算力需要按内核实际使用的指令选择。[比较 Dense 与专家投影曲线](../05-Models/labs/architecture-lab.html?experiment=gemm)
 
 H100 SXM 的产品规格 [[4]](#ref-4) 给出 80 GB HBM、3.35 TB/s HBM 带宽和带结构化稀疏的 Tensor Core 峰值。将 BF16、FP8 稀疏值减半，稠密理论峰值分别约 989.5、1979 TFLOP/s，平衡点约为 295、591 FLOP/B。前面的 $m=32$ 算例仍在 HBM 段。即使达到 3.35 TB/s，FP8 的理想上界也约为 211 TFLOP/s。若同一算子的片上 L2 搬运量达到 HBM 的 8 倍，且假设 L2 可用带宽 16 TB/s，L2 对应的上界就只有 $16\times63/8\approx126$ TFLOP/s。这里 L2 流量与带宽是教学设定，示范如何用实际计数替换它们，以及瓶颈为何会随缓存与低精度计算迁移。
 
@@ -407,9 +407,9 @@ $$
 
 额外 20% token 时约需 86.81 天。额外 60% 是时间持平点。曲线上的额外 token 是对收敛效率的敏感度变量，真实收敛曲线由实验测得。在下面的仿真中，低精度曲线与 FP8 基准的交点就是持平点。若目标质量无法达到，时间比也失去比较意义。
 
-<iframe title="Time-to-Quality仿真" src="images/performance-lab.html?view=quality" loading="lazy" style="width:100%;height:420px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="Time-to-Quality仿真" src="labs/performance-lab.html?view=quality" loading="lazy" style="width:100%;height:420px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开Time-to-Quality仿真](images/performance-lab.html?view=quality)
+[打开Time-to-Quality仿真](labs/performance-lab.html?view=quality)
 
 Cim 等人的 MXFP4 预训练实验 [[10]](#ref-10) 提供了实际对照。论文在原生支持 MXFP4 的 MI355X 上，用 Llama 3.1–8B 与 C4 数据逐一改变 Fprop、Dgrad 和 Wgrad 的执行精度，图 1–2 对比验证困惑度与 token 预算，表 1–2 分开列达到质量所需的额外 token 和训练速度。论文报告稳定的确定性 $H_{16}$ 配方相对 FP8 约提高 20% 的稳态吞吐，达到目标需多 8–9% token，端到端提速约 9–10%。这些结果对应论文特定模型、数据和门槛。$1.20/(1.08\text{–}1.09)\approx1.10\text{–}1.11$ 是将论文吞吐与 token 区间代入简式得到的近似比值，完整训练计时还取决于实际评估与其他开销。
 
@@ -517,9 +517,9 @@ $$
 
 在 16 槽位、250 ms TTFT 和 70 ms TPOT 门槛下，24 请求/s 时该轨迹全部达标，32 请求/s 时达成率降到 48.75%。表中 TPOT 仍有余量，主因是槽位前的队列拉长。实际调优可检查等待主要位于接入、Prefill 调度还是传输，再决定改变调度预算、槽位或资源配置。下面的仿真将完成请求与达标请求放在同一坐标上，可以读出高负载下两者开始分离的位置。
 
-<iframe title="推理服务与 Goodput仿真" src="images/performance-lab.html?view=serving" loading="lazy" style="width:100%;height:420px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+<iframe title="推理服务与 Goodput仿真" src="labs/performance-lab.html?view=serving" loading="lazy" style="width:100%;height:420px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
-[打开推理服务与 Goodput仿真](images/performance-lab.html?view=serving)
+[打开推理服务与 Goodput仿真](labs/performance-lab.html?view=serving)
 
 增加槽位可以减少入口排队，却会降低每个用户的生成速度。32 请求/s 时把槽位从 8 增到 16 和 32，P99 TTFT 从 2090 ms 降至 775、195 ms，持续在场的用户中位交互速率却从 64.1 降至 41.1、28.8 token/s。用 Dense 中 16 个 GQA 层每历史 token 合计 64 KiB 的线性 KV 成本估算，该轨迹下三组槽位的峰值 GQA KV 约为 0.79、1.37 和 2.35 GiB。此估计按本轮写回后、完成请求释放前的驻留历史数计算，GDN 固定状态与分页开销另计。更大的 Batch 减轻了入口积压，同时抬高每轮成本和容量门槛。槽位填满以后，新增的负载主要积在队列里。
 

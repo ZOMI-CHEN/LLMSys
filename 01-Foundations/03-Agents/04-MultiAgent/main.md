@@ -71,14 +71,14 @@ while graph.has_pending_work():
 
 再给三条提取支路各加一次局部复核，分别耗时 5、2、3 秒。图中的大写 A、B、C 表示提取，小写表示对应的复核，V 表示最后两秒验收。若规定三份都提取完才开始复核，最早完成提取的 A 会多等四秒。移除层间屏障后，A 在第八秒开始复核，第十三秒交付；此时关键路径落到 B，其提取和复核合计十四秒。
 
-串行、三槽分层屏障、三槽异步就绪分别需要 42、19、16 秒，对应空闲时间为 0、15、6 槽秒。若增加每次耗时一秒的串行派发，工期回升到 20 秒。[调度器源码](images/schedule.py) · [逐任务轨迹](images/schedule.csv)
+串行、三槽分层屏障、三槽异步就绪分别需要 42、19、16 秒，对应空闲时间为 0、15、6 槽秒。若增加每次耗时一秒的串行派发，工期回升到 20 秒。[调度器源码](labs/schedule.py) · [逐任务轨迹](labs/schedule.csv)
 
 **实验 3.4-1　任务依赖与协作调度**　`离散事件仿真`。三条分支分别提取 Zenith、Orion 和 Vesta。调整执行槽和 Orion 分支耗时，比较分层屏障、异步就绪与单一串行协调者。默认三个槽、异步与 1 秒协调开销，给出 20 秒。去掉协调开销为 16 秒，改用分层屏障为 19 秒。
 
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#schedule" title="任务依赖与协作调度" width="100%" height="590" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#schedule" title="任务依赖与协作调度" width="100%" height="590" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -109,7 +109,7 @@ while graph.has_pending_work():
 
 能力路由算例使用固定的六项任务、三个执行者和 12 单位预算。固定角色组由 Dense 处理文本与数字，由 Vision 处理扫描件，耗费 8 单位。规则组把两项数值任务交给 MoE，用满 12 单位。评分组把队列纳入评分，同时给剩余任务保留最低预算。固定角色和规则组均耗时 8 秒，评分组耗时 6 秒且花费 10 单位。评分组保留较容易的数值任务 C 在 Dense，把任务 F 送给 MoE，避免 MoE 的两项任务串行成为瓶颈。空队列评分是假设参数，分配与时间来自调度计算。
 
-空队列评分和各次分派记录可用[路由数据](images/routing.json)复核。
+空队列评分和各次分派记录可用[路由数据](labs/routing.json)复核。
 
 分配结果同时受质量权重和服务时间影响。规则组让 MoE 承担两项任务，占用 8 秒，即使另外两个执行者更早结束也无法缩短整体时长。若任务全部事先可见，可以将分配与调度联合求解，将模型可用性、预算和验收时间同时纳入约束。
 
@@ -150,7 +150,7 @@ result = await Runner.run(manager, "核对 50B 模型报告中的激活参数")
 
 ![独立候选、跨轮反馈、层次聚合以及仲裁](images/reasoning-mechanisms.png){#fig-reason}
 
-把共享答案概率从 0 调到 0.5 和 1，三样本多数票的正确率依次从 0.784 降到 0.742 和 0.700。[数值数据](images/experiments.csv)保留每组 10,000 次随机试验及解析值。
+把共享答案概率从 0 调到 0.5 和 1，三样本多数票的正确率依次从 0.784 降到 0.742 和 0.700。[数值数据](labs/experiments.csv)保留每组 10,000 次随机试验及解析值。
 
 ### 交叉反馈与层次化融合
 
@@ -350,7 +350,7 @@ m prefill}>T_{
 m fixed}.
 $$
 
-若本地重算已快于固定开销，带宽再高也无法使完整传输占优。32 Ki token、25 GB/s、0.35 ms 固定开销与 50 ms 本地 Prefill 的教学工作点上，Dense 和 DSA 的完整迁移约需 94.49 与 76.85 ms。[扩展算例 · 调节状态和带宽](images/transfer-lab.html)
+若本地重算已快于固定开销，带宽再高也无法使完整传输占优。32 Ki token、25 GB/s、0.35 ms 固定开销与 50 ms 本地 Prefill 的教学工作点上，Dense 和 DSA 的完整迁移约需 94.49 与 76.85 ms。[扩展算例 · 调节状态和带宽](labs/transfer-lab.html)
 
 ## 动态协作与组织演进
 
@@ -405,7 +405,7 @@ MaAS [[32]](#ref-32) 的一个候选算子可以包含多次调用，例如“�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#topology" title="协作拓扑与通信扩展" width="100%" height="550" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#topology" title="协作拓扑与通信扩展" width="100%" height="550" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -481,7 +481,7 @@ MAST [[34]](#ref-34) 从系统规格、Agent 间不一致、验证与终止三�
 
 固定报告快照、验收器和模型预算，逐项记录提取正确率、证据定位、输入输出 token、工具调用与墙钟时间。把单个 50B Dense、单个 500B-A40、同构 50B Worker 和强协调者加轻量 Worker 分开比较。两种 LLMSys 模型是系统参考配置，不能从参数量推断报告正确率。实际评估可先筛出在质量、延迟、成本三个维度都被另一配置超越的点，再观察剩余配置中，为提高一项质量指标需要付出多少额外等待。
 
-在协调算例中，新增执行槽的开销随槽数增加，足以抵消并行收益。在错误传播算例中，单轮预期错误数的乘数为 $2.1(1-v)$。验证比例 $v$ 超过约 52.4% 时，乘数低于 1，错误随轮次衰减。[仿真源码](images/simulate.py) · [逐点数据](images/curves.csv)
+在协调算例中，新增执行槽的开销随槽数增加，足以抵消并行收益。在错误传播算例中，单轮预期错误数的乘数为 $2.1(1-v)$。验证比例 $v$ 超过约 52.4% 时，乘数低于 1，错误随轮次衰减。[仿真源码](labs/simulate.py) · [逐点数据](labs/curves.csv)
 
 系统目标可写作在 $Q\ge Q_{\min}$ 且 $T_{\mathrm{e2e}}\le T_{\max}$ 时选择 $(\mathcal A,G_A)$，使 $C_{\mathrm{total}}$ 最小。运行记录应包含任务与尝试标识、模型版本、父任务，以及输入、缓存命中、输出 token、消息字节、等待时间、验证结果与产物版本。时间区间存在包含关系时用执行轨迹表达，避免重复累加。对真实模型与数值仿真分别标记测量类型，缺测字段保留为空。
 
@@ -490,7 +490,7 @@ MAST [[34]](#ref-34) 从系统规格、Agent 间不一致、验证与终止三�
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="../01-AgentWorkload/images/chapter-labs.html#scaling" title="故障压力下的协作策略对照" width="100%" height="570" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="../01-AgentWorkload/labs/chapter-labs.html#scaling" title="故障压力下的协作策略对照" width="100%" height="570" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -502,7 +502,7 @@ MAST [[34]](#ref-34) 从系统规格、Agent 间不一致、验证与终止三�
 :::::: {.callout-note collapse="true"}
 ## 实验资源与复现
 
-[调度脚本](images/schedule.py) · [任务轨迹](images/schedule.csv) · [通信解析曲线](images/simulate.py) · [对照脚本](images/experiments.py) · [对照数据](images/experiments.csv) · [协议例程](images/protocol-example.py) · [路由记录](images/routing.json) · [draw.io 图源](images/screenshot-reconstructions.drawio) · [官方执行模式组图](images/google-execution-patterns.drawio) · [论文组图](images/reasoning-papers.drawio)
+[调度脚本](labs/schedule.py) · [任务轨迹](labs/schedule.csv) · [通信解析曲线](labs/simulate.py) · [对照脚本](labs/experiments.py) · [对照数据](labs/experiments.csv) · [协议例程](labs/protocol-example.py) · [路由记录](labs/routing.json) · [draw.io 图源](images/screenshot-reconstructions.drawio) · [官方执行模式组图](images/google-execution-patterns.drawio) · [论文组图](images/reasoning-papers.drawio)
 
 ::::::
 

@@ -23,7 +23,7 @@
 - Positive Transfer、Negative Transfer、Forward Transfer、Backward Transfer。
 - 知识更新、技能提升、能力保持之间的区别。
 
-[共享参数和独立分支梯度实验](images/lab.html#fit)
+[共享参数和独立分支梯度实验](labs/lab.html#fit)
 
 统一持续学习优化目标：
 
@@ -63,7 +63,7 @@
 
 下图采用 40% 的历史数据占比，后面的文本算例采用 20%。
 
-[历史数据占总训练数据 40% 时的 Replay 配比与 FLOPs 示例](images/lab.html#replay)
+[历史数据占总训练数据 40% 时的 Replay 配比与 FLOPs 示例](labs/lab.html#replay)
 
 新域 Token 预算（B）
 
@@ -425,7 +425,7 @@ MoE 基础模型
 
 [CLE 图 4 五级任务链](images/cle.png)
 
-[V0 至 V5 在六类能力上的教学评估矩阵](images/lab.html#matrix)
+[V0 至 V5 在六类能力上的教学评估矩阵](labs/lab.html#matrix)
 
 示例仿真分数，用于解释评估方法，不代表实测结果。
 
@@ -561,4 +561,4 @@ MoE 基础模型
 
 ## 秒与毫秒的逐请求验收
 
-[同一批请求的发布对照](images/release.html) 固定记录快照和四台留出设备。移除与恢复网关字段时冻结分类器。仅新版与 25% 回放共用初始化、步数和学习率，比较实际参数、记录集合与每个切片的新增失败。
+[同一批请求的发布对照](labs/release.html) 固定记录快照和四台留出设备。移除与恢复网关字段时冻结分类器。仅新版与 25% 回放共用初始化、步数和学习率，比较实际参数、记录集合与每个切片的新增失败。

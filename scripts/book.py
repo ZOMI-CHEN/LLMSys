@@ -361,7 +361,7 @@ def sync_section_media(target):
     output = ROOT / "_book" / section.parent
     if not (output / "section.html").is_file():
         return
-    for name in ("images", "media"):
+    for name in ("images", "labs", "media"):
         source = ROOT / section.parent / name
         if source.is_dir():
             shutil.copytree(source, output / name, dirs_exist_ok=True)

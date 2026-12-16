@@ -95,17 +95,17 @@ $$
 
 在默认的 $1024^2$ 图像、$p=16,m=2$ 下，编码器看见 $64^2=4096$ 个 Patch，送入语言主干的只有 $32^2=1024$ 个位置。宽度从 1024 增到 1025，只新增一列像素，却需要额外一列合并位置，得到 $32\times33=1056$。改用 $4\times4$ 合并，默认图像只占 256 个位置，送入视觉编码器的 Patch 数仍为 4096。实验中可以分别改变宽、高和合并率，检验内存、编码器输入和主干上下文的三个计数。
 
-<iframe title="图像分辨率与空间合并实验" src="images/sampling-lab.html?mode=image" style="width:100%;height:650px;border:0"></iframe>
+<iframe title="图像分辨率与空间合并实验" src="labs/sampling-lab.html?mode=image" style="width:100%;height:650px;border:0"></iframe>
 
-[独立打开图像预算实验](images/sampling-lab.html?mode=image)
+[独立打开图像预算实验](labs/sampling-lab.html?mode=image)
 
 把这个算法代入全书冻结的 W09 工作负载 [[3]](#ref-2)，两种理解主干得到相同的前端预算。每帧 $448\times224$、$p=14,m=2$，对应 $32\times16$ 个 Patch 和 $16\times8$ 个合并位置。32 帧、无时间合并，共有 16,384 个原始 Patch 和 4,096 个视觉位置。加上 256 个文本位置后，单样本主干长度为 4,352，位置接口形状为 $[1,4352,3]$。LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的隐藏宽度均为 6,144，单份 BF16 输入激活均为 $4352\times6144\times2=51$ MiB。前者有 64 层，后者有 48 层并含专家路由，后续层计算与通信由各自架构决定。这个 51 MiB 只计一份输入张量。W09 整条混合序列关闭 N-gram 分支。
 
 把文本固定为 $T=1024$ 个位置，再加入 $n$ 张各占 $V$ 个位置的图像，忽略边界标记。长度变为 $L=T+nV$，同一隐藏宽度下，全注意力中位置两两交互的计算量相对纯文本变为 $(L/T)^2$。两张图各占 1,024 个位置时，长度为 3,072，二次项变成 9 倍。若每张图缩到 256 个位置，二次项降到 2.25 倍。这个比较只改变输入，独立于上面的 W09 配置。视觉编码、前馈层、专家路由和通信都没有按这个倍率一起变化。
 
-<iframe title="多图输入与全注意力计算量实验" src="images/quality-lab.html?mode=load" style="width:100%;height:675px;border:0"></iframe>
+<iframe title="多图输入与全注意力计算量实验" src="labs/quality-lab.html?mode=load" style="width:100%;height:675px;border:0"></iframe>
 
-[独立打开多图输入与全注意力计算量实验](images/quality-lab.html?mode=load)
+[独立打开多图输入与全注意力计算量实验](labs/quality-lab.html?mode=load)
 
 ### 交错文档的局部上下文
 
@@ -131,7 +131,7 @@ OBELICS [[4]](#ref-3) 从网页中保留交错结构，报告约 1.41 亿个网�
 | 3 | 空 | 100170331 | $[1333,2223)$ |
 | 4 | 回到皮卡消费者的选择 | 空 | $[2223,2268)$ |
 
-这里用 Qwen2.5-VL-3B-Instruct [[7]](#ref-29) 的 Processor 做一次输入转换。加载器按行走过两列，遇到图像就按序加入 RGB 图，并在文本中插入视觉起点、图像占位符、视觉终点。下面的 `row` 是 Parquet 记录，`images` 是按相同顺序解码的两张图片。为单独核算文档，这次不加对话模板。[完整读取示例](images/read-records.py) 同时给出了分片、媒体校验值和处理器版本。
+这里用 Qwen2.5-VL-3B-Instruct [[7]](#ref-29) 的 Processor 做一次输入转换。加载器按行走过两列，遇到图像就按序加入 RGB 图，并在文本中插入视觉起点、图像占位符、视觉终点。下面的 `row` 是 Parquet 记录，`images` 是按相同顺序解码的两张图片。为单独核算文档，这次不加对话模板。[完整读取示例](labs/read-records.py) 同时给出了分片、媒体校验值和处理器版本。
 
 ~~~{.python .chapter-code}
 tag = "<|vision_start|><|image_pad|><|vision_end|>"
@@ -166,9 +166,9 @@ $$
 
 把相位公式写成 $P_{\rm hit}=\min(1,df)$，就能反过来找采样率 $f$。当 $d=0.1$ 秒，即使把滑条拉到 8 FPS，命中概率也只有 80%。曲线抵达平台所需的帧率为 $1/d$。
 
-<iframe title="短时事件覆盖率实验" src="images/quality-lab.html?mode=hit" style="width:100%;height:580px;border:0"></iframe>
+<iframe title="短时事件覆盖率实验" src="labs/quality-lab.html?mode=hit" style="width:100%;height:580px;border:0"></iframe>
 
-[独立打开短时事件覆盖率实验](images/quality-lab.html?mode=hit)
+[独立打开短时事件覆盖率实验](labs/quality-lab.html?mode=hit)
 
 换成固定帧数，视频越长，均匀网格越稀。下面用 LeRobot 的 PushT [[9]](#ref-30) 比较四种选帧方法。原始数据是 206 条二维推块仿真轨迹，共 25,650 帧，每秒 10 帧。每条轨迹有独立的视频时间范围和逐帧推杆位置。实验用相邻位置的欧氏距离给视频划段，每步移动至少 15 个环境坐标单位算快速，至多 3 个算近静止，两类都要求连续至少两步。按位移的终点帧计，共得到 691 个快速段、591 个近静止段。这是依据状态构造的评测标注，近静止只描述推杆，方块仍可能在动。
 
@@ -176,11 +176,11 @@ $$
 
 一个区间内至少选中一帧就算召回。时间覆盖率按全部原帧中距离入选帧不超过 200 ms 的比例计算。定位误差用每段首尾帧的时间中点到最近入选帧的距离表示，漏掉的段也参与平均。前两项分别回答「关键片段还在吗」和「时间轴上有多大空白」，后一项衡量选帧带来的时间偏差。
 
-<iframe title="固定帧预算与事件召回实验" src="images/quality-lab.html?mode=budget" style="width:100%;height:755px;border:0"></iframe>
+<iframe title="固定帧预算与事件召回实验" src="labs/quality-lab.html?mode=budget" style="width:100%;height:755px;border:0"></iframe>
 
-[独立打开固定帧预算与事件召回实验](images/quality-lab.html?mode=budget)
+[独立打开固定帧预算与事件召回实验](labs/quality-lab.html?mode=budget)
 
-每条取 16 帧，均匀采样召回 60.0% 的事件，近静止段遗漏率为 43.8%。改取变化点后，总召回降至 48.4%，近静止段遗漏率却降至 24.9%。推杆停下时，帧差本身很小，帧差从大变小的转折仍可能很显著。混合策略保留了 58.0% 的总召回，近静止段遗漏率为 32.0%。若任务只关心快速动作，取 32 帧时运动策略的快速段召回达到 96.2%，高于均匀采样的 89.6%。[选帧与统计代码](images/pusht-events.py) 按全部事件汇总，长轨迹中若有更多事件，它们在统计中也占更大权重。这些数值衡量输入保留的证据，无法直接推断模型答题准确率。
+每条取 16 帧，均匀采样召回 60.0% 的事件，近静止段遗漏率为 43.8%。改取变化点后，总召回降至 48.4%，近静止段遗漏率却降至 24.9%。推杆停下时，帧差本身很小，帧差从大变小的转折仍可能很显著。混合策略保留了 58.0% 的总召回，近静止段遗漏率为 32.0%。若任务只关心快速动作，取 32 帧时运动策略的快速段召回达到 96.2%，高于均匀采样的 89.6%。[选帧与统计代码](labs/pusht-events.py) 按全部事件汇总，长轨迹中若有更多事件，它们在统计中也占更大权重。这些数值衡量输入保留的证据，无法直接推断模型答题准确率。
 
 ### 帧率、时间位置与生成 Latent
 
@@ -188,9 +188,9 @@ $$
 
 默认实验取 10 秒、24 FPS、$1280\times720$，以 2 FPS 取 20 帧。240 帧解码量为 663.6 MB，采样后为 55.3 MB，保留 8.33%。使用 $p=16,m=2$ 时，每帧需要 $\lceil720/32\rceil\times40=920$ 个位置，总计 18,400 个。相同的帧经两帧一组的时间合并后只有 9,200 个位置。两条路径读取相同数量的采样像素，节省发生在后端序列上。实验中的时间合并是教学变量，可与逐帧输入的 W09 比较。
 
-<iframe title="视频抽帧和时间合并实验" src="images/sampling-lab.html?mode=video" style="width:100%;height:500px;border:0"></iframe>
+<iframe title="视频抽帧和时间合并实验" src="labs/sampling-lab.html?mode=video" style="width:100%;height:500px;border:0"></iframe>
 
-[独立打开视频预算实验](images/sampling-lab.html?mode=video)
+[独立打开视频预算实验](labs/sampling-lab.html?mode=video)
 
 视频生成需要监督连续外观与运动，通常直接预测时空 Latent。设输入为 $F\times H\times W$，采用均匀分组和边界补齐，时间和空间压缩率分别为 $c_t,c_s$，每个网格点有 $C_z$ 个通道，每元素占 $b_z$ 字节，则
 
@@ -304,9 +304,9 @@ $$
 
 时间偏差同为 200 ms，2 秒事件的 tIoU 约为 0.818，半秒鸣笛只剩 0.429，200 ms 事件已经没有交集。反过来，若要求 $\mathrm{tIoU}\ge\theta$，其中 $0<\theta\le1$，允许的偏移至多为 $d(1-\theta)/(1+\theta)$。阈值取 0.5 时，半秒鸣笛能容忍约 167 ms 的偏差。短事件越多，越有必要按事件长度分组检查对齐质量。
 
-<iframe title="音视频时间偏移与 Temporal IoU 实验" src="images/quality-lab.html?mode=iou" style="width:100%;height:740px;border:0"></iframe>
+<iframe title="音视频时间偏移与 Temporal IoU 实验" src="labs/quality-lab.html?mode=iou" style="width:100%;height:740px;border:0"></iframe>
 
-[独立打开音视频时间偏移与 Temporal IoU 实验](images/quality-lab.html?mode=iou)
+[独立打开音视频时间偏移与 Temporal IoU 实验](labs/quality-lab.html?mode=iou)
 
 图中默认将 1.3 秒的音频标注推迟 725 ms，交集还剩 575 ms，并集为 2,025 ms，比例约为 0.284。把采样率调高有助于命中事件，却无法消除整条字幕轨共同的偏移。两者要分别检查。
 
@@ -387,7 +387,7 @@ Qwen3-Omni [[23]](#ref-32) 的预训练先固定 LLM，用图文和音文对训�
 
 ### 三维资产与空间表示
 
-@fig-chair-views 的六个面板取自同一份 [Blender 木椅工程](images/chair.blend)。沿座面看，(a) 的深绿色来自软垫材质，(b) 的黄色却表示距离相机较近。这里使用正交相机，深度以米为单位。把像素按正交比例放回成像平面，再沿平行视线走到命中深度，每隔三个像素取一个有效点，就得到 (c) 所示的可见点云投影。靠背后侧未被观察到，不能从这张深度图判断背面是否完整。
+@fig-chair-views 的六个面板取自同一份 [Blender 木椅工程](labs/chair.blend)。沿座面看，(a) 的深绿色来自软垫材质，(b) 的黄色却表示距离相机较近。这里使用正交相机，深度以米为单位。把像素按正交比例放回成像平面，再沿平行视线走到命中深度，每隔三个像素取一个有效点，就得到 (c) 所示的可见点云投影。靠背后侧未被观察到，不能从这张深度图判断背面是否完整。
 
 ![同一把木椅的 Blender 渲染、正交深度、点云投影、线框、材质采样与 Outliner 局部](images/chair-views.png){#fig-chair-views}
 
@@ -507,7 +507,7 @@ valid = ~sample["action_is_pad"]
 | `action` | $[4,2]$ | `[[96,235], [95,237], [95,241], [94,245]]`，10.0 至 10.3 秒的目标位置 |
 | `action_is_pad` | $[4]$ | 四项均为假，四个标签有效 |
 
-[读取示例](images/read-records.py) 将有效标签与 Parquet 逐行对照。第一个动作来自第 100 行，后面三项依次来自第 101 至 103 行。移到第 158 步，有效掩码变成 `[1,1,1,0]`。到第 160 步，加载器返回四次 `[164,355]`，只有第一项有效。下一行已经属于 Episode 1。反方向检查第 0 步，`observation.image_is_pad` 为 `[True,False]`。这些边界由轨迹索引确定，动作恰好保持不变时也能正确区分有效标签和填充。
+[读取示例](labs/read-records.py) 将有效标签与 Parquet 逐行对照。第一个动作来自第 100 行，后面三项依次来自第 101 至 103 行。移到第 158 步，有效掩码变成 `[1,1,1,0]`。到第 160 步，加载器返回四次 `[164,355]`，只有第一项有效。下一行已经属于 Episode 1。反方向检查第 0 步，`observation.image_is_pad` 为 `[True,False]`。这些边界由轨迹索引确定，动作恰好保持不变时也能正确区分有效标签和填充。
 
 ### 多传感器同步与误差预算
 
@@ -519,9 +519,9 @@ valid = ~sample["action_is_pad"]
 
 若末端匀速直线运动，时间误差 $\Delta t$ 对应的位移为 $\Delta x=v\Delta t$。在 $0.9$ m/s 下错开 40 ms，就把观测与相距 36 mm 的动作位置配在一起。若允许误差只有 5 mm，同步预算仅 $5/0.9=5.56$ ms。即使没有额外延迟，30 Hz 相机在离线最近邻匹配时也可能差半个帧周期，即约 16.7 ms；因果匹配最多接近一个周期。提高分辨率不会改变这个时间上限。加速度引入二阶位移项，旋转则使误差随目标到转轴的距离增大。
 
-<iframe title="机器人同步偏差与位置误差实验" src="images/sampling-lab.html?mode=robot" style="width:100%;height:490px;border:0"></iframe>
+<iframe title="机器人同步偏差与位置误差实验" src="labs/sampling-lab.html?mode=robot" style="width:100%;height:490px;border:0"></iframe>
 
-[独立打开同步误差实验](images/sampling-lab.html?mode=robot)
+[独立打开同步误差实验](labs/sampling-lab.html?mode=robot)
 
 实验中改变偏差的符号，动作对应位置会移到观测点的另一侧，绝对误差曲线则关于零点对称。以 0.3 m/s 替代 0.9 m/s，在相同的 40 ms 下误差降至 12 mm。把速度设为零，匀速模型给出的位移误差始终为零，时钟偏差本身仍然存在。检查记录时可据此将速度与时差联合使用，避免对静止和高速区间套用同一个位移估计。
 

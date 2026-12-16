@@ -340,9 +340,9 @@ Block AttnRes 将逐子层历史压成块摘要，代价是丢掉块内区分。
 
 长尾组每轮的活跃数为 $8,8,6,4,2,2,1,1$。紧凑执行可让已完成请求退出，但需要在活跃集合变化时重组任务，例中共有四次。实际收益还受较小 batch 下 kernel 形状、状态地址映射与调度开销影响。这里的槽位利用率是执行计数。若改用逐 token 停止，还需指定更深轮次如何访问早退 token 的历史。
 
-在仿真 A 拖动深度游标，可以看到当前子层究竟读到多少个候选。在仿真 B 选择曲线上的轮数，结构图会同步高亮已执行的一轮和可复用的层组。先固定执行深度比较权重容量，再固定唯一权重比较多跑几轮的算量和缓存。[独立打开仿真](images/depth-lab.html)
+在仿真 A 拖动深度游标，可以看到当前子层究竟读到多少个候选。在仿真 B 选择曲线上的轮数，结构图会同步高亮已执行的一轮和可复用的层组。先固定执行深度比较权重容量，再固定唯一权重比较多跑几轮的算量和缓存。[独立打开仿真](labs/depth-lab.html)
 
-<iframe id="depth-lab" src="images/depth-lab.html" title="残差与循环深度仿真" width="100%" height="1250" style="display:block;border:0"></iframe>
+<iframe id="depth-lab" src="labs/depth-lab.html" title="残差与循环深度仿真" width="100%" height="1250" style="display:block;border:0"></iframe>
 <script>
 (() => {
   const frame = document.getElementById("depth-lab");

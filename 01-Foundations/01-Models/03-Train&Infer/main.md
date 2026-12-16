@@ -337,9 +337,9 @@ $q_j$ 是本轮接受至少 $j$ 个草稿的概率，$c_K$ 是草稿、验证和
 
 下方三个算例把数值放回结构图里。切换训练目标会改变 Backbone 和监督分支；切换参考模型或词表头共享方式会重排层组和投影路径；改变块大小、评分轮次或草稿长度会更新生成路径。接受率与耗时为教学输入。
 
-[单独打开三组模型仿真](images/sequence-load-lab.html)
+[单独打开三组模型仿真](labs/sequence-load-lab.html)
 
-<iframe id="sequence-load-lab" src="images/sequence-load-lab.html" title="LLMSys 监督密度、训练成本和生成粒度仿真" width="100%" height="950" loading="lazy" style="display:block;border:0"></iframe>
+<iframe id="sequence-load-lab" src="labs/sequence-load-lab.html" title="LLMSys 监督密度、训练成本和生成粒度仿真" width="100%" height="950" loading="lazy" style="display:block;border:0"></iframe>
 <script>
 (() => {
   const frame = document.getElementById("sequence-load-lab");

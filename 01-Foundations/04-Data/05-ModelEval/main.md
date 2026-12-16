@@ -151,9 +151,9 @@ $$
 
 设相邻 Checkpoint 间的实际训练计算增量为 $\Delta C_t$，能力 $j$ 的边际收益为 $G_j(t)=(S_{j,t}-S_{j,t-1})/\Delta C_t$。若 $S$ 用百分制、$C$ 用 PFLOP，单位就是分/PFLOP。即使分数相同，两个间隔消耗不同算力也会有不同的决策含义。下面的算例令每个间隔的教学计算预算相同，指数饱和项 $u_s(t)=(1-e^{-t/s})/(1-e^{-8/s})$ 在第 8 个间隔等于 1。通用分数采用 $40+41.8u_{3.5}(t)-2(m-0.3)_+(t-4)_+$，其中 $m$ 是数学数据份额，$(x)_+=\max(x,0)$。这样可以单独观察配比造成的退步。
 
-<iframe src="images/eval-lab.html#training" title="训练 Loss 与能力演进" style="width:100%;height:485px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#training" title="训练 Loss 与能力演进" style="width:100%;height:485px;border:0;display:block"></iframe>
 
-[打开实验「训练 Loss 与能力演进」](images/eval-lab.html#training)
+[打开实验「训练 Loss 与能力演进」](labs/eval-lab.html#training)
 
 在第 8 个 Checkpoint、数学份额 30% 时，Loss 为 1.927，数学、代码与通用得分分别是 80.5、73.3、81.8。把份额调至 80%，同一步的数学增益为 6 分，通用能力损失为 4 分。沿横轴继续训练，后期的通用边际收益可以变负。曲线是为了分离变量构造的响应函数，真实停训决策还需核对验证 Loss、训练稳定性、量测误差和剩余算力。如果 RL 奖励上升而独立评测下降，应先检查奖励是否给冗长或投机回答加分。
 
@@ -185,9 +185,9 @@ $$
 
 两种方案分别生成 409.600 M 和 45.568 M token，预算比约 8.99，节省 88.875%。下面用一个先进先出的异步评测池检验这笔节省。训练每隔一个时间单位交一份权重，第 100 次强制全量。若请求在 $t$ 到达、生成量为 $b_t$、服务能力为 $r$，则结果返回时刻为 $F_t=\max(t,F_{t-1})+b_t/r$，初值 $F_0=0$。
 
-<iframe src="images/eval-lab.html#scheduler" title="异步评测的预算与发现延迟" style="width:100%;height:580px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#scheduler" title="异步评测的预算与发现延迟" style="width:100%;height:580px;border:0;display:block"></iframe>
 
-[打开实验「异步评测的预算与发现延迟」](images/eval-lab.html#scheduler)
+[打开实验「异步评测的预算与发现延迟」](labs/eval-lab.html#scheduler)
 
 假设一次持续回归等概率地首次出现在 100 个版本之一，且只有全量必定检出。每 10 次跑一次全量，等到送检平均需要 $(0+1+\cdots+9)/10=4.5$ 个间隔。评测池每间隔能生成 8 M token 时，平均等到结果需要 5.012 个间隔。若与训练抢 GPU 后只剩 1 M，每次都送全量反而让队列持续增长，最后一份结果晚到 310.6 个间隔。这里固定训练节拍，实际共享集群还要量训练吞吐的变化和加载权重的时间。
 
@@ -261,7 +261,7 @@ log, = eval(task, model="mockllm/model", display="none", log_dir=".inspect/55")
 
 逐题对齐后，9 题变对，1 题变错，净增 50 个百分点。以任务为单位做 20,000 次配对 Bootstrap，百分位法给出的教学 95% 区间为 $[18.75,75.00]$ 个百分点。第 6 题已付款、未审批，候选却请求退回 810 美分。因此收益检查通过，权限检查失败，候选被拦截。这个例子只验证动作指令，真实账本还需要检查是否实际扣款和重复入账。
 
-[下载 Inspect AI 实验包](media/eval55.zip) 可获得脚本、配置、逐题输出和本次运行结果。固定预测来自教学构造，token 按英文单词、连续数字和单个标点切分。配套工程保存每条输出、失败类别、计数、实测耗时和判定阈值。计时包含 Inspect 调度与日志写入，首次执行还会有初始化开销，不能用来比较模型推理速度。小样本区间只演示计算方法，外推到真实客户需要重新按业务分布抽样。
+[下载 Inspect AI 实验包](labs/eval55.zip) 可获得脚本、配置、逐题输出和本次运行结果。固定预测来自教学构造，token 按英文单词、连续数字和单个标点切分。配套工程保存每条输出、失败类别、计数、实测耗时和判定阈值。计时包含 Inspect 调度与日志写入，首次执行还会有初始化开销，不能用来比较模型推理速度。小样本区间只演示计算方法，外推到真实客户需要重新按业务分布抽样。
 
 ### 测量误差与自适应选题
 
@@ -281,9 +281,9 @@ $$
 
 分母来自作答的条件方差。固定 $a_i$ 时，$p_i=1/2$ 的题有最大信息量，因而题目难度应随能力估计移动。Fluid Benchmarking [[18]](#ref-18) 用历史响应估计题目参数；实施时还要保留跨版本锚题、各领域的覆盖约束，并用新模型检验校准是否仍成立。
 
-<iframe src="images/eval-lab.html#irt" title="题目正确概率与 Fisher 信息" style="width:100%;height:485px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#irt" title="题目正确概率与 Fisher 信息" style="width:100%;height:485px;border:0;display:block"></iframe>
 
-[打开实验「题目正确概率与 Fisher 信息」](images/eval-lab.html#irt)
+[打开实验「题目正确概率与 Fisher 信息」](labs/eval-lab.html#irt)
 
 默认 $\theta=0$、$a_i=1.5$、难度为 $-2,0,2$，三题正确概率分别为 95.3%、50.0%、4.7%，中等题的信息为 0.5625。把能力调到 2，困难题的信息升至峰值。按自适应策略选出的题不再具有原始题库的难度分布，跨模型应比较校准后的能力估计，或在共同留出集上重测。
 
@@ -330,9 +330,9 @@ $$
 
 取 $p=35\%$、$k=8$、$q_k=80\%$，覆盖率为 96.81%，实际交付率为 77.45%，八次全对只有约 0.023%。实验允许选择器拒绝所有答案，拒绝计失败。若规定必须交付且只有一个候选，条件选对率就固定为 1。线上应在有正确候选的集合中用独立测试估计 $q_k$，同时记录每批验证的时延与费用。为便于比较，实验将各档 $q_k$ 设为同一数值，此时增加生成预算也无法突破这条上限。
 
-<iframe src="images/eval-lab.html#sampling" title="候选数、可靠性与输出预算" style="width:100%;height:485px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#sampling" title="候选数、可靠性与输出预算" style="width:100%;height:485px;border:0;display:block"></iframe>
 
-[打开实验「候选数、可靠性与输出预算」](images/eval-lab.html#sampling)
+[打开实验「候选数、可靠性与输出预算」](labs/eval-lab.html#sampling)
 
 假设每条上限为 $B$，生成 $k$ 条的输出上限为 $kB$。固定总预算 4,096 token，可以用 8 条各 512，也可以用 4 条各 1,024。若短轨迹单次成功率为 35%，长轨迹至少需要达到 $1-(1-0.35)^{8/4}=57.75\%$，才能在独立采样、完美选择器下持平。用算例分别输入这两组条件，就能复算同一预算下的覆盖率。要用真实轨迹测预算效应，可在两个长度上各运行相同的一组题和随机种子，把达到长度上限且没有可解析答案的轨迹记为失败。对每题分别估计短、长两种采样分布的成功率，再按预算比较。真实实验应在各预算档位记录截断率、实际用量和选择后的成功率；这里推得的是长轨迹值得使用的门槛。
 
@@ -346,9 +346,9 @@ $$
 
 下面按总 token 槽位构造样本，20 列 × 5 行的显示格按行等宽概括序列，绿色仅表示证据位置。默认 128 Ki token、深度 50% 时，单针槽位为 65,536；多针会围绕中心展开，靠近边界时整体平移以保留数量。换模型时应先检查题目是否落在两者共同的支持范围。50B Dense 的设计窗口为 256 Ki token，500B-A40 MoE 为 1 Mi token。相同窗口内能利用多少证据，还要靠下面的检索和推理实验来测量。
 
-<iframe src="images/eval-lab.html#needle" title="模型结构、输入长度与目标位置" style="width:100%;height:485px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#needle" title="模型结构、输入长度与目标位置" style="width:100%;height:485px;border:0;display:block"></iframe>
 
-[打开实验「模型结构、输入长度与目标位置」](images/eval-lab.html#needle)
+[打开实验「模型结构、输入长度与目标位置」](labs/eval-lab.html#needle)
 
 同一 128 Ki 输入、batch 为 1、仅末位求 logits，仓库估算器给出的 Prefill 算子小计分别为 16.92 和 11.26 PFLOP。这里沿用[注意力机制](../../01-Models/04-AttentionVariants/section.qmd)、[参考模型架构](../../../00-Overview/05-Models/section.qmd)和[性能建模](../../../00-Overview/04-Performance/section.qmd)的计算口径，未计通信、Top-k 和 Dense 的 chunkwise GDN 核心计算。预算分档可用这一小计，排队和实际执行时长仍须从服务记录估计。在 1 Mi 档位只能测 MoE，在共同档位对照要固定原文，另外记录各自分词后的长度。
 
@@ -390,7 +390,7 @@ $$
 
 BlenderGym [[45]](#ref-45) 让系统根据视觉反馈编辑已有场景。BlenderWorld [[46]](#ref-46) 把任务扩展到根据真实参考材料创建三维内容。前者有可比较的初态，后者可有多个合理解。下面给出一份教学验收协议：在沙发前创建长 1.2 m、宽 0.6 m、高 0.45 m 的木质茶几，保存为可继续编辑的 Blender 工程。
 
-用 [Blender 客厅工程](images/room.blend) 固定沙发、地毯、照明与验收相机，依次删除两条后腿、用带正视图的平面替换整桌，或让木材引用缺失的外部贴图。@fig-table-check 展示了四份交付物在同一个斜视角下的实际渲染。如果只用模型提交的正视图，前腿可能遮住后腿，贴图平面也可能保留相似轮廓。
+用 [Blender 客厅工程](labs/room.blend) 固定沙发、地毯、照明与验收相机，依次删除两条后腿、用带正视图的平面替换整桌，或让木材引用缺失的外部贴图。@fig-table-check 展示了四份交付物在同一个斜视角下的实际渲染。如果只用模型提交的正视图，前腿可能遮住后腿，贴图平面也可能保留相似轮廓。
 
 ![Blender 4.3.2 中同一客厅的完整工程、缺腿、平面替代和贴图断链](images/table-check.png){#fig-table-check}
 
@@ -427,9 +427,9 @@ METR [[27]](#ref-27) 先用人类专家完成任务所需的时间标定任务�
 
 下面的实验从 METR Horizon v1.1 [[28]](#ref-28) 公布的 $H_{0.5}$ 与 $H_{0.8}$ 恢复三条曲线。因为 $\operatorname{logit}(0.8)=\ln4$，斜率就是 $\ln4/\log_2(H_{0.8}/H_{0.5})$，截距由 $P(H_{0.5})=0.5$ 确定。Sonnet 3.7 的两个估计分别为 60.39 和 12.09 分钟，官方给出的 50% 跨度区间为 33.01 至 104.23 分钟。两条 3.5 曲线的日期分别是六月版与十月版的发布日期。这些读数来自 2026 年 9 月公布的 1.1 版汇总。曲线展示公开拟合的中心值，不会从两个点恢复原始任务的离散程度。
 
-<iframe src="images/eval-lab.html#horizon" title="同一任务分布上的 50% 与 80% 时间跨度" style="width:100%;height:485px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#horizon" title="同一任务分布上的 50% 与 80% 时间跨度" style="width:100%;height:485px;border:0;display:block"></iframe>
 
-[打开实验「同一任务分布上的 50% 与 80% 时间跨度」](images/eval-lab.html#horizon)
+[打开实验「同一任务分布上的 50% 与 80% 时间跨度」](labs/eval-lab.html#horizon)
 
 ### 多模态理解与 Omni 评测
 
@@ -553,9 +553,9 @@ ARC 的网格任务用少量输入输出示例限定潜在规则，再要求模�
 
 若任务有 $T$ 个必须成功的动作，链式法则给出的全程成功率为 $\prod_{t=1}^T P(A_t\mid A_1,\ldots,A_{t-1})$。在每步独立且成功率同为 $p$ 的教学设定中，它化为 $p^T$。取 $p=0.98$、$T=50$，全程成功率只有 36.42%。如果失败总能被检测、无损重置并允许独立重试一次，每步有效成功率变成 $1-(1-p)^2$，同一任务的成功率可升至 98.02%，每个到达的步骤期望消耗 $1+(1-p)$ 次尝试。
 
-<iframe src="images/eval-lab.html#chain" title="必要步骤、单步正确率与一次重试的效果" style="width:100%;height:485px;border:0;display:block"></iframe>
+<iframe src="labs/eval-lab.html#chain" title="必要步骤、单步正确率与一次重试的效果" style="width:100%;height:485px;border:0;display:block"></iframe>
 
-[打开实验「必要步骤、单步正确率与一次重试的效果」](images/eval-lab.html#chain)
+[打开实验「必要步骤、单步正确率与一次重试的效果」](labs/eval-lab.html#chain)
 
 真实系统中的错误可能相关，错误退款也未必可以撤回。应在固定中断点注入可恢复事件，观察 Agent 是否识别异常、从正确状态继续、避免重复写入；同时记录恢复的额外轮数和不可逆副作用。在相同预算下区分首次成功率、恢复后成功率与多次运行全成功的比例，才能判断脚手架改善的是哪一种可靠性。
 

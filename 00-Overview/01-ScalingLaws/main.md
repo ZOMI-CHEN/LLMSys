@@ -97,7 +97,7 @@ $$
 把本小节开头的两种配置代入历史系数 $(E,A,B,\alpha,\beta)=(1.69,406.4,410.7,0.34,0.28)$，100B 和 30B 的拟合 loss 分别约为 2.0724 和 2.0215。这个拟合在该预算下的极小值还要偏小，约 13.67B。下面的交互图默认使用 $6\times10^{23}$ FLOPs，50B 配置约可训练 2.00T token，loss 为 1.9313，谷底约为 32.79B、3.05T token、loss 为 1.9292。改变预算会切换整条曲线，改变参数量会沿曲线移动。这里使用历史拟合系数，LLMSys 参考模型的实际训练结果需要另行校准。
 
 ```{=html}
-<iframe src="images/scaling-lab.html?mode=pre" title="固定训练预算算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
+<iframe src="labs/scaling-lab.html?mode=pre" title="固定训练预算算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
 ```
 
 ### 训练效率与超参数扩展
@@ -167,7 +167,7 @@ Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage
 假设一道题包含 $k$ 个步骤，每步独立且成功概率相同，记为 $p$。平均单步正确率是 $p$，整题全对率是 $p^k$。当 $k=20$，把 $p$ 从 0.90 提到 0.95，整题全对率从 12.16% 升到 35.85%。算例用相同的过程同时画出两种指标。真实任务还存在相关错误和纠错。若目标是提高最终解答质量，就需要知道奖励什么样的解题过程与结果，这正是后训练要解决的问题。
 
 ```{=html}
-<iframe src="images/scaling-lab.html?mode=metric" title="指标效应算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
+<iframe src="labs/scaling-lab.html?mode=metric" title="指标效应算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
 ```
 
 ## Post-Training Scaling：后训练扩展
@@ -364,7 +364,7 @@ $$
 在交互算例默认的 $f=0.90$、$\lambda=0.02$、最多 32 个 Agent 的条件下，星型在 7 个时约为 2.87 倍加速，8 个时约为 2.84 倍。全互联在 4 个时约为 2.25 倍。先在 $\lambda=0$ 下观察纯并行分摊，再增加 $\lambda$，找出峰值何时向左移。这里比较的是假定工作量和质量相同的时延；论文中的成功率和真实部署的费用、队列等待仍要独立验证。
 
 ```{=html}
-<iframe src="images/scaling-lab.html?mode=multi" title="多 Agent 协调算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
+<iframe src="labs/scaling-lab.html?mode=multi" title="多 Agent 协调算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
 ```
 
 ## 总结与思考

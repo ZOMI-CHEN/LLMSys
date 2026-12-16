@@ -1113,17 +1113,17 @@ CC BY 4.0 的条款见 [Creative Commons](https://creativecommons.org/licenses/b
 
 ### 终审新增图表与可复现算例
 
-- GEPA 的两条实测曲线来自 MIT 授权的 [GEPA Artifact](https://github.com/gepa-ai/gepa-artifact/tree/main/figures)。作者分发的 Qwen3-8B 两份 PDF 含 GEPA+Merge 配置。将图栅格化后内嵌在 [draw.io 画布](images/gepa-budget.drawio)，保留双面板和原坐标，再一次性导出[正文图](images/gepa-budget.png)。论文 [Figure 1](https://arxiv.org/html/2507.19457v2#S1.F1) 保留作版本对照。P1–P4 散点按正文教学数据计算，图源为 [rsi-figures.py](images/rsi-figures.py)。
-- Hyperagents v2 Table 4 五次运行的 Improvement@50 实验取中位数，图表沿用原表单位。计算见 [rsi-figures.py](images/rsi-figures.py)。
+- GEPA 的两条实测曲线来自 MIT 授权的 [GEPA Artifact](https://github.com/gepa-ai/gepa-artifact/tree/main/figures)。作者分发的 Qwen3-8B 两份 PDF 含 GEPA+Merge 配置。将图栅格化后内嵌在 [draw.io 画布](images/gepa-budget.drawio)，保留双面板和原坐标，再一次性导出[正文图](images/gepa-budget.png)。论文 [Figure 1](https://arxiv.org/html/2507.19457v2#S1.F1) 保留作版本对照。P1–P4 散点按正文教学数据计算，图源为 [rsi-figures.py](labs/rsi-figures.py)。
+- Hyperagents v2 Table 4 五次运行的 Improvement@50 实验取中位数，图表沿用原表单位。计算见 [rsi-figures.py](labs/rsi-figures.py)。
 - [AlphaEvolve 技术报告 §3.3.2](https://arxiv.org/html/2506.13131#S3.SS3.SSS2) 报告多个 Kernel 的平均加速 23% 和端到端训练耗时减少 1%。Amdahl 公式在正文仅用于说明局部加速与端到端收益的关系。
 - [Grounded RSI v2](https://arxiv.org/abs/2611.39595v2) 的 [Figure 1](https://arxiv.org/html/2611.39595v2/teaser.png) 对比同一留出仿真任务，预算为 14 次 LLM 请求。正文表格列出两版的任务结果与请求预算。
-- [DGM 父本采样](images/rsi-lab.html?panel=dgm) 根据 v3 附录 C.2 计算，候选数据为教学设定。[固定评价预算](images/rsi-lab.html?panel=fixed) 用二项尾和给出最高值与选择偏差。[Decode 流量](images/rsi-lab.html?panel=decode) 单独作为扩展实验保留。
+- [DGM 父本采样](labs/rsi-lab.html?panel=dgm) 根据 v3 附录 C.2 计算，候选数据为教学设定。[固定评价预算](labs/rsi-lab.html?panel=fixed) 用二项尾和给出最高值与选择偏差。[Decode 流量](labs/rsi-lab.html?panel=decode) 单独作为扩展实验保留。
 
 ## 本版实验与复现
 
 归档搜索在 40 个种子上给出分位带。噪声实验合并两种预算模式，章末跨任务实验只让改进器修改提案次序，在共同初始任务策略上测迁移。
 
-[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#noise) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#recursive) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+[统一报告快照](../01-AgentWorkload/labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/labs/chapter-labs.html#noise) · [对照实验入口](../01-AgentWorkload/labs/chapter-labs.html#recursive) · [数值校验](../01-AgentWorkload/labs/chapter-labs-check.mjs)
 
 ## 正文配图去向
 

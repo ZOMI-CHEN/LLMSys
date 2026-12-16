@@ -98,7 +98,7 @@ $$
 
 下面把分差从 1.4 拉到 4。八票情形下，模型预测 A 胜的概率从约 80% 升到 98%，逐票平均损失却上升了。此时模型只给 B 留下约 2% 的获胜概率，远低于实际的 20%。再把 A 的票数调到十票，两条曲线重合，有限的最优分差也随之消失。
 
-<iframe src="images/votes.html" title="十票与多数标签的损失" width="100%" height="670" style="border:0"></iframe>
+<iframe src="labs/votes.html" title="十票与多数标签的损失" width="100%" height="670" style="border:0"></iframe>
 
 单一效用还要求三个对数胜算满足 $\operatorname{logit}p_{AC}=\operatorname{logit}p_{AB}+\operatorname{logit}p_{BC}$。如果聚合后的多数意见出现 $A\succ B\succ C\succ A$，三个正分差相加却必须为零。此时需要回查评审群体和任务条件，或保留多个评价维度。
 
@@ -168,7 +168,7 @@ $$
 
 下面固定结果奖励为 1，分别计算 `min`、`mean`、`product`，即 $\min_t r_t$、$\sum_t r_t/T$ 和 $\prod_t r_t$。先提高第三步修正分，再追加若干分数为 0.95 的有效步骤，观察哪种聚合会奖励冗长推导。
 
-<iframe src="images/process.html" title="步骤分数与三种聚合方式" width="100%" height="680" style="border:0"></iframe>
+<iframe src="labs/process.html" title="步骤分数与三种聚合方式" width="100%" height="680" style="border:0"></iframe>
 
 默认的四步得到最小值 0.10、均值 0.70、乘积 0.0722。修正再好，最小值仍由第二步决定。在默认值后追加一个 0.95，均值上升到 0.75，乘积却降到 0.06859。只有各项刻画此前各步均成立条件下的成功概率时，才可按概率链式法则把乘积解释为全部成立的概率。一般评分连乘只是一种排序规则。要鼓励自我纠错，可以分别标记试探、撤回与保留的结论，对最终仍被采用的错误推导实施约束。
 
@@ -413,7 +413,7 @@ $$
 
 下图横轴是策略自己的对数概率差，参考差固定为 $-1$。令 Chosen 为 $-17$、Rejected 为 $-16$，策略仍较偏爱 Rejected，但偏爱程度恰好与参考相同，因此蓝线在这里穿过 50%。
 
-<iframe src="images/dpo.html" title="直接偏好损失与梯度" width="100%" height="700" style="border:0"></iframe>
+<iframe src="labs/dpo.html" title="直接偏好损失与梯度" width="100%" height="700" style="border:0"></iframe>
 
 绿色曲线对应 $|\partial\ell/\partial h|=\beta\sigma(-\beta h)$，默认约为 0.0538。参考模型冻结后，链式法则给出
 
@@ -564,7 +564,7 @@ $$
 \end{aligned}
 $$
 
-<iframe src="images/risk.html" title="候选筛选中的奖励过度优化" width="100%" height="660" style="border:0"></iframe>
+<iframe src="labs/risk.html" title="候选筛选中的奖励过度优化" width="100%" height="660" style="border:0"></iframe>
 
 当 $p=0.30,q=0.03$ 时，前 64 个候选预算中任务分在 $N=7$ 时最高。继续增加候选，撞上至少一个漏洞回答的概率 $1-(1-q)^N$ 越来越大。这个教学分布用来解释筛选误差，不能据此估计人类偏好的降幅。实测时可对每题一次采足最大预算，按生成顺序截取前 1、2、4、8、16 条，在相同题集上画出覆盖率、Top-1 验收率和代理分。若覆盖率继续上升而验收率回落，先抽查新增的高分误选样本，再决定是否扩大预算。
 
@@ -602,7 +602,7 @@ $$
 
 下面的实验按不重叠方式配对，默认得到 256 对。切换「DPO · 在线算参考值」和「DPO · 预计算参考值」，比较训练期间的额外权重与参考输入。再选生成式评审，增加评审次数，观察每条有效反馈分摊的工作量。蓝绿曲线始终对照同批候选的两条评分路径，额外模型按同规格、独立存储估算。
 
-<iframe src="images/workload.html" title="两种骨干下的奖励计算工作负载" width="100%" height="1040" style="border:0"></iframe>
+<iframe src="labs/workload.html" title="两种骨干下的奖励计算工作负载" width="100%" height="1040" style="border:0"></iframe>
 
 设有效反馈率为 $\eta$，按完整保留或丢弃一对统计 DPO 样本。生成式评审每条有效回答分摊 $k(F+nJ)/(n\eta)$ 个逻辑 Token。默认有效率 80% 时为 3,840，标量评分为 3,200。即使把有效率提到 100%，评审两次仍需 6,144 个 Token。要判断第二次评审是否值得，还得看独立验收率提高了多少。
 
@@ -633,7 +633,7 @@ $$
 
 LLMSys-500B-A40 每个路由专家包含三块矩阵，共 $3\times6144\times2176=40{,}108{,}032$ 个参数。下面固定模型的 256 个路由专家和一个共享专家，只改变输入分布。共享专家始终执行，图中只算路由部分。蓝线允许访问全部专家，绿线把访问集中在其中一部分。
 
-<iframe src="images/coverage.html" title="路由集中度与单层权重覆盖" width="100%" height="780" style="border:0"></iframe>
+<iframe src="labs/coverage.html" title="路由集中度与单层权重覆盖" width="100%" height="780" style="border:0"></iframe>
 
 在 64 个 Token 处，均匀基线平均触及 251.88 个专家，涉及约 20.21 GB 的 BF16 权重。若只有 128 个专家可达，访问集合缩至约 10.27 GB。两种情况下都执行 1,024 次路由分配，整层路由权重仍有 20.54 GB。这里算的是不同权重的字节数。缓存命中、重复加载和专家分片都会改变实际访存量。
 

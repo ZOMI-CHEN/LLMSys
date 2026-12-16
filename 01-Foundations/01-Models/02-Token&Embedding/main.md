@@ -307,9 +307,9 @@ $$
 互动算例默认选择 $\theta=8\times10^6,d_r=64,k=16,s=8$，两条主曲线是固定单位 Q/K 下的 $\cos(\Delta\omega_k)$ 和 $\cos(\Delta\omega_k/s)$。频率从约 $3.536\times10^{-4}$ 降到 $4.419\times10^{-5}$ rad/token，波长从约 $17{,}771.5$ 增至 $142{,}172.3$ token。曲线上移动距离游标，同时观察相位向量及全频段缩放线。切换局部或扩展观察范围时，横轴范围会改变；频带的缩放关系保持可读。
 
 ::: {.content-visible when-format="html"}
-<iframe title="RoPE 频率和位置插值交互算例" src="images/rope-lab.html" style="width:100%;height:940px;border:0;display:block" loading="lazy" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px';new this.contentWindow.ResizeObserver(()=>this.style.height=this.contentDocument.body.offsetHeight+'px').observe(this.contentDocument.body)"></iframe>
+<iframe title="RoPE 频率和位置插值交互算例" src="labs/rope-lab.html" style="width:100%;height:940px;border:0;display:block" loading="lazy" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px';new this.contentWindow.ResizeObserver(()=>this.style.height=this.contentDocument.body.offsetHeight+'px').observe(this.contentDocument.body)"></iframe>
 
-[独立打开 RoPE 频率实验](images/rope-lab.html)
+[独立打开 RoPE 频率实验](labs/rope-lab.html)
 :::
 
 ### 从 NTK-aware 到 YaRN 分频缩放 {#ntk-aware-scaling}
@@ -457,9 +457,9 @@ Dense 有 16 层 Gated GQA 和 48 层 GDN。GQA 每层的可见因果对数为 $
 模型负载算例提供 Dense/MoE 切换、Batch、序列压缩率、词表增量和查表精度等输入。观察序列图中的可见范围、曲线上的 2048 饱和点、固定状态和随序列增长的分量。它计算选定算子与状态的工作量和逻辑容量，整模型延迟、HBM 流量及吞吐需结合部署条件测量。
 
 ::: {.content-visible when-format="html"}
-<iframe title="LLMSys 模型负载交互算例" src="images/workload-lab.html" style="width:100%;height:1240px;border:0;display:block" loading="lazy" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px';new this.contentWindow.ResizeObserver(()=>this.style.height=this.contentDocument.body.offsetHeight+'px').observe(this.contentDocument.body)"></iframe>
+<iframe title="LLMSys 模型负载交互算例" src="labs/workload-lab.html" style="width:100%;height:1240px;border:0;display:block" loading="lazy" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px';new this.contentWindow.ResizeObserver(()=>this.style.height=this.contentDocument.body.offsetHeight+'px').observe(this.contentDocument.body)"></iframe>
 
-[独立打开 LLMSys 负载实验](images/workload-lab.html)
+[独立打开 LLMSys 负载实验](labs/workload-lab.html)
 :::
 
 ## 总结与思考

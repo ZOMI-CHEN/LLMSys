@@ -581,7 +581,7 @@ IPO、KTO、SimPO 不需要各写一篇小论文，而应该围绕 DPO 存在的
 
 #### 奖励计算工作负载仿真器
 
-[标量奖励模型与生成式评委的 Token 工作量仿真](images/workload.html)
+[标量奖励模型与生成式评委的 Token 工作量仿真](labs/workload.html)
 
 假设每条候选回答独立评分，忽略额外评价模板 Token、Prefix Cache、批处理及 Padding。Token 数不等同于 FLOPs 或执行时间。
 
@@ -685,7 +685,7 @@ IPO、KTO、SimPO 不需要各写一篇小论文，而应该围绕 DPO 存在的
 - [DeepSeek-GRM 图 1 与表 6](https://arxiv.org/pdf/2504.02495) 接在评语解析后。32 次采样对照 Voting 71.0 和 MetaRM 72.8。
 - [DPO 图 2](https://arxiv.org/html/2305.18290v3#S6.F2) 用左图比较相近 KL 的奖励，右图作为摘要任务延伸阅读。原始 SVG 遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 - [Gao 等图 2(a)](https://proceedings.mlr.press/v202/gao23h/gao23h.pdf#page=3) 放在筛选实验前，分清代理与独立 Gold RM。
-- 依次试验[投票](images/votes.html)、[过程聚合](images/process.html)、[偏好梯度](images/dpo.html)、[候选筛选](images/risk.html)、[评审负载](images/workload.html)和[专家覆盖](images/coverage.html)。在本节执行 `python3 images/verify-preference.py` 和 `node images/reward.js`。参数取自根目录 model-spec.md，表中 100 GB 和 1,000 GB 是骨干近似值，独立词表另计。
+- 依次试验[投票](labs/votes.html)、[过程聚合](labs/process.html)、[偏好梯度](labs/dpo.html)、[候选筛选](labs/risk.html)、[评审负载](labs/workload.html)和[专家覆盖](labs/coverage.html)。在本节执行 `python3 labs/verify-preference.py` 和 `node labs/reward.js`。参数取自根目录 model-spec.md，表中 100 GB 和 1,000 GB 是骨干近似值，独立词表另计。
 
 
 ## 标注数据与验收入口

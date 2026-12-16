@@ -298,7 +298,7 @@ Chroma 对 18 个大模型进行了不同任务和上下文长度下的实验，
 
 **64K Context Window 动态装配**
 
-默认装配为系统指令与工具 5K、任务状态 2K、历史交互 12K、外部知识 14K、长期记忆 2K、工具观测 8K，合计 43K 输入。加上 8K 输出预留，共占 51K，剩余 13K。正文用三个滑块改变历史、外部知识与工具观测，观察各部分的 Token 占用和剩余空间。[上下文预算交互仿真](images/agent-lab.html#budget)
+默认装配为系统指令与工具 5K、任务状态 2K、历史交互 12K、外部知识 14K、长期记忆 2K、工具观测 8K，合计 43K 输入。加上 8K 输出预留，共占 51K，剩余 13K。正文用三个滑块改变历史、外部知识与工具观测，观察各部分的 Token 占用和剩余空间。[上下文预算交互仿真](labs/agent-lab.html#budget)
 
 这部分不需要再绘制一个独立的 Context Builder 流程图，因为文章总览图已经给出了对应结构。这里通过具体的 Token 装配变化解释模型输入如何受到预算约束。
 
@@ -797,7 +797,7 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 - 上下文图保留附件的四行消息布局，分别对应原序列、工具结果清理、压缩和外部记忆。用占位表示工具返回被清理，存储读写和带路径回读由运行时管理。图稿见 [context-management.drawio](images/context-management.drawio)。[Claude Cookbook](https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools) · [上下文编辑与缓存](https://platform.claude.com/docs/en/build-with-claude/context-editing)
 - 文件式工程例使用 Auto Memory 的入口加载和按需读主题文件机制，按评审附件保留 A 会话、写入、存储与 B 会话布局。偏好 diff、来源和版本是教学数据。图稿见 [memory-file-lifecycle.drawio](images/memory-file-lifecycle.drawio) 和 [memory-evolution.drawio](images/memory-evolution.drawio)。[Claude Code Memory](https://code.claude.com/docs/en/memory)
 - 官方 GraphRAG 工作流直接采用文档里的 Mermaid。ColPali 论文 v6 原图使用 CC0，MemGPT 论文 v2 原图使用 CC BY 4.0。BSC-Nav 完整原图使用原刊的 CC BY-NC-ND 4.0，原图同时注明其中人物剪影来自 SciDraw（CC BY 4.0）。Anthropic 与 Chroma 原图来源见上表及正文图注，原文未列出单图开放转载许可。
-- 联合仿真保留五条策略的逐轮 Token 记录，可从 [上下文实验](images/agent-lab.html#context) 下载 CSV。Dreaming 热力图按初始整理成本、单任务节省和维护成本计算，[摊销实验](images/agent-lab.html#amortize) 可修改参数。两个冻结参考模型与确定性检索、版本化记忆教学样例可用 [agent_experiment.py](images/agent_experiment.py) 复算，[原始结果](images/experiment-data.json) 含模型曲线与逐题轨迹。
+- 联合仿真保留五条策略的逐轮 Token 记录，可从 [上下文实验](labs/agent-lab.html#context) 下载 CSV。Dreaming 热力图按初始整理成本、单任务节省和维护成本计算，[摊销实验](labs/agent-lab.html#amortize) 可修改参数。两个冻结参考模型与确定性检索、版本化记忆教学样例可用 [agent_experiment.py](labs/agent_experiment.py) 复算，[原始结果](labs/experiment-data.json) 含模型曲线与逐题轨迹。
 - 真实模型依据采用公开评测。LongMemEval 提供信息提取、跨会话推理、时间推理、知识更新和拒答五类能力。Chroma 在其筛选的 306 道题上比较了完整历史与人工筛选证据，供区分历史定位和证据推理的开销。 [LongMemEval](https://github.com/xiaowu0162/LongMemEval) · [Chroma 公开结果](https://www.trychroma.com/research/context-rot#longmemeval)
 
 
@@ -811,13 +811,13 @@ Agent 的知识并不完全存储在模型参数中，而是由参数知识、�
 
 召回与字段正确性使用独立的 16 片段语料和可执行抽取器，Lyra、Cygnus、Draco、Pegasus 与全章三份报告使用不同金标。记忆时间轴分别约束事实时间与已知时间，压缩实验把逻辑输入、未命中 Prefill 和压缩处理量分开。
 
-[统一报告快照](../01-AgentWorkload/images/report-fixture.json) · [首要实验入口](../01-AgentWorkload/images/chapter-labs.html#evidence) · [对照实验入口](../01-AgentWorkload/images/chapter-labs.html#memory) · [数值校验](../01-AgentWorkload/images/chapter-labs-check.mjs)
+[统一报告快照](../01-AgentWorkload/labs/report-fixture.json) · [首要实验入口](../01-AgentWorkload/labs/chapter-labs.html#evidence) · [对照实验入口](../01-AgentWorkload/labs/chapter-labs.html#memory) · [数值校验](../01-AgentWorkload/labs/chapter-labs-check.mjs)
 
 ## 正文配图去向
 
 | 正文位置 | 图稿与用途 |
 | --- | --- |
-| 分层与图结构知识访问 | 先用 [Microsoft 官方 GraphRAG 工作流](https://microsoft.github.io/graphrag/index/architecture/)解释建索引，再用正文的 [Orion 证据路径](images/evidence-graph.png)解释回查。数值按[共享快照](../01-AgentWorkload/images/report-fixture.json)，附录路径和证据 ID 为教学标记。 |
+| 分层与图结构知识访问 | 先用 [Microsoft 官方 GraphRAG 工作流](https://microsoft.github.io/graphrag/index/architecture/)解释建索引，再用正文的 [Orion 证据路径](images/evidence-graph.png)解释回查。数值按[共享快照](../01-AgentWorkload/labs/report-fixture.json)，附录路径和证据 ID 为教学标记。 |
 | 隔离与渐进式加载 | [渐进加载](images/progressive-context.png) · [源稿](images/progressive-context.drawio)。就地展开。 |
 | 时序记忆与冲突管理 | [时间轴](images/temporal-memory.png) · [源稿](images/temporal-memory.drawio)。正文接版本实验，分别选择生效日与系统已知日。 |
 | 多模态记忆 | BSC-Nav [论文 Figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC13454140/pdf/#page=2) 完整原图留在正文。[教学图](images/multimodal-memory.png) · [源稿](images/multimodal-memory.drawio)就地展开。 |

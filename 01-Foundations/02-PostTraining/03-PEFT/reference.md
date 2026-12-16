@@ -929,7 +929,7 @@ GitHub
 
 #### 共享基座与独立模型的存储成本
 
-[每项能力独立保存模型与共享基座及 Adapter 的权重存储仿真](images/lab-serving.html)
+[每项能力独立保存模型与共享基座及 Adapter 的权重存储仿真](labs/lab-serving.html)
 
 理论权重存储模型，不代表实际推理显存；不考虑模型副本、Adapter 元数据及 KV Cache。
 
@@ -1092,7 +1092,7 @@ LoRA、QLoRA 为通用算法核心；原生 MoE、多模态与 Diffusion/Flow �
 
 ## REFERENCE 资料与阅读定位
 
-[目标矩阵对照原图](images/lora-without-regret-fig4.png) 对应 [LoRA Without Regret 图 4](https://thinkingmachines.ai/blog/lora/#layers-where-lora-is-applied)。[合成读数实验](images/peft-tiny.py) 使用 PyTorch 2.6.0，运行 `python3 images/peft-tiny.py` 可重绘同名 SVG，附加 `--cuda` 测量设备峰值分配。六个交互页面覆盖 SIM-01 至 SIM-09，运行 `node images/check-peft.mjs` 复算关键工作点。
+[目标矩阵对照原图](images/lora-without-regret-fig4.png) 对应 [LoRA Without Regret 图 4](https://thinkingmachines.ai/blog/lora/#layers-where-lora-is-applied)。[合成读数实验](labs/peft-tiny.py) 使用 PyTorch 2.6.0，运行 `python3 labs/peft-tiny.py` 可重绘同名 SVG，附加 `--cuda` 测量设备峰值分配。六个交互页面覆盖 SIM-01 至 SIM-09，运行 `node labs/check-peft.mjs` 复算关键工作点。
 
 - **原始论文** [Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](<https://arxiv.org/abs/2012.13255?utm_source=chatgpt.com>) — 原文对应：内在学习维度。
 

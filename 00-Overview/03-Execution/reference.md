@@ -440,7 +440,7 @@ Engineering at Meta
 
 #### 集群规模与故障中断仿真
 
-[计算设备规模、故障间隔和 Checkpoint 回滚损失仿真](images/execution-lab.html?view=failure)
+[计算设备规模、故障间隔和 Checkpoint 回滚损失仿真](labs/execution-lab.html?view=failure)
 
 教学仿真：假设设备故障独立、故障率恒定、任一设备故障均导致任务中断、故障发生时刻相对 Checkpoint 均匀分布。忽略修复时间及 Checkpoint 写入开销，不代表实际设备故障统计。
 
@@ -484,7 +484,7 @@ Microsoft Community Hub
 | 多阶段执行 | 模型组件的完整输入或流式中间产物 | 模态特征或 Latent | 阶段间依赖，Encoder / Prefill / Decode 之间的边界 |
 | 自适应推理 | 序列、候选或分支 | 上下文、候选与验证状态 | 同时活跃的请求、分支预算与及时取消 |
 
-容量算例使用 V1.2 冻结配置，[交互仿真](images/execution-lab.html?view=cache)显示 Dense、MoE DSA 和 V4-style 压缩替代的层组、缓存构成与容量。上下文与序列数变化时，共用数据计算组件读数和曲线。部署部分继续追踪 PD 交接生成状态、AF 交接层内激活及跨节点和高速域的放置。
+容量算例使用 V1.2 冻结配置，[交互仿真](labs/execution-lab.html?view=cache)显示 Dense、MoE DSA 和 V4-style 压缩替代的层组、缓存构成与容量。上下文与序列数变化时，共用数据计算组件读数和曲线。部署部分继续追踪 PD 交接生成状态、AF 交接层内激活及跨节点和高速域的放置。
 
 #### 超节点推理与 Wide Expert Parallelism
 
@@ -671,7 +671,7 @@ arXiv+1
 
 8 个 128 卡超节点，调整资源配置和请求负载。
 
-[1024 卡 PD 与 AF 推理集群的资源配比和容量仿真](images/execution-lab.html?view=serving)
+[1024 卡 PD 与 AF 推理集群的资源配比和容量仿真](labs/execution-lab.html?view=serving)
 
 设置各角色在固定工作负载下的假设单卡等效服务速率（tokens/s）。
 
@@ -757,7 +757,7 @@ arXiv+1
 
 图 25：理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark。
 
-[理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark](images/execution-lab.html?view=rl)
+[理想双阶段流水线模型。假设两组独立资源、固定阶段耗时、充足缓冲空间，不计权重同步、策略修正和通信开销，不是实际 RL Benchmark](labs/execution-lab.html?view=rl)
 
 进一步引入策略版本的概念：
 
@@ -846,7 +846,7 @@ Rollout Pool 自身又可以采用 PD、AF 和 Wide-EP，Training Pool 则采用
 
 固定 1,024 卡 Reward 资源池，其余 9,216 卡在 Rollout 和 Training 之间分配。
 
-[万卡 RL 的资源配比、同步与理想异步执行时间](images/execution-lab.html?view=pools)
+[万卡 RL 的资源配比、同步与理想异步执行时间](labs/execution-lab.html?view=pools)
 
 假设训练与生成耗时随卡数理想反比缩放，Reward 不构成瓶颈，权重同步计入训练阶段服务时间且不阻塞并发生成。不考虑策略滞后导致的学习质量损失。仅用于解释资源配比与流水线原理。
 
@@ -1023,13 +1023,13 @@ Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需�
 
 #### 仿真 A：参数容量与激活计算的差异
 
-[Dense 与 MoE 的参数存储与单 Token 参数相关计算](images/execution-lab.html?view=weights)
+[Dense 与 MoE 的参数存储与单 Token 参数相关计算](labs/execution-lab.html?view=weights)
 
 只计算理想权重容量和近似参数相关 FLOPs，不包含完整 Attention、量化元数据、训练状态等开销。
 
 #### 仿真 B：模型推理与任务计算的差异
 
-[模型推理与工具执行的任务时延分解](images/execution-lab.html?view=task)
+[模型推理与工具执行的任务时延分解](labs/execution-lab.html?view=task)
 
 假设串行执行，每次模型调用具有固定 0.5 秒非 Decode 开销，不计并发、排队和动态上下文变化。
 
@@ -1189,11 +1189,11 @@ Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需�
 | 内容 | 正式图稿与仿真 |
 | --- | --- |
 | 四种计算范式与共享底座 | [重绘图](images/execution-overview.png) · [Draw.io 源稿](images/execution-overview.drawio) |
-| 上下文长度与推理状态 | [交互仿真](images/execution-lab.html?view=cache) |
+| 上下文长度与推理状态 | [交互仿真](labs/execution-lab.html?view=cache) |
 | 从任务、编排、模型执行到张量计算的四个抽象层级 | [重绘图](images/execution-levels.png) · [Draw.io 源稿](images/execution-levels.drawio) |
 | 模型计算中的输入、参数、历史状态及三类输出 | [重绘图](images/execution-state.png) · [Draw.io 源稿](images/execution-state.drawio) |
-| Dense 固定计算路径与 MoE 的 Top-2 选路和加权合并 | [重绘图](images/execution-routing.png) · [Draw.io 源稿](images/execution-routing.drawio) · [交互仿真](images/execution-lab.html?view=routing) |
-| 相邻两个训练步骤中权重、激活、梯度与优化器状态的存活区间 | [重绘图](images/execution-lifecycle.png) · [Draw.io 源稿](images/execution-lifecycle.drawio) · [交互仿真](images/execution-lab.html?view=lifetime) |
+| Dense 固定计算路径与 MoE 的 Top-2 选路和加权合并 | [重绘图](images/execution-routing.png) · [Draw.io 源稿](images/execution-routing.drawio) · [交互仿真](labs/execution-lab.html?view=routing) |
+| 相邻两个训练步骤中权重、激活、梯度与优化器状态的存活区间 | [重绘图](images/execution-lifecycle.png) · [Draw.io 源稿](images/execution-lifecycle.drawio) · [交互仿真](labs/execution-lab.html?view=lifetime) |
 | 一次训练更新的损失、梯度、优化器写回和激活依赖 | [重绘图](images/execution-training-step.png) · [Draw.io 源稿](images/execution-training-step.drawio) |
 | Dense 与 MoE Backbone 的总容量和单 Token 激活路径，色块示意覆盖范围 | [重绘图](images/execution-weights.png) · [Draw.io 源稿](images/execution-weights.drawio) |
 | 从主权重的缩放转换到 FP8 GEMM、反向与优化器更新 | [重绘图](images/execution-fp8.png) · [Draw.io 源稿](images/execution-fp8.drawio) |
@@ -1201,26 +1201,26 @@ Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需�
 | 语言、视觉和音频的编码、Backbone 与输出分支 | [重绘图](images/execution-omni.png) · [Draw.io 源稿](images/execution-omni.drawio) |
 | 直接生成、串行扩展及并行候选验证 | [重绘图](images/execution-scaling.png) · [Draw.io 源稿](images/execution-scaling.drawio) |
 | RL 的数据闭环与权重闭环 | [重绘图](images/execution-rl-loop.png) · [Draw.io 源稿](images/execution-rl-loop.drawio) |
-| 同步与异步训练推理执行仿真 | [交互仿真](images/execution-lab.html?view=rl) |
+| 同步与异步训练推理执行仿真 | [交互仿真](labs/execution-lab.html?view=rl) |
 | 共用资源、独立资源池与异构设备上的训推部署 | [重绘图](images/execution-rl-placement.png) · [Draw.io 源稿](images/execution-rl-placement.drawio) |
-| 普通回归修复任务中模型调用、Sandbox 测试与一次重试 | [重绘图](images/execution-agent-task.png) · [Draw.io 源稿](images/execution-agent-task.drawio) · [交互仿真](images/execution-lab.html?view=trace) |
+| 普通回归修复任务中模型调用、Sandbox 测试与一次重试 | [重绘图](images/execution-agent-task.png) · [Draw.io 源稿](images/execution-agent-task.drawio) · [交互仿真](labs/execution-lab.html?view=trace) |
 | 单任务 Harness 内的上下文、模型调用、Sandbox、环境和持久状态 | [重绘图](images/execution-harness.png) · [Draw.io 源稿](images/execution-harness.drawio) |
-| 权重容量与矩阵计算量 | [交互仿真](images/execution-lab.html?view=weights) |
-| 模型提速与任务时延 | [交互仿真](images/execution-lab.html?view=task) |
+| 权重容量与矩阵计算量 | [交互仿真](labs/execution-lab.html?view=weights) |
+| 模型提速与任务时延 | [交互仿真](labs/execution-lab.html?view=task) |
 | 数据中心内的集群分区、超节点、域内互联与跨域网络 | [重绘图](images/execution-resources.png) · [Draw.io 源稿](images/execution-resources.drawio) |
 | 从逻辑模型图映射到模型副本、流水线阶段与设备间通信 | [重绘图](images/execution-mapping.png) · [Draw.io 源稿](images/execution-mapping.drawio) |
 | 80 个 128 卡高速域构成 10,240 卡教学集群，域内色块用于示意 | [重绘图](images/execution-training-cluster.png) · [Draw.io 源稿](images/execution-training-cluster.drawio) |
 | 域内与跨域并行映射示意 | [重绘图](images/execution-topology.png) · [Draw.io 源稿](images/execution-topology.drawio) |
 | 四阶段教学流水线的前反向依赖与可穿插的集合通信 | [重绘图](images/execution-pipeline.png) · [Draw.io 源稿](images/execution-pipeline.drawio) |
-| 设备规模与 Checkpoint | [交互仿真](images/execution-lab.html?view=failure) |
+| 设备规模与 Checkpoint | [交互仿真](labs/execution-lab.html?view=failure) |
 | 高速域内多批 Token 进入不同专家设备，专家输出回到原位置 | [重绘图](images/execution-wide.png) · [Draw.io 源稿](images/execution-wide.drawio) |
 | Prefill 池和 Decode 池独立调度，跨池交接 KV 或其他生成状态 | [重绘图](images/execution-pd.png) · [Draw.io 源稿](images/execution-pd.drawio) |
 | 同置 Attention / FFN 与分离部署的层内激活路径 | [重绘图](images/execution-af.png) · [Draw.io 源稿](images/execution-af.drawio) |
 | EPD、AF、Wide-EP 与媒体生成阶段可以组合部署 | [重绘图](images/execution-epd.png) · [Draw.io 源稿](images/execution-epd.drawio) |
 | 千卡推理中独立 Prefill 域与采用 AF、Wide-EP 的 Decode 域 | [重绘图](images/execution-inference-cluster.png) · [Draw.io 源稿](images/execution-inference-cluster.drawio) |
-| 千卡推理资源配比 | [交互仿真](images/execution-lab.html?view=serving) |
+| 千卡推理资源配比 | [交互仿真](labs/execution-lab.html?view=serving) |
 | 万卡 RL 的生成、训练、评分资源池与轨迹和权重路径 | [重绘图](images/execution-rl-cluster.png) · [Draw.io 源稿](images/execution-rl-cluster.drawio) |
-| 万卡 RL 资源配比 | [交互仿真](images/execution-lab.html?view=pools) |
+| 万卡 RL 资源配比 | [交互仿真](labs/execution-lab.html?view=pools) |
 | 多任务通过分布式运行时共享模型、媒体、Sandbox 和状态资源 | [重绘图](images/execution-agent-cluster.png) · [Draw.io 源稿](images/execution-agent-cluster.drawio) |
 | 视频 Agent 的跨资源池生成、评估与片段重试 | [重绘图](images/execution-video-agent.png) · [Draw.io 源稿](images/execution-video-agent.drawio) |
 | 四类计算基础设施、共享系统软件与超节点资源 | [重绘图](images/execution-infra.png) · [Draw.io 源稿](images/execution-infra.drawio) |
@@ -1234,4 +1234,4 @@ Agent 在等待外部工具时，不一定需要独占NPU资源，但可能需�
 
 GB300 计算托盘产品图、逻辑图和 NVLink 交换托盘实物图仍指向 [NVIDIA 官方手册](https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components)，尚无明确的书稿转载许可。正文的 GB200 实物与机柜组图各自标出真实型号。DiT 原图、DistServe 原拓扑、CloudMatrix384 的 PDC 及微批时延原图退出正文，技术来源沿用上方条目。
 
-- 推理状态仿真读取 V1.2 参考配置，保留各模型的层组、组件明细和容量随负载变化的结果。模型数据由 [build-execution-data.py](images/build-execution-data.py) 导出，仿真与命令行校验共用 [execution-lab.js](images/execution-lab.js)
+- 推理状态仿真读取 V1.2 参考配置，保留各模型的层组、组件明细和容量随负载变化的结果。模型数据由 [build-execution-data.py](labs/build-execution-data.py) 导出，仿真与命令行校验共用 [execution-lab.js](labs/execution-lab.js)

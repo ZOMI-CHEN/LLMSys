@@ -89,9 +89,9 @@ $$
 
 ::: {#fig-corpus-budget}
 
-<iframe src="images/pipeline-lab.html#corpus" title="语料保留率与 Token 规模" width="100%" height="580" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="labs/pipeline-lab.html#corpus" title="语料保留率与 Token 规模" width="100%" height="580" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-保留率、分词密度与语料 Token 规模（[独立运行](images/pipeline-lab.html#corpus)）
+保留率、分词密度与语料 Token 规模（[独立运行](labs/pipeline-lab.html#corpus)）
 
 :::
 
@@ -159,9 +159,9 @@ $$
 
 ::: {#fig-lsh}
 
-<iframe src="images/pipeline-lab.html#lsh" title="MinHash 分带实验" width="100%" height="500" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="labs/pipeline-lab.html#lsh" title="MinHash 分带实验" width="100%" height="500" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-固定签名预算下的四条 LSH 候选概率曲线（[独立运行](images/pipeline-lab.html#lsh)）
+固定签名预算下的四条 LSH 候选概率曲线（[独立运行](labs/pipeline-lab.html#lsh)）
 
 :::
 
@@ -226,9 +226,9 @@ FineWeb-Edu 报告对 15T Token 语料评分耗费约 6,000 H100 GPU·h。将语
 
 ::: {#fig-cost-routing}
 
-<iframe src="images/pipeline-lab.html#cost" title="大小模型级联成本" width="100%" height="505" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="labs/pipeline-lab.html#cost" title="大小模型级联成本" width="100%" height="505" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-教师标注留出集上的误删、误留与复核成本（[独立运行](images/pipeline-lab.html#cost)）
+教师标注留出集上的误删、误留与复核成本（[独立运行](labs/pipeline-lab.html#cost)）
 
 :::
 
@@ -272,15 +272,15 @@ Nemotron-CC [[1]](#ref-1) 结合多个质量分类器和合成改写，在较长
 
 ![从长视频切出可描述的连续片段](images/video-clips.png){#fig-video-clips}
 
-镜头确定之后，可以在线编码视觉潜变量，也可以先写缓存。以 5 秒、24 FPS、720 × 1280 的片段为例，解码 RGB 为 331.776 MB；若时间压缩 4 倍、空间各轴压缩 8 倍、潜变量为 16 通道 BF16，规则网格约占 13.824 MB。编码器权重、裁剪与采样策略都应进入缓存键。不同模型的[时空网格实验](images/pipeline-lab.html#video)可以单独调整，表示与序列长度的关系见[第 4.4 节](../04-MultimodalData/section.qmd)。
+镜头确定之后，可以在线编码视觉潜变量，也可以先写缓存。以 5 秒、24 FPS、720 × 1280 的片段为例，解码 RGB 为 331.776 MB；若时间压缩 4 倍、空间各轴压缩 8 倍、潜变量为 16 通道 BF16，规则网格约占 13.824 MB。编码器权重、裁剪与采样策略都应进入缓存键。不同模型的[时空网格实验](labs/pipeline-lab.html#video)可以单独调整，表示与序列长度的关系见[第 4.4 节](../04-MultimodalData/section.qmd)。
 
 同一片段读取 $E$ 次，每次在线编码成本为 $c_e$，读缓存为 $c_r$，首次写缓存为 $c_w$。在线总成本是 $Ec_e$，缓存总成本是 $c_e+c_w+Ec_r$。仅当 $c_e>c_r$ 且 $E>(c_e+c_w)/(c_e-c_r)$ 时缓存更便宜。@fig-video-simulation 把编码、写入和每次读取都折成同一个成本单位。默认三者分别为 6、8、2，交点为 3.5 次；读第 4 次时，在线累计 24，缓存累计 22。把读缓存成本拖到 6，两条线斜率相同，首次写入成本无法摊回。
 
 ::: {#fig-video-simulation}
 
-<iframe src="images/pipeline-lab.html#cache" title="视频潜变量缓存的回本条件" width="100%" height="570" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="labs/pipeline-lab.html#cache" title="视频潜变量缓存的回本条件" width="100%" height="570" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-视频在线编码与潜变量缓存的累计成本（[独立运行](images/pipeline-lab.html#cache)）
+视频在线编码与潜变量缓存的累计成本（[独立运行](labs/pipeline-lab.html#cache)）
 
 :::
 
@@ -330,9 +330,9 @@ DataFlow [[9]](#ref-9) 提供面向目标的数据分析、自定义算子与流
 
 ::: {#fig-agent-pilot}
 
-<iframe src="images/agent-pilot.html" title="六步视频配方试跑" width="100%" height="315" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="labs/agent-pilot.html" title="六步视频配方试跑" width="100%" height="315" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-低运动片段的配方试跑（[独立运行](images/agent-pilot.html)）
+低运动片段的配方试跑（[独立运行](labs/agent-pilot.html)）
 
 :::
 
@@ -363,9 +363,9 @@ $$
 
 ::: {#fig-worker-capacity}
 
-<iframe src="images/pipeline-lab.html#workers" title="资源分配与不同保留率下的瓶颈" width="100%" height="535" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
+<iframe src="labs/pipeline-lab.html#workers" title="资源分配与不同保留率下的瓶颈" width="100%" height="535" style="border:0" onload="const frame=this, content=frame.contentDocument.querySelector('main'); if(content) new ResizeObserver(()=>frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px').observe(content)" loading="lazy"></iframe>
 
-不同质量保留率下的阶段容量与瓶颈（[独立运行](images/pipeline-lab.html#workers)）
+不同质量保留率下的阶段容量与瓶颈（[独立运行](labs/pipeline-lab.html#workers)）
 
 :::
 
@@ -451,9 +451,9 @@ $$
 <details>
 <summary>实验代码与数据</summary>
 
-- [网页与 PDF 解析、去重及配方试跑](images/extract_pilot.py)使用 Python 3.12、Trafilatura 2.0.0 和 lxml 6.2.1。传入教程 HTML 可复算 36 个文本的检索结果，传入 `--pdf` 和正式出版 PDF 可用 pdfplumber 0.11.9 对照双栏顺序。
-- [教师标注回放](images/quality-routing.js)从同目录的[数值快照](images/annotation-features.js)训练轻量模型并输出错误率。[特征提取脚本](images/annotation_features.py)可以从原始标注重建快照。
-- [最小概率模型与 MinHash 抽样](images/pilot.py)使用 Python 标准库，可直接运行；[容量与资源公式](images/pipeline-model.js)含 Node.js 复算入口。
+- [网页与 PDF 解析、去重及配方试跑](labs/extract_pilot.py)使用 Python 3.12、Trafilatura 2.0.0 和 lxml 6.2.1。传入教程 HTML 可复算 36 个文本的检索结果，传入 `--pdf` 和正式出版 PDF 可用 pdfplumber 0.11.9 对照双栏顺序。
+- [教师标注回放](labs/quality-routing.js)从同目录的[数值快照](labs/annotation-features.js)训练轻量模型并输出错误率。[特征提取脚本](labs/annotation_features.py)可以从原始标注重建快照。
+- [最小概率模型与 MinHash 抽样](labs/pilot.py)使用 Python 标准库，可直接运行；[容量与资源公式](labs/pipeline-model.js)含 Node.js 复算入口。
 
 </details>
 

@@ -168,7 +168,7 @@ $$
 
 在已选中的位置上，还可以改变每个目标的权重。把下面实验的正确 token 概率 $p$ 调到 0.05。略去共同的归一化因子，标准交叉熵对目标 logit 的梯度幅值为 $1-p=0.95$，动态微调（Dynamic Fine-Tuning，DFT）[[10]](#ref-10) 用停止梯度的 $p$ 乘这项损失，幅值变成 $p(1-p)=0.0475$。
 
-<iframe src="images/sft-lab.html?mode=gradient" title="SFT、固定加权和 DFT 的局部梯度曲线" width="100%" height="650" style="display:block;border:0;" loading="lazy"></iframe>
+<iframe src="labs/sft-lab.html?mode=gradient" title="SFT、固定加权和 DFT 的局部梯度曲线" width="100%" height="650" style="display:block;border:0;" loading="lazy"></iframe>
 
 低置信度可能来自错误标注，也可能来自模型尚未学会的新知识。DFT 会同时减弱这两类目标的局部梯度。若训练任务包含新工具，应该单独检查模型能否学会那些起初很难预测、但经过核验的参数。
 
@@ -298,7 +298,7 @@ $$
 
 设单次通过率为 $q$，每题最多尝试 $K$ 次。若首次通过就停止，第 $k$ 次还需采样的概率为 $(1-q)^{k-1}$。对这个概率求和就得到每题平均尝试次数。下方实验默认 $q=0.2,K=4$，每题期望尝试 $1+0.8+0.64+0.512=2.952$ 次。把上限从 3 增至 4，1,000 道题预计新增 102.4 道通过题。
 
-<iframe src="images/sft-lab.html?mode=sampling" title="独立拒绝采样的覆盖率、边际收益与验证次数" width="100%" height="760" style="display:block;border:0;" loading="lazy"></iframe>
+<iframe src="labs/sft-lab.html?mode=sampling" title="独立拒绝采样的覆盖率、边际收益与验证次数" width="100%" height="760" style="display:block;border:0;" loading="lazy"></iframe>
 
 逐条生成、逐条验证时，提前停止节省的是期望候选数。如果四条候选已并行生成，首个通过的结果到达时，其他候选可能已经算完。实际时延还取决于并行度、各条生成长度和验证耗时。若目标是挑出更短、更稳健的解法，就需要保留多个合格候选。进一步比较 RFT 与策略优化，还要看验证结果怎样进入参数更新。
 
@@ -471,7 +471,7 @@ $$
 
 下方实验顶部的横条对应三种场景的 $6PD$ 基线。复算前面的对照时，保持默认的 Dense、8K、10 万条和两轮，先核对「骨干处理位置」「有效标签」「LM Head 投影行」，在「观察指标」中选择「单位监督成本」。横轴为序列长度，纵轴为每千个监督 token 的 TFLOPs。把监督比例从 50% 调到 25%，再切换 LM Head 路径，比较曲线与「算子小计」的读数。
 
-<iframe src="images/sft-lab.html" title="监督微调的训练算量、张量容量与模型结构仿真" width="100%" height="1000" style="display:block;border:0;" loading="lazy"></iframe>
+<iframe src="labs/sft-lab.html" title="监督微调的训练算量、张量容量与模型结构仿真" width="100%" height="1000" style="display:block;border:0;" loading="lazy"></iframe>
 
 回到三场景表，Agent SFT 的处理量是 Reasoning SFT 的 **2 倍**，监督量的比值却只有 $2\times 0.35/0.80=0.875$，即**少了 12.5%**。工具日志增加了需要读取的历史，却未必增加助手要生成的动作。若压缩日志，应同时检查错误码、调用 ID 和关键数值是否还足以支持下一步决策。
 

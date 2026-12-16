@@ -4,7 +4,7 @@
 
 一个模型可以写出浏览器的下一步操作，也可以逐步推导一道数学题。两件事的区别在执行时才显现出来。推导可以继续使用题目给定的信息，浏览器点击之后却可能弹出新窗口、返回空列表，或者要求登录。下一步该做什么，取决于点击后才能看见的事实。
 
-全章用同一个核验任务作为对照。给定 Zenith、Orion、Vesta 三份合成技术报告，需核验总参数与激活参数、路由专家与共享专家、Top-$k$、上下文长度、Attention 和 KV Cache，并交付原始证据、页码和报告版本。缺页、有版本号但没有过期提示的旧页、未披露字段、摘要与原文冲突、工具失败分别触发不同分支。通过条件是必填字段匹配目标版本和原文，确认未披露时保留空值，证据缺失时显式标记。各节用这份任务契约串联案例。3.2 的检索对照另用一套有独立报告名称的 16 片段合成语料。[报告快照与字段契约](images/report-fixture.json)
+全章用同一个核验任务作为对照。给定 Zenith、Orion、Vesta 三份合成技术报告，需核验总参数与激活参数、路由专家与共享专家、Top-$k$、上下文长度、Attention 和 KV Cache，并交付原始证据、页码和报告版本。缺页、有版本号但没有过期提示的旧页、未披露字段、摘要与原文冲突、工具失败分别触发不同分支。通过条件是必填字段匹配目标版本和原文，确认未披露时保留空值，证据缺失时显式标记。各节用这份任务契约串联案例。3.2 的检索对照另用一套有独立报告名称的 16 片段合成语料。[报告快照与字段契约](labs/report-fixture.json)
 
 @fig-chapter-agent-system 将这条任务的运行时循环与跨任务改进循环画在一起。左半边的双向连线表示动作、信息与运行状态互相影响，右半边的虚线表示验收后的轨迹经评测和选版，才可能改变下一批任务的执行系统。
 
@@ -77,7 +77,7 @@ Codex CLI 的公开请求样例 [[3]](#ref-3) 展示了 CLI 如何把角色、�
 
 设第 $i$ 轮输入为 $n_i$ 个 token，服务端实际命中的输入为 $h_i$，输出为 $y_i$。服务端仍需处理的未命中输入位置合计为 $\sum_i(n_i-h_i)$，输出总量为 $\sum_i y_i$。Attention 的实际 FLOP 还取决于每个新位置可见的历史长度、执行方式和架构。理论最长公共前缀只能为 $h_i$ 提供上界，还要考虑缓存查找、淘汰、请求路由和服务端使用的分块粒度。
 
-下面的三次请求来自可复现的本地示例。为便于逐项核对，表中按脚本切分的词法单位计数。日志同时保存了请求、动作、返回值和计时；供应商 token 与服务端缓存命中量只有接入相应服务才能取得。[三轮 JSON 记录](images/agent-report-trace.json)
+下面的三次请求来自可复现的本地示例。为便于逐项核对，表中按脚本切分的词法单位计数。日志同时保存了请求、动作、返回值和计时；供应商 token 与服务端缓存命中量只有接入相应服务才能取得。[三轮 JSON 记录](labs/agent-report-trace.json)
 
 | 请求 | 新进入当前请求的信息 | 输入词法单位 | 输出词法单位 | 可复用前缀 | 下一动作 |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -314,7 +314,7 @@ Language Agent Tree Search（LATS） [[17]](#ref-17) 把行动及其环境观测
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="images/chapter-labs.html#search" title="搜索预算与候选验证" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="labs/chapter-labs.html#search" title="搜索预算与候选验证" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -352,7 +352,7 @@ Reflection 把失败和可能原因整理为下一轮的提示。Verification �
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="images/chapter-labs.html#reliability" title="长程可靠性与错误恢复" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="labs/chapter-labs.html#reliability" title="长程可靠性与错误恢复" width="100%" height="470" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -420,7 +420,7 @@ T_{\mathrm{task}}=T_{\mathrm{model}}+T_{\mathrm{tool}}+
  T_{\mathrm{harness}}+T_{\mathrm{wait}}.
 $$
 
-有并行、限流或人工等待的任务按实际依赖与排队估计关键路径。本节的 [缺页执行日志](images/agent-report-trace.json) 来自实际运行的本地报告测试环境，用单调时钟记录 Context 组装、策略、工具和验证的起止时间。它提供可回查的 span 和事件顺序。这条本地轨迹记录策略函数的运行时间，Prefill 与 Decode 只出现在前面的系统示意图中。对照 AgentSysBench [[4]](#ref-4)，论文图 3 给十种应用的任务时延分布，图 4 给组件耗时，图 5 给 token 分解，图 6 给缓存、沙箱工作集和持久状态规模。其图 4 的测量中，十种应用约半数的关键路径主要耗在非 LLM 组件。
+有并行、限流或人工等待的任务按实际依赖与排队估计关键路径。本节的 [缺页执行日志](labs/agent-report-trace.json) 来自实际运行的本地报告测试环境，用单调时钟记录 Context 组装、策略、工具和验证的起止时间。它提供可回查的 span 和事件顺序。这条本地轨迹记录策略函数的运行时间，Prefill 与 Decode 只出现在前面的系统示意图中。对照 AgentSysBench [[4]](#ref-4)，论文图 3 给十种应用的任务时延分布，图 4 给组件耗时，图 5 给 token 分解，图 6 给缓存、沙箱工作集和持久状态规模。其图 4 的测量中，十种应用约半数的关键路径主要耗在非 LLM 组件。
 
 设串行任务中模型占原任务时延的比例为 $f$，仅对模型部分加速 $s$ 倍。在工作量、路径和其他时延保持不变时，任务加速为：
 
@@ -437,7 +437,7 @@ $$
 
 下面的时间轴直接读取本地三轮日志的起止时间。间隙包括未单独计时的历史处理和记录操作。移动指针或用方向键选择一个事件，可以对照执行阶段、持续时间和所在轮次。该轨迹在 CPU 上运行，策略节点执行确定性的本地函数。
 
-**实测轨迹 · 本地确定性程序**　[打开三轮执行时间轴](images/decision-curves.html#trace)。记录包括两次工具动作和最终提交。它展示本地程序阶段时延，可以独立打开逐项查看。
+**实测轨迹 · 本地确定性程序**　[打开三轮执行时间轴](labs/decision-curves.html#trace)。记录包括两次工具动作和最终提交。它展示本地程序阶段时延，可以独立打开逐项查看。
 
 ### 模型与任务级计算成本
 
@@ -461,7 +461,7 @@ $$
 ::: {.content-visible when-format="html"}
 
 ~~~{=html}
-<iframe src="images/chapter-labs.html#budget" title="任务预算与执行路径" width="100%" height="520" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
+<iframe src="labs/chapter-labs.html#budget" title="任务预算与执行路径" width="100%" height="520" style="display:block;border:0;margin-block:24px" loading="lazy"></iframe>
 ~~~
 
 :::
@@ -508,7 +508,7 @@ $$
 
 关闭独立核验调用仍可通过全部任务，因为这个环境显式返回过期标志，恢复逻辑可以直接利用它。关闭恢复后，核验本身无法取得新证据，通过率降至 63.3%。同样，关闭历史截短主要增加输入成本。消融估计的是其余模块都开启时该模块的边际作用；两种朴素贝叶斯策略只负责有限路线选择，这些结果用于解释控制策略与预算。
 
-[早期执行台](images/agent-lab.html?view=execution) · [仿真源码](images/agent-lab.py) · [单模块消融 CSV](images/agent-ablation.csv) · [早期成本前沿](images/decision-curves.html#pareto) · [工具定义开销](images/decision-curves.html#tools)
+[早期执行台](labs/agent-lab.html?view=execution) · [仿真源码](labs/agent-lab.py) · [单模块消融 CSV](labs/agent-ablation.csv) · [早期成本前沿](labs/decision-curves.html#pareto) · [工具定义开销](labs/decision-curves.html#tools)
 
 ::::::
 

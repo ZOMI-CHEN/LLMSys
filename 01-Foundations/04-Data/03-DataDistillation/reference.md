@@ -812,4 +812,4 @@ arXiv+1
 | AgentInstruct / SWE-smith | [微软 code_ 行 0](https://huggingface.co/datasets/microsoft/orca-agentinstruct-1M-v1/viewer/default/code_?row=0) 与 [SWE-smith tool 行 0](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories/viewer/default/tool?row=0)。后者为表单数据类型修复，正文摘述真实工具回执 |
 | NeMo Gym | [Workplace Assistant 的固定源码快照](https://github.com/NVIDIA-NeMo/Gym/tree/af13b4390c717b296b66723fcd8bd22097eaf48f/resources_servers/workplace_assistant)，核对 data/example.jsonl、data/example_rollouts.jsonl、configs/workplace_assistant.yaml 和 app.py 的 verify 方法；代码与示例数据 Apache 2.0 |
 | InstructPix2Pix | [Brooks 等，图 2(c)](https://arxiv.org/pdf/2211.09800v2#page=3)，CC BY 4.0。原训练对及英文指令截自作者论文，嵌入 paired-edit.drawio 并随图一次导出 |
-| 本节实验 | configs/synthesis.json、scripts/run_synthesis.py 与 experiments/ 保存规则教师、有限假设类学生与独立枚举验证结果；脚本化轨迹、解析算量和论文结果分别计量 |
+| 本节实验 | labs/synthesis.json、labs/run_synthesis.py 与 experiments/ 保存规则教师、有限假设类学生与独立枚举验证结果；脚本化轨迹、解析算量和论文结果分别计量 |

@@ -357,7 +357,7 @@ arXiv
 
 #### GAE 数值仿真实验
 
-[五步轨迹的 TD 误差与 GAE 仿真](images/gae.html)
+[五步轨迹的 TD 误差与 GAE 仿真](labs/gae.html)
 
 假设模型生成 5 个 Token，最后获得奖励 1，终止状态价值为 0。
 
@@ -430,7 +430,7 @@ arXiv
 
 #### 长序列概率比累积仿真
 
-[固定单步概率比在长轨迹上的累积](images/ratio.html)
+[固定单步概率比在长轨迹上的累积](labs/ratio.html)
 
 这是各步概率比恒定的数学示例，并非真实模型的概率分布。用于解释长轨迹下直接连乘概率比可能产生的数值问题。
 
@@ -522,7 +522,7 @@ Spinning Up documentation+1
 
 #### PPO 正优势与负优势裁剪仿真
 
-[正优势下 PPO 裁剪与未裁剪目标](images/clip.html)
+[正优势下 PPO 裁剪与未裁剪目标](labs/clip.html)
 
 仿真支持正优势 A=+1 和负优势 A=−1 两种条件，截图展示正优势。
 
@@ -617,7 +617,7 @@ initialize actor_policyinitialize criticfor iteration in range(num_iterations): 
 
 #### 强化学习基础计算量仿真
 
-[Rollout Decode 与 Actor 更新计算量仿真](images/cost.html)
+[Rollout Decode 与 Actor 更新计算量仿真](labs/cost.html)
 
 固定 Prompt 长度为 1,024 Token，调整采样规模和策略更新次数。
 
@@ -732,9 +732,9 @@ Actor Loss
 
 九张决策与训练流程图对应同名 `.drawio` 文件。智能体与环境的交互图使用 [Spinning Up 原图](https://spinningup.openai.com/en/latest/_images/rl_diagram_transparent_bg.png)，保留 [MIT 许可](images/spinningup-LICENSE.txt)。[PPO 原文第 3 页图 1](https://arxiv.org/pdf/1707.06347#page=3) 对应[目标曲线](images/ppo-fig1.png)和[分段导数](images/ppo-slope.png)。
 
-[三动作基线实验](images/variance.html)枚举梯度方差，[五步静态图](images/gae-five.png)与 GAE 实验共用同一组数据，[二元分布实验](images/dist.html)核对双向 KL 和熵。算量实验的完整配置可调 Top-k，21 和 22 分处 Dense 算量两侧。
+[三动作基线实验](labs/variance.html)枚举梯度方差，[五步静态图](images/gae-five.png)与 GAE 实验共用同一组数据，[二元分布实验](labs/dist.html)核对双向 KL 和熵。算量实验的完整配置可调 Top-k，21 和 22 分处 Dense 算量两侧。
 
-在本节目录执行 `node images/verify.cjs`，核对多步回报混合、基线方差、裁剪梯度、模型配置和算量。执行 `python3 images/ppo_step.py`，独立复现固定抽样下的两轮采样和中间 12 次更新。
+在本节目录执行 `node labs/verify.cjs`，核对多步回报混合、基线方差、裁剪梯度、模型配置和算量。执行 `python3 labs/ppo_step.py`，独立复现固定抽样下的两轮采样和中间 12 次更新。
 
 ## 论文图与工程实现定位
 

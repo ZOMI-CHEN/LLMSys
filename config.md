@@ -50,6 +50,9 @@ python3 scripts/book.py render 03-Software/13-Inference/02-GPUInference/section.
 │   └── walkthrough.mp4
 ├── images/
 │   └── 01-transformer-cover.jpg
+├── labs/                   # 实验入口、脚本、配置和数据
+│   ├── transformer-lab.html
+│   └── transformer-lab.js
 ├── 01-transformer.pptx
 └── 02-normalization.pptx
 ```
@@ -62,6 +65,8 @@ python3 scripts/book.py render 03-Software/13-Inference/02-GPUInference/section.
 - 添加新节时，在篇／章下建立带编号的英文目录并创建 `reference.md`。然后在 `_quarto.yml` 的 `website.sidebar.contents` 中添加对应的 `href` 和 `aria-label`。这份清单使用 JSON 数组语法，统一定义侧栏顺序、首页目录、节编号和标题。
 
 `section.qmd` 由脚本生成，日常编辑以 `main.md`、`reference.md` 和本节资源为准。 [Quarto 网站导航](https://quarto.org/docs/websites/website-navigation.html) · [Quarto 网站配置项](https://quarto.org/docs/reference/projects/websites.html)
+
+每节的实验文件放在与 `images/` 平级的 `labs/`，文件平铺并用前缀区分不同实验。实验入口、脚本、样式、配置、数据和校验文件都放在这里。正文配图和图源放在 `images/`。
 
 ### 插入代码、公式、图和视频
 

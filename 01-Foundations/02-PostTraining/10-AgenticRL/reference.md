@@ -559,7 +559,7 @@ arXiv+1
 
 ### Agentic RL 长轨迹成本仿真
 
-[20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](images/agent.html#cost)
+[20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](labs/agent.html#cost)
 
 理论累计 Prefill Token 处理量差异：15.48 倍。不等价于实际推理加速比。
 
@@ -617,7 +617,7 @@ arXiv+1
 
 ## 正文配图与复算入口
 
-八张机制图保留同名 draw.io 源稿，图注与图号由书页生成。[局部信用实验](images/agent.html#credit) 与 [长轨迹成本实验](images/agent.html#cost) 由 [Python 算例](images/verify_agent.py) 独立复算。生成计算采用整数规模近似，完整权重和缓存按 model-spec.md V1.2 计算。
+八张机制图保留同名 draw.io 源稿，图注与图号由书页生成。[局部信用实验](labs/agent.html#credit) 与 [长轨迹成本实验](labs/agent.html#cost) 由 [Python 算例](labs/verify_agent.py) 独立复算。生成计算采用整数规模近似，完整权重和缓存按 model-spec.md V1.2 计算。
 
 以下原图仅作本节教学分析与评论引文，未裁剪或改编，版权归相应权利人。未取得单独的再授权。
 
@@ -625,4 +625,4 @@ arXiv+1
 - Wang 等，RAGEN v2 图 2，[原图](https://arxiv.org/html/2504.20073v2/starpo.png)，对应 paper-starpo.png。表 1、表 2 数据按环境转录。
 - Xia 等，Agent0 v2 图 2，[原图](https://arxiv.org/html/2511.16043v2/method.png)，对应 paper-method.png。
 
-[同步与异步时序实验](images/agent.html#lag)对照 4 个槽的屏障空闲和发布间隔。成本实验的部分复用曲线按轮间整段失效计算。
+[同步与异步时序实验](labs/agent.html#lag)对照 4 个槽的屏障空闲和发布间隔。成本实验的部分复用曲线按轮间整段失效计算。

@@ -586,4 +586,4 @@ Rollout 生成 Token 数
 - [Diffusion-DPO 图 3](https://arxiv.org/html/2311.12908v1#S4.F3) 采用 dpo_comparison.png，比较人评与成对生成结果。
 - [VideoDPO v1 图 4](https://arxiv.org/html/2412.14167v1#S5.F4) 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。选取消防栓提示的 VideoCrafter2 和 VideoDPO 第 0、8、15 帧，原帧内嵌在[可编辑组图](images/videodpo.drawio)中，重排并标记帧号。
 - InstructGPT、Agent Lightning、Diffusion-DPO 与 MiMo 对应 arXiv 版本标注的是 arXiv 分发许可，未确认另有开放转载授权。正文保留图号、署名与出处，相关第三方图不随仓库许可再授权，公开再版前需复核使用权限。
-- [生成预算与混合奖励组](images/post-training-lab.html#rollout) 在本节 images 目录用 `node post-training-lab.mjs` 复算。[硬目标和软目标](../04-Distillation/images/prefix-target.html) 与[流水线背压](../../../03-Software/12-RLSystems/01-RLFlow/images/policy-queues.html) 已分别移到 2.9 和 12.1。两节的 images 目录分别运行 `node prefix-target.mjs` 和 `node policy-queues.mjs`。
+- [生成预算与混合奖励组](labs/post-training-lab.html#rollout) 在本节 labs 目录用 `node post-training-lab.mjs` 复算。[硬目标和软目标](../04-Distillation/labs/prefix-target.html) 与[流水线背压](../../../03-Software/12-RLSystems/01-RLFlow/images/policy-queues.html) 已分别移到 2.9 和 12.1。两节的 images 目录分别运行 `node prefix-target.mjs` 和 `node policy-queues.mjs`。

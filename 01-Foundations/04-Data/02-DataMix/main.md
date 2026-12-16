@@ -149,7 +149,7 @@ Tülu 3 [[22]](#ref-22) 的训练记录 `oasst1_3407` 来自 `ai2-adapt-dev/oass
 |2|user|Simplemente quería tener una conversación|
 |3|assistant|Claro, ¿qué tema te interesa?|
 
-使用 Tülu 3 8B [[29]](#ref-29) 发布的模板和分词器对**完整四条消息**编码，关闭额外特殊符插入，得到 115 个输入位置。按本文的 Assistant-only 口径，两个回答正文和各自的 EOS 共占 59 个监督位置。下面是零基半开区间 $[12,20)$ 的实际切片，角色标记末尾之后，第一个回答从 ID 44 开始。[样本与版本](images/public-records.json) 和 [分词示例](images/tokenize-dialog.py) 可以复算完整数组。
+使用 Tülu 3 8B [[29]](#ref-29) 发布的模板和分词器对**完整四条消息**编码，关闭额外特殊符插入，得到 115 个输入位置。按本文的 Assistant-only 口径，两个回答正文和各自的 EOS 共占 59 个监督位置。下面是零基半开区间 $[12,20)$ 的实际切片，角色标记末尾之后，第一个回答从 ID 44 开始。[样本与版本](labs/public-records.json) 和 [分词示例](labs/tokenize-dialog.py) 可以复算完整数组。
 
 ```{.python .chapter-code}
 input_ids[12:20] = [91, 78191, 91, 397, 44, 4168, 14707, 379]
@@ -232,7 +232,7 @@ DAPO-Math-17k [[24]](#ref-24) 的原始 Parquet 首行提供了一个几何任�
 
 ![变长候选、二值奖励与策略更新](images/rollout-batch.png){#fig-rollout-batch}
 
-保留这道 DAPO 题的真实标准答案，把生成过程缩到可以逐项检查的大小。以下是教学策略采样两次后的实际输出。用 `[31,32]` 代指题面，5 表示中间动作，终止 token 7 解码为 34，6 解码为 33。示例判分器比较整数答案，产生一对二值奖励。冻结策略在首步给 5、6、7 的概率分别为 0.3、0.3、0.4，生成 5 后两种答案等概率。按长度排序后短轨迹在前，0 为 padding。轨迹和行为概率来自教学策略；DAPO 提供的是题面与答案。[配套 Python 实例](images/batch-example.py)
+保留这道 DAPO 题的真实标准答案，把生成过程缩到可以逐项检查的大小。以下是教学策略采样两次后的实际输出。用 `[31,32]` 代指题面，5 表示中间动作，终止 token 7 解码为 34，6 解码为 33。示例判分器比较整数答案，产生一对二值奖励。冻结策略在首步给 5、6、7 的概率分别为 0.3、0.3、0.4，生成 5 后两种答案等概率。按长度排序后短轨迹在前，0 为 padding。轨迹和行为概率来自教学策略；DAPO 提供的是题面与答案。[配套 Python 实例](labs/batch-example.py)
 
 ```{.python .chapter-code}
 input_ids     = [[31,32,7,0], [31,32,5,6]]
@@ -299,10 +299,10 @@ policy_version = ["v3","v3"]
 
 ::: {#fig-rl-lab .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#rl" title="二值奖励下有差异的任务组与生成预算" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#rl" title="二值奖励下有差异的任务组与生成预算" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/rl-lab.png" alt="二值奖励下有差异的任务组与生成预算的默认参数结果" style="display:none">
 
-二值奖励下有差异的任务组与生成预算 · [独立打开实验](images/data-lab.html#rl)
+二值奖励下有差异的任务组与生成预算 · [独立打开实验](labs/data-lab.html#rl)
 
 :::
 
@@ -373,10 +373,10 @@ Qwen3 的旗舰模型在 Reasoning RL 后融合思考模式，再做 General RL�
 
 ::: {#fig-temperature-lab .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#temperature" title="三个语言域随温度变化的采样率与曝光" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#temperature" title="三个语言域随温度变化的采样率与曝光" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/temperature-lab.png" alt="三个语言域随温度变化的采样率与曝光的默认参数结果" style="display:none">
 
-三个语言域随温度变化的采样率与曝光 · [独立打开实验](images/data-lab.html#temperature)
+三个语言域随温度变化的采样率与曝光 · [独立打开实验](labs/data-lab.html#temperature)
 
 :::
 
@@ -433,10 +433,10 @@ RegMix-D [[16]](#ref-16) 将代理训练的终点扩展为损失轨迹，从不�
 
 ::: {#fig-mixture-study .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#study" title="三域代理训练的权重、预测误差、曝光与搜索成本" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#study" title="三域代理训练的权重、预测误差、曝光与搜索成本" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/mixture-study.png" alt="三域代理训练的权重、预测误差、曝光与搜索成本" style="display:none">
 
-三域代理训练的权重、预测误差、曝光与搜索成本 · [独立打开实验](images/data-lab.html#study)
+三域代理训练的权重、预测误差、曝光与搜索成本 · [独立打开实验](labs/data-lab.html#study)
 
 :::
 
@@ -449,7 +449,7 @@ RegMix-D [[16]](#ref-16) 将代理训练的终点扩展为损失轨迹，从不�
 |同上|超额损失|70 / 650|0.888 / 1.075 / 1.042|1.006|
 |同上|回归预测|496 / 224|1.300 / 0.966 / 0.710|0.964|
 
-这里把一次 30 条样本的前向加反向计作 1 等价步，纯前向按三分之一折算。每次对 90 条样本做最终验证另计 1 步。超额损失多花的 70 步包括两次 30 步训练和 10 步参考打分；回归的 496 步是 16 次训练和验证，包含留出审计。回归拟合、网格枚举和数据搬运未折算为模型步数。在固定最终训练量下，加上最终验证，三种方案分别花费 721、791、1217 步。数学域在固定配方下实际读取 2,216 条，平均曝光 36.9 次；回归配方读取 6,466 条，平均 107.8 次，文本域验证损失同时升高。将搜索也计入预算，回归方案只剩 224 步更新，其文本域损失由 1.224 升到 1.300，数学域却由 0.837 降到 0.710。合成三域的目标在共享上下文上相互冲突，按给定权重求和会掩盖这些反向变化。要为文本优先的任务选配方，应先改验证目标。这个单种子合成实验展示的是预算与目标之间的取舍，独立测试集上的能力收益仍需另外测量。[训练脚本](images/mixture-study.py) · [实测结果](images/mixture-study.json)
+这里把一次 30 条样本的前向加反向计作 1 等价步，纯前向按三分之一折算。每次对 90 条样本做最终验证另计 1 步。超额损失多花的 70 步包括两次 30 步训练和 10 步参考打分；回归的 496 步是 16 次训练和验证，包含留出审计。回归拟合、网格枚举和数据搬运未折算为模型步数。在固定最终训练量下，加上最终验证，三种方案分别花费 721、791、1217 步。数学域在固定配方下实际读取 2,216 条，平均曝光 36.9 次；回归配方读取 6,466 条，平均 107.8 次，文本域验证损失同时升高。将搜索也计入预算，回归方案只剩 224 步更新，其文本域损失由 1.224 升到 1.300，数学域却由 0.837 降到 0.710。合成三域的目标在共享上下文上相互冲突，按给定权重求和会掩盖这些反向变化。要为文本优先的任务选配方，应先改验证目标。这个单种子合成实验展示的是预算与目标之间的取舍，独立测试集上的能力收益仍需另外测量。[训练脚本](labs/mixture-study.py) · [实测结果](labs/mixture-study.json)
 
 ### 分阶段调度与多模态配比
 
@@ -459,10 +459,10 @@ Curriculum 把较短或较易的样本排在前面；Annealing 在训练后段�
 
 ::: {#fig-lifecycle-weights .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#lifecycle-weights" title="跨阶段任务分布的教学示例" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#lifecycle-weights" title="跨阶段任务分布的教学示例" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/lifecycle-weights.png" alt="跨阶段任务分布的教学示例的默认参数结果" style="display:none">
 
-跨阶段任务分布的教学示例 · [独立打开实验](images/data-lab.html#lifecycle-weights)
+跨阶段任务分布的教学示例 · [独立打开实验](labs/data-lab.html#lifecycle-weights)
 
 :::
 
@@ -492,10 +492,10 @@ Curriculum 把较短或较易的样本排在前面；Annealing 在训练后段�
 
 ::: {#fig-packing-example .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#six" title="六段序列从逐条 Padding 到两个满块" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#six" title="六段序列从逐条 Padding 到两个满块" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/packing-example.png" alt="六段序列从逐条 Padding 到两个满块的默认参数结果" style="display:none">
 
-六段序列从逐条 Padding 到两个满块 · [独立打开实验](images/data-lab.html#six)
+六段序列从逐条 Padding 到两个满块 · [独立打开实验](labs/data-lab.html#six)
 
 :::
 
@@ -503,10 +503,10 @@ Curriculum 把较短或较易的样本排在前面；Annealing 在训练后段�
 
 ::: {#fig-packing-lab .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#packing" title="相同长度输入下三种装箱策略的容量利用率" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#packing" title="相同长度输入下三种装箱策略的容量利用率" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/packing-lab.png" alt="相同长度输入下三种装箱策略的容量利用率的默认参数结果" style="display:none">
 
-相同长度输入下三种装箱策略的容量利用率 · [独立打开实验](images/data-lab.html#packing)
+相同长度输入下三种装箱策略的容量利用率 · [独立打开实验](labs/data-lab.html#packing)
 
 :::
 
@@ -520,7 +520,7 @@ Curriculum 把较短或较易的样本排在前面；Annealing 在训练后段�
 
 ### Batch Construction 与 Token Budget
 
-两条独立 SFT 样本装入同一物理块时，最容易漏掉的是“谁预测下一位置”。可运行的 [Python 示例](images/batch-example.py) 用种子 52 和权重 0.6、0.4 对 A、B 有放回抽取 12 次，打乱**读取事件**后按全局序号分给两个 rank。实际 A、B 各出现 7 和 5 次；rank 0 收到 B、A、A、A、B、B。两侧各自按容量 7 顺序装箱，其中 `batch_id=2` 收到读取事件 6 和 8，正好组成下列 A+B 块，ID 来自教学词表。8 个块合计处理 43 个 token，监督 24 个。@fig-packed-tensors 将同一位置上的输入、标签和段号对齐。
+两条独立 SFT 样本装入同一物理块时，最容易漏掉的是“谁预测下一位置”。可运行的 [Python 示例](labs/batch-example.py) 用种子 52 和权重 0.6、0.4 对 A、B 有放回抽取 12 次，打乱**读取事件**后按全局序号分给两个 rank。实际 A、B 各出现 7 和 5 次；rank 0 收到 B、A、A、A、B、B。两侧各自按容量 7 顺序装箱，其中 `batch_id=2` 收到读取事件 6 和 8，正好组成下列 A+B 块，ID 来自教学词表。8 个块合计处理 43 个 token，监督 24 个。@fig-packed-tensors 将同一位置上的输入、标签和段号对齐。
 
 ![独立 SFT 样本装箱后的实际张量切片与序列边界](images/packed-tensors.png){#fig-packed-tensors}
 
@@ -544,10 +544,10 @@ processed_tokens, supervised_tokens = 7, 4
 
 ::: {#fig-mask-lab .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#mask" title="工具返回长度对两种监督目标的影响" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#mask" title="工具返回长度对两种监督目标的影响" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/mask-lab.png" alt="工具返回长度对两种监督目标的影响的默认参数结果" style="display:none">
 
-工具返回长度对两种监督目标的影响 · [独立打开实验](images/data-lab.html#mask)
+工具返回长度对两种监督目标的影响 · [独立打开实验](labs/data-lab.html#mask)
 
 :::
 
@@ -557,10 +557,10 @@ processed_tokens, supervised_tokens = 7, 4
 
 ::: {#fig-batch-length .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#batch" title="相同样本数下两种长度分布的 token 预算" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#batch" title="相同样本数下两种长度分布的 token 预算" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/batch-length.png" alt="相同样本数下两种长度分布的 token 预算的默认参数结果" style="display:none">
 
-相同样本数下两种长度分布的 token 预算 · [独立打开实验](images/data-lab.html#batch)
+相同样本数下两种长度分布的 token 预算 · [独立打开实验](labs/data-lab.html#batch)
 
 :::
 
@@ -593,10 +593,10 @@ processed_tokens, supervised_tokens = 7, 4
 
 ::: {#fig-cost-lab .training-data-experiment}
 
-<iframe class="training-data-frame" src="images/data-lab.html#cost" title="两个冻结架构的训练算子小计随序列长度变化" style="width:100%;height:435px;border:0;display:block"></iframe>
+<iframe class="training-data-frame" src="labs/data-lab.html#cost" title="两个冻结架构的训练算子小计随序列长度变化" style="width:100%;height:435px;border:0;display:block"></iframe>
 <img class="training-data-print" src="images/cost-lab.png" alt="两个冻结架构的训练算子小计随序列长度变化的默认参数结果" style="display:none">
 
-两个冻结架构的训练算子小计随序列长度变化 · [独立打开实验](images/data-lab.html#cost)
+两个冻结架构的训练算子小计随序列长度变化 · [独立打开实验](labs/data-lab.html#cost)
 
 :::
 

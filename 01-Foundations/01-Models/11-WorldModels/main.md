@@ -155,9 +155,9 @@ $$
 
 下方实验在前面单轮算例的基础上做两轮搜索。默认 $B=8$，每批假定用时 1 ms。16 条候选共需 512 次转移，分成 64 批。把候选数调到 17，第三批里只有一条轨迹，推演时间却升到 96 ms。若运行时可以让各条轨迹独立前进，或尾批开销更小，这个台阶就会改变。测量时应同时记录批大小、每批时间和完成一轮搜索的时间。
 
-<iframe src="images/structure.html#search" title="候选轨迹批处理实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
+<iframe src="labs/structure.html#search" title="候选轨迹批处理实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
 
-[单独打开候选轨迹批处理实验](images/structure.html#search)
+[单独打开候选轨迹批处理实验](labs/structure.html#search)
 
 下面是一次候选评分的最小实现。为了看清动作排序，沿桌面只保留一个坐标，目标设在 1。三条候选分别是原地不动、分两步接近、一步跨过目标。状态转移采用位置加增量，末端误差与动作平方和构成代价。内层用向量同时推进所有候选，时间维仍需递推。
 
@@ -231,9 +231,9 @@ World Labs 的 Marble [[11]](#ref-11) 接收文本、单张图像、多张图像
 
 在下方矩阵中切换到“空间后接时间”。8 帧、每帧 16 个位置时，每头的配对量从 $128^2=16\,384$ 降到 $128(16+8)=3\,072$。把时间位置降到 1，分解路径反而多出 16 次自身配对。是否值得单设时间层，还要看投影、数据重排与算子启动的开销。
 
-<iframe src="images/structure.html#space" title="时空注意力实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
+<iframe src="labs/structure.html#space" title="时空注意力实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
 
-[单独打开时空注意力实验](images/structure.html#space)
+[单独打开时空注意力实验](labs/structure.html#space)
 
 对抓取任务而言，省掉一次像素解码与省掉一次状态更新有不同后果。前者可能只影响操作者能看到的预览，后者会改变规划器能比较的动作序列。下表按下游需要保留的结果区分三种表示。
 
@@ -352,9 +352,9 @@ $$
 
 下方实验用十进制 MB 和 GB/s。默认 8 ms 内按 80 GB/s 能读 640 MB，扣除权重和前缀只余 14.83 MB。把 KV 头从 4 个增加到 8 个，余量变为 $-10.33$ MB。保持头数，仅把动作步数加倍，在权重与 KV 充分复用的假设下，这两类读取量不变，线性层工作量却翻倍。对比这两次改动，就能区分压缩缓存与缩短动作块各自节省的资源。这里的有效带宽是输入假设，尚未扣除其他算子竞争和激活访存。
 
-<iframe src="images/structure.html#cache" title="前缀与带宽实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
+<iframe src="labs/structure.html#cache" title="前缀与带宽实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
 
-[单独打开前缀与带宽实验](images/structure.html#cache)
+[单独打开前缀与带宽实验](labs/structure.html#cache)
 
 在前缀只算一次、四类工作串行的假设下，把一轮推理分成视觉编码、VLM 骨干、动作专家、通信与调度四段。以毫秒计，参考时延为
 
@@ -473,9 +473,9 @@ $$
 
 对 10 轮采样，把联合轮数从 10 减到 2，下方实验中的总数就从 625,000 降至 145,000。若后八轮仍以动作查询读取缓存的世界键，还应加上 $8\times50\times200=80\,000$ 次配对。可见冻结世界分支、缓存世界分支和断开跨模态读取是三种不同的操作。
 
-<iframe src="images/structure.html#joint" title="联合生成配对实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
+<iframe src="labs/structure.html#joint" title="联合生成配对实验" width="100%" height="690" loading="lazy" style="border:0"></iframe>
 
-[单独打开联合生成配对实验](images/structure.html#joint)
+[单独打开联合生成配对实验](labs/structure.html#joint)
 
 上述配对数只解释局部计算差异，比较任务质量还需要统一评测协议。@fig-world-libero 根据 Cosmos Policy 表 1 重绘 [[26]](#ref-26)。Cosmos Policy 使用直接策略，在 Spatial、Object、Goal 和 Long 四个套件上分别为 98.1%、100.0%、98.2% 和 97.6%，总平均 98.5%。每个套件包含 10 项任务，Cosmos Policy 每任务 50 个试验、3 个随机种子，共 6000 次试验。各基线使用论文汇总的数据，图中没有控制跨模型的预训练来源和规模。
 
@@ -531,7 +531,7 @@ $$
 
 交互页还可以切换动作回归、流式动作专家和联合世界动作头。结构卡与读数一起更新。联合分支采用与上一节相同的块内配对模型，在线时延只加明确标出的教学假设，避免把配对倍率换算为硬件测速。修改 $M,H_w$ 检查规划调用次数，修改 $H_a,K,f_c$ 检查控制与策略的两个节拍，并用误差曲线观测频率与扰动恢复的关系。
 
-<iframe id="world-lab" src="images/world-lab.html" title="具身策略与闭环控制仿真" width="100%" height="860" loading="lazy" style="border:0"></iframe>
+<iframe id="world-lab" src="labs/world-lab.html" title="具身策略与闭环控制仿真" width="100%" height="860" loading="lazy" style="border:0"></iframe>
 <script>
 window.addEventListener("message", (event) => {
   const lab = document.getElementById("world-lab");
@@ -541,7 +541,7 @@ window.addEventListener("message", (event) => {
 });
 </script>
 
-[单独打开闭环仿真](images/world-lab.html)
+[单独打开闭环仿真](labs/world-lab.html)
 
 用下面的代码检查默认流匹配路径。策略调用和候选搜索分开计数。若搜索也在交接前串行完成，就要把它的时间加到策略时延上。
 

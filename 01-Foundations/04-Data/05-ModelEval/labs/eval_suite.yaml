@@ -1,0 +1,4 @@
+versions: [base, candidate]
+dataset: labs/eval_samples.jsonl
+predictions: labs/sample_predictions.jsonl
+protocol: refund-v1
