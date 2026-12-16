@@ -12,7 +12,7 @@
 
 **知识范围与技术主线**
 
-依据工作区[最新版大纲](../../../outline.md)与[冻结模型规格 V1.2](../../../model-spec.md)，本节覆盖标准残差、Hyper-Connections（HC）、mHC、Attention Residuals（AttnRes）、循环 Transformer、Recurrent Depth、参数共享和 Adaptive Computation。
+依据已确认的章节范围与[冻结模型规格 V1.2](../../../model-spec.md)，本节覆盖标准残差、Hyper-Connections（HC）、mHC、Attention Residuals（AttnRes）、循环 Transformer、Recurrent Depth、参数共享和 Adaptive Computation。
 
 核心问题是同一批 token 沿网络深度前进时，**每个计算位置从哪里读取表示、由哪组参数更新表示、何时停止更新**。标准残差提供逐层累加的起点。HC 和 mHC 改变当前残差流的混合方式，AttnRes 让当前子层能按内容读取先前深度的表示。循环计算进一步让多个执行位置复用同一组权重，自适应计算再决定哪些请求或 token 执行下一轮。按这三个决策组织正文，同一个执行图就能解释表示传播、参数容量和实际执行深度如何分别变化。
 
@@ -127,7 +127,6 @@
 
 - **官方文档** [Transformers v4.57.1 · Caching](<https://huggingface.co/docs/transformers/v4.57.1/en/cache_explanation>) — 对应原文「6. 深度架构的系统开销与仿真」中的相关机制或论述。
 
-- **内部资料** [最新版大纲](../../../outline.md) — 与冻结模型规格 V1.2，本节覆盖标准残差、Hyper-Connections（HC）、mHC、Attention Residuals（AttnRes）、循环 Transformer、Recurrent Depth、参数共享和 Adaptive Computation。
 
 - **内部资料** [LLMSys model-spec.md](../../../model-spec.md) — 对应原文「6. 深度架构的系统开销与仿真」中的相关机制或论述。
 

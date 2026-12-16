@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>具身模型的计算结构</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px system-ui,sans-serif}
+#path{font-weight:600;color:#1a5973}
+svg{display:block;margin:18px auto;width:100%;max-width:620px}
+#values{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:20px 0}
+#values div{background:#edf5f4;padding:10px;border-radius:6px}
+strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+</style>
+<main>
+<div class="experiment-heading"><h3></h3><button id="reset" form="controls" type="reset">复位</button></div>
+<form id="controls"></form>
+<div id="path"></div>
+<svg viewBox="0 0 480 180" role="img"></svg>
+<div id="values" aria-live="polite"></div>
+<small></small>
+</main>
+<script src="structure.js"></script>
+</html>

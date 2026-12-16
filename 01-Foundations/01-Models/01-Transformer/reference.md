@@ -8,7 +8,7 @@
 
 **贯穿模型写作切入点**　以四 token 前向为微观例子，再用 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 对照整模型 Prefill、Decode、计算和状态容量。
 
-**REFERENCE · Gate 1 已确认，Gate 2 待作者确认。** 依据根目录 [outline.md](../../../outline.md)、[model-spec.md](../../../model-spec.md) V1.2 与两份作者评审意见。本文承担第 1 章的共同架构语言和系统成本基线。
+**REFERENCE · Gate 1 已确认，Gate 2 待作者确认。** 依据全书写作规划、[model-spec.md](../../../model-spec.md) V1.2 与两份作者评审意见。本文承担第 1 章的共同架构语言和系统成本基线。
 
 ### Transformer 架构
 
@@ -183,7 +183,6 @@ Prefill 扫 $S$，绘制两项 FLOPs 及其占比。$S=8192,32768,131072$ 时，
 
 - **官方文档** [PyTorch 2.9，scaled_dot_product_attention](<https://docs.pytorch.org/docs/2.9/generated/torch.nn.functional.scaled_dot_product_attention.html>) — 函数签名、等价 Python 表达、注意事项和参数表。定位等价实现和参数说明，核对缩放、布尔 mask 语义、dropout 与 GQA 的适用条件。
 
-- **内部资料** [outline.md](../../../outline.md) — 、model-spec.md V1.2 与两份作者评审意见。本文承担第 1 章的共同架构语言和系统成本基线。
 
 - **内部资料** [LLMSys 参考模型与计算规范 V1.2](../../../model-spec.md) — §§2–5。用统一 batch、可见长度、精度与层布局复算参数、两项核心运算和逻辑容量。实际 kernel 执行 FLOPs、峰值内存及物理流量按部署验证。图 3 的 $S=65536,B=1$ 对应 70.37、74.22 TFLOPs。图 4 的 $B=32,t=32768$ 对应 34.36、36.24 GFLOPs/步，合计 70.60 GFLOPs/步、约 2.21 GFLOPs/token。两图的 48.7% 和 51.3% 各按本图分母舍入。
 

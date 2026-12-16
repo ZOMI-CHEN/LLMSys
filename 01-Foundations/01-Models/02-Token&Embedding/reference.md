@@ -10,7 +10,7 @@
 
 **阶段**　六节结构已确认。REFERENCE 资料与阅读定位待作者确认。
 
-**依据**　工作区根目录 [最新版大纲](../../../outline.md) 第 1.2 节与 [参考模型规范 V1.2（已锁定）](../../../model-spec.md)。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
+**依据**　已确认的第 1.2 节写作范围与 [参考模型规范 V1.2（已锁定）](../../../model-spec.md)。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
 
 **核心命题**
 
@@ -193,7 +193,6 @@ Tokenizer 为文本选择离散单元，同时决定词表规模和同一段内�
 
 - **开源源码** [Hugging Face Transformers v4.51.3，modeling_rope_utils.py](<https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/modeling_rope_utils.py#L211>) — 静态核对 _compute_default_rope_parameters、_compute_yarn_parameters 的频率、尺度和配置读取，明确位置扩展与 KV Cache 容量的区别。
 
-- **内部资料** [最新版大纲](../../../outline.md) — 第 1.2 节与 参考模型规范 V1.2（已锁定）。现有正文中的 UTF-8、BPE 手算和特殊 token 示例可作为后续素材。
 
 - **同一资料的原文链接** [Kudo & Richardson, SentencePiece](<https://aclanthology.org/D18-2012.pdf>) — · SentencePiece v0.2.0 模型定义 · 处理器 — 核对 normalization、U+2581 空格元符号、BPE/Unigram 两种后端及 byte_fallback。还原保证依赖规范化和处理配置。字节回退把未覆盖片段拆为 UTF-8 字节，tiktoken 的字节级 BPE 则以字节作为合并底层。
 

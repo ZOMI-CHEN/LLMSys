@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>生成模型资源仿真</title>
-<style>
-:root{color-scheme:light dark;--line:#a5adba;--bar:#37759c}
+<link rel="stylesheet" href="../../../../assets/simulation.css"><style>
+:root{color-scheme:light;--line:#a5adba;--bar:#37759c}
 body{margin:0 auto;padding:12px 13px;font:15px/1.55 system-ui,sans-serif;max-width:900px}
 *{box-sizing:border-box} h1{font-size:1.16rem;margin:0 0 9px} h2{font-size:1rem;margin:10px 0 5px}
-fieldset{border:1px solid var(--line);margin:0;padding:8px 12px}
-.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:7px 12px}
+fieldset{min-width:0;border:1px solid var(--line);margin:0;padding:8px 12px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px 24px}
 label{display:grid;align-content:start;font-size:.89rem;gap:2px}
 input,select{font:inherit;width:100%;min-width:0;max-width:100%}
 output{display:block} p{margin:7px 0} dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px 12px}
@@ -14,10 +14,10 @@ dl>div{border-top:1px solid var(--line);padding-top:5px} dt{font-size:.86rem} dd
 figure{margin:10px 0} figcaption{font-size:.86rem;margin-bottom:4px}
 .bar-row{display:grid;grid-template-columns:90px minmax(40px,1fr) 6.1em;align-items:center;gap:6px;margin:3px 0;font-size:.84rem}
 meter{width:100%;accent-color:var(--bar)}
-@media(max-width:440px){.controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:6px 8px}}
+@media(max-width:440px){.controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px 20px}}
 .small{font-size:.83rem}
 </style>
-<body>
+<body><main>
 <h1>生成模型资源仿真</h1>
 <section aria-labelledby="token-title"><h2 id="token-title">视频 Token 规模</h2>
 <fieldset><legend>24 FPS · 时间 Patch 1 · 空间 Patch 2 × 2</legend><div class="controls">
@@ -29,10 +29,10 @@ meter{width:100%;accent-color:var(--bar)}
 </div></fieldset>
 <output aria-live="polite"><dl id="tokenStats"></dl>
 <figure><figcaption>与典型 LLM 上下文长度对照</figcaption><div id="tokenBars"></div></figure>
-<p class="small">时间轴均匀压缩并按上界补齐。以下资源仿真另按因果 VAE 的首帧规则计数。</p></output>
+<p class="small">本组独立参数按均匀压缩、向上补齐计数。下方资源实验单独设置参数，保留因果 VAE 的独立首帧。</p></output>
 </section>
 <h2>计算、带宽与显存</h2>
-<fieldset><legend>Backbone负载与资源预算</legend><div class="controls">
+<fieldset><legend>主干负载与资源预算</legend><div class="controls">
 <label>生成路径<select id="scenario">
 <option value="image">图像 · 全 Attention</option>
 <option value="offline">视频 · 全时空</option>
@@ -54,16 +54,24 @@ meter{width:100%;accent-color:var(--bar)}
 <label>请求 Batch<input id="batch" type="number" min="1" max="8" value="1"></label>
 <label>去噪 NFE<input id="nfe" type="number" min="1" max="80" value="20"></label>
 <label>CFG 分支数<select id="cfg"><option value="1">1</option><option value="2" selected>2</option></select></label>
-<label>Backbone时间预算（秒）<input id="budget" type="number" min=".01" max="120" step="any" value="2"></label>
+<label>主干时间预算（秒）<input id="budget" type="number" min=".01" max="120" step="any" value="2"></label>
 <label>可用算力（TFLOP/s）<input id="power" type="number" min="1" max="1000000" value="400"></label>
 <label>可用带宽（GB/s）<input id="bandwidth" type="number" min="1" max="1000000" value="1200"></label>
 <label>可用显存（GiB）<input id="memory" type="number" min="1" max="1024" value="8"></label>
 </div></fieldset>
+<div class="controls">
+<label>CFG 执行<select id="split"><option>合批</option><option>串行</option></select></label>
+<label>每秒音频 Token<input id="rate" type="number" min="5" max="100" value="25"></label>
+<label>音频宽度<select id="audio"><option>512</option><option selected>768</option><option>1024</option></select></label>
+<label>串行解码与传输（ms）<input id="decode" type="number" min="0" max="500" value="53"></label>
+<label>启动与条件编码（ms）<input id="startup" type="number" min="0" max="500" value="30"></label>
+</div>
 <output id="results" aria-live="polite">
 <p id="scope"></p>
-<dl id="stats"></dl>
+<div id="path"></div><canvas id="curve" style="width:100%;display:block;height:194px"></canvas>
+<p class="small" id="legend"></p><dl id="stats"></dl>
 <figure><figcaption>相对可用资源的需求</figcaption><div id="bars"></div></figure>
-<p id="bound"></p><p class="small" id="detail"></p>
+<p id="timing"></p><p id="bound"></p><p class="small" id="detail"></p>
 </output>
 <script id="core">
 'use strict';
@@ -93,7 +101,7 @@ const config = {
   ar:      {size:'1024x1024', nfe:1, cfg:1, budget:8},
   text:    {size:'1024x1024', nfe:4, cfg:1, budget:8}
 };
-function calculate({scenario,w,h,seconds,batch,nfe,cfg,budget,power,bandwidth,memory,stride=8,patch=2,chunk=2,historyFrames=4,textBlock=16}) {
+function calculate({scenario,w,h,seconds,batch,nfe,cfg,budget,power,bandwidth,memory,stride=8,patch=2,chunk=2,historyFrames=4,textBlock=16,split=false,da=768,audioRate=25}) {
   const S = spatial(w,h,stride), frames = seconds*24, T = 1+Math.ceil((frames-1)/4);
   let n = S, pairs = n*n, scores = 0, a = 0, rounds = nfe, W = weights(d), C = 0;
   let F, D, V, scope, detail, stageBounds;
@@ -178,8 +186,16 @@ function calculate({scenario,w,h,seconds,batch,nfe,cfg,budget,power,bandwidth,me
       : frames+' 帧请求 · '+T+' 个潜时间位置 · '+n.toLocaleString()+' 个视频 Token'+(a ? ' · '+a+' 个音频 Token':'');
     detail = scenario==='factor' ? '空间头与时间头各占一半宽度，保持 QKV 与输出投影尺寸。'
       : scenario==='window' ? '窗口为 2 × 8 × 8 个时空 Token。边缘按实际位置数计算，窗口间无直接连接。'
-      : scenario==='av' ? '双流各做自注意力，并相互做一次 Cross Attention。音频按 25 Token/s 的教学参数计。'
+      : scenario==='av' ? '双流各做自注意力，并相互做一次 Cross Attention。音频按所选 Token/s 的教学参数计。'
       : '全局评分按有效网格计，融合 Attention 不为全评分矩阵预留显存。';
+  }
+  if(split && cfg===2 && !['ar','text','stream'].includes(scenario)){
+    D+=nfe*W; rounds*=2;
+    if(stageBounds){
+      stageBounds[0][1]+=nfe*weights(d);
+      stageBounds[1][1]+=nfe*(W-weights(d));
+    }
+    V=W+(scenario==='avseq'?Math.max(batch*8*n*d*bytes,batch*(n*d+8*a*da)*bytes):(V-W)/2);
   }
   const phaseTime = ([flops,traffic])=>Math.max(flops/(power*1e12),traffic/(bandwidth*1e9));
   const secondsLower = (stageBounds||[[F,D]]).reduce((total,phase)=>total+phaseTime(phase),0);
@@ -198,14 +214,67 @@ function read(id) {
   return id==='batch'||id==='nfe' ? Math.floor(clamped) : clamped;
 }
 const format=(v,k=2)=>v.toLocaleString('zh-CN',{maximumFractionDigits:k});
+function extra(q,r){
+  const {scenario:k,power,bandwidth,batch,nfe,cfg,textBlock,chunk,budget}=q;
+  const lang=['ar','text'].includes(k),stream=k==='stream',av=k.startsWith('av');
+  $('split').disabled=lang||stream||cfg===1;
+  $('rate').disabled=$('audio').disabled=!av;
+  $('decode').disabled=lang;
+  const first=stream?calculate({...q,historyFrames:0}):r;
+  const startup=+$('startup').value,decode=lang?0:+$('decode').value;
+  const blocks=lang?512/r.n:1;
+  const firstLang=(hist)=>{
+    const steps=k==='ar'?1:nfe, passes=steps+(k==='text'?1:0);
+    const f=passes*work(batch,1,d,r.n,r.n*(hist+r.n))+2*batch*r.n*d*vocab*steps;
+    const traffic=passes*(weights(d)+state(batch,1,d,hist+r.n))+steps*textVocab+state(batch,1,d,r.n);
+    return 1000*Math.max(f/(power*1e12),traffic/(bandwidth*1e9));
+  };
+  const firstMs=startup+(lang?firstLang(8192):first.secondsLower*1000)+decode;
+  const gap=lang?firstLang(8704-r.n):1000*r.secondsLower+decode;
+  const boundary=r.D/1e9*power*1e12/r.F;
+  const gib=x=>format(x/2**30,3);
+  $('path').textContent=(lang?'提示 KV → '+r.n+' 个位置 → 每次评分 '+r.scores+' 位 → 提交':stream?'历史 KV → 活动块 → 定稿 → 解码':av?(k==='av'?'视频 ⇄ 音频 → 同步解码':'视频 → 冻结特征 → 配音 → 同步解码'):'潜网格 → '+r.n+' 个位置 → 预测 → 解码');
+  const canvas=$('curve'),w=canvas.clientWidth,ctx=canvas.getContext('2d');
+  canvas.width=w*2;canvas.height=388;ctx.scale(2,2);
+  const axis=lang?'Batch':'NFE',max=lang?8:Math.max(24,nfe),cur=lang?batch:nfe;
+  const series=Array.from({length:max},(_,i)=>{
+    const x={...q,[lang?'batch':'nfe']:i+1};
+    const y=calculate(x);
+    return [y.F/1e9/power,y.D/1e6/bandwidth,y.secondsLower*1000];
+  });
+  const top=Math.max(...series.flat())*1.1,X=i=>48+(w-65)*i/(max-1),Y=v=>157-132*v/top;
+  ctx.font='11px system-ui';ctx.fillStyle='#284252';
+  for(let j=0;j<=3;j++){
+    const v=top*j/3;
+    ctx.fillText(Number(v.toPrecision(2)).toString(),0,Y(v)+4,43);
+    ctx.fillStyle='#dce6e8';ctx.fillRect(46,Y(v),w-58,1);ctx.fillStyle='#284252';
+  }
+  ctx.fillText('ms',0,12);
+  ['#207b70','#bf591d'].forEach((color,j)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    series.forEach((v,i)=>ctx.lineTo(X(i),Y(v[j])));ctx.stroke();
+  });
+  ctx.fillText('1',44,177);ctx.fillText(axis,w/2,190);ctx.fillText(max,w-24,177);
+  ctx.fillRect(X(cur-1),16,1,142);
+  ctx.beginPath();ctx.arc(X(cur-1),Y(series[cur-1][2]),4,0,Math.PI*2);ctx.fill();
+  $('legend').textContent='绿线为计算时间，橙线为 HBM 时间。黑点为当前分阶段下界。按总量折算，带宽达到 '+format(boundary)+' GB/s 时两线相等。';
+  const maxNfe=lang?null:Array.from({length:80},(_,i)=>i+1).filter(n=>calculate({...q,nfe:n}).feasible).pop()||0;
+  $('timing').textContent='驻留（GiB）　权重 '+gib(r.W)+' ｜ 历史与新增 KV '+gib(r.C)+' ｜ 工作区 '+gib(r.V-r.W-r.C)+'。'+
+    (r.capacity>q.memory?'容量超限，以下时间仅为假设全部驻留的估值。':'')+
+    (lang?'首个提交单元 ':stream?'首块 ':av?'首个同步输出 ':'首批交付 ')+format(firstMs,2)+' ms。'+
+    (lang?'末次提交用时 '+format(gap,2)+' ms，共 '+blocks+' 次提交。':'预算最多容纳 '+maxNfe+' 次去噪评估（扫描至 80）。'+
+    (stream?'稳态间隔 '+format(gap)+' ms，折合 '+format(4000*chunk/gap)+' fps。':k==='image'?'整批折合 '+format(batch*1000/firstMs)+' 图/s。':'实时因子 '+format(firstMs/1000/q.seconds,3)+'。'));
+}
 function render() {
   const scenario=$('scenario').value;
   const [w,h]=$('size').value.split('x').map(Number);
   const o=Object.fromEntries(Object.keys(limits).map(id=>[id,read(id)]));
-  const result=calculate({...o,scenario,w,h,seconds:Number($('duration').value),cfg:Number($('cfg').value),stride:Number($('stride').value),patch:Number($('patch').value),
-    chunk:Number($('chunk').value),historyFrames:Number($('history').value),textBlock:Number($('textBlock').value)});
+  const args={split:$("split").selectedIndex===1,da:+$("audio").value,audioRate:+$("rate").value,...o,scenario,w,h,seconds:Number($('duration').value),cfg:Number($('cfg').value),stride:Number($('stride').value),patch:Number($('patch').value),
+    chunk:Number($('chunk').value),historyFrames:Number($('history').value),textBlock:Number($('textBlock').value)};
+  const result=calculate(args);
+  extra(args,result);
   $('scope').textContent=result.scope;
-  const entries=[['Backbone工作量',format(result.F/1e12)+' TFLOP'],['HBM 情景读写',format(result.D/1e9)+' GB'],
+  const entries=[['主干工作量',format(result.F/1e12)+' TFLOP'],['HBM 情景读写',format(result.D/1e9)+' GB'],
     ['所需有效算力',format(result.compute)+' TFLOP/s'],['所需有效带宽',format(result.band)+' GB/s'],
     ['峰值驻留估算',format(result.capacity)+' GiB'],['前向次数',format(result.rounds,0)]];
   $('stats').replaceChildren(...entries.map(([name,value])=>{
@@ -221,9 +290,9 @@ function render() {
     row.append(l,m,value); return row;
   }));
   const load=ratios.reduce((x,y)=>y[1]>x[1]?y:x);
-  $('bound').textContent='Backbone重叠下界 '+format(result.secondsLower,3)+' 秒。占用比最高的是'+load[0]+'。'
+  $('bound').textContent='计算与访存重叠下界 '+format(result.secondsLower,3)+' 秒。占用比最高的是'+load[0]+'。'
     +(result.feasible?'三项需求均在给定预算以内。':'至少一项需求超出给定预算。');
-  $('detail').textContent=result.detail+' 仅估Backbone。HBM 情景假定每次前向读一次权重，并读写各层边界；省略内部溢写及软件额外开销。';
+  $('detail').textContent=result.detail+' 仅估主干与语言输出投影。HBM 情景假定每次前向读一次权重，并读写各层边界；省略内部溢写及软件额外开销。';
   const lang=scenario==='ar'||scenario==='text';
   $('size').disabled=lang;
   $('duration').disabled=lang||scenario==='image'||scenario==='stream';
@@ -264,7 +333,25 @@ function showTokenScale() {
   }));
 }
 for (const id of ['tokenSize','tokenDuration','tokenStride','tokenTemporal','tokenNfe']) $(id).addEventListener('input',showTokenScale);
+for(const id of ['split','audio','rate','decode','startup']) $(id).oninput=render;
+for(const el of document.querySelectorAll('input,select')){
+  if(el.id==='scenario'||el.id==='split') continue;
+  const select=el.tagName==='SELECT',v=el.value;
+  const slider=select?document.createElement('input'):el;
+  const value=document.createElement('output');
+  el.before(value);
+  if(select){el.hidden=true;el.after(slider);slider.min=0;slider.max=el.options.length-1}
+  slider.type='range';
+  if(el.id==='budget')slider.step=.01;
+  if(['power','bandwidth'].includes(el.id))slider.max=el.id==='power'?4000:8000;
+  slider.value=select?el.selectedIndex:v;
+  const sync=()=>{slider.disabled=el.disabled;el.parentElement.style.display=el.disabled?'none':'';if(select)slider.value=el.selectedIndex;value.value=select?el.selectedOptions[0].text:el.value};
+  if(select)slider.oninput=()=>{el.selectedIndex=+slider.value;el.dispatchEvent(new Event('input'))};
+  document.addEventListener('input',sync);document.addEventListener('change',sync);sync();
+}
+window.addEventListener('resize',render);
 showTokenScale();
 render();
+document.dispatchEvent(new Event('input'));
 </script>
-</body></html>
+</main></body></html>

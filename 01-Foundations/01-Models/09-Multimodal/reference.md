@@ -106,7 +106,7 @@
 
 图 1.9-1：多模态模型的技术主线，从异构信息输入到统一理解与生成。
 
-![多模态模型的技术主线，从异构信息输入到统一理解与生成。](images/ScreenShot_2026-12-05_142918_106@2x.png)
+![多模态模型的技术主线，从异构信息输入到统一理解与生成。](images/modalities.png)
 
 ## **三、每个小节具体应该怎么写**
 
@@ -140,7 +140,7 @@
 
 图 1.9-2：图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。
 
-![图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。](images/ScreenShot_2026-12-05_143814_877@2x.png)
+![图像 Patch、视频 Tubelet、音频特征，以及连续与离散表示。对照不同理解与生成目标对 Tokenizer 的要求。](images/representations.png)
 
 这里一定要有统一的数学定义。例如，对于输入图像：
 
@@ -206,7 +206,7 @@
 
 图 1.9-3：Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。
 
-![Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。](images/ScreenShot_2026-12-05_143838_761@2x.png)
+![Cross-Attention 与 Token Concatenation 对照。上图以 Flamingo 为例说明跨序列交互，下图对照视觉 Token 投影后与文本拼接的方式。](images/fusion.png)
 
 ### **架构 B：Token Concatenation**
 
@@ -216,7 +216,7 @@
 
 图 1.9-4：输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。
 
-![输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。](images/ScreenShot_2026-12-05_143851_970@2x.png)
+![输入层 Token 拼接与多层视觉特征注入对照。下图展示 Qwen3-VL DeepStack 所用的多层注入思路。](images/deepstack.png)
 
 Qwen3-VL 的 DeepStack、Interleaved MRoPE，以及视频时间戳编码，是这一节很值得详细分析的新技术。
 
@@ -261,7 +261,7 @@ arXiv
 
 图 1.9-5：动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。
 
-![动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。](images/ScreenShot_2026-12-05_143911_157@2x.png)
+![动态切图与原生动态分辨率对照。左图保留全局视图并增加局部切图，右图随原图尺寸调整视觉 Token 数量。](images/resolution.png)
 
 重点讲述固定分辨率、动态切图、原生动态分辨率的技术演进。
 

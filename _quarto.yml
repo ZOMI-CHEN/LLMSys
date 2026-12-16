@@ -81,242 +81,244 @@ website:
         target: _blank
         rel: noopener
     contents:
-      - section: "概述：大模型系统"
-        contents:
-          - 00-Overview/01-ScalingLaws/section.qmd
-          - 00-Overview/02-SystemArch/section.qmd
-          - 00-Overview/03-Execution/section.qmd
-          - 00-Overview/04-Performance/section.qmd
-          - 00-Overview/05-Models/section.qmd
-      - section: "第一篇 大模型基础"
-        contents:
-          - section: "第01章 大模型算法架构"
-            contents:
-              - section: "LLM 基础"
-                contents:
-                  - 01-Foundations/01-Models/01-Transformer/section.qmd
-                  - 01-Foundations/01-Models/02-Token&Embedding/section.qmd
-                  - 01-Foundations/01-Models/03-Train&Infer/section.qmd
-              - section: "Transformer 演进"
-                contents:
-                  - 01-Foundations/01-Models/04-AttentionVariants/section.qmd
-                  - 01-Foundations/01-Models/05-LinearAttention/section.qmd
-                  - 01-Foundations/01-Models/06-MoE/section.qmd
-                  - 01-Foundations/01-Models/07-Residual&Loops/section.qmd
-              - section: "新模型架构"
-                contents:
-                  - 01-Foundations/01-Models/08-Diffusion/section.qmd
-                  - 01-Foundations/01-Models/09-Multimodal/section.qmd
-                  - 01-Foundations/01-Models/10-Predictive/section.qmd
-                  - 01-Foundations/01-Models/11-WorldModels/section.qmd
-          - section: "第02章 后训练与微调算法"
-            contents:
-              - 01-Foundations/02-PostTraining/01-PostTrainingFlow/section.qmd
-              - section: "微调"
-                contents:
-                  - 01-Foundations/02-PostTraining/02-InstructionTuning/section.qmd
-                  - 01-Foundations/02-PostTraining/03-PEFT/section.qmd
-                  - 01-Foundations/02-PostTraining/09-Distillation/section.qmd
-                  - 01-Foundations/02-PostTraining/10-ContinualLearning/section.qmd
-              - section: "RL 后训练"
-                contents:
-                  - 01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd
-                  - 01-Foundations/02-PostTraining/05-RLFoundations/section.qmd
-                  - 01-Foundations/02-PostTraining/06-LLMRL/section.qmd
-                  - 01-Foundations/02-PostTraining/07-RLStability/section.qmd
-                  - 01-Foundations/02-PostTraining/08-AgenticRL/section.qmd
-          - section: "第03章 大模型应用与 Agent"
-            contents:
-              - 01-Foundations/03-Agents/01-AgentWorkload/section.qmd
-              - 01-Foundations/03-Agents/02-ContextEngineering/section.qmd
-              - 01-Foundations/03-Agents/03-AgentApplications/section.qmd
-              - 01-Foundations/03-Agents/04-MultiAgent/section.qmd
-              - 01-Foundations/03-Agents/05-RSI/section.qmd
-          - section: "第04章 数据工程与模型评估"
-            contents:
-              - 01-Foundations/04-Data/01-DataPipeline/section.qmd
-              - 01-Foundations/04-Data/02-DataMix/section.qmd
-              - 01-Foundations/04-Data/03-DataDistillation/section.qmd
-              - 01-Foundations/04-Data/04-MultimodalData/section.qmd
-              - 01-Foundations/04-Data/05-ModelEval/section.qmd
-      - section: "第二篇 大模型计算硬件"
-        contents:
-          - section: "第05章 AI 芯片与计算架构"
-            contents:
-              - 02-Hardware/05-Chips/01-ChipWorkloads/section.qmd
-              - 02-Hardware/05-Chips/02-NumericFormats/section.qmd
-              - 02-Hardware/05-Chips/03-ParallelDataflow/section.qmd
-              - 02-Hardware/05-Chips/04-GPUMicroarchitecture/section.qmd
-              - 02-Hardware/05-Chips/05-GPUMacroarchitecture/section.qmd
-              - 02-Hardware/05-Chips/06-NPUArchitecture/section.qmd
-              - 02-Hardware/05-Chips/07-NearMemory/section.qmd
-              - 02-Hardware/05-Chips/08-DigitalCIM/section.qmd
-              - 02-Hardware/05-Chips/09-LLMCIM/section.qmd
-              - 02-Hardware/05-Chips/10-Chiplets/section.qmd
-          - section: "第06章 AI 互联与网络"
-            contents:
-              - section: "公共互联基础"
-                contents:
-                  - 02-Hardware/06-Networks/01-NetworkModel/section.qmd
-                  - 02-Hardware/06-Networks/02-PhysicalLayer/section.qmd
-              - section: "Scale-Up 互联"
-                contents:
-                  - 02-Hardware/06-Networks/03-ScaleUpSemantics/section.qmd
-                  - 02-Hardware/06-Networks/04-PCIeCXL/section.qmd
-                  - 02-Hardware/06-Networks/05-NVLink/section.qmd
-                  - 02-Hardware/06-Networks/06-OpenScaleUp/section.qmd
-              - section: "Scale-Out 网络"
-                contents:
-                  - 02-Hardware/06-Networks/07-ScaleOut/section.qmd
-                  - 02-Hardware/06-Networks/08-RDMA/section.qmd
-                  - 02-Hardware/06-Networks/09-NICDPU/section.qmd
-                  - 02-Hardware/06-Networks/10-SwitchASIC/section.qmd
-                  - 02-Hardware/06-Networks/11-Congestion/section.qmd
-              - section: "互联演进与性能分析"
-                contents:
-                  - 02-Hardware/06-Networks/12-Optics/section.qmd
-                  - 02-Hardware/06-Networks/13-NetworkPerformance/section.qmd
-          - section: "第07章 AI 存储系统"
-            contents:
-              - 02-Hardware/07-Storage/01-StorageModel/section.qmd
-              - 02-Hardware/07-Storage/02-VolatileMemory/section.qmd
-              - 02-Hardware/07-Storage/03-NonVolatileMemory/section.qmd
-              - 02-Hardware/07-Storage/04-DistributedIO/section.qmd
-              - 02-Hardware/07-Storage/05-DataLoading/section.qmd
-              - 02-Hardware/07-Storage/06-Checkpoints/section.qmd
-              - 02-Hardware/07-Storage/07-ExpertStorage/section.qmd
-              - 02-Hardware/07-Storage/08-KVStorage/section.qmd
-              - 02-Hardware/07-Storage/09-AgentState/section.qmd
-              - 02-Hardware/07-Storage/10-StoragePerformance/section.qmd
-          - section: "第08章 AI 集群与超节点"
-            contents:
-              - 02-Hardware/08-Clusters/01-AIFactory/section.qmd
-              - 02-Hardware/08-Clusters/02-Supernodes/section.qmd
-              - 02-Hardware/08-Clusters/03-ClusterExecution/section.qmd
-              - 02-Hardware/08-Clusters/04-ServerIO/section.qmd
-              - 02-Hardware/08-Clusters/05-RackArchitecture/section.qmd
-              - 02-Hardware/08-Clusters/06-PowerCooling/section.qmd
-              - 02-Hardware/08-Clusters/07-ClusterDelivery/section.qmd
-              - 02-Hardware/08-Clusters/08-HardwareBenchmarks/section.qmd
-              - 02-Hardware/08-Clusters/09-ModelBenchmarks/section.qmd
-      - section: "第三篇 大模型系统软件"
-        contents:
-          - section: "第09章 AI 编译器与运行时"
-            contents:
-              - section: "编译基础"
-                contents:
-                  - 03-Software/09-Compilers/01-ExecutionFlow/section.qmd
-                  - 03-Software/09-Compilers/02-ComputeMapping/section.qmd
-                  - 03-Software/09-Compilers/03-CompilerPipeline/section.qmd
-              - section: "训练编译"
-                contents:
-                  - 03-Software/09-Compilers/04-TrainingLibraries/section.qmd
-                  - 03-Software/09-Compilers/05-TrainingGraph/section.qmd
-              - section: "推理编译"
-                contents:
-                  - 03-Software/09-Compilers/06-DynamicInference/section.qmd
-                  - 03-Software/09-Compilers/07-StaticInference/section.qmd
-                  - 03-Software/09-Compilers/08-GraphSpecialization/section.qmd
-                  - 03-Software/09-Compilers/09-StaticMapping/section.qmd
-              - section: "设备执行"
-                contents:
-                  - 03-Software/09-Compilers/10-DeviceRuntime/section.qmd
-          - section: "第10章 集合通信与通算协同"
-            contents:
-              - section: "通信基础"
-                contents:
-                  - 03-Software/10-Collectives/01-CollectiveModel/section.qmd
-                  - 03-Software/10-Collectives/02-Primitives/section.qmd
-                  - 03-Software/10-Collectives/03-CollectiveLibraries/section.qmd
-              - section: "大模型通信"
-                contents:
-                  - 03-Software/10-Collectives/04-TrainingCollectives/section.qmd
-                  - 03-Software/10-Collectives/05-InferenceCollectives/section.qmd
-                  - 03-Software/10-Collectives/06-MoECollectives/section.qmd
-              - section: "通算协同"
-                contents:
-                  - 03-Software/10-Collectives/07-ComputeOverlap/section.qmd
-                  - 03-Software/10-Collectives/08-CommPerformance/section.qmd
-          - section: "第11章 预训练"
-            contents:
-              - 03-Software/11-PreTraining/01-TrainingFlow/section.qmd
-              - section: "分布式并行"
-                contents:
-                  - 03-Software/11-PreTraining/02-DataParallel/section.qmd
-                  - 03-Software/11-PreTraining/03-TensorSeqParallel/section.qmd
-                  - 03-Software/11-PreTraining/04-PipelineParallel/section.qmd
-                  - 03-Software/11-PreTraining/05-ContextParallel/section.qmd
-                  - 03-Software/11-PreTraining/06-ExpertParallel/section.qmd
-                  - 03-Software/11-PreTraining/07-AutomaticParallelism/section.qmd
-              - section: "训练加速"
-                contents:
-                  - 03-Software/11-PreTraining/08-LowPrecision/section.qmd
-                  - 03-Software/11-PreTraining/09-TrainingAcceleration/section.qmd
-                  - 03-Software/11-PreTraining/10-MultimodalTraining/section.qmd
-              - section: "训练系统"
-                contents:
-                  - 03-Software/11-PreTraining/11-TrainingControl/section.qmd
-                  - 03-Software/11-PreTraining/12-TrainingCases/section.qmd
-          - section: "第12章 大模型后训练系统"
-            contents:
-              - section: "后训练基础"
-                contents:
-                  - 03-Software/12-RLSystems/01-RLFlow/section.qmd
-              - section: "训推协同"
-                contents:
-                  - 03-Software/12-RLSystems/02-RolloutPlacement/section.qmd
-                  - 03-Software/12-RLSystems/03-WeightSync/section.qmd
-              - section: "强化学习系统"
-                contents:
-                  - 03-Software/12-RLSystems/04-RolloutServing/section.qmd
-                  - 03-Software/12-RLSystems/05-AsyncRL/section.qmd
-                  - 03-Software/12-RLSystems/06-RewardTrajectories/section.qmd
-                  - 03-Software/12-RLSystems/07-LongTrajectoryTraining/section.qmd
-              - section: "知识蒸馏与多模态后训练"
-                contents:
-                  - 03-Software/12-RLSystems/08-DistillationSystems/section.qmd
-                  - 03-Software/12-RLSystems/09-PhysicalAI/section.qmd
-          - section: "第13章 大模型推理引擎"
-            contents:
-              - section: "推理基础与架构"
-                contents:
-                  - 03-Software/13-Inference/01-InferenceFlow/section.qmd
-                  - 03-Software/13-Inference/02-GPUInference/section.qmd
-                  - 03-Software/13-Inference/03-CIMInference/section.qmd
-              - section: "推理调度与存储"
-                contents:
-                  - 03-Software/13-Inference/04-EngineScheduling/section.qmd
-                  - 03-Software/13-Inference/05-KVCache/section.qmd
-              - section: "推理加速算法"
-                contents:
-                  - 03-Software/13-Inference/06-AttentionAcceleration/section.qmd
-                  - 03-Software/13-Inference/07-MoEInference/section.qmd
-                  - 03-Software/13-Inference/08-SpecDec/section.qmd
-                  - 03-Software/13-Inference/09-QuantInference/section.qmd
-                  - 03-Software/13-Inference/10-LongContext/section.qmd
-              - section: "多模态与新型模型推理"
-                contents:
-                  - 03-Software/13-Inference/11-MultimodalInference/section.qmd
-                  - 03-Software/13-Inference/12-IterativeInference/section.qmd
-              - section: "并行推理"
-                contents:
-                  - 03-Software/13-Inference/13-ParallelInference/section.qmd
-          - section: "第14章 分布式推理与 Agentic Infra"
-            contents:
-              - section: "分布式推理"
-                contents:
-                  - 03-Software/14-DistributedServing/01-DistributedModel/section.qmd
-                  - 03-Software/14-DistributedServing/02-InferenceDisaggregation/section.qmd
-                  - 03-Software/14-DistributedServing/03-HeterogeneousScheduling/section.qmd
-              - section: "个人智能计算"
-                contents:
-                  - 03-Software/14-DistributedServing/04-CloudPersonalCompute/section.qmd
-              - section: "Agentic Infra"
-                contents:
-                  - 03-Software/14-DistributedServing/05-AgentExecution/section.qmd
-                  - 03-Software/14-DistributedServing/06-AgentEnvironment/section.qmd
-                  - 03-Software/14-DistributedServing/07-DistributedAgents/section.qmd
-                  - 03-Software/14-DistributedServing/08-AgenticRLSystems/section.qmd
+      [
+        {"section": "概述：大模型系统", "contents": [
+          {"href": "00-Overview/01-ScalingLaws/section.qmd", "aria-label": "0.1 Scaling Law"},
+          {"href": "00-Overview/02-SystemArch/section.qmd", "aria-label": "0.2 大模型系统架构"},
+          {"href": "00-Overview/03-Execution/section.qmd", "aria-label": "0.3 大模型计算范式"},
+          {"href": "00-Overview/04-Performance/section.qmd", "aria-label": "0.4 大模型性能建模"},
+          {"href": "00-Overview/05-Models/section.qmd", "aria-label": "0.5 参考大模型"}
+        ]},
+        {"section": "第一篇 大模型基础", "contents": [
+          {"section": "第01章 大模型算法架构", "contents": [
+            {"section": "LLM 基础", "contents": [
+              {"href": "01-Foundations/01-Models/01-Transformer/section.qmd", "aria-label": "1.1 Transformer 基本原理"},
+              {"href": "01-Foundations/01-Models/02-Token&Embedding/section.qmd", "aria-label": "1.2 Tokenization 与位置编码"},
+              {"href": "01-Foundations/01-Models/03-Train&Infer/section.qmd", "aria-label": "1.3 大模型生成范式"}
+            ]},
+            {"section": "Transformer 演进", "contents": [
+              {"href": "01-Foundations/01-Models/04-AttentionVariants/section.qmd", "aria-label": "1.4 Attention 架构演进"},
+              {"href": "01-Foundations/01-Models/05-LinearAttention/section.qmd", "aria-label": "1.5 Linear Attention 与混合架构"},
+              {"href": "01-Foundations/01-Models/06-MoE/section.qmd", "aria-label": "1.6 MoE 专家与稀疏激活"},
+              {"href": "01-Foundations/01-Models/07-Residual&Loops/section.qmd", "aria-label": "1.7 残差连接与循环 Transformer"}
+            ]},
+            {"section": "新模型架构", "contents": [
+              {"href": "01-Foundations/01-Models/08-Diffusion/section.qmd", "aria-label": "1.8 扩散模型与生成架构"},
+              {"href": "01-Foundations/01-Models/09-Multimodal/section.qmd", "aria-label": "1.9 多模态大模型"},
+              {"href": "01-Foundations/01-Models/10-Predictive/section.qmd", "aria-label": "1.10 超越传统 Transformer"},
+              {"href": "01-Foundations/01-Models/11-WorldModels/section.qmd", "aria-label": "1.11 世界模型与具身智能"}
+            ]}
+          ]},
+          {"section": "第02章 后训练与微调算法", "contents": [
+            {"href": "01-Foundations/02-PostTraining/01-PostTrainingFlow/section.qmd", "aria-label": "2.1 后训练与学习范式"},
+            {"section": "微调", "contents": [
+              {"href": "01-Foundations/02-PostTraining/02-InstructionTuning/section.qmd", "aria-label": "2.2 监督微调与指令学习"},
+              {"href": "01-Foundations/02-PostTraining/03-PEFT/section.qmd", "aria-label": "2.3 参数高效微调"},
+              {"href": "01-Foundations/02-PostTraining/04-Distillation/section.qmd", "aria-label": "2.4 知识蒸馏与能力迁移"},
+              {"href": "01-Foundations/02-PostTraining/05-ContinualLearning/section.qmd", "aria-label": "2.5 持续学习与能力演进"}
+            ]},
+            {"section": "RL 后训练", "contents": [
+              {"href": "01-Foundations/02-PostTraining/06-PreferenceOpt/section.qmd", "aria-label": "2.6 奖励与人类偏好"},
+              {"href": "01-Foundations/02-PostTraining/07-RLFoundations/section.qmd", "aria-label": "2.7 强化学习基础"},
+              {"href": "01-Foundations/02-PostTraining/08-LLMRL/section.qmd", "aria-label": "2.8 大模型 RL 算法"},
+              {"href": "01-Foundations/02-PostTraining/09-RLStability/section.qmd", "aria-label": "2.9 RL 稳定性与探索"},
+              {"href": "01-Foundations/02-PostTraining/10-AgenticRL/section.qmd", "aria-label": "2.10 Agentic RL 与长轨迹学习"}
+            ]}
+          ]},
+          {"section": "第03章 大模型应用与 Agent", "contents": [
+            {"href": "01-Foundations/03-Agents/01-AgentWorkload/section.qmd", "aria-label": "3.1 Agent 循环与决策"},
+            {"href": "01-Foundations/03-Agents/02-ContextEngineering/section.qmd", "aria-label": "3.2 Agent 知识与记忆"},
+            {"href": "01-Foundations/03-Agents/03-AgentApplications/section.qmd", "aria-label": "3.3 Agent Harness"},
+            {"href": "01-Foundations/03-Agents/04-MultiAgent/section.qmd", "aria-label": "3.4 多 Agent 协作"},
+            {"href": "01-Foundations/03-Agents/05-RSI/section.qmd", "aria-label": "3.5 RSI 递归自改进"}
+          ]},
+          {"section": "第04章 数据工程与模型评估", "contents": [
+            {"href": "01-Foundations/04-Data/01-DataPipeline/section.qmd", "aria-label": "4.1 数据流水线 Pipeline"},
+            {"href": "01-Foundations/04-Data/02-DataMix/section.qmd", "aria-label": "4.2 大模型训练数据"},
+            {"href": "01-Foundations/04-Data/03-DataDistillation/section.qmd", "aria-label": "4.3 数据合成与蒸馏"},
+            {"href": "01-Foundations/04-Data/04-MultimodalData/section.qmd", "aria-label": "4.4 多模态数据"},
+            {"href": "01-Foundations/04-Data/05-ModelEval/section.qmd", "aria-label": "4.5 大模型测评"}
+          ]}
+        ]},
+        {"section": "第二篇 大模型计算硬件", "contents": [
+          {"section": "第05章 AI 芯片与计算架构", "contents": [
+            {"href": "02-Hardware/05-Chips/01-ChipWorkloads/section.qmd", "aria-label": "5.1 大模型计算负载"},
+            {"href": "02-Hardware/05-Chips/02-NumericFormats/section.qmd", "aria-label": "5.2 计算精度与数据格式"},
+            {"href": "02-Hardware/05-Chips/03-ParallelDataflow/section.qmd", "aria-label": "5.3 并行计算与数据流"},
+            {"href": "02-Hardware/05-Chips/04-GPUMicroarchitecture/section.qmd", "aria-label": "5.4 GPU 微架构"},
+            {"href": "02-Hardware/05-Chips/05-GPUMacroarchitecture/section.qmd", "aria-label": "5.5 GPU 宏架构"},
+            {"href": "02-Hardware/05-Chips/06-NPUArchitecture/section.qmd", "aria-label": "5.6 NPU 架构"},
+            {"href": "02-Hardware/05-Chips/07-NearMemory/section.qmd", "aria-label": "5.7 存算一体计算原理"},
+            {"href": "02-Hardware/05-Chips/08-DigitalCIM/section.qmd", "aria-label": "5.8 数字存算计算架构"},
+            {"href": "02-Hardware/05-Chips/09-LLMCIM/section.qmd", "aria-label": "5.9 大模型存算芯片架构"},
+            {"href": "02-Hardware/05-Chips/10-Chiplets/section.qmd", "aria-label": "5.10 先进封装与 Chiplet"}
+          ]},
+          {"section": "第06章 AI 互联与网络", "contents": [
+            {"section": "公共互联基础", "contents": [
+              {"href": "02-Hardware/06-Networks/01-NetworkModel/section.qmd", "aria-label": "6.1 大模型通信负载"},
+              {"href": "02-Hardware/06-Networks/02-PhysicalLayer/section.qmd", "aria-label": "6.2 互联物理层"}
+            ]},
+            {"section": "Scale-Up 互联", "contents": [
+              {"href": "02-Hardware/06-Networks/03-ScaleUpSemantics/section.qmd", "aria-label": "6.3 Scale-Up 架构与语义"},
+              {"href": "02-Hardware/06-Networks/04-PCIeCXL/section.qmd", "aria-label": "6.4 PCIe 与 CXL"},
+              {"href": "02-Hardware/06-Networks/05-NVLink/section.qmd", "aria-label": "6.5 NVLink 与 NVSwitch"},
+              {"href": "02-Hardware/06-Networks/06-OpenScaleUp/section.qmd", "aria-label": "6.6 Scale-Up 互联演进"}
+            ]},
+            {"section": "Scale-Out 网络", "contents": [
+              {"href": "02-Hardware/06-Networks/07-ScaleOut/section.qmd", "aria-label": "6.7 Scale-Out 网络架构"},
+              {"href": "02-Hardware/06-Networks/08-RDMA/section.qmd", "aria-label": "6.8 RDMA 与 GPUDirect"},
+              {"href": "02-Hardware/06-Networks/09-NICDPU/section.qmd", "aria-label": "6.9 NIC 与 DPU 架构"},
+              {"href": "02-Hardware/06-Networks/10-SwitchASIC/section.qmd", "aria-label": "6.10 网络交换芯片架构"},
+              {"href": "02-Hardware/06-Networks/11-Congestion/section.qmd", "aria-label": "6.11 网络传输与拥塞控制"}
+            ]},
+            {"section": "互联演进与性能分析", "contents": [
+              {"href": "02-Hardware/06-Networks/12-Optics/section.qmd", "aria-label": "6.12 光互联与交换"},
+              {"href": "02-Hardware/06-Networks/13-NetworkPerformance/section.qmd", "aria-label": "6.13 网络性能分析"}
+            ]}
+          ]},
+          {"section": "第07章 AI 存储系统", "contents": [
+            {"href": "02-Hardware/07-Storage/01-StorageModel/section.qmd", "aria-label": "7.1 存储墙与分层架构"},
+            {"href": "02-Hardware/07-Storage/02-VolatileMemory/section.qmd", "aria-label": "7.2 易失性存储"},
+            {"href": "02-Hardware/07-Storage/03-NonVolatileMemory/section.qmd", "aria-label": "7.3 非易失性存储"},
+            {"href": "02-Hardware/07-Storage/04-DistributedIO/section.qmd", "aria-label": "7.4 分布式存储与 IO"},
+            {"href": "02-Hardware/07-Storage/05-DataLoading/section.qmd", "aria-label": "7.5 训练数据加载"},
+            {"href": "02-Hardware/07-Storage/06-Checkpoints/section.qmd", "aria-label": "7.6 Checkpoint 存储与加载"},
+            {"href": "02-Hardware/07-Storage/07-ExpertStorage/section.qmd", "aria-label": "7.7 模型权重与专家分层存储"},
+            {"href": "02-Hardware/07-Storage/08-KVStorage/section.qmd", "aria-label": "7.8 KV Cache 存储"},
+            {"href": "02-Hardware/07-Storage/09-AgentState/section.qmd", "aria-label": "7.9 Agent 存储"},
+            {"href": "02-Hardware/07-Storage/10-StoragePerformance/section.qmd", "aria-label": "7.10 存储容量与性能分析"}
+          ]},
+          {"section": "第08章 AI 集群与超节点", "contents": [
+            {"href": "02-Hardware/08-Clusters/01-AIFactory/section.qmd", "aria-label": "8.1 HPC 到 AI 数据中心"},
+            {"href": "02-Hardware/08-Clusters/02-Supernodes/section.qmd", "aria-label": "8.2 超节点架构"},
+            {"href": "02-Hardware/08-Clusters/03-ClusterExecution/section.qmd", "aria-label": "8.3 集群执行架构与数据流"},
+            {"href": "02-Hardware/08-Clusters/04-ServerIO/section.qmd", "aria-label": "8.4 AI 服务器与 IO"},
+            {"href": "02-Hardware/08-Clusters/05-RackArchitecture/section.qmd", "aria-label": "8.5 AI 机柜结构"},
+            {"href": "02-Hardware/08-Clusters/06-PowerCooling/section.qmd", "aria-label": "8.6 供配电与散热"},
+            {"href": "02-Hardware/08-Clusters/07-ClusterDelivery/section.qmd", "aria-label": "8.7 万卡集群建设与交付"},
+            {"href": "02-Hardware/08-Clusters/08-HardwareBenchmarks/section.qmd", "aria-label": "8.8 集群硬件压测"},
+            {"href": "02-Hardware/08-Clusters/09-ModelBenchmarks/section.qmd", "aria-label": "8.9 大模型压测与集群评估"}
+          ]}
+        ]},
+        {"section": "第三篇 大模型系统软件", "contents": [
+          {"section": "第09章 AI 编译器与运行时", "contents": [
+            {"section": "编译基础", "contents": [
+              {"href": "03-Software/09-Compilers/01-ExecutionFlow/section.qmd", "aria-label": "9.1 大模型编译与执行"},
+              {"href": "03-Software/09-Compilers/02-ComputeMapping/section.qmd", "aria-label": "9.2 计算架构与编译映射"},
+              {"href": "03-Software/09-Compilers/03-CompilerPipeline/section.qmd", "aria-label": "9.3 编译器架构与编译流程"}
+            ]},
+            {"section": "训练编译", "contents": [
+              {"href": "03-Software/09-Compilers/04-TrainingLibraries/section.qmd", "aria-label": "9.4 训练算子库与框架适配"},
+              {"href": "03-Software/09-Compilers/05-TrainingGraph/section.qmd", "aria-label": "9.5 训练图编译与优化"}
+            ]},
+            {"section": "推理编译", "contents": [
+              {"href": "03-Software/09-Compilers/06-DynamicInference/section.qmd", "aria-label": "9.6 动态推理编译"},
+              {"href": "03-Software/09-Compilers/07-StaticInference/section.qmd", "aria-label": "9.7 静态推理图编译"},
+              {"href": "03-Software/09-Compilers/08-GraphSpecialization/section.qmd", "aria-label": "9.8 动态图静态化"},
+              {"href": "03-Software/09-Compilers/09-StaticMapping/section.qmd", "aria-label": "9.9 静态图映射"}
+            ]},
+            {"section": "设备执行", "contents": [
+              {"href": "03-Software/09-Compilers/10-DeviceRuntime/section.qmd", "aria-label": "9.10 设备 Runtime"}
+            ]}
+          ]},
+          {"section": "第10章 集合通信与通算协同", "contents": [
+            {"section": "通信基础", "contents": [
+              {"href": "03-Software/10-Collectives/01-CollectiveModel/section.qmd", "aria-label": "10.1 分布式计算与通信"},
+              {"href": "03-Software/10-Collectives/02-Primitives/section.qmd", "aria-label": "10.2 集合通信原语与算法"},
+              {"href": "03-Software/10-Collectives/03-CollectiveLibraries/section.qmd", "aria-label": "10.3 集合通信库架构"}
+            ]},
+            {"section": "大模型通信", "contents": [
+              {"href": "03-Software/10-Collectives/04-TrainingCollectives/section.qmd", "aria-label": "10.4 训练集合通信"},
+              {"href": "03-Software/10-Collectives/05-InferenceCollectives/section.qmd", "aria-label": "10.5 推理集合通信"},
+              {"href": "03-Software/10-Collectives/06-MoECollectives/section.qmd", "aria-label": "10.6 MoE 通信与负载均衡"}
+            ]},
+            {"section": "通算协同", "contents": [
+              {"href": "03-Software/10-Collectives/07-ComputeOverlap/section.qmd", "aria-label": "10.7 通算融合与通信优化"},
+              {"href": "03-Software/10-Collectives/08-CommPerformance/section.qmd", "aria-label": "10.8 通信性能分析"}
+            ]}
+          ]},
+          {"section": "第11章 预训练", "contents": [
+            {"href": "03-Software/11-PreTraining/01-TrainingFlow/section.qmd", "aria-label": "11.1 预训练执行流程"},
+            {"section": "分布式并行", "contents": [
+              {"href": "03-Software/11-PreTraining/02-DataParallel/section.qmd", "aria-label": "11.2 数据并行与参数分片"},
+              {"href": "03-Software/11-PreTraining/03-TensorSeqParallel/section.qmd", "aria-label": "11.3 张量并行与序列并行"},
+              {"href": "03-Software/11-PreTraining/04-PipelineParallel/section.qmd", "aria-label": "11.4 流水线并行"},
+              {"href": "03-Software/11-PreTraining/05-ContextParallel/section.qmd", "aria-label": "11.5 上下文并行"},
+              {"href": "03-Software/11-PreTraining/06-ExpertParallel/section.qmd", "aria-label": "11.6 专家并行"},
+              {"href": "03-Software/11-PreTraining/07-AutomaticParallelism/section.qmd", "aria-label": "11.7 多维并行与自动并行"}
+            ]},
+            {"section": "训练加速", "contents": [
+              {"href": "03-Software/11-PreTraining/08-LowPrecision/section.qmd", "aria-label": "11.8 低精度训练与优化器"},
+              {"href": "03-Software/11-PreTraining/09-TrainingAcceleration/section.qmd", "aria-label": "11.9 训练加速算法"},
+              {"href": "03-Software/11-PreTraining/10-MultimodalTraining/section.qmd", "aria-label": "11.10 多模态与新型模型训练"}
+            ]},
+            {"section": "训练系统", "contents": [
+              {"href": "03-Software/11-PreTraining/11-TrainingControl/section.qmd", "aria-label": "11.11 分布式训练控制与执行"},
+              {"href": "03-Software/11-PreTraining/12-TrainingCases/section.qmd", "aria-label": "11.12 大规模预训练实践"}
+            ]}
+          ]},
+          {"section": "第12章 大模型后训练系统", "contents": [
+            {"section": "后训练基础", "contents": [
+              {"href": "03-Software/12-RLSystems/01-RLFlow/section.qmd", "aria-label": "12.1 后训练系统架构"}
+            ]},
+            {"section": "训推协同", "contents": [
+              {"href": "03-Software/12-RLSystems/02-RolloutPlacement/section.qmd", "aria-label": "12.2 训推共置与训推分离"},
+              {"href": "03-Software/12-RLSystems/03-WeightSync/section.qmd", "aria-label": "12.3 训推同步与一致性"}
+            ]},
+            {"section": "强化学习系统", "contents": [
+              {"href": "03-Software/12-RLSystems/04-RolloutServing/section.qmd", "aria-label": "12.4 Rollout 推理加速"},
+              {"href": "03-Software/12-RLSystems/05-AsyncRL/section.qmd", "aria-label": "12.5 同步与异步强化学习"},
+              {"href": "03-Software/12-RLSystems/06-RewardTrajectories/section.qmd", "aria-label": "12.6 奖励计算与轨迹管理"},
+              {"href": "03-Software/12-RLSystems/07-LongTrajectoryTraining/section.qmd", "aria-label": "12.7 RL 训练与长轨迹优化"}
+            ]},
+            {"section": "知识蒸馏与多模态后训练", "contents": [
+              {"href": "03-Software/12-RLSystems/08-DistillationSystems/section.qmd", "aria-label": "12.8 知识蒸馏系统"},
+              {"href": "03-Software/12-RLSystems/09-PhysicalAI/section.qmd", "aria-label": "12.9 多模态与物理 AI 后训练"}
+            ]}
+          ]},
+          {"section": "第13章 大模型推理引擎", "contents": [
+            {"section": "推理基础与架构", "contents": [
+              {"href": "03-Software/13-Inference/01-InferenceFlow/section.qmd", "aria-label": "13.1 大模型推理执行流程"},
+              {"href": "03-Software/13-Inference/02-GPUInference/section.qmd", "aria-label": "13.2 NVIDIA GPU 推理架构"},
+              {"href": "03-Software/13-Inference/03-CIMInference/section.qmd", "aria-label": "13.3 存算 NPU 推理架构"}
+            ]},
+            {"section": "推理调度与存储", "contents": [
+              {"href": "03-Software/13-Inference/04-EngineScheduling/section.qmd", "aria-label": "13.4 推理请求调度"},
+              {"href": "03-Software/13-Inference/05-KVCache/section.qmd", "aria-label": "13.5 KV Cache 管理"}
+            ]},
+            {"section": "推理加速算法", "contents": [
+              {"href": "03-Software/13-Inference/06-AttentionAcceleration/section.qmd", "aria-label": "13.6 Attention 加速"},
+              {"href": "03-Software/13-Inference/07-MoEInference/section.qmd", "aria-label": "13.7 MoE 推理加速"},
+              {"href": "03-Software/13-Inference/08-SpecDec/section.qmd", "aria-label": "13.8 推测 Decode与并行生成"},
+              {"href": "03-Software/13-Inference/09-QuantInference/section.qmd", "aria-label": "13.9 模型转换与推理量化"},
+              {"href": "03-Software/13-Inference/10-LongContext/section.qmd", "aria-label": "13.10 长上下文与混合架构推理"}
+            ]},
+            {"section": "多模态与新型模型推理", "contents": [
+              {"href": "03-Software/13-Inference/11-MultimodalInference/section.qmd", "aria-label": "13.11 多模态大模型推理"},
+              {"href": "03-Software/13-Inference/12-IterativeInference/section.qmd", "aria-label": "13.12 迭代生成与动作推理"}
+            ]},
+            {"section": "并行推理", "contents": [
+              {"href": "03-Software/13-Inference/13-ParallelInference/section.qmd", "aria-label": "13.13 并行推理"}
+            ]}
+          ]},
+          {"section": "第14章 分布式推理与 Agentic Infra", "contents": [
+            {"section": "分布式推理", "contents": [
+              {"href": "03-Software/14-DistributedServing/01-DistributedModel/section.qmd", "aria-label": "14.1 分布式推理架构"},
+              {"href": "03-Software/14-DistributedServing/02-InferenceDisaggregation/section.qmd", "aria-label": "14.2 推理计算解耦"},
+              {"href": "03-Software/14-DistributedServing/03-HeterogeneousScheduling/section.qmd", "aria-label": "14.3 异构推理与调度"}
+            ]},
+            {"section": "个人智能计算", "contents": [
+              {"href": "03-Software/14-DistributedServing/04-CloudPersonalCompute/section.qmd", "aria-label": "14.4 云端与个人计算架构"}
+            ]},
+            {"section": "Agentic Infra", "contents": [
+              {"href": "03-Software/14-DistributedServing/05-AgentExecution/section.qmd", "aria-label": "14.5 Agent 执行架构"},
+              {"href": "03-Software/14-DistributedServing/06-AgentEnvironment/section.qmd", "aria-label": "14.6 Agent 计算环境"},
+              {"href": "03-Software/14-DistributedServing/07-DistributedAgents/section.qmd", "aria-label": "14.7 Agent 分布式计算"},
+              {"href": "03-Software/14-DistributedServing/08-AgenticRLSystems/section.qmd", "aria-label": "14.8 Agentic RL 系统"}
+            ]}
+          ]}
+        ]}
+      ]
 
 format:
   html:

@@ -133,7 +133,7 @@
 
 图 1.11-1：从大模型基础架构到具身智能的技术全景。箭头表示技术联系与融合方向，而不是必然的架构替代关系。
 
-![从大模型基础架构到具身智能的技术全景。箭头表示技术联系与融合方向，而不是必然的架构替代关系。](images/ScreenShot_2026-12-05_191438_405@2x.png)
+![从大模型基础架构到具身智能的技术全景。箭头表示技术联系与融合方向，而不是必然的架构替代关系。](images/world-convergence.png)
 
 与前面相对成熟的 Transformer、Attention、MoE 等技术不同，世界模型与具身智能目前仍然处于多种技术范式并行探索的阶段。
 
@@ -201,7 +201,7 @@ Dr. Fei-Fei Li+2
 
 图 1.11-2：基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。
 
-![基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。](images/ScreenShot_2026-12-05_191623_453@2x.png)
+![基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。](images/world-interfaces.png)
 
 在介绍完不同观点后，给出本书自己的教学定义。
 
@@ -215,7 +215,7 @@ Dr. Fei-Fei Li+2
 
 图 1.11-3：贯穿全文的机器人抓取任务与具身智能闭环。
 
-![贯穿全文的机器人抓取任务与具身智能闭环。](images/ScreenShot_2026-12-05_191635_916@2x.png)
+![贯穿全文的机器人抓取任务与具身智能闭环。](images/world-loop.png)
 
 由此建立两条最基本的数学关系：
 
@@ -277,7 +277,7 @@ RSSM 与潜空间规划
 
 分别对应状态编码、动力学预测与观测重建。其中观测 Decode器是可选模块，并非所有世界模型都需要。
 
-**配图待补**　图 1.11-4：RSSM 与动作条件潜空间预测的简化概念架构。
+![RSSM 与动作条件潜空间预测的简化概念架构](images/world-rssm.png)
 
 需要重点讲解 RSSM 中的确定性状态与随机潜变量：
 
@@ -341,7 +341,7 @@ RSSM 与潜空间规划
 
 图 1.11-5：现代世界模型的三种代表性研究方向。三者可以相互组合，并非互斥类别。
 
-![现代世界模型的三种代表性研究方向。三者可以相互组合，并非互斥类别。](images/ScreenShot_2026-12-05_191739_175@2x.png)
+![现代世界模型的三种代表性研究方向。三者可以相互组合，并非互斥类别。](images/world-representations.png)
 
 #### **生成式世界模型**
 
@@ -470,7 +470,7 @@ ai.meta.com
 
 图 1.11-6：四种具有代表性的 VLA 动作生成机制。示意图省略各模型具体网络结构。
 
-![四种具有代表性的 VLA 动作生成机制。示意图省略各模型具体网络结构。](images/ScreenShot_2026-12-05_191938_642@2x.png)
+![四种具有代表性的 VLA 动作生成机制。示意图省略各模型具体网络结构。](images/world-action-heads.png)
 
 这里需要修正原来大纲中的一个分类问题：**Action Chunking 不是独立的生成算法，而是动作序列的时间组织方式。**
 
@@ -535,7 +535,7 @@ Blog
 
 图 1.11-7：π₀ 类 VLA 的简化概念架构。具体层结构、注意力掩码与缓存实现需依据原始论文绘制。
 
-![π₀ 类 VLA 的简化概念架构。具体层结构、注意力掩码与缓存实现需依据原始论文绘制。](images/ScreenShot_2026-12-05_192010_927@2x.png)
+![π₀ 类 VLA 的简化概念架构。具体层结构、注意力掩码与缓存实现需依据原始论文绘制。](images/world-expert.png)
 
 这一部分重点解释：
 
@@ -573,7 +573,7 @@ Blog
 
 图 1.11-8：VLA、World Model 与 WAM 的建模目标对比。
 
-![VLA、World Model 与 WAM 的建模目标对比。](images/ScreenShot_2026-12-05_192026_940@2x.png)
+![VLA、World Model 与 WAM 的建模目标对比。](images/world-objectives.png)
 
 VLA 主要建模动作分布：
 
@@ -605,7 +605,7 @@ WAM 则可以抽象为联合建模：
 
 图 1.11-9：从世界模型与策略模型协同，到世界动作联合建模的三类机制。
 
-![从世界模型与策略模型协同，到世界动作联合建模的三类机制。](images/ScreenShot_2026-12-05_192049_788@2x.png)
+![从世界模型与策略模型协同，到世界动作联合建模的三类机制。](images/world-fusion.png)
 
 这三个机制应该成为 WAM 部分的核心知识，而不是仅仅介绍某一个新模型。
 
@@ -644,7 +644,7 @@ NVIDIA 是目前非常适合作为综合技术案例的厂商，因为其布局�
 
 图 1.11-10：NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一Backbone或必须遵循图中的训练顺序。
 
-![NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一Backbone或必须遵循图中的训练顺序。](images/ScreenShot_2026-12-05_192130_052@2x.png)
+![NVIDIA 具身智能相关模型与基础设施的概念性关系图，不代表所有模型共享同一Backbone或必须遵循图中的训练顺序。](images/world-nvidia.png)
 
 这部分内容能够很好地说明你之前提到的判断：NVIDIA 正在探索多个不同层次的技术问题，而不是只有一种具身智能模型。
 
@@ -681,7 +681,7 @@ GitHub
 
 图 1.11-11：不同预训练基础上的机器人模型路线及可能的融合方向，虚线表示研究探索而非确定结果。
 
-![不同预训练基础上的机器人模型路线及可能的融合方向，虚线表示研究探索而非确定结果。](images/ScreenShot_2026-12-05_192150_548@2x.png)
+![不同预训练基础上的机器人模型路线及可能的融合方向，虚线表示研究探索而非确定结果。](images/world-pretraining.png)
 
 这一节最后应该讨论四个尚未解决的技术问题：
 
@@ -724,7 +724,7 @@ GitHub
 
 图 1.11-12：多源数据、具身基础模型学习与真实环境反馈。属于概念性流程，并非所有模型必须采用相同训练阶段。
 
-![多源数据、具身基础模型学习与真实环境反馈。属于概念性流程，并非所有模型必须采用相同训练阶段。](images/ScreenShot_2026-12-05_192218_193@2x.png)
+![多源数据、具身基础模型学习与真实环境反馈。属于概念性流程，并非所有模型必须采用相同训练阶段。](images/world-data.png)
 
 建议重点补充：
 
@@ -756,7 +756,7 @@ GitHub
 
 图 1.11-13：同步与异步动作分块执行时序。
 
-![同步与异步动作分块执行时序。](images/ScreenShot_2026-12-05_192233_243@2x.png)
+![同步与异步动作分块执行时序。](images/world-threads.png)
 
 Physical Intelligence 提出的 Real-Time Action Chunking（RTC）进一步通过动作序列补全等机制，使生成下一动作块的过程能够与当前动作执行重叠，并关注相邻动作块之间的连续性。
 
@@ -777,7 +777,7 @@ Physical Intelligence
 
 图 1.11-14：具身智能多时间尺度计算架构，一种可能的分层设计，而非所有具身模型的固定结构。
 
-![具身智能多时间尺度计算架构，一种可能的分层设计，而非所有具身模型的固定结构。](images/ScreenShot_2026-12-05_192244_581@2x.png)
+![具身智能多时间尺度计算架构，一种可能的分层设计，而非所有具身模型的固定结构。](images/world-timescales.png)
 
 这一架构能够自然承接后面的大模型推理引擎、异构计算、端边云协同等内容。
 
@@ -830,7 +830,7 @@ Physical Intelligence
 
 图 1.11-15：贯穿全文的机械臂抓取任务。
 
-![贯穿全文的机械臂抓取任务。](images/ScreenShot_2026-12-05_192301_638@2x.png)
+![贯穿全文的机械臂抓取任务。](images/world-cup.png)
 
 | 正文小节 | 贯穿案例的推进             |
 | ---- | ------------------- |
@@ -1151,22 +1151,22 @@ Flow Matching 函数求值次数
 
 ## 正文配图来源
 
-本节 14 张作者参考截图均保留在原路径，并按原图中的节点、分组和相对版式重绘。以下文件名对应同名 draw.io 源稿及 PNG 导出。RSSM 结合 DreamerV3 论文图 1 和正文公式讲解。
+本节 14 张作者参考截图已按原图中的节点、分组和相对版式重绘。以下文件名对应同名 draw.io 源稿及 PNG 导出。RSSM 结合 DreamerV3 论文图 1 和正文公式讲解。
 
 | 截图时间 | 正文图文件名 |
 | --- | --- |
-| 19:14:38 | `world-roadmap` |
-| 19:16:23 | `world-functions` |
+| 19:14:38 | world-convergence · 扩展图 world-roadmap |
+| 19:16:23 | world-interfaces · 扩展图 world-functions |
 | 19:16:35 | `world-loop` |
 | 19:17:39 | `world-representations` |
 | 19:19:38 | `world-action-heads` |
-| 19:20:10 | `world-pi` |
+| 19:20:10 | world-expert · 扩展图 world-pi |
 | 19:20:26 | `world-objectives` |
 | 19:20:49 | `world-fusion` |
 | 19:21:30 | `world-nvidia` |
 | 19:21:50 | `world-pretraining` |
 | 19:22:18 | `world-data` |
-| 19:22:33 | `world-timing` |
+| 19:22:33 | world-threads · 扩展图 world-timing |
 | 19:22:44 | `world-timescales` |
 | 19:23:01 | `world-cup` |
 
@@ -1175,25 +1175,25 @@ Flow Matching 函数求值次数
 | `vjepa2-figure1.png` | Assran 等，[V-JEPA 2，图 1](https://arxiv.org/html/2506.09985v1#S1.F1) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
 | `dreamzero-figure4-reference.jpg` | Ye 等，[World Action Models are Zero-shot Policies，图 4](https://arxiv.org/html/2602.15922v1#S2.F4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图内的两个面板及原图注 |
 | `cosmos3-figure1-reference.jpg` | NVIDIA，[Cosmos 3: Omnimodal World Models for Physical AI，图 1](https://arxiv.org/html/2606.02800v4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图及原图注 |
-| `rtc-figure3.svg` | Black、Galliker 与 Levine，[Real-Time Execution of Action Chunking Flow Policies，图 3](https://arxiv.org/html/2506.07339v2#S2.F3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
-| `world-sweep.svg` | `images/world-lab.js` | 从交互仿真共用的函数生成，教学假设 |
+| `rtc-figure3.png` | Black、Galliker 与 Levine，[Real-Time Execution of Action Chunking Flow Policies，图 3](https://arxiv.org/html/2506.07339v2#S2.F3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
+| `world-lab.html` | `images/world-lab.js` | 从交互仿真共用的函数生成，教学假设 |
 
 Reference 正文链接中的图片已保存到本地学习资料目录，公开书页使用上表的论文图片和重绘图。第三方站点图标仅用于辨认来源。
 
 ## 第二轮正文架构、实景与评测图源
 
-原有参考截图和规划仍按上文索引追溯。本轮保留 V-JEPA 2、DreamZero、Cosmos 3、RTC 的论文原图，其中 V-JEPA 2 换为完整解码的同版原图。后续补充 V-JEPA 2 原论文图 2 的两个面板与 DreamZero 图 4 的高清直接导出。在用 draw.io 图改用直线或直角连线，导出同名 SVG。图文并列的原图使用许可在下表与原论文处可核查。
+重绘图与规划按上文时间索引追溯。本轮保留 V-JEPA 2、DreamZero、Cosmos 3、RTC 的论文原图，其中 V-JEPA 2 换为完整解码的同版原图。后续补充 V-JEPA 2 原论文图 2 的两个面板与 DreamZero 图 4 的高清直接导出。在用 draw.io 图改用直线或直角连线，导出同名 PNG。图文并列的原图使用许可在下表与原论文处可核查。
 
 | 正文锚点、素材 | 技术定位与直接出处 | 处理方式 |
 | --- | --- | --- |
 | \`fig-dreamerv3\` · \`dreamerv3-figure1.png\` | Hafner 等，[Nature 论文图 1](https://www.nature.com/articles/s41586-025-08744-2#Fig1)，对照世界模型与 Actor–Critic 两条训练路径 | CC BY 4.0，原图 |
 | \`fig-openvla-architecture\` · \`openvla-figure2.png\` | Kim 等，[OpenVLA v3 图 2](https://arxiv.org/html/2406.09246v3#S3.F2) | CC BY 4.0，原图 |
-| \`fig-world-pi\` · \`world-pi.svg\` | Black 等，[π₀ v4 图 1、§IV、附录 A-B 与 A-D](https://arxiv.org/html/2410.24164v4)；[OpenPI JAX 实现](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py) | 独立绘制网络与块掩码，沿论文的噪声时间方向；源码采用反向时间变量 |
+| \`fig-world-pi\` · \`world-pi.png\` | Black 等，[π₀ v4 图 1、§IV、附录 A-B 与 A-D](https://arxiv.org/html/2410.24164v4)；[OpenPI JAX 实现](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py) | 独立绘制网络与块掩码，沿论文的噪声时间方向；源码采用反向时间变量 |
 | \`fig-pi-aloha\` · \`pi05-aloha-figure5.jpg\` | Kim 等，[Cosmos Policy 图 5](https://arxiv.org/html/2601.16163v1#S5.F5)，π₀.₅ 与 OpenVLA-OFT+ 真机失误 | CC BY 4.0，原图 |
 | \`fig-gr00t-n1\`、\`fig-gr00t-gr1\` · \`gr00t-n1-figure3.png\`、\`gr00t-n1-gr1-figure8.png\` | NVIDIA，[GR00T N1 v2 图 3](https://arxiv.org/html/2503.14734v2#S2.F3)、[图 8](https://arxiv.org/html/2503.14734v2#S4.F8) | CC BY 4.0，原图 |
 | \`fig-cosmos-policy\`、\`fig-cosmos-forecast\` · \`cosmos-policy-figure8.jpg\`、\`cosmos-policy-figure6.jpg\` | Kim 等，[Cosmos Policy v1 图 8](https://arxiv.org/html/2601.16163v1#A1.F8)、[图 6](https://arxiv.org/html/2601.16163v1#S5.F6)，latent 注入、规划检查点预测 | CC BY 4.0，原图 |
 | \`fig-jepa-wam\` · \`jepa-wam-figure3.png\` | Lin 等，[JEPA-WAM 图 3、§3.1–3.3](https://arxiv.org/html/2608.09381v1#S2.F3) | CC BY 4.0，原图 |
-| \`fig-world-libero\` · \`world-libero.svg\` | Kim 等，[Cosmos Policy 表 1](https://arxiv.org/html/2601.16163v1#S5.T2.fig1)，只纳入报告了四套件平均值的行 | 根据原始数据独立绘制，保留百分比及零起点 |
+| \`fig-world-libero\` · \`world-libero.png\` | Kim 等，[Cosmos Policy 表 1](https://arxiv.org/html/2601.16163v1#S5.T2.fig1)，只纳入报告了四套件平均值的行 | 根据原始数据独立绘制，保留百分比及零起点 |
 | \`fig-droid-platform\` · \`droid-robot-platform.png\` | Khazatsky 等，[DROID v2 标准机器人采集平台](https://arxiv.org/html/2403.12945v2#S3.F0) | CC BY 4.0，原图 |
 
 Genie 3、Marble、OpenVLA、ACT、Diffusion Policy、Cosmos Policy 和 GR00T 2 的公开演示嵌在对应小节。视频由发布方提供，播放器旁附原页面。原有 NVIDIA 产品关系图与预训练总览图继续留作参考图源，正文改用分模型架构和部署案例讲解。
@@ -1201,8 +1201,15 @@ Genie 3、Marble、OpenVLA、ACT、Diffusion Policy、Cosmos Policy 和 GR00T 2 
 
 ## 原论文增补及项目演示
 
-- **V-JEPA 2 图 2**：[Assran 等，arXiv v1](https://arxiv.org/html/2506.09985v1#S1.F2)。保留左右原始分图，排成 Quarto 双栏，CC BY 4.0。
+- **V-JEPA 2 图 2**：[Assran 等，arXiv v1](https://arxiv.org/html/2506.09985v1#S1.F2)。保留左右原始分图，在 vjepa-training.drawio 合成并导出 PNG，CC BY 4.0。
 - **DreamZero 图 4**：[Ye 等，arXiv v1](https://arxiv.org/html/2602.15922v1#S2.F4)。正文改用论文页面的完整高清原图，CC BY 4.0。上一轮 Reference 截图仍可作为来源对照。
 - **保留原文入口的架构**：[Genie 图 2–4](https://arxiv.org/html/2402.15391v1#S1.F2)、[ACT 图 10](https://arxiv.org/html/2304.13705v1#A0.F10)、[Diffusion Policy 图 2](https://arxiv.org/html/2303.04137v5#S1.F2) 与 [GR00T 2 白皮书图 1](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=4)。对应正文沿原图路径介绍模块。
 - **演示出处**：[Google DeepMind Genie 3](https://www.youtube.com/watch?v=PDKhUknuQDg)、[World Labs Marble](https://www.youtube.com/watch?v=UslQB4LUueI)、[OpenVLA](https://openvla.github.io/)、[ACT / ALOHA](https://tonyzhaozh.github.io/aloha/)、[Diffusion Policy](https://diffusion-policy.cs.columbia.edu/)、[Cosmos Policy](https://research.nvidia.com/labs/cosmos-lab/cosmos-policy/)、[GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/#whole-body)。
-- **Cosmos 3 图 5**：[NVIDIA，Cosmos 3 技术报告](https://arxiv.org/html/2606.02800v4#S2.F5)。保留架构和注意力掩码的矢量原图，CC BY 4.0。
+- **Cosmos 3 图 5**：[NVIDIA，Cosmos 3 技术报告](https://arxiv.org/html/2606.02800v4#S2.F5)。保留架构和注意力掩码的原图的 PNG 导出，CC BY 4.0。
+
+交互计算复算（在本节目录运行）
+
+~~~bash
+node images/structure.js
+node images/world-lab.js --verify
+~~~

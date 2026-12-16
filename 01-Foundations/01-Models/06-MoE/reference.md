@@ -4,7 +4,7 @@
 
 ## 目录大纲
 
-**大纲范围**　专家架构包括 Shared Expert、Routed Expert、Fine-grained Expert 和 LatentMoE。路由部分覆盖 Top-k、Hash Routing 和 Auxiliary-Loss-Free。用总参数、每 token 激活参数及专家负载分布解释稀疏激活的收益与代价。以仓库最新版 [大纲](../../../outline.md) 和锁定的 [贯穿模型规范](../../../model-spec.md) 为依据。
+**大纲范围**　专家架构包括 Shared Expert、Routed Expert、Fine-grained Expert 和 LatentMoE。路由部分覆盖 Top-k、Hash Routing 和 Auxiliary-Loss-Free。用总参数、每 token 激活参数及专家负载分布解释稀疏激活的收益与代价。以已确认的章节范围和锁定的 [贯穿模型规范](../../../model-spec.md) 为依据。
 
 **贯穿模型写作切入点**　用 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE 对照 FFN、路由、激活参数、专家权重访问和通信负载。
 
@@ -114,7 +114,6 @@
 
 - **原始论文** [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](<https://arxiv.org/html/2405.04434>) — · DeepSeek-V3 Technical Report。
 
-- **内部资料** [大纲](../../../outline.md) — 和锁定的 贯穿模型规范 为依据。
 
 - **内部资料** [LLMSys 参考模型与计算规范](../../../model-spec.md) — 对应原文「MoE 稀疏激活的计算负载」中的相关机制或论述。
 

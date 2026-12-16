@@ -178,7 +178,7 @@ Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage
 
 预训练得到可继续使用的模型。要让数学助手更常给出可检查的解答，监督微调可以提供题目与示范解答，偏好优化可以对照候选质量，强化学习则从当前策略采样、根据反馈更新权重。这几种方式共享一个特点：今天付出的训练成本会改变之后多个请求使用的策略。单次请求在权重固定时生成更多答案，属于另一笔预算。
 
-@fig-rl-loop 展开了 RL 的计算闭环。训练端给定 prompt，rollout 端生成候选，环境或验证器返回结果和奖励，训练端据此更新策略。实际运行中，长输出可能拖慢整批采样，奖励进程可能在等工具，训练进程可能在等轨迹。生成和训练分开后可以重叠一部分工作，也可能用上较旧的权重，因此轨迹要记录策略版本、生成配置与奖励。GRPO 等更新算法见 [大模型强化学习与训练稳定性](../../01-Foundations/02-PostTraining/05-RLFoundations/section.qmd#updates)。
+@fig-rl-loop 展开了 RL 的计算闭环。训练端给定 prompt，rollout 端生成候选，环境或验证器返回结果和奖励，训练端据此更新策略。实际运行中，长输出可能拖慢整批采样，奖励进程可能在等工具，训练进程可能在等轨迹。生成和训练分开后可以重叠一部分工作，也可能用上较旧的权重，因此轨迹要记录策略版本、生成配置与奖励。GRPO 等更新算法见 [大模型 RL 算法](../../01-Foundations/02-PostTraining/08-LLMRL/section.qmd)。
 
 ![后训练中的 rollout、环境、验证与策略更新](images/rl-loop.png){#fig-rl-loop width="100%"}
 
@@ -267,7 +267,7 @@ $$
 
 ### 生成式 Verifier 与 Diffusion 推理扩展
 
-验证器本身也可以从增加计算中获益。DeepSeek-GRM [[20]](#ref-20) 为同一个输入采样多组评价原则和评语，再投票或用 Meta RM 筛选。@fig-grm-performance 横轴是采样的评分结果数 $k$，纵轴是基准分数。Pointwise GRM 从 1 次增加到 32 次时，投票和 Meta RM 聚合分别改善约 3 分和 5 分。在这类配置中，系统要给评语生成与 Meta RM 的评分分别计费。SPCT 用于训练这种 Verifier，RFT、规则强化学习与奖励建模细节见 [2.4《奖励建模与偏好优化》](../../01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd)。
+验证器本身也可以从增加计算中获益。DeepSeek-GRM [[20]](#ref-20) 为同一个输入采样多组评价原则和评语，再投票或用 Meta RM 筛选。@fig-grm-performance 横轴是采样的评分结果数 $k$，纵轴是基准分数。Pointwise GRM 从 1 次增加到 32 次时，投票和 Meta RM 聚合分别改善约 3 分和 5 分。在这类配置中，系统要给评语生成与 Meta RM 的评分分别计费。SPCT 用于训练这种 Verifier，RFT、规则强化学习与奖励建模细节见 [2.6《奖励建模与偏好优化》](../../01-Foundations/02-PostTraining/06-PreferenceOpt/section.qmd)。
 
 ![DeepSeek-GRM。评分样本数量与投票、Meta RM 聚合的收益](images/paper-deepseek-grm-sampling.png){#fig-grm-performance}
 

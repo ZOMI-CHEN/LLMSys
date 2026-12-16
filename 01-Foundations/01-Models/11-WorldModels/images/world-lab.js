@@ -31,6 +31,8 @@ function evaluate(input) {
   return {
     policyMs, budgetMs, periodMs, executed,
     marginMs: budgetMs - policyMs,
+    spareSlots: horizon - 2 * executed,
+    maxHz: 1000 * executed / policyMs,
     coverSeconds: horizon / controlHz,
     passedSteps: Math.ceil(policyMs / periodMs),
     transitions: candidates * worldHorizon,
@@ -109,7 +111,7 @@ function chartSpecs(input) {
   const bounds = margins.flatMap(curve => curve.values.map(point => point[1]));
   const lower = Math.min(-100, Math.floor(Math.min(...bounds) / 100) * 100);
   const upper = Math.max(100, Math.ceil(Math.max(...bounds) / 100) * 100);
-  const yStep = upper - lower > 800 ? 400 : 100;
+  const yStep = Math.ceil((upper - lower) / 600) * 100;
   const candidates = [1, 4, 8, 16, 32];
   const worldHorizons = [...new Set([Math.max(1, Math.floor(values.worldHorizon / 2)), values.worldHorizon, values.worldHorizon * 2])];
   const fast = Math.max(1, Math.floor(result.executed / 2));
@@ -121,11 +123,11 @@ function chartSpecs(input) {
     curves: margins
   }, {
     title: "显式轨迹搜索", yLabel: "状态转移次数", xLabel: "候选轨迹数",
-    domainX: [0, 32], domainY: [0, Math.max(...worldHorizons) * 32], ticksX: candidates,
+    domainX: [1, 32], domainY: [0, Math.max(...worldHorizons) * 32], ticksX: candidates,
     ticksY: [0, 8, 16, 24, 32].map(k => k * Math.max(...worldHorizons)),
     curves: worldHorizons.map(worldHorizon => ({
       name: "H = " + worldHorizon,
-      values: candidates.map(count => [count, evaluate({...values, candidates: count, worldHorizon}).transitions])
+      values: sample(1,32).map(count => [count, evaluate({...values, candidates: count, worldHorizon}).transitions])
     }))
   }, {
     title: "目标移动后的跟踪", yLabel: "绝对位置误差", xLabel: "控制步",
@@ -194,11 +196,15 @@ function mount() {
       ["供给预算", result.budgetMs.toFixed(1) + " ms"],
       ["理想余量", result.marginMs.toFixed(1) + " ms"],
       ["生成期间经过", result.passedSteps + " 步"],
+      ["零余量频率", result.maxHz.toFixed(2) + " Hz"],
+      ["换块后再执行 K 步的余量", result.spareSlots + " 步"],
       ["候选状态转移", result.transitions + " 次"],
       ["块内查询配对", result.pairRatio.toFixed(2) + " ×"]
     ];
     periodOutput.innerHTML = metrics.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join("");
-    document.querySelector("#deadline").textContent = result.marginMs < 0 ? "给定预算内无法供给新块。" : "给定预算内可以供给新块。";
+    document.querySelector("#deadline").textContent =
+      (result.marginMs < 0 ? "推理超过换块期限。" : "推理可按时完成。") +
+      (result.spareSlots < 0 ? "按请求时刻对齐，换块后剩余动作不足 K 步。" : "按请求时刻对齐，准时换块可覆盖下一段。");
     specs = chartSpecs(input);
     charts.innerHTML = specs.map(spec => svg([spec], 480, 237)).join("");
     updateInspect();
@@ -213,7 +219,7 @@ function mount() {
   frequency.value = defaults.controlHz;
   update();
   new ResizeObserver(() => {
-    if (window.parent !== window) window.parent.postMessage({type: "world-lab-height", height: document.body.scrollHeight}, "*");
+    if (window.parent !== window) window.parent.postMessage({type: "world-lab-height", height: document.body.offsetHeight}, "*");
   }).observe(document.body);
 }
 
@@ -222,8 +228,8 @@ if (typeof module !== "undefined") {
   module.exports = {evaluate, tracking};
   if (require.main === module && process.argv.includes("--verify")) {
     const assert = require("node:assert/strict");
-    const fs = require("node:fs");
-    const path = require("node:path");
+
+
     const normal = evaluate({});
     assert.deepEqual([normal.policyMs, normal.periodMs, normal.budgetMs, normal.marginMs, normal.passedSteps, normal.transitions], [160, 20, 200, 40, 8, 256]);
     assert.equal(evaluate({controlHz: 100}).marginMs, -60);
@@ -237,7 +243,9 @@ if (typeof module !== "undefined") {
     assert.equal(tracking(5)[24][1], tracking(10)[24][1]);
     assert.ok(tracking(5)[26][1] < tracking(10)[26][1]);
     assert.ok(tracking(10).at(-1)[1] < 1e-12);
-    fs.writeFileSync(path.join(__dirname, "world-sweep.svg"), svg(chartSpecs({}), 410, 244) + "\n");
+    assert.equal(evaluate({horizon: 16}).spareSlots, -4);
+    assert.equal(evaluate({horizon: 20}).spareSlots, 0);
+    assert.equal(normal.maxHz, 62.5);
     process.stdout.write(JSON.stringify(normal, null, 2) + "\n");
   }
 }

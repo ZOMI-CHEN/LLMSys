@@ -8,7 +8,7 @@
 
 **贯穿模型写作切入点**　图像、视频和音频采用独立的教学扩展，语言对照沿用书内工作负载，按压缩率、Token 数、去噪轮次和可见注意力对数核算成本。
 
-**阶段**　REFERENCE（Gate 2），待作者确认。Gate 1 的七节结构与技术方向已获作者确认。依据作者修订的大纲、[全书大纲](../../../outline.md) 与 [LLMSys 模型规范 V1.2](../../../model-spec.md)。
+**阶段**　REFERENCE（Gate 2），待作者确认。Gate 1 的七节结构与技术方向已获作者确认。依据作者确认的章节规划与 [LLMSys 模型规范 V1.2](../../../model-spec.md)。
 
 **核心命题**　从噪声或不完整表示出发，模型如何通过多步状态变换生成有空间、时间或语言结构的内容？沿四个维度比较各架构：状态表示、训练预测目标、采样更新规则，以及每次更新可见的上下文。由此把生成行为落到 Token 网格、模型调用次数、Attention 计算和可跨轮复用的状态。
 
@@ -180,7 +180,6 @@
 
 - **开源源码** [PyTorch CUDA memory.py](<https://raw.githubusercontent.com/pytorch/pytorch/v2.8.0/torch/cuda/memory.py#L526>) — 定位 max_memory_allocated、max_memory_reserved、reset_peak_memory_stats，区别 Tensor 已分配峰值、缓存分配器保留峰值与阶段采样窗口。设备外的内存峰值、磁盘容量和 I/O 按部署与保留策略另计。
 
-- **内部资料** [全书大纲](../../../outline.md) — 与 LLMSys 模型规范 V1.2。
 
 - **内部资料** [LLMSys 模型规范 V1.2](../../../model-spec.md) — 对应原文「目录大纲」中的相关机制或论述。
 

@@ -8,7 +8,7 @@
 
 代码助手配方串联结构化输出、候选偏好、单元测试和仓库修复。YAML 参数与检查点选择表为配套教学假设。R1 的第二轮 SFT 与小模型蒸馏均使用约 80 万条混合样本，见[技术报告](https://arxiv.org/html/2501.12948v1)拒绝采样与蒸馏两节。
 
-正文采用[四种训练记录对照](images/feedback-signals.png)统一分类，原有两幅分解图和经典 RLHF 简图保留下来供分步讲解。算法推导与队列调度按新目录分到 2.9 和 12.1。
+正文采用[四种训练记录对照](images/feedback-signals.png)统一分类，原有两幅分解图和经典 RLHF 简图保留下来供分步讲解。算法推导与队列调度按新目录分到 2.4 和 12.1。
 
 ## 目录大纲
 
@@ -380,12 +380,12 @@ Rollout 数量
 
 | 问题                      | 基本含义                | 后续章节     |
 | ----------------------- | ------------------- | -------- |
-| Reward Hacking          | 模型优化了奖励指标，但没有真正完成目标 | 2.4、2.7  |
-| Entropy Collapse        | 策略过早集中，探索能力下降       | 2.7      |
-| Reward Sparsity         | 大量生成样本无法提供有效区分信号    | 2.6、2.7  |
-| Length Bias             | 优化过程对输出长度产生非预期偏好    | 2.6、2.7  |
-| Distribution Shift      | 训练数据与模型实际访问状态不一致    | 2.6、2.9 |
-| Catastrophic Forgetting | 学习新能力时原有能力退化        | 2.10     |
+| Reward Hacking          | 模型优化了奖励指标，但没有真正完成目标 | 2.6、2.9  |
+| Entropy Collapse        | 策略过早集中，探索能力下降       | 2.9      |
+| Reward Sparsity         | 大量生成样本无法提供有效区分信号    | 2.8、2.9  |
+| Length Bias             | 优化过程对输出长度产生非预期偏好    | 2.8、2.9  |
+| Distribution Shift      | 训练数据与模型实际访问状态不一致    | 2.8、2.4 |
+| Catastrophic Forgetting | 学习新能力时原有能力退化        | 2.5     |
 
 这里最好引入真实论文中的 Reward、Accuracy、Entropy 等训练曲线，让读者直观看到为什么 RL 训练不同于普通监督学习。
 
@@ -447,7 +447,7 @@ Rollout 数量
 
 由此引出知识蒸馏、多教师学习、持续学习和自我改进。
 
-这部分点到为止，具体算法交给 2.9 和 2.10。
+这部分点到为止，具体算法交给 2.4 和 2.5。
 
 ## LLMSys 仿真与后训练 Rollout 计算规模
 
@@ -501,13 +501,13 @@ Rollout 生成 Token 数
 | -------------- | ----------------------------- |
 | 2.2 SFT        | 训练 Token、监督位置、前向与反向           |
 | 2.3 PEFT       | 可训练参数、梯度、优化器状态                |
-| 2.4 偏好优化       | Policy、Reference、Reward Model |
-| 2.5 强化学习基础 | Rollout、Actor、Critic、计算开销     |
-| 2.6 RL 算法与 RLVR       | 探索预算、正确样本比例                   |
-| 2.7 RL 稳定性     | 样本效率、有效学习信号                   |
-| 2.8 Agentic RL | 长轨迹、环境调用、动态负载                 |
-| 2.9 蒸馏        | Teacher、Student、Logits 传输与计算  |
-| 2.10 持续学习      | 新旧数据比例与能力保持                   |
+| 2.6 偏好优化       | Policy、Reference、Reward Model |
+| 2.7 强化学习基础 | Rollout、Actor、Critic、计算开销     |
+| 2.8 RL 算法与 RLVR       | 探索预算、正确样本比例                   |
+| 2.9 RL 稳定性     | 样本效率、有效学习信号                   |
+| 2.10 Agentic RL | 长轨迹、环境调用、动态负载                 |
+| 2.4 蒸馏        | Teacher、Student、Logits 传输与计算  |
+| 2.5 持续学习      | 新旧数据比例与能力保持                   |
 
 这样才能做到每一节的系统分析服务于其算法主题，而不是为了保持模板统一，强行在每一节增加仿真。
 
@@ -551,7 +551,7 @@ Rollout 生成 Token 数
 
 - **原始论文** [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](<https://arxiv.org/html/2305.18290#S4>) — §4 比较成对偏好信号、参考策略对数比与奖励建模的不同角色。
 
-- **原始论文** [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Large Language Models](<https://arxiv.org/html/2402.03300#S4.SS1>) — §4.1 以 GRPO 对照在线 Rollout、奖励与相对优势，衔接第 2.5–2.6 节。
+- **原始论文** [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Large Language Models](<https://arxiv.org/html/2402.03300#S4.SS1>) — §4.1 以 GRPO 对照在线 Rollout、奖励与相对优势，衔接第 2.7–2.8 节。
 
 - **原始论文** [Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback](<https://arxiv.org/abs/2204.05862>) — 对照 helpfulness、harmlessness 的偏好数据和迭代在线反馈。
 
@@ -586,4 +586,4 @@ Rollout 生成 Token 数
 - [Diffusion-DPO 图 3](https://arxiv.org/html/2311.12908v1#S4.F3) 采用 dpo_comparison.png，比较人评与成对生成结果。
 - [VideoDPO v1 图 4](https://arxiv.org/html/2412.14167v1#S5.F4) 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。选取消防栓提示的 VideoCrafter2 和 VideoDPO 第 0、8、15 帧，原帧内嵌在[可编辑组图](images/videodpo.drawio)中，重排并标记帧号。
 - InstructGPT、Agent Lightning、Diffusion-DPO 与 MiMo 对应 arXiv 版本标注的是 arXiv 分发许可，未确认另有开放转载授权。正文保留图号、署名与出处，相关第三方图不随仓库许可再授权，公开再版前需复核使用权限。
-- [生成预算与混合奖励组](images/post-training-lab.html#rollout) 在本节 images 目录用 `node post-training-lab.mjs` 复算。[硬目标和软目标](../09-Distillation/images/prefix-target.html) 与[流水线背压](../../../03-Software/12-RLSystems/01-RLFlow/images/policy-queues.html) 已分别移到 2.9 和 12.1。两节的 images 目录分别运行 `node prefix-target.mjs` 和 `node policy-queues.mjs`。
+- [生成预算与混合奖励组](images/post-training-lab.html#rollout) 在本节 images 目录用 `node post-training-lab.mjs` 复算。[硬目标和软目标](../04-Distillation/images/prefix-target.html) 与[流水线背压](../../../03-Software/12-RLSystems/01-RLFlow/images/policy-queues.html) 已分别移到 2.9 和 12.1。两节的 images 目录分别运行 `node prefix-target.mjs` 和 `node policy-queues.mjs`。

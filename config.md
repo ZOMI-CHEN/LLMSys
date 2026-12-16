@@ -56,10 +56,10 @@ python3 scripts/book.py render 03-Software/13-Inference/02-GPUInference/section.
 
 - 页面优先读取 `main.md`，没有正文文件时读取 `reference.md`。`(DONE)` 用于标记完成状态。README 的课程目录和状态在构建准备时自动同步。两种情况共用同一条 `section.html` 地址。
 - 每个小节内，正文的 `##`、`###` 和 `####` 独立编号，例如 `1`、`1.1`、`1.1.1`。右侧目录使用相同编号，首页标题不编号。若个别标题需要跳过编号，可在标题末尾加 `{.unnumbered}`。
-- 正文使用 Markdown 文本。页面标题和编号来自 `references.md` 的索引，正文可以直接从段落或 `##` 开始。可选的开篇一级标题会被页面标题替代，即使前面有版权注释。构建脚本会把节内 Markdown 的版权注释放到首行，并规范已有的作者署名块。全书元数据写在 `_quarto.yml`。
+- 正文使用 Markdown 文本。页面标题和编号来自 `_quarto.yml` 侧栏清单中各节的 `aria-label`，正文可以直接从段落或 `##` 开始。可选的开篇一级标题会被页面标题替代，即使前面有版权注释。构建脚本会把节内 Markdown 的版权注释放到首行，并规范已有的作者署名块。全书元数据写在 `_quarto.yml`。
 - 将课件 `.ppt`、`.pptx` 放到节根目录。右栏显示完整文件名，文末自动生成 **Materials** 下载表。**Date** 取自 PPTX 文档属性中的最后修改日期，缺失时显示 `—`。用 `01-`、`02-` 前缀调整顺序。要手工编辑文末表格或填写已确认的发布日期，在节目录创建 `downloads.md`，按 Title、Type、Date、Materials 四列填写。
 - 引用其他节时，使用对应的相对页面路径，例如 `[Tokenization](../02-Token&Embedding/section.qmd)`。Quarto 会将内部链接转为 HTML。
-- 添加新节时，在篇／章下建立带编号的英文目录并创建 `reference.md`。然后同时更新 `references.md` 和 `_quarto.yml` 的章节清单，顺序保持一致。脚本会核查两份清单。
+- 添加新节时，在篇／章下建立带编号的英文目录并创建 `reference.md`。然后在 `_quarto.yml` 的 `website.sidebar.contents` 中添加对应的 `href` 和 `aria-label`。这份清单使用 JSON 数组语法，统一定义侧栏顺序、首页目录、节编号和标题。
 
 `section.qmd` 由脚本生成，日常编辑以 `main.md`、`reference.md` 和本节资源为准。 [Quarto 网站导航](https://quarto.org/docs/websites/website-navigation.html) · [Quarto 网站配置项](https://quarto.org/docs/reference/projects/websites.html)
 

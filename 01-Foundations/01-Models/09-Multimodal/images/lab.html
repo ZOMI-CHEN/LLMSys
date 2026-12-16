@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多模态结构实验</title><link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px system-ui,sans-serif}main{padding:clamp(12px,3vw,24px)}#controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important}
+b,output{color:#07685e}p{margin:16px 0 0}.bars{margin:16px 0}.bar{background:#edf2f6;border-radius:4px;display:flex;height:14px;margin:5px 0 12px;overflow:hidden}
+i{display:block;height:100%;background:#417ec8}i+i{background:#198675}i+i+i{background:#e5a049}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin:18px 0}
+.stats div{padding:10px;background:#f0f6f5;border-radius:6px;font-size:13px}.stats b{display:block;font-size:18px}
+svg{display:block;width:100%;margin:14px auto}.track{position:relative;height:44px;background:#eef3f7;margin:6px 0 16px}
+.track span{position:absolute;height:100%;width:3px;background:#316cbd}.track em{position:absolute;height:100%;background:#ffcf89}
+.path{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.path span{padding:5px 9px;border-radius:5px;background:#e2eefc}.path span:nth-child(even){background:#d9f1eb}
+</style><main><div class="experiment-heading"><h3></h3><button id="reset">复位</button></div>
+<div id="controls"></div><div id="result" aria-live="polite"></div></main>
+<script src="model.js"></script><script src="lab.js"></script></html>
