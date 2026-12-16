@@ -89,7 +89,7 @@
 
 早期 Reward Model 通常是 Transformer Backbone 加一个 Scalar Head，对整个答案输出一个分数。
 
-![标量奖励头与带 Rubric 的生成式评审对照](images/reward-heads.png)
+![DeepSeek-GRM 图 2，输出形式与评分输入](images/grm-fig2.png)
 
 现在已经出现能够生成评价理由、检查条件、分析错误并最终输出判断结果的奖励模型。
 
@@ -236,7 +236,7 @@ DPO 与 RLVR 解决的问题并不完全相同，也不是相互替代的两代�
 
 奖励模型的二维分类ORM 与 PRM 描述监督粒度；Scalar 与 Generative 描述奖励的模型表达方式。
 
-![按结果或过程粒度与判别或生成形式划分奖励模型](images/reward-matrix.png)
+按整答或步骤区分监督位置，再对照 DeepSeek-GRM 图 2 的评分方式。
 
 #### Scalar Reward Model
 
@@ -435,7 +435,7 @@ Policy / Reference
 
 **优化后的 Policy Model**
 
-![相同偏好数据下的显式奖励加在线 RL 与直接偏好优化](images/preference-paths.png)
+![相同偏好数据下的显式奖励加在线 RL 与直接偏好优化](images/dpo-fig1.png)
 
 两种路径具有相关的优化目标，但数据流和计算流程不同。
 
@@ -686,3 +686,12 @@ IPO、KTO、SimPO 不需要各写一篇小论文，而应该围绕 DPO 存在的
 - [DPO 图 2](https://arxiv.org/html/2305.18290v3#S6.F2) 用左图比较相近 KL 的奖励，右图作为摘要任务延伸阅读。原始 SVG 遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 - [Gao 等图 2(a)](https://proceedings.mlr.press/v202/gao23h/gao23h.pdf#page=3) 放在筛选实验前，分清代理与独立 Gold RM。
 - 依次试验[投票](images/votes.html)、[过程聚合](images/process.html)、[偏好梯度](images/dpo.html)、[候选筛选](images/risk.html)、[评审负载](images/workload.html)和[专家覆盖](images/coverage.html)。在本节执行 `python3 images/verify-preference.py` 和 `node images/reward.js`。参数取自根目录 model-spec.md，表中 100 GB 和 1,000 GB 是骨干近似值，独立词表另计。
+
+
+## 标注数据与验收入口
+
+- MoE 排序后读 [InstructGPT 图 2](https://cdn.openai.com/papers/Training_language_models_to_follow_instructions_with_human_feedback.pdf#page=3) 的 Step 2，再读 [Constitutional AI 图 1](https://arxiv.org/pdf/2212.08073#page=2) 的两种训练产物。
+- [DeepSeek-GRM 图 2](https://arxiv.org/pdf/2504.02495#page=3) 区分输入与输出。[Lightman 图 1](https://arxiv.org/pdf/2305.20050#page=4) 对照 [PRM800K](https://github.com/openai/prm800k) README 第二步，区分零下标和中性评级。
+- [RaR 图 1](https://arxiv.org/html/2507.17746v2#S1.F1) 放在评分细则后，[VisionReward 图 1(a)](https://ojs.aaai.org/index.php/AAAI/article/download/38107/42069#page=2) 对照多维二元判断与加权排序。
+- [DPO 图 1](https://arxiv.org/html/2305.18290v3#S1.F1) 引出四个对数概率。[SimPO 图 2(a)](https://arxiv.org/html/2405.14734v2#S4.SS2) 读胜者偏短的区间。[Dolci](https://huggingface.co/datasets/allenai/Dolci-Think-DPO-32B) 用 train 中 prompt_id 末尾为 request-18-679 的玫瑰写作题核对字段。
+- [RewardBench 2 图 1](https://arxiv.org/pdf/2506.01937#page=2) 对照[数据](https://huggingface.co/datasets/allenai/reward-bench-2)和[评估入口](https://github.com/allenai/reward-bench#running-rewardbench-2)，分开复核四选一与 Ties。

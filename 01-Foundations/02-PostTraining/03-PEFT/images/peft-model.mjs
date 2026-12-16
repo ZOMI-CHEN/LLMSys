@@ -3,7 +3,7 @@ export const denseBase = 50_416_609_280;
 export const moeBase = 501_384_950_784;
 export const d = 6144;
 export const ranks = [8, 13, 16, 32, 64, 128, 256];
-export const targets = ["Q/V 子矩阵", "Attention", "MLP", "七类主干投影及 GDN 门控"];
+export const targets = ["Q/V 独立切片", "Attention", "MLP", "主干线性投影"];
 const ff = 30720;
 const K = 2048;
 const U = 8192;
@@ -27,18 +27,19 @@ export function dense(rank, target, width = d) {
   return { base, train, pct: 100 * train / resizedBackbone, full: 6*base, lora: 4*base+6*train };
 }
 
-export function memory(model, sequence, batch, stride, bytes, ratio) {
+export function memory(model, sequence, batch, stride, bytes, ratio, coverage=1) {
   const base = model === "50B" ? denseBase : moeBase;
   const layers = model === "50B" ? 64 : 48;
   const train = ratio * base;
+  const quantized = coverage * base;
   // Boundary hidden tensors only. Internal activations and workspace are deliberately excluded.
   const activation = Math.ceil(layers / stride) * sequence * batch * d * 2;
   return {
     activation, train,
     full: [2*base, 2*base, 12*base],
     lora: [2*base+2*train, 2*train, 12*train],
-    quant: [bytes*base+2*train, 2*train, 12*train],
-    crossover: (2-bytes)*base / (Math.ceil(layers/stride)*batch*d*2)
+    quant: [bytes*quantized+2*(base-quantized)+2*train, 2*train, 12*train],
+    crossover: (2-bytes)*quantized / (Math.ceil(layers/stride)*batch*d*2)
   };
 }
 
@@ -62,7 +63,7 @@ export function moe({experts, top, selected, rank, policy, tokens, dp, tp, ep, b
   const coldProb = (1-skew)*k/experts;
   const hotProb = coldProb+skew;
   const activeHits = hot*hotProb+(count-hot)*coldProb;
-  const active = moeLayers * (attention+(activeHits+shared)*per+router);
+  const active = moeLayers * (attention+(activeHits+shared)*per);
   const seen = p => -Math.expm1(tokens*Math.log1p(-p));
   const covered = hot*seen(hotProb)+(count-hot)*seen(coldProb);
   // DP rings over equal logical replicas. Expert A, if shared, is replicated within EP.
@@ -77,7 +78,7 @@ export function moe({experts, top, selected, rank, policy, tokens, dp, tp, ep, b
     ? 2*(ep-1)/ep*2*moeLayers*(2*d+expertWidth)*rank/tp : 0;
   const linkMS = epBytes/(bandwidth*1e9)*1000;
   const tokenBoundary = ep > 1 ? dpBytes/(epBytes/tokens) : Infinity;
-  return { train, active, covered, hotTokens:tokens*hotProb, coldTokens:tokens*coldProb, activeHits, dpBytes, epBytes, tpBytes, sharedGradBytes, linkMS, tokenBoundary, count, shared, k };
+  return { train, active, routerTrain:moeLayers*router, covered, hotTokens:tokens*hotProb, coldTokens:tokens*coldProb, activeHits, dpBytes, epBytes, tpBytes, sharedGradBytes, linkMS, tokenBoundary, count, shared, k };
 }
 
 export function vlm({resolution, frames, merge, strategy, rank}) {
@@ -123,10 +124,17 @@ export function dit({frames, resolution, steps, branches, attention, candidates,
   return {latent,joint,pairs,adapter,forward,update,boundaries,lowRank,rollout:steps*branches*candidates*forward};
 }
 
-export function serving(n, rank, base, bytes, bandwidth) {
-  const adapter = rank/64 * 0.005*base*2;
+export function serving(n, rank, base, bytes, bandwidth, ratio=.005) {
+  const adapter = rank/64 * ratio*base*2;
   const model = base*bytes;
   return {independent:n*model, shared:model+n*adapter, adapter, model,
     ratio:n*model/(model+n*adapter), loadMS:adapter/bandwidth/1e6,
     minimum:n>0 && model>adapter ? Math.floor(model/(model-adapter))+1 : Infinity};
 }
+
+export const presets = {
+  "50B · Q/V 独立切片 · Rank 64": {base:denseBase, ratio:dense(64,0).train/denseBase},
+  "50B · 主干线性投影 · Rank 64": {base:denseBase, ratio:dense(64,3).train/denseBase},
+  "50B · 比例扫描": {base:denseBase},
+  "500B-A40 · 比例扫描": {base:moeBase}
+};

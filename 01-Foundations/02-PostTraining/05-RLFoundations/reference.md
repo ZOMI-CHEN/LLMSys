@@ -728,6 +728,14 @@ Actor Loss
 
 在本节目录执行 `node images/verify.cjs`，核对多步回报混合、基线方差、裁剪梯度、模型配置和算量。执行 `python3 images/ppo_step.py`，独立复现固定抽样下的两轮采样和中间 12 次更新。
 
+## 论文图与工程实现定位
+
+- 去噪决策对应 [DDPO §4.3 和图 1](https://arxiv.org/pdf/2305.13301#page=2)。[原图末行](images/ddpo-fig1.png)固定提示和随机种子，横向比较训练进度。
+- [GAE 图 2](https://arxiv.org/pdf/1506.02438#page=10) 的[双面板原图](images/gae-fig2.png)与五步实验分开读。左图为 Cart-Pole 学习代价，右图为迭代 20 次的回报。截断自举按 [Gymnasium](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/) 处理。同题基线对照 [DeepSeekMath 图 4](https://arxiv.org/pdf/2402.03300#page=13)。
+- [PPO 图 2](images/ppo-fig2.png) 是 [Hopper-v1 首次更新插值](https://arxiv.org/pdf/1707.06347#page=4)，图 1 分解单个动作。算法 1 的批内多轮更新与 [NeMo RL 的训练顺序](https://docs.nvidia.com/nemo/rl/nightly/guides/ppo.html#ppo-training-loop)对读。[InstructGPT §3.5](https://arxiv.org/pdf/2203.02155#page=9) 补足第 2.1 节图 2 中的价值初始化与 KL 奖励。
+- [HybridFlow 原文图 7](https://arxiv.org/pdf/2409.19256#page=8) 的[四卡流程](images/hybridflow-fig7.png)区分生成前的权重聚合与生成后的回答聚合。[图 9(a)](images/hybridflow-fig9a.png) 采用[第 11 页](https://arxiv.org/pdf/2409.19256#page=11)定义的全批输入和输出 Token 总数除以迭代耗时。
+- [Hugging Face 的 Adam 对照](https://huggingface.co/blog/the_n_implementation_details_of_rlhf_with_ppo#pytorch-adam-optimizer-numerical-issues-wrt-rlhf)保留三列实现，配合 [OpenAI 的损失代码](https://github.com/openai/lm-human-preferences/blob/master/lm_human_preferences/train_policy.py#L315-L329)核对近似 KL 和有符号裁剪比例。
+
 ## REFERENCE 资料与阅读定位
 
 - **技术资料** [Sutton & Barto: Reinforcement Learning, 2nd Edition](<https://incompleteideas.net/book/the-book-2nd.html>) — 原文对应：强化学习与决策建模；MDP、Return、Policy。

@@ -2,6 +2,12 @@
 
 # 2.1 后训练与学习范式
 
+## 修订后的阅读顺序
+
+从分布建模到目标行为 → 后训练的学习信号与范式 → 现代大模型后训练配方 → 推理强化学习与生成模型后训练 → 后训练 Scaling 与系统需求 → 总结与思考。
+
+正文采用[四种训练记录对照](images/feedback-signals.png)统一分类，原有两幅分解图和经典 RLHF 简图保留下来供分步讲解。算法推导与队列调度按新目录分到 2.9 和 12.1。
+
 ## 目录大纲
 
 **大纲范围**　作为第二章大模型后训练的导论，主要建立后训练的整体认知，并串联后续监督微调、参数高效微调、奖励建模、强化学习、推理能力学习、Agentic RL、知识蒸馏及持续学习等技术内容。
@@ -103,7 +109,7 @@
 
 2.1 的知识组织主线
 
-![后训练导论的五个技术问题](images/post-training-roadmap.png)
+![基座、训练数据、更新和评测回流](images/post-training-roadmap.png)
 
 ## 每一个小节具体怎么写
 
@@ -248,7 +254,7 @@ SFT、DPO、RL、蒸馏描述的是学习目标和学习方式；LoRA、QLoRA、
 
 增加图例，经典 RLHF 训练阶段示意，奖励模型与策略模型是不同的训练分支。
 
-![经典 RLHF 从 SFT 到奖励建模和策略优化](images/classic-rlhf.png)
+![备选教学图，经典 RLHF 从 SFT 到奖励建模和策略优化](images/classic-rlhf.png)
 
 这里介绍经典 SFT、Reward Model、RLHF，以及 DPO 如何提供另一种偏好优化路径。
 
@@ -572,4 +578,10 @@ Rollout 生成 Token 数
 - [ScaleRL 原图 1](https://arxiv.org/html/2510.13786v1#S0.F1) 的[验证集](https://arxiv.org/html/2510.13786v1/paper_figs/100k.png)和 [AIME 2024](https://arxiv.org/html/2510.13786v1/paper_figs/100k_aime24.png) 分图内嵌于[同一画布](images/scalerl-compute.drawio)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 - [Tan 等，ACL 2026 图 1](https://aclanthology.org/2026.acl-long.1444.pdf#page=2)，核对 72B 外推与单模型时间外推。
 - [DAPO 图 2](https://papers.nips.cc/paper_files/paper/2025/file/a4277440d50f1f15d2cb4c14f7e0c0d2-Paper-Conference.pdf#page=3) 对照 Actor 熵和准确率。[Gao 等](https://proceedings.mlr.press/v202/gao23h.html) 对照代理奖励和基准奖励。
-- [硬目标和软目标](images/post-training-lab.html#distill)、[生成预算](images/post-training-lab.html#rollout)、[混合奖励组](images/post-training-lab.html#signal)、[流水线](images/post-training-lab.html#pipeline) 共用计算模块。在本节 images 目录执行 `node post-training-lab.mjs`，检查默认值与边界条件。模型配置按[全书模型规范](../../../model-spec.md)第 2 节。
+- [Tülu 3 分项变化](images/tulu-stages.drawio) 取自报告表 6，四项分别为 GSM8K、HumanEval pass@10、IFEval prompt loose、Safety 六项均值。
+- [InstructGPT 原图 2](https://cdn.openai.com/papers/Training_language_models_to_follow_instructions_with_human_feedback.pdf#page=3) 取自作者 PDF 第 3 页，裁去页面正文，保留三个分栏。
+- [Agent Lightning v1 图 2](https://arxiv.org/html/2508.03680v1#S3.F2) 采用原图 data_interface.png。核对完整轨迹中搜索服务的返回值和抽取后的两个决策。
+- [Diffusion-DPO 图 3](https://arxiv.org/html/2311.12908v1#S4.F3) 采用 dpo_comparison.png，比较人评与成对生成结果。
+- [VideoDPO v1 图 4](https://arxiv.org/html/2412.14167v1#S5.F4) 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。选取消防栓提示的 VideoCrafter2 和 VideoDPO 第 0、8、15 帧，原帧内嵌在[可编辑组图](images/videodpo.drawio)中，重排并标记帧号。
+- InstructGPT、Agent Lightning、Diffusion-DPO 与 MiMo 对应 arXiv 版本标注的是 arXiv 分发许可，未确认另有开放转载授权。正文保留图号、署名与出处，相关第三方图不随仓库许可再授权，公开再版前需复核使用权限。
+- [生成预算与混合奖励组](images/post-training-lab.html#rollout) 在本节 images 目录用 `node post-training-lab.mjs` 复算。[硬目标和软目标](../09-Distillation/images/prefix-target.html) 与[流水线背压](../../../03-Software/12-RLSystems/01-RLFlow/images/policy-queues.html) 已分别移到 2.9 和 12.1。两节的 images 目录分别运行 `node prefix-target.mjs` 和 `node policy-queues.mjs`。

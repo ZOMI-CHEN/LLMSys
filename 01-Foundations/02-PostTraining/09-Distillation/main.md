@@ -2,11 +2,15 @@
 
 # 2.9 知识蒸馏与能力迁移
 
-「查一下订单 17 的物流状态。」助手调用查询工具，得到一条报错，提示订单号必须是字符串。它把参数从 17 改成 "17"，重试后告诉用户包裹已到站。如果只保存最后一句话，学生可能学会怎样回答物流问题。把第一次调用、报错和重试一起留下，学生还有机会学会怎样修正参数。
+「查一下订单 17 的物流状态。」助手第一次把订单号写成数字，查询工具返回类型错误。它改用字符串重试，查到包裹已到站。同一次服务，可以留下三份不同的训练记录。
 
-这两份教材都可以从对话接口获得。我们既没读过教师的权重，也没见过它在「重试」「追问」「直接回答」之间如何分配概率。**为什么只看对话就能蒸馏？又为什么看过大量正确示范的学生，遇到自己的第一条报错时仍会束手无策？**
+| 保存的记录 | 学生看到的内容 | 可以监督的选择 |
+|---|---|---|
+| 最终答复 | 「包裹已到站。」 | 怎样组织答复 |
+| 成功调用 | `lookup(order_id="17")` → 已到站 → 答复 | 怎样传参、怎样引用结果 |
+| 完整轨迹 | `lookup(order_id=17)` → 要求字符串 → 改参重试 → 已到站 → 答复 | 遇到哪一种错误，应当怎样改 |
 
-2026 年 2 月，Anthropic 在报告 [[1]](#ref-1) 中指称 DeepSeek、Moonshot 和 MiniMax 通过合计超过 1600 万次交互获取 Claude 输出用于蒸馏。这是该公司的指控。调用记录本身无法给出某个公开模型的训练配方、样本占比或能力来源。下面从公开方法出发，讨论在获得相应授权后，教师输出究竟能提供什么监督。
+失败调用可以保留在上下文中，并用掩码把它从模仿目标里排除。这样学生能读到报错，同时只为正确的重试和答复计算损失。三份记录都能从对话接口获得。**为什么只看对话就能蒸馏？如果学生犯的错与示范不同，值得再请教师为这些失败前缀打分吗？**
 
 @fig-evolution 的前两层区分学习预测分布与学习可见行为。第三层把决定权交给学生，让它先走到实际会遇到的状态。最后两层改变教师的来源，既可以请多个专家，也可以让同一个模型多看一份解题资料。一轮训练可以同时采用这几种做法。
 
@@ -14,11 +18,11 @@
 
 ## 知识蒸馏的基本原理与学习信号
 
-把教师的预测用作学生的训练目标，称为知识蒸馏（Knowledge Distillation，KD）。Hinton 等人 [[2]](#ref-2) 的一个重要目标是用单个小模型承接大型模型或集成模型的预测能力。如果教师长于编程、学生长于交互，两者即便规模相当，迁移代码能力也有价值。要判断一次蒸馏能学到什么，先看学生能观察到哪些随机变量。
+把教师的预测用作学生的训练目标，称为知识蒸馏（Knowledge Distillation，KD）。Hinton 等人 [[1]](#ref-1) 的一个重要目标是用单个小模型承接大型模型或集成模型的预测能力。如果教师长于编程、学生长于交互，两者即便规模相当，迁移代码能力也有价值。要判断一次蒸馏能学到什么，先看学生能观察到哪些随机变量。
 
 ### 从一句回答到一个序列分布
 
-给定问题 $x$，令 $y=(y_1,\ldots,y_L)$ 包含结束符，$s_t=(x,y_{<t})$。先考虑教师和学生共用词表。两者分别给出 $p_T(y\mid x)$ 和 $p_\theta(y\mid x)$。自回归分解把一条完整回答变成一串可监督的选择。序列蒸馏（Sequence KD）[[3]](#ref-3) 在教师给出的序列上计算
+给定问题 $x$，令 $y=(y_1,\ldots,y_L)$ 包含结束符，$s_t=(x,y_{<t})$。先考虑教师和学生共用词表。两者分别给出 $p_T(y\mid x)$ 和 $p_\theta(y\mid x)$。自回归分解把一条完整回答变成一串可监督的选择。序列蒸馏（Sequence KD）[[2]](#ref-2) 在教师给出的序列上计算
 
 $$
 \mathcal L_{\rm SeqKD}(x,y)
@@ -69,7 +73,7 @@ $\operatorname{sg}$ 表示停止梯度。投影能改变维度，无法替我们
 
 ### 温度怎样改变梯度
 
-在同一前缀上，设教师与学生的 Logits 分别为 $u,z$。硬标签只指定一个目标，软目标保留各候选的相对可信度。经典 Logit KD [[2]](#ref-2) 令 $p^\tau=\operatorname{softmax}(u/\tau)$、$q^\tau=\operatorname{softmax}(z/\tau)$，其中 $\tau>0$。对每个有效位置计算
+在同一前缀上，设教师与学生的 Logits 分别为 $u,z$。硬标签只指定一个目标，软目标保留各候选的相对可信度。经典 Logit KD [[1]](#ref-1) 令 $p^\tau=\operatorname{softmax}(u/\tau)$、$q^\tau=\operatorname{softmax}(z/\tau)$，其中 $\tau>0$。对每个有效位置计算
 
 $$
 \mathcal L_{\rm KD}=\tau^2 D_{\rm KL}(p^\tau\Vert q^\tau),\qquad
@@ -89,6 +93,25 @@ $$
 
 <iframe src="images/kd.html#temp" title="温度、软目标与双向 KL" style="width:100%;height:740px;border:0;display:block"></iframe>
 
+### 同一前缀上的硬目标与软目标 {#prefix-target}
+
+考虑学生拆解 24 的一步，词表只保留四个候选 Token。设学生当前位置的未归一化分数为 $z$，概率为 $p_S=\mathrm{softmax}(z)$，目标分布为 $q$。将 $\log p_S(i)=z_i-\log\sum_j e^{z_j}$ 代入交叉熵，并用 $\sum_i q_i=1$，得到
+
+$$
+\begin{gathered}
+\mathcal L=-\sum_i q_i z_i+\log\sum_j e^{z_j}, \\
+ \frac{\partial\mathcal L}{\partial z_i}=p_S(i)-q_i.
+\end{gathered}
+$$
+
+在下面的实验中，学生写到「24 = 20 +」。硬目标只保留教师首选的 4，软目标保留四项概率。两者从同一个学生分布出发，每步把 $z$ 减去梯度的 0.5 倍。横轴是更新步数，纵轴统一用教师到学生的 KL。把滑条推到 40 步，再切换到学生已经写错的前缀，看教师希望学生如何续写。
+
+<iframe src="images/prefix-target.html" title="相同学生前缀上的硬目标与软目标" style="width:100%;height:780px;border:0;display:block"></iframe>
+
+在第一个前缀上，硬目标把 4 的概率从 38% 推到 96.2%，已经超过教师的 65%，因此相对教师的 KL 会先降后升。软目标最终给 4 约 64.7%，还给 3 保留约 22.5%。知道教师把多少概率分给其他选项，与确信首选答案正确，是两种不同的训练要求。这里仅更新一个位置的四个分数，不能用 KL 的下降代替解题正确率。
+
+切到「24 = 20 + 3。」后，教师把较高概率分给「等等」和「核对」。这个位置学到的是出错后如何恢复。只训练正确示范时，学生可能从未在这个前缀上收到反馈。实验中的两个前缀各自独立，真实 LLM 的不同位置则共享模型参数。
+
 ### Forward KL 与 Reverse KL
 
 令 $p$ 为教师、$q$ 为学生。正向 KL 用教师概率加权，反向 KL 用学生概率加权。沿用上面的例子，把学生第三项 Logit 拉到 6，观察学生把大量概率分给教师几乎排除的动作时，哪一项增长更快。
@@ -98,9 +121,9 @@ D_{\rm KL}(p\Vert q)=\sum_i p_i\log\frac{p_i}{q_i},\qquad
 D_{\rm KL}(q\Vert p)=\sum_i q_i\log\frac{q_i}{p_i}.
 $$
 
-@fig-modes 用连续密度示意容量受限的情形。教师有两个相隔很远的峰，学生只能拟合一个单峰。左侧橙线若遗漏右峰，那里较大的 $p$ 会放大 $-\log q$ 的惩罚。右侧橙线若横跨两峰，就会在谷底给出显著的 $q$，为极小的 $p$ 付出代价。于是单峰学生可能选择其中一峰。
+@fig-modes 是 MiniLLM [[3]](#ref-3) 的受限拟合实验。蓝色目标密度有三个峰，学生只能用一个高斯分布。正向 KL 的橙色虚线展宽，给两个小峰也留出概率。反向 KL 的绿色虚线集中在最高峰附近，避免在峰间低密度区域放置较多概率。这里横轴是连续变量，纵轴是概率密度，不能把曲线高度直接解释成重试的概率。
 
-![蓝色实线为双峰教师，橙色虚线为受限学生的两种拟合倾向](images/modes.png){#fig-modes}
+![单高斯拟合多峰混合分布时的两种选择，Gu 等，[图 2][original-1]](images/toy2.svg){#fig-modes width=78%}
 
 如果学生能够精确表达教师，两种目标都在 $q=p$ 处取得最小值。覆盖与择峰取决于分布形状和学生容量。另一种选择是令 $m=\beta p+(1-\beta)q$，使用广义 Jensen–Shannon 散度 [[4]](#ref-4)
 
@@ -139,9 +162,21 @@ $$
 
 以 $17\times24$ 为例。「408」只给出结果，写成 $17\times(20+4)=340+68=408$，学生还能学习拆分、部分积与合并。Hsieh 等人 [[5]](#ref-5) 在 Distilling Step-by-Step! 中用不同任务前缀分别要求预测标签和生成解释，使解释成为辅助任务。推断时可以只请求标签，部署成本便不必包括每次生成完整解释的开销。
 
-DeepSeek-R1 的技术报告 [[6]](#ref-6) 给出另一条路径。团队整理了约 60 万条推理样本和 20 万条非推理样本，用约 80 万条数据对 Qwen 与 Llama 系列的六个 Dense 学生做 SFT。蒸馏阶段从 1.5B 到 70B 跨越多个规模，报告中 DeepSeek-R1-Distill-Qwen-32B 的 AIME 2024 pass@1 为 72.6%。这一读数对应特定任务和采样设置，无法据此推断其他任务上的能力排序。
+@fig-step 上方从少量示例引出解释，下方把同一输入配上两种任务前缀。预测标签时只对标签计算损失，生成解释时才需要逐字复现理由。若把解释和答案直接串成一条序列，预测答案时可见的前缀也随之改变。
 
-可观察的推理文本可能省略关键假设，也可能在结果正确时包含错误步骤。检验迁移时，可以固定学生初始化、题目和训练 Token 预算，比较只给答案、给验证过的解法、给带纠错过程的解法三组。再同时报告未见题正确率、平均输出长度与错误恢复率。这样才有机会分辨收益来自分解能力、额外计算，还是重复见过相似题目。
+![标签预测与解释生成如何共享一个学生，Hsieh 等，[图 2][original-2]](images/framework.png){#fig-step}
+
+DeepSeek-R1 技术报告 [[6]](#ref-6) 采用另一种设计。约 60 万条推理样本与 20 万条非推理样本一起用于六个 Qwen、Llama 系列 Dense 学生的 SFT。学生学习写出整理过的解题轨迹。固定到 32B 规模，[报告 v2 表 16](https://arxiv.org/html/2501.12948v2) 中 DeepSeek-R1-Distill-Qwen-32B 的 AIME 2024 pass@1 为 72.6%，直接做 RL 的 Qwen2.5-32B-Zero 为 47.0%，相差 25.6 个百分点。两组接触到的解法、奖励和训练预算不同，这组结果只能比较报告中的两套配方。
+
+### 回答像教师，任务就做对了吗
+
+Gudibande 等人 [[7]](#ref-7) 的实验给出了另一面。@fig-imitation 左图中，随着模仿数据增加，人工认为 13B 学生输出不逊于 ChatGPT 的比例维持在约七成。中图用同一数据量横轴，Natural Questions 三样本问答准确率却从约 20% 降到约 14%。右图改用模型规模作横轴，不能接着中图读成训练进度。
+
+![人工偏好、事实问答与模型规模，Gudibande 等，[图 1][original-3]](images/imitation.png){#fig-imitation}
+
+回到订单查询，一句流畅的「包裹已到站」可能完全没有查询依据。留出测试应当更换订单和物流状态，先查调用记录，再比对返回值和答复。对于推理任务，也应把步骤可验证性和最终正确率分开。生成的解释只能说明模型写了什么，无法完整还原内部计算。
+
+2026 年 2 月，Anthropic 在报告 [[8]](#ref-8) 中指称 DeepSeek、Moonshot 和 MiniMax 通过合计超过 1600 万次交互获取 Claude 输出用于蒸馏。这是该公司的指控。调用记录本身无法给出某个公开模型的训练配方、样本占比或能力来源。
 
 ## On-Policy Distillation 与分布偏移
 
@@ -155,14 +190,18 @@ DeepSeek-R1 的技术报告 [[6]](#ref-6) 给出另一条路径。团队整理�
 
 下半部的绿线由学生采样，蓝色虚线表示教师读取这些前缀后重新预测。例如对 $B'$ 后面的状态，教师给「改为字符串再试」较大权重。只要能读取完整轨迹，因果掩码就允许教师用一次并行前向给多个位置打分。学生生成仍需逐步解码，环境交互也必须遵守时间顺序。
 
-用一个两状态模型衡量这种差异。设正常状态每步以 $e$ 的概率偏离，偏离后每步以 $r$ 的概率恢复。令 $d_t$ 表示走完 $t$ 步仍偏离的概率，从 $d_0=0$ 开始，有
+@fig-acc 直接度量了生成过程中与教师的偏差。MiniLLM [[3]](#ref-3) 在 Dolly 测试集上以 GPT-2-1.5B 为教师、GPT-2-125M 为学生，每个提示采样 10 次。横轴是生成长度，纵轴 ExAccErr 比较学生自由生成与沿教师前缀生成时相对教师的累计误差。到约 250 个 Token，红线在 22% 附近，橙色 KD 曲线已超过 40%。这个百分数衡量额外误差，不能当作工具调用失败率。
+
+![不同生成长度下的累计额外误差，Gu 等，[图 6][original-4]](images/acc.svg){#fig-acc width=78%}
+
+订单场景还要区分一次偏离和持续偏离。设每步以概率 $e$ 离开正常状态，偏离后以概率 $r$ 恢复，$d_t$ 表示走完第 $t$ 步仍处于偏离状态的概率，$d_0=0$。
 
 $$
 d_{t+1}=e(1-d_t)+(1-r)d_t,\qquad
 d_t=\frac{e}{e+r}\left[1-(1-e-r)^t\right]\quad(e+r>0).
 $$
 
-取 $e=2\%$、$r=10\%$，64 步内至少一次偏离的概率是 $1-(1-e)^{64}=72.55\%$，此时仍偏离的概率却只有 16.66%。将恢复率调到零，两条曲线重合。再把在线占比从一半调到全部，绿色曲线表示的偏离状态监督占比从 8.33% 升到 16.66%。这里的恢复率是外部设定，实验没有假定多看到一次偏离就一定能修复它。
+取 $e=2\%$、$r=10\%$，64 步内至少偏离一次的概率为 72.55%，**第 64 步仍处于偏离状态的概率为 16.66%**。若每次预测都有效，第 $t$ 个动作看到的是前一步的状态，故全程偏离前缀的期望占比为 $\sum_{t=0}^{63}d_t/64=14.50\%$。等长的正常示范与在线轨迹各占一半时，绿色曲线读作 7.25%。真实批次应按有效动作掩码汇总偏离位置数和总位置数。
 
 <iframe src="images/kd.html#drift" title="前缀偏移、恢复与混合采样" style="width:100%;height:800px;border:0;display:block"></iframe>
 
@@ -181,7 +220,7 @@ $$
 
 其中 $d_P^t$ 含尚未结束的前缀质量。正向序列 KL 由教师访问的状态加权，反向序列 KL 则由学生访问的状态加权。把局部散度反过来却仍只读取教师轨迹，就漏掉了这个访问分布的变化。
 
-MiniLLM [[7]](#ref-7) 从反向序列 KL 出发。令 $P=p_\theta$、$Q=p_T$，定义 $r_t=\log p_T(y_t\mid s_t)-\log p_\theta(y_t\mid s_t)$。在教师固定、按学生原策略采样的条件下，对轨迹概率与对数比同时求导。利用 $\mathbb E_{p_\theta}\nabla\log p_\theta=0$，并去掉与当前动作无关的过去项，可以写成
+MiniLLM [[3]](#ref-3) 从反向序列 KL 出发。令 $P=p_\theta$、$Q=p_T$，定义 $r_t=\log p_T(y_t\mid s_t)-\log p_\theta(y_t\mid s_t)$。在教师固定、按学生原策略采样的条件下，对轨迹概率与对数比同时求导。利用 $\mathbb E_{p_\theta}\nabla\log p_\theta=0$，并去掉与当前动作无关的过去项，可以写成
 
 $$
 \nabla_\theta D_{\rm KL}(p_\theta\Vert p_T)=
@@ -190,7 +229,7 @@ $$
 \underbrace{\sum_{j=t}^L r_j}_{\text{当前选择及其后续影响}}.
 $$
 
-第一步的工具参数写错，可能让后面几十步都在处理报错。上式会把未来的差异传回这一步。MiniLLM 将单步项和后续项分开处理，并研究教师混合采样、长度归一化等稳定化手段。工程上也可仅用当前 Token 的对数概率差作局部优势 [[8]](#ref-8)，这样无需等待远期信号，但更新含义随之改变。
+第一步的工具参数写错，可能让后面几十步都在处理报错。上式会把未来的差异传回这一步。MiniLLM 将单步项和后续项分开处理，并研究教师混合采样、长度归一化等稳定化手段。工程上也可仅用当前 Token 的对数概率差作局部优势 [[9]](#ref-9)，这样无需等待远期信号，但更新含义随之改变。
 
 ### GKD 怎样组合轨迹与散度
 
@@ -207,9 +246,37 @@ $$
 
 $\lambda=0$ 对应固定轨迹，$\lambda=1$ 且及时刷新学生时对应 On-Policy，中间是混合训练。$D$ 可以是正向 KL、反向 KL 或广义 JS。按这种写法，每次更新把采到的前缀视作常量。即使局部选择反向 KL，也没有自动包含上一式中动作改变未来状态的梯度。若生成副本滞后，或使用截断采样，实际的 $\mu_\lambda$ 还要按真实采样器修正。
 
-@fig-gkd 给出了 GKD 论文 [[4]](#ref-4) 图 1 的实测对照。横轴从 T5-Small 到 T5-Large，三个面板分别读 ROUGE-2、BLEU 与带计算器的准确率。绿色曲线在三个任务上都高于浅蓝色 Seq KD。右图从约 11% 上升到约 30%，其中同时包含学生规模变化。若要比较方法，就应在同一竖列内读差值。
+@fig-gkd 给出了 GKD 论文 [[4]](#ref-4) 图 1 的实测对照。横轴从 T5-Small 到 T5-Large，三个面板分别读 ROUGE-2、BLEU 与带计算器的准确率。绿色曲线在三个任务上都高于浅蓝色 Seq KD。即使固定学生规模，GKD 与 Seq KD 也同时换了轨迹来源和监督目标。这里比较的是整套方法。
 
-![XSum、WMT 与 GSM8K 上的学生规模和蒸馏方法，Agarwal 等，ICLR 2024，图 1](images/gkd.png){#fig-gkd}
+![XSum、WMT 与 GSM8K 上的学生规模和蒸馏方法，Agarwal 等，ICLR 2024，[图 1][original-5]](images/gkd.png){#fig-gkd}
+
+只改变轨迹来源，可以沿 @fig-gkd7 最左列从下向上读。Agarwal 等人 [[4]](#ref-4) 固定 T5-XL 教师、T5-Base 学生和正向 KL，学生轨迹占比从 0% 增到 50%、100% 时，GSM8K 准确率依次为 4.7%、6.8%、8.8%。最右列固定反向 KL，三档为 5.7%、6.9%、8.0%。在这个任务上，两种散度下增加学生轨迹都带来了改善。
+
+![固定师生规模后，纵向比较学生轨迹占比，横向比较散度，Agarwal 等，[图 7][original-6]](images/gkd7.png){#fig-gkd7 width=65%}
+
+### 订单查询中的纠错示范与学生自采样
+
+用一个能枚举全部动作的小型工具环境检验同样的问题。学生由五组独立的 Softmax 参数组成，分别决定首次调用、三类报错后的重试和最终答复。首调可以传正确字符串、误传数字或使用旧字段，初始 Logits 为 $(0,0.2,-0.2)$。三种重试动作是转换类型、改字段名和原样重发。答复可以照抄返回值或给出无效答复。后四组参数从零开始，最多重试一次。
+
+固定环境版本 v1，训练订单为 1 至 120，测试订单为 1001 至 1300。合法请求遇到 5 的倍数订单时首次超时，重发可成功。工具把类型错误、字段改名和超时映射到三个错误码。测试时另对每种故障单独注入，观察在相同故障下各组能否恢复。这里留出的是订单实例，错误码含义已知，实验不检验理解全新报错文本的能力。
+
+| 组别 | 首调与纠错前缀 | 学生的预测目标 |
+|---|---|---|
+| A 最终回答 | 直接给定正确工具返回 | 只学答复 |
+| B 成功轨迹 | 保存一次即成功的教师调用 | 正确调用和答复 |
+| C 离线纠错 | 固定交替注入类型与字段错误，每第五单改为超时 | 正确首调、相应修复与答复的硬标签 |
+| D 在线软目标 | 学生采样首次动作，工具返回实际结果 | 教师为首调、遇到的重试及答复位置打分 |
+| E 固定软目标 | 沿用 C 的固定纠错前缀 | 与 D 完全相同的教师分布和损失 |
+
+各组以步长 0.12 做逐位置交叉熵更新。软教师给正确动作 94% 的概率，其余均分。失败的首调只用于构造上下文，首调目标始终指向正确参数。D 只在首调采样，后面的修复和答复由教师指导，属于局部在线采样。启动 12 个固定种子对 D 取平均，其他组确定性更新。评测枚举动作概率，任务成功要求工具最终成功且答复正确。恢复率以首次失败为分母，每次成功的调用数则用所有请求消耗的调用总数除以成功任务数。
+
+为比较总成本，给学生每次更新、一次教师评分、一次学生采样、一次工具调用各记 1 单位，生成一项硬标签记 2 单位。B 筛掉的超时调用也计生成和工具成本。下图横轴累加这四类开销。每个有效位置独立计费，固定前缀不另计在线采样费。这是用于比较的教学价格，实际接入时可替换成各环节的实测单价。
+
+<iframe src="images/recovery.html" title="五种订单查询训练方式的成本与成功率" style="width:100%;height:870px;border:0;display:block"></iframe>
+
+总成本上限为 1000 时，A 在拿到正确结果后有 98.72% 的概率能答对，端到端却只有 50.22%。B 把首次成功率从 26.31% 提到 76.24%，失败后的恢复率仍是随机选择的 33.33%。C 见过三类错误，恢复率提高到 73.18%，每次成功平均消耗 1.41 次调用。
+
+把表格切到 360 次学生更新，A 至 E 的任务成功率依次为 50.27%、82.87%、91.30%、85.74% 和 86.51%。比较 C 和 D 会混入软硬目标差异。比较 D 和 E，在线组在相同更新数下低 0.77 个百分点，在总成本 1000 时也低于固定组（85.14% 对 86.81%）。检查字段改名一项，学生学会正确首调后，很少再触发旧字段错误，固定轨迹却一直在练习它。这个差距来自特定的错误注入与训练设置，不能据此给两种方法排出普遍优劣。
 
 ### 把轨迹变成训练张量
 
@@ -237,7 +304,7 @@ def forward_kd(student, teacher, ids, action_mask, tau=2., alpha=0.2):
 
 筛选后第一维是有效动作 Token 数，因而这里按 Token 平均。工具返回的报错要留在上下文里，掩码却应为零，否则学生会被要求自己编造环境响应。离线合格示范可以混入硬标签项。学生刚采到的失败动作若没有通过验证，应令上例的 $\alpha=0$，或另取独立示范计算硬标签项。
 
-当词表很大时，直接展开两份 FP32 概率张量会占用大量显存。实际训练可沿位置分块，累加损失分子与有效 Token 数后统一归一化。分布式场景还要跨分片计算正确的归一化常数。NeMo RL 的算法说明 [[9]](#ref-9) 给出了在线采样、教师打分和学生更新的实现接口。
+当词表很大时，直接展开两份 FP32 概率张量会占用大量显存。实际训练可沿位置分块，累加损失分子与有效 Token 数后统一归一化。分布式场景还要跨分片计算正确的归一化常数。NeMo RL 的算法说明 [[10]](#ref-10) 给出了在线采样、教师打分和学生更新的实现接口。
 
 ## 多教师蒸馏与模型自我改进
 
@@ -245,11 +312,40 @@ def forward_kd(student, teacher, ids, action_mask, tau=2., alpha=0.2):
 
 ### 多教师路由与能力融合
 
-@fig-routing 的四个蓝框表示数学、代码、Agent 与视觉专长。橙色的 Teacher Routing 可以在读到问题时选择一位教师，也可以等工具返回后再选择下一步的专家。前者可以把整条轨迹批量发给一个服务，后者需要保留每段的路由标识和共同上下文。
+MiMo-V2-Flash [[11]](#ref-11) 把教师选择放在任务层。@fig-routing 从左向右依次是通用 SFT、分领域强化训练和多教师在线蒸馏（MOPD）。搜索、代码、数学等教师分别训练。进入第三阶段，学生生成回答，按题目所属领域选择教师，教师在这条回答上逐位置打分。若把订单查询路由给工具教师，数学教师无需再读一遍相同的轨迹。
 
-![多位专业教师通过任务路由指导同一通用学生](images/routing.png){#fig-routing width=82%}
+![从共同起点训练领域教师，再按任务监督学生，MiMo-V2-Flash [图 3][original-7]](images/mimo.png){#fig-routing}
 
-对学生访问的状态 $s$，设非负权重 $w_k(s)$ 之和为 1。令 $p_k=p_{T_k}(\cdot\mid s)$、$q=p_\theta(\cdot\mid s)$，则多教师在线蒸馏（MOPD）可用下式刻画
+记题目所属领域为 $k(x)$。对学生实际采到的动作 $y_t$，报告式（8）的局部优势为
+
+$$
+\hat A_t^{\rm MOPD}=\operatorname{sg}\!\left[
+\log p_{T_{k(x)}}(y_t\mid s_t)-\log p_\theta(y_t\mid s_t)\right].
+$$
+
+若教师给「改参数后重试」的概率是 0.6，学生只给 0.2，采到该动作时优势就是 $\ln 3$。它能指导这一步，却无法保证最终查到正确订单。报告还引入结果奖励模型（ORM）给出的优势，并对生成策略与更新策略之间的概率比做区间筛选。
+
+@fig-mopd 中深灰线只用结果奖励，浅灰线只用蒸馏，橙线合用两者。左侧 AIME 2025 上，两条蒸馏曲线后段接近且多次交叉。右侧 LiveCodeBench 上，橙线前期一度低于浅灰线，末段升到约 84%，浅灰线约 81%。只看最后一个点会遗漏这种训练动态。
+
+![在数学与代码任务上加入结果奖励的影响，MiMo-V2-Flash [图 6][original-8]](images/mopd.png){#fig-mopd}
+
+Nemotron 3.5 Super 的 MOPD 第一阶段配置 [[12]](#ref-12) 进一步区分了题目比例和服务资源。没有专家负责的环境路由到自锚定教师，即本阶段开始时冻结的学生。表中节点数对应教师服务，不含学生训练节点。
+
+| 任务域与提示占比 | 教师节点数 | 自锚定回退 |
+|---|---:|---|
+| Agentic 35% | 16 | 第一阶段由专家评分，第二阶段转自锚定 |
+| 推理 25% | 8 | 第二阶段同样转自锚定 |
+| 对齐 20% | 4 | 指派给对齐教师 |
+| 视觉工具使用 15% | 4 | 指派给视觉教师 |
+| 自锚定 5% | 2 | 接收未分配给专家的环境 |
+
+Agentic 与推理的题数比是 1.4，节点数比却是 2。容量规划还需要各域轨迹长度、教师吞吐与负载峰值。对于多轮查询，长工具返回即使不参与损失，也消耗教师的上下文处理能力。
+
+### 同一前缀上的多教师融合
+
+另一种需求是让代码教师和工具教师同时评价某次调用。前者关注参数类型，后者关注是否允许重试。只有当两者在同一状态上评价相同事件时，才需要把分布合在一起。
+
+对学生访问的状态 $s$，设非负权重 $w_k(s)$ 之和为 1。令 $p_k=p_{T_k}(\cdot\mid s)$、$q=p_\theta(\cdot\mid s)$，则固定本轮前缀与权重时的加权目标为
 
 $$
 \mathcal L_{\rm multi}=\mathbb E_{s\sim d_\theta}
@@ -265,24 +361,28 @@ $$
 
 第二项量化教师分歧，与学生参数无关。正向 KL 可以先混合概率再训练。若换成 $\sum_k w_kD_{\rm KL}(q\Vert p_k)$，最优自由分布正比于 $\prod_k p_k^{w_k}$。例如两位等权教师对重试给出 0.9 和 0.4，算术平均为 0.65，归一化几何平均约为 0.710。直接平均 Logits 再做 Softmax 得到的是后一种结果。一位教师若因截断给正确动作置零，几何平均会把它一并排除。
 
-MiMo-V2-Flash 的技术报告 [[10]](#ref-10) 将 MOPD 用于扩展后训练计算与融合专长。Nemotron 3.5 Super 的训练文档 [[11]](#ref-11) 给出具体的按域分配方式。第一阶段 Agentic、推理、对齐、视觉工具使用和自锚定提示分别占 35%、25%、20%、15% 和 5%。这些是批次里的提示占比，每条轨迹由相应领域教师评分。部署教师池时要按各域的 Token 长度和到达率估算负载，不能直接照搬题数比例。
+
 
 ### 同一个模型为何能教自己
 
-离线自蒸馏可以让旧检查点多次作答，由测试或验证器选出成功样本，再让下一版模型拟合这些轨迹。另一种办法把额外信息只提供给教师。@fig-privileged 左边的学生看到原始问题，右边的教师还看到参考解法、示范或环境诊断。两边读取同一段学生已生成的文本，在相同预测位置比较
+离线自蒸馏可以让旧检查点多次作答，由测试或验证器选出成功样本，再让下一版模型拟合这些轨迹。另一种办法把额外信息只提供给教师。@fig-privileged 中，学生只看到原始问题，教师还看到参考解法。两边读取同一段学生已生成的文本，在相同预测位置比较
 
 $$
 p_T=p_{\bar\theta}(\cdot\mid s_t,z),\qquad
 p_S=p_\theta(\cdot\mid s_t).
 $$
 
-![共享基础模型时，教师分支借助额外上下文提供逐 Token 目标](images/privileged.png){#fig-privileged width=82%}
+![学生生成前缀，教师借助参考解法重新打分，Zhao 等，[图 1][original-9]](images/opsd.svg){#fig-privileged}
 
-在 OPSD [[12]](#ref-12) 中，学生自主生成，教师借助解题资料评价其选择。$\bar\theta$ 可以取停止梯度的当前参数或固定快照。若输入、参数和确定性前向完全一样，两个分布相同，KL 与匹配点梯度都为零。额外上下文改变了条件分布，才使同一套权重有机会给出不同的目标。
+在 OPSD [[13]](#ref-13) 中，学生自主生成，教师借助解题资料评价其选择。$\bar\theta$ 可以取停止梯度的当前参数或固定快照。若输入、参数和确定性前向完全一样，两个分布相同，KL 与匹配点梯度都为零。额外上下文改变了条件分布，才使同一套权重有机会给出不同的目标。
 
-SDFT [[13]](#ref-13) 让教师在上下文中看到示范，研究学习新技能时如何保留原有能力。SDPO [[14]](#ref-14) 将环境提供的丰富反馈交回模型，例如哪一行测试失败，让模型据此重新评价先前生成的 Token。两者都要检查教师拿到的信息是否可靠。失败日志若只说超时，教师未必能定位算法错误。
+SDFT [[14]](#ref-14) 让教师在上下文中看到示范，研究学习新技能时如何保留原有能力。SDPO [[15]](#ref-15) 将环境提供的丰富反馈交回模型，例如哪一行测试失败，让模型据此重新评价先前生成的 Token。两者都要检查教师拿到的信息是否可靠。失败日志若只说超时，教师未必能定位算法错误。
 
-特权信息蒸馏 [[15]](#ref-15) 还有一个统计边界。固定 $s$，以正向 KL 对各种 $z$ 取期望，沿用多教师分解，最优学生是 $\mathbb E_{z\mid s}p_T(\cdot\mid s,z)$。如果 $z$ 是可复用的参数类型规则，学生有机会学会规则。如果 $z$ 是刚刚变化的物流状态，学生只能学习何时去查，无法从旧订单中推断一条尚未发生的更新。评测要移除特权信息，同时追踪旧任务成功率、输出多样性和新环境下的恢复率，防止错误被反复放大或原有技能被遗忘。
+@fig-sdpo 把计算量限定为生成次数。用 Qwen3-8B 在 LiveCodeBench v6 上比较时，绿色 SDPO 曲线用约四分之一的生成次数就达到了蓝色 GRPO 曲线的最终准确率。回到订单工具，带有「期望字符串，实际为整数」的环境反馈可以帮助教师评价具体参数，单个失败标记则无法区分参数错误与超时。额外读取诊断和教师前向的代价仍要单算。
+
+![Qwen3-8B 在 LiveCodeBench v6 上达到 GRPO 终点准确率所需的生成次数约为四分之一，Hübotter 等，[图 1][original-10]](images/sdpo.svg){#fig-sdpo width=72%}
+
+特权信息蒸馏 [[16]](#ref-16) 还有一个统计边界。固定 $s$，以正向 KL 对各种 $z$ 取期望，沿用多教师分解，最优学生是 $\mathbb E_{z\mid s}p_T(\cdot\mid s,z)$。如果 $z$ 是可复用的参数类型规则，学生有机会学会规则。如果 $z$ 是刚刚变化的物流状态，学生只能学习何时去查，无法从旧订单中推断一条尚未发生的更新。评测要移除特权信息，同时追踪旧任务成功率、输出多样性和新环境下的恢复率，防止错误被反复放大或原有技能被遗忘。
 
 ## 跨架构与多模态能力迁移
 
@@ -296,21 +396,17 @@ SDFT [[13]](#ref-13) 让教师在上下文中看到示范，研究学习新技�
 
 反过来用 Dense 初始化 MoE 时，多个专家若从相同权重出发又总收到相同输入，就缺少产生分工的条件。需要另外检查路由、各专家接收的 Token 数和负载均衡。两个 MoE 之间即使专家数相同，交换专家编号并同步交换路由列也不改变函数，逐编号匹配可能惩罚等价模型。
 
-| 教师 → 学生 | 可用的对齐信号 | 需要实际检查的收益或代价 |
-|---|---|---|
-| Dense → Dense | Logits、解题与调用轨迹 | 缩层或缩宽后的质量、延迟 |
-| MoE → Dense | 组合分布、专家处理过的任务 | 权重容量、跨设备派发、稠密计算量 |
-| Dense → MoE | 输出行为、选定层特征 | 专家利用率与额外驻留权重 |
-| MoE → MoE | 路由后的输出、功能相近的专家 | 专家规模、通信与热点 |
-| Transformer → Hybrid | 共同前缀上的预测、层间关系 | 长程检索与增量状态大小 |
-| VLM → VLM | 视觉语义、区域定位、图文回答 | 编码开销、视觉 Token 数与小目标召回 |
-| Diffusion / Flow → 少步生成器 | 轨迹端点、速度场或样本分布 | 网络调用次数、单步代价与生成质量 |
+
 
 @fig-architectures 第二行的混合架构可能把部分注意力层换成递推层。此时学生未必显式存有一张可供对齐的注意力矩阵。更有意义的测试是在不同距离插入同一条订单约束，测学生到最后能否仍然遵守它。短上下文上的平均 KL 很小，也可能掩盖长距离信息丢失。
 
 ### 不同 Tokenizer 怎样比较概率
 
 假设一个词表有 128000 项，另一个有 150000 项。把短向量补零无法让相同下标对应相同事件。即使两者都能拼出字符串 "2026"，教师可能一次给出 "2026"，学生却要依次给出 "20" 和 "26"。如果学生两步的条件概率是 0.6 和 0.5，这条分词路径的概率就是 0.3。
+
+@fig-chunk 先让两套 Tokenizer 各自切分，再沿原字符串找到双方都结束一个片段的边界，最后比较彩色框中各条路径的似然。Minixhofer 等人 [[17]](#ref-17) 的 Approximate Likelihood Matching 允许同一片段在两边占用不同数量的预测位置。
+
+![两套分词怎样形成可比较的文本片段，Minixhofer 等，[图 1][original-11]](images/chunk.png){#fig-chunk}
 
 设 $\mathcal A_M(w)$ 是模型 $M$ 在约定边界内恰好解码成字符串 $w$ 的全部互斥路径，边界条件计入事件。严格比较相同文本需要计算
 
@@ -323,12 +419,18 @@ $$
 
 - 只需要行为时，可以解码教师文本，用学生 Tokenizer 重新编码，再做序列训练。长短变化会影响截断和每条样本的计算量。
 - 词表有稳定重叠时，可以把一一对应项映射到公共事件，将未映射质量单列。多对一映射要加概率，不能直接加 Logits。
-- Universal Logit Distillation [[16]](#ref-16) 利用排序后的概率比较分布形状。两个模型把同样的最高概率给了不同词，排序后也可能完全一致，因而还需语义监督。
+- Universal Logit Distillation [[18]](#ref-18) 利用排序后的概率比较分布形状。两个模型把同样的最高概率给了不同词，排序后也可能完全一致，因而还需语义监督。
 - Approximate Likelihood Matching [[17]](#ref-17) 转向匹配对应文本片段的似然。对齐时必须记录各自使用了多少步，不能把一方的一步概率与另一方的第一步直接相比。
+
+LLMSys-50B 的 248320 项词表与 LLMSys-500B-A40 的 131072 项词表就有这个问题。若只迁移订单调用，可以把参数连同引号原样保留后重分词。若要比较分布，NeMo RL 的跨词表离线配方 [[19]](#ref-19) 提供另一条实现路径，用预先计算的投影矩阵把学生输出映射到教师词表空间。应用前应单测引号、数字与工具特殊标记的映射覆盖率。
 
 ### 视觉特征与行为怎样互相检验
 
-@fig-architectures 第三行的大型 VLM 若输出 $32\times32$ 个视觉位置，学生只保留 $16\times16$ 个位置，可以先在同一裁剪区域内做 $2\times2$ 池化，再投影通道。对动态分辨率输入，还需还原缩放、填充与裁剪变换，否则相同网格坐标可能已指向不同物体。
+LLaVA-KD [[20]](#ref-20) 把 @fig-architectures 第三行的视觉迁移拆成两条约束。@fig-vis 右上方的 MDist 在图文条件下对齐输出分布，右下方的 RDist 比较视觉 Token 之间的关系矩阵。第一条路径关心下一步回答什么，第二条路径关心哪些视觉位置在表示空间里彼此接近。左侧冻结标记还说明了预训练、指令微调与蒸馏微调时哪些模块会更新。
+
+![图文输出分布与视觉特征关系的两条监督路径，Cai 等，[图 2][original-12]](images/vis.png){#fig-vis}
+
+再做一个独立的缓存教学估算。假设大型 VLM 输出 $32\times32$ 个视觉位置，学生只保留 $16\times16$ 个位置，可以先在同一裁剪区域内做 $2\times2$ 池化，再投影通道。对动态分辨率输入，还需还原缩放、填充与裁剪变换，否则相同网格坐标可能已指向不同物体。
 
 设一页物流单有两个日期，文本教师即使猜对了送达日期，也无法告诉学生它读的是哪一栏。可以同时监督框坐标、区域特征和最终回答，再交换两栏的位置检验学生是否仍读对。若一层视觉特征有 1024 个位置、每个位置 4096 维，BF16 缓存每张图为 $1024\times4096\times2=8$ MiB。缩为 256 个位置后降到 2 MiB，但小字和细线也可能在池化中丢失。
 
@@ -338,9 +440,9 @@ $$
 
 ![多步教师的状态轨迹与少步学生的对应端点](images/steps.png){#fig-steps}
 
-Progressive Distillation [[18]](#ref-18) 用教师两次确定性更新的合成结果构造学生一步的目标。写成状态映射，便是 $F^S_{t\to v}(x_t)\approx F^T_{u\to v}(F^T_{t\to u}(x_t))$。每轮减半并重新训练，逐渐走到更粗的时间网格。Consistency Models [[19]](#ref-19) 则要求同一条概率流 ODE 轨迹上的不同状态映射到一致的近数据端结果，并在靠近终点时满足边界条件。
+Progressive Distillation [[21]](#ref-21) 用教师两次确定性更新的合成结果构造学生一步的目标。写成状态映射，便是 $F^S_{t\to v}(x_t)\approx F^T_{u\to v}(F^T_{t\to u}(x_t))$。每轮减半并重新训练，逐渐走到更粗的时间网格。Consistency Models [[22]](#ref-22) 则要求同一条概率流 ODE 轨迹上的不同状态映射到一致的近数据端结果，并在靠近终点时满足边界条件。
 
-分布匹配蒸馏（DMD）[[20]](#ref-20) 关注学生生成的整批样本。它借助预训练扩散模型和跟踪学生分布的模型，估计加噪后目标分布与生成分布的分数差，用来更新生成器。DMD2 [[21]](#ref-21) 调整了两者的更新节奏，引入对抗训练，并处理多步学生在推断时会看到自己中间结果的问题。分布相近并不要求每个噪声种子都复现教师的同一张图。
+分布匹配蒸馏（DMD）[[23]](#ref-23) 关注学生生成的整批样本。它借助预训练扩散模型和跟踪学生分布的模型，估计加噪后目标分布与生成分布的分数差，用来更新生成器。DMD2 [[24]](#ref-24) 调整了两者的更新节奏，引入对抗训练，并处理多步学生在推断时会看到自己中间结果的问题。分布相近并不要求每个噪声种子都复现教师的同一张图。
 
 对于 Flow Matching，令 $\dot x=v(x,t)$，跨越区间 $[t,t+h]$ 的等效速度为
 
@@ -349,11 +451,19 @@ $$
 =\frac1h\int_t^{t+h}v(x(u),u)\,\mathrm du.
 $$
 
-少步学生要学的是整个区间的位移。Rectified Flow [[22]](#ref-22) 通过重新配对起点与生成终点、再学习连接它们的流来拉直轨迹，减轻粗步积分的困难。直接增大步长仍沿用起点速度，在弯曲轨迹上容易走偏。
+少步学生要学的是整个区间的位移。Rectified Flow [[25]](#ref-25) 通过重新配对起点与生成终点、再学习连接它们的流来拉直轨迹，减轻粗步积分的困难。直接增大步长仍沿用起点速度，在弯曲轨迹上容易走偏。
+
+@fig-sample 是 DMD2 [[24]](#ref-24) 作者展示的四步 SDXL 样张。单张图能展示输出细节，无法判断分布覆盖。论文表 6 在 COCO 2014 的一万条提示上报告，四次前向的 DMD2 与百次前向的 SDXL 教师（CFG 为 6）分别得到 19.32 和 19.36 的 FID，CLIP 分数均为 0.332。另测的多样性分数分别为 0.61 和 0.64。样本分布接近与同一种子下复现同一条轨迹，是两种不同的验收要求。
+
+![四步生成器输出的滑板熊，Yin 等，[DMD2 项目样张][original-13]](images/sample2.jpg){#fig-sample width=56%}
+
+::: {.callout-note collapse="true" title="交互推导：匹配教师端点后还剩多少积分误差？"}
 
 下面用 $\dot x=-ax,\ x(0)=1$ 做可解的对照。教师在单位时间做 $M$ 步显式 Euler，终点 $x_T=(1-a/M)^M$。直接减到 $n$ 步得到 $(1-a/n)^n$，若学生每步乘 $x_T^{1/n}$ 则精确复现教师终点。默认 $a=1,M=32,n=2$，三者分别给出 0.3621、0.2500 和 0.3621。解析解却是 $e^{-1}\approx0.3679$。即便蒸馏误差为零，教师的离散化误差仍留在结果里。
 
 <iframe src="images/kd.html#flow" title="直接减少步数与学习区间映射" style="width:100%;height:750px;border:0;display:block"></iframe>
+
+:::
 
 ## 知识蒸馏的计算、存储与系统代价
 
@@ -381,7 +491,7 @@ $$
 
 <iframe src="images/kd.html#cache" title="蒸馏数据存储成本与读取带宽计算器" style="width:100%;height:850px;border:0;display:block"></iframe>
 
-还有一个更隐蔽的代价。仅保存 Top-K 原始 Logits 后在集合 $A$ 内做 Softmax，得到的是 $p(i\mid i\in A)$。若还保存全词表 LogSumExp，或者直接保存归一化后的概率，就可以恢复 $p_A=\sum_{i\in A}p_i$。把尾部合成一个事件，可计算
+384 GB 仅包含 Top-64 分数和 ID。若每个位置另存一个 FP32 的全词表 `logsumexp`，十亿位置增加 4 GB，合计 388 GB。仅保存 Top-K 原始 Logits 后在集合 $A$ 内做 Softmax，得到的是 $p(i\mid i\in A)$。若还保存全词表 LogSumExp，或者直接保存归一化后的概率，就可以恢复 $p_A=\sum_{i\in A}p_i$。把尾部合成一个事件，可计算
 
 $$
 D_{\rm bucket}=\sum_{i\in A}p_i\log\frac{p_i}{q_i}
@@ -426,6 +536,30 @@ $$
 
 两套模型的词表不同。上面的等长假设用于隔离结构影响，跨模型训练时应记录重分词后的实际长度并使用可比较的监督目标。即便长度相同，学生逐步生成受内存带宽和串行依赖制约，教师整段评分往往能使用更大的矩阵乘。计算量占比不能直接当作墙钟时间占比。
 
+### 同样达到约 70%，教师数据怎样计费
+
+Thinking Machines Lab [[9]](#ref-9) 从同一份 OpenThoughts-3 的 40 万条 SFT 初始化出发，学生为 Qwen3-8B-Base。@fig-aime 左图中，绿色在线曲线从约 60% 提升到约 70%，用了约 150 步、7.7 万条提示，每题采样 4 次。蓝色虚线把离线 SFT 的趋势延长到约 200 万条提示。中、右图分别是秩为 128 和 32 的 LoRA，不应把它们的起点当成全参数训练的起点。
+
+![AIME’24 准确率与追加计算量。SFT 达到约 70% 来自外推，横轴为对数计算量，不能直接换算为 GPU 小时或墙钟时间，见 [Lu 等的实验][original-14]](images/aime.svg){#fig-aime}
+
+原文的计算表把初始化单列。离线示范来自 QwQ-32B，在线实验实际用 Qwen3-8B 教师，作者为了统一比较按 32B 教师估算 FLOPs。下表保留这一口径，后两行仅列从共同起点开始的追加量。
+
+| 训练阶段 | AIME’24 | 教师 FLOPs | 学生 FLOPs |
+|---|---:|---:|---:|
+| 40 万条 SFT 初始化 | 60% | $8.5\times10^{20}$ | $3.8\times10^{20}$ |
+| 继续 SFT 至 200 万条（外推） | 约 70% | $3.4\times10^{21}$ | $1.5\times10^{21}$ |
+| 在线蒸馏 | 70% | $8.4\times10^{19}$ | $8.2\times10^{19}$ |
+
+在线追加量为 $1.66\times10^{20}$ FLOPs。若离线数据已存在，比较学生训练的增量即可，离线与在线之比约为 $1.5\times10^{21}/(1.66\times10^{20})\approx9$。若新任务需要重新生成示范，分子升到 $4.9\times10^{21}$，比值约为 30。这两个倍数都依赖离线外推。对已有大量纠错日志的订单系统，第一种计费更接近新增开销。
+
+在 NeMo RL [[10]](#ref-10) 中，可以从公开的数学任务入口追踪一次训练迭代。运行需要相应版本的 NeMo RL 环境、模型和 GPU 资源。
+
+~~~bash
+uv run python examples/run_distillation.py --config examples/configs/distillation_math.yaml
+~~~
+
+先记录学生生成了多少 Token，再核对教师读取的完整前缀长度，最后统计更新掩码覆盖的动作位置。把数学任务换成工具环境时，还应记下调用次数和等待时长。环境阻塞可能几乎不增加模型 FLOPs，却延长一轮训练的时间。
+
 ### 蒸馏、强化学习与部署回收
 
 工具环境可以直接判定查询是否成功时，RLVR 能给教师未曾示范的新解法奖励。教师擅长纠错时，在线蒸馏能给中间动作更细的反馈。两者也可以合用，例如只在验证成功的轨迹上强化任务回报，同时对格式与工具选择加入教师约束。
@@ -451,31 +585,49 @@ $$
 
 ## 总结与思考
 
-对话能传递知识，因为每条回答都记录了教师在一串条件下作出的选择。订单查询的例子也说明了这种监督的边界。只收集成功回答，学生就很少有机会练习报错后的重试。若线上主要损失来自参数错误，可以先在相同调用预算下比较两组学生，一组增加成功示范，另一组让教师为学生自己的失败前缀打分。比较两组的恢复率与每次成功请求成本，再决定是否值得维持在线教师。
+只拿到教师的最终回答，可以学习怎样表达查询结果。要让学生在自己的失败前缀上恢复，就要让它见到报错和可执行的修复动作。订单实验中，固定纠错数据充分覆盖了三类故障，追加在线采样没有提高整体成功率。GKD 的消融则说明，当学生前缀提供了固定示范缺少的监督时，增加这部分样本有机会改善结果。工程上可以先用真实故障频率加权各类恢复率，再比较固定与在线两组每次成功请求的成本，据此决定哪些失败前缀值得请教师重评。
 
 第 12.8 节再讨论如何安排教师服务、学生 Rollout、分布传输、异步流水线与多教师资源池。
 
+[original-1]: https://arxiv.org/html/2306.08543v6#S1.F2
+[original-2]: https://arxiv.org/html/2305.02301v2#S1.F2
+[original-3]: https://arxiv.org/html/2305.15717v1#S1.F1
+[original-4]: https://arxiv.org/html/2306.08543v6#S3.F6
+[original-5]: https://arxiv.org/pdf/2306.13649#page=1
+[original-6]: https://arxiv.org/pdf/2306.13649#page=8
+[original-7]: https://arxiv.org/html/2601.02780v2#S4.F3
+[original-8]: https://arxiv.org/html/2601.02780v2#S4.F6
+[original-9]: https://arxiv.org/html/2601.18734v3#S1.F1
+[original-10]: https://arxiv.org/html/2601.20802v2#S1.F1
+[original-11]: https://arxiv.org/html/2503.20083v4#S1.F1
+[original-12]: https://arxiv.org/html/2410.16236v1#S3.F2
+[original-13]: https://tianweiy.github.io/dmd2/
+[original-14]: https://thinkingmachines.ai/blog/on-policy-distillation/
+
 ## 参考与引用
 
-1. []{#ref-1}**企业报告** Anthropic，[Detecting and preventing distillation attacks](https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks)，2026
-2. []{#ref-2}**研究论文** Hinton、Vinyals、Dean，[Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531)，2015，arXiv:1503.02531
-3. []{#ref-3}**研究论文** Kim、Rush，[Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947)，EMNLP 2016，arXiv:1606.07947
+1. []{#ref-1}**研究论文** Hinton、Vinyals、Dean，[Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531)，2015，arXiv:1503.02531
+2. []{#ref-2}**研究论文** Kim、Rush，[Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947)，EMNLP 2016，arXiv:1606.07947
+3. []{#ref-3}**研究论文** Gu 等，[MiniLLM: On-Policy Distillation of Large Language Models](https://arxiv.org/abs/2306.08543)，ICLR 2024，arXiv:2306.08543
 4. []{#ref-4}**研究论文** Agarwal 等，[On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes](https://arxiv.org/abs/2306.13649)，ICLR 2024，arXiv:2306.13649
 5. []{#ref-5}**研究论文** Hsieh 等，[Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes](https://arxiv.org/abs/2305.02301)，2023，arXiv:2305.02301
-6. []{#ref-6}**研究论文** DeepSeek-AI 等，[DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948)，2025，arXiv:2501.12948
-7. []{#ref-7}**研究论文** Gu 等，[MiniLLM: On-Policy Distillation of Large Language Models](https://arxiv.org/abs/2306.08543)，ICLR 2024，arXiv:2306.08543
-8. []{#ref-8}**技术文章** Lu 等，[On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/)，Thinking Machines Lab，2025
-9. []{#ref-9}**官方文档** NVIDIA，[On-policy Distillation](https://docs.nvidia.com/nemo/rl/latest/about/algorithms/on-policy-distillation.html)，NeMo RL
-10. []{#ref-10}**技术报告** LLM-Core Xiaomi，[MiMo-V2-Flash Technical Report](https://raw.githubusercontent.com/XiaomiMiMo/MiMo-V2-Flash/main/paper.pdf)，2025
-11. []{#ref-11}**官方文档** NVIDIA，[MOPD (Stage 2.3)](https://docs.nvidia.com/nemotron/latest/nemotron/super35/rl/mopd.html)，Nemotron 3.5 Super
-12. []{#ref-12}**研究论文** Zhao 等，[Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models](https://arxiv.org/abs/2601.18734)，2026，arXiv:2601.18734
-13. []{#ref-13}**研究论文** Shenfeld 等，[Self-Distillation Enables Continual Learning](https://arxiv.org/abs/2601.19897)，2026，arXiv:2601.19897
-14. []{#ref-14}**研究论文** Hübotter 等，[Reinforcement Learning via Self-Distillation](https://arxiv.org/abs/2601.20802)，2026，arXiv:2601.20802
-15. []{#ref-15}**研究论文** Penaloza 等，[Privileged Information Distillation for Language Models](https://arxiv.org/abs/2602.04942)，2026，arXiv:2602.04942
-16. []{#ref-16}**研究论文** Boizard 等，[Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs](https://arxiv.org/abs/2402.12030)，2024，arXiv:2402.12030
+6. []{#ref-6}**研究论文** DeepSeek-AI 等，[DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948v2)，2025，arXiv:2501.12948
+7. []{#ref-7}**研究论文** Gudibande 等，[The False Promise of Imitating Proprietary LLMs](https://arxiv.org/abs/2305.15717)，2023，arXiv:2305.15717
+8. []{#ref-8}**企业报告** Anthropic，[Detecting and preventing distillation attacks](https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks)，2026
+9. []{#ref-9}**技术文章** Lu 等，[On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/)，Thinking Machines Lab，2025
+10. []{#ref-10}**官方文档** NVIDIA，[On-policy Distillation](https://docs.nvidia.com/nemo/rl/latest/about/algorithms/on-policy-distillation.html)，NeMo RL
+11. []{#ref-11}**技术报告** LLM-Core Xiaomi，[MiMo-V2-Flash Technical Report](https://arxiv.org/abs/2601.02780v2)，2026，arXiv:2601.02780v2
+12. []{#ref-12}**官方文档** NVIDIA，[MOPD (Stage 2.3)](https://docs.nvidia.com/nemotron/latest/nemotron/super35/rl/mopd.html)，Nemotron 3.5 Super
+13. []{#ref-13}**研究论文** Zhao 等，[Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models](https://arxiv.org/abs/2601.18734)，2026，arXiv:2601.18734
+14. []{#ref-14}**研究论文** Shenfeld 等，[Self-Distillation Enables Continual Learning](https://arxiv.org/abs/2601.19897)，2026，arXiv:2601.19897
+15. []{#ref-15}**研究论文** Hübotter 等，[Reinforcement Learning via Self-Distillation](https://arxiv.org/abs/2601.20802)，2026，arXiv:2601.20802
+16. []{#ref-16}**研究论文** Penaloza 等，[Privileged Information Distillation for Language Models](https://arxiv.org/abs/2602.04942)，2026，arXiv:2602.04942
 17. []{#ref-17}**研究论文** Minixhofer、Vulić、Ponti，[Universal Cross-Tokenizer Distillation via Approximate Likelihood Matching](https://proceedings.neurips.cc/paper_files/paper/2025/hash/720f9f5dc751eb56952ae4fee2398f73-Abstract-Conference.html)，NeurIPS 2025
-18. []{#ref-18}**研究论文** Salimans、Ho，[Progressive Distillation for Fast Sampling of Diffusion Models](https://arxiv.org/abs/2202.00512)，2022，arXiv:2202.00512
-19. []{#ref-19}**研究论文** Song 等，[Consistency Models](https://arxiv.org/abs/2303.01469)，2023，arXiv:2303.01469
-20. []{#ref-20}**研究论文** Yin 等，[One-step Diffusion with Distribution Matching Distillation](https://arxiv.org/abs/2311.18828)，2023，arXiv:2311.18828
-21. []{#ref-21}**研究论文** Yin 等，[Improved Distribution Matching Distillation for Fast Image Synthesis](https://arxiv.org/abs/2405.14867)，2024，arXiv:2405.14867
-22. []{#ref-22}**研究论文** Liu、Gong、Liu，[Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003)，2022，arXiv:2209.03003
+18. []{#ref-18}**研究论文** Boizard 等，[Towards Cross-Tokenizer Distillation: the Universal Logit Distillation Loss for LLMs](https://arxiv.org/abs/2402.12030)，2024，arXiv:2402.12030
+19. []{#ref-19}**官方文档** NVIDIA，[Cross-Tokenizer (X-Token) Off-Policy Distillation](https://docs.nvidia.com/nemo/rl/latest/guides/xtoken-off-policy-distillation.html)，NeMo RL
+20. []{#ref-20}**研究论文** Cai 等，[LLaVA-KD: A Framework of Distilling Multimodal Large Language Models](https://arxiv.org/abs/2410.16236)，2024，arXiv:2410.16236
+21. []{#ref-21}**研究论文** Salimans、Ho，[Progressive Distillation for Fast Sampling of Diffusion Models](https://arxiv.org/abs/2202.00512)，2022，arXiv:2202.00512
+22. []{#ref-22}**研究论文** Song 等，[Consistency Models](https://arxiv.org/abs/2303.01469)，2023，arXiv:2303.01469
+23. []{#ref-23}**研究论文** Yin 等，[One-step Diffusion with Distribution Matching Distillation](https://arxiv.org/abs/2311.18828)，2023，arXiv:2311.18828
+24. []{#ref-24}**研究论文** Yin 等，[Improved Distribution Matching Distillation for Fast Image Synthesis](https://arxiv.org/abs/2405.14867)，2024，arXiv:2405.14867
+25. []{#ref-25}**研究论文** Liu、Gong、Liu，[Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow](https://arxiv.org/abs/2209.03003)，2022，arXiv:2209.03003

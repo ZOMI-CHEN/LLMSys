@@ -27,3 +27,18 @@ for(const p of [0,.2,.4,.5]) for(const isolated of [0,1]){
     near(old,isolated?0:x*x/2)
   })
 }
+const end=train(.2,false,.2,200).at(-1)
+near(end.x,.8);near(end.old,.32);near(end.fresh,.02)
+const step10=train(.2,false,.2,10).at(-1)
+near(step10.x,.71410065408);near(step10.old,.2549698720787419)
+for(const [fixed,total,fresh] of [[true,100,95],[false,100/.95,100]]){
+  const r=replay(100,5,fixed)
+  near(r.total,total);near(r.fresh,fresh)
+}
+// One thousand paired requests per slice. All candidates pass the shared gates.
+for(const [gain,lost,fixed,missing,hours,pass] of [
+  [2.4,2,2,0,12,true],[3.5,10,10,0,108,false],[4.2,4,1,3,120,false]
+]){
+  const delta=(fixed-lost)/10, regression=lost/10
+  assert.equal(gain>=2 && delta>=-.5 && regression<=.5 && missing===0 && hours<=130,pass)
+}

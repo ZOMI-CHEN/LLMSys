@@ -48,32 +48,32 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 1.1 Transformer 基本原理 | Transformer 对序列信息建模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/01-Transformer/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/01-Transformer/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/01-Transformer/section.html#本节视频) | ✅ |
-|  | 1.2 Tokenization 与位置编码 | 对原始信息转换为带位置的表征向量 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/02-Token%26Embedding/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/02-Token%26Embedding/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/02-Token%26Embedding/section.html#本节视频) | ✅ |
-|  | 1.3 大模型生成范式 | 从概率预测到连贯、可控的序列生成 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/03-Train%26Infer/section.html) | ✅ |
-|  | 1.4 Attention 架构演进 | 架构微创新降低 Attention 计算与存储开销 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/04-AttentionVariants/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/04-AttentionVariants/section.html#section-slide-downloads) | ✅ |
-|  | 1.5 Linear Attention 与混合架构 | 突破 Attention 计算复杂度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/05-LinearAttention/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/05-LinearAttention/section.html#section-slide-downloads) | ✅ |
-|  | 1.6 MoE 专家与稀疏激活 | MOE 在有限计算成本下扩大模型参数规模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html#本节视频) | ✅ |
-|  | 1.7 残差连接与循环 Transformer | 改善跨层信息传递，突破网络深度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/07-Residual%26Loops/section.html) | ✅ |
-|  | 1.8 扩散模型与生成架构 | Diffusion 实现复杂数据分布并行生成 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/08-Diffusion/section.html) | ⭕ |
-|  | 1.9 多模态大模型 | 统一多模态的信息表示，跨模态理解与生成 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html#section-slide-downloads) | ⭕ |
-|  | 1.10 超越传统 Transformer | 突破 Transformer 逐 Token 预测的架构 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html#section-slide-downloads) | ⭕ |
-|  | 1.11 世界模型与具身智能 | 从信息理解走向世界预测、物理行动 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/11-WorldModels/section.html) | ⭕ |
+| LLM 基础 | 1.1 Transformer 基本原理 | Transformer 对序列信息建模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/01-Transformer/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/01-Transformer/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/01-Transformer/section.html#本节视频) | ✅ |
+| LLM 基础 | 1.2 Tokenization 与位置编码 | 对原始信息转换为带位置的表征向量 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/02-Token%26Embedding/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/02-Token%26Embedding/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/02-Token%26Embedding/section.html#本节视频) | ✅ |
+| LLM 基础 | 1.3 大模型生成范式 | 从概率预测到连贯、可控的序列生成 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/03-Train%26Infer/section.html) | ✅ |
+| Transformer 演进 | 1.4 Attention 架构演进 | 架构微创新降低 Attention 计算与存储开销 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/04-AttentionVariants/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/04-AttentionVariants/section.html#section-slide-downloads) | ✅ |
+| Transformer 演进 | 1.5 Linear Attention 与混合架构 | 突破 Attention 计算复杂度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/05-LinearAttention/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/05-LinearAttention/section.html#section-slide-downloads) | ✅ |
+| Transformer 演进 | 1.6 MoE 专家与稀疏激活 | MOE 在有限计算成本下扩大模型参数规模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html#本节视频) | ✅ |
+| Transformer 演进 | 1.7 残差连接与循环 Transformer | 改善跨层信息传递，突破网络深度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/07-Residual%26Loops/section.html) | ✅ |
+| 新模型架构 | 1.8 扩散模型与生成架构 | Diffusion 实现复杂数据分布并行生成 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/08-Diffusion/section.html) | ⭕ |
+| 新模型架构 | 1.9 多模态大模型 | 统一多模态的信息表示，跨模态理解与生成 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html#section-slide-downloads) | ⭕ |
+| 新模型架构 | 1.10 超越传统 Transformer | 突破 Transformer 逐 Token 预测的架构 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html#section-slide-downloads) | ⭕ |
+| 新模型架构 | 1.11 世界模型与具身智能 | 从信息理解走向世界预测、物理行动 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/11-WorldModels/section.html) | ⭕ |
 
 #### [第02章 后训练与微调算法](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 2.1 后训练与学习范式 | 后训练是什么，如何进行学习的 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html) | ⭕ |
-|  | 2.2 监督微调与指令学习 | 如何学习给定的指令与行为 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/02-InstructionTuning/section.html) | ⭕ |
-|  | 2.3 参数高效微调 | 低成本更新大模型的参数 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html#section-slide-downloads) | ⭕ |
-|  | 2.4 奖励与人类偏好 | 学习人类偏好，让模型更像人 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html#section-slide-downloads) | ⭕ |
-|  | 2.5 强化学习基础 | 从给定的奖励反馈中学习 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html#section-slide-downloads) | ⭕ |
-|  | 2.6 大模型 RL 算法 | 优化大型策略与推理能力 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/06-LLMRL/section.html) | ⭕ |
-|  | 2.7 RL 稳定性与探索 | RL训练难，如何稳定、高效地后训练 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/07-RLStability/section.html) | ⭕ |
-|  | 2.8 Agentic RL 与长轨迹学习 | 从环境交互与长程任务中学习 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/08-AgenticRL/section.html) | ⭕ |
-|  | 2.9 知识蒸馏与能力迁移 | 偷知识，蒸馏来实现知识与能力迁移 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/09-Distillation/section.html) | ⭕ |
-|  | 2.10 持续学习与能力演进 | 每天都保鲜，保持已有能力并持续获得新能力 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/10-ContinualLearning/section.html) | ⭕ |
+|  | 2.1 后训练与学习范式 | 后训练是什么，如何进行学习的 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html) | ✅ |
+| 微调 | 2.2 监督微调与指令学习 | 如何学习给定的指令与行为 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/02-InstructionTuning/section.html) | ✅ |
+| 微调 | 2.3 参数高效微调 | 低成本更新大模型的参数 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html#section-slide-downloads) | ✅ |
+| 微调 | 2.9 知识蒸馏与能力迁移 | 偷知识，蒸馏来实现知识与能力迁移 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/09-Distillation/section.html) | ⭕ |
+| 微调 | 2.10 持续学习与能力演进 | 每天都保鲜，保持已有能力并持续获得新能力 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/10-ContinualLearning/section.html) | ⭕ |
+| RL 后训练 | 2.4 奖励与人类偏好 | 学习人类偏好，让模型更像人 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-PreferenceOpt/section.html#section-slide-downloads) | ✅ |
+| RL 后训练 | 2.5 强化学习基础 | 从给定的奖励反馈中学习 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-RLFoundations/section.html#section-slide-downloads) | ✅ |
+| RL 后训练 | 2.6 大模型 RL 算法 | 优化大型策略与推理能力 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/06-LLMRL/section.html) | ✅ |
+| RL 后训练 | 2.7 RL 稳定性与探索 | RL训练难，如何稳定、高效地后训练 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/07-RLStability/section.html) | ✅ |
+| RL 后训练 | 2.8 Agentic RL 与长轨迹学习 | 从环境交互与长程任务中学习 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/08-AgenticRL/section.html) | ✅ |
 
 #### [第03章 大模型应用与 Agent](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/01-AgentWorkload/section.html)
 

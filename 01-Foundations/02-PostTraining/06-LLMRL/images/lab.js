@@ -5,7 +5,7 @@ const labs={
   state:['独立 Critic 的模型状态',['骨干',['50B Dense','500B-A40 MoE'],1],['Critic / Actor',0,100,5,100,'%']],
   sample:['二值奖励的组采样',['单次成功率',0,100,1,10,'%'],['每组回答数',[4,8,16,32],1]],
   length:['长短回答的损失归约',['短例 A',128,8192,128,512,' Token'],['长例 D',128,8192,128,4096,' Token']],
-  gate:['策略梯度权重',['优势符号',['正','负'],0],['概率比 ρ',.1,2,.01,1.25],['DAPO 上界',1.2,1.6,.01,1.28],['正优势温度',1,20,1,4],['负优势温度',1,20,1,8]],
+  gate:['策略梯度权重',['优势符号',['正','负'],0],['概率比 ρ',.1,2,.01,1.25],['DAPO 上界',1.2,1.6,.01,1.28],['正优势温度',1,20,1,4],['负优势温度',1,20,1,8],['CISPO 限幅',['教学双侧','仅上界'],0]],
   route:['专家选择与路由记录',['记录位置数',512,32768,512,7680],['每层 Top-k',1,32,1,16],['每个编号字节数',[1,2,4],1]],
   flow:['去噪轨迹与模型求值',['条件数 B',1,16,1,4],['候选数 G',1,16,1,8],['采样步数 S',1,64,1,20],['潜变量边长',[64,128,256],1],['每步求值次数',[1,2],0]]
 }
@@ -66,10 +66,10 @@ function render(){
    out+=table(['单位置系数','A','D'],[['GRPO',.5/u,.5/v],['DAPO',1/t,1/t]].map(([l,x,y])=>[l,x.toExponential(3),y.toExponential(3)]))
    out+=plot('D 的整条权重','D 长度（Token）',128,8192,v,[['GRPO',()=>.5],['DAPO',x=>x/(x+u)]])
  }else if(mode==='gate'){
-   const [sign,r,h,pos,neg]=a,positive=sign==='正',tau=positive?pos:neg
+   const [sign,r,h,pos,neg,cap]=a,positive=sign==='正',tau=positive?pos:neg
    const hard=hi=>x=>(positive?x>hi:x<.8)?0:x
    out='纵轴给出乘在优势与对数概率梯度前的系数。硬裁剪在边界点取未裁剪侧。'
-   out+=plot('梯度系数（无量纲）','概率比 ρ',.1,2,r,[['PPO / GRPO',hard(1.2)],['DAPO',hard(h)],['CISPO',x=>Math.max(.8,Math.min(x,1.2))],['SAPO',x=>x/Math.cosh(tau*(x-1)/2)**2]])
+   out+=plot('梯度系数（无量纲）','概率比 ρ',.1,2,r,[['PPO / GRPO',hard(1.2)],['DAPO',hard(h)],['CISPO '+cap,x=>Math.max(cap==='仅上界'?0:.8,Math.min(x,1.2))],['SAPO',x=>x/Math.cosh(tau*(x-1)/2)**2]])
  }else if(mode==='route'){
    const [n,k,b]=a,mem=t=>n*48*t*b/2**20,active=t=>39.340422144+(t-16)*48*.040108032
    out='48 层，每层 1 个共享专家 + 256 选 '+k+'。绿色表示选中数量，格子按编号顺序示意。<div style="display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin:16px 0">'+Array.from({length:256},(_,i)=>'<i style="height:8px;background:'+(i<k?colors[1]:'#dbe4ec')+'"></i>').join('')+'</div>激活骨干约 '+fmt(active(k))+'B，总骨干 501.385B。'

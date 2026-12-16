@@ -8,9 +8,7 @@
 
 ## 持续学习与能力演进基础
 
-从一次训练延伸到多次更新，首先要追踪学习信号的来源和去向。如 @fig-cl-learning 所示，沿着蓝色模块往下读，训练对象从领域文本扩展到行为示范。到了绿色模块，模型参与出题，环境返回执行结果。最下方的测试时学习又把更新时机推到了部署阶段。这几条路线可以同时出现在一个系统里。
-
-![持续学习的能力边界扩展，各条路线可以组合使用](images/learning.png){#fig-cl-learning width=65%}
+先冻结工具快照，在查询窗口内外各放一条已知记录。**显式旧版**应传秒并返回窗口内的记录，**显式新版**应传毫秒并返回同一条记录。**缺版本**且不能从设备信息推断时，应先追问，不能发起调用。若**旧版已退役**，则应按当前规范说明停用并提示迁移。后两组请求都不该访问数据库，即使碰巧猜对了单位也不能算成功。
 
 ### 从一次训练到连续六个版本
 
@@ -18,20 +16,19 @@
 
 用同一个查询助手就能区分三种增量。给它增加一个带工具标识的查询任务，属于任务增量（Task-Incremental），经典设置在测试时提供任务身份。保持查询目标不变，把输入从标准日志换成各厂商的告警文本，是领域增量（Domain-Incremental）。让同一家厂商在某日切换默认单位，则引入时间增量（Temporal-Incremental）。最后一种情形必须保留生效日期，否则两条各自在当时正确的示范会变成相互矛盾的标签。
 
-让 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 沿相同的版本序列接受评估。两者共用任务、样本和评分规约，各自保存独立的权重与结果。下面的 V0 至 V5 是实验顺序，与模型架构名称无关。
+下面让 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 接受同一组请求。**V0–V5 是教学设计，文末矩阵是教学数据，参数量和计算成本按全书规格估算。** 论文中另有明确模型和数据集的实测对照。V5 的两行从同一个 V4 出发，各自只改动一种状态。
 
-| 版本 | 本轮学习目标 | 主要更新方法 | 可独立检查的结果 |
-|---|---|---|---|
-| V0 | 通用指令遵循 | 初始模型 | 能按指定格式回答，信息不足时追问 |
-| V1 | 新时间知识与领域知识 | 持续预训练（CPT） | 读懂版本、字段与生效时间 |
-| V2 | 工业代码与工具调用 | 持续监督微调（SFT） | 生成可执行且单位正确的调用 |
-| V3 | 长程推理与复杂任务 | 持续强化学习（RL） | 发现空表后能定位原因、修正并核验 |
-| V4 | 自生成任务及验证反馈 | 自我改进 | 能解未参与合成的边界案例 |
-| V5 | 新环境中的交互经验 | 经验学习与测试时训练 | 换会话后能在另一台设备上复用经验 |
+| 版本 | 本轮故障 | 监督信号 | 实际改动的状态 | 必须通过的旧能力回归 |
+|---|---|---|---|---|
+| V0 | 尚未定位故障 | 四组冻结请求及预期动作 | 只记录基线 | 留存原始回答和调用日志 |
+| V1 | 读不懂新版手册 | 带生效日期的手册文本 | CPT 更新主干 | 能识别旧版的秒与退役日期 |
+| V2 | 懂单位却写错参数 | 逐动作标注的调用示范 | SFT 更新调用策略权重 | 显式旧版仍传秒，缺版本先问 |
+| V3 | 空表后反复盲试 | 工具返回与目标记录集合 | RL 更新多步策略权重 | 正确调用不重试，退役接口不调用 |
+| V4 | 窗口端点漏查 | 合成边界任务，经执行验证的成功轨迹 | 拒绝采样后做 SFT，更新策略权重 | 两种在役接口遵循同一窗口约定 |
+| V5-M | 新设备重犯已知错误 | 复现过的失败及修正规则 | 仅写经验库并更新索引 | 无关设备不误取，退役规则不复活 |
+| V5-A | 换会话后丢失纠错经验 | 验证后教师提供的逐步分布 | 在线自蒸馏只更新 LoRA Adapter | 无检索时旧版和缺版本行为仍正确 |
 
-沿 @fig-cl-questions 的箭头，从左上方的新数据出发，右上方选择更新算子，右下方规定保持条件。左下方的评估要产生下一轮能用的证据。例如，记录「查询失败」只能统计失败率，保留接口版本、参数、返回行数和修正后的结果，才能重建一次可训练的对照。
-
-![从学习信号、更新方法到能力保持和下一轮反馈](images/questions.png){#fig-cl-questions}
+V1 靠新文档纠正知识，V2 和 V3 要改变模型下一步采取的动作。到了 V4，模型开始参与生成训练题，真正写入权重的仍是监督微调。V5 则要先确定经验存在哪里，才能判断换一个会话后该测什么。
 
 记当前参数为 $\theta_t$，本轮新数据为 $\mathcal D_t$，历史样本与经验为 $\mathcal M_t$，人类、模型或环境的反馈为 $\mathcal F_t$。一次产生候选权重的更新可写为
 
@@ -43,22 +40,20 @@ $$
 
 ### 稳定性、可塑性与迁移
 
-学到新行为的速度体现可塑性，旧条件下行为的可靠程度体现稳定性。下面的绿色曲线表示新能力，红线给出旧能力严重退化的情景，蓝色虚线表示希望保持的水平。把旧能力损失削减比例从零调到一半，V4 的旧能力示意分从 11 提高到 40。这里刻意固定新能力，先看**同一条新任务曲线可以对应完全不同的历史表现**。
-
-<iframe src="images/lab.html#balance" title="稳定性与可塑性曲线" style="width:100%;height:690px;border:0;display:block"></iframe>
-
-[单独打开稳定性与可塑性曲线](images/lab.html#balance)
+学到新行为的速度体现可塑性，旧条件下行为的可靠程度体现稳定性。两份候选模型即使在新版查询上同样准确，也可能只有一份能继续服务旧设备。要看出差异，必须在相同训练进度上同时保留两组评估结果。
 
 当新任务训练使旧任务表现大幅下降，称为灾难性遗忘（Catastrophic Forgetting）。几次随机采样造成的轻微波动不足以作出这个判断。对旧接口应固定请求集、工具镜像和解码预算，成对查看同一请求在更新前后是否成功。若旧工具本身已经不可用，首先要恢复评测环境。
 
 迁移还涉及一个反事实。学过 V1 之后，尚未做 V2 训练时，工具调用得分相对未学 V1 的基线提高，称为正向的前向迁移（Forward Transfer）。若训练 V3 后，V2 的调用能力反而增强，就发生了正向的后向迁移（Backward Transfer）。前向和后向说明影响的方向，正迁移和负迁移说明影响的符号。前向迁移需要在学习新任务**之前**留下测量点。
 
-把这些要求放进同一个最小化目标。令 $\theta$ 为待优化参数，$\theta_t$ 是进入本轮时冻结的版本，
+把这些要求放进同一个最小化目标，取 $\lambda,\beta\ge0$。令 $\theta$ 为待优化参数，$\theta_t$ 是进入本轮时冻结的版本，
 
 $$
-\mathcal L_{t+1}(\theta)=\mathcal L_{\mathrm{new}}(\theta)
-+\lambda\mathcal L_{\mathrm{retain}}(\theta)
-+\beta\mathcal R(\theta,\theta_t),\qquad \lambda,\beta\ge0.
+\begin{aligned}
+\mathcal L_{t+1}(\theta)&=\mathcal L_{\mathrm{new}}(\theta)\\
+&+\lambda\mathcal L_{\mathrm{retain}}(\theta)\\
+&+\beta\mathcal R(\theta,\theta_t).
+\end{aligned}
 $$
 
 第一项可取新文本的负对数似然或负期望回报。第二项用旧样本标签、旧策略分布或历史任务奖励衡量保持程度。第三项限制更新对重要参数或中间表示的扰动。三者的量纲和归一化方式决定系数的意义。若一个损失按回答 Token 平均，另一个按整条轨迹求和，改变生成长度就会改变两者的相对权重。
@@ -77,22 +72,36 @@ V1 要解决的是模型能否读懂手册中的新概念。这里有两笔容�
 
 恢复 Checkpoint 时，先决定是在续跑被中断的任务，还是从旧权重开始一个新阶段。续跑需要恢复优化器矩、学习率步数、随机状态和数据游标。切换语料时可以把复用旧矩与重置旧矩作为两组对照。旧二阶矩很大时，新梯度经预条件缩放后的有效步长可能很小。重置矩又会改变初期更新幅度，因此两组都要记录实际的 $\lVert\Delta\theta\rVert/\lVert\theta\rVert$。
 
-Ibrahim 等 [[3]](#ref-3) 在英语语料切换与英语转德语的实验中比较了从头联合训练和继续训练。论文图 1 的基线能看到两批语料，续训从已有模型出发，结合学习率回升（Re-warming）、再次衰减和回放。理解它的计算收益时，应把已经完成的旧训练看作沉没成本，同时保留联合训练的质量参照。
+Meta 的 Llama 3 405B [[3]](#ref-3) 在长上下文预训练中分六阶段从 8K 扩到 128K。每一阶段都检查短上下文评估表现是否完全恢复，同时要求模型在当前目标长度上完全解出“大海捞针”检索任务。能找到远处的记录只验收了新增能力，短请求的表现仍要单独过关。
 
-一个可复用的调度例子是从旧学习率 $\eta_0$ 出发，用 $w$ 步线性回升至 $\eta_p$，再用余弦衰减到 $\eta_f$。设本轮共 $S>w>0$ 步，
+一个可复用的调度例子是从旧学习率 $\eta_0$ 出发，用 $w$ 步线性回升至 $\eta_p$，再用余弦衰减到 $\eta_f$。设本轮共 $S>w>0$ 步，衰减阶段的进度为 $u=(s-w)/(S-w)$，半幅为 $h=(\eta_p-\eta_f)/2$，则
 
 $$
 \eta(s)=
 \begin{cases}
 \eta_0+(\eta_p-\eta_0)s/w,&0\le s<w,\\
-\eta_f+\dfrac{\eta_p-\eta_f}{2}
- \left[1+\cos\!\left(\pi\dfrac{s-w}{S-w}\right)\right],&w\le s\le S.
+\eta_f+h
+ \left[1+\cos(\pi u)\right],&w\le s\le S.
 \end{cases}
 $$
 
 在 $w$ 处两段都到达 $\eta_p$。若新域损失下降很快而旧域验证损失恰在峰值附近跳升，可以先降低峰值，保持数据顺序不变再试。若改变了 Replay 比例，还要检查 $S$ 有没有变，否则学习率曲线和数据配比同时变化，无法归因。
 
-### Replay 的分母和计算预算
+### Replay 怎样影响新旧验证集
+
+Ibrahim 等 [[4]](#ref-4) 从在 Pile 上训练了 300 B Token 的 405M 模型出发，继续学习英语 SlimPajama 或德语语料。如 @fig-cl-replay 所示，横轴为续训消耗的十亿 Token 数，纵轴为验证损失，越低越好。先在同一行从左读到右，再比较上下两行，能把旧域遗忘与新域适应分开。
+
+![405M 模型改变回放比例的结果。左列为 Pile，右列为上排 SlimPajama、下排德语，虚线是联合训练的最终损失。Ibrahim 等 [[4]](#ref-4) 图 5](images/replay.png){#fig-cl-replay}
+
+上排同为英语，零回放时左侧蓝线先升高，随后只恢复一部分。下排跨语言切换，旧域损失上升得更多，要把它压到相近水平需要更大的回放比例。再看右列，部分低比例曲线彼此靠近，黄色的 50% 回放曲线却收敛得更慢。固定总量时，回放占去了一半新域样本。
+
+将模型扩到 10B 后，@fig-cl-ten 的右图中黑线和紫线几乎重叠，左图却明显分开。读图时要比较从同一 Pile 检查点出发的两条续训线，向右延伸到 600 B 的红线用了两域数据从头联合训练。
+
+![10B 模型在 Pile 预训练 300 B Token 后再训练 300 B，对比 0% 和 5% 回放。左为 Pile，右为 SlimPajama。Ibrahim 等 [[4]](#ref-4) 图 7（a、b）](images/ten.png){#fig-cl-ten}
+
+论文表 4 每隔 10 步采样，对末尾 100 步内的观测求平均。**0% 和 5% 回放的 Pile 验证损失分别为 1.98 和 1.79，SlimPajama 按表中精度均为 2.00。** 这次旧域损失降低了 0.19，同一张表中原 Pile 模型的损失是 1.75，仍有 0.04 的差距。新域数值在两位小数下相同，不能推断所有下游技能都保持不变。
+
+**从实验比例换算训练量。** 将 5% 放进 100 B Token 的预算中，固定总量时只剩 95 B 新域 Token。若要读完 100 B 新域 Token，总量就变成约 105.26 B。这两笔账都可以从采样分布推出来。
 
 经验回放（Experience Replay）从历史池重新采样。按有效训练 Token 计数，历史占比为 $\rho$ 时，训练分布及期望损失为
 
@@ -108,15 +117,17 @@ $$
 固定新域预算 $N$，令历史 Token 为 $R$、总量为 $T$。由 $R=\rho T$ 与 $T=N+R$ 得
 
 $$
-T=\frac{N}{1-\rho},\qquad R=\frac{\rho N}{1-\rho},\qquad
+\begin{gathered}
+T=\frac{N}{1-\rho},\quad R=\frac{\rho N}{1-\rho},\\
 \frac{\partial T}{\partial \rho}=\frac{N}{(1-\rho)^2}.
+\end{gathered}
 $$
 
 以 $N=100$ B 为例，20% 回放需要 25 B 历史 Token，总计 125 B。40% 则需要 66.7 B，总计约 166.7 B。两次增加同样的 20 个百分点，第一次多训练 25 B，第二次多训练约 41.7 B。下面默认显示第二个工作点，切到固定总量后，观察合计曲线和新域曲线如何变化。
 
-<iframe src="images/lab.html#replay" title="持续预训练 Replay 配比仿真" style="width:100%;height:690px;border:0;display:block"></iframe>
+<iframe src="images/lab.html#replay" title="持续预训练 Replay 预算计算器" style="width:100%;height:690px;border:0;display:block"></iframe>
 
-[单独打开持续预训练 Replay 配比仿真](images/lab.html#replay)
+[单独打开持续预训练 Replay 预算计算器](images/lab.html#replay)
 
 固定 $T=100$ B 时，$N=(1-\rho)T$。从 20% 调到 40%，新域数据从 80 B 减到 60 B。第一组实验回答「读完同一批新资料，还要付出多少代价」，第二组回答「同样的训练额度，愿意让出多少新域覆盖」。比较保持收益应同时画出新旧验证损失随已消费 Token 的变化，并保留零回放对照。这里的曲线只计算预算。
 
@@ -132,9 +143,13 @@ $$
 \Delta\mathcal L_o=-\eta\left[(1-\rho)g_o^\top g_n+\rho\lVert g_o\rVert^2\right]+O(\eta^2).
 $$
 
-若 $g_o^\top g_n=-a<0$，一阶不增的条件是 $\rho\ge a/(a+\lVert g_o\rVert^2)$。例如 $a=1,\lVert g_o\rVert^2=4$ 时，下界恰为 20%。梯度随批次变化，这个值只对当前一步成立。在旧任务局部极小值附近，$g_o$ 可能接近零，二阶曲率反而主导遗忘。用 Adam 时还应检查预条件后的实际更新方向。
+若 $g_o^\top g_n=-a<0$，一阶不增的条件是 $\rho\ge a/(a+\lVert g_o\rVert^2)$。例如 $a=1,\lVert g_o\rVert^2=4$ 时，下界恰为 20%。梯度随批次变化，这个下界只对当前一步成立。在旧任务局部极小值附近，$g_o$ 可能接近零，二阶曲率反而主导遗忘。用 Adam 时还应检查预条件后的实际更新方向。
 
-Abbes 等 [[4]](#ref-4) 在每种语言 100 B Token 的跨语言持续预训练中比较了回放与梯度对齐，也考察了预算投向模型规模还是回放。小比例回放和高比例回放的边际价值不同。工程上可以定期对同层的新旧梯度计算余弦相似度，挑出反复冲突的层，再决定增加哪些旧样本。每步分开计算两套梯度会增加反向和归约成本，抽样诊断通常更容易纳入训练预算。
+如果预算只够增加一部分计算，应该回放更多样本还是扩大模型？Abbes 等 [[5]](#ref-5) 比较了英语 DCLM、法语和德语 OSCAR 的顺序训练。@fig-cl-scale 的横轴是每接收一个新 Token 分摊的 FLOPs，纵轴是训练结束时各任务的平均验证交叉熵。两轴均为对数刻度，沿同一条竖线向下看，损失越低，给定预算下的保持效果越好。
+
+![Spectra 99M 至约 6B 的跨语言训练，比较顺序训练、25% 与 50% 回放及加入 Reptile 的幂律拟合。Abbes 等 [[5]](#ref-5) 图 6](images/scaling.png){#fig-cl-scale width=80%}
+
+固定新语料量时，25% 和 50% 回放的总训练量分别约为原来的 1.33 倍和 2 倍。论文在这组规模与数据上观察到，小比例回放能有效改善保持，但对较大的模型，从 25% 继续加到 50% 未必比扩大模型划算。图中的 Reptile 是周期性的元更新，前面的一阶展开只解释梯度为什么可能冲突。两者都不能直接给工业查询任务指定最优比例。
 
 原始历史语料不可用时，可以让冻结旧模型根据分层提示生成回放样本（Generative Replay）。这条路径把存储压力转成了生成和校验开销，也引入了覆盖偏差。旧模型很少采到的异常分支，经过多轮重新生成会更少。应单独保留允许使用的稀有案例或可执行测试，核对生成池是否还包含这些分支。
 
@@ -144,11 +159,18 @@ V2 学会构造调用，V3 学会根据结果继续行动。两轮都可能让�
 
 ### 数据、行为、参数与结构
 
-如 @fig-cl-retention 左上所示，蓝绿两组数据进入同一个 LLM。持续 SFT 可以把旧接口的成功轨迹和新接口的示范交错打包，特别保留输入相近、版本不同的成对案例。若只回放最终答案，模型可能恢复输出格式，却依旧选错中间工具。应在工具名、参数和恢复动作这些决定执行结果的位置检查监督掩码。
+可以从失败的请求倒推保持机制。先查训练池是否覆盖这个输入，再比较旧前缀上的输出分布。若两者都正常，就继续检查共享权重和路由路径。
 
-![持续后训练的四类能力保持机制，右下只展开四个示意专家](images/retention.png){#fig-cl-retention}
+| 复现的故障 | 诊断信号 | 优先尝试的改动 |
+|---|---|---|
+| 显式旧版也传毫秒 | 旧版请求在训练池里消失 | 回放成对的新旧调用 |
+| 缺版本时跳过追问 | 同一前缀的追问概率下降 | 仅在旧行为仍有效时蒸馏 |
+| 新旧接口交替学、交替错 | 共享层梯度反复冲突 | 约束更新或分离 Adapter |
+| 旧请求流向新专家 | 相同输入的专家集合改变 | 回放隐藏状态并检查路由 |
 
-右上方虚线对应行为级保持。冻结更新前的模型 $q$，让学生 $p_\theta$ 在同一历史前缀 $h$ 上匹配老师的下一 Token 分布。若 $m_h$ 表示该位置仍适用旧规则，保持损失可取
+**旧输入的覆盖。** 持续 SFT 可以把旧接口的成功轨迹和新接口的示范交错打包，特别保留输入相近、版本不同的成对案例。若只回放最终答案，模型可能恢复输出格式，却依旧选错中间工具。应在工具名、参数和恢复动作这些决定执行结果的位置检查监督掩码。
+
+**旧输出的分布。** 冻结更新前的模型 $q$，让学生 $p_\theta$ 在同一历史前缀 $h$ 上匹配老师的下一 Token 分布。若 $m_h$ 表示该位置仍适用旧规则，保持损失可取
 
 $$
 \mathcal L_{\mathrm{KD}}=
@@ -160,7 +182,7 @@ $$
 
 持续偏好优化还要检查偏好对的有效期。过去「直接调用」优于「询问版本」，当两套接口同时存在且身份未知时，排序可能反过来。持续 RL 则可以在当前策略访问的状态上惩罚 $D_{\mathrm{KL}}(\pi_\theta\Vert\pi_{\rm ref})$。这个方向与上式不同，采样状态也不同。如果新策略再也不访问旧工具，单靠当前轨迹上的 KL 就约束不到那条路径。重放旧任务起点、重新采样动作，可以区分状态覆盖不足和策略本身退化。
 
-左下方绿色格子表示只允许部分参数更新。对 Dense 模型，可以冻结主干，为不同接口训练独立 LoRA。若需要共享更新，弹性权重巩固（EWC）[[5]](#ref-5) 以旧任务 Fisher 信息的对角近似 $I_i$ 衡量参数重要性，使用 $\mathcal R=\tfrac12\sum_i I_i(\theta_i-\theta_{t,i})^2$。它限制重要方向的位移，代价是保存锚点和重要性统计，且对角近似忽略了参数间的耦合。
+**共享参数的冲突。** 对 Dense 模型，可以冻结主干，为不同接口训练独立 LoRA。若需要共享更新，弹性权重巩固（EWC）[[6]](#ref-6) 以旧任务 Fisher 信息的对角近似 $I_i$ 衡量参数重要性，使用 $\mathcal R=\tfrac12\sum_i I_i(\theta_i-\theta_{t,i})^2$。它限制重要方向的位移，代价是保存锚点和重要性统计，且对角近似忽略了参数间的耦合。
 
 另一种办法直接利用上节的一阶条件。选择距离 $g_n$ 最近且满足 $g_o^\top u\ge0$ 的方向。若两者冲突，最优点在边界上，令 $u=g_n-\alpha g_o$，代入 $g_o^\top u=0$ 得
 
@@ -184,29 +206,39 @@ assert project([-0.5, 1.0], [2.0, 0.0]) == [0.0, 1.0]
 可以用一个只有标量 $x$ 的回归问题实际跑一次更新。让旧接口的目标为 0，新接口的目标为 1，初值 $x_0=0$。忽略版本信息时，两个输入都输出 $x$，旧损失为 $x^2/2$，新损失为 $(x-1)^2/2$。混合损失的梯度为 $x-(1-\rho)$，所以学习率为 $\eta$ 的全批量梯度下降满足
 
 $$
-x_{s+1}=(1-\eta)x_s+\eta(1-\rho),\qquad
+\begin{gathered}
+x_{s+1}=(1-\eta)x_s+\eta(1-\rho),\\
 x_s=(1-\rho)\left[1-(1-\eta)^s\right].
+\end{gathered}
 $$
 
 <iframe src="images/lab.html#fit" title="共享参数与独立分支的梯度实验" style="width:100%;height:690px;border:0;display:block"></iframe>
 
 [单独打开共享参数与独立分支的梯度实验](images/lab.html#fit)
 
-取 $\rho=0.2,\eta=0.2$，第 10 步共享参数约为 0.7141，旧损失从 0 升至约 0.2550。继续训练，参数逼近 0.8，新旧损失分别趋近 0.02 和 0.32。提高回放占比会移动这个折中点，却无法同时满足两个目标。
+取 $\rho=0.2,\eta=0.2$，第 10 步共享参数约为 0.7141，旧损失从 0 升至约 0.2550。继续训练，参数逼近 0.8，**旧损失** $0.8^2/2=0.32$，**新损失** $(0.8-1)^2/2=0.02$。提高回放占比会移动这个折中点，却无法同时满足两个目标。
 
 切换到独立 Adapter，旧输入始终走冻结的零输出分支，新输入才使用 $x$。旧样本对 $x$ 的梯度为零，仍按整批归一化后得到 $x_s=1-[1-\eta(1-\rho)]^s$。此时回放会降低新分支的有效学习率，旧损失始终为零。这个结果依赖一个很强的假设，系统能准确判断输入该走哪条路。
 
 ### 专家增加以后，旧请求还会走原路吗
 
-右下方 Router 的选择决定了哪组专家会接到请求。冻结旧专家、增加绿色专家，相当于保留了旧函数，但 Router 可能把旧输入送到新分支。即使 Router 权重不变，共享 Attention 输出的隐藏状态和路由校正偏置也会改变排名。共享专家始终参与计算，更新它会影响所有通过该层的 Token。
+冻结旧专家、增加新专家，相当于保留了旧函数，但 Router 可能把旧输入送到新分支。即使 Router 权重不变，共享 Attention 输出的隐藏状态和路由校正偏置也会改变排名。共享专家始终参与计算，更新它会影响所有通过该层的 Token。
 
-在固定旧样本上，记录每层同一位置 $i$ 更新前后的 Top-k 专家集合 $S_i,S'_i$，用 $D_{\rm route}=1-\sum_i|S_i\cap S'_i|/(nk)$ 度量 $n$ 个位置的替换比例。Top-16 中换掉 4 个，替换率就是 25%。这个量对门控权重变化不敏感，还要对齐专家身份，比较归一化权重与层输出。两组请求互换专家时，总负载可以完全不变。
+Wang 等 [[7]](#ref-7) 在 LLaMA2-7B 上用 ZsRE 做知识编辑，考察常规 MoE 适配器的路由一致性。@fig-cl-moe 中第 $i$ 行固定训练时的专家，第 $j$ 列表示同一批输入在测试时选中的专家。深色集中在对角线上，说明原来的路径保留得较好。
+
+![LLaMA2-7B 在 ZsRE 上连续编辑（a）与批量编辑（b）的训练到测试路由比例。Wang 等 [[7]](#ref-7) 图 2 右半](images/moe.png){#fig-cl-moe width=78%}
+
+看第一行，连续编辑后仍由专家 1 处理的比例只有 0.46，转到专家 3 的比例达到 0.26。批量编辑的对应数值为 0.82 和 0.10。热图能定位路径变化，若要确认旧版空表由此引起，还需在相同输入上强制恢复旧路由，检查记录集合能否恢复。
+
+上图每个位置只追踪一个专家。换到 LLMSys-500B-A40 的多专家路由，在固定旧样本上，记录每层同一位置 $i$ 更新前后的 Top-k 专家集合 $S_i,S'_i$，用 $D_{\rm route}=1-\sum_i|S_i\cap S'_i|/(nk)$ 度量 $n$ 个位置的替换比例。Top-16 中换掉 4 个，替换率就是 25%。这个量对门控权重变化不敏感，还要对齐专家身份，比较归一化权重与层输出。两组请求互换专家时，总负载可以完全不变。
 
 LLMSys-500B-A40 有 48 层，每层 256 个路由专家、1 个共享专家，每 Token 选取 16 个路由专家。设一层有 $M=65{,}536$ 个有效 Token，共发生 $16M=1{,}048{,}576$ 次分派。假定前 32 个专家分到比例 $s$，其余专家分到 $1-s$，组内均匀。把每层新增专家数记为 $e$，则
 
 $$
-L_1=\frac{16Ms}{32},\qquad L_2=\frac{16M(1-s)}{224+e},\qquad
+\begin{gathered}
+L_1=\frac{16Ms}{32},\quad L_2=\frac{16M(1-s)}{224+e},\\
 \gamma=\frac{\max(L_1,L_2)}{16M/(256+e)}.
+\end{gathered}
 $$
 
 <iframe src="images/lab.html#route" title="专家扩展与分派负载" style="width:100%;height:690px;border:0;display:block"></iframe>
@@ -219,53 +251,58 @@ $$
 
 ### 不同模型要保留什么
 
-若只是某个设备型号对应的事实有误，可以做局部模型编辑，在目标问法、等价改写和邻近事实上分别测成功率、泛化和局部性。LEMoE [[6]](#ref-6) 对连续编辑中的路由不一致和顺序敏感性进行了分析，并用键值锚点改善路由一致性。若代码团队和领域团队已从同一基座各自训练增量，也可以合并权重。令 $\theta'=\theta_0+a\Delta_{\rm code}+b\Delta_{\rm domain}$，扫描 $a,b$ 时要复测冲突样本。两个增量单独有效，叠加后仍可能在共享层相互抵消。
+若只是某个设备型号对应的事实有误，可以做局部模型编辑，在目标问法、等价改写和邻近事实上分别测成功率、泛化和局部性。LEMoE [[7]](#ref-7) 对连续编辑中的路由不一致和顺序敏感性进行了分析，并用键值锚点改善路由一致性。若代码团队和领域团队已从同一基座各自训练增量，也可以合并权重。令 $\theta'=\theta_0+a\Delta_{\rm code}+b\Delta_{\rm domain}$，扫描 $a,b$ 时要复测冲突样本。两个增量单独有效，叠加后仍可能在共享层相互抵消。
 
-在多模态 LLM 中，同一张仪表截图可以用于 OCR、区域定位和描述。新增视觉问答任务后，若读数仍正确而坐标格式失效，应优先检查指令与输出约定。若连局部字符都读错，则需要复查视觉编码和投影层。CoIN [[7]](#ref-7) 用覆盖 8 类任务的 10 个数据集研究持续指令微调。动态梯度引导 [[8]](#ref-8) 进一步估计缺失的旧任务梯度，再与新任务梯度融合。它面对的困难正是实际更新时未必能重取旧批次。
+同一张仪表截图可以用于 OCR、区域定位和问答。CoIN [[8]](#ref-8) 把 10 个数据集组织成 8 类任务。沿 @fig-cl-coin 从顶部 ScienceQA 顺时针读到 OCR-VQA，每根轴上的蓝线是刚学完这一项时的准确率，红线是学完整个序列后再测的准确率。比较同一根轴的两次读数，才能把任务难度与后续退化区分开。
 
-条件生成模型则要检查整个生成过程。固定提示、初始噪声和采样器，交叉组合旧主体、新风格和无关条件，分别看主体身份、风格串扰与提示遵循。对噪声预测型 Diffusion，可在旧条件上比较各噪声等级的预测残差。对 Flow Matching，可比较相同时间和状态下的速度场。两者的中间误差都要和最终样本一起看，沿多步轨迹累积的偏差可能在单步均值中很小。
+![CoIN 八项任务顺序微调，LLaVA、Qwen-VL 与 MiniGPT-v2 在各任务刚学完和全部学完后的准确率。Chen 等 [[8]](#ref-8) 图 1](images/coin.png){#fig-cl-coin}
 
-这里还需区分主动删除与意外遗忘。连续文生图概念删除研究 [[9]](#ref-9) 要检查先前删除的概念是否重新出现，同时检查无关概念能否生成。ContinualFlow [[10]](#ref-10) 讨论流匹配中的学习与遗忘，其图像实验包含 MNIST 和 CIFAR-10。把这类评估迁移到工业图像时，可以借用分组对照的方法，实际质量仍需在目标生成模型上测量。
+LLaVA 在 ImageNet 轴上的红线大幅向内收缩，Qwen-VL 在 Grounding 轴上也有明显退化。MiniGPT-v2 多条轴上的红蓝轮廓比较接近，但起点有高有低。最后学习的 OCR-VQA 没有再经历后续任务，红蓝重合本身不能证明它更抗遗忘。部署前应换序或在后续版本继续复测。
+
+回到仪表查询，如果读数正确但定位框格式失效，先查输出约定，若连字符都读错，再查视觉编码和投影层。旧样本不能全部重取时，动态梯度引导 [[9]](#ref-9) 尝试估计缺失的旧任务梯度，再与新任务梯度融合。
+
+文生图的验收还有第三项。@fig-cl-diff 左侧按时间加入猫的身份、水彩风格和眼镜，右侧的提示逐步叠加概念。第一阶段的太阳镜是普通描述，第三阶段才要求画出指定眼镜。若最后只看眼镜是否相似，就可能放过猫的身份已经改变的问题。
+
+![Stable Diffusion 1.5 连续个性化，CNS 依次学习猫、水彩风格和眼镜并组合生成。Liao 等 [[10]](#ref-10) 图 1，方法示例](images/personalization.png){#fig-cl-diff}
+
+固定初始噪声与采样器，在每轮分别重放**旧概念单独生成、新概念单独生成、新旧组合生成**。如果单独生成都成功，组合时才丢失风格，问题出在条件之间的干扰。原图展示一组生成样例，估计失败率仍要换提示和随机种子。对 Flow Matching，也可在相同状态和时间上比较速度场，但最终仍要看生成样本。ContinualFlow [[11]](#ref-11) 的 MNIST 和 CIFAR-10 实验不能直接代表这类个性化任务。
 
 ## 自我改进与模型演进
 
-到了 V4，常规调用已经很容易通过。再生成十万条普通请求，很难补上「空表究竟是没有记录，还是时间单位错了」这一缺口。模型可以参与寻找新题、尝试答案和评价结果，这三个角色需要分别验证。
+V4 的问题是，哪类失败值得生成一批新任务？查询偶尔超时，应该先查服务。若换一批设备仍会在右端点多查一条记录，而且工具能判断正确答案，就找到了值得扩充的训练题。
 
-### 从答案到课程
+### 从失败轨迹生成课程
 
-如 @fig-cl-self 所示，从当前模型沿右侧向下，任务生成器先选问题，Rollout 引擎再生成多条解法。左下的验证器决定什么可以进入训练池。左侧可以用 SFT 学习通过的轨迹，用 RL 比较不同动作，也可以把带额外反馈的教师分布蒸馏回来。图中央的外部反馈用来判断这一圈之后模型在独立任务上是否进步。
+CoEvolve [[12]](#ref-12) 从 Rollout 中找出曾经做对又做错的任务，以及多次尝试时结果不稳定的任务。系统根据这些信号合成变体，交给环境验证，再让通过筛选的新题参与后续 GRPO 训练。看 @fig-cl-course 时，可以先读右上角的信号数，再顺着右下、左下回到左上方的测试曲线。
 
-![自我改进中的任务生成、交互、验证与模型更新](images/self-loop.png){#fig-cl-self width=72%}
+![CoEvolve 在 AppWorld 上的训练动态，比较反馈驱动课程与基线，展示信号数、任务分布和转化比。Yang 等 [[12]](#ref-12) 图 3，Qwen 系列实验](images/course.png){#fig-cl-course}
 
-同一条轨迹可以承担不同角色。把一次成功查询交给学生模仿，改变的是答案供给。把失败查询转成下一轮的题目，改变的则是课程。按谁提供监督、谁决定训练分布，可以把这些做法分开。
+图（b）中检测到的信号从 269 个降到 204 个。图（d）给的是生成任务数与信号数之比，从约 0.71 升到 0.85，随后回落，末次为 0.80。图（c）橙色合成任务逐渐覆盖原有蓝点较稀疏的区域。图（a）中 CoEvolve 的表现从 0.21 升到 0.35，基线升到 0.29 后回落到 0.23。曲线能说明训练过程中的差异，分离反馈的作用还要看对照实验。
 
-| 学习方式 | 信号从哪里来 | 本轮可以改变的对象 |
-|---|---|---|
-| 监督学习 | 人工标注与专家示范 | 目标回答 |
-| 教师引导 | 更强教师的答案或概率分布 | 学生可模仿的行为 |
-| 自训练 | 自身生成并筛选的样本 | 示范池 |
-| 自奖励 | 模型生成的评价 | 候选排序与偏好对 |
-| 自博弈 | 出题者、解题者或多个策略的交互 | 对手与任务分布 |
-| 自课程 | 根据已掌握和常失败的任务调整难度 | 下一批问题 |
-| 自演进 | 数据、任务、反馈与模型反复更新 | 多轮学习流程 |
+论文表 3 固定 Qwen3-4B，在 AppWorld 上从随机探索阶段的 30.36 提高到加入反馈后的 35.71，相差 5.35 个百分点。对查询助手也可以做同样的比较，给两组相同数量的生成机会，一组随机换设备名，另一组针对失败条件修改窗口端点、时区和版本，再在未参与合成的设备上测首次成功率。
 
-STaR [[11]](#ref-11) 从少量带推理过程的样例出发，让模型给更多题生成理由。答错时可以给出正确答案，引导模型重新解释，再收集能导向正确答案的推理过程。应用到查询助手，可以在已知正确行数时重新生成修正步骤。训练输入要移除只有事后才知道的答案，避免学生学会依赖部署时看不到的线索。
+不同的自我改进路线把出题、解题和验证交给了不同对象。决定是否采用一种方法时，先看它能提供哪一种独立证据。
 
-拒绝采样微调把通过的候选当作硬标签，迭代自蒸馏还可以保留多个可行分支的概率信息。两种做法都有一个盲点。如果库里没有任何记录，错误的时间戳和正确的时间戳都会查出空表。验证器应在窗口内、外和边界各放一条已知记录，检查返回的记录集合。只验证「执行没有报错」会把这个错误完整地教回模型。
+| 方法 | 谁出题 | 谁验证 | 怎样更新 |
+|---|---|---|---|
+| STaR [[13]](#ref-13) | 已有题库，模型生成推理过程 | 对照已知答案，失败时可给答案重新解释 | 对筛出的推理样本迭代微调 |
+| Absolute Zero [[14]](#ref-14) | 模型生成可执行的推理任务 | 代码执行环境检查一致性 | 对提出和求解任务的策略做强化学习 |
+| Self-Rewarding [[15]](#ref-15) | 模型生成指令与候选回答 | 模型依据评分准则评判 | 构造偏好对，迭代优化策略 |
+| 工业查询 V4 | 从失败轨迹合成边界条件 | 冻结数据库与独立参考查询 | 拒绝采样后对成功动作做 SFT |
 
-Absolute Zero [[12]](#ref-12) 让模型在代码执行环境中提出和解决可验证的推理任务。已有模型提供生成程序的能力，执行环境提供一致的核验规则。自博弈中的出题策略要避免两个极端，题目过易时几乎所有候选都成功，题目过难时几乎没有成功轨迹。可以按任务模板跟踪成功率和近期学习进度，保留有区分度的题，同时抽查已经掌握的旧题。
-
-CoEvolve [[13]](#ref-13) 从 Rollout 中提取遗忘和不确定性信号，定位易错交互模式，再合成并通过环境验证新任务。例如把一次跨日查询失败扩展成跨时区、跨闰日和跨接口版本的任务族。数据去重应同时比较模板、参数范围和执行路径。把同一个题换十个设备名，只增加了生成量。
+若库里一条记录也没有，错误和正确的时间戳都会查出空表。设查询区间为 $[a,b)$，在窗口内外以及恰好等于 $a,b$ 的位置放入已知记录，检查返回的记录 ID 集合。左端点要出现，右端点不能出现。改变设备名却保留完全相同的执行路径只需记一次，防止重复题挤占训练预算。
 
 ### 自奖励的误差怎样进入下一轮
 
-Self-Rewarding [[14]](#ref-14) 让模型兼任评价者。自我批评（Self-Critique）可以指出遗漏版本检查，自我验证（Self-Verification）可以要求再算一次时间窗口。若评价者和生成者都默认使用毫秒，两者很容易在同一处犯错。应留出一批由外部规则或专家判定的样本，估计评价器在不同难度上的误差。
+自我批评（Self-Critique）可以指出遗漏版本检查，自我验证（Self-Verification）可以要求再算一次时间窗口。若评价者和生成者都默认使用毫秒，两者很容易在同一处犯错。应留出一批由外部规则或专家判定的样本，估计评价器在不同难度上的误差。
 
 设候选正确率为 $p$，正确候选通过验证的概率为 $u$，错误候选误通过的概率为 $v$。由全概率公式与贝叶斯公式，
 
 $$
-q=pu+(1-p)v,\qquad
+\begin{gathered}
+q=pu+(1-p)v,\\
 P(\mathrm{正确}\mid\mathrm{通过})=\frac{pu}{q}\quad(q>0).
+\end{gathered}
 $$
 
 <iframe src="images/lab.html#quality" title="验证器误差与有效轨迹" style="width:100%;height:690px;border:0;display:block"></iframe>
@@ -276,7 +313,7 @@ $$
 
 设每次生成 $L$ 个 Token，正确且通过的样本中有比例 $d$ 在去重后保留。忽略长度差异，每条可用正确轨迹平均消耗 $L/(pud)$ 个 Rollout Token。取 $L=1000,d=0.8$，默认工作点需要约 6,944 个生成 Token。若每条轨迹只有 200 个动作 Token 参与损失，每个有效监督 Token 约需生成 34.72 个 Token，还未计入出题、验证和训练。
 
-奖励偏差会使策略偏爱容易骗过评分器的答案，错误累积会让上一轮误判变成下一轮示范。模型坍塌研究 [[15]](#ref-15) 还揭示了反复以生成数据替代真实分布时尾部信息丢失的风险。工程上要分别记录生成模型、验证器、环境版本和数据祖先，持续引入独立样本，按任务族审计覆盖率。递归自我改进受初始能力、探索范围、外部信息和验证质量共同限制。
+奖励偏差会使策略偏爱容易骗过评分器的答案，错误累积会让上一轮误判变成下一轮示范。模型坍塌研究 [[16]](#ref-16) 还揭示了反复以生成数据替代真实分布时尾部信息丢失的风险。工程上要分别记录生成模型、验证器、环境版本和数据祖先，持续引入独立样本，按任务族审计覆盖率。递归自我改进受初始能力、探索范围、外部信息和验证质量共同限制。
 
 ## 经验学习与测试时训练
 
@@ -284,50 +321,44 @@ V5 在新设备上第一次查到空表，第二次就成功了。要判断模�
 
 ### 经验存在哪里
 
-从 @fig-cl-exp 上方向下看，第一层只有历史上下文进入固定模型。把报错和反思写入下一轮提示，模型就可以尝试另一种单位。第二层的双向箭头表示系统能写入和取回跨会话经验。第三层才出现从 $\theta_t$ 到 $\theta_{t+1}$ 的参数更新。即使走到第三层，也要看任务结束后是否丢弃这份权重。
+把设备按厂商或协议族分到互不重叠的训练集和测试集。四组从同一 V4 出发，每题清空会话，固定工具快照、解码参数、Token 上限和工具调用上限。检索文本计入上下文预算，四组都不允许失败后重新提交，评测期间冻结索引和权重。**首次成功率**按首次提交满足全部条件的请求数除以全部请求数计算，超时也计入分母。
 
-![部署阶段的三种学习机制，状态保存位置决定适应能持续多久](images/experience.png){#fig-cl-exp}
+| 对照组 | 经验检索 | Adapter | 四类请求分别记录的首次成功率 |
+|---|---|---|---|
+| 基线 | 断开 | 卸载 | $q_{00}$ |
+| 仅经验库 V5-M | 开启 | 卸载 | $q_{10}$ |
+| 仅 Adapter V5-A | 断开 | 加载 | $q_{01}$ |
+| 两者都开 | 开启 | 加载 | $q_{11}$ |
 
-把状态位置和保存期限拆开后，可以逐项判断常见方法的效果。尤其要看推理结束时执行了哪一次写入，以及下一次请求有没有权限读回这份状态。
-
-| 方法 | 是否更新模型参数 | 下次任务能继承什么 |
-|---|---|---|
-| Test-Time Scaling | 通常否 | 增加采样或搜索本身没有持久状态 |
-| In-Context Learning、Reflection | 否 | 仍在上下文中的示范和反思 |
-| RAG | 单次检索不更新 | 知识库及其更新内容 |
-| Agent Memory、Skill Library | 可选 | 可检索的经验或可执行技能 |
-| Test-Time Training（TTT） | 是 | 取决于是否重置 |
-| Continual Test-Time Training | 是 | 跨任务延续的适应参数 |
-| Continual Post-Training | 是 | 经过评估和发布的权重版本 |
+比较 $q_{10}-q_{00}$ 与 $q_{01}-q_{00}$，分别得到外部经验和参数更新的独立增益。再算 $q_{11}-q_{10}-q_{01}+q_{00}$。若为负，两项单独测得的收益不能直接相加，可能覆盖了相同的故障。对显式版本核对记录集合，对缺版本检查是否追问，对已退役接口检查迁移提示与零调用。
 
 经验学习（Experiential Learning）需要从成功和失败的差异中提取可复用条件。比如两次请求只改了时间单位，但第二次恰逢数据到达。直接总结「空表就乘 1,000」会制造新的故障。经验整理（Experience Consolidation）可以在固定快照上重放两次查询，再将规则归纳为「先读接口版本，按版本转换，最后核对边界记录」，附上适用范围、失败反例和过期条件。
 
-Chain-of-Experience [[16]](#ref-16) 研究模型如何在测试时累积自反馈和环境反馈形成的经验轨迹。要区分检索收益与权重收益，可以在相同推理预算下做四组交叉实验，分别启用或禁用经验库和新 Adapter。若只在启用经验库时改善，就应把结果记录为外部经验的贡献。评估集还要按设备或任务族留出，防止系统直接取回同一问题的答案。
+Chain-of-Experience [[17]](#ref-17) 研究多轮交互时如何积累自反馈和环境反馈。增加搜索次数属于测试时计算扩展（Test-Time Scaling），把反思留在上下文里能改善当次回答，写进可检索的经验库才可能跨会话复用。四组都限制首次提交，正是为了排除测试时多试几次带来的优势。
 
 ### 从临时梯度到跨任务更新
 
-测试时训练可以针对当前输入 $x$ 构造辅助损失 $\ell_{\rm aux}$，只更新一组快参数 $\phi$。经过 $K$ 步后，用适应结果完成当前任务，
+测试时训练（TTT）可以冻结主干 $\theta$，在当前输入 $x$ 上用辅助损失更新快参数 $\phi$。一轮内执行 $K$ 步，
 
 $$
+\begin{gathered}
 \phi^{(k+1)}=\phi^{(k)}-\alpha\nabla_\phi
-\ell_{\rm aux}(x;\theta,\phi^{(k)}),\qquad
+\ell_{\rm aux}(x;\theta,\phi^{(k)}),\\
 \hat y=f_{\theta,\phi^{(K)}}(x).
+\end{gathered}
 $$
 
-每次从 $\phi_0$ 开始属于临时适应。将 $\phi^{(K)}$ 传给下一任务就引入了顺序依赖。另一个容易混淆的用法是 Sun 等 [[17]](#ref-17) 的 TTT 层。它把小模型权重用作序列隐藏状态，内循环在序列上做自监督更新，外循环学习如何利用这种状态。序列内的梯度步骤并不自动产生可发布的新版 LLM。
+每次从 $\phi_0$ 开始，适应仅在当前任务内有效。Sun 等 [[18]](#ref-18) 的 TTT 层则将小模型权重作为序列隐藏状态，内循环在序列上做自监督更新，外循环学习利用这种状态。序列结束时若丢弃状态，下一台设备就不会继承这次梯度更新。
 
-测试时强化学习 TTRL [[18]](#ref-18) 在没有显式人工答案的题目上，重复采样并用多数投票估计标签。设 $a(y)$ 将输出规范化为可比较的答案，票数最高的答案为 $\hat a$，则可构造
+TTRL [[19]](#ref-19) 在没有显式人工答案的题目上采样多次，用票数最多的规范化答案 $\hat a$ 构造奖励 $r_i=\mathbf1[a(y_i)=\hat a]$。直接输出 $\hat a$ 只完成推理聚合，将奖励用于策略优化才会改变权重。如果五次有三次都错用毫秒，投票就会奖励错误答案。有可复现的数据库时，应优先使用记录集合校验。
 
-$$
-\hat a=\arg\max_z\sum_{i=1}^{m}\mathbf1[a(y_i)=z],
-\qquad r_i=\mathbf1[a(y_i)=\hat a].
-$$
+ASCENT [[20]](#ref-20) 的研究预印本给出另一条路径。沿 @fig-cl-ascent 左侧读取一个任务，学生第一次执行时只看得到当前观测和已经发生的动作，终局验证通过后，冻结的初始教师才看到完整轨迹。教师根据事后信息给出逐 Token 软目标，学生更新 LoRA。进入下一任务的是更新后的 LoRA，教师不随学生一起漂移。
 
-只输出 $\hat a$ 是推理时聚合。用 $r_i$ 更新策略以后，下一批请求的分布才会随参数改变。若五个候选中三个都漏掉同一个单位转换，投票会奖励三个错误答案。全组答案相同的时候，减去组均值的相对优势又全部为零。对工业查询，能够验证记录集合时应优先使用执行证据，并独立报告投票正确率、有效奖励组比例和更新后的单次成功率。
+![ASCENT 的跨任务更新与 ALFWorld 已见任务流实验，右侧为 Qwen3.5-4B 和 9B 运行的均值，单轮时间包含更新。Lu 与 Gong [[20]](#ref-20) 图 2，CC BY-NC-SA 4.0](images/ascent.png){#fig-cl-ascent}
 
-长轨迹还面临信用分配问题。ASCENT [[19]](#ref-19) 在部署任务流中使用冻结的初始模型作为教师，让它额外看到经验证的执行轨迹，用事后信息给出逐 Token 分布，再把这些信号蒸馏进跨任务保留的 LoRA。学生在实际执行时只有当时可见的前缀。将教师见到的最终结果误放入学生输入，会把未来信息泄漏误计成学习收益。
+右上图紫线表示相对基座的成功率增益，红色虚线读右侧反向刻度，越靠下表示节省的轮数越多。右下图柱高以基座为 100%，柱顶才是绝对值。在 ALFWorld 已见任务流中，Qwen3.5-4B 和 9B 两组运行的平均成功率从 50.7% 升到 73.5%，平均交互从 33.9 轮降到 23.7 轮，**包含更新的单任务耗时却从 106 秒增加到 124 秒**。节省的交互时间没有抵消训练开销。这组数是已见任务流的结果，不能替代前面未见设备的四组对照。
 
-这两类测试时更新都需要为反向计算、激活值和优化器状态留出资源。服务端可以固定请求开始时的权重版本，让后台训练在独立副本上完成，经过验证再切换新请求引用的 Adapter。用户级经验库、梯度批次与 Adapter 都按租户隔离，记录基座哈希和增量版本。长会话继续使用原副本，避免中途切换权重后沿用不匹配的 KV Cache。上述在线自蒸馏仍属于研究方案，部署前还要测流量高峰时的排队延迟与跨用户污染风险。
+服务端要为反向计算、激活值和优化器状态留出资源。可在独立训练副本上更新，经验证再切换新请求引用的 Adapter。各租户隔离经验库、梯度批次和增量权重，长会话继续使用原副本，避免切换权重后混用 KV Cache。监控同时记录训练队列和推理尾延迟，检查单轮更新是否拖慢其他用户。
 
 ## 持续学习的系统闭环
 
@@ -354,7 +385,7 @@ $$
 
 ### 怎样读跨版本能力矩阵
 
-令 $A_{t,j}$ 表示版本 $t$ 在任务 $j$ 上的得分，分数越高越好。下图按**列放版本、行放任务**，所以 $A_{3,1}$ 在 V3 列、领域知识行，数值为 75。每个版本都测全部六项，尚未正式训练的任务用于观察迁移。教学矩阵沿用统一的百分制，实际验收要为两个模型分别填表。
+令 $A_{t,j}$ 表示版本 $t$ 在任务 $j$ 上的得分，分数越高越好。下图按**列放版本、行放任务**，所以 $A_{3,1}$ 在 V3 列、领域知识行，数值为 75。每个版本都测全部六项，尚未正式训练的任务用于观察迁移。教学矩阵用 V5-M 代表第五轮，沿用统一的百分制，与下文按请求计数的发布表分开计算。实际验收要为两个模型分别填表。
 
 <iframe src="images/lab.html#matrix" title="跨版本能力评估矩阵" style="width:100%;height:690px;border:0;display:block"></iframe>
 
@@ -384,61 +415,106 @@ $$
 
 取 V0 为对照，长程推理在 V0 得 39，V2 已达 45，正式训练前提高了 6 分。V3 的直接增益为 $78-45=33$ 分。到 V5，五项旧任务相对首次学完时的变化为 $0,0,1,3,2$，所以 $\mathrm{BWT}_5=1.2$，$F_5=0$。前者允许进步抵消退步，后者逐项截断，两者一般不互为相反数。
 
-把 V5 的通用能力额外下调 5 分。环境适应的增益仍为 $75-47=28$ 分，平均遗忘只有 1 分，最大单项遗忘却达到 5 分。评估长期经验时还要区分重复任务与递进任务。Continual Learning Exam [[20]](#ref-20) 将 120 项任务分别组织成五级递进结构，为检查早期经验能否迁移到后续难度提供了一种设计。这里的六列教学数值未使用该基准的实测结果。
+把 V5 的通用能力额外下调 5 分。环境适应的增益仍为 $75-47=28$ 分，平均遗忘只有 1 分，最大单项遗忘却达到 5 分。若平均上限为 1 分、单项上限为 3 分，这个版本仍须拦截。这六列是教学分数。评估真正的经验迁移还要控制每一级内部可以重试几次。
+
+Continual Learning Exam [[21]](#ref-21) 把 120 项人工设计的任务分别串成五级任务链。@fig-cl-cle 中同一级内的反馈回路和通往下一级的路径回答不同问题。前者问模型能否利用刚收到的诊断修复错误，后者问它能否在新条件下复用经验。
+
+![CLE 五级任务链、应用环境和评分流程。每级一次提交与允许失败后再提交一次的对照，适用于受测智能体。Zhao 等 [[21]](#ref-21) 图 4](images/cle.png){#fig-cl-cle}
+
+沿左侧任务阶梯，只有通过当前级才会解锁下一级。论文图 5 给出的实例是 Ibex RISC-V 内核维护与验证，五次交付共享项目背景，目标和约束逐级改变。中间的服务端保留应用状态，右侧评估器按人工清单检查提交。每级预算 $K=1$ 时只有一次提交，没有诊断反馈。$K=2$ 时首次失败能得到诊断并重交一次。两组同时改变了反馈和重试机会，不能把差值全部归因于记忆。
+
+若要单独测迁移，就在同一个已解锁的关卡复制应用快照，分别保留和清空上一关整理出的经验，比较本级首次提交。两组都保留完成任务所需的文件和记录，否则删掉必要输入也会让成功率下降。还应报告每一级到达的任务数，避免把能进入高等级的少数任务当作全体。
 
 ### 把代价和回归写进发布条件
 
-候选之间要对齐评估任务、评分器、工具镜像、推理预算和重试次数。对同一批请求做成对重采样，估计成功率差值的区间。多条请求来自同一设备时，可以按设备分组重采样，避免把同一故障的重复记录当成独立证据。时间变化的事实另设新旧有效期切片，安全测试保留独立门槛。
+长期遗忘看历史峰值，值班工程师还要知道今天切流会让哪些原本正确的请求失败。固定当前线上版本 $p$ 和候选 $c$，在同一工具快照上按现行规范重评。对切片 $g$ 的 $n_g$ 个请求，记 $n_{10}$ 为线上成功、候选失败的数量，$n_{01}$ 为线上失败、候选成功的数量。按百分制计算
 
-设 $\Delta Q_{\rm new}$ 为固定目标任务上的提升，$F_{\rm old}$ 为历史遗忘，$Q_{\rm safety}$ 为安全合格率，$C_{\rm update}$ 为同一计费口径下的更新成本。将训练过程中得到的候选集记为 $\mathcal C_t$，发布选择可写成
+$$
+\begin{gathered}
+\Delta_g=Q_g(c)-Q_g(p)=100\frac{n_{01}-n_{10}}{n_g},\\
+ R_g=100\frac{n_{10}}{n_g}.
+\end{gathered}
+$$
+
+$\Delta_g$ 给出成功率净变化，单位是百分点。$R_g$ 是全部请求中新引入失败的百分比。若 1,000 条旧版请求里修复 10 条、又弄错 10 条，净变化为零，仍有 1% 的请求新增失败。把这 10 条的请求 ID 交给回放系统，比只报平均分更有用。
+
+设 $\mathcal G$ 包括每一种仍在服役的旧接口、缺版本和退役请求。退役请求按「说明停用、提示迁移、零调用」重评线上与候选。历史任务的评分规则若已改变，要在同一规范下重算旧快照，或从变更日另起序列。设 $t$ 是候选所在的评估轮，$\mathcal C_t$ 为候选集合，规定最低新增收益 $g_{\min}$，发布选择可写为
 
 $$
 \begin{aligned}
-\max_{\theta_{t+1}\in\mathcal C_t}\quad &\Delta Q_{\rm new}\\
-\text{s.t.}\quad &F_{\rm old}\le\epsilon,\quad
-\max_{j<t+1} f_{t+1,j}\le\epsilon_{\max},\\
-&Q_{\rm safety}\ge\tau,\qquad C_{\rm update}\le B.
+\max_{c\in\mathcal C_t}\quad &\Delta_{\rm new}(c)\\
+\text{s.t.}\quad &\Delta_{\rm new}(c)\ge g_{\min},\\
+&F_t(c)\le\epsilon,\quad
+\max_{j<t} f_{t,j}(c)\le\epsilon_{\max},\\
+&\Delta_g(c)\ge-\delta_g,\quad R_g(c)\le r_g
+\quad (g\in\mathcal G),\\
+&Q_{\rm safety}(c)\ge\tau,\quad C_{\rm update}(c)\le B .
 \end{aligned}
 $$
 
-例如，设平均遗忘上限为 1 分，单项上限为 3 分。刚才修改的 V5 恰好满足平均约束，仍会被单项约束挡住。若用保守区间判定，可以要求收益下界大于零、安全合格率下界达到 $\tau$、遗忘上界不超过阈值。没有可行候选时保留当前版本，针对失败切片重新采样。
+以下是可替换数字的教学验收表。每组 1,000 条，表中成功率变化以百分点计，其余行为按请求数计。新版要求至少提高 2 个百分点，旧版允许净降 0.5 个百分点，新增失败最多 0.5%。缺版本和退役组不得新增失败。平均遗忘上限 1 分、单项上限 3 分，算力预算 130 GPU·h。假定各候选均过安全与历史门槛，只比较本次切换。W4 为基座，A5 为增量，I4、I5 为经验索引快照。
+
+| 验收项 | 线上 | V5-M | V5-A | 两者都开 |
+|---|---:|---:|---:|---:|
+| 新版增益 | — | +2.4 | +3.5 | +4.2 |
+| 在役旧版净变化 | — | 0 | 0 | −0.3 |
+| 旧版新增失败 | — | 2 | 10 | 4 |
+| 缺版本正确追问 | 1,000 | 1,000 | 1,000 | 997 |
+| 退役合规 | 1,000 | 1,000 | 1,000 | 1,000 |
+| GPU·h | — | 12 | 108 | 120 |
+| 权重 | W4 | W4 | W4 + A5 | W4 + A5 |
+| 经验索引 | I4 | I5 | I4 | I5 |
+| 结论 | 基线 | 灰度 | 旧版回归，拦截 | 误调用，拦截 |
+
+表中的 GPU 时间按同一型号设备累计，包含经验处理、训练和评估。V5-A 的旧版净分没有下降，新增失败却超限。联合候选的旧版切片通过了，另有三次在缺版本时擅自调用。只有 V5-M 可以进入灰度。实际验收要保存每个切片的配对结果，按设备成组重采样估计区间。样本不足时扩充测试集，避免把同一设备的重复请求视为独立证据。
 
 成本需要分阶段记账。记录 Replay 比例和训练 FLOPs，另列生成与验证消耗、实际更新参数、存储和从问题发现到灰度完成的延迟。按全书完整参数量，仅保存一份 BF16 权重，Dense 约需 260.83 GB，MoE 约需 1,162.77 GB。后者每 Token 激活参数更少，保留多代权重却更昂贵。冻结基座并单独存增量能减少重复副本，恢复训练还需要对应的优化器状态、数据版本和路由状态。
 
 将训练、Rollout、验证、评估与存储折算为同一种成本单位后，可以计算 $C_{\rm update}/\Delta Q_{\rm new}$。若两组候选在相同任务上分别花费 120 和 150 个成本单位，提高 4 分和 6 分，则每分成本为 30 和 25。第二组单位收益更便宜，但预算若只有 130，仍只能考虑第一组。零增益或负增益单列为无改善，不把不同评测的分数拼成一个分母。
 
-最后把通过评估的候选送入小流量灰度。按接口版本分别观察成功率、空表率、尾延迟和异常重试。若旧设备空表率上升，先切回匹配的权重、Adapter、路由和经验索引快照，隔离故障期间写入的经验，再重放失败请求。只回滚模型、继续检索错误经验，下一次调用依然可能重现故障。
+### 一次旧版空表如何触发回滚
+
+假设 V5-M 灰度期间，一台未进入回归集的旧设备明确指定 v1，查询区间为 $[1700000000,1700003600)$ 秒。值班人员保存脱敏请求、工具镜像、数据快照、命中的经验条目和实际参数。在同一快照上，W4／I4 查到时间为 1700000120 的记录，W4／I5 却把起点写成 1700000000000，工具成功返回空表。
+
+先停止扩大流量，将新请求的版本指针从 W4／I5 切回 W4／I4，隔离灰度期间新增的经验，再用原请求确认记录恢复。这次两组权重相同，回滚权重本身不会改变结果。断开检索再测，旧版调用恢复，重新加载 I5 后错误重现。检查命中项，发现它只按设备系列匹配，把新版的毫秒规则也交给了旧设备。
+
+修复时为经验增加接口版本和生效区间，生成 I6。把这台设备及同系列的新设备加入显式旧版、显式新版、缺版本和已退役四组测试，重新统计新增失败。只有 I6 在固定快照上通过、灰度时分版本空表率与尾延迟也达标，才替换线上索引。
 
 ## 总结与思考
 
-回到最初的时间戳问题。读懂新版手册是知识更新，能构造并核验调用是技能提升，面对旧设备仍能选择秒才说明旧能力得到保持。一次空表反馈只有在固定环境下重现、找到决定结果的条件、通过独立样本验证后，才值得写入经验库或模型参数。
-
-从 V0 到 V5，学习信号逐渐从人工示范扩展到模型生成和环境交互。每一轮都应留下可比较的更新前后结果、历史能力曲线和资源账单。有了这些记录，才可以判断下一笔算力应花在更多新数据、更多回放、更好的验证器，还是一次针对共享层和路由的调整上。
+一条旧版查询从有记录变成空表，可能源于模型忘记了秒，也可能只是检索命中了错误规则。固定工具和数据快照，逐一切换经验库与 Adapter，才能找到该回滚的状态。训练时同时看新旧验证集，发布时逐个接口统计新增失败，才能判断这次更新是否值得让所有设备接入。
 
 ::: {.callout-note collapse="true" title="配图来源与许可"}
 
-目标域分布图取自 Gururangan 等 [[2]](#ref-2) 的 [ACL 2020 论文原版](https://aclanthology.org/2020.acl-main.740.pdf) 第 8342 页图 1，© 2020 Association for Computational Linguistics。依据 [ACL 授权说明](https://aclanthology.org/faq/) 与 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，仅裁去页边和图外正文，保留原图标注。
+下列原图保留作者的坐标、图例和分图编号。除特别说明外，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。PDF 图仅截取相应图区，署名和原始图号见各图图注。
+
+- Gururangan 等 [[2]](#ref-2) [图 1](https://aclanthology.org/2020.acl-main.740.pdf#page=1)、Wang 等 [[7]](#ref-7) [图 2 右半](https://aclanthology.org/2024.emnlp-main.149.pdf#page=3)、Yang 等 [[12]](#ref-12) [图 3](https://aclanthology.org/2026.acl-long.1055.pdf#page=6) 来自 ACL 出版版本，© Association for Computational Linguistics，见 [ACL 授权说明](https://aclanthology.org/faq/)。
+- Ibrahim 等 [[4]](#ref-4) [图 5](https://arxiv.org/pdf/2403.08763#page=14) 和 [图 7 上排](https://arxiv.org/pdf/2403.08763#page=18) 取自标有 TMLR 2024 年 6 月刊载信息的论文，适用 [TMLR 作者指南](https://www.jmlr.org/tmlr/author-guide.html)。
+- Abbes 等 [[5]](#ref-5) [图 6](https://arxiv.org/pdf/2508.01908#page=9) 见[作者版本许可](https://arxiv.org/abs/2508.01908)。Chen 等 [[8]](#ref-8) [图 1](https://proceedings.neurips.cc/paper_files/paper/2024/file/6a45500d9eda640deed90d8a62742be5-Paper-Datasets_and_Benchmarks_Track.pdf#page=1) 见[作者公开版许可](https://arxiv.org/abs/2403.08350)。
+- Liao 等 [[10]](#ref-10) [图 1](https://arxiv.org/html/2510.02296v1/teaser_v3.png) 与 Zhao 等 [[21]](#ref-21) [图 4](https://arxiv.org/html/2610.33956v1/Figure/CLE-Main.png) 采用作者发布的原图，见 [CNS](https://arxiv.org/abs/2510.02296) 和 [CLE](https://arxiv.org/abs/2610.33956) 许可页。
+- Lu 与 Gong [[20]](#ref-20) 的 [ASCENT 图 2](https://arxiv.org/pdf/2610.05303#page=5) 依[作者标注](https://arxiv.org/abs/2610.05303) 单独适用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，仅限非商业使用，改编须按相同许可共享。
 :::
 
 ## 参考与引用
 
 1. []{#ref-1}**预印本** Chen 等，[Beyond Static Models: An Evolving Framework for Continual Learning in Large Language Models across Training Stages](https://arxiv.org/abs/2603.12658)，arXiv:2603.12658
 2. []{#ref-2}**会议论文** Gururangan 等，[Don't Stop Pretraining: Adapt Language Models to Domains and Tasks](https://arxiv.org/abs/2004.10964)，ACL 2020
-3. []{#ref-3}**预印本** Ibrahim 等，[Simple and Scalable Strategies to Continually Pre-train Large Language Models](https://arxiv.org/abs/2403.08763)，arXiv:2403.08763
-4. []{#ref-4}**会议论文** Abbes 等，[Revisiting Replay and Gradient Alignment for Continual Pre-Training of Large Language Models](https://proceedings.mlr.press/v330/abbes26a.html)，CoLLAs，PMLR 330，2026
-5. []{#ref-5}**期刊论文** Kirkpatrick 等，[Overcoming catastrophic forgetting in neural networks](https://arxiv.org/pdf/1612.00796#page=2)，PNAS 2017
-6. []{#ref-6}**会议论文** Wang 等，[LEMoE: Advanced Mixture of Experts Adaptor for Lifelong Model Editing of Large Language Models](https://aclanthology.org/2024.emnlp-main.149/)，EMNLP 2024
-7. []{#ref-7}**会议论文** Chen 等，[CoIN: A Benchmark of Continual Instruction Tuning for Multimodel Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2024/hash/6a45500d9eda640deed90d8a62742be5-Abstract-Datasets_and_Benchmarks_Track.html)，NeurIPS 2024
-8. []{#ref-8}**会议论文** Li 等，[Multimodal Continual Instruction Tuning with Dynamic Gradient Guidance](https://openaccess.thecvf.com/content/CVPR2026/papers/Li_Multimodal_Continual_Instruction_Tuning_with_Dynamic_Gradient_Guidance_CVPR_2026_paper.pdf)，CVPR 2026
-9. []{#ref-9}**预印本** Lee 等，[Continual Unlearning for Text-to-Image Diffusion Models: A Regularization Perspective](https://arxiv.org/abs/2511.07970)，arXiv:2511.07970
-10. []{#ref-10}**会议论文** Simone 等，[ContinualFlow: Learning and Unlearning with Neural Flow Matching](https://openreview.net/pdf?id=11uOgdn3nv)，ICML 2025 Workshop on Machine Unlearning for Generative AI
-11. []{#ref-11}**预印本** Zelikman 等，[STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465)，arXiv:2203.14465
-12. []{#ref-12}**会议论文** Zhao 等，[Absolute Zero: Reinforced Self-play Reasoning with Zero Data](https://papers.nips.cc/paper_files/paper/2025/hash/9837dc00ff67d176373268ed48042d49-Abstract-Conference.html)，NeurIPS 2025
-13. []{#ref-13}**会议论文** Yang 等，[CoEvolve: Training LLM Agents via Agent-Data Mutual Evolution](https://aclanthology.org/2026.acl-long.1055/)，ACL 2026
-14. []{#ref-14}**预印本** Yuan 等，[Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020)，arXiv:2401.10020
-15. []{#ref-15}**预印本** Shumailov 等，[The Curse of Recursion: Training on Generated Data Makes Models Forget](https://arxiv.org/abs/2305.17493)，arXiv:2305.17493
-16. []{#ref-16}**预印本** Tu 等，[Chain-of-Experience for Continual LLM Improvement](https://arxiv.org/abs/2608.18027)，arXiv:2608.18027
-17. []{#ref-17}**预印本** Sun 等，[Learning to (Learn at Test Time): RNNs with Expressive Hidden States](https://arxiv.org/html/2407.04620)，arXiv:2407.04620
-18. []{#ref-18}**会议论文** Zuo 等，[TTRL: Test-Time Reinforcement Learning](https://arxiv.org/abs/2504.16084)，NeurIPS 2025，arXiv:2504.16084
-19. []{#ref-19}**预印本** Lu、Gong，[ASCENT: Online Test-Time Training of Long-Horizon Agents via Self-Distillation of Verified Experience](https://arxiv.org/abs/2610.05303)，arXiv:2610.05303
-20. []{#ref-20}**预印本** Zhao 等，[Continual Learning Exam: Benchmarking Long-Horizon RSI and Experiential Learning in LLM Agents](https://arxiv.org/abs/2610.33956)，arXiv:2610.33956
+3. []{#ref-3}**技术报告** Grattafiori 等，[The Llama 3 Herd of Models](https://arxiv.org/html/2407.21783#S3.SS4.SSS2)，arXiv:2407.21783
+4. []{#ref-4}**期刊论文** Ibrahim 等，[Simple and Scalable Strategies to Continually Pre-train Large Language Models](https://arxiv.org/abs/2403.08763)，TMLR 2024，arXiv:2403.08763
+5. []{#ref-5}**会议论文** Abbes 等，[Revisiting Replay and Gradient Alignment for Continual Pre-Training of Large Language Models](https://proceedings.mlr.press/v330/abbes26a.html)，CoLLAs，PMLR 330，2026
+6. []{#ref-6}**期刊论文** Kirkpatrick 等，[Overcoming catastrophic forgetting in neural networks](https://arxiv.org/pdf/1612.00796#page=2)，PNAS 2017
+7. []{#ref-7}**会议论文** Wang 等，[LEMoE: Advanced Mixture of Experts Adaptor for Lifelong Model Editing of Large Language Models](https://aclanthology.org/2024.emnlp-main.149/)，EMNLP 2024
+8. []{#ref-8}**会议论文** Chen 等，[CoIN: A Benchmark of Continual Instruction Tuning for Multimodal Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2024/file/6a45500d9eda640deed90d8a62742be5-Paper-Datasets_and_Benchmarks_Track.pdf)，NeurIPS 2024
+9. []{#ref-9}**会议论文** Li 等，[Multimodal Continual Instruction Tuning with Dynamic Gradient Guidance](https://openaccess.thecvf.com/content/CVPR2026/papers/Li_Multimodal_Continual_Instruction_Tuning_with_Dynamic_Gradient_Guidance_CVPR_2026_paper.pdf)，CVPR 2026
+10. []{#ref-10}**会议论文** Liao 等，[Continual Personalization for Diffusion Models](https://openaccess.thecvf.com/content/ICCV2025/papers/Liao_Continual_Personalization_for_Diffusion_Models_ICCV_2025_paper.pdf)，ICCV 2025
+11. []{#ref-11}**会议论文** Simone 等，[ContinualFlow: Learning and Unlearning with Neural Flow Matching](https://openreview.net/pdf?id=11uOgdn3nv)，ICML 2025 Workshop on Machine Unlearning for Generative AI
+12. []{#ref-12}**会议论文** Yang 等，[CoEvolve: Training LLM Agents via Agent-Data Mutual Evolution](https://aclanthology.org/2026.acl-long.1055/)，ACL 2026
+13. []{#ref-13}**预印本** Zelikman 等，[STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465)，arXiv:2203.14465
+14. []{#ref-14}**会议论文** Zhao 等，[Absolute Zero: Reinforced Self-play Reasoning with Zero Data](https://papers.nips.cc/paper_files/paper/2025/hash/9837dc00ff67d176373268ed48042d49-Abstract-Conference.html)，NeurIPS 2025
+15. []{#ref-15}**预印本** Yuan 等，[Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020)，arXiv:2401.10020
+16. []{#ref-16}**预印本** Shumailov 等，[The Curse of Recursion: Training on Generated Data Makes Models Forget](https://arxiv.org/abs/2305.17493)，arXiv:2305.17493
+17. []{#ref-17}**预印本** Tu 等，[Chain-of-Experience for Continual LLM Improvement](https://arxiv.org/abs/2608.18027)，arXiv:2608.18027
+18. []{#ref-18}**预印本** Sun 等，[Learning to (Learn at Test Time): RNNs with Expressive Hidden States](https://arxiv.org/html/2407.04620)，arXiv:2407.04620
+19. []{#ref-19}**会议论文** Zuo 等，[TTRL: Test-Time Reinforcement Learning](https://arxiv.org/abs/2504.16084)，NeurIPS 2025，arXiv:2504.16084
+20. []{#ref-20}**预印本** Lu、Gong，[ASCENT: Online Test-Time Training of Long-Horizon Agents via Self-Distillation of Verified Experience](https://arxiv.org/abs/2610.05303)，arXiv:2610.05303
+21. []{#ref-21}**预印本** Zhao 等，[Continual Learning Exam: Benchmarking Long-Horizon RSI and Experiential Learning in LLM Agents](https://arxiv.org/abs/2610.33956)，arXiv:2610.33956

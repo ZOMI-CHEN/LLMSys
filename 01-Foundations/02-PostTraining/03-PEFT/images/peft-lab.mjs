@@ -1,4 +1,4 @@
-import {dense, memory, moe, vlm, dit, serving, denseBase, moeBase, targets, ranks} from "./peft-model.mjs";
+import {dense, memory, moe, vlm, dit, serving, presets, moeBase, targets, ranks} from "./peft-model.mjs";
 
 const gb = (x) => x/1e9;
 const tf = (x) => x/1e12;
@@ -33,27 +33,32 @@ const denseConfig = {
   }
 };
 
+const presetControl=category("模型与适配方案",Object.keys(presets),Object.keys(presets)[0]);
 const lengths=[1024,2048,4096,8192,16384,32768,65536,131072,262144];
 const memoryConfig = {
   title:"权重、梯度、优化器与长序列激活",
   controls:{
-    model:category("Backbone",["50B","500B-A40"],"50B"), sequence:slider("每条序列",lengths,8192,"token"),
+    model:presetControl, sequence:slider("每条序列",lengths,8192,"token"),
     batch:slider("Microbatch",[1,2,4,8,16],1,"条"),
     stride:slider("检查点间隔",[1,2,4,8,16],1,"层"),
     precision:category("冻结基座精度",["NF4 + 双重量化","FP8（理想）","BF16"],"NF4 + 双重量化"),
-    ratio:slider("Adapter 比例",[0.1,0.25,0.5,1,2],0.5,"%"),
+    coverage:slider("基座量化覆盖率",[0,25,50,75,90,95,100],100,"%"),
+    ratio:slider("扫描时的 Adapter 比例",[0.1,0.25,0.5,1,2],0.5,"%"),
   },
-  evaluate({model,sequence,batch,stride,precision,ratio}) {
+  evaluate({model,sequence,batch,stride,precision,ratio,coverage}) {
+    const preset=presets[model];
+    const fraction=preset.ratio ?? ratio/100;
+    model=preset.base===moeBase?"500B-A40":"50B";
     const bytes = {"NF4 + 双重量化":0.516,"FP8（理想）":1,"BF16":2}[precision];
-    const a = memory(model,sequence,batch,stride,bytes,ratio/100);
+    const a = memory(model,sequence,batch,stride,bytes,fraction,coverage/100);
     return {route:"冻结权重 → GEMM / 输入梯度；检查点之间重算 → 恢复反向所需内部激活",
-      result:[["边界激活",fmt(gb(a.activation))+" GB"],["边界激活达到冻结权重节省量",a.crossover ? fmt(a.crossover)+" token/序列" : "冻结权重等量"],
+      result:[["分支训练状态",gb(16*a.train).toFixed(2)+" GB"],["可训练参数",(a.train/1e6).toFixed(2)+" M"],["边界激活",fmt(gb(a.activation))+" GB"],["边界激活估值与权重节省量相等的序列长度",a.crossover ? fmt(a.crossover)+" token/序列" : "冻结权重等量"],
         ["独立 N-gram 表","另计 160 GB（BF16）"]],
       table:{headers:["方法","权重 GB","梯度 GB","优化器 GB","静态合计 GB"],
-        rows:[["Full FT",a.full],["LoRA",a.lora],[precision+" + LoRA",a.quant]].map(([n,x])=>[n,...x.map(v=>fmt(gb(v))),fmt(gb(sum(x)))])},
+        rows:[["Full FT",a.full],["LoRA",a.lora],[precision+" + LoRA",a.quant]].map(([n,x])=>[n,...x.map(v=>fmt(gb(v))),gb(sum(x)).toFixed(2)])},
       plots:[chart("每条序列（token，倍增刻度）","静态 + 边界激活（GB）",sequence,
         [["Full FT","full"],["LoRA","lora"],[precision+" + LoRA","quant"]].map(([name,k])=>curve(name,lengths.map(l=>{
-          const p=memory(model,l,batch,stride,bytes,ratio/100);
+          const p=memory(model,l,batch,stride,bytes,fraction,coverage/100);
           return [l,gb(sum(p[k])+p.activation)];
         }))),true),
       chart("每条序列（token，倍增刻度）","边界激活与量化节省（GB）",sequence,[
@@ -79,9 +84,9 @@ const moeConfig = {
     const a=moe(input);
     const variants=tokenSteps.map(t=>[t,moe({...input,tokens:t})]);
     return {route:"Attention → 共享专家"+(a.shared?"带分支":"冻结")+" + Router 选 "+a.k+" / "+values.experts+" → 命中适配专家均值 "+fmt(a.activeHits)+" 个/token/层",
-      result:[["全模型可训练 / 单 token 执行",fmt(a.train/1e6)+" / "+fmt(a.active/1e6)+" M"],
-        ["梯度 / Adam 状态（全模型）",fmt(gb(a.train*2))+" / "+fmt(gb(a.train*12))+" GB"],
-        ["每 rank DP / EP 发送",fmt(gb(a.dpBytes))+" / "+fmt(gb(a.epBytes))+" GB"],
+      result:[["总可训练 / 单 Token LoRA 因子",fmt(a.train/1e6)+" / "+(a.active/1e6).toFixed(2)+" M"],
+        ["全量训练的 Router",(a.routerTrain/1e6).toFixed(2)+" M"],["梯度 / Adam 状态（全模型）",fmt(gb(a.train*2))+" / "+fmt(gb(a.train*12))+" GB"],
+        ["单 rank DP / EP 逻辑发送量",fmt(gb(a.dpBytes))+" / "+fmt(gb(a.epBytes))+" GB"],
         ["TP Attention / 共享 A 的 EP 梯度",fmt(gb(a.tpBytes))+" / "+fmt(gb(a.sharedGradBytes))+" GB"],
         ["前 K / 其余每专家平均 Token",fmt(a.hotTokens)+" / "+(a.k===values.experts?"—":fmt(a.coldTokens))],
         ["适配专家数 / 层",fmt(a.count)],
@@ -161,30 +166,31 @@ const ditConfig={
   }
 };
 
-const bases={"取整 50B":50e9,"冻结规格 50B":denseBase,"冻结规格 500B-A40":moeBase};
 const servingConfig = {
   title:"共享基座与独立模型的存储成本",
   controls:{
     count:{label:"独立能力 / Agent 数量",min:1,max:1000,initial:100},
-    rank:slider("Rank（64 对应 0.5%）",ranks,64),
-    model:category("Backbone",Object.keys(bases),"取整 50B"),
-    precision:category("基础权重格式",["BF16","NF4 + 元数据"],"BF16"),
+    rank:slider("扫描 Rank（64 对应 0.5%）",ranks,64),
+    model:presetControl,
+    precision:category("基础权重格式",["BF16","NF4 全覆盖 + 双重量化"],"BF16"),
     bandwidth:slider("有效加载带宽",[5,10,25,50,100],25,"GB/s")
   },
   evaluate({count,rank,model,precision,bandwidth}) {
     const bytes=precision==="BF16"?2:.516;
-    const a=serving(count,rank,bases[model],bytes,bandwidth);
-    const amount=x=>x>=1e12 ? (x/1e12).toFixed(2)+" TB" : gb(x).toFixed(1)+" GB";
+    const preset=presets[model];
+    const at=n=>serving(n,preset.ratio?64:rank,preset.base,bytes,bandwidth,preset.ratio);
+    const a=at(count);
+    const amount=x=>x>=1e12 ? (x/1e12).toFixed(2)+" TB" : gb(x).toFixed(2)+" GB";
     const sizes=[1,100,250,500,750,1000];
     return {route:"共享 "+amount(a.model)+" 基座 → 独立 Adapter（每个 "+amount(a.adapter)+"） → 请求按版本选择",
       result:[["每个能力独立完整模型",amount(a.independent)],["共享基座 + 独立 Adapter",amount(a.shared)],
         ["存储成本之比",fmt(a.ratio)+"×"],["共享方案严格省空间的最小能力数",fmt(a.minimum)],
         ["单 Adapter 加载量",fmt(a.adapter/1e6)+" MB"],
-        ["单 Adapter 理想加载耗时",fmt(a.loadMS)+" ms"]],
+        ["单 Adapter 理想加载耗时",a.loadMS.toFixed(2)+" ms"]],
       bars:[["独立模型",a.independent],["共享基座",a.shared]],
       plots:[chart("独立能力数","权重存储（TB）",count,[
-        curve("独立完整模型",sizes.map(n=>[n,serving(n,rank,bases[model],bytes,bandwidth).independent/1e12])),
-        curve("共享基座 + Adapter",sizes.map(n=>[n,serving(n,rank,bases[model],bytes,bandwidth).shared/1e12]))
+        curve("独立完整模型",sizes.map(n=>[n,at(n).independent/1e12])),
+        curve("共享基座 + Adapter",sizes.map(n=>[n,at(n).shared/1e12]))
       ])]};
   }
 };
@@ -225,6 +231,7 @@ for(const [key, config] of Object.entries(lab.controls)){
   };
   const initial=input.value;
   update();
+  field.dataset.key=key;
   field.append(input,reading);
   fields.append(field);
   input.addEventListener("input",()=>{update();render();});
@@ -278,6 +285,11 @@ for(const event of ["focusin","pointerover"]){
 }
 
 function render(){
+  if(lab===memoryConfig || lab===servingConfig){
+    const scan=fields.querySelector(lab===memoryConfig?'[data-key="ratio"]':'[data-key="rank"]');
+    scan.style.display=presets[state.model].ratio?"none":"";
+    if(lab===memoryConfig) fields.querySelector('[data-key="coverage"]').style.display=state.precision==="BF16"?"none":"";
+  }
   const {route,result,plots,table,bars}=lab.evaluate(state);
   output.innerHTML=`<p class="path">${route}</p><dl>${result.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
     ${table ? `<div class="table"><table><thead><tr>${table.headers.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead>

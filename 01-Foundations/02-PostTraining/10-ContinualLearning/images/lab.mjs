@@ -2,8 +2,7 @@ import {train,replay,experts,filter,metrics} from './continual.mjs'
 const $=s=>document.querySelector(s), mode=location.hash.slice(1)||'replay'
 const settings={
  fit:['共享参数与独立分支的梯度实验',['更新结构',['共享标量','冻结旧分支＋新 Adapter']],['回放占比',0,50,20,'%'],['学习率',.05,.5,.2,'','',.05],['观察步数',0,50,10,' 步']],
- balance:['稳定性与可塑性',['旧能力损失削减',0,100,0,'%'],['学习阶段',0,4,4,'','V']],
- replay:['持续预训练 Replay 配比仿真',['预算口径',['固定新域 Token','固定总 Token']],['激活参数',['标称 50B / 40B','冻结 Backbone 精确值']],['Token 预算',10,200,100,'B'],['历史数据占总训练数据比例',0,50,40,'%']],
+ replay:['持续预训练 Replay 预算计算器',['预算口径',['固定新域 Token','固定总 Token']],['激活参数',['标称 50B / 40B','冻结 Backbone 精确值']],['Token 预算',10,200,100,'B'],['历史数据占总训练数据比例',0,50,40,'%']],
  route:['MoE 专家扩展与负载',['每层新增路由专家',0,64,0,'','',16],['前 32 个专家的分派占比',10,80,40,'%','',.5]],
  quality:['验证器的筛选效果',['候选正确率',0,100,20,'%'],['真通过率',0,100,90,'%'],['误通过率',0,50,5,'%']],
  matrix:['跨版本能力评估矩阵',['评估版本',0,5,5,'','V'],['当前列通用能力额外下降',0,15,0,' 分']]
@@ -18,7 +17,7 @@ const seq=n=>Array.from({length:n},(_,i)=>i), fmt=(v,d=2)=>v==null?'—':v.toFix
 const bar=(p,a,b)=>`<div class="bar"><span style="width:${p}%">${a}</span><div style="flex:1">${p<85?b:''}</div></div>`
 function chart(data,names,current,axis,unit,step=1,start=0,version=false){
  const w=Math.max(245,$('#plot').clientWidth), n=data[0].length
- const X=i=>45+(w-66)*i/(n-1), top=Math.ceil(Math.max(1,...data.flat())/4)*4,Y=v=>209-v*180/top
+ const X=i=>45+(w-66)*i/(n-1), top=mode==='fit' ? 0.5 : Math.ceil(Math.max(1,...data.flat())/4)*4,Y=v=>209-v*180/top
  let svg=`<svg viewBox="0 0 ${w} 260" role="img" aria-label="${axis} 与 ${unit}" font-size="12" fill="#43576a"><text x="4" y="14">${unit}</text>`
  for(let i=0;i<=4;i++){
   const v=top*i/4
@@ -28,10 +27,10 @@ function chart(data,names,current,axis,unit,step=1,start=0,version=false){
  svg+=`<path d="M${X(pos)} 24V209" stroke="#95a4b6"/>`
  for(let i=0;i<n;i++)if(i%(n===141?(w<400?35:20):Math.ceil((n-1)/(w<400?5:10)))===0||i===n-1)
   svg+=`<text text-anchor="middle" x="${X(i)}" y="227">${version?'V':''}${start+i*step}</text>`
- $('#legend').innerHTML=names.map((s,i)=>`<span style="color:${colors[i]}">${mode==='balance'&&i===1?'┄':'━'} ${s} ${fmt(data[i][pos],1)}</span>`).join('')
+ $('#legend').innerHTML=names.map((s,i)=>`<span style="color:${colors[i]}">━ ${s} ${fmt(data[i][pos],mode==='fit'?4:1)}</span>`).join('')
  data.forEach((line,k)=>{
-  svg+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="3" stroke-dasharray="${mode==='balance'&&k===1?'8 4':'none'}" points="${line.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`
-  line.forEach((v,i)=>svg+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===pos?5:n>60?1:2.5}" fill="${colors[k]}"><title>${axis} ${start+i*step} · ${names[k]} ${fmt(v)}</title></circle>`)
+  svg+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="3" points="${line.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`
+  line.forEach((v,i)=>svg+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===pos?5:n>60?1:2.5}" fill="${colors[k]}"><title>${axis} ${start+i*step} · ${names[k]} ${fmt(v,mode==='fit'?4:2)}</title></circle>`)
  })
  $('#plot').innerHTML=svg+`<text x="${w/2}" text-anchor="middle" y="251">${axis}</text></svg>`
 }
@@ -43,13 +42,9 @@ function draw(){
  let html='',note='',args
  if(mode==='fit'){
   const rows=train(b/100,a,c,50), r=rows[d]
-  html=`旧输入 → ${a?'冻结分支 0':'共享 x'}　新输入 → ${a?'Adapter x':'共享 x'}<p>第 ${d} 步　x = <b>${fmt(r.x,4)}</b>　新损失 ${fmt(r.fresh,4)}　旧损失 ${fmt(r.old,4)}</p>`
-  args=[['fresh','old'].map(k=>rows.map(r=>1000*r[k])),['新任务','旧任务'],d,'梯度更新步数','损失 × 1,000']
+  html=`旧输入 → ${a?'冻结分支 0':'共享 x'}　新输入 → ${a?'Adapter x':'共享 x'}<p>第 ${d} 步　x = <b>${fmt(r.x,4)}</b>　旧损失 ${fmt(r.old,4)}　新损失 ${fmt(r.fresh,4)}</p>`
+  args=[['old','fresh'].map(k=>rows.map(r=>r[k])),['旧损失','新损失'],d,'梯度更新步数','损失']
   note='确定性全批量梯度下降，初值为零。独立分支假设版本识别完全正确，两种结构都按全部样本归一化。'
- }else if(mode==='balance'){
-  const keep=[70,68,69,67,69],loss=[70,55,32,18,11]
-  args=[[[20,40,57,71,79],keep,loss.map((v,i)=>v+(keep[i]-v)*a/100)],['新能力增长','理想的旧能力保持','灾难性遗忘情景'],b,'学习阶段','能力（示意分）',1,0,true]
-  note='概念示意，非实测。红线按滑条比例向蓝线插值，绿色固定，仅用于比较保持路径。'
  }else if(mode==='replay'){
   const run=i=>replay(c,i,a,b), r=run(d), rows=seq(51).map(run)
   html=bar(100-d,'新数据','Replay')+`新域数据 <b>${fmt(r.fresh,1)}B</b>　回放数据 <b>${fmt(r.old,1)}B</b>　总训练数据 <b>${fmt(r.total,1)}B</b>

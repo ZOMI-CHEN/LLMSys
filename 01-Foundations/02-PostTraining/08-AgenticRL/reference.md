@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 3.8 Agentic RL 与长轨迹学习
+# 2.8 Agentic RL 与长轨迹学习
 
 ## 目录大纲
 
@@ -77,33 +77,33 @@
 
 **当大模型从生成一个正确的答案，演进到通过多轮环境交互完成一个复杂任务时，强化学习的学习对象、奖励机制、优化目标和系统负载发生了什么根本变化？**
 
-## 在第三章中的定位
+## 在第二章中的定位
 
-首先必须把前面几节的边界锁定。否则第三章会出现大量强化学习算法的重复介绍。
+首先必须把前面几节的边界锁定。否则第二章会出现大量强化学习算法的重复介绍。
 
 | 章节                        | 核心研究对象                            | 回答的问题                 |
 | ------------------------- | --------------------------------- | --------------------- |
-| 3.4 奖励建模与偏好优化             | Reward、Preference                 | 如何定义模型输出的好坏？          |
-| 3.5 强化学习基础                | Policy、Value、Advantage            | 强化学习的基本数学原理是什么？       |
-| 3.6 大模型 RL 算法             | Token、Sequence、Group              | 如何针对大模型有效地进行策略优化？     |
-| 3.7 RL 稳定性与探索             | Training Dynamics                 | 为什么大模型 RL 训练会失稳，如何解决？ |
-| **3.8 Agentic RL 与长轨迹学习** | **Action、Environment、Trajectory** | **如何通过环境交互学习完成复杂任务？** |
+| 2.4 奖励建模与偏好优化             | Reward、Preference                 | 如何定义模型输出的好坏？          |
+| 2.5 强化学习基础                | Policy、Value、Advantage            | 强化学习的基本数学原理是什么？       |
+| 2.6 大模型 RL 算法             | Token、Sequence、Group              | 如何针对大模型有效地进行策略优化？     |
+| 2.7 RL 稳定性与探索             | Training Dynamics                 | 为什么大模型 RL 训练会失稳，如何解决？ |
+| **2.8 Agentic RL 与长轨迹学习** | **Action、Environment、Trajectory** | **如何通过环境交互学习完成复杂任务？** |
 
 同时还要明确和后面两个系统章节的边界。
 
-- **3.8：算法层。** 学习对象、轨迹表示、奖励传播、长程决策、环境扩展。
-- **13.7：训练系统层。** 长轨迹切分、显存管理、负载均衡、异步训练、策略一致性。
-- **15.8：分布式系统层。** Agent Runtime、Sandbox、Environment Pool、Rollout Serving、训练与推理资源池的协同。
+- **2.8：算法层。** 学习对象、轨迹表示、奖励传播、长程决策、环境扩展。
+- **12.7：训练系统层。** 长轨迹切分、显存管理、负载均衡、异步训练、策略一致性。
+- **14.8：分布式系统层。** Agent Runtime、Sandbox、Environment Pool、Rollout Serving、训练与推理资源池的协同。
 
-3.8 不应该展开讲异步调度器如何实现，而应该解释为什么 Agentic RL 的算法特性迫使训练系统采用新的架构。
+2.8 不应该展开讲异步调度器如何实现，而应该解释为什么 Agentic RL 的算法特性迫使训练系统采用新的架构。
 
 ## 整篇文章的核心技术演进主线
 
 我建议不要按照论文发展的时间顺序来组织，而是按照**学习对象的变化**来展开。
 
-图 3.8-1：从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系。
+图 2.8-1：从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系。
 
-![从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系](images/ScreenShot_2026-12-06_000609_616@2x.png)
+![从答案生成、推理学习到环境交互和长程决策的学习范式扩展。并非严格的技术替代关系](images/learning.png)
 
 这里有一个必须讲清楚的区别：
 
@@ -117,9 +117,9 @@
 
 ### Agentic RL：多轮闭环交互
 
-图 3.8-2：单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别。
+图 2.8-2：单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别。
 
-![单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别](images/ScreenShot_2026-12-06_000644_098@2x.png)
+![单轮 Reasoning RL 与环境交互式 Agentic RL 的典型区别](images/interaction.png)
 
 ## 各小节详细写作安排
 
@@ -159,15 +159,15 @@
 
 \\[ h_t=(x,o_0,a_0,o_1,\ldots,o_t) \\]
 
-这里不需要重复推导 MDP、Bellman Equation，这些内容属于 3.5。重点是将数学定义映射到真实的 Agent。
+这里不需要重复推导 MDP、Bellman Equation，这些内容属于 2.5。重点是将数学定义映射到真实的 Agent。
 
 #### 补充一个重要概念：Agent Harness
 
 我建议把 Harness 加入本节，但不单独展开成 Agent 架构教程。
 
-图 3.8-3：Policy、Harness 与 Environment 的逻辑关系。
+图 2.8-3：Policy、Harness 与 Environment 的逻辑关系。
 
-![Policy、Harness 与 Environment 的逻辑关系](images/ScreenShot_2026-12-06_000659_357@2x.png)
+![Policy、Harness 与 Environment 的逻辑关系](images/harness.png)
 
 这里需要让读者理解，Agent 的能力不完全等于模型参数中学到的能力。Harness 提供的工具、记忆、上下文组织和执行控制，也会改变策略能够获得的观测以及可执行的动作。
 
@@ -187,9 +187,9 @@
 
 环境观测
 
-图 3.8-4：Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作。
+图 2.8-4：Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作。
 
-![Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作](images/ScreenShot_2026-12-06_000709_687@2x.png)
+![Token、Action、Turn、Trajectory 的层级关系。实际一个 Turn 也可以包含多个动作](images/trajectory.png)
 
 对于一条完整的轨迹：
 
@@ -243,7 +243,7 @@ AReaL Documentation+1
 
 Dense 和 MoE 主要改变计算与系统成本，而不是 POMDP 的基本定义。
 
-Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把自回归 Token-level GRPO 公式套用到扩散生成过程。这里建立统一认知即可，具体的扩散模型 RL 算法留在 3.6。
+Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把自回归 Token-level GRPO 公式套用到扩散生成过程。这里建立统一认知即可，具体的扩散模型 RL 算法留在 2.6。
 
 ### 环境奖励与长程信用分配
 
@@ -255,9 +255,9 @@ Diffusion Policy 则可能改变动作概率及其优化方式，不宜直接把
 
 例如，一个 Coding Agent 经过以下六轮交互：
 
-图 3.8-5：稀疏终局奖励与长程信用分配问题。
+图 2.8-5：稀疏终局奖励与长程信用分配问题。
 
-![稀疏终局奖励与长程信用分配问题](images/ScreenShot_2026-12-06_000724_290@2x.png)
+![稀疏终局奖励与长程信用分配问题](images/credit.png)
 
 #### 需要讲解的四种奖励与信用分配机制
 
@@ -310,7 +310,7 @@ arXiv+2
 
 在获得不同粒度的 Advantage 后，应该如何优化 Agent 的策略？
 
-3.6 已经介绍了 PPO、GRPO、GSPO、DAPO 等算法，因此这里不需要重新推导，而是重点讨论这些算法在长轨迹场景中的适用性与局限性。
+2.6 已经介绍了 PPO、GRPO、GSPO、DAPO 等算法，因此这里不需要重新推导，而是重点讨论这些算法在长轨迹场景中的适用性与局限性。
 
 #### 三种优化粒度
 
@@ -326,9 +326,9 @@ arXiv+2
 
 对模型生成的 Token 分配细粒度优化信号
 
-图 3.8-6：不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage。
+图 2.8-6：不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage。
 
-![不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage](images/ScreenShot_2026-12-06_000737_309@2x.png)
+![不同粒度的优势信号分配。实际优化时也可以组合不同层级的 Advantage](images/advantages.png)
 
 需要讲清楚两个容易混淆的问题：
 
@@ -395,9 +395,9 @@ arXiv+1
 
 这里不需要将 Environment Scaling 描述成已经被严格验证的通用 Scaling Law，而是作为后训练的一种重要扩展方向。
 
-图 3.8-7：环境扩展与自演进学习闭环。
+图 2.8-7：环境扩展与自演进学习闭环。
 
-![环境扩展与自演进学习闭环](images/ScreenShot_2026-12-06_000749_621@2x.png)
+![环境扩展与自演进学习闭环](images/curriculum.png)
 
 #### 建议覆盖的四类技术
 
@@ -432,7 +432,7 @@ arXiv+1
 - 自动生成的 Verifier 可能存在漏洞，造成 Reward Hacking。
 - 在合成环境中学习到的能力，不一定能够迁移到真实环境。
 
-这样也能够自然衔接 3.7 中的奖励失效与探索问题。
+这样也能够自然衔接 2.7 中的奖励失效与探索问题。
 
 ### 长轨迹学习的系统分析
 
@@ -529,9 +529,9 @@ arXiv+1
 
 策略更新
 
-图 3.8-8：轨迹长尾、同步等待与异步训练的关系。非实测性能数据。
+图 2.8-8：轨迹长尾、同步等待与异步训练的关系。非实测性能数据。
 
-![轨迹长尾、同步等待与异步训练的关系。非实测性能数据](images/ScreenShot_2026-12-06_000804_741@2x.png)
+![轨迹长尾、同步等待与异步训练的关系。非实测性能数据](images/async.png)
 
 但异步执行又会产生新的算法问题，即 Policy Staleness。
 
@@ -549,15 +549,17 @@ AReaL 的研究就是通过异步生成与训练解耦，并结合 Staleness Con
 
 arXiv+1
 
-至于具体的异步队列、权重更新、轨迹切分和资源调度，则交给第 13 章、第 15 章。
+至于具体的异步队列、权重更新、轨迹切分和资源调度，则交给第 12 章、第 14 章。
 
-## 贯穿模型的 Agentic RL 长轨迹成本仿真
+## 贯穿模型的统一交互仿真
 
-建议 3.8 整篇文章始终使用同一个 Coding Agent 案例，而不是每个小节都重新构造案例。
+建议 2.8 整篇文章始终使用同一个 Coding Agent 案例，而不是每个小节都重新构造案例。
 
 下面是这个案例可采用的简化交互仿真，用于理解交互轮数、环境等待与采样规模之间的关系。
 
-![20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](images/ScreenShot_2026-12-06_000815_834@2x.png)
+### Agentic RL 长轨迹成本仿真
+
+[20 轮 Agent 采样的生成、等待、计算和 Prefill 开销仿真](images/agent.html#cost)
 
 理论累计 Prefill Token 处理量差异：15.48 倍。不等价于实际推理加速比。
 
@@ -565,7 +567,7 @@ arXiv+1
 
 ## 最终评审
 
-从长期来看，我认为 3.8 最值得写好的不是某一个新的 RL 算法，而是以下三个具有持续价值的基础认知：
+从长期来看，我认为 2.8 最值得写好的不是某一个新的 RL 算法，而是以下三个具有持续价值的基础认知：
 
 **第一，学习对象从生成序列扩展到了环境交互轨迹。**
 
@@ -575,54 +577,52 @@ arXiv+1
 
 ## 关联章节
 
-- 3.5 强化学习基础
-- 3.6 大模型 RL 算法
-- 3.7 RL 稳定性与探索
-- 13.7 RL 训练与长轨迹优化
-- 15.8 Agentic RL 系统
+- 2.5 强化学习基础
+- 2.6 大模型 RL 算法
+- 2.7 RL 稳定性与探索
+- 12.7 RL 训练与长轨迹优化
+- 14.8 Agentic RL 系统
 
 ## REFERENCE 资料与阅读定位
 
 - **原始论文** [RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning（2025）](<https://arxiv.org/html/2504.20073>) — §4.2、§4.4 的多轮稳定性和奖励实验。查多轮环境、轨迹反馈和训练退化实验，区分单次生成与反复环境反馈下的策略行为。
 
-- **原始论文** [GiGPO](<https://arxiv.org/abs/2505.10978?utm_source=chatgpt.com>) — 原文对应：P0；分层优势估计、信用分配。
+- **原始论文** [GiGPO](<https://arxiv.org/abs/2505.10978>) — 原文对应：P0；分层优势估计、信用分配。
 
 - **原始论文** [Agent Lightning: Train ANY AI Agents with Reinforcement Learning（2025）](<https://arxiv.org/html/2508.03680>) — LightningRL 的转移分解、两级回报与「More sophisticated credit assignment」。定位轨迹转移抽象、层次信用分配及训练–执行解耦，区分 Agent 运行接口和 RL 优化单位。
 
-- **官方文档** [NeMo RL Environments](<https://docs.nvidia.com/nemo/rl/latest/guides/environments.html?utm_source=chatgpt.com>) — 原文对应：P0；环境接口与奖励。
+- **官方文档** [NeMo RL Environments](<https://docs.nvidia.com/nemo/rl/latest/guides/environments.html>) — 原文对应：P0；环境接口与奖励。
 
-- **官方文档** [AReaL Agentic RL](<https://areal-ai.io/docs/en/tutorial/agentic_rl.html?utm_source=chatgpt.com>) — 原文对应：P0；轨迹采集与训练。
+- **官方文档** [AReaL Agentic RL](<https://areal-ai.io/docs/en/tutorial/agentic_rl.html>) — 原文对应：P0；轨迹采集与训练。
 
-- **原始论文** [AReaL](<https://arxiv.org/abs/2505.24298?utm_source=chatgpt.com>) — 原文对应：P0；异步训练与策略陈旧。
+- **原始论文** [AReaL](<https://arxiv.org/abs/2505.24298>) — 原文对应：P0；异步训练与策略陈旧。
 
-- **原始论文** [Absolute Zero](<https://arxiv.org/abs/2505.03335?utm_source=chatgpt.com>) — 原文对应：P0；自博弈、任务生成。
+- **原始论文** [Absolute Zero](<https://arxiv.org/abs/2505.03335>) — 原文对应：P0；自博弈、任务生成。
 
-- **原始论文** [Agent0](<https://arxiv.org/abs/2511.16043?utm_source=chatgpt.com>) — 原文对应：P1；自演进、工具集成学习。
+- **原始论文** [Agent0](<https://arxiv.org/abs/2511.16043>) — 原文对应：P1；自演进、工具集成学习。
 
-- **原始论文** [EFCA](<https://arxiv.org/abs/2608.08255?utm_source=chatgpt.com>) — 原文对应：P1；多时间尺度信用分配。
+- **原始论文** [EFCA](<https://arxiv.org/abs/2608.08255>) — 原文对应：P1；多时间尺度信用分配。
 
-- **原始论文** [PGPO](<https://arxiv.org/abs/2609.02236?utm_source=chatgpt.com>) — 原文对应：P1；Potential-guided 多轮优化。
+- **原始论文** [PGPO](<https://arxiv.org/abs/2609.02236>) — 原文对应：P1；Potential-guided 多轮优化。
 
-- **原始论文** [T²PO](<https://proceedings.mlr.press/v306/wang26ah.html?utm_source=chatgpt.com>) — 原文对应：P1；多轮探索稳定性。
+- **原始论文** [T²PO](<https://proceedings.mlr.press/v306/wang26ah.html>) — 原文对应：P1；多轮探索稳定性。
 
-- **开源源码** [verl Fully Async](<https://github.com/verl-project/verl/blob/main/docs/advance/fully_async.md?utm_source=chatgpt.com>) — 原文对应：P1；异步训练架构。
+- **开源源码** [verl Fully Async](<https://github.com/verl-project/verl/blob/main/docs/advance/fully_async.md>) — 原文对应：P1；异步训练架构。
 
-- **官方技术资料** [Anthropic Agent Harness](<https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents?utm_source=chatgpt.com>) — 原文对应：P1；长程执行与状态管理。
+- **官方技术资料** [Anthropic Agent Harness](<https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents>) — 原文对应：P1；长程执行与状态管理。
 
-- **原始论文** [Understanding R1-Zero-Like Training](<https://arxiv.org/abs/2503.20783?utm_source=chatgpt.com>) — 原文对应：P2；长度偏差，关联3.7。
+- **原始论文** [Understanding R1-Zero-Like Training](<https://arxiv.org/abs/2503.20783>) — 原文对应：P2；长度偏差，关联3.7。
 
 - **原始论文** [AGILE: A Novel Reinforcement Learning Framework of LLM Agents（2024）](<https://arxiv.org/html/2405.14751>) — 附录 B.4「Defining proxy reward for RL」。查看任务环境、工具使用和多轮奖励接口，用作将观测、行动和轨迹终止映射到学习过程的对照。
 
-- **原文图标链接** [站点图标：https://areal-ai.io](<https://www.google.com/s2/favicons?domain=https://areal-ai.io&sz=32>) — 原文「轨迹数据表示与 Loss Mask」中的图源或展示入口。
+## 正文配图与复算入口
 
-- **原文图标链接** [站点图标：https://personal.ntu.edu.sg](<https://www.google.com/s2/favicons?domain=https://personal.ntu.edu.sg&sz=32>) — 原文「建议重点引入的代表性工作」中的图源或展示入口。
+八张机制图保留同名 draw.io 源稿，图注与图号由书页生成。[局部信用实验](images/agent.html#credit) 与 [长轨迹成本实验](images/agent.html#cost) 由 [Python 算例](images/verify_agent.py) 独立复算。生成计算采用整数规模近似，完整权重和缓存按 model-spec.md V1.2 计算。
 
-- **原文图标链接** [站点图标：https://arxiv.org](<https://www.google.com/s2/favicons?domain=https://arxiv.org&sz=32>) — 原文「建议重点引入的代表性工作」中的图源或展示入口。
+以下原图仅作本节教学分析与评论引文，未裁剪或改编，版权归相应权利人。未取得单独的再授权。
 
-- **同一资料的原文链接** [RAGEN](<https://arxiv.org/abs/2504.20073?utm_source=chatgpt.com>) — 原文对应：P0；多轮轨迹强化学习。
+- Feng 等，GiGPO v3 图 3，[原图](https://arxiv.org/html/2505.10978v3/anchor_state.png)，对应 paper-anchor_state.png。
+- Wang 等，RAGEN v2 图 2，[原图](https://arxiv.org/html/2504.20073v2/starpo.png)，对应 paper-starpo.png。表 1、表 2 数据按环境转录。
+- Xia 等，Agent0 v2 图 2，[原图](https://arxiv.org/html/2511.16043v2/method.png)，对应 paper-method.png。
 
-- **同一资料的原文链接** [Agent Lightning](<https://arxiv.org/abs/2508.03680?utm_source=chatgpt.com>) — 原文对应：P0；Agent 与训练解耦。
-
-- **编写说明** [选材与写作说明](#目录大纲) — 现有参考资料不需要全部推翻，但需要按新结构重新组织。 P0 应当进入正文核心知识体系，P1 用于说明技术演进，P2 主要作为补充阅读。
-
-- **核对说明** [资料核对与适用边界](#目录大纲) — 特别是 2026 年的新研究，建议在正式生成 reference.md 时进一步核实论文版本、实验条件与技术细节，不宜仅依据摘要将其确定为教材的核心算法。
+[同步与异步时序实验](images/agent.html#lag)对照 4 个槽的屏障空闲和发布间隔。成本实验的部分复用曲线按轮间整段失效计算。

@@ -121,7 +121,7 @@ function renderLoad() {
     ["整数预算 · BF16 全骨干", gb(2 * model.backboneBudget)],
     ["骨干 BF16 权重", gb(2 * model.total)], ["N-gram BF16 表", gb(2 * model.table)],
     ["骨干名义激活参数", billions(model.active)],
-    ["骨干 AdamW 状态（含权重）", gb(16 * model.total)],
+    ["全参数 AdamW · 骨干含权重", gb(16 * model.total)],
     ["单份层输入 · 每 microbatch", gb(2 * batch * length * model.width * model.layers)],
     ["BF16 logits 等效矩阵", gb(2 * batch * logitPositions * model.vocab)]
   ]);
@@ -166,7 +166,7 @@ if (sampling) {
   $("controls").innerHTML = slider("success","单次通过率",0,100,5,20)
     + slider("attempts","每题采样上限",1,16,1,4)
     + slider("questions","题目数量",100,5000,100,1000);
-  $("note").textContent = "横轴为每题最多采样的条数 k。各题每次独立、同一通过率，验证器固定。两种策略达到相同覆盖率，提前停止仅保留首个通过的候选。";
+  $("note").textContent = "横轴为每题最多采样的条数 k。各题每次独立、同一通过率，验证器固定。两种策略达到相同覆盖率，提前停止按顺序采样计数，实际时延还取决于并行度。";
 } else if (gradient) {
   $("heading").textContent = "标准 SFT 与 DFT 的局部梯度";
   $("controls").innerHTML = slider("probability", "目标 token 概率", 0, 20, 1, 10)

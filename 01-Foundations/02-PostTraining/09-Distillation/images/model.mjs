@@ -9,9 +9,9 @@ export function soft(z,t){
 }
 export const kl=(p,q)=>p.reduce((s,x,i)=>s+x*Math.log(x/q[i]),0)
 export function drift(e,r,n){
-  let d=0
-  for(let i=0;i<n;i++) d=(1-d)*e+d*(1-r)
-  return [1-(1-e)**n,d]
+  let d=0,sum=0
+  for(let i=0;i<n;i++){sum+=d; d=(1-d)*e+d*(1-r)}
+  return [1-(1-e)**n,d,n?sum/n:0]
 }
 export function cost(v,k,n){
   return [2*v*n,6*k*n,4*n]

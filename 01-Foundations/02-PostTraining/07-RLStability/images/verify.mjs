@@ -24,3 +24,11 @@ for(const [l,k,b,size] of [[48,16,2,96],[48,16,1,48],[64,8,2,64],[0,0,0,0]]){
  close(gib,size)
  console.log({l,k,b,gib,seconds:gib/16,minGiBps:gib/4})
 }
+const ratios = [Math.exp(.0001*32768),...Array(15).fill(1)]
+const sum = xs => xs.reduce((a,b)=>a+b,0)
+close(sum(ratios)**2/sum(ratios.map(x=>x*x)),2.401748966)
+const gaps = ratios.map(x=>Math.log(x)/32768).sort((a,b)=>a-b)
+close(sum(gaps)/16,.00000625)
+for(const p of [.95,.99])close(gaps[Math.ceil(16*p)-1],.0001)
+close(Math.round(1024/q(.1,16)),1257)
+close(Math.round(100*(8*(600+136+180)+2*90)/3600),209)

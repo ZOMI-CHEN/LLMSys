@@ -211,7 +211,7 @@ Anthropic+2
 
 这里需要重点解释 Forward KL 和 Reverse KL 的区别。
 
-![Forward KL 的模式覆盖与 Reverse KL 的模式选择示意](images/modes.png)
+![Forward KL 的模式覆盖与 Reverse KL 的模式选择示意](images/toy2.svg)
 
 **Forward KL**
 
@@ -360,7 +360,7 @@ Google DeepMind+1
 
 #### Multi-Teacher On-Policy Distillation（MOPD）
 
-![数学、代码、Agent 和视觉教师经任务路由监督同一学生](images/routing.png)
+![MiMo 分域教师与学生在线蒸馏](images/mimo.png)
 
 一个通用基础模型可以从不同的专业教师中获取能力。
 
@@ -394,7 +394,7 @@ Google DeepMind+1
 
 可以让同一个模型分别扮演 Teacher 和 Student，但给予 Teacher 更多的信息。
 
-![共享基础模型的教师通过额外信息监督学生](images/privileged.png)
+![共享基础模型的教师通过额外信息监督学生](images/opsd.svg)
 
 例如教师能够访问正确答案、参考解法、示范轨迹或环境反馈，而学生只能访问原始问题。
 

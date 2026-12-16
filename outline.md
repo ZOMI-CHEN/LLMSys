@@ -20,11 +20,15 @@
 
 ### 第01章 大模型算法架构
 
+#### LLM 基础
+
 1.1 Transformer 基本原理 (DONE)（Encoder/Decoder、Embedding、Self-Attention、FFN、Residual、RMSNorm、SwiGLU；数值稳定性：QK-Norm、QK-Clip；张量形状、参数量与计算复杂度）
 
 1.2 Tokenization 与位置编码 (DONE)（分词算法：BPE、WordPiece、Unigram；分词框架：SentencePiece；位置编码：RoPE、ALiBi、YaRN、长上下文扩展）
 
 1.3 大模型生成范式 (DONE)（Next-Token Prediction、Multi-Token Prediction、Masked Prediction、辅助预测与辅助损失；自回归与非自回归生成）
+
+#### Transformer 演进
 
 1.4 Attention 架构演进 (DONE)（标准 Attention 与计算复杂度；KV 共享与压缩：MHA、MQA、GQA、MLA；稀疏访问与序列压缩：Sliding Window、Block Sparse、MoBA、NSA、DSA、CSA、HCA；KV Cache 与访存成本）
 
@@ -33,6 +37,8 @@
 1.6 MoE 专家与稀疏激活 (DONE)（专家架构：Shared Expert、Routed Expert、Fine-grained Expert、LatentMoE；路由机制：Top-k、Hash Routing、Auxiliary-Loss-Free；总参数、激活参数与负载均衡）
 
 1.7 残差连接与循环 Transformer (DONE)（残差演进：Hyper-Connections、mHC、Attention Residuals；循环计算：Loop Transformer、Recurrent Depth、Adaptive Computation；参数共享与动态深度）
+
+#### 新模型架构
 
 1.8 扩散模型与生成架构（扩散模型基本原理：DDPM、DDIM、Score Matching、SDE；潜空间扩散与图像生成：VAE、U-Net、Latent Diffusion、Stable Diffusion、CFG；从 ViT 到 Diffusion Transformer：Patch Embedding、DiT、AdaLN-Zero、MMDiT、MoE DiT；流匹配与生成加速：Flow Matching、Rectified Flow、ODE Solver、Consistency Models、DMD、MeanFlow；视频生成与时空建模：Video VAE、Video DiT、时空 Attention、因果与流式生成、音视频联合生成，Sora、HunyuanVideo、Wan2.x、LTX-2；离散扩散与语言生成：D3PM、MaskGIT、MDLM、LLaDA、Block Diffusion；生成架构的计算开销与仿真：时空 Token、模型调用、FLOPs、显存与访存）
 
@@ -44,7 +50,7 @@
 
 ### 第02章 后训练与微调算法
 
-2.1 后训练与学习范式（预训练与后训练的学习目标；监督学习、偏好学习、强化学习与知识蒸馏；SFT、RLHF、RLVR、Reasoning RL、Agentic RL；监督信号、采样分布、能力迁移与能力提升）
+2.1 后训练与学习范式 (DONE)（预训练与后训练的学习目标；监督学习、偏好学习、强化学习与知识蒸馏；SFT、RLHF、RLVR、Reasoning RL、Agentic RL；监督信号、采样分布、能力迁移与能力提升）
 
 2.2 监督微调与指令学习（监督学习目标、Instruction Tuning、Conversation Modeling、Loss Masking；指令遵循、多轮对话与工具调用学习）
 

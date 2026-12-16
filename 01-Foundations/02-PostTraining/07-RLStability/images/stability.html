@@ -109,7 +109,7 @@ function render(){
  }else if(mode==='ratio'){
  const [l,d]=v,s=l*1024*d,r=Math.exp(s),hi=lengths.map(k=>Math.exp(k*1024*d))
  chart(lengths,lengths.indexOf(l),[['同向',hi],['交替',hi.map(()=>1)],['反向',hi.map(x=>1/x)]],x=>+x.toPrecision(3),x=>x+'K',Math.max(2,Math.ceil(hi[5])),'横轴为长度档位，纵轴为序列概率比（倍）')
- results(num(l*1024)+' 步 × '+d+' → 累积 log 比 '+s.toFixed(5),[['同向概率比',r.toFixed(3)],['反向概率比',(1/r).toFixed(4)],['ESS / 16',pct((r+15)**2/(r*r+15)/16)]],'ESS 示例中一条轨迹权重为同向概率比，其余 15 条权重为 1。偶数步等幅交替时累积偏差为零。')
+ results(num(l*1024)+' 步 × '+d+' → 累积 log 比 '+s.toFixed(5),[['同向概率比',r.toFixed(3)],['反向概率比',(1/r).toFixed(4)],['ESS（共 16 条）',((r+15)**2/(r*r+15)).toFixed(3)],['ESS / 16',pct((r+15)**2/(r*r+15)/16)],['平均 δ', '+'+Number((d/16).toFixed(9))],['|δ| P95 / P99',d+' / '+d]],'16 条等长轨迹中，只有一条每步均为正偏差，其余偏差为零。均值和分位数按全部动作统计。偶数步等幅交替时累积偏差为零。')
  }else{
  const [model,l,b,layers,k,windowSec,bw]=v,m=model===1?0:model===0?48:layers,t=model===0?16:k,bytes=m*t*b
  inputs.forEach((e,i)=>e.parentNode.hidden=((i===3||i===4)&&model!==2)||(i===2&&model===1))

@@ -30,6 +30,11 @@ def hard(r, a, upper=1.2):
     return 0. if (a > 0 and r > upper) or (a < 0 and r < .8) else r
 
 
+def cispo(r, lower=.8, upper=1.2):
+    """Teaching interval. Set lower=0 to disable the lower bound."""
+    return max(lower, min(upper, r))
+
+
 def soft(r, a):
     p = 1/(1+exp(-(4 if a > 0 else 8)*(r-1)))
     return r*4*p*(1-p)
@@ -55,7 +60,7 @@ def replay(writer=None):
             w = [loo[i]/group, hard(r,a)*a/(group*n),
                  hard(r,centered[i])*centered[i]/(group*4096),
                  hard(r,a,1.28)*a/total, hard(seq,a)*a/(group*n),
-                 max(.8,min(1.2,r))*a/total, soft(r,a)*a/total]
+                 cispo(r)*a/total, soft(r,a)*a/total]
             w = [m*v for v in w]
             weights.append(w)
             if writer:
@@ -79,6 +84,12 @@ def checks():
         z = log(1.3)
         assert isclose((objective(z+1e-6)-objective(z-1e-6))/2e-6,
                        soft(exp(z),a),rel_tol=1e-7)
+    assert cispo(.3) == .8 and cispo(.3, lower=0) == .3
+    a = advantages(REWARDS)[1][0]
+    seq = (1.3*.9*.7*1.1)**.25
+    assert hard(1.3, a) == 0 and hard(seq, a) == seq
+    assert isclose(cispo(1.3)*a/7680, 0.00018948095705963514, rel_tol=1e-6)
+    assert round(800/(1-.1**8-.9**8)) == 1405
     assert (512+4096)/512 == 9
     assert sum(LENGTHS)*48*16*2/2**20 == 11.25
     assert 4*8*21*16*128**2*2/2**20 == 336

@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 3.10 持续学习与能力演进
+# 2.10 持续学习与能力演进
 
 ## 目录大纲
 
@@ -23,9 +23,7 @@
 - Positive Transfer、Negative Transfer、Forward Transfer、Backward Transfer。
 - 知识更新、技能提升、能力保持之间的区别。
 
-建议图 3：持续学习中的稳定性与可塑性困境。曲线为概念示意，并非实验数据。
-
-[持续学习中的稳定性与可塑性困境。曲线为概念示意，并非实验数据](images/lab.html#balance)
+[共享参数和独立分支梯度实验](images/lab.html#fit)
 
 统一持续学习优化目标：
 
@@ -59,7 +57,9 @@
 
 这里将 \\(\mathcal D\\) 视为采样分布，\\(\rho\\) 表示历史数据的采样比例。
 
-#### 持续预训练 Replay 配比仿真
+#### 持续预训练 Replay 预算计算器
+
+[Ibrahim 图 5](images/replay.png) · [图 7 上排](images/ten.png) · [Abbes 图 6](images/scaling.png)
 
 下图采用 40% 的历史数据占比，后面的文本算例采用 20%。
 
@@ -135,9 +135,7 @@ PEFT、参数隔离、重要性约束、梯度投影
 
 Adapter 隔离、专家扩展、MoE 路由保持
 
-建议图 4：持续后训练的四类能力保持机制。
-
-![持续后训练的四类能力保持机制](images/retention.png)
+[LEMoE 图 2 右侧路由热图](images/moe.png) · [CoIN 图 1](images/coin.png) · [连续个性化图 1](images/personalization.png)
 
 主要内容包括 Continual SFT、Continual Preference Optimization、Continual RL、Self-Distillation for Retention，并适当补充 Model Editing 和 Model Merging。
 
@@ -180,9 +178,7 @@ Model Editing 和 Model Merging 不需要展开 ROME、MEMIT、TIES 等方法的
 | Self-Curriculum         | 自主构建适合当前能力的任务   |
 | Self-Evolution          | 数据、任务、反馈与模型持续迭代 |
 
-建议图 5：自我改进的学习闭环。可靠的验证信号是避免错误自我强化的重要条件。
-
-![自我改进的学习闭环。可靠的验证信号是避免错误自我强化的重要条件](images/self-loop.png)
+[CoEvolve 图 3 课程与反馈](images/course.png)
 
 建议重点讲清楚三条技术路线。
 
@@ -236,9 +232,7 @@ Experience Memory、Skill Library、经验检索。经验能够跨任务持久�
 
 Test-Time Training、Test-Time RL、Online Self-Distillation。参数更新可能是临时的，也可能跨任务保持。
 
-建议图 6：部署阶段的三种学习机制，区别在于知识的存储位置及更新的持久性。
-
-![部署阶段的三种学习机制，区别在于知识的存储位置及更新的持久性](images/experience.png)
+[ASCENT 图 2 跨任务更新](images/ascent.png)
 
 重点知识点：
 
@@ -318,9 +312,7 @@ proceedings.neurips.cc+1
 
 传统持续学习的重点是解决遗忘问题，而现在越来越多的研究开始关注学习信号从哪里来、模型能否主动学习，以及学习是否必须发生在离线训练阶段。
 
-图 1：持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系。
-
-![持续学习的能力边界扩展。各技术路线相互补充，并非严格的历史替代关系](images/learning.png)
+[V0–V5 版本任务与回归条件](main.md#从一次训练到连续六个版本)
 
 **第一，持续学习不再只是新旧数据的混合训练。**
 
@@ -372,9 +364,7 @@ CPT、SFT、RL、蒸馏、TTT
 
 Replay、约束、隔离、能力回归测试
 
-图 2：持续学习与能力演进的四个核心问题
-
-![持续学习与能力演进的四个核心问题](images/questions.png)
+[从候选评估到回滚](main.md#把代价和回归写进发布条件)
 
 用一个统一的数学形式贯穿整个章节：
 
@@ -417,20 +407,23 @@ MoE 基础模型
 
 我建议不再为每个小节构造一个全新的案例，而是统一构造一个跨版本的能力演进过程。
 
-| 模型版本 | 新增学习目标      | 学习方法                        |
-| ---- | ----------- | --------------------------- |
-| V0   | 已有通用基础能力    | 初始模型                        |
-| V1   | 新时间知识与领域知识  | Continual Pretraining       |
-| V2   | 工业代码与专业工具调用 | Continual SFT               |
-| V3   | 长程推理与复杂任务   | Continual RL                |
-| V4   | 自生成任务及验证反馈  | Self-Improvement            |
-| V5   | 新环境中的交互经验   | Experiential Learning / TTT |
+| 版本 | 本轮故障 | 监督信号 | 实际改动的状态 | 必须通过的旧能力回归 |
+|---|---|---|---|---|
+| V0 | 尚未定位故障 | 四组冻结请求及预期动作 | 只记录基线 | 留存原始回答和调用日志 |
+| V1 | 读不懂新版手册 | 带生效日期的手册文本 | CPT 更新主干 | 能识别旧版的秒与退役日期 |
+| V2 | 懂单位却写错参数 | 逐动作标注的调用示范 | SFT 更新调用策略权重 | 显式旧版仍传秒，缺版本先问 |
+| V3 | 空表后反复盲试 | 工具返回与目标记录集合 | RL 更新多步策略权重 | 正确调用不重试，退役接口不调用 |
+| V4 | 窗口端点漏查 | 合成边界任务，经执行验证的成功轨迹 | 拒绝采样后做 SFT，更新策略权重 | 两种在役接口遵循同一窗口约定 |
+| V5-M | 新设备重犯已知错误 | 复现过的失败及修正规则 | 仅写经验库并更新索引 | 无关设备不误取，退役规则不复活 |
+| V5-A | 换会话后丢失纠错经验 | 验证后教师提供的逐步分布 | 在线自蒸馏只更新 LoRA Adapter | 无检索时旧版和缺版本行为仍正确 |
 
 每个版本都评估此前所有任务，而不是只评估新增任务。
 
 ### 统一评估矩阵
 
 ### 跨版本能力评估矩阵
+
+[CLE 图 4 五级任务链](images/cle.png)
 
 [V0 至 V5 在六类能力上的教学评估矩阵](images/lab.html#matrix)
 
@@ -554,3 +547,13 @@ MoE 基础模型
 - **编写说明** [算例与证据核对](#目录大纲) — 本轮已检索近期论文及代表性会议资料，但尚未逐篇完成全文公式、实验设置与图表的核查；尤其是 Diffusion / Flow Model 的持续学习，需要在 reference 阶段专项补充文献。
 
 - **编写说明** [选材与写作说明](#目录大纲) — 从人类提供监督信号，到模型利用奖励学习，再到模型从环境获取经验、迁移能力，最终形成持续学习的系统闭环。
+
+
+## 实验与图源定位
+
+- [Ibrahim 等，TMLR 2024](https://arxiv.org/pdf/2403.08763#page=14) 图 5、图 7 上排及表 4。区分 405M 的两种分布切换与 10B 的 Pile、SlimPajama 对照，按固定续训预算读数。
+- [The Llama 3 Herd of Models](https://arxiv.org/html/2407.21783#S3.SS4.SSS2) §3.4.2 的 405B 六阶段扩窗验收。
+- [Liao 等，ICCV 2025](https://arxiv.org/abs/2510.02296) 图 1 的主体、风格和配饰逐轮加入。与 CoIN 任务准确率分开解释。
+- [CoEvolve](https://aclanthology.org/2026.acl-long.1055.pdf#page=6) 图 3 与表 3 分别看课程动态和 Qwen3-4B 消融。
+- [ASCENT](https://arxiv.org/pdf/2610.05303#page=5) 图 2 右侧柱高经过归一化，标注是绝对值。作者许可 CC BY-NC-SA 4.0。
+- [CLE](https://arxiv.org/html/2610.33956v1) 图 4 分开考察单级重试和跨级经验迁移。

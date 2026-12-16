@@ -145,7 +145,7 @@
 
 图 2.6-2 大模型强化学习的两类优势估计路线
 
-![大模型强化学习的两类优势估计路线](images/baseline.png)
+![大模型强化学习的两类优势估计路线](images/GRPO.svg)
 
 这里不能简单得出 Critic-free 优于 Critic-based 的结论。两者分别使用不同的计算资源估计学习信号。
 
@@ -240,9 +240,9 @@ alphaXiv+1
 
 RLVR 特别值得讲解，因为它使得模型能够在没有逐 Token 标注的情况下，通过生成与验证形成新的训练数据。
 
-图 2.6-4 RLVR 的生成、验证与学习闭环
+图 2.6-4 R1-Zero 的 AIME 训练评估
 
-![RLVR 的生成、验证与学习闭环](images/rlvr.png)
+![R1-Zero 的 AIME 训练评估](images/r1-aime.png)
 
 #### Reasoning RL 与学习信号
 
@@ -568,9 +568,9 @@ MoE 强化学习必须单独讲清楚。
 
 #### 多模态强化学习的计算路径
 
-图 2.6-9 多模态基础大模型的强化学习计算路径
+图 2.6-9 多模态 GRPO 的奖励设计
 
-![多模态基础大模型的强化学习计算路径](images/modal.png)
+![多模态 GRPO 的奖励设计](images/visual-reward.png)
 
 重点讲解：
 
@@ -611,7 +611,7 @@ Diffusion RL 在近几年已经形成两条比较清晰的技术路线。
 
 图 2.6-10 Diffusion RL 的两条主要技术路线
 
-![Diffusion RL 的两条主要技术路线](images/diffusion.png)
+![Diffusion RL 的两条主要技术路线](images/method1-crop.png)
 
 #### DDPO：将去噪过程转换为强化学习轨迹
 
@@ -846,6 +846,35 @@ arXiv
 
 ## 实现与复算
 
-[DeepSeekMath 图 4](images/deepseekmath-fig4.png) 放在基线对照与 GRPO 公式之间，保留论文图例。图中黄色为训练模块，蓝色为冻结模块。原图版权归原作者。
+[DeepSeekMath 图 4](images/GRPO.svg) 放在基线对照与 GRPO 公式之间，保留论文图例。图中黄色为训练模块，蓝色为冻结模块。原图版权归原作者。
 
 [路由记录](images/lab.html#route) 与 [去噪端点](images/lab.html#flow) 分别对应案例 B、C。使用 [统一复算脚本](images/replay.py) 的 --csv 选项导出七列上升系数。各列的分母和裁剪设置见正文逐位置复算表。执行侧 R2、R3 对照 [verl 文档](https://verl.readthedocs.io/en/latest/advance/deepseek_v4_integration.html)。
+
+## 实验原图与实现定位
+
+表中许可按对应版本的 arXiv 摘要页登记。非独占分发许可仅授权 arXiv 分发，未取得第三方图片的另行再授权。图片在正文中用于分析论文实验，版权归原作者。ScaleRL 与 VeXact 的分图在同名 draw.io 文件中保留原件，按原顺序并排并附分图标签。
+
+|正文图与原图号|版本与许可来源|原始文件|许可记录|
+|---|---|---|---|
+|[DeepSeekMath 图 4](images/GRPO.svg)|[2402.03300v3](https://arxiv.org/abs/2402.03300v3)|[GRPO.svg](https://arxiv.org/html/2402.03300v3/GRPO.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[DeepSeek-R1 图 2](images/r1-aime.png)|[2501.12948v1](https://arxiv.org/abs/2501.12948v1)|[plot_aime_with_maj.png](https://arxiv.org/html/2501.12948v1/figures/plot_aime_with_maj.png)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[DAPO 图 6](images/dapo-sampling.svg)|[2503.14476v1](https://arxiv.org/abs/2503.14476v1)|[4.1.1.svg](https://arxiv.org/html/2503.14476v1/4.1.1.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[ScaleRL 图 6(a)](images/selection.png)|[2510.13786v1](https://arxiv.org/abs/2510.13786v1)|[0var_filtering.png](https://arxiv.org/html/2510.13786v1/paper_figs/0var_filtering.png)|[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)|
+|[ScaleRL 图 6(b)](images/selection.png)|[2510.13786v1](https://arxiv.org/abs/2510.13786v1)|[noposresample.png](https://arxiv.org/html/2510.13786v1/paper_figs/noposresample.png)|[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)|
+|[Dr.GRPO 图 5](images/dr-grpo.svg)|[2503.20783v2](https://arxiv.org/abs/2503.20783v2)|[exp1_algo_score_and_length_last.svg](https://arxiv.org/html/2503.20783v2/exp1_algo_score_and_length_last.svg)|[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)|
+|[GSPO 图 2](images/clipping.svg)|[2507.18071v2](https://arxiv.org/abs/2507.18071v2)|[clipping.svg](https://arxiv.org/html/2507.18071v2/clipping.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[MiniMax-M1 图 2](images/minimax.svg)|[2506.13585v1](https://arxiv.org/abs/2506.13585v1)|[acc_compare_cropped.svg](https://arxiv.org/html/2506.13585v1/acc_compare_cropped.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[SAPO 图 1](images/sapo.svg)|[2511.20347v1](https://arxiv.org/abs/2511.20347v1)|[sapo.svg](https://arxiv.org/html/2511.20347v1/sapo.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[ScaleRL 图 5(a)](images/loss_type.png)|[2510.13786v1](https://arxiv.org/abs/2510.13786v1)|[loss_type.png](https://arxiv.org/html/2510.13786v1/paper_figs/loss_type.png)|[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)|
+|[VeXact 图 1(a)](images/vexact.png)|[2605.14220v1](https://arxiv.org/abs/2605.14220v1)|[rollout_probs_diff_max.svg](https://arxiv.org/html/2605.14220v1/rollout_probs_diff_max.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[VeXact 图 1(b)](images/vexact.png)|[2605.14220v1](https://arxiv.org/abs/2605.14220v1)|[rollout_probs_diff_mean.svg](https://arxiv.org/html/2605.14220v1/rollout_probs_diff_mean.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[GSPO 图 3](images/routing_replay.svg)|[2507.18071v2](https://arxiv.org/abs/2507.18071v2)|[routing_replay.svg](https://arxiv.org/html/2507.18071v2/routing_replay.svg)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[Sharif 等图 1](images/visual-reward.png)|[2601.00215v3](https://arxiv.org/abs/2601.00215v3)|[main.png](https://arxiv.org/html/2601.00215v3/main.png)|[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)|
+|[Time-R1 项目总图](images/time-r1.png)|[官方页面](https://xuboshen.github.io/Time-R1/)|[TimeR1v2.png](https://xuboshen.github.io/Time-R1/static/images/TimeR1v2.png)|项目页未见该图单独授权|
+|[DiffusionNFT 图 2](images/method1-crop.png)|[2509.16117v1](https://arxiv.org/abs/2509.16117v1)|[method1-crop.png](https://arxiv.org/html/2509.16117v1/method1-crop.png)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[Flow-GRPO 图 2](images/flow-grpo.png)|[2505.05470v1](https://arxiv.org/abs/2505.05470v1)|[method.png](https://arxiv.org/html/2505.05470v1/method.png)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+|[AWM 图 1](images/awm.png)|[2509.25050v2](https://arxiv.org/abs/2509.25050v2)|[teaser_v4.png](https://arxiv.org/html/2509.25050v2/teaser_v4.png)|[arXiv 非独占分发](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)|
+
+- DAPO 的[配方](https://github.com/verl-project/verl-recipe/blob/main/dapo/README.md)与[启动脚本](https://github.com/verl-project/verl-recipe/blob/main/dapo/run_dapo_qwen2.5_32b.sh)分别解释方法与覆盖值。按 filter_groups、loss_agg_mode、clip_ratio_low/high、overlong_buffer 跟踪四项改动。
+- [Rollout Correction](https://verl.readthedocs.io/en/latest/algo/rollout_corr.html) 对照加权与拒绝采样。VeXact 表 1 的 8B 单句回放和图 1 的 1.7B 批量统计使用不同模型。
+- [Time-R1](https://xuboshen.github.io/Time-R1/#overall-contributions-and-illustration) 先读取菜板的时间边界，再看模板和时间戳奖励。Flow-GRPO 图 5(a) 的步数消融关闭 KL。AWM v2 图 1(a) 的 16.54 倍按表 1 及实验段落的 GenEval 0.95 口径。

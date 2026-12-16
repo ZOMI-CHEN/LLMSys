@@ -35,13 +35,13 @@
 - 多模态奖励冲突与独立能力验证
 - 有效采样比例与 Rollout 计算成本
 
-### 长轨迹与生成长度稳定性
+### 回答长度偏差与截断
 
-将生成长度、序列概率和长轨迹信用分配分开分析。
+从损失归一化追到错误回答长度、终止原因和组完成时间。
 
 - Length Bias 与 Length Explosion
 - Token-level 与 Sequence-level 优化偏差
-- 长轨迹信用分配、截断与奖励传播
+- 区分 EOS、长度截断和环境失败
 - Reasoning RL、Agentic RL 与多步生成轨迹
 
 ### 训练推理一致性与系统稳定性
@@ -230,7 +230,7 @@ Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynami
 
 **系统切入点：** Rollout Throughput 并不是越高越好，还需要考虑有效样本率、有效奖励密度以及获得有效学习信号所消耗的算力。
 
-### 长轨迹与生成长度稳定性
+### 回答长度偏差与截断
 
 这一小节不能遗漏。随着 Reasoning RL、Agentic RL 和多模态强化学习的发展，生成序列与交互轨迹越来越复杂，训练稳定性也不再只是单次回答的优化问题。
 
@@ -238,7 +238,7 @@ Entropy Collapse 是训练现象，Reward Hacking 是优化目标失效，Dynami
 
 - Length Bias 与 Length Explosion。
 - Token-level 与 Sequence-level Loss 的归一化差异。
-- 长序列的奖励传播与 Credit Assignment。
+- 跨轮信用分配接到 2.8，本节不展开推导。
 - EOS、最大生成长度与截断奖励。
 - 长轨迹下 Importance Weight 的累积偏差。
 
@@ -494,21 +494,53 @@ Dense 路由元数据
 
 ## REFERENCE 资料与阅读定位
 
-- 策略熵与探索对照文献 1 图 1、文献 2 §3.1 和文献 3 的 ODE 到 SDE 转换。二元路径和四分叉实验均为教学构造。
-- 奖励有效性对照文献 4 图 1、文献 5 的组优势实现以及文献 2 表 1 的逐项累加实验。
+- 策略熵与探索对照文献 1 图 1、文献 2 §3.1 和文献 3 的 ODE 到 SDE 转换。两类题和四分叉实验均为教学构造。
+- 奖励有效性对照文献 4 图 8、文献 5 的组优势实现以及文献 2 表 1 的逐项累加实验。
 - 长度偏差对照文献 6 图 4、图 5 及[损失归一化实验](images/stability.html#length)。区分每位置系数与整条回答的总权重。
 - 训练推理一致性对照文献 7 的策略偏差分析、文献 8 表 1 的逐位置记录与文献 9 的执行对齐。文献 10 图 3、文献 11 的校正方法、文献 12 的路由重放分别对应序列归一化、权重截断与专家选择。
 - 在本节目录运行 `node images/verify.mjs`，用安装 NumPy 的 Python 运行 `python3 images/check_examples.py`。
 
-1. []{#source-1}**论文** Cui 等，[The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](https://arxiv.org/abs/2505.22617)，2025，arXiv:2505.22617
-2. []{#source-2}**技术报告** Yu 等，[DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476)，2025，arXiv:2503.14476
-3. []{#source-3}**论文** Liu 等，[Flow-GRPO: Training Flow Matching Models via Online RL](https://arxiv.org/abs/2505.05470)，2025，arXiv:2505.05470
-4. []{#source-4}**论文** Gao、Schulman、Hilton，[Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760)，2022，arXiv:2210.10760
+1. []{#source-1}**论文** Cui 等，[The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](https://arxiv.org/abs/2505.22617v1)，2025，arXiv:2505.22617
+2. []{#source-2}**技术报告** Yu 等，[DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476v2)，2025，arXiv:2503.14476
+3. []{#source-3}**论文** Liu 等，[Flow-GRPO: Training Flow Matching Models via Online RL](https://arxiv.org/abs/2505.05470v2)，2025，arXiv:2505.05470
+4. []{#source-4}**论文** Gao、Schulman、Hilton，[Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760v1)，2022，arXiv:2210.10760
 5. []{#source-5}**开源源码** verl，[core_algos.py](https://github.com/volcengine/verl/blob/v0.5.0/verl/trainer/ppo/core_algos.py#L245-L306)，v0.5.0
 6. []{#source-6}**论文** Liu 等，[Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783v2)，2025，arXiv:2503.20783v2
 7. []{#source-7}**论文** Zheng 等，[Stabilizing Reinforcement Learning with LLMs: Formulation and Practices](https://arxiv.org/abs/2512.01374)，2025，arXiv:2512.01374
-8. []{#source-8}**论文** Zhong 等，[Diagnosing Training Inference Mismatch in LLM Reinforcement Learning via a Zero-Mismatch Reference](https://arxiv.org/abs/2605.14220)，2026，arXiv:2605.14220
+8. []{#source-8}**论文** Zhong 等，[Diagnosing Training Inference Mismatch in LLM Reinforcement Learning](https://arxiv.org/abs/2605.14220v1)，2026，arXiv:2605.14220
 9. []{#source-9}**技术文章** Zhang 等，[Unlocking Stable On-Policy RL on TPU with Bitwise-Zero Train–Inference Mismatch](https://developers.googleblog.com/en/unlocking-stable-on-policy-rl-on-tpu-with-bitwise-zero-traininference-mismatch/)，Google Developers Blog，2026
-10. []{#source-10}**论文** Zheng 等，[Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071)，2025，arXiv:2507.18071
+10. []{#source-10}**论文** Zheng 等，[Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071v2)，2025，arXiv:2507.18071
 11. []{#source-11}**论文** Yu 等，[Rethinking Training-Inference Mismatch in LLM Reinforcement Learning: Where It Arises and How to Correct It](https://arxiv.org/abs/2609.32444)，2026，arXiv:2609.32444
 12. []{#source-12}**论文** Ma 等，[Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers](https://proceedings.mlr.press/v306/ma26aw.html)，ICML 2026，PMLR 306，85320–85343
+13. []{#source-13}**论文** Yue 等，[Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837v3)，NeurIPS 2025
+14. []{#source-14}**项目文档** NVIDIA NeMo RL，[An in-depth Walkthrough of DAPO in NeMo RL](https://github.com/NVIDIA-NeMo/RL/blob/main/docs/guides/dapo.md)
+15. []{#source-15}**项目文档** verl，[Rollout Correction](https://github.com/verl-project/verl/blob/main/docs/algo/rollout_corr.md)
+
+## 论文与项目配图登记
+
+下表按正文读序登记。论文署名与链接按上方序号查阅。公有访问链接不代表获得转载授权。标为待核的原图用于本地评稿，发布前应核实授权或改为原图链接。arXiv 非独占分发许可本身不授予第三方转载权。
+
+| 本地文件 | 来源版本及图号 | 图中需要核对的量 | 许可与处理 |
+|---|---|---|---|
+| paper-entropy.png | [1] v1 图 1 | 训练早期熵降幅与验证增益 | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)，完整保留原图，仅限非商业使用 |
+| yue.svg | [13] v3 图 2 | 固定模型对和基准后，pass@k 排序何时变化 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原 SVG |
+| clip.png | [2] v2 图 3 | 上侧裁剪位置的概率及 32 次全对占比 | 待核，PDF 图面 |
+| flow.png | [3] v2 图 2 | 随机采样、组内评分和更新如何衔接 | 待核，原 PNG |
+| gold.png | [4] v1 图 8 | 固定优化方法和代理规模后，gold RM 是否随代理分数上升 | 待核，原 PNG |
+| kl.png | [3] v2 图 4 | 三类任务去掉 KL 后分别损失什么 | 待核，原 PNG |
+| vlm.svg | [13] v3 图 4 右 | 视觉推理的采样覆盖与定位 IoU 分开评测 | CC BY 4.0，仅展示右侧子图 |
+| dynamic.png | [2] v2 图 6 | 到同一 AIME avg@32 的训练步数，不能换算 GPU 小时 | 待核，PDF 图面 |
+| paper-bias.png | [6] v2 图 4 | 正误回答的长度偏好 | CC BY 4.0，PNG |
+| paper-length.png | [6] v2 图 5 | 同步比较奖励、错误回答长度与评测 | CC BY 4.0，PNG |
+| monitor.png | [2] v2 图 7 | 长度增长和熵变化是否同步 | 待核，PDF 图面 |
+| vexact.png | [8] v1 图 2 | 分行核对两种模型的奖励、平均绝对偏差、梯度范数 | 待核，PDF 图面 |
+| tunix.png | [9] Google Developers Blog 2026 图 2 | 先定位 Decode 与 Prefill 差异，再跨引擎比较 | 待核，[项目原图](https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/figure-2-policy-contract.original.png) |
+| r3.png | [12] ICML 2026 [图 1](https://raw.githubusercontent.com/mlresearch/v306/main/assets/ma26aw/ma26aw.pdf#page=1) | 专家选择固定后，概率散点和平均验证分数怎样变化 | 待核，PDF 图面 |
+| tails.png | [12] ICML 2026 [图 2](https://raw.githubusercontent.com/mlresearch/v306/main/assets/ma26aw/ma26aw.pdf#page=3) | 比较 MoE、重放与 Dense 的极端偏差分布 | 待核，PDF 图面 |
+| replay.png | [10] v2 图 3 | 同一 MoE 上 GRPO 训练奖励随计算量的变化 | 待核，PDF 图面 |
+
+### 复算口径
+
+保留筛选前的全对、全错和补采量。按 [14] 核对两种实现统计的样本边界。算例的 GPU 数与秒数为假设，GPU 小时为各阶段卡数乘占用秒数之和除以 3,600。四个默认实验依次复核有效组、长度归一化、概率比与 ESS、专家编号容量。两种探索实验供展开复算。
+
+按 [15] 区分原始概率和行为概率。16 条等长路径中一条每步偏差为正，其余为零，分位数按全部动作取最近秩。传输预算使用二进制 GiB，独占带宽，忽略副本与编解码。

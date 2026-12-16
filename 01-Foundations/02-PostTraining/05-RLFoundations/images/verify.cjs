@@ -71,3 +71,22 @@ for(const sign of [1,-1]){
 close(rows[3].a,.42515);
 close(rows[2].obj,.65322429);
 console.log('PASS: enumerated baseline variance and PPO logit gradients');
+
+// A ratio can be outside the band yet remain on the linear branch.
+for (const reverseLast of [false,true]) {
+  let outside=0, activeClip=0;
+  rows.forEach(({ratio,a},i)=>{
+    const advantage=reverseLast && i===4 ? -a : a;
+    outside+=Number(Math.abs(ratio-1)>.2);
+    activeClip+=Number(clip(ratio,advantage,.2)<ratio*advantage);
+  });
+  close(outside/rows.length,.4);
+  close(activeClip/rows.length,reverseLast ? .2 : .4);
+}
+for(const [i,base] of run(false).entries()){
+  const twice=cost(128,4,4096,2,1024,false,16)[i];
+  assert.equal(twice.m-base.m,2621440);
+  close(twice.sum-base.sum,base.train);
+  close(twice.dec,base.dec);
+}
+console.log('PASS: ratio excursions, signed clipping and second-epoch budget');

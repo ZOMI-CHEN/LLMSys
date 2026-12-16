@@ -4,7 +4,7 @@
  * python3 scripts/book.py render 01-Foundations/02-PostTraining/03-PEFT/section.qmd
  */
 import assert from "node:assert/strict";
-import {dense, denseBase, moeBase, memory, moe, vlm, dit, serving} from "./peft-model.mjs";
+import {dense, presets, denseBase, moeBase, memory, moe, vlm, dit, serving} from "./peft-model.mjs";
 
 const x = [0.5, -1];
 const a = [0.2, 0.4];
@@ -97,4 +97,17 @@ assert.equal(vlm({...video,strategy:"joint"}).projectorFLOPs,256*6*(p1+p2));
 assert.equal(dit({...flow,rank:256}).lowRank,4*v.lowRank);
 assert.equal(dit({...flow,rank:256}).boundaries,v.boundaries);
 assert.equal(v.rollout,56828215531929600);
+const joint=moe({...routing,policy:"joint"});
+assert.deepEqual([joint.active,joint.routerTrain,joint.train],[744652800,75497472,10021404672]);
+for(const [i,expected] of [[0,["1.46","102.29","27.47","0.18","119.08","7.30"]],[1,["11.01","111.85","37.03","1.38","238.49","55.06"]]]){
+  const {base,ratio}=Object.values(presets)[i];
+  const state=memory("50B",8192,1,1,.516,ratio);
+  const partial=memory("50B",8192,1,1,.516,ratio,.5);
+  const exportState=serving(100,64,base,2,25,ratio);
+  const total=values=>values.reduce((x,y)=>x+y,0);
+  const gb=x=>(x/1e9).toFixed(2);
+  assert.deepEqual([16*state.train,total(state.lora),total(state.quant),exportState.adapter,exportState.shared].map(gb).concat(exportState.loadMS.toFixed(2)),expected);
+  assert.equal(partial.crossover,state.crossover/2);
+  assert.equal(partial.quant[0],.516*base/2+base+2*state.train);
+}
 console.log("LoRA finite differences, merged output, and six PEFT experiments passed.");

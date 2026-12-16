@@ -92,29 +92,39 @@ website:
         contents:
           - section: "第01章 大模型算法架构"
             contents:
-              - 01-Foundations/01-Models/01-Transformer/section.qmd
-              - 01-Foundations/01-Models/02-Token&Embedding/section.qmd
-              - 01-Foundations/01-Models/03-Train&Infer/section.qmd
-              - 01-Foundations/01-Models/04-AttentionVariants/section.qmd
-              - 01-Foundations/01-Models/05-LinearAttention/section.qmd
-              - 01-Foundations/01-Models/06-MoE/section.qmd
-              - 01-Foundations/01-Models/07-Residual&Loops/section.qmd
-              - 01-Foundations/01-Models/08-Diffusion/section.qmd
-              - 01-Foundations/01-Models/09-Multimodal/section.qmd
-              - 01-Foundations/01-Models/10-Predictive/section.qmd
-              - 01-Foundations/01-Models/11-WorldModels/section.qmd
+              - section: "LLM 基础"
+                contents:
+                  - 01-Foundations/01-Models/01-Transformer/section.qmd
+                  - 01-Foundations/01-Models/02-Token&Embedding/section.qmd
+                  - 01-Foundations/01-Models/03-Train&Infer/section.qmd
+              - section: "Transformer 演进"
+                contents:
+                  - 01-Foundations/01-Models/04-AttentionVariants/section.qmd
+                  - 01-Foundations/01-Models/05-LinearAttention/section.qmd
+                  - 01-Foundations/01-Models/06-MoE/section.qmd
+                  - 01-Foundations/01-Models/07-Residual&Loops/section.qmd
+              - section: "新模型架构"
+                contents:
+                  - 01-Foundations/01-Models/08-Diffusion/section.qmd
+                  - 01-Foundations/01-Models/09-Multimodal/section.qmd
+                  - 01-Foundations/01-Models/10-Predictive/section.qmd
+                  - 01-Foundations/01-Models/11-WorldModels/section.qmd
           - section: "第02章 后训练与微调算法"
             contents:
               - 01-Foundations/02-PostTraining/01-PostTrainingFlow/section.qmd
-              - 01-Foundations/02-PostTraining/02-InstructionTuning/section.qmd
-              - 01-Foundations/02-PostTraining/03-PEFT/section.qmd
-              - 01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd
-              - 01-Foundations/02-PostTraining/05-RLFoundations/section.qmd
-              - 01-Foundations/02-PostTraining/06-LLMRL/section.qmd
-              - 01-Foundations/02-PostTraining/07-RLStability/section.qmd
-              - 01-Foundations/02-PostTraining/08-AgenticRL/section.qmd
-              - 01-Foundations/02-PostTraining/09-Distillation/section.qmd
-              - 01-Foundations/02-PostTraining/10-ContinualLearning/section.qmd
+              - section: "微调"
+                contents:
+                  - 01-Foundations/02-PostTraining/02-InstructionTuning/section.qmd
+                  - 01-Foundations/02-PostTraining/03-PEFT/section.qmd
+                  - 01-Foundations/02-PostTraining/09-Distillation/section.qmd
+                  - 01-Foundations/02-PostTraining/10-ContinualLearning/section.qmd
+              - section: "RL 后训练"
+                contents:
+                  - 01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd
+                  - 01-Foundations/02-PostTraining/05-RLFoundations/section.qmd
+                  - 01-Foundations/02-PostTraining/06-LLMRL/section.qmd
+                  - 01-Foundations/02-PostTraining/07-RLStability/section.qmd
+                  - 01-Foundations/02-PostTraining/08-AgenticRL/section.qmd
           - section: "第03章 大模型应用与 Agent"
             contents:
               - 01-Foundations/03-Agents/01-AgentWorkload/section.qmd

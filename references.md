@@ -16,13 +16,21 @@
 
 ### 第01章 大模型算法架构
 
+**LLM 基础**
+
 - [1.1 Transformer 基本原理 (DONE)](01-Foundations/01-Models/01-Transformer/reference.md)
 - [1.2 Tokenization 与位置编码 (DONE)](01-Foundations/01-Models/02-Token&Embedding/reference.md)
 - [1.3 大模型生成范式 (DONE)](01-Foundations/01-Models/03-Train&Infer/reference.md)
+
+**Transformer 演进**
+
 - [1.4 Attention 架构演进 (DONE)](01-Foundations/01-Models/04-AttentionVariants/reference.md)
 - [1.5 Linear Attention 与混合架构 (DONE)](01-Foundations/01-Models/05-LinearAttention/reference.md)
 - [1.6 MoE 专家与稀疏激活 (DONE)](01-Foundations/01-Models/06-MoE/reference.md)
 - [1.7 残差连接与循环 Transformer (DONE)](01-Foundations/01-Models/07-Residual&Loops/reference.md)
+
+**新模型架构**
+
 - [1.8 扩散模型与生成架构](01-Foundations/01-Models/08-Diffusion/reference.md)
 - [1.9 多模态大模型](01-Foundations/01-Models/09-Multimodal/reference.md)
 - [1.10 超越传统 Transformer](01-Foundations/01-Models/10-Predictive/reference.md)
@@ -31,15 +39,21 @@
 ### 第02章 后训练与微调算法
 
 - [2.1 后训练与学习范式](01-Foundations/02-PostTraining/01-PostTrainingFlow/reference.md)
+
+**微调**
+
 - [2.2 监督微调与指令学习](01-Foundations/02-PostTraining/02-InstructionTuning/reference.md)
 - [2.3 参数高效微调](01-Foundations/02-PostTraining/03-PEFT/reference.md)
+- [2.9 知识蒸馏与能力迁移](01-Foundations/02-PostTraining/09-Distillation/reference.md)
+- [2.10 持续学习与能力演进](01-Foundations/02-PostTraining/10-ContinualLearning/reference.md)
+
+**RL 后训练**
+
 - [2.4 奖励与人类偏好](01-Foundations/02-PostTraining/04-PreferenceOpt/reference.md)
 - [2.5 强化学习基础](01-Foundations/02-PostTraining/05-RLFoundations/reference.md)
 - [2.6 大模型 RL 算法](01-Foundations/02-PostTraining/06-LLMRL/reference.md)
 - [2.7 RL 稳定性与探索](01-Foundations/02-PostTraining/07-RLStability/reference.md)
 - [2.8 Agentic RL 与长轨迹学习](01-Foundations/02-PostTraining/08-AgenticRL/reference.md)
-- [2.9 知识蒸馏与能力迁移](01-Foundations/02-PostTraining/09-Distillation/reference.md)
-- [2.10 持续学习与能力演进](01-Foundations/02-PostTraining/10-ContinualLearning/reference.md)
 
 ### 第03章 大模型应用与 Agent
 

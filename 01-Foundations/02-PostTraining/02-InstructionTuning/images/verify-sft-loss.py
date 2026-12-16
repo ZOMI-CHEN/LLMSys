@@ -102,3 +102,19 @@ for name, positions in {
     assert isclose(actual, expected)
     print(name, rows, "mean NLL", round(actual / len(rows), 6))
 print("observation gradient, weighting, prefixes and selected rows passed")
+
+# Preserve failed calls in history, including when a window ends at the repair header.
+ids = [1, 2, 3, 40, 9, 51, 3, 41, 9, 52, 3, 63, 9]
+repair = [1, 2, 3, 40, 9, 51, 3]
+answer = repair + [41, 9, 52, 3]
+labels = check_labels(ids, [(7, 9), (11, 13)], [repair, answer])
+assert labels == [-100, -100, -100, -100, -100, -100, -100,
+                  41, 9, -100, -100, 63, 9]
+
+def prediction_rows(labels):
+    return [t - 1 for t in range(1, len(labels)) if labels[t] != -100]
+
+assert prediction_rows(labels) == [6, 7, 10, 11]
+short_ids, short_labels = ids[:7], labels[:7]
+assert short_ids == repair and not prediction_rows(short_labels)
+print("recovery and empty target truncation passed")

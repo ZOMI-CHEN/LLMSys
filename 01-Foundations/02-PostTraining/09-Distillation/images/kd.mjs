@@ -76,16 +76,16 @@ function render(){
   show('教师 [4, 3, 0] → '+dist(p(a))+'<br>学生 [3, 1, '+b+'] → '+dist(q(a)),{'正向 KL':fmt(f(a)[0]),'反向 KL':fmt(f(a)[1]),'τ² × 正向 KL':fmt(a*a*f(a)[0])},'自然对数。曲线为未缩放散度，教师与学生同步改变温度。')
   plot('温度 τ','散度 (nat)',['正向 KL','反向 KL'],.5,8,.1,a,f)
  }else if(mode==='drift'){
-  const f=n=>{const [u,v]=drift(a/100,b/100,n);return [100*u,100*v,d*v]},p=f(c)
-  show('正常 → 偏离 ('+a+'%)　偏离 → 正常 ('+b+'%)<br>固定轨迹 '+(100-d)+'% ＋ 学生采样 '+d+'%',{'至少偏离过':fmt(p[0])+'%','当前偏离':fmt(p[1])+'%','混合样本中偏离':fmt(p[2])+'%'},'固定轨迹全程正常。混合比例只改变采到的状态，恢复率由你独立指定。')
-  plot('生成步数','概率 (%)',['累计偏离','当前偏离','混合监督中的偏离'],0,256,1,c,f)
+  const f=n=>{const [u,v,mean]=drift(a/100,b/100,n);return [100*u,100*v,d*mean]},p=f(c)
+  show('正常 → 偏离 ('+a+'%)　偏离 → 正常 ('+b+'%)<br>固定轨迹 '+(100-d)+'% ＋ 学生采样 '+d+'%',{'至少偏离过':fmt(p[0])+'%','当前偏离':fmt(p[1])+'%','混合监督全程占比':fmt(p[2])+'%'},'每步预测读取前一步的状态，固定轨迹全程正常。混合比例只改变采到的状态，恢复率由你独立指定。')
+  plot('生成步数','概率 (%)',['累计偏离','当前偏离','混合监督全程占比'],0,256,1,c,f)
  }else if(mode==='flow'){
   const end=(1-b/c)**c, f=n=>[Math.abs((1-b/n)**n-end),Math.abs(end**(1/n)**n-end)]
   show('教师 '+c+' 步 → 学生 '+a+' 步　每步乘数 '+fmt(end**(1/a)),{'教师终点':fmt(end),'直接减步终点':fmt((1-b/a)**a),'解析终点':fmt(Math.exp(-b))},'标量线性方程。学生精确匹配教师端点，未模拟神经网络拟合误差。')
   plot('学生步数','相对教师的绝对误差',['直接 Euler','匹配端点'],1,16,1,a,f)
  }else if(mode==='cache'){
   const v=models[b][1],[full,top,id]=cost(v,c,a*1e8),need=2*v*e/1e6
-  show('完整分布 → Top-'+c+' 分数与 ID → 仅序列 ID<br>全量所需 '+fmt(need)+' GB/s，'+(need>d?'超过':'未超过')+'带宽。可持续上限 '+fmt(d*1e6/(2*v))+' 千 Token/s<br>稀疏所需 '+fmt(6*c*e/1000)+' MB/s，当前带宽最多支持 K = '+Math.min(v,Math.floor(d*1e6/(6*e)))+'（上限为词表大小）',{'完整 Logits（BF16）':fmt(full/1e12)+' TB','Top-K Logits + ID':fmt(top/1e9)+' GB','序列 Token ID':fmt(id/1e9)+' GB','Top-K 压缩比':(full/top).toFixed(1)+' 倍','全量读取':fmt(full/1e9/d)+' s','稀疏读取':fmt(top/1e9/d)+' s'},'Logit 2 B，ID 4 B。十进制单位，不含索引、元数据、额外归一化信息和文件格式开销。')
+  show('完整分布 → Top-'+c+' 分数与 ID → 仅序列 ID<br>全量所需 '+fmt(need)+' GB/s，'+(need>d?'超过':'未超过')+'带宽。可持续上限 '+fmt(d*1e6/(2*v))+' 千 Token/s<br>稀疏所需 '+fmt(6*c*e/1000)+' MB/s，当前带宽最多支持 K = '+Math.min(v,Math.floor(d*1e6/(6*e)))+'（上限为词表大小）',{'完整 Logits（BF16）':fmt(full/1e12)+' TB','Top-K Logits + ID':fmt(top/1e9)+' GB','序列 Token ID':fmt(id/1e9)+' GB','加 FP32 归一化项':fmt((top+id)/1e9)+' GB','Top-K 压缩比':(full/top).toFixed(1)+' 倍','全量读取':fmt(full/1e9/d)+' s','稀疏读取':fmt(top/1e9/d)+' s'},'Logit 2 B，ID 4 B。十进制单位。仅标明归一化项的读数包含每位置额外 4 B，带宽按基础载荷计算。')
   plot('保留项 K','所需带宽 (MB/s)',['分数 + ID','仅 ID',...(d*1000<=4*e?['可用带宽']:[])],1,512,1,c,k=>[6*k*e/1000,4*e/1000,...(d*1000<=4*e?[d*1000]:[])])
  }else{
   const f=n=>budget(a+1,b+1,n,c),p=f(d)
@@ -93,6 +93,6 @@ function render(){
   plot('处理 Token 数（百万）','计算量 (PFLOP)',['教师评分','学生生成','学生更新'],1,100,1,d,f)
  }
 }
-new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=document.body.offsetHeight+3+'px'}).observe(document.body)
+new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=document.body.offsetHeight+(mode==='flow'?14:3)+'px'}).observe(document.body)
 new ResizeObserver(render).observe(canvas)
 render()

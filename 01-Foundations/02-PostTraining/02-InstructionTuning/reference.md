@@ -612,3 +612,5 @@ BF16 模型权重存储
 - [Kimi K2 Figure 8](https://arxiv.org/html/2507.20534#S3.F8) 区分有状态模拟器与真实执行。[ProCUA-SFT](https://arxiv.org/abs/2606.17321) 区分步级样本、轨迹和环境前置条件。
 - [拒绝采样实验](images/sft-lab.html?mode=sampling) 与 [模型负载实验](images/sft-lab.html) 分别检查首次通过的分布、算子分解和路由数量。各场景的算量是教学估算。
 - 本节目录运行 `python3 images/build-sft-lab.py` 生成模型数据、核对采样预算与三种场景。运行 `python3 images/verify-sft-loss.py` 检查移位、前缀、有效目标、归一化及梯度。两者都只需 Python 标准库。
+- [TRL v1.5.1 SFT Trainer](https://huggingface.co/docs/trl/v1.5.1/en/sft_trainer) 与 [分块 NLL 实现](https://github.com/huggingface/trl/blob/v1.5.1/trl/trainer/sft_trainer.py#L114-L190) 对照标签移位、投影前选行及分块交叉熵。
+- [LIMA §5 与 Figures 5–6](https://proceedings.neurips.cc/paper_files/paper/2023/file/ac662d74829e4407ce1d126477f4a03a-Paper-Conference.pdf#page=8) 的 [7B 消融双面板](images/lima-ablations.png) 分开比较筛选方式与同源样本数量。
