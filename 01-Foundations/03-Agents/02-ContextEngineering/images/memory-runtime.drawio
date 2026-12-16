@@ -7,18 +7,16 @@
         <mxCell id="2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;strokeWidth=2;" value="&lt;b&gt;Agent Model&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:0.78em&#39;&gt;Reasoning · Action · Observation&lt;/span&gt;" vertex="1">
           <mxGeometry height="66" width="680" x="65" y="63" as="geometry" />
         </mxCell>
-        <mxCell id="3" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+        <mxCell id="3" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.3632352941;exitY=1;exitDy=1;exitPerimeter=0;entryX=0.3632352941;entryY=0;entryPerimeter=0;" value="" source="2" target="7">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="312" y="130" as="sourcePoint" />
-            <mxPoint x="312" y="193" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="4" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="4" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.6338235294;exitY=0;exitPerimeter=0;entryX=0.6338235294;entryY=1;entryDy=1;entryPerimeter=0;" value="" source="7" target="2">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="496" y="193" as="sourcePoint" />
-            <mxPoint x="496" y="130" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="5" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="Write" vertex="1">
           <mxGeometry height="35" width="97" x="209" y="141" as="geometry" />
         </mxCell>
@@ -52,18 +50,16 @@
         <mxCell id="15" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#416355;fillColor=#d9ebe2;strokeColor=#88a797;strokeWidth=2;" value="&lt;b&gt;Event Log&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:0.78em&#39;&gt;原始历史&lt;/span&gt;" vertex="1">
           <mxGeometry height="80" width="239" x="24" y="480" as="geometry" />
         </mxCell>
-        <mxCell id="16" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+        <mxCell id="16" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.3632352941;exitY=1;exitPerimeter=0;entryX=0.1087866109;entryY=0;entryPerimeter=0;" value="" source="7" target="18">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="312" y="428" as="sourcePoint" />
-            <mxPoint x="312" y="480" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="17" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="17" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.8786610879;exitY=0;exitPerimeter=0;entryX=0.6338235294;entryY=1;entryPerimeter=0;" value="" source="18" target="7">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="496" y="480" as="sourcePoint" />
-            <mxPoint x="496" y="428" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="18" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#416355;fillColor=#d9ebe2;strokeColor=#88a797;strokeWidth=2;" value="&lt;b&gt;Memory Index&lt;/b&gt;&lt;br&gt;&lt;span style=&#39;font-size:0.78em&#39;&gt;记忆条目与索引&lt;/span&gt;" vertex="1">
           <mxGeometry height="80" width="239" x="286" y="480" as="geometry" />
         </mxCell>

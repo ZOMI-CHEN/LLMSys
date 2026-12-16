@@ -100,16 +100,15 @@
         <mxCell id="27" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=18;fontColor=#116d68;fillColor=#d7ebe8;strokeColor=#0b9589;strokeWidth=2;rounded=1;absoluteArcSize=1;arcSize=24;" value="&lt;span style=&quot;font-size: 18px; color: rgb(17, 109, 104); font-weight: 400;&quot;&gt;Persistent Task State&lt;/span&gt;" vertex="1">
           <mxGeometry height="47.93197278911565" width="664.4079040225829" x="271.79040225829215" y="418.87981859410434" as="geometry" />
         </mxCell>
-        <mxCell id="28" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#64748b;strokeWidth=2;endArrow=classic;endFill=1;endSize=12;fontFamily=Helvetica;fontSize=22;">
+        <mxCell id="28" edge="1" parent="1" style="html=1;rounded=0;strokeColor=#64748b;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;fontFamily=Helvetica;fontSize=22;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" source="llmsys-anchor-31" target="llmsys-anchor-32">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="271.1503175723359" y="498.6938775510205" as="sourcePoint" />
-            <mxPoint x="945.7995765702187" y="498.6938775510205" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="29" parent="1" style="html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Helvetica;fontSize=22;fontColor=#334155;fillColor=none;strokeColor=none;strokeWidth=2;rounded=0;absoluteArcSize=1;arcSize=0;" value="&lt;span style=&quot;font-size: 22px; color: rgb(51, 65, 85); font-weight: 400;&quot;&gt;Wall-clock Time&lt;/span&gt;" vertex="1">
           <mxGeometry height="44.244897959183675" width="674.0091743119266" x="271.79040225829215" y="509.7551020408164" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-anchor-31" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="269.1503175723" y="496.693877551" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-anchor-32" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="943.7995765702" y="496.693877551" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

@@ -201,7 +201,7 @@ Dr. Fei-Fei Li+2
 
 图 1.11-2：基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。
 
-![基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。](images/world-interfaces.png)
+![基于功能视角理解世界模型，概念图参考 World Labs 的分类思想。](images/world-functions.png)
 
 在介绍完不同观点后，给出本书自己的教学定义。
 
@@ -630,13 +630,13 @@ NVIDIA 是目前非常适合作为综合技术案例的厂商，因为其布局�
 | GR00T N1/N1.7   | VLA 机器人基础模型       | VLA         |
 | DreamZero       | 视频与动作联合预测         | WAM         |
 | Cosmos Policy   | 世界模型向机器人策略适配      | WAM         |
-| GR00T 2 / Turbo | 世界动作模型及推理效率优化     | WAM         |
+| GR00T 2 / Lightning | 世界动作模型及推理效率优化     | WAM         |
 | Isaac Lab       | 仿真、训练与策略评估基础设施    | Sim-to-Real |
 
 其中值得重点补充的是两个最新进展：
 
 - **Cosmos 3**：2026 年发布，进一步探索物理世界生成、视觉推理与动作模拟的统一。
-- **GR00T 2**：2026 年 11 月 9 日在 CoRL 期间公布，明确以 WAM 为技术定位。其 Turbo 版本通过缩小联合视频动作 Transformer、提高视频编码压缩程度等方式，降低世界动作建模的计算成本。
+- **GR00T 2**：2026 年 11 月 9 日在 CoRL 期间公布，明确以 WAM 为技术定位。其 Lightning 版本通过缩小联合视频动作 Transformer、提高视频编码压缩程度等方式，降低世界动作建模的计算成本。
 
   [image](https://www.google.com/s2/favicons?domain=https://nvidianews.nvidia.com\&sz=32)
 
@@ -756,7 +756,7 @@ GitHub
 
 图 1.11-13：同步与异步动作分块执行时序。
 
-![同步与异步动作分块执行时序。](images/world-threads.png)
+[红杯闭环实验，同步等待与异步交接共用控制时间轴](labs/world-lab.html)
 
 Physical Intelligence 提出的 Real-Time Action Chunking（RTC）进一步通过动作序列补全等机制，使生成下一动作块的过程能够与当前动作执行重叠，并关注相邻动作块之间的连续性。
 
@@ -1151,12 +1151,12 @@ Flow Matching 函数求值次数
 
 ## 正文配图来源
 
-本节 14 张作者参考截图已按原图中的节点、分组和相对版式重绘。以下文件名对应同名 draw.io 源稿及 PNG 导出。RSSM 结合 DreamerV3 论文图 1 和正文公式讲解。
+下表保留作者图例的索引。渲染、模拟与规划合用一张接口图，同步与异步时序由闭环实验动态绘制。未在正文展开的路线图留作阅读材料。RSSM 结合 DreamerV3 论文图 1 和正文公式讲解。
 
 | 截图时间 | 正文图文件名 |
 | --- | --- |
 | 19:14:38 | world-convergence · 扩展图 world-roadmap |
-| 19:16:23 | world-interfaces · 扩展图 world-functions |
+| 19:16:23 | world-functions |
 | 19:16:35 | `world-loop` |
 | 19:17:39 | `world-representations` |
 | 19:19:38 | `world-action-heads` |
@@ -1166,7 +1166,7 @@ Flow Matching 函数求值次数
 | 19:21:30 | `world-nvidia` |
 | 19:21:50 | `world-pretraining` |
 | 19:22:18 | `world-data` |
-| 19:22:33 | world-threads · 扩展图 world-timing |
+| 19:22:33 | [交接时间轴](labs/world-lab.html) |
 | 19:22:44 | `world-timescales` |
 | 19:23:01 | `world-cup` |
 
@@ -1176,7 +1176,7 @@ Flow Matching 函数求值次数
 | `dreamzero-figure4-reference.jpg` | Ye 等，[World Action Models are Zero-shot Policies，图 4](https://arxiv.org/html/2602.15922v1#S2.F4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图内的两个面板及原图注 |
 | `cosmos3-figure1-reference.jpg` | NVIDIA，[Cosmos 3: Omnimodal World Models for Physical AI，图 1](https://arxiv.org/html/2606.02800v4) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留 Reference 截图及原图注 |
 | `rtc-figure3.png` | Black、Galliker 与 Levine，[Real-Time Execution of Action Chunking Flow Policies，图 3](https://arxiv.org/html/2506.07339v2#S2.F3) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原图 |
-| `world-lab.html` | `labs/world-lab.js` | 从交互仿真共用的函数生成，教学假设 |
+| `world-lab.html` | `labs/world-lab.js` | 单推理线程、忙时跳过、边界换块。50 Hz，扰动在第 23 步。 |
 
 Reference 正文链接中的图片已保存到本地学习资料目录，公开书页使用上表的论文图片和重绘图。第三方站点图标仅用于辨认来源。
 
@@ -1193,7 +1193,6 @@ Reference 正文链接中的图片已保存到本地学习资料目录，公开�
 | \`fig-gr00t-n1\`、\`fig-gr00t-gr1\` · \`gr00t-n1-figure3.png\`、\`gr00t-n1-gr1-figure8.png\` | NVIDIA，[GR00T N1 v2 图 3](https://arxiv.org/html/2503.14734v2#S2.F3)、[图 8](https://arxiv.org/html/2503.14734v2#S4.F8) | CC BY 4.0，原图 |
 | \`fig-cosmos-policy\`、\`fig-cosmos-forecast\` · \`cosmos-policy-figure8.jpg\`、\`cosmos-policy-figure6.jpg\` | Kim 等，[Cosmos Policy v1 图 8](https://arxiv.org/html/2601.16163v1#A1.F8)、[图 6](https://arxiv.org/html/2601.16163v1#S5.F6)，latent 注入、规划检查点预测 | CC BY 4.0，原图 |
 | \`fig-jepa-wam\` · \`jepa-wam-figure3.png\` | Lin 等，[JEPA-WAM 图 3、§3.1–3.3](https://arxiv.org/html/2608.09381v1#S2.F3) | CC BY 4.0，原图 |
-| \`fig-world-libero\` · \`world-libero.png\` | Kim 等，[Cosmos Policy 表 1](https://arxiv.org/html/2601.16163v1#S5.T2.fig1)，只纳入报告了四套件平均值的行 | 根据原始数据独立绘制，保留百分比及零起点 |
 | \`fig-droid-platform\` · \`droid-robot-platform.png\` | Khazatsky 等，[DROID v2 标准机器人采集平台](https://arxiv.org/html/2403.12945v2#S3.F0) | CC BY 4.0，原图 |
 
 Genie 3、Marble、OpenVLA、ACT、Diffusion Policy、Cosmos Policy 和 GR00T 2 的公开演示嵌在对应小节。视频由发布方提供，播放器旁附原页面。原有 NVIDIA 产品关系图与预训练总览图继续留作参考图源，正文改用分模型架构和部署案例讲解。
@@ -1213,3 +1212,8 @@ Genie 3、Marble、OpenVLA、ACT、Diffusion Policy、Cosmos Policy 和 GR00T 2 
 node labs/structure.js
 node labs/world-lab.js --verify
 ~~~
+
+- **闭环成本** [V-JEPA 2 表 3](https://arxiv.org/html/2506.09985v1) 记录 80 与 800 个候选两种预算。
+- **动作缓存** [OpenPI JAX π₀](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py) 的 sample_actions 在循环外计算前缀，非 π₀.₅ 的 embed_suffix 在循环内加入本体位置。
+- **困难初态规划** [Cosmos Policy 图 7](https://arxiv.org/html/2601.16163v1) 原图转存 images/cosmos-policy-figure7.png，CC BY 4.0。时延和采样配置见附录 A.4.2。
+- **Lightning 部署** [NVIDIA 2026 年 12 月白皮书](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=23) 图 19 截取两幅原始柱状图，保留坐标与数据，见 images/gr00t2-figure19.png。图 9、附录 H 和表 26 给出部署接口、VAE 计时边界及中位数。

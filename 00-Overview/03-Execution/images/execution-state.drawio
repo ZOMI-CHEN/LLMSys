@@ -11,7 +11,7 @@
         <mxCell id="3" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;dashed=0;strokeWidth=1.4;opacity=100;" value="&lt;b&gt;输入数据&lt;/b&gt;&lt;br&gt;Token / Image / Observation" vertex="1">
           <mxGeometry height="64" width="225" x="18" y="16" as="geometry" />
         </mxCell>
-        <mxCell id="4" edge="1" parent="1" source="3" style="rounded=0;curved=0;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="2" value="">
+        <mxCell id="4" edge="1" parent="1" source="3" style="rounded=0;curved=0;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endSize=7;" target="2" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="305" y="48" />
@@ -19,10 +19,11 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
         <mxCell id="5" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;dashed=0;strokeWidth=1.4;opacity=100;" value="&lt;b&gt;计算输出&lt;/b&gt;&lt;br&gt;Token / Prediction" vertex="1">
           <mxGeometry height="64" width="225" x="670" y="16" as="geometry" />
         </mxCell>
-        <mxCell id="6" edge="1" parent="1" source="2" style="rounded=0;curved=0;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="5" value="">
+        <mxCell id="6" edge="1" parent="1" source="2" style="rounded=0;curved=0;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endSize=7;" target="5" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="624" y="152" />
@@ -30,22 +31,25 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
         <mxCell id="7" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;dashed=0;strokeWidth=1.4;opacity=100;" value="&lt;b&gt;模型参数&lt;/b&gt;&lt;br&gt;Weight / Expert" vertex="1">
           <mxGeometry height="64" width="225" x="18" y="119" as="geometry" />
         </mxCell>
-        <mxCell id="8" edge="1" parent="1" source="7" style="rounded=0;curved=1;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=orthogonalEdgeStyle;curveGeometry=1;" target="2" value="">
+        <mxCell id="8" edge="1" parent="1" source="7" style="rounded=0;curved=1;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=orthogonalEdgeStyle;curveGeometry=1;endSize=7;" target="2" value="">
           <mxGeometry relative="1" x="0.0192" as="geometry" />
         </mxCell>
+
         <mxCell id="9" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;dashed=0;strokeWidth=1.4;opacity=100;" value="&lt;b&gt;中间激活&lt;br&gt;&lt;/b&gt;Activation / Feature" vertex="1">
           <mxGeometry height="64" width="225" x="670" y="119" as="geometry" />
         </mxCell>
-        <mxCell id="10" edge="1" parent="1" source="2" style="rounded=0;curved=1;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;curveGeometry=1;edgeStyle=orthogonalEdgeStyle;" target="9" value="">
+        <mxCell id="10" edge="1" parent="1" source="2" style="rounded=0;curved=1;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;curveGeometry=1;edgeStyle=orthogonalEdgeStyle;endSize=7;" target="9" value="">
           <mxGeometry relative="1" x="0.0093" as="geometry" />
         </mxCell>
+
         <mxCell id="11" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#E3E8F2;strokeColor=#7D91BB;dashed=0;strokeWidth=1.4;opacity=100;" value="&lt;b&gt;历史状态&lt;/b&gt;&lt;br&gt;KV / Latent / State" vertex="1">
           <mxGeometry height="64" width="225" x="18" y="222" as="geometry" />
         </mxCell>
-        <mxCell id="12" edge="1" parent="1" source="11" style="rounded=0;curved=0;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="2" value="">
+        <mxCell id="12" edge="1" parent="1" source="11" style="rounded=0;curved=0;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endSize=7;" target="2" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="305" y="254" />
@@ -53,10 +57,11 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
         <mxCell id="13" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;dashed=0;strokeWidth=1.4;opacity=100;" value="&lt;b&gt;更新状态&lt;/b&gt;&lt;br&gt;Updated KV / Latent" vertex="1">
           <mxGeometry height="64" width="225" x="670" y="222" as="geometry" />
         </mxCell>
-        <mxCell id="14" edge="1" parent="1" source="2" style="rounded=0;curved=0;strokeWidth=1.5;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="13" value="">
+        <mxCell id="14" edge="1" parent="1" source="2" style="rounded=0;curved=0;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endSize=7;" target="13" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="624" y="152" />
@@ -64,6 +69,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

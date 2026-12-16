@@ -19,24 +19,30 @@
         <mxCell id="t2" value="视频生成" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
           <mxGeometry x="455" y="85" width="174" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="e7" value="" source="in" target="t0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+        <mxCell id="e7" value="" source="in" target="t0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" value="" source="t0" target="r" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e8" value="" source="t0" target="r" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" value="" source="in" target="t1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e9" value="" source="in" target="t1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" value="" source="t1" target="r" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e10" value="" source="t1" target="r" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" value="" source="in" target="t2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e11" value="" source="in" target="t2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e12" value="" source="t2" target="r" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e12" value="" source="t2" target="r" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="a0" value="VLM Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
           <mxGeometry x="35" y="255" width="135" height="44" as="geometry" />
         </mxCell>
@@ -49,18 +55,22 @@
         <mxCell id="a3" value="Video Agent" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
           <mxGeometry x="515" y="255" width="135" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="e17" value="" source="r" target="a0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+        <mxCell id="e17" value="" source="r" target="a0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e18" value="" source="r" target="a1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e18" value="" source="r" target="a1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e19" value="" source="r" target="a2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e19" value="" source="r" target="a2" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e20" value="" source="r" target="a3" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e20" value="" source="r" target="a3" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

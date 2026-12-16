@@ -4,12 +4,11 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="n2" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=open;endArrow=open;strokeColor=#657B94;strokeWidth=3;fontFamily=Helvetica;fontSize=23;sketch=1;curveFitting=1;jiggle=2;" value="">
+        <mxCell id="n2" edge="1" parent="1" style="html=1;curved=1;curveGeometry=1;startArrow=block;endArrow=block;strokeColor=#657B94;strokeWidth=1.6;fontFamily=Helvetica;fontSize=23;sketch=0;startSize=7;startFill=1;endSize=7;endFill=1;exitX=1;exitY=0.5125628141;exitPerimeter=0;entryX=0.00390625;entryY=0.5125628141;entryPerimeter=0;" value="" source="n10" target="n13">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="311" y="144" as="sourcePoint" />
-            <mxPoint x="629" y="144" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="n3" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=25;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;" value="PCIe / DMA" vertex="1">
           <mxGeometry height="45" width="265" x="337" y="91" as="geometry" />
         </mxCell>

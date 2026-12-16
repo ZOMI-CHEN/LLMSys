@@ -5,36 +5,32 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" edge="1">
+        <mxCell id="2" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="6" target="llmsys-junction-16">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="210" y="112" as="sourcePoint" />
-            <mxPoint x="400" y="153" as="targetPoint" />
             <Array as="points">
               <mxPoint x="210" y="153" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="3" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" edge="1">
+
+        <mxCell id="3" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="7" target="llmsys-junction-16">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="589" y="112" as="sourcePoint" />
-            <mxPoint x="400" y="153" as="targetPoint" />
             <Array as="points">
               <mxPoint x="589" y="153" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="4" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+
+        <mxCell id="4" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5006993007;entryY=0;entryPerimeter=0;" edge="1" source="llmsys-junction-16" target="8">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="400" y="153" as="sourcePoint" />
-            <mxPoint x="400" y="183" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="5" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+
+        <mxCell id="5" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5006993007;exitY=1;exitPerimeter=0;entryX=0.5006993007;entryY=0;entryPerimeter=0;" edge="1" source="8" target="9">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="400" y="270" as="sourcePoint" />
-            <mxPoint x="400" y="311" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="6" parent="1" value="&lt;b&gt;外部知识&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;文档 / 数据 / 网页&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9ebe2;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
           <mxGeometry x="42" y="20" width="336" height="92" as="geometry" />
         </mxCell>
@@ -62,7 +58,7 @@
         <mxCell id="14" parent="1" value="模型&lt;br&gt;参数知识" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#b4c9de;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
           <mxGeometry x="613" y="367" width="127" height="135" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-junction-16" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="398" y="151" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

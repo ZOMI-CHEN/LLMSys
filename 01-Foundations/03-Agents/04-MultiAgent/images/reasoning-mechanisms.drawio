@@ -190,12 +190,14 @@
         <mxCell id="crit" value="Critic" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;rounded=1;">
           <mxGeometry x="581" y="305" width="110" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="e66" value="" source="prop" target="crit" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;exitY=.28;entryY=.28;">
+        <mxCell id="e66" value="" source="prop" target="crit" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;exitY=.28;entryY=.28;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e67" value="" source="crit" target="prop" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;exitY=.72;entryY=.72;">
+
+        <mxCell id="e67" value="" source="crit" target="prop" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;exitY=.72;entryY=.72;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="arb" value="Arbitration" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
           <mxGeometry x="487" y="374" width="141" height="44" as="geometry" />
         </mxCell>

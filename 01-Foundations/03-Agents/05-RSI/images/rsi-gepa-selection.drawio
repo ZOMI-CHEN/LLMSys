@@ -19,21 +19,26 @@
         <mxCell id="r" parent="1" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=16;fontColor=#20364a;" value="&lt;b&gt;刷新各实例的最佳候选记录&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;某一项较强的候选仍能成为父本&lt;/span&gt;" vertex="1">
           <mxGeometry height="64" width="450" x="10" y="336" as="geometry" />
         </mxCell>
-        <mxCell id="e0" edge="1" parent="1" source="p" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.18;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=1;curveFitting=1;jiggle=2;" target="m" value="">
+        <mxCell id="e0" edge="1" parent="1" source="p" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.18;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=0;endFill=1;" target="m" value="">
           <mxGeometry relative="1" x="0.018" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="p" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.82;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=1;curveFitting=1;jiggle=2;" target="g" value="">
+
+        <mxCell id="e1" edge="1" parent="1" source="p" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.82;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=0;endFill=1;" target="g" value="">
           <mxGeometry relative="1" x="0.018" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="m" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.2;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=1;curveFitting=1;jiggle=2;" target="t" value="">
+
+        <mxCell id="e2" edge="1" parent="1" source="m" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.2;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=0;endFill=1;" target="t" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="g" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.8;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=1;curveFitting=1;jiggle=2;" target="t" value="">
+
+        <mxCell id="e3" edge="1" parent="1" source="g" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.8;entryY=0;labelBackgroundColor=#ffffff;curveGeometry=1;curved=1;sketch=0;endFill=1;" target="t" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="t" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=1;curveFitting=1;jiggle=2;" target="r" value="">
+
+        <mxCell id="e4" edge="1" parent="1" source="t" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=0;endFill=1;" target="r" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

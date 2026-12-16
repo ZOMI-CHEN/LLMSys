@@ -34,28 +34,35 @@
         <mxCell id="release" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=1.7;fontSize=16;align=center;verticalAlign=middle;spacing=5;fillColor=#ffffff;strokeColor=#648758;fontColor=#31512c;" value="通过验证的系统版本" vertex="1">
           <mxGeometry height="50" width="211" x="638" y="271" as="geometry" />
         </mxCell>
-        <mxCell id="a" edge="1" parent="1" source="goal" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;" target="decision" value="">
+        <mxCell id="a" edge="1" parent="1" source="goal" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;endSize=7;" target="decision" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="b" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;" target="knowledge" value="">
+
+        <mxCell id="b" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;startSize=7;endSize=7;" target="knowledge" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;" target="harness" value="">
+
+        <mxCell id="c" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;startSize=7;endSize=7;" target="harness" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="d" edge="1" parent="1" source="knowledge" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;" target="multi" value="">
+
+        <mxCell id="d" edge="1" parent="1" source="knowledge" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;startArrow=block;startFill=1;startSize=7;endSize=7;" target="multi" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e" edge="1" parent="1" source="harness" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;" target="multi" value="">
+
+        <mxCell id="e" edge="1" parent="1" source="harness" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;endSize=7;" target="multi" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="f" edge="1" parent="1" source="harness" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;" target="trace" value="">
+
+        <mxCell id="f" edge="1" parent="1" source="harness" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;endSize=7;" target="trace" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="g" edge="1" parent="1" source="multi" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;" target="trace" value="">
+
+        <mxCell id="g" edge="1" parent="1" source="multi" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;endSize=7;" target="trace" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="h" edge="1" parent="1" source="trace" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;strokeColor=#648758;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" target="rsi" value="归档轨迹">
+
+        <mxCell id="h" edge="1" parent="1" source="trace" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;strokeColor=#648758;exitX=1;exitY=0.5;entryX=1;entryY=0.5;endSize=7;" target="rsi" value="归档轨迹">
           <mxGeometry relative="1" x="-0.0304" as="geometry">
             <Array as="points">
               <mxPoint x="870" y="397.5" />
@@ -63,12 +70,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="i" edge="1" parent="1" source="rsi" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;strokeColor=#648758;" target="release" value="">
+
+        <mxCell id="i" edge="1" parent="1" source="rsi" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;strokeColor=#648758;endSize=7;" target="release" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="j" edge="1" parent="1" source="release" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#648758;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="knowledge" value="新版本供后续任务使用">
+
+        <mxCell id="j" edge="1" parent="1" source="release" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1.6;fontSize=13;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#648758;exitX=0;exitY=0.5;entryX=1;entryY=0.5;endSize=7;" target="knowledge" value="新版本供后续任务使用">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

@@ -3,6 +3,30 @@ const stat=items=>'<div class="stats">'+items.map(([s,n])=>'<div>'+s+'<b>'+fmt(n
 const path=(...a)=>'<div class="path">'+a.map(s=>'<span>'+s+'</span>').join(' → ')+'</div>'
 const bar=(...a)=>'<div class="bar">'+a.map(v=>'<i style="width:'+100*v+'%"></i>').join('')+'</div>'
 const range=(lo,hi,step=1)=>Array.from({length:1+Math.floor((hi-lo)/step)},(_,i)=>lo+i*step)
+const colors=['#255fac','#b95813','#08786b']
+const methods=['uniform','change','revisit']
+const labels=['均匀采样','变化驱动','局部回看']
+function plot(lines,lo,hi,max,unit,mark,ticks) {
+ const X=x=>42+342*(x-lo)/(hi-lo), Y=y=>159-140*y/max
+ const grid=[0,.5,1].map(p=>'<path stroke="#d4dfeb" d="M42 '+Y(p*max)+'h342"/><text x="37" text-anchor="end" y="'+(Y(p*max)+4)+'">'+fmt(p*max)+'</text>').join('')
+ const axis=ticks.map(t=>'<text x="'+X(t)+'" y="179" text-anchor="middle">'+t+'</text>').join('')
+ const curves=lines.map((line,i)=>{
+   const points=line.map(([x,y])=>X(x)+','+Y(y)).join(' ')
+   return '<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.5" points="'+points+'"/>'+
+   line.map(([x,y])=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(x===mark?5:3)+'" stroke="white" fill="'+colors[i]+'"><title>'+fmt(x)+' · '+fmt(y)+'</title></circle>').join('')
+ }).join('')
+ return '<svg role="img" aria-label="'+unit+'" style="max-width:600px" viewBox="0 0 410 209" font-size="13" fill="#254052">'+grid+axis+
+ '<path stroke="#6f8292" stroke-dasharray="4 4" d="M'+X(mark)+' 10V159"/>'+curves+
+ '<text x="210" y="202" text-anchor="middle">'+unit+'</text></svg>'
+}
+function sweep(w,f,t,m,p,a,g,r,space) {
+ const axis=space?[224,336,448,672,896,1120,1344]:[1,2,3,4,5,6,7,8]
+ const points=axis.map(z=>budget(space?z:w,space?f:z,t,m,p,a,g,r))
+ const first=points[0]
+ const lines=['vit','final'].map(k=>points.map((x,i)=>[axis[i],x[k]/first[k]]))
+ const max=Math.ceil(Math.max(...lines.flat().map(x=>x[1])))
+ return plot(lines,axis[0],axis.at(-1),max,space?'空间边长（px）':'采样率（FPS）',space?w:f,space?[224,448,672,896,1120,1344]:axis)
+}
 const labs={
  revisit:['回看原片能确定先后吗？',[
  ['回看帧率 · FPS',[2,4,10,20,40],3],['提示音相对 12 秒 · ms',range(50,450,10),25],['两路误差之和 · ms',range(0,100,10),0]],
@@ -34,17 +58,50 @@ const labs={
  (c,w,n)=>'<small>横轴 0–4 秒。橙色为事件开区间，蓝线为采样。候选帧间隔 50 ms，检测峰值比中心晚 100 ms。</small><p>事件区间 <b>('+(c-w/2)+', '+(c+w/2)+') ms</b></p>'+
  samples(c,w,n).map(({times,hits},i)=>(i?'一半均匀，其余靠近峰值':'均匀采样')+' · 命中 <b>'+hits+' / '+n+'</b><div class="track"><em style="left:'+(c-w/2)/40+'%;width:'+w/40+'%"></em>'+times.map(x=>'<span style="left:'+x/40+'%" title="'+x+' ms"></span>').join('')+'</div>').join('')+
  '<div style="display:flex;justify-content:space-between"><span>0 s</span><span>4 s</span></div>'+path(n+' 帧',Math.ceil(n/2)+' 个时间组',fmt(Math.ceil(n/2)*256)+' 个视觉位置')+'同样的帧数可能留下不同的盲区。这里只统计采样命中，未模拟识别准确率。'],
- budget:['视频输入与 DSA 缓存',[
- ['空间边长 · px',[224,336,448,672,896,1120,1344],2],['采样率 · FPS',[1,2,4,8],1],['时长 · s',range(5,180,5),11],['空间 Merge 边长',[1,2,4],1],['时间组 · 帧',[1,2,4],1],['音频 · Mel 帧/s',[0,50,100],0]],
- (w,f,t,m,p,a)=>{
- const x=budget(w,f,t,m,p,a),{S,visual,audio,grid,groups,frames}=x
- const sizes=[...new Set([224,448,896,1344,w])].sort((i,j)=>i-j),values=sizes.map(r=>budget(r,f,t,m,p,a).visual)
- return path(frames+' 帧 × '+grid+'²',groups+' 组 × '+Math.ceil(grid/m)+'²',fmt(visual)+' 视觉 Token')+
- stat([['总输入 Token',S],['视频主 KV · GiB',x.kv],['视频索引 · GiB',x.index],['全部缓存 · GiB',x.cache]])+
- '蓝 · 视觉 '+(100*visual/S).toFixed(1)+'%　绿 · 文本 1,024　橙 · 音频 '+fmt(audio)+bar(visual/S,1024/S,audio/S)+
- (S>1048576?'<b>超出 1,048,576 位置目标，仅显示外推量。</b>':'')+
- stat([['逐帧 ViT · TFLOPs',x.vit/1e12],['投影 · TFLOPs',x.projector/1e12],['主注意力 · TFLOPs',x.core/1e12],['评分 · TFLOPs',x.score/1e12],['主干合计 · PFLOPs',x.total/1e15]])+
- '<b>边长与视频 Token 数</b><div class="bars">'+sizes.map((r,i)=>(r===w?'● ':'')+r+' px　'+fmt(values[i])+bar(values[i]/values.at(-1))).join('')+'</div><small>BF16，单请求。条长以最大档为 100%。投影在时间均值后进行，Merge 改变投影输入宽度。主干含文本 N-gram 投影与最后一个位置的 logits，不含编码器。</small>'
+ meeting:['同一批短片，三种观察策略',[
+ ['共同比较点 · 视觉位置',[1536,1792,2048,2304],2],
+ ['纵轴指标',['翻页命中率','页码识别正确率','先后判定正确率','证据不足率'],2],
+ ['配对短片编号',range(0,39),12],['提示音轨',['提前','推迟'],0]],
+ (cost,k,id,track)=>{
+ const metric=['hit','ocr','order','abstain'][k]
+ const series=methods.map(key=>meeting.rows.filter(x=>x.method===key))
+ const lines=series.map(s=>s.map(x=>[x.cost,x[metric]]))
+ const c=meeting.clips[id],beep=c.beeps[track],start=Math.floor(beep/500)*10
+ const n=series[2].find(x=>x.cost===cost).n
+ // Ties to even, matching Python round in meeting.py.
+ const round=x=>x%1===.5?2*Math.round((x-.5)/2):Math.round(x)
+ const readings=range(0,n-1).map(i=>start+round(i*10/(n-1)))
+ const last=Math.max(...readings.filter(i=>c.ocr[i][1]==='36'))*50
+ const next=Math.min(...readings.filter(i=>c.ocr[i][1]==='38'))*50
+ const valid=Number.isFinite(last)&&Number.isFinite(next)&&last<next
+ const answer=!valid?'证据不足':beep>=next?'已经切换':beep<=last?'尚未切换':'证据不足'
+ return '<small>纵轴为百分比。每点 80 段，虚线为同预算对照。折线只连接已运行的离散设置。</small>'+
+ plot(lines,1536,4096,100,'实际视觉位置数',cost,[1536,2048,2560,3072,3584,4096])+
+ series.map((s,i)=>{
+  const x=s.find(v=>v.cost===cost)
+  return '<p><strong style="color:'+colors[i]+'">● '+labels[i]+'</strong>　'+x.n+(i===2?' 张裁剪图 + 8 帧粗采样':' 帧')+' · 配对均正确 '+x.flips+'/40</p>'+
+   stat([['命中 %',x.hit],['页码 %',x.ocr],['先后 %',x.order],['不足 %',x.abstain]])
+ }).join('')+
+ '<hr><b>局部回看 · 第 '+id+' 组</b><p>源画面在 '+c.switch+' ms 切换。提示音在 '+beep+' ms 响起。</p>'+
+ path(...readings.map(i=>i*50+' ms · '+(c.ocr[i][1]||'未读出')))+
+ (valid?'切换区间 ('+last+', '+next+'] ms':'缺少可核对的两个读数')+'　<b>'+answer+'</b>'+
+ '<p><small>音轨开关只切换本组观测。总体曲线始终包含两条音轨。识别来自 macOS Vision，先后判定来自时间区间。</small></p>'
+ }],
+ budget:['音视频前缀、回看与 DSA',[
+ ['空间边长 · px',[224,336,448,672,896,1120,1344],2],['采样率 · FPS',range(1,8),1],['时长 · s',range(5,180,5),11],['空间 Merge 边长',[1,2,4],1],['时间组 · 帧',[1,2,4],1],['音频 · Mel 帧/s',[0,50,100],2],
+ ['N-gram',['W09 · 关闭','只对文本启用'],0],['追加源图 ROI · 张',range(0,11),11]],
+ (w,f,t,m,p,a,g,r)=>{
+ const x=budget(w,f,t,m,p,a,g,r),{S,visual,audio,grid,groups,frames}=x
+ return path(frames+' 帧 × '+grid+'²',groups+' 组 × '+Math.ceil(grid/m)+'²',fmt(visual)+' 视觉位置')+
+ '蓝 · 视频 '+fmt(visual)+'　绿 · 文本 1,024　橙 · 音频 '+fmt(audio)+bar(visual/S,1024/S,audio/S)+
+ stat([['首轮前缀',S],['新增 ROI 位置',x.extra],['回答前位置',x.final],['常驻 · GiB',x.cache],['主 KV · GiB',x.mainGiB],['索引 · GiB',x.indexGiB],['读主 KV · MiB',54*Math.min(x.final,2048)/1024],['读索引 · MiB',3*x.final/1024],['单步读取 · MiB',x.read]])+
+ (x.final>1048576?'<b>已超出 1,048,576 位置，只显示外推值。</b>':'')+
+ '<b>首轮 · TFLOPs</b>'+stat([['逐帧 ViT',x.vit/1e12],['投影',x.projector/1e12],['音频与投影',x.audioCost/1e12],['主注意力',x.core/1e12],['评分',x.score/1e12],['文本融合',g*1024*25165824/1e12],['主干合计',x.total/1e12]])+
+ '<b>追加 · TFLOPs</b>'+stat([['裁剪图 ViT',x.roiVit/1e12],['投影',x.roiProj/1e12],['增量主干',x.incremental/1e12]])+
+ stat([['首个答案分布 · PFLOPs',x.toAnswer/1e15],['再推进 15 步 · TFLOPs',x.decode15/1e12]])+
+ '<small>BF16 · 单请求。主干合计含末位输出头，编码、投影另计。每张裁剪图固定 128 行。首个答案分布计入全部已列编码、投影与主干成本。曲线纵轴是相对最左点的倍数，虚线为当前档位。</small>'+
+ '<p><b style="color:#255fac">蓝 · 首轮 ViT</b>　<b style="color:#b95813">橙 · 回答前长度与总缓存</b></p>'+
+ sweep(w,f,t,m,p,a,g,r,true)+sweep(w,f,t,m,p,a,g,r,false)
  }],
  generation:['两种生成时钟',[
  ['视频宽度 · px',[320,640,960,1280],3],['视频帧数',[1,24,48,72,120],4],['DiT 步数',range(1,50),29],['引导分支',[1,2],0],['每语音帧耗时 · ms',range(10,160,5),10],['首帧前准备 · ms',range(0,800,20),10]],

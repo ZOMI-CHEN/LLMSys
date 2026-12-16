@@ -28,9 +28,10 @@
         <mxCell id="9" value="DoReMi" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
           <mxGeometry x="530" y="103" width="270" height="69" as="geometry" />
         </mxCell>
-        <mxCell id="10" parent="1" edge="1" source="2" target="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="10" parent="1" edge="1" source="2" target="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="11" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="12" y="191" width="800" height="69" as="geometry" />
         </mxCell>
@@ -43,9 +44,10 @@
         <mxCell id="14" value="RegMix / Mixing Laws" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
           <mxGeometry x="530" y="191" width="270" height="69" as="geometry" />
         </mxCell>
-        <mxCell id="15" parent="1" edge="1" source="6" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="15" parent="1" edge="1" source="6" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="16" value="" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="12" y="279" width="800" height="69" as="geometry" />
         </mxCell>
@@ -58,9 +60,10 @@
         <mxCell id="19" value="Adaptive Mixing" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=none;strokeColor=none;strokeWidth=1.4;">
           <mxGeometry x="530" y="279" width="270" height="69" as="geometry" />
         </mxCell>
-        <mxCell id="20" parent="1" edge="1" source="11" target="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="20" parent="1" edge="1" source="11" target="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

@@ -25,16 +25,19 @@
         <mxCell id="active_obs" parent="1" value="&lt;b&gt;检查证据是否覆盖该字段&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;证据足够即停止；仍有缺口且有预算则改查&lt;/span&gt;" vertex="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontColor=#20364a;fontSize=21;">
           <mxGeometry x="78" y="608" width="627" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="edge1" parent="1" source="fixed" target="fixed_obs" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="edge1" parent="1" source="fixed" target="fixed_obs" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge2" parent="1" source="multi" target="multi_obs" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+
+        <mxCell id="edge2" parent="1" source="multi" target="multi_obs" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge3" parent="1" source="active" target="active_obs" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+
+        <mxCell id="edge3" parent="1" source="active" target="active_obs" edge="1" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=16;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="branch4" parent="1" edge="1" source="gap" target="fixed" style="html=1;strokeColor=#456077;strokeWidth=1.8;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.55;">
+
+        <mxCell id="branch4" parent="1" edge="1" source="gap" target="fixed" style="html=1;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.55;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="11" y="35" />
@@ -42,7 +45,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="branch5" parent="1" edge="1" source="gap" target="multi" style="html=1;strokeColor=#456077;strokeWidth=1.8;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.55;">
+
+        <mxCell id="branch5" parent="1" edge="1" source="gap" target="multi" style="html=1;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.55;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="11" y="35" />
@@ -50,7 +54,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="branch6" parent="1" edge="1" source="gap" target="active" style="html=1;strokeColor=#456077;strokeWidth=1.8;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.55;">
+
+        <mxCell id="branch6" parent="1" edge="1" source="gap" target="active" style="html=1;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.55;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="11" y="35" />
@@ -58,6 +63,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

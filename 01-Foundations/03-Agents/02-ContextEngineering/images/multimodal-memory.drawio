@@ -129,97 +129,89 @@
         <mxCell id="26" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="\(t_4\)" vertex="1">
           <mxGeometry height="31" width="143" x="650" y="119" as="geometry" />
         </mxCell>
-        <mxCell id="27" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+        <mxCell id="27" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.4965034965;exitY=0.9677419355;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="" source="16" target="28">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="149" as="sourcePoint" />
-            <mxPoint x="405" y="180" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="28" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#d9e7f4;strokeColor=#788fa3;strokeWidth=2;" value="事件检测 / 时空特征提取" vertex="1">
           <mxGeometry height="71" width="640" x="85" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="29" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;edgeStyle=orthogonalEdgeStyle;" value="">
+        <mxCell id="29" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="" source="llmsys-junction-42" target="31">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="405" y="280" />
               <mxPoint x="142" y="280" />
             </Array>
-            <mxPoint x="405" y="251" as="sourcePoint" />
-            <mxPoint x="142" y="312" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="30" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" value="">
+
+        <mxCell id="30" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="31" target="llmsys-junction-43">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="142" y="433" />
               <mxPoint x="405" y="433" />
             </Array>
-            <mxPoint x="142" y="404" as="sourcePoint" />
-            <mxPoint x="405" y="464" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="31" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#416355;fillColor=#d9ebe2;strokeColor=#84a693;strokeWidth=2;" value="&lt;b&gt;Episodic&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;原始观测片段&lt;/span&gt;" vertex="1">
           <mxGeometry height="92" width="238" x="23" y="312" as="geometry" />
         </mxCell>
-        <mxCell id="32" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+        <mxCell id="32" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="" source="llmsys-junction-42" target="34">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="405" y="270" />
               <mxPoint x="405" y="270" />
             </Array>
-            <mxPoint x="405" y="251" as="sourcePoint" />
-            <mxPoint x="405" y="312" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="33" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="33" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="34" target="llmsys-junction-43">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="405" y="433" />
               <mxPoint x="405" y="433" />
             </Array>
-            <mxPoint x="405" y="404" as="sourcePoint" />
-            <mxPoint x="405" y="464" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="34" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#416355;fillColor=#d9ebe2;strokeColor=#84a693;strokeWidth=2;" value="&lt;b&gt;Semantic&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;物体与状态关系&lt;/span&gt;" vertex="1">
           <mxGeometry height="92" width="238" x="286" y="312" as="geometry" />
         </mxCell>
-        <mxCell id="35" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;edgeStyle=orthogonalEdgeStyle;" value="">
+        <mxCell id="35" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0.985915493;exitPerimeter=0;entryX=0.5;entryY=0;entryDy=-1;entryPerimeter=0;" value="" source="28" target="37">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="405" y="280" />
               <mxPoint x="668" y="280" />
             </Array>
-            <mxPoint x="405" y="250" as="sourcePoint" />
-            <mxPoint x="668" y="311" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="36" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" value="">
+
+        <mxCell id="36" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="37" target="llmsys-junction-43">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="668" y="433" />
               <mxPoint x="405" y="433" />
             </Array>
-            <mxPoint x="668" y="404" as="sourcePoint" />
-            <mxPoint x="405" y="464" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="37" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#416355;fillColor=#d9ebe2;strokeColor=#84a693;strokeWidth=2;" value="&lt;b&gt;Trajectory&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;历史动作与结果&lt;/span&gt;" vertex="1">
           <mxGeometry height="92" width="238" x="549" y="312" as="geometry" />
         </mxCell>
         <mxCell id="38" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#f4e9cf;strokeColor=#ad9664;strokeWidth=2;" value="Multimodal Memory Retrieval" vertex="1">
           <mxGeometry height="65" width="640" x="85" y="464" as="geometry" />
         </mxCell>
-        <mxCell id="39" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+        <mxCell id="39" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.0285714286;entryPerimeter=0;" value="" source="38" target="40">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="529" as="sourcePoint" />
-            <mxPoint x="405" y="556" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="40" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="VLM / VLA / World Model" vertex="1">
           <mxGeometry height="35" width="650" x="80" y="555" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-junction-42" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="403" y="249" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-43" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="403" y="462" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

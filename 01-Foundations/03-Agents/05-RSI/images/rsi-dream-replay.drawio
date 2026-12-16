@@ -16,15 +16,18 @@
         <mxCell id="r" parent="1" vertex="1" value="&lt;b&gt;选出的策略回到在线&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:15px&quot;&gt;在真实任务上验证，并补充新轨迹&lt;/span&gt;" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=19;fontColor=#20364a;">
           <mxGeometry x="10" y="326" width="460" height="64" as="geometry" />
         </mxCell>
-        <mxCell id="e0" parent="1" edge="1" source="p" target="t" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+        <mxCell id="e0" parent="1" edge="1" source="p" target="t" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e1" parent="1" edge="1" source="t" target="s" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+
+        <mxCell id="e1" parent="1" edge="1" source="t" target="s" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" parent="1" edge="1" source="s" target="r" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;">
+
+        <mxCell id="e2" parent="1" edge="1" source="s" target="r" value="" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

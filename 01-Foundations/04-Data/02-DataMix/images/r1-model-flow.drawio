@@ -16,15 +16,18 @@
         <mxCell id="5" value="冷启动模型" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="579.3333333333334" y="79" width="258.6666666666667" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="6" parent="1" edge="1" source="3" target="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="6" parent="1" edge="1" source="3" target="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" edge="1" source="4" target="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+
+        <mxCell id="7" parent="1" edge="1" source="4" target="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="8" parent="1" edge="1" source="2" target="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+
+        <mxCell id="8" parent="1" edge="1" source="2" target="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="9" value="数学、代码、逻辑任务&lt;br&gt;正确性奖励、语言一致性奖励" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
           <mxGeometry x="38.0" y="174" width="258.6666666666667" height="58" as="geometry" />
         </mxCell>
@@ -34,30 +37,35 @@
         <mxCell id="11" value="Reasoning RL Checkpoint" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="579.3333333333334" y="174" width="258.6666666666667" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="1" edge="1" source="9" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="12" parent="1" edge="1" source="9" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="13" parent="1" edge="1" source="10" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+
+        <mxCell id="13" parent="1" edge="1" source="10" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="14" parent="1" edge="1" source="5" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+
+        <mxCell id="14" parent="1" edge="1" source="5" target="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="15" value="生成候选推理轨迹&lt;br&gt;Rejection Sampling + Verification" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
           <mxGeometry x="240" y="278" width="395" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="16" parent="1" edge="1" source="11" target="15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="16" parent="1" edge="1" source="11" target="15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="17" value="约 600K 推理数据" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
           <mxGeometry x="75.0" y="370" width="280.0" height="43" as="geometry" />
         </mxCell>
         <mxCell id="18" value="约 200K 通用数据" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="495.0" y="370" width="280.0" height="43" as="geometry" />
         </mxCell>
-        <mxCell id="19" parent="1" edge="1" source="15" target="17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="19" parent="1" edge="1" source="15" target="17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="20" value="约 80 万条混合数据&lt;br&gt;60 万推理 + 20 万通用" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
           <mxGeometry x="38.0" y="458" width="258.6666666666667" height="58" as="geometry" />
         </mxCell>
@@ -67,7 +75,7 @@
         <mxCell id="22" value="混合 SFT 模型" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="579.3333333333334" y="458" width="258.6666666666667" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="23" edge="1" parent="1" source="17" target="20" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#8794a1;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+        <mxCell id="23" edge="1" parent="1" source="17" target="20" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#8794a1;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="215" y="435" />
@@ -75,7 +83,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="24" edge="1" parent="1" source="18" target="20" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#8794a1;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+
+        <mxCell id="24" edge="1" parent="1" source="18" target="20" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#8794a1;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="635" y="435" />
@@ -83,13 +92,16 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="25" parent="1" edge="1" source="20" target="21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+
+        <mxCell id="25" parent="1" edge="1" source="20" target="21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="26" parent="1" edge="1" source="21" target="22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+
+        <mxCell id="26" parent="1" edge="1" source="21" target="22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="27" edge="1" parent="1" source="2" target="21" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#5478be;dashed=1;exitX=0;exitY=0.5;entryX=0.5;entryY=1;">
+
+        <mxCell id="27" edge="1" parent="1" source="2" target="21" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#5478be;dashed=1;exitX=0;exitY=0.5;entryX=0.5;entryY=1;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="12" y="24" />
@@ -98,6 +110,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
         <mxCell id="28" value="Stage 3 重新从 Base Model 初始化" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=14;fillColor=none;strokeColor=none;strokeWidth=1.4;">
           <mxGeometry x="65" y="534" width="316" height="28" as="geometry" />
         </mxCell>
@@ -110,19 +123,22 @@
         <mxCell id="31" value="DeepSeek-R1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f2f3f5;strokeColor=#8b949e;strokeWidth=1.4;">
           <mxGeometry x="579.3333333333334" y="589" width="258.6666666666667" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="32" parent="1" edge="1" source="29" target="30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="32" parent="1" edge="1" source="29" target="30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="33" parent="1" edge="1" source="30" target="31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+
+        <mxCell id="33" parent="1" edge="1" source="30" target="31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="34" parent="1" edge="1" source="22" target="30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+
+        <mxCell id="34" parent="1" edge="1" source="22" target="30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="35" value="蒸馏至其他架构的模型&lt;br&gt;使用前面构造的约 800K 数据进行 SFT" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#f4f0fc;strokeColor=#a384ce;strokeWidth=1.4;">
           <mxGeometry x="282" y="701" width="550" height="52" as="geometry" />
         </mxCell>
-        <mxCell id="36" edge="1" parent="1" source="20" target="35" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#5478be;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="36" edge="1" parent="1" source="20" target="35" style="edgeStyle=none;rounded=0;endArrow=block;strokeColor=#5478be;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="25" y="487" />
@@ -130,6 +146,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

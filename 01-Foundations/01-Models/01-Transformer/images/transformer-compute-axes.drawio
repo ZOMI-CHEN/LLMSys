@@ -19,24 +19,30 @@
         <mxCell id="out" parent="1" style="html=1;rounded=1;roundedPerimeter=1;arcSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#213249;fontSize=14;fillColor=#f3f6fa;strokeColor=#60758e;" value="&lt;b&gt;Transformer Block × L&lt;/b&gt;&lt;br&gt;沿深度堆叠，已知输入位置可在层内并行" vertex="1">
           <mxGeometry height="68" width="380" x="170" y="230" as="geometry" />
         </mxCell>
-        <mxCell id="intoken" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;" target="token">
+        <mxCell id="intoken" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=0;endSize=7;" target="token">
           <mxGeometry relative="1" x="-0.002" as="geometry" />
         </mxCell>
-        <mxCell id="outtoken" edge="1" parent="1" source="token" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.22;entryY=0;sketch=1;curveFitting=1;jiggle=2;curved=1;curveGeometry=1;" target="out">
+
+        <mxCell id="outtoken" edge="1" parent="1" source="token" style="html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.22;entryY=0;sketch=0;curved=1;curveGeometry=1;endSize=7;" target="out">
           <mxGeometry relative="1" x="-0.0098" as="geometry" />
         </mxCell>
-        <mxCell id="inchannel" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;" target="channel">
+
+        <mxCell id="inchannel" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=0;endSize=7;" target="channel">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="outchannel" edge="1" parent="1" source="channel" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;sketch=1;curveFitting=1;jiggle=2;curved=1;curveGeometry=1;" target="out">
+
+        <mxCell id="outchannel" edge="1" parent="1" source="channel" style="html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;sketch=0;curved=1;curveGeometry=1;endSize=7;" target="out">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="inresidual" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=1;curveFitting=1;jiggle=2;" target="residual">
+
+        <mxCell id="inresidual" edge="1" parent="1" source="top" style="html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.5;entryY=0;curved=1;curveGeometry=1;sketch=0;endSize=7;" target="residual">
           <mxGeometry relative="1" x="-0.002" as="geometry" />
         </mxCell>
-        <mxCell id="outresidual" edge="1" parent="1" source="residual" style="html=1;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.78;entryY=0;sketch=1;curveFitting=1;jiggle=2;curved=1;curveGeometry=1;" target="out">
+
+        <mxCell id="outresidual" edge="1" parent="1" source="residual" style="html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;elbow=vertical;exitX=0.5;exitY=1;entryX=0.78;entryY=0;sketch=0;curved=1;curveGeometry=1;endSize=7;" target="out">
           <mxGeometry relative="1" x="-0.0098" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

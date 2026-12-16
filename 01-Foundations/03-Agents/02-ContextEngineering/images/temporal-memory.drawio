@@ -4,12 +4,11 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=3;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+        <mxCell id="2" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="llmsys-anchor-19" target="llmsys-anchor-20">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="77" y="68" as="sourcePoint" />
-            <mxPoint x="771" y="68" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="3" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=1;endArrow=none;endFill=1;endSize=7;sketch=1;curveFitting=1;jiggle=2;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="205" y="68" as="sourcePoint" />
@@ -64,7 +63,7 @@
         <mxCell id="17" parent="1" style="rounded=0;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=none;strokeColor=none;strokeWidth=2;align=center;" value="有效期管理 · 作用域管理 · 临时例外" vertex="1">
           <mxGeometry height="44" width="680" x="74" y="465" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-anchor-19" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="75" y="66" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-anchor-20" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="769" y="66" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

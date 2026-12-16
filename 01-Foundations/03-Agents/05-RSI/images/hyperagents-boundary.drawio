@@ -19,10 +19,11 @@
         <mxCell id="control" edge="1" parent="1" source="external" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;endArrow=none;exitX=.5;exitY=1;entryX=.5;entryY=0;fontSize=18;" target="editable">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="mod-task" edge="1" parent="1" source="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;exitX=.5;exitY=1;entryX=.5;entryY=0;fontSize=18;" target="task">
+        <mxCell id="mod-task" edge="1" parent="1" source="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=7;exitX=.5;exitY=1;entryX=.5;entryY=0;fontSize=18;" target="task">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="mod-meta" edge="1" parent="1" source="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.8;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=8;exitX=1;exitY=.5;entryX=.5;entryY=0;fontSize=18;curved=0;" target="meta">
+
+        <mxCell id="mod-meta" edge="1" parent="1" source="meta" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=1.6;strokeColor=#765b9d;endArrow=block;endFill=1;endSize=7;exitX=1;exitY=.5;entryX=.5;entryY=0;fontSize=18;curved=0;" target="meta">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="712" y="248" />
@@ -31,6 +32,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
+
         <mxCell id="note" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=16;fontColor=#203347;" value="外部控制器保留评价与预算控制权" vertex="1">
           <mxGeometry height="36" width="580" x="90" y="404" as="geometry" />
         </mxCell>

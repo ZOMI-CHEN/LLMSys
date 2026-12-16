@@ -1,251 +1,127 @@
 "use strict";
+// Run node labs/world-lab.js --verify from the section directory.
+const dt=20, shift=23, end=65, horizon=50;
+const modes=["即时重算","同步执行","异步执行"];
+const colors=["#157768","#a45b1b","#4157b1"];
 
-const defaults = Object.freeze({
-  architecture: "flow",
-  controlHz: 50,
-  horizon: 50,
-  executeSteps: 10,
-  expertEvals: 10,
-  expertMs: 8,
-  worldTokens: 200,
-  candidates: 16,
-  worldHorizon: 16
-});
-
-const fixedMs = 25 + 45 + 10;
-const shiftStep = 23;
-const sample = (start, end, step = 1) =>
-  Array.from({length: Math.floor((end - start) / step) + 1}, (_, i) => start + i * step);
-
-function evaluate(input) {
-  const values = {...defaults, ...input};
-  const {architecture, controlHz, horizon, executeSteps, expertEvals,
-    expertMs, worldTokens, candidates, worldHorizon} = values;
-  const periodMs = 1000 / controlHz;
-  const executed = Math.min(executeSteps, horizon);
-  const joint = architecture === "joint";
-  const evaluations = architecture === "regression" ? 1 : expertEvals;
-  // The joint branch adds an assumed 4 ms per evaluation, independent of token count.
-  const policyMs = fixedMs + evaluations * (expertMs + (joint ? 4 : 0));
-  const budgetMs = executed * periodMs;
-  return {
-    policyMs, budgetMs, periodMs, executed,
-    marginMs: budgetMs - policyMs,
-    spareSlots: horizon - 2 * executed,
-    maxHz: 1000 * executed / policyMs,
-    coverSeconds: horizon / controlHz,
-    passedSteps: Math.ceil(policyMs / periodMs),
-    transitions: candidates * worldHorizon,
-    pairs: (horizon + (joint ? worldTokens : 0)) ** 2,
-    pairRatio: ((horizon + (joint ? worldTokens : 0)) / horizon) ** 2,
-    evaluations
-  };
+// A single worker. Async requests start only at fixed boundaries.
+// A late result waits for the next boundary. No queued observations.
+function simulate(mode,k,delay){
+  const wait=mode===0?0:Math.ceil(delay/dt);
+  const events=[],errors=[];
+  let active={target:1,at:0}, pos=1,restored=null;
+  const period=mode===1?k+wait:mode===2?k*Math.max(1,Math.ceil(wait/k)):k;
+  for(let capture=0;capture<=end;capture+=period){
+    const due=mode===2?capture+k:null;
+    const at=capture+(mode===2?period:wait);
+    events.push({capture,ready:capture+(mode===0?0:delay/dt),due,at,
+      target:capture<shift?1:1.35,miss:due!==null&&at>due});
+  }
+  for(let t=0;t<=end;t++){
+    const swap=events.find(e=>e.at===t);
+    if(swap)active=swap;
+    const target=t<shift?1:1.35;
+    const error=Math.abs(target-pos);
+    errors.push(error<1e-9?0:error);
+    if(t>=shift&&error<1e-9&&restored===null)restored=t;
+    // Sync holds during inference. Other modes consume absolute targets.
+    const hold=mode===1&&t%period<wait;
+    if(!hold)pos+=Math.max(-0.07,Math.min(0.07,active.target-pos));
+  }
+  const first=events.find(e=>e.capture>=shift);
+  return {mode,k,events,errors,first,restored,period,age:(first.at-first.capture)*dt,
+    recovery:restored===null?null:(restored-shift)*dt};
 }
 
-function tracking(executed, horizon = 50, end = 55) {
-  let position = 0;
-  let estimatedTarget = 1;
-  const data = [];
-  for (const step of sample(0, end)) {
-    const target = step < shiftStep ? 1 : 1.35;
-    const update = step === 0 || (executed > 0 && step % executed === 0);
-    if (update) estimatedTarget = target;
-    // Without another observation, consume the finite opening action block.
-    if (executed > 0 || step < horizon) {
-      const displacement = estimatedTarget - position;
-      position += Math.sign(displacement) * Math.min(0.07, Math.abs(displacement));
-    }
-    data.push([step, Math.abs(target - position)]);
+function draw(canvas,rows,step){
+  const w=canvas.clientWidth,h=398,scale=window.devicePixelRatio||1;
+  canvas.width=w*scale;canvas.height=h*scale;canvas.style.height=h+"px";
+  const c=canvas.getContext("2d");
+  c.scale(scale,scale);c.font="12px system-ui";
+  const x=t=>48+(w-63)*t/end,y=e=>182-e*380;
+  function line(a,b,d,e,color,width=1,dash=[]){
+    c.beginPath();c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;
+    c.moveTo(a,b);c.lineTo(d,e);c.stroke();
   }
-  return data;
-}
-
-const palette = ["#286399", "#26836c", "#a85429"];
-
-function plot({title, xLabel, yLabel, domainX, domainY, curves, ticksX, ticksY, mark}, width = 520, height = 230) {
-  const left = 58;
-  const right = width - 19;
-  const top = 49;
-  const bottom = height - 47;
-  const x = value => left + (right - left) * (value - domainX[0]) / (domainX[1] - domainX[0]);
-  const y = value => bottom - (bottom - top) * (value - domainY[0]) / (domainY[1] - domainY[0]);
-  const label = (x, y, text, format = "") => '<text x="' + x + '" y="' + y + '" ' + format + '>' + text + '</text>';
-  const line = (x1, y1, x2, y2, color, dash = "") =>
-    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-dasharray="' + dash + '"/>';
-  const content = [label(13, 21, title, 'class="chart-title"'), label(left, 40, yLabel)];
-  for (const tick of ticksY) {
-    content.push(line(left, y(tick), right, y(tick), tick === 0 ? "#8394a7" : "#e1e8f0"));
-    content.push(label(left - 7, y(tick) + 4, tick, 'text-anchor="end"'));
+  function label(s,a,b,color="#34485b"){c.fillStyle=color;c.fillText(s,a,b)}
+  label("绝对位置误差",0,15);
+  for(const e of [0,.1,.2,.3,.4]){
+    label(e.toFixed(1),14,y(e)+4);line(x(0),y(e),x(end),y(e),"#dbe4e8");
   }
-  for (const tick of ticksX) {
-    content.push(line(x(tick), bottom, x(tick), bottom + 5, "#8394a7"));
-    content.push(label(x(tick), bottom + 18, tick, 'text-anchor="middle"'));
+  for(let t=0;t<=60;t+=10){
+    line(x(t),y(.4),x(t),308,"#e6ebee");label(t,x(t)-5,326);
   }
-  content.push(line(left, top, left, bottom, "#8394a7"), line(left, bottom, right, bottom, "#8394a7"));
-  content.push(label(right, bottom + 36, xLabel, 'text-anchor="end"'));
-  if (mark !== undefined) content.push(line(x(mark), top, x(mark), bottom, "#b06940", "4 4"));
-  curves.forEach(({name, values}, i) => {
-    const points = values.map(([step, value]) => x(step).toFixed(2) + "," + y(value).toFixed(2));
-    const color = palette[i];
-    content.push('<polyline points="' + points.join(" ") + '" stroke="' + color + '" stroke-width="2.8" fill="none"/>');
-    content.push(line(13 + i * ((width - 20) / curves.length), height - 9, 29 + i * ((width - 20) / curves.length), height - 9, color));
-    content.push(label(34 + i * ((width - 20) / curves.length), height - 5, name));
-    if (values.length <= 7) {
-      for (const [step, value] of values) {
-        content.push('<circle cx="' + x(step) + '" cy="' + y(value) + '" r="3.6" fill="' + color + '"><title>' + name + " · " + step + " / " + value + "</title></circle>");
+  line(x(shift),25,x(shift),308,"#7e8992",1,[3,3]);
+  line(x(step),25,x(step),308,"#34485b",1);
+  label("异步首个纠偏块 · 控制步",4,351);
+  const event=rows[2].first;
+  line(x(event.capture),373,x(event.at),373,colors[2],2);
+  for(const [key,color,dy] of [["capture","#157768",0],["ready","#a45b1b",0],["due","#c4323d",10],["at","#4157b1",0]]){
+    const a=x(event[key]);
+    line(a,366+dy,a,374+dy,color,3);
+  }
+  label("采 "+event.capture+"   就绪 "+event.ready+"   预定 "+event.due+"   生效 "+event.at,4,396);
+  for(const r of rows){
+    const m=r.mode,color=colors[m],v=222+34*m;
+    c.beginPath();c.strokeStyle=color;c.lineWidth=[4,3,2][m];c.setLineDash([[],[9,4],[3,3]][m]);
+    r.errors.forEach((e,t)=>{
+      if(t===shift)c.lineTo(x(t),y(r.errors[t-1]));
+      c.lineTo(x(t),y(e));
+    });c.stroke();
+    label(["即时","同步","异步"][m],4,v+4,color);
+    line(x(0),v,x(end),v,"#c7d3de");
+    for(const e of r.events){
+      if(m===1){
+        c.fillStyle="#cbd5df";c.fillRect(x(e.capture),v-3,x(Math.min(e.at,end))-x(e.capture),6);
+      }
+      if(e.at<=end){
+        c.fillStyle=color;c.beginPath();c.arc(x(e.at),v,3.4,0,Math.PI*2);c.fill();
+      }
+      if(e.miss)for(let t=e.due;t<e.at&&t<=end;t+=r.k){
+        for(const s of [-1,1])line(x(t)-3,v-4*s,x(t)+3,v+4*s,"#c4323d",2);
       }
     }
-  });
-  return content.join("");
-}
-
-function chartSpecs(input) {
-  const values = {...defaults, ...input};
-  const result = evaluate(values);
-  const steps = [...new Set([Math.max(1, Math.floor(result.executed / 2)), result.executed, Math.min(values.horizon, result.executed * 2)])];
-  const hz = sample(20, 100, 2);
-  const margins = steps.map(executeSteps => ({
-    name: "K = " + executeSteps,
-    values: hz.map(controlHz => [controlHz, evaluate({...values, controlHz, executeSteps}).marginMs])
-  }));
-  const bounds = margins.flatMap(curve => curve.values.map(point => point[1]));
-  const lower = Math.min(-100, Math.floor(Math.min(...bounds) / 100) * 100);
-  const upper = Math.max(100, Math.ceil(Math.max(...bounds) / 100) * 100);
-  const yStep = Math.ceil((upper - lower) / 600) * 100;
-  const candidates = [1, 4, 8, 16, 32];
-  const worldHorizons = [...new Set([Math.max(1, Math.floor(values.worldHorizon / 2)), values.worldHorizon, values.worldHorizon * 2])];
-  const fast = Math.max(1, Math.floor(result.executed / 2));
-  const trackingSteps = [...new Set([0, fast, result.executed])];
-  return [{
-    title: "动作供给余量", yLabel: "余量 (ms)", xLabel: "控制频率 (Hz)",
-    domainX: [20, 100], domainY: [lower, upper], ticksX: [20, 40, 60, 80, 100],
-    ticksY: [...new Set([...sample(lower, upper, yStep), 0])].sort((a, b) => a - b),
-    curves: margins
-  }, {
-    title: "显式轨迹搜索", yLabel: "状态转移次数", xLabel: "候选轨迹数",
-    domainX: [1, 32], domainY: [0, Math.max(...worldHorizons) * 32], ticksX: candidates,
-    ticksY: [0, 8, 16, 24, 32].map(k => k * Math.max(...worldHorizons)),
-    curves: worldHorizons.map(worldHorizon => ({
-      name: "H = " + worldHorizon,
-      values: sample(1,32).map(count => [count, evaluate({...values, candidates: count, worldHorizon}).transitions])
-    }))
-  }, {
-    title: "目标移动后的跟踪", yLabel: "绝对位置误差", xLabel: "控制步",
-    domainX: [0, 55], domainY: [0, 1], ticksX: [0, 10, 20, 30, 40, 50], ticksY: [0, 0.25, 0.5, 0.75, 1],
-    mark: shiftStep,
-    curves: trackingSteps.map(k => ({name: k ? "K = " + k : "开环", values: tracking(k, values.horizon)}))
-  }];
-}
-
-const svgStyle = 'text{font-family:system-ui,"PingFang SC",sans-serif;font-size:12px;fill:#34445a}.chart-title{font-size:16px;font-weight:700}';
-
-function svg(specs, width, height) {
-  return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + specs.map(spec => spec.title).join("、") +
-    '" viewBox="0 0 ' + width * specs.length + " " + height + '"><style>' + svgStyle +
-    '</style><rect width="100%" height="100%" fill="white"/>' +
-    specs.map((spec, index) => '<g transform="translate(' + (index * width) + ' 0)">' + plot(spec, width, height) + '</g>').join("") +
-    '</svg>';
-}
-
-function mount() {
-  const form = document.querySelector("form");
-  const frequency = form.elements.controlHz;
-  const periodOutput = document.querySelector("#readings");
-  const diagram = document.querySelector("#structure");
-  const charts = document.querySelector("#charts");
-  const inspect = document.querySelector("#inspect");
-  let specs;
-  function updateInspect() {
-    const spec = specs[Number(inspect.elements.chart.value)];
-    const control = inspect.elements.sample;
-    control.min = spec.domainX[0];
-    control.max = spec.domainX[1];
-    control.step = 1;
-    const selected = Number(control.value);
-    inspect.querySelector("output").textContent = spec.curves.map(({name, values}) => {
-      const [x, y] = values.reduce((best, point) =>
-        Math.abs(point[0] - selected) < Math.abs(best[0] - selected) ? point : best);
-      return name + "，" + x + " → " + Number(y.toFixed(2));
-    }).join("　");
   }
-  function update() {
-    const input = {};
-    for (const key of Object.keys(defaults)) {
-      const value = form.elements[key].value;
-      input[key] = key === "architecture" ? value : Number(value);
-    }
-    form.elements.executeSteps.max = input.horizon;
-    input.executeSteps = Math.min(input.horizon, input.executeSteps);
-    form.elements.executeSteps.value = input.executeSteps;
-    form.elements.expertEvals.disabled = input.architecture === "regression";
-    form.elements.worldTokens.disabled = input.architecture !== "joint";
-    for (const field of form.querySelectorAll('input[type="range"]')) {
-      field.closest("label").querySelector("output").textContent = field.value;
-    }
-    const result = evaluate(input);
-    const structure = {
-      regression: ["视觉语言条件", "连续回归头 ×1", "连续动作块"],
-      flow: ["视觉语言前缀 / KV", "动作专家 ×" + result.evaluations, "连续动作块"],
-      joint: ["视觉语言前缀 / KV", "动作 " + input.horizon + " / 世界 " + input.worldTokens + " tokens ×" + result.evaluations, "动作块 + 未来表征"]
-    };
-    diagram.innerHTML = structure[input.architecture].map(text => '<span>' + text + '</span>').join('<b aria-hidden="true">→</b>');
-    const metrics = [
-      ["策略时延", result.policyMs + " ms"],
-      ["控制周期", result.periodMs.toFixed(1) + " ms"],
-      ["预测覆盖", result.coverSeconds.toFixed(2) + " s"],
-      ["供给预算", result.budgetMs.toFixed(1) + " ms"],
-      ["理想余量", result.marginMs.toFixed(1) + " ms"],
-      ["生成期间经过", result.passedSteps + " 步"],
-      ["零余量频率", result.maxHz.toFixed(2) + " Hz"],
-      ["换块后再执行 K 步的余量", result.spareSlots + " 步"],
-      ["候选状态转移", result.transitions + " 次"],
-      ["块内查询配对", result.pairRatio.toFixed(2) + " ×"]
-    ];
-    periodOutput.innerHTML = metrics.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join("");
-    document.querySelector("#deadline").textContent =
-      (result.marginMs < 0 ? "推理超过换块期限。" : "推理可按时完成。") +
-      (result.spareSlots < 0 ? "按请求时刻对齐，换块后剩余动作不足 K 步。" : "按请求时刻对齐，准时换块可覆盖下一段。");
-    specs = chartSpecs(input);
-    charts.innerHTML = specs.map(spec => svg([spec], 480, 237)).join("");
-    updateInspect();
+}
+if(typeof document!=="undefined"){
+  const $=q=>document.querySelector(q),form=$("form"),canvas=$("canvas");
+  function update(){
+    const k=+form.elements.k.value,delay=+form.elements.delay.value,step=+$("#step").value;
+    for(const el of document.querySelectorAll("input"))el.previousElementSibling.value=el.value;
+    $("#budget").textContent="异步窗口 "+k*dt+" ms　供给余量 "+(k*dt-delay)+" ms　实际请求间隔 "+Math.max(1,Math.ceil(delay/(k*dt)))*k*dt+" ms";
+    const rows=modes.map((_,i)=>simulate(i,k,delay));
+    draw(canvas,rows,step);
+    $("#metrics").innerHTML=rows.map(r=>{
+      const e=r.first;
+      return '<article style="border-color:'+colors[r.mode]+'"><b style="color:'+colors[r.mode]+'">'+modes[r.mode]+'</b><strong>恢复 '+r.recovery+' ms</strong>观测年龄 '+r.age+' ms<br>采集 '+e.capture+'　就绪 '+e.ready+'<br>预定 '+(e.due??"—")+'　生效 '+e.at+'<br>第 '+step+' 步误差 '+r.errors[step].toFixed(2)+'</article>';
+    }).join("");
   }
-  form.addEventListener("input", update);
-  form.addEventListener("reset", () => {
-    for (const control of form.elements) control.disabled = false;
-    form.elements.executeSteps.max = Number(form.elements.horizon.defaultValue);
-    setTimeout(update, 0);
-  });
-  inspect.addEventListener("input", updateInspect);
-  frequency.value = defaults.controlHz;
+  document.addEventListener("input",update);
+  form.onreset=()=>{ $("#step").value=shift;setTimeout(update,0); };
   update();
-  new ResizeObserver(() => {
-    if (window.parent !== window) window.parent.postMessage({type: "world-lab-height", height: document.body.offsetHeight}, "*");
+  new ResizeObserver(()=>{
+    update();
+    if(parent!==window)parent.postMessage({type:"world-lab-height",height:document.body.offsetHeight},"*");
   }).observe(document.body);
-}
-
-if (typeof document !== "undefined") mount();
-if (typeof module !== "undefined") {
-  module.exports = {evaluate, tracking};
-  if (require.main === module && process.argv.includes("--verify")) {
-    const assert = require("node:assert/strict");
-
-
-    const normal = evaluate({});
-    assert.deepEqual([normal.policyMs, normal.periodMs, normal.budgetMs, normal.marginMs, normal.passedSteps, normal.transitions], [160, 20, 200, 40, 8, 256]);
-    assert.equal(evaluate({controlHz: 100}).marginMs, -60);
-    assert.equal(evaluate({controlHz: 100, executeSteps: 16}).marginMs, 0);
-    assert.equal(evaluate({horizon: 3, executeSteps: 10}).executed, 3);
-    assert.equal(evaluate({architecture: "regression"}).policyMs, 88);
-    assert.equal(evaluate({architecture: "joint"}).pairRatio, 25);
-    assert.equal(evaluate({architecture: "joint", worldTokens: 50}).pairRatio, 4);
-    assert.equal(evaluate({architecture: "joint"}).policyMs, 200);
-    assert.ok(tracking(0).at(-1)[1] > 0.34);
-    assert.equal(tracking(5)[24][1], tracking(10)[24][1]);
-    assert.ok(tracking(5)[26][1] < tracking(10)[26][1]);
-    assert.ok(tracking(10).at(-1)[1] < 1e-12);
-    assert.equal(evaluate({horizon: 16}).spareSlots, -4);
-    assert.equal(evaluate({horizon: 20}).spareSlots, 0);
-    assert.equal(normal.maxHz, 62.5);
-    process.stdout.write(JSON.stringify(normal, null, 2) + "\n");
+}else{
+  module.exports={simulate};
+  if(require.main===module){
+    const assert=require("node:assert/strict");
+    for(const k of [5,10]){
+      const rows=[0,1,2].map(m=>simulate(m,k,160));
+      console.table(rows.map(r=>({k,mode:modes[r.mode],...r.first,age:r.age,recovery:r.recovery})));
+      assert.deepEqual(rows.map(r=>r.recovery),k===5?[140,320,440]:[240,520,440]);
+      assert.equal(rows[2].first.miss,k===5);
+      for(let d=0;d<=260;d+=10){
+        const r=simulate(2,k,d);
+        assert.ok(r.period*2<=horizon&&r.restored<=end);
+        assert.ok(r.events.every(e=>e.at>=e.ready&&e.at%k===0));
+        assert.equal(r.first.miss,d>k*dt);
+        assert.equal(r.restored,r.first.at+5);
+        assert.ok(simulate(1,k,d).restored<=end);
+      }
+    }
+    assert.equal(simulate(2,5,100).recovery,240);
+    assert.equal(simulate(2,5,110).recovery,440);
   }
 }

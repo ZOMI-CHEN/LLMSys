@@ -1,0 +1,25 @@
+prompt_id,prompt,seed,nfe,seconds,image,clip_cosine
+0,"a photograph of a red train at a railway station, clear blue sky",17,2,4.25114,0-17-2.png,0.321507
+0,"a photograph of a red train at a railway station, clear blue sky",17,4,6.42485,0-17-4.png,0.330441
+0,"a photograph of a red train at a railway station, clear blue sky",17,8,10.04917,0-17-8.png,0.334024
+0,"a photograph of a red train at a railway station, clear blue sky",17,16,17.09152,0-17-16.png,0.341557
+1,a photograph of a green frog on a lily pad in a pond,17,16,13.46353,1-17-16.png,0.35521
+1,a photograph of a green frog on a lily pad in a pond,17,8,7.7625,1-17-8.png,0.36464
+1,a photograph of a green frog on a lily pad in a pond,17,4,4.1233,1-17-4.png,0.338449
+1,a photograph of a green frog on a lily pad in a pond,17,2,3.23316,1-17-2.png,0.271931
+2,a photograph of a red ceramic cup on a blue wooden table,17,2,3.37306,2-17-2.png,0.32405
+2,a photograph of a red ceramic cup on a blue wooden table,17,4,5.32331,2-17-4.png,0.395674
+2,a photograph of a red ceramic cup on a blue wooden table,17,8,7.22826,2-17-8.png,0.357635
+2,a photograph of a red ceramic cup on a blue wooden table,17,16,15.09879,2-17-16.png,0.383051
+0,"a photograph of a red train at a railway station, clear blue sky",42,16,16.37933,0-42-16.png,0.327414
+0,"a photograph of a red train at a railway station, clear blue sky",42,8,8.10901,0-42-8.png,0.317313
+0,"a photograph of a red train at a railway station, clear blue sky",42,4,4.31043,0-42-4.png,0.325585
+0,"a photograph of a red train at a railway station, clear blue sky",42,2,3.04493,0-42-2.png,0.315032
+1,a photograph of a green frog on a lily pad in a pond,42,2,3.31328,1-42-2.png,0.236253
+1,a photograph of a green frog on a lily pad in a pond,42,4,5.08472,1-42-4.png,0.35126
+1,a photograph of a green frog on a lily pad in a pond,42,8,8.44927,1-42-8.png,0.3617
+1,a photograph of a green frog on a lily pad in a pond,42,16,16.13688,1-42-16.png,0.357473
+2,a photograph of a red ceramic cup on a blue wooden table,42,16,13.78748,2-42-16.png,0.365568
+2,a photograph of a red ceramic cup on a blue wooden table,42,8,6.39483,2-42-8.png,0.360473
+2,a photograph of a red ceramic cup on a blue wooden table,42,4,3.94265,2-42-4.png,0.360837
+2,a photograph of a red ceramic cup on a blue wooden table,42,2,2.93389,2-42-2.png,0.332122

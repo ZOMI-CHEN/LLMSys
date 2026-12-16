@@ -4,74 +4,68 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" edge="1" parent="1" source="11" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="13" value="">
+        <mxCell id="2" edge="1" parent="1" source="11" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="13" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="404" y="144" as="sourcePoint" />
             <mxPoint x="404" y="210" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="3" edge="1" parent="1" style="html=1;rounded=1;strokeWidth=1.5;strokeColor=#788fa3;dashed=1;endArrow=block;endFill=1;endSize=7;edgeStyle=orthogonalEdgeStyle;curved=0;" target="12" value="">
+
+        <mxCell id="3" edge="1" parent="1" style="html=1;rounded=1;strokeWidth=1.6;strokeColor=#788fa3;dashed=1;endArrow=block;endFill=1;endSize=7;edgeStyle=orthogonalEdgeStyle;curved=0;exitX=0.7930327869;exitY=0.5555555556;exitPerimeter=0;" target="12" value="" source="22">
           <mxGeometry relative="1" x="-0.018" as="geometry">
             <Array as="points">
               <mxPoint x="-9" y="749" />
               <mxPoint x="-9" y="174.1" />
               <mxPoint x="145" y="174.1" />
             </Array>
-            <mxPoint x="548" y="749" as="sourcePoint" />
             <mxPoint x="145" y="163" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="4" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" value="">
+
+        <mxCell id="4" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5;exitY=1;exitDy=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="12" target="llmsys-junction-24">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="145" y="339" />
             </Array>
-            <mxPoint x="145" y="304" as="sourcePoint" />
-            <mxPoint x="405" y="339" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="5" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" value="">
+
+        <mxCell id="5" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5;exitY=1;exitDy=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="13" target="llmsys-junction-24">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="405" y="339" />
             </Array>
-            <mxPoint x="405" y="304" as="sourcePoint" />
-            <mxPoint x="405" y="339" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="6" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;" value="">
+
+        <mxCell id="6" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=none;endFill=1;endSize=7;exitX=0.5243902439;exitY=1;exitDy=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" value="" source="14" target="llmsys-junction-24">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="665" y="339" />
             </Array>
-            <mxPoint x="665" y="304" as="sourcePoint" />
-            <mxPoint x="405" y="339" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="7" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="7" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryDy=-1;entryPerimeter=0;" value="" source="llmsys-junction-24" target="15">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="339" as="sourcePoint" />
-            <mxPoint x="405" y="370" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="8" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="8" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=0.9892473118;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="" source="15" target="18">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="463" as="sourcePoint" />
-            <mxPoint x="405" y="495" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="9" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="9" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" value="" source="18" target="21">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="551" as="sourcePoint" />
-            <mxPoint x="405" y="584" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="10" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" value="">
+
+        <mxCell id="10" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryDy=-3;entryPerimeter=0;" value="" source="21" target="22">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="672" as="sourcePoint" />
-            <mxPoint x="405" y="716" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="11" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;strokeWidth=2;" value="&lt;b&gt;用户目标 / 当前任务&lt;/b&gt;" vertex="1">
           <mxGeometry height="57" width="488" x="161" y="101" as="geometry" />
         </mxCell>
@@ -108,7 +102,7 @@
         <mxCell id="22" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;" value="&lt;b&gt;行动与新的观察&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="488" x="161" y="719" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-junction-24" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="403" y="337" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

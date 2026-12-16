@@ -25,9 +25,10 @@
         <mxCell id="8" value="Mid-training" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=18;fillColor=none;strokeColor=none;strokeWidth=1.4;">
           <mxGeometry x="295" y="12" width="248" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="9" parent="1" edge="1" source="2" target="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="9" parent="1" edge="1" source="2" target="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="10" value="Repository Context" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#edf2ff;strokeColor=#5577ce;strokeWidth=1.4;">
           <mxGeometry x="307" y="56" width="224" height="32" as="geometry" />
         </mxCell>
@@ -43,9 +44,10 @@
         <mxCell id="14" value="Agent RL" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=18;fillColor=none;strokeColor=none;strokeWidth=1.4;">
           <mxGeometry x="578" y="12" width="248" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="15" parent="1" edge="1" source="7" target="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=6;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="15" parent="1" edge="1" source="7" target="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#8996a4;endArrow=block;endSize=7;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="16" value="真实任务" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontColor=#172431;fontSize=16;fillColor=#e8f4f1;strokeColor=#419c90;strokeWidth=1.4;">
           <mxGeometry x="590" y="56" width="224" height="32" as="geometry" />
         </mxCell>

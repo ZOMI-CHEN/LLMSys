@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="292" viewBox="0 0 730 292" font-family="Helvetica, sans-serif" fill="#203948" font-size="16">
+<title>Qwen3-VL  ·  15B-A2B  /  200B tokens</title><rect width="730" height="292" rx="14" fill="#f6f9fa"/>
+<text x="20" y="32" font-weight="bold" font-size="19">Qwen3-VL  ·  15B-A2B  /  200B tokens</text>
+<circle cx="24" cy="61" r="6" fill="#375f9e"/>
+<text x="39" y="67" >Baseline</text>
+<circle cx="344" cy="61" r="6" fill="#067c6d"/>
+<text x="359" y="67" >DeepStack</text>
+<text x="20" y="113" font-weight="bold">InfoVQA</text>
+<path d="M160 108h345" stroke="#b7c8d0" stroke-width="2"/>
+<text x="160" y="131" text-anchor="middle" fill="#526676" font-size="14">70</text>
+<text x="505" y="131" text-anchor="middle" fill="#526676" font-size="14">76</text>
+<circle cx="269.25000000000034" cy="108" r="7" fill="#375f9e" stroke="white"/>
+<text x="593" y="114" text-anchor="end" font-weight="bold" fill="#375f9e" font-size="19">71.9</text>
+<circle cx="401.5000000000001" cy="108" r="7" fill="#067c6d" stroke="white"/>
+<text x="701" y="114" text-anchor="end" font-weight="bold" fill="#067c6d" font-size="19">74.2</text>
+<text x="20" y="175" font-weight="bold">DocVQA</text>
+<path d="M160 170h345" stroke="#b7c8d0" stroke-width="2"/>
+<text x="160" y="193" text-anchor="middle" fill="#526676" font-size="14">88</text>
+<text x="505" y="193" text-anchor="middle" fill="#526676" font-size="14">94</text>
+<circle cx="246.25" cy="170" r="7" fill="#375f9e" stroke="white"/>
+<text x="593" y="176" text-anchor="end" font-weight="bold" fill="#375f9e" font-size="19">89.5</text>
+<circle cx="338.24999999999966" cy="170" r="7" fill="#067c6d" stroke="white"/>
+<text x="701" y="176" text-anchor="end" font-weight="bold" fill="#067c6d" font-size="19">91.1</text>
+<text x="20" y="237" font-weight="bold">TVQA</text>
+<path d="M160 232h345" stroke="#b7c8d0" stroke-width="2"/>
+<text x="160" y="255" text-anchor="middle" fill="#526676" font-size="14">80</text>
+<text x="505" y="255" text-anchor="middle" fill="#526676" font-size="14">81</text>
+<circle cx="366.99999999999807" cy="232" r="7" fill="#375f9e" stroke="white"/>
+<text x="593" y="238" text-anchor="end" font-weight="bold" fill="#375f9e" font-size="19">80.6</text>
+<circle cx="332.5" cy="232" r="7" fill="#067c6d" stroke="white"/>
+<text x="701" y="238" text-anchor="end" font-weight="bold" fill="#067c6d" font-size="19">80.5</text>
+</svg>

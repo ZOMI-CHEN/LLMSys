@@ -25,15 +25,18 @@
         <mxCell id="resource3" parent="1" vertex="1" value="Remote Resource C" style="html=1;whiteSpace=wrap;strokeWidth=1.6;fontSize=17;fontColor=#20364a;align=center;verticalAlign=middle;rounded=1;arcSize=7;fillColor=#f0edf8;strokeColor=#8071a1;shape=cylinder3;boundedLbl=1;size=17;">
           <mxGeometry x="684" y="56" width="123" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="host-client3" parent="1" edge="1" source="host" target="client3" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.23;entryX=0;entryY=0.5;">
+        <mxCell id="host-client3" parent="1" edge="1" source="host" target="client3" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.23;entryX=0;entryY=0.5;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="client3-server3" parent="1" edge="1" source="client3" target="server3" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;">
+
+        <mxCell id="client3-server3" parent="1" edge="1" source="client3" target="server3" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;startFill=1;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="server3-resource3" parent="1" edge="1" source="server3" target="resource3" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;">
+
+        <mxCell id="server3-resource3" parent="1" edge="1" source="server3" target="resource3" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;startFill=1;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="client2" parent="1" vertex="1" value="Client 2" style="html=1;whiteSpace=wrap;strokeWidth=1.6;fontSize=17;fontColor=#20364a;align=center;verticalAlign=middle;rounded=1;arcSize=7;fillColor=#f0edf8;strokeColor=#8071a1;">
           <mxGeometry x="229" y="210" width="125" height="62" as="geometry" />
         </mxCell>
@@ -43,15 +46,18 @@
         <mxCell id="resource2" parent="1" vertex="1" value="Local Resource B" style="html=1;whiteSpace=wrap;strokeWidth=1.6;fontSize=17;fontColor=#20364a;align=center;verticalAlign=middle;rounded=1;arcSize=7;fillColor=#f0edf8;strokeColor=#8071a1;shape=cylinder3;boundedLbl=1;size=17;">
           <mxGeometry x="684" y="205" width="123" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="host-client2" parent="1" edge="1" source="host" target="client2" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+        <mxCell id="host-client2" parent="1" edge="1" source="host" target="client2" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="client2-server2" parent="1" edge="1" source="client2" target="server2" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;">
+
+        <mxCell id="client2-server2" parent="1" edge="1" source="client2" target="server2" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;startFill=1;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="server2-resource2" parent="1" edge="1" source="server2" target="resource2" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;">
+
+        <mxCell id="server2-resource2" parent="1" edge="1" source="server2" target="resource2" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;startFill=1;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="client1" parent="1" vertex="1" value="Client 1" style="html=1;whiteSpace=wrap;strokeWidth=1.6;fontSize=17;fontColor=#20364a;align=center;verticalAlign=middle;rounded=1;arcSize=7;fillColor=#f0edf8;strokeColor=#8071a1;">
           <mxGeometry x="229" y="351" width="125" height="62" as="geometry" />
         </mxCell>
@@ -61,15 +67,18 @@
         <mxCell id="resource1" parent="1" vertex="1" value="Local Resource A" style="html=1;whiteSpace=wrap;strokeWidth=1.6;fontSize=17;fontColor=#20364a;align=center;verticalAlign=middle;rounded=1;arcSize=7;fillColor=#f0edf8;strokeColor=#8071a1;shape=cylinder3;boundedLbl=1;size=17;">
           <mxGeometry x="684" y="346" width="123" height="74" as="geometry" />
         </mxCell>
-        <mxCell id="host-client1" parent="1" edge="1" source="host" target="client1" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.77;entryX=0;entryY=0.5;">
+        <mxCell id="host-client1" parent="1" edge="1" source="host" target="client1" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.77;entryX=0;entryY=0.5;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="client1-server1" parent="1" edge="1" source="client1" target="server1" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;">
+
+        <mxCell id="client1-server1" parent="1" edge="1" source="client1" target="server1" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;startFill=1;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="server1-resource1" parent="1" edge="1" source="server1" target="resource1" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;">
+
+        <mxCell id="server1-resource1" parent="1" edge="1" source="server1" target="resource1" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=block;startSize=7;startFill=1;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

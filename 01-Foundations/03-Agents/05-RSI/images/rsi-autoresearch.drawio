@@ -22,21 +22,26 @@
         <mxCell id="7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.6;fontColor=#333333;fontSize=17;fontStyle=1;" value="记录试验，并按验证结果保留或回退" vertex="1">
           <mxGeometry height="48" width="478" x="150" y="323" as="geometry" />
         </mxCell>
-        <mxCell id="e0" edge="1" parent="1" source="2" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;" target="5" value="">
+        <mxCell id="e0" edge="1" parent="1" source="2" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endFill=1;" target="5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="3" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;rounded=0;curved=0;" target="5" value="">
+
+        <mxCell id="e1" edge="1" parent="1" source="3" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;rounded=0;curved=0;endFill=1;" target="5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;" target="5" value="">
+
+        <mxCell id="e2" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;endFill=1;" target="5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="5" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="6" value="">
+
+        <mxCell id="e3" edge="1" parent="1" source="5" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;endFill=1;" target="6" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="6" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="7" value="">
+
+        <mxCell id="e4" edge="1" parent="1" source="6" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;endFill=1;" target="7" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

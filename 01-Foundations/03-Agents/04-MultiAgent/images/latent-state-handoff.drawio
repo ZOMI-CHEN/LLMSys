@@ -43,15 +43,18 @@
         <mxCell id="m1" value="Tokenize&lt;br&gt;Prefill" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#f6ecd7;strokeColor=#a68c56;fontSize=15;rounded=1;">
           <mxGeometry x="355" y="91" width="125" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="e15" value="" source="frame00" target="m0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+        <mxCell id="e15" value="" source="frame00" target="m0" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e16" value="" source="m0" target="m1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e16" value="" source="m0" target="m1" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e17" value="" source="m1" target="frame01" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e17" value="" source="m1" target="frame01" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="n0" value="经过离散 Token 的信息交换" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
           <mxGeometry x="20" y="181" width="620" height="24" as="geometry" />
         </mxCell>
@@ -115,12 +118,14 @@
         <mxCell id="kv7" value="" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e0f0e5;strokeColor=#739480;fontSize=15;rounded=1;">
           <mxGeometry x="442" y="326" width="22" height="13" as="geometry" />
         </mxCell>
-        <mxCell id="e39" value="" source="frame10" target="kv" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+        <mxCell id="e39" value="" source="frame10" target="kv" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e40" value="" source="kv" target="frame11" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;">
+
+        <mxCell id="e40" value="" source="kv" target="frame11" parent="1" edge="1" style="html=1;strokeColor=#64788b;endArrow=block;endFill=1;fontSize=13;endSize=7;strokeWidth=1.6;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="n1" value="直接交换连续模型状态" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fillColor=#e4eff8;strokeColor=#7994ad;fontSize=15;text;strokeColor=none;fillColor=none;align=center;fontStyle=1;">
           <mxGeometry x="20" y="391" width="620" height="24" as="geometry" />
         </mxCell>

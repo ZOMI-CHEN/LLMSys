@@ -18,6 +18,7 @@ def ssd(a, B, C, X, block):
     return Y
 
 def check_ssd():
+    worst = 0.0
     rng = np.random.default_rng(110)
     for n in (1, 16, 31):
         a = rng.uniform(.2, 1, n)
@@ -31,7 +32,10 @@ def check_ssd():
             H = a[i] * H + np.outer(B[i], X[i])
             ys.append(C[i] @ H)
         for block in (1, 2, 4, 8, 16, 32):
-            np.testing.assert_allclose(ssd(a, B, C, X, block), ys, atol=1e-12)
+            actual = ssd(a, B, C, X, block)
+            worst = max(worst, np.max(np.abs(actual-ys)))
+            np.testing.assert_allclose(actual, ys, rtol=0, atol=1e-12)
+    print("SSD max abs error", worst)
     k, v, W = rng.normal(size=5), rng.normal(size=3), rng.normal(size=(3, 5))
     k /= np.linalg.norm(k)
     grad = np.outer(W @ k - v, k)
@@ -57,10 +61,10 @@ def check_models():
     dense, moe = backbone('dense'), backbone('moe')
     MiB = 2**20
     T = 131072
-    for cfg, params, flops in [(dense, 50416609280, 166854790144),
-                               (moe, 501384950784, 103643873280)]:
+    for cfg, params, flops in [(dense, 50416609280, 166855314432),
+                               (moe, 501384950784, 103643971584)]:
         assert evaluate(cfg)['backbone_params_including_ngram_projection'] == params
-        assert compute(cfg, 'decode', T-1)['total_flops'] == flops
+        assert compute(cfg, 'decode', T)['total_flops'] == flops
         for n in [0, 1048, 1536, 2077, *[k*1024 for k in [2,8,32,64,128,256]]]:
             cap = sum(cache_components(cfg, n, 1, 'bf16').values())
             d = traffic(cfg, 1, n, 'bf16', 'bf16')
@@ -79,9 +83,9 @@ def check_models():
     G = 6144*(3*32*256+2*4*256)+512
     A = 6144*(4096+3*8192+128)+4*12288+256
     assert 50416609280+48*(G-A) == 49772533760
-    FG = 2*(G-512)+4*32*256*T
+    FG = 2*(G-512)+4*32*256*(T+1)
     FA = 2*(A-256)+64*(7*128**2+2*128+5*128+1)
-    assert 166854790144+48*(FG-FA) == 371369967616
+    assert 166855314432+48*(FG-FA) == 371372064768
 
 
 if __name__ == '__main__':

@@ -28,12 +28,14 @@
         <mxCell id="9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;strokeWidth=1.6;fontColor=#20364a;fontSize=15;fontStyle=1;" value="&lt;b&gt;\(I_B(\Phi,H_0)\)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-weight: normal;&quot;&gt;同一起点和预算下的质量增益&lt;/span&gt;" vertex="1">
           <mxGeometry height="68" width="250" x="320" y="259" as="geometry" />
         </mxCell>
-        <mxCell id="e0" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="6" value="">
+        <mxCell id="e0" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;endFill=1;" target="6" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="5" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=6;" target="7" value="">
+
+        <mxCell id="e1" edge="1" parent="1" source="5" style="html=1;strokeWidth=1.6;strokeColor=#456077;endArrow=block;endSize=7;endFill=1;" target="7" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

@@ -19,27 +19,32 @@
         <mxCell id="reg" parent="1" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=16;fontColor=#20364a;" value="&lt;b&gt;版本注册&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px;&quot;&gt;接受的组合成为下一轮起点&lt;/span&gt;" vertex="1">
           <mxGeometry height="64" width="270" x="391" y="268" as="geometry" />
         </mxCell>
-        <mxCell id="e0" edge="1" parent="1" source="sandbox" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=none;" target="host" value="受控接口">
+        <mxCell id="e0" edge="1" parent="1" source="sandbox" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=none;endFill=1;" target="host" value="受控接口">
           <mxGeometry relative="1" x="-0.0991" y="17" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="sandbox" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" target="draft" value="">
+
+        <mxCell id="e1" edge="1" parent="1" source="sandbox" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;endFill=1;" target="draft" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="host" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" target="evaluation" value="">
+
+        <mxCell id="e2" edge="1" parent="1" source="host" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=16;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;endFill=1;" target="evaluation" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="draft" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=none;" target="evaluation" value="提交">
+
+        <mxCell id="e3" edge="1" parent="1" source="draft" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=none;endFill=1;" target="evaluation" value="提交">
           <mxGeometry relative="1" x="-0.0991" y="20" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="evaluation" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;" target="reg" value="通过">
+
+        <mxCell id="e4" edge="1" parent="1" source="evaluation" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=15;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;endFill=1;" target="reg" value="通过">
           <mxGeometry relative="1" x="-0.1515" y="24" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

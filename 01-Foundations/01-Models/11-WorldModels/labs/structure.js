@@ -25,9 +25,9 @@ const labs = {
     ["有效 HBM 带宽 (GB/s)",80,40,240,5],["单轮预算 (ms)",8,2,16]
   ],([k,p,h,b,t])=>{
     const kv=2*12*p*k*128*2/1e6, total=600+kv, need=total/t;
-    return [`12 层 × ${k} 个 KV 头 → ${h} 个动作查询共享前缀`,
+    return [`12 层 × ${k} 个 KV 头 → ${h} 个动作查询 + 1 个本体查询共享前缀`,
       bars([["权重",600],["前缀 KV",kv],["预算可读",b*t]],Math.max(total,b*t),true),
-      {"前缀 KV":kv.toFixed(2)+" MB","所需带宽":need.toFixed(2)+" GB/s","读取下界":(total/b).toFixed(2)+" ms","预算差额":(b*t-total).toFixed(2)+" MB","线性层":(0.6*h).toFixed(1)+" GFLOPs"},
+      {"前缀 KV":kv.toFixed(2)+" MB","所需带宽":need.toFixed(2)+" GB/s","读取下界":(total/b).toFixed(2)+" ms","预算差额":(b*t-total).toFixed(2)+" MB","线性层":(0.6*(h+1)).toFixed(1)+" GFLOPs"},
       "每轮从 HBM 读一次 BF16 权重和完整前缀，头维 128。上条为两项之和，下条为预算容量。正差额只表明这两项可以读完。"];
   }],
   joint:["世界与动作的联合注意力",[
@@ -64,6 +64,7 @@ if(typeof document==="undefined"){
   assert.deepEqual(read("search"),[512,2,64,"64 ms"]);
   assert.equal(read("search",{0:17})[2],96);
   assert.equal(read("space",{0:1})[1],3072);
+  assert.equal(read("cache")[4],"30.6 GFLOPs");
   assert.equal(read("cache")[1],"78.15 GB/s");
   assert.equal(read("cache",{0:8})[3],"-10.33 MB");
   assert.deepEqual(read("joint"),[625000,"25.00 ×",10]);

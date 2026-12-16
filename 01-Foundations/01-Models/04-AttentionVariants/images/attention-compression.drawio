@@ -361,43 +361,39 @@
         <mxCell id="120" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#192737;strokeColor=none;fillColor=none;rounded=0;roundedPerimeter=1;fontStyle=0;spacing=0;" value="\(N\times D^\prime=2\times3\)" vertex="1">
           <mxGeometry height="27" width="165" x="407" y="439" as="geometry" />
         </mxCell>
-        <mxCell id="121" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=2;endArrow=block;dashed=0;sketch=1;curveFitting=1;jiggle=2;">
+        <mxCell id="121" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=1.6;endArrow=block;dashed=0;sketch=0;endSize=7;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" source="llmsys-anchor-130" target="llmsys-anchor-131">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="301" y="175" as="sourcePoint" />
-            <mxPoint x="427" y="175" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="122" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=14;fontColor=#192737;strokeColor=none;fillColor=none;rounded=0;roundedPerimeter=1;fontStyle=0;spacing=0;" value="MLA" vertex="1">
           <mxGeometry height="27" width="147" x="294" y="143" as="geometry" />
         </mxCell>
         <mxCell id="123" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#192737;strokeColor=none;fillColor=none;rounded=0;roundedPerimeter=1;fontStyle=0;spacing=0;" value="\(D^\prime=r+d_R\)" vertex="1">
           <mxGeometry height="27" width="158" x="287" y="185" as="geometry" />
         </mxCell>
-        <mxCell id="124" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=2;endArrow=block;dashed=0;sketch=1;curveFitting=1;jiggle=2;">
+        <mxCell id="124" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=1.6;endArrow=block;dashed=0;sketch=0;endSize=7;endFill=1;exitX=0.492;exitY=1;exitDy=3;exitPerimeter=0;entryX=0.492;entryY=0;entryDy=-10;entryPerimeter=0;" source="68" target="95">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="175" y="303" as="sourcePoint" />
-            <mxPoint x="175" y="341" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="125" parent="1" style="html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#192737;strokeColor=none;fillColor=none;rounded=0;roundedPerimeter=1;fontStyle=0;spacing=0;" value="CSA / HCA  \(N=\lfloor S/m\rfloor\)" vertex="1">
           <mxGeometry height="27" width="222" x="185" y="302" as="geometry" />
         </mxCell>
-        <mxCell id="126" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=2;endArrow=block;dashed=1;sketch=1;curveFitting=1;jiggle=2;">
+        <mxCell id="126" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=1.6;endArrow=block;dashed=1;sketch=0;endSize=7;endFill=1;exitX=0.4909090909;exitY=1;exitDy=3;exitPerimeter=0;entryX=0.4909090909;entryY=0;entryDy=-10;entryPerimeter=0;" source="94" target="113">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="488" y="303" as="sourcePoint" />
-            <mxPoint x="488" y="341" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="127" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=2;endArrow=block;dashed=1;sketch=1;curveFitting=1;jiggle=2;">
+
+        <mxCell id="127" edge="1" parent="1" style="edgeStyle=none;html=1;strokeColor=#6b7888;strokeWidth=1.6;endArrow=block;dashed=1;sketch=0;endSize=7;endFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" source="llmsys-anchor-132" target="llmsys-anchor-133">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="301" y="422" as="sourcePoint" />
-            <mxPoint x="427" y="422" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="AKKfgAiqNAPdWJiTV-yE-129" parent="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=16;fontColor=#192737;strokeColor=none;fillColor=none;rounded=0;roundedPerimeter=1;fontStyle=0;spacing=0;rotation=-90;" value="S 序列长度" vertex="1">
           <mxGeometry height="27" width="250" x="-78.5" y="164.5" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-anchor-130" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="299" y="173" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-anchor-131" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="425" y="173" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-anchor-132" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="299" y="420" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-anchor-133" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="425" y="420" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

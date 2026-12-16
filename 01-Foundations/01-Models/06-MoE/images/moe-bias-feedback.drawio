@@ -22,7 +22,7 @@
         <mxCell id="7" parent="1" style="rounded=1;arcSize=12;fillColor=#f7dedc;strokeColor=#a4615c;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="Optimizer&lt;br&gt;更新专家与 Router 权重" vertex="1">
           <mxGeometry height="59" width="218" x="717" y="87" as="geometry" />
         </mxCell>
-        <mxCell id="8" edge="1" parent="1" source="3" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.25;entryX=0;entryY=0.5;strokeColor=#26303b;" target="5">
+        <mxCell id="8" edge="1" parent="1" source="3" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=0;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.25;entryX=0;entryY=0.5;strokeColor=#26303b;endSize=7;" target="5">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="222" y="160" />
@@ -30,12 +30,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="9" edge="1" parent="1" source="5" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#26303b;" target="6">
+
+        <mxCell id="9" edge="1" parent="1" source="5" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=0;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#26303b;endSize=7;" target="6">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="10" edge="1" parent="1" source="6" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#26303b;" target="7">
+
+        <mxCell id="10" edge="1" parent="1" source="6" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=0;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#26303b;endSize=7;" target="7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="11" parent="1" style="text;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;fontStyle=1;align=left;fontSize=16;" value="负载反馈" vertex="1">
           <mxGeometry height="24" width="190" x="255" y="181" as="geometry" />
         </mxCell>
@@ -48,7 +51,7 @@
         <mxCell id="14" parent="1" style="rounded=1;arcSize=12;fillColor=#d4e9c9;strokeColor=#557d48;strokeWidth=1.7;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;" value="Batch n+1&lt;br&gt;用新 bias 选 Top-k" vertex="1">
           <mxGeometry height="69" width="218" x="717" y="213" as="geometry" />
         </mxCell>
-        <mxCell id="15" edge="1" parent="1" source="3" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.75;entryX=0;entryY=0.5;dashed=1;strokeColor=#ad7900;" target="12">
+        <mxCell id="15" edge="1" parent="1" source="3" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=0;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.75;entryX=0;entryY=0.5;dashed=1;strokeColor=#ad7900;endSize=7;" target="12">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="222" y="194" />
@@ -56,12 +59,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="16" edge="1" parent="1" source="12" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#ad7900;" target="13">
+
+        <mxCell id="16" edge="1" parent="1" source="12" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=0;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#ad7900;endSize=7;" target="13">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="17" edge="1" parent="1" source="13" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=1;jiggle=0.42;curveFitting=1;strokeWidth=1.6;endArrow=classic;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#ad7900;" target="14">
+
+        <mxCell id="17" edge="1" parent="1" source="13" style="html=1;rounded=1;curved=1;curveGeometry=1;sketch=0;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#ad7900;endSize=7;" target="14">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="18" parent="1" style="text;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontSize=15;align=center;verticalAlign=middle;align=left;" value="\(\Delta b_j=u\,\mathrm{sign}(\overline T-T_j)\)" vertex="1">
           <mxGeometry height="26" width="428" x="271" y="287" as="geometry" />
         </mxCell>

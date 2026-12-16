@@ -40,12 +40,14 @@
         <mxCell id="13" parent="1" style="rounded=1;roundedPerimeter=1;fontSize=14;spacing=4;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;absoluteArcSize=1;arcSize=5;fillColor=#DFEBE8;strokeColor=#74A99C;dashed=0;strokeWidth=1.4;opacity=100;" value="Decode Worker 5" vertex="1">
           <mxGeometry height="34" width="229" x="610" y="236" as="geometry" />
         </mxCell>
-        <mxCell id="14" edge="1" parent="1" source="2" style="rounded=0;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;endSize=7;" target="3" value="">
+        <mxCell id="14" edge="1" parent="1" source="2" style="rounded=0;curved=1;curveGeometry=1;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#66758A;fontFamily=Helvetica;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#263445;endSize=7;" target="3" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="15" edge="1" parent="1" source="3" style="rounded=0;curved=1;curveGeometry=1;strokeWidth=2;endArrow=block;endFill=1;strokeColor=#AF7731;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#9B6828;endSize=7;fontFamily=Arial;" target="8" value="KV / State">
+
+        <mxCell id="15" edge="1" parent="1" source="3" style="rounded=0;curved=1;curveGeometry=1;strokeWidth=1.6;endArrow=block;endFill=1;strokeColor=#AF7731;fontSize=12;labelBackgroundColor=#ffffff;html=1;fontColor=#9B6828;endSize=7;fontFamily=Arial;" target="8" value="KV / State">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
         <mxCell id="16" parent="1" style="text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=14;html=1;whiteSpace=wrap;fontStyle=0;fontFamily=Arial;fontColor=#151515;" value="Independent Scheduling &amp;amp; Resource Scaling" vertex="1">
           <mxGeometry height="28" width="500" x="275" y="300" as="geometry" />
         </mxCell>

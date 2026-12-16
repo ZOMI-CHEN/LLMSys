@@ -1,13 +1,13 @@
 'use strict';
 const $=s=>document.querySelector(s), seq=n=>Array.from({length:n},(_,i)=>i),
- fmt=x=>Number(x.toFixed(4)), lengths=[2,8,32,64,128,256],
+ fmt=x=>Number(x.toFixed(4)), lengths=[0,512,536,1024,1048,1053,1536,2048,2077,3072,8192,32768,65536,131072,262144],
  blue='#2876db',green='#138966',orange='#dc732b';
 const labs={
  ssd:['一个序列，两种执行方式',['块长',[2,4,8,16],1],['保留系数',[.5,.75,.9,.95,1],2],['观察输出位置',seq(16).map(i=>i+1),11]],
  delta:['一次修订会改掉哪些关联？',['键的夹角 (°)',seq(10).map(i=>10*i),6],['学习率',seq(21).map(i=>i/10),10],['修订次数',seq(8).map(i=>i+1),0]],
  patch:['同一段字节的两种切法',['固定块长',[2,4,8,16],1],['切分阈值 (bit)',seq(16).map(i=>(i+1)/2),7],['动态块长上限',[2,4,8,16],2]],
  jepa:['低预测误差能否保证可区分？',['编码尺度',seq(21).map(i=>i/10),10],['预测偏差',seq(11).map(i=>i/10),2]],
- capacity:['上下文长度与推理状态容量',['上下文 (K Token)',lengths,4],['GQA 层数',[0,4,8,16,32,48,64],3],['矩阵精度 (bit)',[16,32],1]],
+ capacity:['上下文长度与推理状态容量',['已有历史 (Token)',lengths,13],['GQA 层数',[0,4,8,16,32,48,64],3],['矩阵精度 (bit)',[16,32],1]],
  roof:['同一块状态上做多少计算？',['并行写入秩',[1,2,4,8,16,32,64],2],['带宽 (TB/s)',[1,2,3,4,6,8],2],['峰值 (TFLOP/s)',[30,60,120,240,480],2]]
 };
 const mode=location.hash.slice(1)||'capacity',[title,...params]=labs[mode];
@@ -30,6 +30,33 @@ function chart(xs,series,max,unit,at,linear=false){
  }
  plot.innerHTML=svg+'</svg>'+series.map(([n,c,a])=>'<div style="color:'+c+'">● '+n+'　'+fmt(a[at])+'</div>').join('');
 }
+function budget(t,g,bits,step){
+ const rec=64-g, matrix=bits*128, conv=96;
+ const kv=4*(t+Number(step));
+ return [64*kv, g*kv+rec*(step?2*matrix+conv+24:matrix+conv),64*matrix*(step?2:1)].map(x=>x/1024);
+}
+function capacityChart(t,g,bits,step){
+ const point=step?64*bits+29:32*bits+24;
+ const w=Math.max(230,plot.clientWidth),right=w-12,left=43;
+ const colors=[blue,green,orange],values=budget(t,g,bits,step);
+ const title=step?'单步逻辑读写':'常驻状态';
+ const unit=step?'MiB / 步':'MiB';
+ const scale=step?810:800;
+ const X=x=>left+x*(right-left)/3072,Y=y=>188-y*136/scale;
+ let html='<b>'+title+' · 短历史放大</b><svg viewBox="0 0 '+w+' 225"><text x="0" y="17">'+unit+'</text>';
+ for(let j=0;j<=4;j++){
+  const v=j*200;
+  html+='<path d="M'+left+' '+Y(v)+'H'+right+'" stroke="#dce5e8"/><text x="35" text-anchor="end" y="'+(Y(v)+4)+'">'+v+'</text>';
+ }
+ for(const x of [0,1024,2048,3072])html+='<text x="'+X(x)+'" y="210" text-anchor="middle">'+x+'</text>';
+ colors.forEach((col,i)=>{
+  html+='<path stroke="'+col+'" stroke-width="2.5" fill="none" d="M'+left+' '+Y(budget(0,g,bits,step)[i])+'L'+right+' '+Y(budget(3072,g,bits,step)[i])+'"/>';
+  if(t<=3072) html+='<circle cx="'+X(t)+'" cy="'+Y(values[i])+'" r="4" fill="'+col+'"/>';
+ });
+ if(g<64) html+='<path d="M'+X(point)+' 42V188" stroke="#384b65" stroke-dasharray="4 3"/><circle cx="'+X(point)+'" cy="'+Y(budget(point,g,bits,step)[0])+'" r="5" fill="white" stroke="#354951" stroke-width="2"/><text x="'+X(point)+'" y="35" text-anchor="middle">交点 '+point+'</text>';
+ return html+'</svg>'+values.map((v,i)=>'<div style="color:'+colors[i]+'">'+['全 GQA', (64-g)+' GDN + '+g+' GQA','纯矩阵下界'][i]+'　'+fmt(v/1024)+(step?' GiB/步':' GiB')+'</div>').join('')+'<p></p>';
+}
+
 function render(){
  const [a,b,c]=inputs.map((el,i)=>{const v=params[i][1][el.value];el.previousSibling.value=v;el.setAttribute("aria-valuetext",String(v));return v});
  let note='',hint='';
@@ -72,10 +99,10 @@ function render(){
   note='平均平方距离 <b>'+fmt((a*b)**2)+'</b>，目标协方差的迹 '+fmt(a*a)+'，可区分目标 '+(a===0?1:12)+' 个。';
   hint='蓝圈为目标，橙圈为预测。两个坐标每格单位对应 50 个图内像素，偏差沿横轴加入后再共同缩放。';
  }else if(mode==='capacity'){
-  const R=(64-b)*c/8,C=(64-b)*.09375,F=R+C,K=a*b/256;
-  chart(lengths.map(x=>x+'K'),[['64 层全 GQA',blue,lengths.map(x=>x/4)],[64-b+' GDN + '+b+' GQA',green,lengths.map(x=>x*b/256+F/1024)],['纯递归教学对照',orange,lengths.map(()=>c/128)]],80,'GiB',lengths.indexOf(a));
-  note='每请求　KV '+K+' GiB，矩阵 '+R+' MiB，卷积 '+C+' MiB。<p>每步读旧 KV、追加一项、读写矩阵，卷积读四槽写一槽，共 <b>'+fmt(1024*K+b/256+2*R+1.25*C)+' MiB</b>。全 GQA 为 '+fmt(256*a+.25)+' MiB。</p>'+(b===64?'两者重合。':'相对全 GQA，容量持平于 '+(c/8+.09375)*256+' Token，流量持平于 '+(c*64+29)+' 个历史 Token。');
-  hint='横轴为离散长度档。纯递归仅含 64 层矩阵。矩阵精度同步作用于两条含递归的曲线。KV 与卷积均为 BF16。';
+  const R=(64-b)*c/8,C=(64-b)*.09375,K=a*b/256;
+  plot.innerHTML=capacityChart(a,b,c,false)+capacityChart(a,b,c,true);
+  note='当前 '+a+' Token · 混合模型 KV '+fmt(K)+' MiB，矩阵 '+R+' MiB，卷积 '+C+' MiB。<p>单步 '+fmt(budget(a,b,c,true)[1])+' MiB。</p>'+(b===64?'两条 GQA 曲线重合。':'容量交点 '+(c*32+24)+'，流量交点 '+(c*64+29)+' 个历史 Token。');
+  hint='横轴只放大 0–3072 个历史 Token，彩点标出区间内的选择。图下读数覆盖全部档位。BF16 KV 读历史、追加一项，矩阵读写各一次，BF16 卷积读四槽写一槽。橙线只含矩阵。';
  }else{
   const xs=seq(65),I=a/4;
   chart(xs,[['性能上界',blue,xs.map(x=>Math.min(c,b*x/4))]],c,'TFLOP/s',a,true);

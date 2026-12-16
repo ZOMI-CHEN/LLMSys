@@ -5,18 +5,16 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+        <mxCell id="2" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" source="4" target="5">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="124" as="sourcePoint" />
-            <mxPoint x="405" y="163" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
-        <mxCell id="3" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.5;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;" edge="1">
+
+        <mxCell id="3" parent="1" value="" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#788fa3;dashed=0;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" source="5" target="6">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="405" y="272" as="sourcePoint" />
-            <mxPoint x="405" y="308" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="4" parent="1" value="&lt;b&gt;Metadata / Index&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:0.78em'&gt;轻量信息，默认加载&lt;/span&gt;" style="rounded=1;arcSize=10;absoluteArcSize=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#2b4559;fillColor=#c5d8eb;strokeColor=#788fa3;strokeWidth=2;" vertex="1">
           <mxGeometry x="231" y="16" width="348" height="108" as="geometry" />
         </mxCell>

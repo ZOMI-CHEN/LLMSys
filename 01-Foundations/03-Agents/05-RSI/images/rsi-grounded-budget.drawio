@@ -19,18 +19,22 @@
         <mxCell id="pass" parent="1" style="whiteSpace=wrap;html=1;rounded=1;arcSize=10;fillColor=#eaf4ee;strokeColor=#739780;strokeWidth=1.6;fontSize=18;fontColor=#20364a;" value="&lt;b&gt;预算内完成&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;任务通过&lt;/span&gt;" vertex="1">
           <mxGeometry height="58" width="230" x="280" y="224" as="geometry" />
         </mxCell>
-        <mxCell id="e0" edge="1" parent="1" source="task" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.18;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=1;curveFitting=1;jiggle=2;curveGeometry=1;curved=1;" target="base" value="">
+        <mxCell id="e0" edge="1" parent="1" source="task" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.18;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=0;curveGeometry=1;curved=1;endFill=1;" target="base" value="">
           <mxGeometry relative="1" x="0.017" as="geometry" />
         </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="task" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.82;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=1;curveFitting=1;jiggle=2;curveGeometry=1;curved=1;" target="learn" value="">
+
+        <mxCell id="e1" edge="1" parent="1" source="task" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.82;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=0;curveGeometry=1;curved=1;endFill=1;" target="learn" value="">
           <mxGeometry relative="1" x="0.017" as="geometry" />
         </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="base" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=1;curveFitting=1;jiggle=2;curveGeometry=1;curved=1;" target="fail" value="">
+
+        <mxCell id="e2" edge="1" parent="1" source="base" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=0;curveGeometry=1;curved=1;endFill=1;" target="fail" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="learn" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.8;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=1;curveFitting=1;jiggle=2;curveGeometry=1;curved=1;" target="pass" value="">
+
+        <mxCell id="e3" edge="1" parent="1" source="learn" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;fontSize=18;strokeColor=#456077;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#ffffff;sketch=0;curveGeometry=1;curved=1;endFill=1;" target="pass" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>

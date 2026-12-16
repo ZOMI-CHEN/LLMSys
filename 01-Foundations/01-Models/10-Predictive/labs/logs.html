@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日志证据与服务成本</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px system-ui}button{min-height:44px;border:1px solid #8ab6ac;background:white;color:#0b6254;border-radius:6px;padding:0 16px}.experiment-heading{flex-wrap:wrap}
+table{width:100%;font:14px/1.5 system-ui;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:9px 3px;text-align:right;border-bottom:1px solid #dbe8e5}th{color:#17665b;background:#edf6f3}td:first-child,th:first-child{text-align:left}
+#one{background:#f3f7fb;padding:14px;margin-top:18px}b,output{color:#17665b}small{display:block;margin-top:14px}
+@media(max-width:680px){thead{display:none}tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}td{display:flex;flex-direction:column;text-align:left;padding:6px}td:before{content:attr(data-col);font-size:12px;color:#49636e}td:first-child{grid-column:span 2;background:#eaf4ef;font-weight:bold}td:first-child:before{display:none}}
+</style>
+<main><div class="experiment-heading"><h3>日志回放 · Apple M2 实测</h3><button>恢复默认</button></div>
+<div id="controls">
+<label>原始行数<output></output><input type="range" min="0" max="3" value="0"></label>
+<label>修订次数<output></output><input type="range" min="0" max="2" value="0"></label>
+<label>输入方式<select><option>完整日志</option><option>首末两行</option><option>字段与四个示例</option></select></label>
+<label>回放样本<output></output><input type="range" min="1" max="36" value="2"></label>
+</div>
+<div id="results" aria-live="polite">载入实测记录…</div>
+<small>旧值和行号须同时正确。缓存按最大已分配跨步张量计。Prefill 为请求平均值，Decode 为全部增量步平均值。正确任务/s 只计四个字段全对的请求。</small>
+</main><script src="logs.js"></script></html>

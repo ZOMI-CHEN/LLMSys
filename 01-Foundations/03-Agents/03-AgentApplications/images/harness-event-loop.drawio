@@ -7,38 +7,78 @@
         <mxCell id="2" parent="1" value="Client" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;align=center;fontFamily=Helvetica;fontSize=12;fillColor=#f4e8ce;strokeColor=#bb9659;fontColor=#705324;strokeWidth=1.25;spacingLeft=3;spacingRight=3;" vertex="1">
           <mxGeometry x="14" y="14" width="148" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;" edge="1">
+        <mxCell id="3" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="2" target="llmsys-junction-30">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="88" y="44" as="sourcePoint" />
-            <mxPoint x="88" y="334" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-31" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-30" target="llmsys-junction-32">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-33" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.10625;entryY=0;entryDy=-9;entryPerimeter=0;" edge="1" source="llmsys-junction-32" target="28">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
         </mxCell>
         <mxCell id="4" parent="1" value="Runner" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;align=center;fontFamily=Helvetica;fontSize=12;fillColor=#dbe8f4;strokeColor=#7698b4;fontColor=#214c74;strokeWidth=1.25;spacingLeft=3;spacingRight=3;" vertex="1">
           <mxGeometry x="181" y="14" width="148" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;" edge="1">
+        <mxCell id="5" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="4" target="llmsys-junction-34">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="255" y="44" as="sourcePoint" />
-            <mxPoint x="255" y="334" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-35" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-34" target="llmsys-junction-36">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-37" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-36" target="llmsys-junction-38">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-39" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-38" target="llmsys-junction-40">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-41" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-40" target="llmsys-junction-42">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-43" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-42" target="llmsys-junction-44">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-45" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-44" target="llmsys-junction-46">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-47" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-46" target="llmsys-junction-48">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-49" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.3671875;entryY=0;entryDy=-9;entryPerimeter=0;" edge="1" source="llmsys-junction-48" target="28">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
         </mxCell>
         <mxCell id="6" parent="1" value="Agent / Tool" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;align=center;fontFamily=Helvetica;fontSize=12;fillColor=#e0efe5;strokeColor=#70a58a;fontColor=#316953;strokeWidth=1.25;spacingLeft=3;spacingRight=3;" vertex="1">
           <mxGeometry x="348" y="14" width="148" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;" edge="1">
+        <mxCell id="7" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="6" target="llmsys-junction-50">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="422" y="44" as="sourcePoint" />
-            <mxPoint x="422" y="334" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-51" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-50" target="llmsys-junction-52">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-53" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-52" target="llmsys-junction-54">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-55" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-54" target="llmsys-junction-56">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-57" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.628125;entryY=0;entryDy=-9;entryPerimeter=0;" edge="1" source="llmsys-junction-56" target="28">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
         </mxCell>
         <mxCell id="8" parent="1" value="SessionService" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;align=center;fontFamily=Helvetica;fontSize=12;fillColor=#f4e8ce;strokeColor=#bb9659;fontColor=#705324;strokeWidth=1.25;spacingLeft=3;spacingRight=3;" vertex="1">
           <mxGeometry x="515" y="14" width="148" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="9" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;" edge="1">
+        <mxCell id="9" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="8" target="llmsys-junction-58">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="589" y="44" as="sourcePoint" />
-            <mxPoint x="589" y="334" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-59" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-58" target="llmsys-junction-60">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
+        </mxCell><mxCell id="llmsys-branch-61" parent="1" style="html=1;rounded=0;strokeWidth=1;strokeColor=#a9bbcb;endArrow=none;endFill=1;endSize=5;startArrow=none;startFill=1;dashed=1;dashPattern=4 3;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.8890625;entryY=0;entryDy=-9;entryPerimeter=0;" edge="1" source="llmsys-junction-60" target="28">
+          <mxGeometry relative="1" as="geometry">
+            </mxGeometry>
         </mxCell>
         <mxCell id="10" parent="1" value="" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;align=center;fontFamily=Helvetica;fontSize=12;fillColor=#f4e8ce;strokeColor=#bb9659;fontColor=#705324;strokeWidth=1.25;spacingLeft=3;spacingRight=3;dashed=1;dashPattern=4 3;" vertex="1">
           <mxGeometry x="402" y="158" width="42" height="121" as="geometry" />
@@ -46,82 +86,74 @@
         <mxCell id="11" parent="1" value="Agent 暂停，等待当前 Event 处理" vertex="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontColor=#705324;fontSize=10;spacing=0;">
           <mxGeometry x="448" y="220" width="127" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#64788f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="12" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#64788f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-30" target="llmsys-junction-34">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="88" y="66" as="sourcePoint" />
-            <mxPoint x="255" y="66" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="13" parent="1" value="① run_async(input)" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#64788f;fontSize=11;spacing=0;">
           <mxGeometry x="92" y="48" width="159" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="14" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#64788f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="14" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#64788f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-36" target="llmsys-junction-50">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="255" y="101" as="sourcePoint" />
-            <mxPoint x="422" y="101" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="15" parent="1" value="InvocationContext" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#64788f;fontSize=11;spacing=0;">
           <mxGeometry x="259" y="83" width="159" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="16" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#64788f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="16" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#64788f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-52" target="llmsys-junction-38">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="422" y="136" as="sourcePoint" />
-            <mxPoint x="255" y="136" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="17" parent="1" value="② yield \(\operatorname{Event}(e_t,\Delta S_t)\)" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#64788f;fontSize=11;spacing=0;">
           <mxGeometry x="259" y="118" width="159" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="18" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#64788f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="18" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#64788f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-40" target="llmsys-junction-58">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="255" y="171" as="sourcePoint" />
-            <mxPoint x="589" y="171" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="19" parent="1" value="③ append_event / apply state delta" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#64788f;fontSize=11;spacing=0;">
           <mxGeometry x="259" y="153" width="326" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="20" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#3d835f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="20" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#3d835f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-60" target="llmsys-junction-42">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="589" y="208" as="sourcePoint" />
-            <mxPoint x="255" y="208" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="21" parent="1" value="状态处理完成 · \(S_t\to S_{t+1}\)" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#3d835f;fontSize=11;spacing=0;">
           <mxGeometry x="259" y="190" width="326" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="22" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#64788f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="22" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#64788f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-44" target="llmsys-junction-32">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="255" y="243" as="sourcePoint" />
-            <mxPoint x="88" y="243" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="23" parent="1" value="stream Event" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#64788f;fontSize=11;spacing=0;">
           <mxGeometry x="92" y="225" width="159" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="24" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#3d835f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="24" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#3d835f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-46" target="llmsys-junction-54">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="255" y="278" as="sourcePoint" />
-            <mxPoint x="422" y="278" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="25" parent="1" value="④ resume execution" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#3d835f;fontSize=11;spacing=0;">
           <mxGeometry x="259" y="260" width="159" height="15" as="geometry" />
         </mxCell>
-        <mxCell id="26" parent="1" style="html=1;rounded=0;strokeWidth=1.4;strokeColor=#64788f;endArrow=block;endFill=1;endSize=5;startArrow=none;startFill=1;" edge="1">
+        <mxCell id="26" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#64788f;endArrow=block;endFill=1;endSize=7;startArrow=none;startFill=1;exitX=0.5;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0.5;entryPerimeter=0;" edge="1" source="llmsys-junction-56" target="llmsys-junction-48">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="422" y="313" as="sourcePoint" />
-            <mxPoint x="255" y="313" as="targetPoint" />
-          </mxGeometry>
+            </mxGeometry>
         </mxCell>
+
         <mxCell id="27" parent="1" value="yield next Event" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#64788f;fontSize=11;spacing=0;">
           <mxGeometry x="259" y="295" width="159" height="15" as="geometry" />
         </mxCell>
         <mxCell id="28" parent="1" value="当前事件及状态增量处理完成后，推进下一阶段。" vertex="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontColor=#31465c;fontSize=11;spacing=0;">
           <mxGeometry x="20" y="343" width="640" height="19" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="llmsys-junction-30" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="86" y="64" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-32" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="86" y="241" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-34" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="64" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-36" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="99" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-38" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="134" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-40" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="169" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-42" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="206" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-44" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="241" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-46" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="276" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-48" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="253" y="311" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-50" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="420" y="99" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-52" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="420" y="134" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-54" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="420" y="276" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-56" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="420" y="311" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-58" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="587" y="169" width="4" height="4" as="geometry" /></mxCell><mxCell id="llmsys-junction-60" parent="1" vertex="1" value="" style="ellipse;html=1;opacity=0;aspect=fixed;resizable=0;rotatable=0;"><mxGeometry x="587" y="206" width="4" height="4" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

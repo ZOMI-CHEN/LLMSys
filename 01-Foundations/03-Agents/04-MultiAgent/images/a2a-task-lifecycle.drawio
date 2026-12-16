@@ -25,34 +25,42 @@
         <mxCell id="revision" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#f0edf8;strokeColor=#8071a1;strokeWidth=1.6;fontColor=#20364a;fontSize=17;" value="&lt;b&gt;修订：新任务、新 taskId&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;保留 contextId；用 referenceTaskIds 引用原任务&lt;/span&gt;" vertex="1">
           <mxGeometry height="63" width="450" x="145" y="538" as="geometry" />
         </mxCell>
-        <mxCell id="edge0" edge="1" parent="1" source="send" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="submitted" value="">
+        <mxCell id="edge0" edge="1" parent="1" source="send" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;" target="submitted" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge1" edge="1" parent="1" source="submitted" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="working" value="">
+
+        <mxCell id="edge1" edge="1" parent="1" source="submitted" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;" target="working" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge2" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;dashed=1;exitX=0.18;exitY=1;entryX=0.26;entryY=0;" target="wait" value="缺材料">
+
+        <mxCell id="edge2" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;dashed=1;exitX=0.18;exitY=1;entryX=0.26;entryY=0;endFill=1;" target="wait" value="缺材料">
           <mxGeometry relative="1" x="-0.0376" y="-10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge3" edge="1" parent="1" source="wait" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.86;exitY=0;entryX=0.36;entryY=1;" target="working" value="续接">
+
+        <mxCell id="edge3" edge="1" parent="1" source="wait" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.86;exitY=0;entryX=0.36;entryY=1;endFill=1;" target="working" value="续接">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge4" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;dashed=1;exitX=0.82;exitY=1;entryX=0.74;entryY=0;" target="auth" value="待授权">
+
+        <mxCell id="edge4" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;dashed=1;exitX=0.82;exitY=1;entryX=0.74;entryY=0;endFill=1;" target="auth" value="待授权">
           <mxGeometry relative="1" x="-0.0542" y="10" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="edge5" edge="1" parent="1" source="auth" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.14;exitY=0;entryX=0.64;entryY=1;" target="working" value="续接">
+
+        <mxCell id="edge5" edge="1" parent="1" source="auth" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#547c65;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=14;labelBackgroundColor=#ffffff;exitX=0.14;exitY=0;entryX=0.64;entryY=1;endFill=1;" target="working" value="续接">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge6" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="terminal" value="">
+
+        <mxCell id="edge6" edge="1" parent="1" source="working" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#456077;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitDx=0;exitDy=0;endFill=1;" target="terminal" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge7" edge="1" parent="1" source="terminal" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=2.1;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="revision" value="">
+
+        <mxCell id="edge7" edge="1" parent="1" source="terminal" style="html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#a06b43;strokeWidth=1.6;endArrow=block;endSize=7;fontColor=#20364a;fontSize=17;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endFill=1;" target="revision" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+
       </root>
     </mxGraphModel>
   </diagram>
