@@ -42,3 +42,32 @@ for(const [gain,lost,fixed,missing,hours,pass] of [
   const delta=(fixed-lost)/10, regression=lost/10
   assert.equal(gain>=2 && delta>=-.5 && regression<=.5 && missing===0 && hours<=130,pass)
 }
+
+import {experiment} from './release.mjs'
+const audit=experiment()
+const [dropped,online,newOnly,mixed]=audit.results
+assert.deepEqual(experiment(),audit)
+assert.deepEqual(audit.results.map(r=>r.pass),[8,12,16,20])
+for(const r of audit.results){
+  assert.equal(r.rows.length,20)
+  assert.equal(new Set(r.rows.map(x=>x.id)).size,20)
+  assert.ok(r.rows.every(x=>x.retries===0 && !['A','B'].includes(x.device)))
+  assert.ok(r.rows.filter(x=>x.retired || !x.version).every(x=>x.pass && !x.calls))
+}
+assert.deepEqual(dropped.model,online.model)
+assert.equal(online.rows[1].rule,'毫秒')
+assert.equal(online.rows[1].action,'秒')
+assert.deepEqual(newOnly.rows[0].args,[1700000000000,1700003600000])
+assert.deepEqual(newOnly.rows[0].returned,[])
+assert.deepEqual(mixed.rows[0].returned,['B','C'])
+assert.deepEqual(mixed.rows[2].returned,['C','D'])
+assert.equal(newOnly.slices.旧版.lost,4)
+assert.equal(mixed.slices.旧版.lost,0)
+assert.ok(newOnly.decision.startsWith('拦截'))
+assert.equal(mixed.decision,'允许灰度')
+for(const r of [newOnly,mixed]){
+  assert.equal(r.slices.新版.delta,100)
+  assert.equal(r.training.supervised,24)
+  assert.equal(r.training.forward,96)
+}
+assert.equal(mixed.training.old,6)

@@ -416,13 +416,13 @@ arXiv
 
 定义单步动作概率比：
 
-\\[ \rho_t(\theta)= \frac{\pi\_\theta(a_t|s_t)} {\mu(a_t|s_t)} \\]
+\\[ \rho_t^{\rm IS}(\theta)= \frac{\pi\_\theta(a_t|s_t)} {\mu(a_t|s_t)} \\]
 
 对于相同初始状态分布和环境转移的完整轨迹：
 
-\\[ \rho(\tau)= \prod_t\rho_t(\theta) \\]
+\\[ \rho^{\rm IS}(\tau)= \prod_t\rho_t^{\rm IS}(\theta) \\]
 
-\\[ \log\rho(\tau)= \sum_t\log\rho_t(\theta) \\]
+\\[ \log\rho^{\rm IS}(\tau)= \sum_t\log\rho_t^{\rm IS}(\theta) \\]
 
 需要明确单步动作概率比并不自动等价于完整的状态访问分布修正。
 
@@ -500,19 +500,19 @@ PPO 是本节的综合案例，而不是现代大模型 RL 算法的起点与终
 
 首先介绍未裁剪的策略代理目标：
 
-\\[ L^{\rm CPI}(\theta)= \mathbb E_t[ \rho_t(\theta)\hat A_t] \\]
+\\[ L^{\rm CPI}(\theta)= \mathbb E_t[ \rho_t^{\rm PPO}(\theta)\hat A_t] \\]
 
 对于标准 PPO：
 
-\\[ \rho_t(\theta)= \frac{\pi\_\theta(a_t|s_t)} {\pi\_{\rm old}(a_t|s_t)} \\]
+\\[ \rho_t^{\rm PPO}(\theta)= \frac{\pi\_\theta(a_t|s_t)} {\pi\_{\rm old}(a_t|s_t)} \\]
 
 然后介绍 PPO-Penalty：
 
-\\[ L^{\rm KL}(\theta)= \mathbb E_t[ \rho_t(\theta)\hat A_t -\beta D\_{\rm KL} (\pi\_{\rm old}\\|\pi\_\theta)] \\]
+\\[ L^{\rm KL}(\theta)= \mathbb E_t[ \rho_t^{\rm PPO}(\theta)\hat A_t -\beta D\_{\rm KL} (\pi\_{\rm old}\\|\pi\_\theta)] \\]
 
 以及经典 PPO-Clip：
 
-\\[ \boxed{ L^{\rm CLIP}(\theta)= \mathbb E_t \left[ \min\left( \rho_t\hat A_t, \operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon) \hat A_t \right) \right] } \\]
+\\[ \boxed{ L^{\rm CLIP}(\theta)= \mathbb E_t \left[ \min\left( \rho_t^{\rm PPO}\hat A_t, \operatorname{clip}(\rho_t^{\rm PPO},1-\epsilon,1+\epsilon) \hat A_t \right) \right] } \\]
 
 这部分可以保留原稿中的 PPO 公式，但必须重新解释其数学来源。
 
@@ -719,6 +719,14 @@ Actor Loss
 - 总参数量与激活参数量的区别。
 
 多模态与 Diffusion 则作为统一数学框架的扩展案例，不在本节强行建立新的模型参数规范。
+
+## 五步轨迹的验收口径
+
+第三步在前缀 `2+` 上重算已选动作 `3`。温度 1、未过滤、同步采样时，行为概率与本轮冻结旧概率均为 0.20。若首批起始比值偏离 1，依次检查动作位置、概率定义和权重版本。
+
+- 同样在等号停下，限长交卷得零分时残差为 −0.55，外部切段时自举得到 0.143，接回末步后优势为 0.42515。
+- 预设第三步当前概率 0.25，五步损失为 −0.5095354。独立运行 12 步更新得到 0.2484，刷新采样权重后，第三步在新批次中的起始比值为 1。
+- 固定 512 条回答，每多遍历一次就多处理 2,621,440 个训练位置。默认单遍 Actor 与 Decode 算量比为 3.75，比较独立计时的有效速率后才能判断耗时顺序。
 
 ## 配图与复算入口
 

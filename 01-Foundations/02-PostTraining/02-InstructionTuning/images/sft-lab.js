@@ -115,9 +115,10 @@ function renderLoad() {
     `LM Head · 词表 ${model.vocab.toLocaleString()}<br>${head === "selected" ? "先选择监督行" : "所有位置投影"}`
   ].map(label => `<span>${label}</span>`).join("");
   metrics([
-    ["输入 token", billions(tokens)], ["监督 token", billions(tokens * rho)],
+    ["骨干处理位置", billions(tokens)], ["有效标签", billions(tokens * rho)],
+    ["LM Head 投影行", billions(logitPositions * count)],
     ["算子小计", eflops(work * count)],
-    ["6PD · 名义基线", eflops(6 * model.budget * tokens)],
+    ["6PD · 矩阵算量基线", eflops(6 * model.budget * tokens)],
     ["整数预算 · BF16 全骨干", gb(2 * model.backboneBudget)],
     ["骨干 BF16 权重", gb(2 * model.total)], ["N-gram BF16 表", gb(2 * model.table)],
     ["骨干名义激活参数", billions(model.active)],
@@ -192,7 +193,7 @@ if (sampling) {
     value:6*models[key].budget*p.samples*p.epoch*p.length/1e18
   })));
   const peak = Math.max(...rows.map(r=>r.value));
-  baseline.innerHTML = "<strong>三种场景的 6PD 基线（EFLOPs）</strong>" +
+  baseline.innerHTML = "<strong>三种场景的 6PD 矩阵算量基线（EFLOPs）</strong>" +
     "<p>固定 10 万条、两轮。蓝色为 50B Dense，绿色为 500B-A40 MoE。</p>" +
     rows.map(({label,key,value})=>`<div class="bar"><span>${label}</span><i style="width:${100*value/peak}%;background:${palette[key==="dense"?0:1]}"></i><b>${value.toFixed(2)}</b></div>`).join("");
   $("reproduce").hidden = false;

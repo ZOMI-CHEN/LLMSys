@@ -3,16 +3,25 @@
 <style>
 body{margin:0;font:14px system-ui}canvas{width:100%;height:265px}
 table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}td,th{padding:9px 3px;border-bottom:1px solid #dae6e4}th:first-child{text-align:left}p{color:#395960}
-@media(max-width:530px){thead{display:none}tr{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px}td,th{text-align:left}td:before{display:block;color:#577;content:attr(data-label)}}
+@media(max-width:630px){thead{display:none}tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}td,th{text-align:left}td:before{display:block;color:#577;content:attr(data-label)}}
+@media(min-width:320px) and (max-width:630px){tr{grid-template-columns:repeat(3,minmax(0,1fr))}th:first-child{grid-column:1/-1;padding-block:5px;background:#f5f8f7}td{padding-block:5px}}
 </style>
 <main><h3>同一批订单，五种监督方式</h3>
 <canvas aria-label="累计训练总成本与任务成功率，调节下方滑条读取各组数值"></canvas>
 <div id="controls"><label>表格比较口径<select><option value="cost">等总成本上限</option><option value="steps">等学生更新次数</option></select></label>
 <label>预算<span class="reading" id="value"></span><input id="budget" type="range" min="30" max="1500" step="10" value="1000"></label>
-<label>单独注入故障<select id="which"><option>类型错误</option><option>字段改名</option><option>可重试超时</option></select></label></div>
-<table><thead><tr><th>训练组</th><th>任务成功</th><th>首次成功</th><th>失败恢复</th><th>调用/成功</th><th>答复正确</th></tr></thead><tbody></tbody></table>
+</div>
+<h4>自然运行 · 每组自行发起调用</h4>
+<table><thead><tr><th>训练组</th><th>任务成功</th><th>首次成功</th><th>条件恢复</th><th>调用/请求</th><th>调用/成功</th><th>成本/成功</th><th>答复正确</th></tr></thead><tbody id="natural"></tbody></table>
+<small>每个请求固定 1 单位，每次调用另计 2 单位。计入失败请求。答复正确率以工具成功为条件。</small>
+<h4>配对恢复 · 共享失败前缀与工具快照</h4>
+<div id="inputs"><label>首个故障<select id="which"><option>类型错误</option><option>字段改名</option><option>可重试超时</option></select></label>
+<label>测试条件<select id="variant"><option>训练中的单项模板</option><option>留出的双故障组合</option></select></label>
+<label>允许追加调用<span id="limitValue" class="reading"></span><input id="limit" type="range" min="1" max="3" value="2"></label></div>
 <p id="fault"></p>
+<table><thead><tr><th>训练组</th><th>下一步修正</th><th>限次恢复</th><th>重复报错</th></tr></thead><tbody id="paired"></tbody></table>
+<small>配对实验只看工具恢复。下一步没有修正当前故障时，环境再次返回相同错误码。</small>
 <details><summary style="cursor:pointer;padding:12px 0">查看各组成本构成（教学单位）</summary>
 <table><thead><tr><th>训练组</th><th>学生更新</th><th>教师</th><th>学生采样</th><th>工具</th><th>总计</th></tr></thead><tbody id="ledger"></tbody></table>
-<p>教师列含离线生成或在线打分，D 组显示 12 次实验的平均值。按完整更新结算，实际开销可能略低于预算上限。</p></details><small>曲线始终按成本绘制。表格按预算取最后一次可负担的更新。答复正确率以工具成功为条件。故障注入只改变下方分项读数。</small></main>
+<p>教师列含离线生成或在线打分，D 组显示 12 次实验的平均值。按完整更新结算，实际开销可能略低于预算上限。</p></details><small>曲线始终按成本绘制。表格按预算取最后一次可负担的更新。配对设置不改变自然运行曲线。</small></main>
 <script type="module" src="recovery.mjs"></script></html>

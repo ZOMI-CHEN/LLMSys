@@ -12,6 +12,22 @@ exec(verifier)
 assert verify(lambda rows: len(set().union(*rows))) == 1
 assert verify(lambda rows: sum(map(len, rows))) == 0
 assert verify(lambda rows: len(rows[0])) == 0
+def bitmap(rows):
+    bits = 0
+    for row in rows:
+        for expert in row:
+            bits |= 1 << expert
+    return bin(bits).count("1")
+
+candidates = [lambda rows: len(set().union(*rows)), bitmap,
+              lambda rows: len(rows[0]), lambda rows: sum(map(len, rows))]
+assert [verify(fn) for fn in candidates] == [1, 1, 0, 0]
+overlap = [list(range(16)), list(range(8, 24))]
+shortcut = lambda rows: 16 if rows[0] == rows[1] else 32
+assert verify(shortcut) == 1 and shortcut(overlap) == 32
+assert candidates[0](overlap) == bitmap(overlap) == 24
+assert 64 * 8 // 2 == 256 and 64 * 28 == 1792
+assert (2048 + 512) / 512 == 5
 ids = [0, 1, 0, 1, 1, 0]
 mask = [0, 0, 1, 1, 1, 0]
 rows = [[0., float(i)] for i in range(6)]
@@ -24,6 +40,13 @@ def loss(h):
 assert isclose(loss(5), 0.31326168751822286)
 eps = 1e-5
 assert isclose((loss(5+eps)-loss(5-eps))/(2*eps), -0.2/(1+exp(1)))
+h = (-12 - (-16)) - (-15 - (-14))
+assert h == 5
+def vote_loss(h):
+    return .8 * loss(h) + .2 * loss(-h)
+grad = (vote_loss(h+eps)-vote_loss(h-eps))/(2*eps)
+assert isclose(grad, .2*(1/(1+exp(-1))-.8))
+print(f"Hard and vote gradients: {-0.2/(1+exp(1)):.4f}, {grad:.4f}")
 q = [.1+.9*.97**n-.8*.67**n for n in range(1,65)]
 assert q.index(max(q))+1 == 7
 assert isclose(.95*.1*.8*.95, .0722)

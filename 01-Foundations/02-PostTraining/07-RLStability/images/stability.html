@@ -29,7 +29,7 @@ const [title,desc,params]={
  ['变化进度',range(101),100,'%'],['重试预算 K',[1,2,4,8,16,32],3,' 次'],['难题趋势',['正确路径逐渐消失','保留正确路径'],0]]],
  length:['长短回答，谁占了更多权重？','固定短回答为 128 个位置。各条回答的优势绝对值相同，只比较归一化系数。',[
  ['长回答长度',[128,256,512,1024,2048,4096],2,''],['长回答数量',[1,2,4,8,16],0,' 条']]],
- groups:['有效 Rollout 组比例仿真','二值奖励，组内独立，单次回答正确率固定。每条生成 4,096 个 Token。',[
+ groups:['固定轨迹预算下的组内奖差','二值奖励，组内独立，单次回答正确率固定。每条生成 4,096 个 Token。',[
  ['单次回答正确率',range(101),33,'%'],['每组 Rollout 数量 G',[4,8,16,32],1,'']]],
  ratio:['长轨迹概率比','固定一条路径，比较同向、逐步交替和反向偏差。1K = 1,024 个生成 Token。',[
  ['生成长度',lengths,2,'K'],['每步偏差绝对值',range(21).map(i=>(i/1e5).toFixed(5)),10,'']]],
@@ -102,10 +102,15 @@ function render(){
  results('1 条短回答 + '+n+' 条长回答 → '+num(128+n*l)+' 个位置',[['按回答',pct(n/(n+1))],['按 Token',pct(share(l))],['短 / 长单位置系数比',l/128+' 倍']],'单位置系数比按回答平均计算。按 Token 平均时该比值始终为 1。曲线只表示损失系数。')
  }else if(mode==='groups'){
  const [a,g]=v,p=a/100,q=valid(p,g),yes=p**g,no=(1-p)**g
- chart(range(101),a,[['有区分度',range(101).map(i=>valid(i/100,g))],['全对',range(101).map(i=>(i/100)**g)],['全错',range(101).map(i=>(1-i/100)**g)]],pct,n=>n+'%',1,'横轴为单次正确率，纵轴为组占比')
+ chart(range(101),a,[['有奖差',range(101).map(i=>valid(i/100,g))],['全对',range(101).map(i=>(i/100)**g)],['全错',range(101).map(i=>(1-i/100)**g)]],pct,n=>n+'%',1,'横轴为单次正确率，纵轴为组占比')
  $('#bar').style.background='linear-gradient(to right,#098d80 '+q*100+'%,#486ab4 '+q*100+'% '+(1-no)*100+'%,#db654d '+(1-no)*100+'%)'
- results('1,024 个问题 × '+g+' 条 → 期望 '+(1024*q).toFixed(2)+' 个有区分度的组',[['有区分度的组',pct(q)],['全对组',pct(yes)],['全错组',pct(no)]],
- '获得 1,024 个有区分度的组，期望生成轨迹数为 '+(q?num(1024*g/q):'∞')+'。固定采样 1,024 组时，预计有 '+num(1024*g*4096*q)+' 个 Token 落在有区分度的组内。')
+ const budget=16384, groups=budget/g
+ const percent=x=>(100*x).toFixed(2)+'%'
+ results(num(groups)+' 道题 × '+g+' 条 = '+num(budget)+' 条轨迹',[
+  ['单题出现奖差',percent(q)],['全对组',percent(yes)],['全错组',percent(no)],
+  ['期望有奖差的组数',(groups*q).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})]],
+  '预计有 '+num(budget*4096*q)+' 个生成 Token 落在有奖差的组内。'+
+  (q?'若改为收满 1,024 个有奖差的组，平均要采样 '+num(1024*g/q)+' 条轨迹。':'当前成功率下，补采也无法产生奖差。'))
  }else if(mode==='ratio'){
  const [l,d]=v,s=l*1024*d,r=Math.exp(s),hi=lengths.map(k=>Math.exp(k*1024*d))
  chart(lengths,lengths.indexOf(l),[['同向',hi],['交替',hi.map(()=>1)],['反向',hi.map(x=>1/x)]],x=>+x.toPrecision(3),x=>x+'K',Math.max(2,Math.ceil(hi[5])),'横轴为长度档位，纵轴为序列概率比（倍）')

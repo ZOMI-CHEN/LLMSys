@@ -1,5 +1,5 @@
 // Run node recovery.mjs. The page executes the same experiment in-browser.
-// Environment v1. Integer order IDs are disjoint. A typed error code, not the
+// Environment v1, with a separate paired evaluation. Integer order IDs are disjoint. A typed error code, not the
 // wording of the diagnostic, is the observation available to the policy.
 const range = n => Array.from({length:n},(_,i)=>i)
 const groups = ['A 最终回答','B 成功轨迹','C 离线纠错','D 在线软目标','E 固定软目标']
@@ -20,7 +20,7 @@ function call(id,action,retry=-1){
   const params={[key]:action===1?id:String(id)}
   const error=key!=='order_id'?1:typeof params[key]!=='string'?0:id%5===0?2:-1
   if(error>=0 && retry!==error) return {error}
-  return {status:['运输中','已到站','已签收'][id%3]}
+  return {status:['运输中','已签收','已到站'][id%3]}
 }
 const initial=()=>[[0,.2,-.2],[0,0,0],[0,0,0],[0,0,0],[0,0]]
 const cases=test.map(id=>[0,1,2].map(a=>call(id,a).error))
@@ -34,14 +34,36 @@ function evaluate(z){
   })
   const success=(hit+recovered)*reply
   return [100*success/test.length,100*hit/test.length,100*recovered/(test.length-hit),
-    (2*test.length-hit)/success,100*reply,...names.map((_,i)=>100*rest[i][i])]
+    (2*test.length-hit)/success,100*reply,...names.map((_,i)=>100*rest[i][i]),
+    (2*test.length-hit)/test.length,(test.length+2*(2*test.length-hit))/success]
+}
+// A paired snapshot is a fixed queue of validation failures. The next
+// validation runs only after its predecessor has been fixed. Enumerate
+// actions exactly; do not multiply probabilities averaged across seeds.
+function paired(z,first,variant,limit){
+  const queue=variant?[first,(first+1)%3]:[first]
+  function solve(index,left){
+    if(index===queue.length)return 1
+    if(!left)return 0
+    const error=queue[index],p=soft(z[error+1])[error]
+    return p*solve(index+1,left-1)+(1-p)*solve(index,left-1)
+  }
+  const fix=soft(z[first+1])[first]
+  return [100*fix,100*solve(0,limit),100*(1-fix)]
+}
+function pairedMean(g,cap,steps,error,variant,limit){
+  const samples=data[g].map(rows=>{
+    const row=rows.findLast(r=>(steps?r.units[0]:r.cost)<=cap)
+    return paired(row.policy,error,variant,limit)
+  })
+  return [0,1,2].map(i=>samples.reduce((s,p)=>s+p[i],0)/samples.length)
 }
 function run(g,seed){
   const z=initial(),rng=random(seed),softLabel=g>=3
   const ledger=[0,0,0,0] // updates, teacher, rollout, tool
   const rows=[]
   function record(){
-    rows.push({cost:ledger.reduce((a,b)=>a+b),units:ledger.slice(),metrics:evaluate(z)})
+    rows.push({cost:ledger.reduce((a,b)=>a+b),units:ledger.slice(),metrics:evaluate(z),policy:z.map(row=>row.slice())})
   }
   record()
   for(let i=0;ledger[0]<360 || ledger.reduce((a,b)=>a+b)<1500;i++){
@@ -90,6 +112,12 @@ function breakdown(g,cap,steps){
 }
 if(typeof document==='undefined'){
   const {default:assert}=await import('node:assert/strict')
+  for(let i=0;i<3;i++){
+    assert.equal(paired(initial(),i,true,1)[1],0)
+    assert.ok(Math.abs(paired(initial(),i,true,2)[1]-100/9)<1e-9)
+    assert.ok(Math.abs(paired(initial(),i,false,2)[1]-500/9)<1e-9)
+  }
+  assert.equal(call(17,1,0).status,'已到站')
   for(const [a,id,err] of [[1,17,0],[2,17,1],[0,20,2]]){
     assert.equal(call(id,a).error,err)
     assert.ok(call(id,a,err).status)
@@ -102,6 +130,7 @@ if(typeof document==='undefined'){
     assert.ok(breakdown(g,1000,false).reduce((a,b)=>a+b)<=1000)
   }
   for(const g of groups.keys()){
+    console.log('paired',groups[g],pairedMean(g,1000,false,0,true,2))
     for(const [n,s] of [[360,true],[1000,false]])console.log(groups[g],n,average(g,n,s).map(x=>x.toFixed(2)).join(' '))
   }
 }else{
@@ -111,12 +140,19 @@ if(typeof document==='undefined'){
     const limit=+$('#budget').value,steps=$('select').value==='steps'
     $('#value').textContent=limit+(steps?' 次更新':' 单位')
     const stats=groups.map((_,g)=>average(g,limit,steps))
-    $('tbody').innerHTML=stats.map((row,g)=>'<tr><th style="color:'+colors[g]+'">'+groups[g]+'</th>'+[0,1,2,3,4].map(i=>'<td data-label="'+['任务成功','首次成功','失败恢复','调用/成功','答复正确'][i]+'">'+row[i].toFixed(i===3?2:1)+(i===3?'':'%')+'</td>').join('')+'</tr>').join('')
+    function table(id,rows,labels,digits){
+      $(id).innerHTML=rows.map((row,g)=>'<tr><th style="color:'+colors[g]+'">'+groups[g]+'</th>'+row.map((v,i)=>'<td data-label="'+labels[i]+'">'+v.toFixed(digits[i])+(digits[i]===1?'%':'')+'</td>').join('')+'</tr>').join('')
+    }
+    table('#natural',stats.map(row=>[0,1,2,8,3,9,4].map(i=>row[i])),
+      ['任务成功','首次成功','条件恢复','调用/请求','调用/成功','成本/成功','答复正确'],[1,1,1,2,2,2,1])
+    const error=$('#which').selectedIndex,variant=$('#variant').selectedIndex===1,tries=+$('#limit').value
+    $('#limitValue').textContent=tries+' 次'
+    $('#fault').textContent='相同失败前缀 · '+names[error]+(variant?' → '+names[(error+1)%3]:'')+'。修正后'+(variant?'还需处理第二个故障。':'工具即返回成功。')
+    table('#paired',groups.map((_,g)=>pairedMean(g,limit,steps,error,variant,tries)),['下一步修正','限次恢复','重复报错'],[1,1,1])
     $('#ledger').innerHTML=groups.map((name,g)=>{
       const units=breakdown(g,limit,steps)
       return '<tr><th>'+name[0]+'</th>'+[...units,units.reduce((a,b)=>a+b)].map((x,i)=>'<td data-label="'+['学生更新','教师','学生采样','工具','总计'][i]+'">'+Number(x.toFixed(1))+'</td>').join('')+'</tr>'
     }).join('')
-    $('#fault').textContent='强制注入'+names[$('#which').selectedIndex]+'后的工具恢复率　'+stats.map((row,g)=>'ABCDE'[g]+' '+row[5+($('#which').selectedIndex)].toFixed(1)+'%').join(' · ')
     const w=canvas.clientWidth,r=devicePixelRatio
     canvas.width=w*r;canvas.height=265*r
     const ctx=canvas.getContext('2d');ctx.scale(r,r)
@@ -140,7 +176,7 @@ if(typeof document==='undefined'){
     const steps=$('select').value==='steps'
     $('#budget').max=steps?360:1500;$('#budget').value=steps?360:1000;render()
   }
-  $('#budget').oninput=$('#which').onchange=render
+  $('#budget').oninput=$('#which').onchange=$('#variant').onchange=$('#limit').oninput=render
   new ResizeObserver(render).observe(canvas)
   new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=document.body.offsetHeight+4+'px'}).observe(document.body)
   render()

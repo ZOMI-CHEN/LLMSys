@@ -58,31 +58,64 @@ assert (200 * 2 + 800 * 1) / 1000 == 1.2
 assert 20 * 2.5 == 80 * .625 == 50
 assert 20 * 4 + 80 == 160
 
-# Use a small ID sequence with two assistant headers and two EOTs.
-def check_labels(ids, spans, online_prefixes):
-    assert len(spans) == len(online_prefixes) == 2
-    (a, b), (c, d) = spans
-    assert 0 < a < b < c < d <= len(ids)
+policies = {
+    "final": {"answer"},
+    "assistant": {"call", "error", "repair", "answer"},
+    "select": {"call", "repair", "answer"},
+}
+
+def check_labels(ids, spans, prefixes, policy):
+    assert len(spans) == len(prefixes)
+    keep = policies[policy]
     labels = [-100] * len(ids)
-    for (start, end), prefix in zip(spans, online_prefixes):
+    previous_end = 0
+    for (kind, start, end), prefix in zip(spans, prefixes):
+        assert kind in policies["assistant"]
+        assert previous_end < start < end <= len(ids)
         assert ids[:start] == prefix
-        labels[start:end] = ids[start:end]
-    assert all(x == -100 for x in labels[b:c])
-    return labels
+        if kind in keep:
+            labels[start:end] = ids[start:end]
+        previous_end = end
+    rows = [t - 1 for t in range(1, len(ids)) if labels[t] != -100]
+    return labels, len(rows), rows
 
-
-ids = [1, 2, 3, 41, 9, 52, 3, 63, 9]
-spans = [(3, 5), (7, 9)]
-labels = check_labels(ids, spans, [ids[:3], ids[:7]])
+first = [1, 2, 3]
+success = (
+    [1, 2, 3, 41, 9, 52, 3, 63, 9],
+    [("call", 3, 5), ("answer", 7, 9)],
+    [first, first + [41, 9, 52, 3]],
+)
+labels, count, rows = check_labels(*success, "select")
 assert labels == [-100, -100, -100, 41, 9, -100, -100, 63, 9]
+assert (count, rows) == (4, [2, 3, 6, 7])
+
+repair = first + [40, 9, 51, 3]
+recovery = (
+    [1, 2, 3, 40, 9, 51, 3, 41, 9, 52, 3, 63, 9],
+    [("error", 3, 5), ("repair", 7, 9), ("answer", 11, 13)],
+    [first, repair, repair + [41, 9, 52, 3]],
+)
+for policy in policies:
+    for name, record in [("首次成功", success), ("报错恢复", recovery)]:
+        labels, count, rows = check_labels(*record, policy)
+        print(policy, name, count, rows)
+
+labels, _, _ = check_labels(*recovery, "select")
+assert labels == [-100, -100, -100, -100, -100, -100, -100,
+                  41, 9, -100, -100, 63, 9]
+assert recovery[0][:7] == repair
+assert not any(y != -100 for y in labels[1:7])
+
 try:
-    check_labels(ids, spans, [ids[:3], ids[:6]])
+    check_labels(success[0], success[1], [first, success[0][:6]], "final")
 except AssertionError:
     pass
 else:
     raise AssertionError("Missing assistant header accepted")
 
 # A gathered LM Head must use predecessor rows, even with masked headers.
+ids = success[0]
+labels = check_labels(*success, "assistant")[0]
 vocab = 64
 def score(row):
     return [((row + 1) * (j + 2) % 17) / 8 for j in range(vocab)]
@@ -103,18 +136,41 @@ for name, positions in {
     print(name, rows, "mean NLL", round(actual / len(rows), 6))
 print("observation gradient, weighting, prefixes and selected rows passed")
 
-# Preserve failed calls in history, including when a window ends at the repair header.
-ids = [1, 2, 3, 40, 9, 51, 3, 41, 9, 52, 3, 63, 9]
-repair = [1, 2, 3, 40, 9, 51, 3]
-answer = repair + [41, 9, 52, 3]
-labels = check_labels(ids, [(7, 9), (11, 13)], [repair, answer])
-assert labels == [-100, -100, -100, -100, -100, -100, -100,
-                  41, 9, -100, -100, 63, 9]
+# Full and gathered projections must agree on exactly the selected targets.
+batch = (success, recovery)
+assert sum(len(record[0]) for record in batch) == 22
+expected_rows = {
+    "final": ([6, 7], [10, 11]),
+    "assistant": ([2, 3, 6, 7], [2, 3, 6, 7, 10, 11]),
+    "select": ([2, 3, 6, 7], [6, 7, 10, 11]),
+}
+for policy, expected in expected_rows.items():
+    for record, wanted in zip(batch, expected):
+        labels, n, rows = check_labels(*record, policy)
+        assert rows == wanted and n == len(wanted)
+        full = [log_softmax(score(r)) for r in range(len(labels))]
+        masked = sum(-full[t-1][y] for t, y in enumerate(labels) if y != -100)
+        gathered = sum(-log_softmax(score(r))[labels[r+1]] for r in rows)
+        assert isclose(masked, gathered)
 
-def prediction_rows(labels):
-    return [t - 1 for t in range(1, len(labels)) if labels[t] != -100]
+# Synthetic token NLLs test aggregation only, not checkpoint performance.
+def fixed_eval(records, losses):
+    assert len(records) == len(losses)
+    segments = {kind: [] for kind in ("call", "repair", "answer")}
+    for (ids, spans, _), nll in zip(records, losses):
+        assert len(ids) == len(nll)
+        for kind, start, end in spans:
+            if kind in segments:
+                segments[kind].extend(nll[start:end])
+    segments["all"] = sum(segments.values(), [])
+    return {k: (len(v), sum(v) / len(v) if v else None)
+            for k, v in segments.items()}
 
-assert prediction_rows(labels) == [6, 7, 10, 11]
-short_ids, short_labels = ids[:7], labels[:7]
-assert short_ids == repair and not prediction_rows(short_labels)
-print("recovery and empty target truncation passed")
+
+fixture = [[0, 0, 0, 1, 1, 0, 0, 3, 3],
+           [0, 0, 0, 99, 99, 0, 0, 2, 2, 0, 0, 3, 3]]
+assert fixed_eval(batch, fixture) == {
+    "call": (2, 1), "repair": (2, 2), "answer": (4, 3), "all": (8, 2.25)
+}
+assert fixed_eval(batch[:1], fixture[:1])["repair"] == (0, None)
+print("paired masks, projection equivalence and fixed evaluation denominators passed")

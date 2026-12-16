@@ -1,6 +1,15 @@
-"""python3 replay.py [--csv positions.csv]   No dependencies. Response-only budget."""
+"""Replay one synthetic four-response group using the chapter's fixed loss settings.
+
+python3 replay.py --export batch.json --csv first.csv
+python3 replay.py --input batch.json --csv second.csv
+cmp first.csv second.csv
+
+IDs are illustrative. Probabilities are aligned to output targets. The joint mask
+also includes one prompt and one pad. No model weights, KL or route replay needed.
+"""
 import argparse
 import csv
+import json
 from math import exp, log, fsum, isclose, sqrt
 from statistics import mean, pstdev
 
@@ -16,14 +25,35 @@ def advantages(r):
             [d/sd if sd else 0. for d in center], center)
 
 
-def sample(i, t, length):
-    # One masked prompt and one masked padding position per response.
-    if not 1 <= t <= length:
-        return 0, 0., 0., 0.
-    old = -2. - .01*((t+i) % 7)
-    new = old + log((1.30, .90, .70, 1.10)[(t-1+i) % 4])
-    behavior = old - log((1.25, .8)[t % 2])
-    return 1, old, new, behavior
+def synthetic_group():
+    group = []
+    for i, length in enumerate(LENGTHS):
+        old = [-2. - .01*((t+i) % 7) for t in range(1, length+1)]
+        if i == 0:
+            old[0] = log(.10)
+        current = [v + log((1.30, .90, .70, 1.10)[(j+i) % 4])
+                   for j, v in enumerate(old)]
+        behavior = [v - log((1.25, .8)[j % 2]) for j, v in enumerate(old)]
+        group.append(dict(
+            prompt_id="proof", group_id="proof-01", response_id="ABCD"[i],
+            input_ids=[1], output_ids=[10+i]* (length-1) + [2],
+            action_mask=[0]+[1]*length+[0], reward=REWARDS[i], end_reason="eos",
+            policy_version=7, old_version=8, update_step=9,
+            sampling=dict(temperature=1., top_p=1., top_k=0, logprobs="post"),
+            behavior_logprobs=behavior, old_logprobs=old, current_logprobs=current))
+    return group
+
+
+def aligned_rows(record):
+    n = len(record['output_ids'])
+    fields = [record[k+'_logprobs'] for k in ('old','current','behavior')]
+    if n == 0 or any(len(v) != n for v in fields):
+        raise ValueError('Expected one probability per output target')
+    if record['action_mask'] != [0]*len(record['input_ids']) + [1]*n + [0]:
+        raise ValueError('Expected masked prompt, valid actions and one pad')
+    zero = (0, 0., 0., 0.)
+    return ([zero]*len(record['input_ids']) +
+            [(1, *values) for values in zip(*fields)] + [zero])
 
 
 def hard(r, a, upper=1.2):
@@ -40,15 +70,21 @@ def soft(r, a):
     return r*4*p*(1-p)
 
 
-def replay(writer=None):
+def replay(writer=None, records=None):
     """Signed log-probability gradient coefficients, not parameter gradients."""
-    loo, grpo, centered = advantages(REWARDS)
-    total = sum(LENGTHS)
-    group = len(LENGTHS)
+    records = synthetic_group() if records is None else records
+    if (len(records) != 4 or len({r['response_id'] for r in records}) != 4
+            or len({(r['prompt_id'], r['group_id'], tuple(r['input_ids']))
+                    for r in records}) != 1):
+        raise ValueError('Expected four distinct responses to one prompt in one group')
+    loo, grpo, centered = advantages([r['reward'] for r in records])
+    total = sum(sum(r['action_mask']) for r in records)
+    group = len(records)
     if writer:
         writer.writerow(['response','t','reward','mask','old','new','behavior','correction',*NAMES])
-    for i, length in enumerate(LENGTHS):
-        rows = [sample(i, t, length) for t in range(length+2)]
+    for i, record in enumerate(records):
+        length = len(record['output_ids'])
+        rows = aligned_rows(record)
         n = sum(row[0] for row in rows)
         seq = exp(fsum(m*(new-old) for m, old, new, _ in rows)/n)
         a = grpo[i]
@@ -64,13 +100,24 @@ def replay(writer=None):
             w = [m*v for v in w]
             weights.append(w)
             if writer:
-                writer.writerow(['ABCD'[i],t,REWARDS[i],m,old,new,behavior,
+                writer.writerow([record['response_id'],t,record['reward'],m,old,new,behavior,
                                  m*exp(old-behavior),*w])
         assert n == length and not any(weights[0]+weights[-1])
         yield seq, list(map(fsum,zip(*weights)))
 
 
 def checks():
+    a0 = synthetic_group()[0]
+    for name, prob in [('behavior', .08), ('old', .10), ('current', .13)]:
+        assert isclose(exp(a0[name+'_logprobs'][0]), prob)
+    assert isclose(soft(1.30, 1), .9250510913633898)
+    d = list(replay())[-1][1]
+    assert isclose(d[3], d[1]*4*4096/7680)
+    for g, expected in [(8, 7.12), (32, 3.02)]:
+        q = 1-.1**g-.9**g
+        assert round(100*q/g, 2) == expected
+        print('G, mixed groups, kept responses, discarded tokens:',
+              g, round(320*q/g, 2), round(320*q, 2), round(320*(1-q)*512))
     assert advantages([1]*4)[1] == [0]*4
     assert isclose(advantages(REWARDS)[1][0], .5/sqrt(.17))
     assert isclose(advantages(REWARDS)[0][0], 2/3)
@@ -101,14 +148,25 @@ def checks():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--csv')
+    parser.add_argument('--export', help='write the input group as JSON')
+    parser.add_argument('--input', help='read a four-response group from JSON')
     args = parser.parse_args()
+    if args.input:
+        with open(args.input) as f:
+            records = json.load(f)
+    else:
+        records = synthetic_group()
+    if args.export:
+        with open(args.export, 'w') as f:
+            json.dump(records, f, allow_nan=False)
     checks()
     if args.csv:
         with open(args.csv,'w',newline='') as f:
-            results = list(replay(csv.writer(f)))
+            results = list(replay(csv.writer(f), records))
     else:
-        results = list(replay())
+        results = list(replay(records=records))
     print('s', *NAMES)
     for seq, row in results:
-        assert isclose(seq,(1.3*.9*.7*1.1)**.25)
+        if not args.input:
+            assert isclose(seq,(1.3*.9*.7*1.1)**.25)
         print(*(round(v,6) for v in [seq,*row]))

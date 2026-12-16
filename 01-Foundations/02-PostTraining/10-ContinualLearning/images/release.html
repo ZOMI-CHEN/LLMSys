@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接口更新发布对照</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px/1.6 system-ui,sans-serif}
+main{padding:clamp(10px,3vw,24px);max-width:900px;margin:auto}
+table{border-collapse:collapse;width:100%;font-size:clamp(12px,2.5vw,15px);font-variant-numeric:tabular-nums}
+td,th{text-align:center;padding:7px 2px;border-bottom:1px solid #dae6e6}
+th:first-child{text-align:left}th{font-weight:550}
+.active{background:#e2f4ef;color:#125b52}
+.fail{color:#a33a22;font-weight:650}
+select{min-width:0;width:100%;min-height:44px;background:white;color:inherit;font:inherit;border:1px solid #abc;border-radius:6px}
+p{margin:10px 0}dl{margin:12px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px}
+dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}dt,small{color:#506a73}
+a{color:#146a69}small{display:block}
+</style>
+<main><h3>同一批请求，哪份候选能进灰度？</h3>
+<small>确定性教学实验 · 4 台留出设备 · 首次通过数 / 请求数</small>
+<div id="summary"></div>
+<div id="controls"><label>对照条件<select id="condition"></select></label>
+<label>请求明细<select id="request"></select></label></div>
+<section id="detail" aria-live="polite"></section>
+<a id="download" download="release-audit.json">下载全部 80 条调用与决策记录（JSON）</a>
+</main>
+<script type="module">
+import {experiment} from './release.mjs'
+const audit=experiment(), results=audit.results
+const $=id=>document.getElementById(id)
+const select=$('condition'), request=$('request')
+results.forEach((r,i)=>select.add(new Option(r.name,i)))
+results[0].rows.forEach((r,i)=>request.add(new Option(r.id+' · '+r.slice,i)))
+select.value=2
+function draw(){
+ const i=+select.value, current=results[i], row=current.rows[+request.value]
+ const tr=(name,fn,tag='td')=>'<tr><th>'+name+'</th>'+results.map((r,k)=>
+   '<'+tag+' class="'+(k===i?'active':'')+'">'+fn(r)+'</'+tag+'>').join('')+'</tr>'
+ $('summary').innerHTML='<table>'+tr('条件',r=>r.name,'th')+
+   Object.keys(current.slices).map(key=>tr(key,r=>r.slices[key].pass+'/'+r.slices[key].n)).join('')+
+   tr('合计',r=>r.pass+'/20')+tr('旧版新增失败',r=>r.slices.旧版.lost)+'</table>'
+ const fields=[
+   ['请求区间（秒）','['+row.a+', '+row.b+')'],
+   ['原始 → 可见版本',(row.version??'无')+' → '+(row.visible??'无')],
+   ['规则回答 / 动作',row.rule+' / '+row.action],
+   ['工具端点',row.endpoint??'未调用'],
+   ['实际参数',row.args?'['+row.args.join(', ')+')':'—'],
+   ['预期 / 返回 ID',(row.expected.join(', ')||'∅')+' / '+(row.returned.join(', ')||'∅')],
+   ['调用 / 重试',row.calls+' / '+row.retries],
+   ['本条判定',row.pass?'通过':'失败']
+ ]
+ $('detail').innerHTML='<p><b>'+current.name+' · '+current.decision+'</b></p>'+
+   '<small>'+(current.training?'训练前向 96 Token，监督 24 Token，其中旧版 '+current.training.old+' Token':'权重冻结，未训练')+'</small>'+
+   '<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd class="'+(v==='失败'?'fail':'')+'">'+v+'</dd>').join('')+'</dl>'
+}
+$('download').href=URL.createObjectURL(new Blob([JSON.stringify(audit,null,2)],{type:'application/json'}))
+select.onchange=request.onchange=draw
+draw()
+new ResizeObserver(()=>{if(frameElement)frameElement.style.height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+3)+'px'}).observe(document.querySelector('main'))
+</script></html>

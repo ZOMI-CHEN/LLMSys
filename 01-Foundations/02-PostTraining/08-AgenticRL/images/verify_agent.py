@@ -37,6 +37,25 @@ def schedule(last=40, interval=10, limit=3):
 
 
 if __name__ == '__main__':
+    # Six decisions, reward only on hidden verification.
+    returns = [0.] * 7
+    for t in reversed(range(6)):
+        returns[t] = int(t == 5) + .9 * returns[t+1]
+    assert isclose(returns[0], .59049)
+    assert isclose(returns[2] - .80, -.071)
+    assert isclose(returns[3] - .75, .06)
+    targets = [.9 * (1 - terminal) * .6 for terminal in (True, False)]
+    assert targets == [0., .54]
+    assert isclose(1.4 * .8, 1.12) and 32 / (32 + 480) == .0625
+
+    # Hypothetical outcomes per 100 trials, not measured model scores.
+    full, code, skip = 86, 81, 80
+    gain = full - skip
+    assert (full-code, gain, code-skip) == (5, 6, 1)
+    assert isclose(gain/100 - .04, .02)
+    per_extra = [100 * cost / gain for cost in (32, 1024, 2)]
+    assert [round(v, 1) for v in per_extra] == [533.3, 17066.7, 33.3]
+    print("Marginal test costs (generation, prefill, slot seconds)", per_extra)
     assert schedule() == (40, 55, [2, 3, 1, 4], 3)
     assert schedule(30)[1] == 25
     for t in range(5, 101):

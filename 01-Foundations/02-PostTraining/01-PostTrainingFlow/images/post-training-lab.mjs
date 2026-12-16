@@ -113,7 +113,7 @@ if (typeof document !== 'undefined') {
   }
 
 
-  heading.textContent = '固定预算下的采样与覆盖';
+  heading.textContent = '固定生成预算下的采样与覆盖';
   add('basis','固定的预算','count',[['count','候选总数'],['tokens','生成 Token 总数']]);
   slider('budget','候选预算（条）',[512,1024,2048,4096,8192],2048);
   slider('limit','生成预算（Token）',[2097152,4194304,8388608,16777216],2097152);
@@ -143,7 +143,7 @@ if (typeof document !== 'undefined') {
         {name: '组内有差异', values: outcomes.map(outcome => 100 * outcome.mixed)},
       ], candidates.indexOf(k), 100, Math.round)
       + chart('每题 Rollout 数（档位）', '混合组（组）', candidates, [
-        {name: '固定总预算的期望', values: groups},
+        {name: '预期混合组数', values: groups},
       ], candidates.indexOf(k), Math.max(4, Math.ceil(Math.max(...groups) / 4) * 4), Math.round);
       result.textContent = '题组数 ' + Math.floor(budget / k) + '｜发现概率 ' + pct(chosen.hit) +
         '｜混合组概率 ' + pct(chosen.mixed) + '｜期望混合组 ' + groups[candidates.indexOf(k)].toFixed(2);

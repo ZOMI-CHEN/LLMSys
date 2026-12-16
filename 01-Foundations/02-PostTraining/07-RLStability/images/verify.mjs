@@ -32,3 +32,9 @@ close(sum(gaps)/16,.00000625)
 for(const p of [.95,.99])close(gaps[Math.ceil(16*p)-1],.0001)
 close(Math.round(1024/q(.1,16)),1257)
 close(Math.round(100*(8*(600+136+180)+2*90)/3600),209)
+for(const [p,g,expected] of [[.01,8,158.22],[.01,16,152.11],[.5,8,2032],[.5,16,1023.97]]){
+ const groups=16384/g
+ close(Math.round(groups*q(p,g)*100)/100,expected)
+ close(groups*g*4096,67108864)
+}
+close(4*4096/(12*1024+4*4096),4/7)

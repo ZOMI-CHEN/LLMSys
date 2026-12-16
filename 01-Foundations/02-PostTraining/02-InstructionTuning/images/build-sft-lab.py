@@ -89,3 +89,16 @@ for n in range(1,17):
         assert abs(sum(first) - (1-(1-p)**n)) < 1e-12
         expected = sum((j+1)*v for j,v in enumerate(first)) + n*(1-p)**n
         assert abs(expected - sum((1-p)**j for j in range(n))) < 1e-12
+
+# Fixed-input comparison in section 5.1.
+dense8k = next(r for r in models["dense"]["rows"] if r["length"] == 8192)
+for selected in (False, True):
+    for rho in (0.5, 0.25):
+        count = 100_000 * 2
+        tokens = count * dense8k["length"]
+        targets = int(tokens * rho)
+        projected = targets if selected else tokens
+        core = count * sum(dense8k[k] for k in ("body", "attention", "indexer"))
+        work = core + dense8k["head"] * projected / dense8k["length"]
+        print("8K positions, labels, rows:", tokens, targets, projected,
+              f"{work / 1e18:.2f} EFLOPs, {work / targets / 1e9:.2f} TFLOPs/1K")

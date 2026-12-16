@@ -101,12 +101,12 @@ if(mode==='votes'){
  plot(128,m,x=>[coverage(Math.round(x),256).unique,coverage(Math.round(x),pool).unique],['全部可达','限制可达集合'],'横轴为同层 Token 数，纵轴为期望不同路由专家数。两条线在全可达时重合。',1)
  }
 }else if(mode==='dpo'){
- params=[['Chosen · log π',-12,-24,-4,.5],['Rejected · log π',-16,-24,-4,.5],['β',.2,.05,1,.05]]
+ params=[['A · log π',-12,-24,-4,.5],['B · log π',-16,-24,-4,.5],['β',.2,.05,1,.05]]
  render=([a,b,k])=>{
  const [u,v,p,c,g]=dpo(a,b,k)
- metrics(['Chosen 隐式奖励',u.toFixed(3)],['Rejected 隐式奖励',v.toFixed(3)],['偏好概率',pct(p)],['DPO Loss',c.toFixed(4)],['梯度绝对值',g.toFixed(4)])
- $('flow').textContent='Reference 固定为 −15、−14　→　相对对数比之差 h = '+fmt(a-b+1)
- plot(20,a-b,x=>[sigmoid(k*(x+1)),k*sigmoid(-k*(x+1))],['偏好概率','梯度绝对值'],'横轴为策略序列对数概率差，纵轴无量纲',-20)
+ metrics(['A 隐式奖励',u.toFixed(3)],['B 隐式奖励',v.toFixed(3)],['评审选 A 的预测概率',pct(p)],['DPO Loss',c.toFixed(4)],['只留 A 胜 · 对 h 的导数',(-g).toFixed(4)],['八比二 · 对 h 的导数',(k*(p-.8)).toFixed(4)])
+ $('flow').textContent='参考 A、B 为 −15、−14，差值 −1　→　策略差值 '+fmt(a-b)+'　→　相对边际 h = '+fmt(a-b+1)
+ plot(20,a-b,x=>[sigmoid(k*(x+1)),k*sigmoid(-k*(x+1))],['预测选 A 的概率','只留 A 胜的梯度绝对值'],'横轴为策略序列对数概率差，纵轴无量纲',-20)
  }
 }else if(mode==='risk'){
  params=[['候选数 N',8,1,64,1],['优质概率 (%)',30,5,70,1],['漏洞概率 (%)',3,0,20,1]]

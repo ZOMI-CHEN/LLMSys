@@ -3,7 +3,7 @@ const colors=['#336ab3','#117964','#ad4b29','#8253ac']
 const labs={
   advantage:['四条回答的相对优势',...[1,.8,.2,0].map((v,i)=>['ABCD'[i]+' 奖励',0,1,.01,v])],
   state:['独立 Critic 的模型状态',['骨干',['50B Dense','500B-A40 MoE'],1],['Critic / Actor',0,100,5,100,'%']],
-  sample:['二值奖励的组采样',['单次成功率',0,100,1,10,'%'],['每组回答数',[4,8,16,32],1]],
+  sample:['二值奖励的组采样',['单次成功率',0,100,1,10,'%'],['每组回答数',[4,8,16,32],1],['生成配额',32,1024,32,320,' 条'],['每条长度',128,4096,128,512,' Token']],
   length:['长短回答的损失归约',['短例 A',128,8192,128,512,' Token'],['长例 D',128,8192,128,4096,' Token']],
   gate:['策略梯度权重',['优势符号',['正','负'],0],['概率比 ρ',.1,2,.01,1.25],['DAPO 上界',1.2,1.6,.01,1.28],['正优势温度',1,20,1,4],['负优势温度',1,20,1,8],['CISPO 限幅',['教学双侧','仅上界'],0]],
   route:['专家选择与路由记录',['记录位置数',512,32768,512,7680],['每层 Top-k',1,32,1,16],['每个编号字节数',[1,2,4],1]],
@@ -59,6 +59,13 @@ function render(){
  }else if(mode==='sample'){
    const p=a[0]/100,g=a[1],q=(x,n)=>1-x**n-(1-x)**n
    out='有差异 <b>'+percent(q(p,g))+'</b>　全同 <b>'+percent(1-q(p,g))+'</b><p>全对 '+percent(p**g)+'　全错 '+percent((1-p)**g)+bar([p**g,(1-p)**g,q(p,g)])+'蓝色全对，绿色全错，橙色混合。每个混合组平均需生成 '+(q(p,g)?fmt(g/q(p,g),2):'∞')+' 条回答。'
+   const count=a[2],length=a[3],mixed=q(p,g)
+   out+='<h4>相同生成预算下的期望值</h4>共 '+(count*length).toLocaleString('en-US')+' 个动作 Token，验证 '+count+' 次。'
+   out+=table(['组大小','混合组','保留回答','全同组 Token'],[4,8,16,32].map(n=>{
+     const rate=q(p,n)
+     return [(g===n?'● ':'')+n,fmt(count*rate/n,2),fmt(count*rate,2),Math.round(count*(1-rate)*length).toLocaleString('en-US')]
+   }))
+   out+='<p>选中 G='+g+'，折算每 100 条生成约得到 <b>'+fmt(100*mixed/g,2)+'</b> 个混合组。</p>'
    out+=plot('出现成败对照的概率','单次成功率 p',0,1,p,[4,8,16,32].map(n=>['G='+n,x=>q(x,n)]))
  }else if(mode==='length'){
    const [u,v]=a,t=u+v

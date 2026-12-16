@@ -1,4 +1,4 @@
-"""Run with Python 3.9 + torch 2.6.0. Pass --cuda for GPU peak allocation."""
+"""Run with Python 3.9 + torch 2.6.0. Pass --verify for Q/V reload, merge and INT8 metrics without redrawing. Pass --cuda for GPU peak allocation."""
 import copy
 import sys
 import time
@@ -70,7 +70,58 @@ def nll(model, pair):
     return F.cross_entropy(model(pair[0]), pair[1]).item()
 
 
-def run(names, rank, lr):
+@torch.no_grad()
+def verify_release(trained):
+    """Reload the selected Q/V factors, merge, then simulate INT8 round-trip."""
+    import hashlib
+    import io
+    import json
+
+    def fingerprint(tensors):
+        digest = hashlib.sha256()
+        for tensor in tensors:
+            digest.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+        return digest.hexdigest()
+
+    factors = {key: value for key, value in trained.state_dict().items()
+               if key in ('q.a.weight', 'q.b.weight', 'v.a.weight', 'v.b.weight')}
+    buf = io.BytesIO()
+    torch.save(factors, buf)
+    buf.seek(0)
+    weights = torch.load(buf, weights_only=True)
+    dynamic = copy.deepcopy(base).eval()
+    for name in 'qv':
+        branch = Adapter(getattr(dynamic, name), 8).to(device)
+        branch.a.weight.copy_(weights[name+'.a.weight'])
+        branch.b.weight.copy_(weights[name+'.b.weight'])
+        setattr(dynamic, name, branch)
+    x, y = test
+    reference = dynamic(x)
+    torch.testing.assert_close(reference, trained.eval()(x), rtol=0, atol=0)
+    merged = copy.deepcopy(base).eval()
+    for name in 'qv':
+        branch = getattr(dynamic, name)
+        getattr(merged, name).weight.add_(branch.b.weight @ branch.a.weight)
+    logits = merged(x)
+    torch.testing.assert_close(logits, reference, atol=1e-4, rtol=0)
+    for name in 'qv':
+        w = getattr(merged, name).weight
+        scale = w.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 127
+        codes = (w / scale).round().clamp(-127, 127).to(torch.int8)
+        w.copy_(codes.float() * scale)
+
+    record = dict(base_sha256=fingerprint(base.state_dict().values()),
+                  factors_sha256=fingerprint(weights.values()), test_sha256=fingerprint(test),
+                  torch=torch.__version__, device=device, dtype="FP32", rank=8, scale=1,
+                  targets=list(weights), quantization="symmetric per output row INT8 Q/V")
+    for label, z in [('dynamic', reference), ('merged', logits), ('int8_roundtrip', merged(x))]:
+        record[label] = dict(max_abs=(z-reference).abs().max().item(),
+                             nll=F.cross_entropy(z, y).item(),
+                             correct=(z.argmax(-1)==y).sum().item(), total=len(y))
+    print(json.dumps(record, indent=2))
+
+
+def run(names, rank, lr, verify=False):
     torch.manual_seed(42)
     model = copy.deepcopy(base)
     for name in names:
@@ -93,6 +144,8 @@ def run(names, rank, lr):
         if (i+1) % 25 == 0:
             curve.append(nll(model, test))
     peak = torch.cuda.max_memory_allocated() if gpu else None
+    if verify:
+        verify_release(model)
     return nll(model, valid), lr, sum(p.numel() for p in params), round(90*64/elapsed), peak, curve
 
 
@@ -103,6 +156,11 @@ for names, rank in [('qv', 8), ('qkvo up down', 8), ('up down', 4)]:
     result = min(run(modules, rank, lr) for lr in (.003, .01, .03))
     print(names, result)
     curves.append(result[-1])
+    if names == 'qv' and '--verify' in sys.argv:
+        run(modules, rank, result[1], verify=True)
+
+if '--verify' in sys.argv:
+    sys.exit(0)
 
 # Draw only measured points. Equal spacing on the y axis denotes a factor of ten.
 import math
