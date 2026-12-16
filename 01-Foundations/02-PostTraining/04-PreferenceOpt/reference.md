@@ -1,18 +1,79 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 2.4 奖励建模与偏好优化
+# 2.4 奖励与人类偏好
+
+## 目录大纲
+
+**大纲范围**　人类偏好与 AI 反馈、Bradley–Terry 偏好建模；显式奖励与隐式奖励；Scalar Reward Model、Outcome Reward Model、Process Reward Model、Generative Reward Model、Reasoning Reward Model；可验证奖励、Rubric-based Reward、多维奖励与环境反馈；DPO、IPO、KTO、SimPO、在线与离线偏好学习；奖励可靠性及反馈计算成本。
+
+**贯穿模型写作切入点**　针对 LLMSys-50B Dense 与 LLMSys-500B-A40 MoE，固定 Prompt、候选数量及输出长度，构建成对偏好、过程标注和任务验证结果。比较 Scalar Reward Model、Generative Reward Model、Verifier 和 DPO 的候选生成、奖励计算、模型权重驻留与训练成本。
+
+建议最终将 2.4 的目录确定为以下结构：
+
+**核心技术问题**　如何将人类偏好、AI 评价、任务正确性与环境反馈转化为可计算、可泛化的优化目标，并在反馈可靠性与系统计算成本之间建立平衡。
+
+### 从监督学习到偏好学习
+
+用同一 Prompt 的候选回答引出偏好对、Bradley–Terry 假设及反馈来源。
+
+- Demonstration、Preference、Ranking、Critique 与 Environment Feedback。
+- Human Feedback、AI Feedback、Constitutional AI 与合成偏好。
+- Bradley–Terry 模型及偏好概率的数学推导。
+- 潜在效用、相对奖励与偏好建模局限。
+
+### 奖励模型与生成式反馈
+
+对照单标量、过程评分和生成式评分所需的监督及候选计算。
+
+- Scalar Reward Model 的结构、训练与推理。
+- Outcome Reward 与 Process Reward 的监督粒度。
+- Discriminative Reward Model 与 Generative Reward Model。
+- LLM-as-a-Judge、Reasoning Reward Model 与结构化评价。
+- 从单次 Forward 到自回归奖励推理的计算变化。
+
+### 可验证奖励与奖励设计
+
+拆开规则验证器、Rubric 和环境信号，明确多目标反馈的来源和验证办法。
+
+- Learned Reward 与 Verifiable Reward。
+- 数学验证、代码执行、规则检查与任务验证。
+- Rubric-based Reward 与多维奖励。
+- 奖励聚合、硬约束及动态奖励准则。
+- Environment Reward 与 Trajectory-level Feedback。
+
+### 直接偏好优化
+
+比较显式奖励与 DPO 类隐式奖励，并保留在线和离线反馈的边界。
+
+- KL 正则化目标、显式奖励与隐式奖励。
+- Bradley–Terry 到 DPO 的统一数学推导。
+- 序列 Log Probability、Reference Model 与长度偏差。
+- IPO、KTO、SimPO 的技术动机及差异。
+- Offline DPO、Iterative Preference Learning 与 Online DPO。
+
+### 反馈可靠性与系统开销
+
+沿同一个候选负载衡量验证可靠性、推理预算、权重驻留和训练开销。
+
+- Reward Calibration、Reward Bias 与 Distribution Shift。
+- Reward Hacking 与 Reward Overoptimization。
+- 奖励模型的独立评价与反馈可靠性。
+- Candidate Generation、Reward Forward、Reward Decode 与外部验证开销。
+- LLMSys-50B Dense / LLMSys-500B-A40 MoE 统一工作负载仿真。
+
+**以反馈信号和优化目标为中心讲解大模型如何学习**。
 
 ## 章节定位与写作思路
 
-在缺少唯一标准答案的情况下，如何定义、获取并学习一个有效的优化目标，使大模型能够利用人类偏好、AI 反馈和环境反馈改善自身行为，同时控制反馈计算的成本与误差？
+本章围绕**大模型如何获得可靠的学习反馈，以及不同反馈如何驱动模型行为和能力的改善。**
 
-**贯穿模型**
+过去几年，奖励建模真正发生的变化，并不只是 DPO 出现了多少变体，而是**反馈的来源、反馈的粒度、反馈的表达能力，以及获取反馈的计算成本都发生了变化。**
 
-沿用全书的 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE，构建统一的候选生成、偏好标注、奖励评估及直接偏好优化任务。
-
-不同反馈路线长期并存。图中的 2026—2028 年部分是趋势展望。
+大模型反馈与奖励机制的技术演进不同路线长期并存，并非后一种奖励机制完全取代前一种；2026—2028 部分为技术趋势判断。
 
 ![人类偏好、AI 反馈、可验证奖励和环境反馈的演进](images/reward-history.png)
+
+我认为下面五个变化应该融入文章正文，而不是单独增加一个技术趋势小节。
 
 | 技术维度 | 早期技术           | 现代技术及发展方向                   |
 | ---- | -------------- | --------------------------- |
@@ -22,94 +83,172 @@
 | 反馈构建 | 静态离线偏好数据       | 动态采样与迭代反馈                   |
 | 反馈计算 | 单次 RM Forward  | Reasoning Judge、工具验证、多次采样   |
 
-演进图只作备课背景。正文以 MoE 排序开篇，五节沿用同一个系统设计问题。机制图在 images 下有同名 draw.io 源稿，论文图与教学算例分开标注。
+尤其值得重点补充三个方向。
 
-## 从示范到偏好数据
+## 从 Scalar Reward Model 到 Reasoning Reward Model
+
+早期 Reward Model 通常是 Transformer Backbone 加一个 Scalar Head，对整个答案输出一个分数。
+
+![标量奖励头与带 Rubric 的生成式评审对照](images/reward-heads.png)
+
+现在已经出现能够生成评价理由、检查条件、分析错误并最终输出判断结果的奖励模型。
+
+例如 2025 年的 RM-R1 将奖励建模本身转化为推理任务，使模型能够生成评价过程或评价准则，然后判断候选回答。
+
+传统 Scalar RM
+
+单次序列前向，输出标量
+
+Generative / Reasoning RM
+
+评判过程本身成为生成任务
+
+对于《大模型系统》，这不仅是算法变化，还引入一个新的系统问题：**Reward 计算本身可能成为一个需要 Prefill、Decode、KV Cache 和推理调度的独立工作负载。**
+
+## 从偏好预测到 Verifier 与 Rubric
+
+数学、代码等任务可以通过答案匹配、符号计算、单元测试获得可验证奖励，不一定需要训练独立的参数化 Reward Model。
+
+但是开放式任务不能简单通过正确或错误进行判断。例如科学研究报告、长文写作、复杂任务规划、软件架构设计。
+
+Rubric-based Reward 就是尝试将复杂评价拆分为一组可检查的条件。
+
+2025 年的 Rubrics as Rewards 将这种结构化反馈应用于非严格可验证领域的强化学习；2026 年的 Step-wise Rubric Rewards 等工作进一步探索了步骤级准则与结果奖励的结合。
+
+这里要强调：Rubric 能提高反馈结构化程度，但如果仍由 LLM Judge 判断，它就不一定具备严格的客观可验证性。
+
+## DPO 并没有因为 RLVR 的发展而失去价值
+
+DPO 与 RLVR 解决的问题并不完全相同，也不是相互替代的两代算法。
+
+例如 Ai2 的 Olmo 3 在公开的后训练流程中依然采用 SFT → DPO → RLVR 的三阶段训练方案。
+
+因此，不应该为了突出 Reasoning RL 而弱化 DPO，而应该解释清楚离线偏好数据优化与在线采样优化之间的关系。
+
+## 各小节详细写作安排
+
+### 章节总体定义
+
+**详细技术覆盖**
+
+人类偏好与 AI 反馈；Bradley–Terry 偏好建模；显式奖励与隐式奖励；Scalar Reward Model、Outcome Reward Model、Process Reward Model；LLM-as-a-Judge、Generative Reward Model、Reasoning Reward Model；Verifier、Rubric-based Reward 与多维反馈；DPO、IPO、KTO、SimPO；离线偏好学习与在线反馈；奖励可靠性与计算成本。
+
+**核心技术问题**
+
+在缺少唯一标准答案的情况下，如何定义、获取并学习一个有效的优化目标，使大模型能够利用人类偏好、AI 反馈和环境反馈改善自身行为，同时控制反馈计算的成本与误差？
+
+**贯穿模型**
+
+沿用全书的 LLMSys-50B Dense 和 LLMSys-500B-A40 MoE，构建统一的候选生成、偏好标注、奖励评估及直接偏好优化任务。
+
+不再以多个独立的小模型案例解释不同算法，而是使用同一个工作负载，分析反馈数据、奖励表示、优化目标与系统开销之间的联系。
+
+建议控制在五个正文小节，不需要将每一种 Reward Model 或 DPO 变体独立拆分成平行小节。
+
+### 从监督学习到偏好学习
 
 **核心问题：为什么模仿一个正确答案还不够，需要学习不同答案之间的相对质量？**
 
-### 示范、比较与排序
+#### 写作逻辑
 
-先固定 Prompt，要求解释每 Token 的计算节省及存储和通信代价。并列写 (x,A) 和 (x,A,B)，后者明确了被拒绝的替代答案。再引入错误的 C，放候选图。
+首先承接 2.2 的监督微调。SFT 给定一个目标输出，而偏好学习提供两个或多个候选输出之间的比较关系。
 
-|候选|判断依据|
-|---|---|
-|A|区分总量与激活量，指出跨设备通信，优先选择。|
-|B|只解释稀疏激活，遗漏系统代价。|
-|C|从单次访问推断总存储，结论错误。|
+例如同一个 Prompt，可以得到一个正确但冗长的答案、一个正确而简洁的答案，以及一个看似合理但存在错误的答案。
 
-由 $A\succ B\succ C$ 拆出三对偏好。
+此时不仅可以学习什么答案是正确的，也可以学习哪些答案更加符合任务需求。
+
+**Prompt：解释 MoE 为什么能够降低计算开销**
+
+**回答 A**
+
+准确区分总参数量与激活参数量。
+
+优先选择
+
+**回答 B**
+
+基本正确，但忽略路由与通信成本。
+
+部分满足
+
+**回答 C**
+
+错误认为稀疏激活等于减少全部模型参数。
+
+拒绝选择
+
+**Preference：A ≻ B ≻ C**
+
+可转换为成对偏好、排序或多维评价标签
 
 ![同一 MoE 问题的三条回答及偏好排序](images/moe-ranking.png)
 
-### 核心知识点
+#### 核心知识点
 
 反馈数据形式需要覆盖以下几类：
 
 | 数据形式                 | 数学表示                          | 典型用途         |
 | -------------------- | ----------------------------- | ------------ |
-| Demonstration        | $(x,y^*)$                | SFT          |
-| Pairwise Preference  | $(x,y^+,y^-)$             | RM、DPO       |
-| Listwise Ranking     | $(x,y_1,\ldots,y_k,\rho)$ | 排序学习         |
-| Pointwise Feedback   | $(x,y,r)$                 | 标量奖励、KTO 类数据 |
-| Process Feedback     | $(x,y_{1:t},r_t)$        | 过程奖励         |
-| Critique             | $(x,y,c)$                 | 生成式反馈        |
-| Environment Feedback | $(\tau,r)$                | Agentic RL   |
+| Demonstration        | \\((x,y^\*)\\)                | SFT          |
+| Pairwise Preference  | \\((x,y^+,y^-)\\)             | RM、DPO       |
+| Listwise Ranking     | \\((x,y_1,\ldots,y_k,\rho)\\) | 排序学习         |
+| Pointwise Feedback   | \\((x,y,r)\\)                 | 标量奖励、KTO 类数据 |
+| Process Feedback     | \\((x,y\_{1:t},r_t)\\)        | 过程奖励         |
+| Critique             | \\((x,y,c)\\)                 | 生成式反馈        |
+| Environment Feedback | \\((\tau,r)\\)                | Agentic RL   |
 
 在此基础上引入 Human Feedback、AI Feedback、Constitutional AI、合成偏好数据等技术。
 
-### 数据复核与划分
+这些内容的重点不是数据采集工程，而是不同反馈形式如何表达优化目标。数据清洗、数据配比和生成流水线留给第 5 章。
 
-人评保存逐票理由，AI 评审保留准则、版本、换序判决和冲突。区分候选生成者与标签来源。对照 InstructGPT §3.2 的同题分组和成对损失，先按 Prompt 划分，再拆 $K(K-1)/2$ 对。8 条最多 28 对，不能视作独立题目。
+#### 统一数学基础：Bradley–Terry
 
-## 奖励模型与过程监督
+设输入为 \\(x\\)，两个候选回答为 \\(y_i\\) 和 \\(y_j\\)，潜在效用为 \\(u\\)。
 
-**核心问题：如何将人类或 AI 提供的离散评价，转化为可泛化、可计算的奖励函数？**
-
-### 从十张票到分差
-
-设输入为 $x$，两个候选回答为 $y_i$ 和 $y_j$，潜在效用为 $u$。
-
-$$ P(y_i\succ y_j\mid x) = \frac{\exp u(x,y_i)} {\exp u(x,y_i)+\exp u(x,y_j)} $$
+\\[ P(y_i\succ y_j\mid x) = \frac{\exp u(x,y_i)} {\exp u(x,y_i)+\exp u(x,y_j)} \\]
 
 可以进一步写为：
 
-$$ P(y_i\succ y_j\mid x) = \sigma\left(u(x,y_i)-u(x,y_j)\right) $$
+\\[ P(y_i\succ y_j\mid x) = \sigma\left(u(x,y_i)-u(x,y_j)\right) \\]
 
-用神经网络 $r_\phi(x,y)$ 对未知效用进行近似，就可以构造经典的偏好建模损失：
+用神经网络 \\(r\_\phi(x,y)\\) 对未知效用进行近似，就可以构造经典的偏好建模损失：
 
-$$ \mathcal L_{\mathrm{RM}} = -\mathbb E_{\mathcal D} \log\sigma \left( r_\phi(x,y^+)-r_\phi(x,y^-) \right) $$
+\\[ \mathcal L\_{\mathrm{RM}} = -\mathbb E\_{\mathcal D} \log\sigma \left( r\_\phi(x,y^+)-r\_\phi(x,y^-) \right) \\]
 
 这一公式是整个 2.4 的数学起点，后面的显式 Reward Model 和隐式 DPO Reward 都从这里建立联系。
 
 还需要说明 Bradley–Terry 的局限：偏好可能存在分歧、非传递性与上下文依赖，模型学习的是潜在相对效用，而不是唯一客观的绝对分数。
 
-从 $p/(1-p)=e^{u_A-u_B}$ 推回 sigmoid。8 比 2 对应 $d=\log 4$。保留十票，平均导数为 $\sigma(d)-0.8$。仅保留 A 胜，导数为 $-\sigma(-d)$。共同平移项留到 DPO 再用。
+### 奖励模型与生成式反馈
 
-### 标量读出与监督位置
+**核心问题：如何将人类或 AI 提供的离散评价，转化为可泛化、可计算的奖励函数？**
 
-在似然之后放结构图。沿左列核对有效末位、线性头、两次共享前向和成对损失。读者应能解释为什么右 Padding 不能直接取末列，为什么偏置抵消。
+这一节应该是全文的第一个技术重点。
 
-![标量奖励头与带 Rubric 的生成式评审对照](images/reward-heads.png)
+#### 写作逻辑
 
-### Scalar Reward Model
+不要再将 ORM、PRM、Scalar RM、Generative RM 当作一组完全平行、互斥的算法。
+
+应该首先建立两个独立分类维度：
+
+- **奖励粒度**：评价完整输出，还是评价中间步骤或轨迹。
+- **模型表达形式**：输出一个判别分数，还是生成评价过程及判断结果。
+
+奖励模型的二维分类ORM 与 PRM 描述监督粒度；Scalar 与 Generative 描述奖励的模型表达方式。
+
+![按结果或过程粒度与判别或生成形式划分奖励模型](images/reward-matrix.png)
+
+#### Scalar Reward Model
 
 介绍传统 Reward Model 的 Transformer Backbone、Scalar Head、EOS 位置的序列表示、Pairwise Ranking Loss。
 
-$$ r_\phi(x,y)=w^\top h_{\mathrm{last}}+b $$
+\\[ r\_\phi(x,y)=w^\top h\_{\mathrm{last}}+b \\]
 
 这里使用最后有效位置表示只是常见实现之一，并非奖励模型必须采用的结构。
 
 重点解释 Reward Model 训练与 Reward Model 推理是两个不同的计算过程。
 
-### Outcome Reward 与 Process Reward
-
-骨干宽度 6144，评分头共 6145 个参数。A、B 的 1.4 和 0.4 是一次前向，区别于十票的拟合最优值。图后用小表区分两个维度。
-
-|监督粒度|标量评分|生成式评审|
-|---|---|---|
-|整条回答|给 A 一个总体分|列出 A 涵盖的代价后给出选择|
-|过程步骤|分别给路由解释和存储推断打分|指出 C 从激活数推到存储量时遗漏的前提|
+#### Outcome Reward 与 Process Reward
 
 以一个四步推理任务作为统一案例。
 
@@ -119,9 +258,9 @@ $$ r_\phi(x,y)=w^\top h_{\mathrm{last}}+b $$
 
 数学上分别表示为：
 
-$$ r_{\mathrm{out}}=R(x,y) $$
+\\[ r\_{\mathrm{out}}=R(x,y) \\]
 
-$$ \mathbf r_{\mathrm{proc}} = (r_1,r_2,\ldots,r_T) $$
+\\[ \mathbf r\_{\mathrm{proc}} = (r_1,r_2,\ldots,r_T) \\]
 
 重点讨论：
 
@@ -129,61 +268,105 @@ $$ \mathbf r_{\mathrm{proc}} = (r_1,r_2,\ldots,r_T) $$
 
 这里仅讨论奖励信号的构建，不提前展开 Advantage 和 Credit Assignment 的详细推导。
 
-先误判 Top-16 的存储范围，随后撤回，终答正确。图后接[过程实验](images/process.html)。默认四步 0.95、0.10、0.80、0.95，终答 1。追加 0.95 后最小值仍为 0.10，均值从 0.70 升到 0.75，乘积从 0.0722 降到 0.06859。
+#### Generative Reward Model 与 Reasoning Reward Model
 
-接 [Lightman 等图 3，PDF 第 7 页](https://arxiv.org/pdf/2305.20050#page=7)。读 §3 的训练集构造。PRM800K 步骤标注与 ORM 每题另采 100 条的终答标签有别。Best-of-1860 解题率依次为 PRM 78.2%、ORM 72.4%、多数票 69.6%。
-
-![MATH 重排](images/lightman-fig3.png)
-
-### Generative Reward Model 与 Reasoning Reward Model
+这一部分是原稿最需要新增的内容。
 
 传统 Scalar RM 可以看作学习：
 
-$$ r_\phi(x,y)\in\mathbb R $$
+\\[ r\_\phi(x,y)\in\mathbb R \\]
 
 而生成式奖励模型可以建模：
 
-$$ p_\phi(c,v\mid x,y,\mathcal C) $$
+\\[ p\_\phi(c,v\mid x,y,\mathcal C) \\]
 
-其中 $c$ 是生成的评价过程，$v$ 是评价结果，$\mathcal C$ 是评价准则或上下文。
+其中 \\(c\\) 是生成的评价过程，\\(v\\) 是评价结果，\\(\mathcal C\\) 是评价准则或上下文。
 
 再通过映射函数得到可供优化使用的奖励：
 
-$$ r=g(c,v) $$
+\\[ r=g(c,v) \\]
 
 需要讲清楚 LLM-as-a-Judge、Generative Reward Model 和 Reasoning Reward Model 之间的联系与差异：Judge 是一种评判角色，不一定经过专门的奖励模型训练；生成式奖励模型强调生成评价；Reasoning Reward Model 则进一步利用推理过程提高评判能力。
 
 系统侧重点是单次 Forward 与自回归 Decode 的成本差异。
 
-回到结构图右列，核对评语、裁决解析及缺失反馈。最后放 [DeepSeek-GRM 图 1](https://arxiv.org/pdf/2504.02495#page=1)，用表 6 复核 32 次评审的综合分 71.0 和 72.8。横轴是同一候选的评审次数，与上一图的解答数量分开。
-
-![评审采样](images/paper-deepseek-grm-sampling.png)
-
-## 可验证奖励与评分细则
+### 可验证奖励与奖励设计
 
 **核心问题：什么时候需要学习一个奖励模型，什么时候可以直接计算奖励？**
 
-### 同一个程序的四类证据
+这是连接 2.4 与后续 RLVR、Reasoning RL、Agentic RL 最重要的一节。
 
-从 MoE 存储争论转入整批不同专家数。在题面后放图，分别追踪单元测试、快照、复杂度评语和执行日志。
+#### 写作逻辑
+
+按照奖励来源建立统一分类，而不是只按照论文或算法名称介绍。
+
+**候选响应 / 执行轨迹**
+
+**Learned Reward**
+
+学习得到的奖励
+
+Scalar RM
+
+Generative RM
+
+LLM Judge
+
+**Verifiable Reward**
+
+可验证的奖励
+
+数学答案验证
+
+代码执行与测试
+
+格式及约束检查
+
+**Rubric Reward**
+
+结构化评价标准
+
+多维评价
+
+任务特定准则
+
+部分条件验证
+
+**Environment Reward**
+
+环境反馈
+
+任务完成状态
+
+工具执行结果
+
+交互与资源成本
+
+**Reward Aggregation**
+
+标量、多维奖励或约束条件
+
+四类奖励来源可以交叉或组合，不是严格互斥的分类。
 
 ![学习、验证、Rubric 和环境奖励及其聚合](images/reward-sources.png)
 
-### 可验证奖励 Verifiable Reward
+#### 可验证奖励 Verifiable Reward
 
 定义：
 
-$$ r_{\mathrm{verify}}(x,y) = \mathbb I[\operatorname{Verify}(x,y)] $$
+\\[ r\_{\mathrm{verify}}(x,y) = \mathbb I[\operatorname{Verify}(x,y)] \\]
 
 其中 Verify 可以是数学答案检查、编译执行、单元测试、数据库查询结果验证等。
 
-完全重叠、部分重叠、完全分离时分别返回 16、24、32。折叠代码故意漏掉中间项。用深拷贝检查输入，集合去重的期望时间与总访问次数成正比，额外空间随不同编号数增长。
+需要明确：
 
 **Verifiable Reward 是奖励机制，RLVR 是利用可验证奖励开展强化学习的训练范式，GRPO 是一种策略优化算法。**
 
 三者不能混为一谈。
 
-### Rubric-based Reward 与多维奖励
+#### Rubric-based Reward 与多维奖励
+
+建议通过一个代码生成任务贯穿讲解。
 
 | 评价维度  | 奖励来源             | 反馈类型 |
 | ----- | ---------------- | ---- |
@@ -196,81 +379,137 @@ $$ r_{\mathrm{verify}}(x,y) = \mathbb I[\operatorname{Verify}(x,y)] $$
 
 统一数学表达：
 
-$$ \mathbf r(x,y) = [r_1,r_2,\ldots,r_m] $$
+\\[ \mathbf r(x,y) = [r_1,r_2,\ldots,r_m] \\]
 
 一种简单的奖励聚合方式是：
 
-$$ R(x,y)=\sum_{k=1}^{m}w_k r_k(x,y) $$
+\\[ R(x,y)=\sum\_{k=1}^{m}w_k r_k(x,y) \\]
 
 但需要进一步说明，某些硬约束不应当通过其他指标的高分来补偿。例如代码存在严重安全问题时，不能仅因为运行速度快就获得高综合奖励。
 
-反例用六项等权，功能为零仍可得 $5/6$。把功能、输入不变和资源权限放在门槛上，软项归一化后只在合格候选间排序。证据缺失时先重试。
+由此自然引入 Multi-objective Reward、约束式奖励设计、动态评价准则。
 
-### 环境反馈
+#### 环境反馈
 
 本节只需要介绍环境如何返回奖励，以及为什么奖励从单个 Response 扩展到完整 Trajectory。
 
-$$ \tau=(s_0,a_0,s_1,a_1,\ldots,s_T) $$
+\\[ \tau=(s_0,a_0,s_1,a_1,\ldots,s_T) \\]
 
-$$ R_{\mathrm{env}}=R(\tau) $$
+\\[ R\_{\mathrm{env}}=R(\tau) \\]
 
-具体的长轨迹学习、工具交互、延迟奖励及任务级 Credit Assignment，留到 2.6 Agentic RL 展开。
+具体的长轨迹学习、工具交互、延迟奖励及任务级 Credit Assignment，留到 2.8 Agentic RL 展开。
 
-回放最终补丁，用独立测试验收。每次工具调用扣 0.02，三次调用后成功得 0.94。只说明终态与成本，长轨迹归因留到 2.6。
-
-## 从显式奖励到直接偏好优化
+### 直接偏好优化
 
 **核心问题：能否不单独训练一个 Reward Model，也不执行在线强化学习，就直接利用偏好数据优化大模型？**
 
-### 一对数据，两条训练路径
+这是全文第二个需要重点推导的技术部分。
 
-在第一个公式之前放路径图。左侧先训练评分器，再冻结评分器给新候选打分。右侧复用 A、B，策略有梯度，参考冻结。对照 [DPO 图 1 和 §4](https://arxiv.org/html/2305.18290v3)。
+#### 写作逻辑
+
+应该将 DPO 与经典 Reward Model 放在同一个数学框架内，而不是介绍两个互不相关的算法。
+
+**统一偏好数据**
+
+\\(\mathcal D=\\{(x,y^+,y^-)\\}\\)
+
+**显式奖励路径**
+
+训练 Reward Model
+
+\\(r\_\phi(x,y)\\)
+
+在线候选生成
+
+奖励计算与 RL 更新
+
+**隐式奖励路径**
+
+Policy / Reference
+
+\\(\pi\_\theta,\pi\_{\rm ref}\\)
+
+计算隐式奖励差
+
+直接偏好优化 Loss
+
+**优化后的 Policy Model**
 
 ![相同偏好数据下的显式奖励加在线 RL 与直接偏好优化](images/preference-paths.png)
 
 两种路径具有相关的优化目标，但数据流和计算流程不同。
 
-### DPO 的统一数学推导
+#### DPO 的统一数学推导
 
 第一步，给出 KL 正则化的策略优化目标：
 
-$$ \max_\pi \mathbb E_{y\sim\pi(\cdot|x)} [r(x,y)] - \beta D_{\mathrm{KL}} (\pi\Vert\pi_{\mathrm{ref}}) $$
+\\[ \max\_\pi \mathbb E\_{y\sim\pi(\cdot|x)} [r(x,y)] - \beta D\_{\mathrm{KL}} (\pi\Vert\pi\_{\mathrm{ref}}) \\]
 
-第二步，在固定 $x$、参考策略具有相应支持集等条件下，推导最优策略形式：
+第二步，在固定 \\(x\\)、参考策略具有相应支持集等条件下，推导最优策略形式：
 
-$$ \pi^*(y|x)= \frac{1}{Z(x)} \pi_{\mathrm{ref}}(y|x) \exp\left(\frac{r(x,y)}{\beta}\right) $$
+\\[ \pi^\*(y|x)= \frac{1}{Z(x)} \pi\_{\mathrm{ref}}(y|x) \exp\left(\frac{r(x,y)}{\beta}\right) \\]
 
 第三步，反解奖励：
 
-$$ r(x,y)= \beta\log \frac{\pi^*(y|x)} {\pi_{\mathrm{ref}}(y|x)} + \beta\log Z(x) $$
+\\[ r(x,y)= \beta\log \frac{\pi^\*(y|x)} {\pi\_{\mathrm{ref}}(y|x)} + \beta\log Z(x) \\]
 
 第四步，代入 Bradley–Terry 偏好模型。由于两个候选答案使用同一个 Prompt，归一化项在奖励差中抵消。
 
 定义：
 
-$$ \Delta_\theta(x,y)= \log\frac{\pi_\theta(y|x)} {\pi_{\mathrm{ref}}(y|x)} $$
+\\[ \Delta\_\theta(x,y)= \log\frac{\pi\_\theta(y|x)} {\pi\_{\mathrm{ref}}(y|x)} \\]
 
 最终得到：
 
-$$ \mathcal L_{\mathrm{DPO}} =-\mathbb E_{\mathcal D}\log\sigma\left(\beta[\Delta_\theta(x,y^+)-\Delta_\theta(x,y^-)]\right) $$
+\\[ \boxed{ \begin{aligned} \mathcal L\_{\mathrm{DPO}} =-\mathbb E\_{\mathcal D} \log\sigma\Big( \beta[ &\Delta\_\theta(x,y^+)\\\ -&\Delta\_\theta(x,y^-)] \Big) \end{aligned}} \\]
 
 通过这条推导，读者能够理解 DPO 为什么不需要独立的 Reward Model，以及它为什么能够利用固定的离线偏好数据进行训练。
 
 还必须补充序列概率与 Token 概率之间的关系：
 
-$$ \log\pi_\theta(y|x) = \sum_{t=1}^{|y|} \log\pi_\theta(y_t|x,y_{<t}) $$
+\\[ \log\pi\_\theta(y|x) = \sum\_{t=1}^{|y|} \log\pi\_\theta(y_t|x,y\_{\<t}) \\]
 
 这就自然引出长度偏差、Loss Masking 和 Length Normalization，而不需要突然引入新的数学体系。
 
-### DPO 数值交互案例
+#### DPO 数值交互案例
 
-[四值交互](images/dpo.html)放在损失推导后。参考为 −15、−14，策略为 −12、−16，取 β=0.2。差值 3 和 −2 给出边际 5，隐式奖励 0.6 和 −0.4。偏好概率 73.1%，损失 0.3133，梯度绝对值 0.0538。两条策略值同时减 2，损失不变。
+固定 Reference 的序列 Log Probability：Chosen = -15，Rejected = -14
 
-实现折叠框中用六个位置演示移位。目标掩码为 0、1、1、1、0，首个回答 Token 由最后一个 Prompt 位置预测。检查 EOS、截断、求和及参考值 detach。
+Policy：Chosen Log Probability
 
-[DPO 图 2](https://arxiv.org/html/2305.18290v3#S6.F2) 的[左图](https://arxiv.org/html/2305.18290v3/frontier.svg)与[右图](https://arxiv.org/html/2305.18290v3/tldr_winrate_vs_temp.svg)为 Rafailov 等的原始 SVG，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 分别置于梯度讲解后和延伸阅读中。左图看等 KL 下的奖励，右图比较不同采样温度下的摘要胜率。
+**-12.0**
 
-### DPO 的后续演进
+Policy：Rejected Log Probability
+
+**-16.0**
+
+β 系数
+
+0.20
+
+Chosen 隐式奖励
+
+**0.600**
+
+Rejected 隐式奖励
+
+**-0.400**
+
+模型预测的偏好概率
+
+73.1%
+
+DPO Loss
+
+**0.3133**
+
+重置参数
+
+这个案例可以直接转化为教材中的数值推导：让读者看到 DPO 优化的是相对于参考策略的概率差，而不只是单纯增加 Chosen 的绝对概率。
+
+#### DPO 的后续演进
+
+IPO、KTO、SimPO 不需要各写一篇小论文，而应该围绕 DPO 存在的问题来组织。
 
 | 方法         | 核心动机             | 数据形式                    | Reference |
 | ---------- | ---------------- | ----------------------- | --------- |
@@ -282,25 +521,29 @@ $$ \log\pi_\theta(y|x) = \sum_{t=1}^{|y|} \log\pi_\theta(y_t|x,y_{<t}) $$
 
 最后建立离线与在线偏好学习的关系：经典 DPO 可以在静态数据集上训练，但也可以通过迭代生成候选、重新评判、更新偏好对，形成 Online DPO 或 Iterative Preference Learning。
 
-IPO 用有限目标 2.5 对照当前间隔 5。KTO 处理单条好坏，SimPO 采用平均对数概率并省去参考。Online DPO 单列候选刷新、评审和参考重算成本。
+这又为后面的 Rollout-based Reinforcement Learning 提供自然过渡。
 
-## 奖励可靠性与系统开销
+### 反馈可靠性与系统开销
 
 **核心问题：更复杂的奖励机制是否一定能够带来更好的训练效果？其额外计算成本是否值得？**
 
-### 奖励模型的可靠性
+这是本书与普通大模型算法教材产生差异的关键部分。
+
+#### 奖励模型的可靠性
 
 重点讨论 Reward Model Accuracy、Reward Calibration、Length Bias、Position Bias、Reward Hacking、Reward Distribution Shift。
 
-先列 27/28 成对正确却选错第一名。用换序、等义扩写和新策略留出集区分位置、长度和分布变化。
+代理奖励分数
 
-在教学分布之前放 [Gao 等图 2(a)，PDF 第 3 页](https://proceedings.mlr.press/v202/gao23h/gao23h.pdf#page=3)。取上方 BoN 面板。横轴为采用平方根刻度的 KL，虚线为代理，实线为更强 Gold RM。以 3M 曲线为例。
+真实任务质量
 
-![代理和独立评分](images/gao-fig2a.png)
+增加图例，Reward Overoptimization 的概念示意，非真实实验曲线。奖励分数增加并不保证真实任务质量持续提高。
 
-接[筛选实验](images/risk.html)。漏洞概率为 $q$，至少命中一次的概率为 $1-(1-q)^N$。当优质概率 30%、漏洞概率 3% 时，预算 1 至 64 内独立任务分在 7 达峰。
+奖励模型自身的准确率不能完全代表它作为训练目标的有效性。RewardBench 2 等评测也在尝试通过更有挑战性的多技能数据提高奖励模型评估的区分度。
 
-### 奖励计算工作负载
+这一小节需要特别强调独立评估：训练使用的 Reward Model 与最终效果评估最好不要完全依赖同一个判断模型和同一批数据。
+
+#### 奖励计算工作负载
 
 使用统一的 LLMSys 模型进行分析。
 
@@ -316,21 +559,27 @@ IPO 用有限目标 2.5 对照当前间隔 5。KTO 处理单条好坏，SimPO �
 
 这里要避免一个常见的误解：不需要独立 Reward Model 不等于 DPO 没有奖励相关计算成本。它仍然存在候选数据生产、偏好标注、Policy 和 Reference 概率计算等开销。
 
+## 贯穿模型与系统仿真设计
+
+这一节不建议使用真实模型未经验证的训练效果作为案例。建议使用统一、可复现的计算工作负载，分析不同奖励机制的资源消耗。
+
 ### 统一参考模型
 
-用全书的两种教学模型处理相同的 64 个 Prompt，每题 $K=8$ 条候选，Prompt 长度 $P=512$，回答长度 $L=2048$，平均评语长度 $J=512$。为单独观察评分成本，假设每条候选独立处理，无前缀复用，不计评审模板、Padding 和重试。模型名表示 Backbone 预算，存储按十进制 GB 和 BF16 每参数 2 字节计算。
+| 模型配置          | LLMSys-50B Dense | LLMSys-500B-A40 MoE |
+| ------------- | ---------------- | ------------------- |
+| 总参数量          | 50B              | 500B                |
+| 激活参数量         | 50B              | 40B                 |
+| BF16 权重存储     | 100 GB           | 1,000 GB            |
+| Prompt 长度     | 512              | 512                 |
+| Response 长度   | 2,048            | 2,048               |
+| Prompt 数量     | 64               | 64                  |
+| 每个 Prompt 候选数 | 8                | 8                   |
 
-| 模型规格 | LLMSys-50B Dense | LLMSys-500B-A40 MoE |
-|---|---:|---:|
-| 层结构 | 16 组，每组 3 层 GDN 加 1 层 GQA | 48 层 DSA |
-| FFN | 每层稠密 | 256 选 16，另有 1 个共享专家 |
-| Backbone 总参数 | 50.417B | 501.385B |
-| 每 Token 激活 Backbone 参数 | 50.417B | 39.340B |
-| BF16 Backbone | 100.833 GB | 1,002.770 GB |
-| 独立 N-gram 表 | 160 GB | 160 GB |
-| 整模 BF16 权重与表 | 260.833 GB | 1,162.770 GB |
+以上权重存储仅计算 BF16 模型参数，不包含梯度、优化器、KV Cache 和其他运行时内存。工作负载长度为本节建议的仿真参数，并非真实模型测量结果。
 
-### 奖励计算工作负载仿真器
+### 候选生成与奖励计算仿真
+
+#### 奖励计算工作负载仿真器
 
 [标量奖励模型与生成式评委的 Token 工作量仿真](images/workload.html)
 
@@ -340,7 +589,7 @@ IPO 用有限目标 2.5 对照当前间隔 5。KTO 处理单条好坏，SimPO �
 
 虽然逻辑 Token 总量仅增加 20%，但由于 Decode 和普通 Forward 在计算并行度、访存及 KV Cache 等方面存在差异，奖励计算时间不一定只增加 20%。
 
-每批 512 条，输入 1,310,720，额外输出 262,144。正文给 20% 长度比和缓存结论。吞吐比超过 5 的时延反转、并发验证与三轮 12C 对 10C 放展开区。
+这个问题正是 LLMSys 应该着重讨论的。
 
 ### 对比不同偏好学习方案
 
@@ -363,58 +612,77 @@ IPO 用有限目标 2.5 对照当前间隔 5。KTO 处理单条好坏，SimPO �
 
 但由于离线 DPO 的 Reference 通常是冻结的，可以预计算固定数据集的 Reference Log Probability，从而避免训练过程中持续驻留完整 Reference Model。
 
-每条 FP32 和占 4 字节，共 2048 字节，另计元数据。缓存键包含参考版本、Token、掩码与规约。只存序列和无法恢复逐 Token 权重。
+这种算法与系统协同优化，比单独介绍某个 DPO 变体更符合本书定位。
+
+建议本节仿真最终输出五类指标：候选生成 Token、奖励 Forward Token、奖励 Decode Token、额外模型权重驻留、单位有效反馈的计算成本。至于具体 GPU 时间和通信量，则必须结合奖励模型规格、集群配置与推理吞吐率确定，不在本节编造固定数值。
+
+## 与其他章节的边界
+
+| 关联章节           | 本节讲解              | 关联章节深入讲解                       |
+| -------------- | ----------------- | ------------------------------ |
+| 2.1 后训练与学习范式   | 反馈如何成为优化目标        | 后训练整体流程                        |
+| 2.2 监督微调       | 偏好与监督信号的区别        | Token-level SFT Loss           |
+| 2.3 参数高效微调     | DPO / RM 可结合 PEFT | 参数更新与显存优化                      |
+| 2.5 强化学习基础     | Reward 的定义与来源     | MDP、Return、Value、Advantage、GAE |
+| 2.6 大模型 RL 算法  | Reward 如何输入优化器    | PPO、GRPO 等策略优化算法               |
+| 2.7 RL 稳定性与探索  | Reward 失真与偏差      | 策略坍缩、探索及训练稳定性                  |
+| 2.8 Agentic RL | 环境与轨迹反馈           | 长轨迹、交互和 Credit Assignment      |
+| 5.4 后训练数据      | 反馈数据的数学形式         | 数据生产与质量控制                      |
+| 5.5 大模型测评       | Reward Model 可靠性  | 系统化模型评测                        |
+| 13.6 奖励计算与轨迹管理 | 奖励计算负载建模          | Reward Worker、调度、轨迹存储          |
 
 ## REFERENCE 资料与阅读定位
 
-- **原始论文** [Ouyang 等，Training language models to follow instructions with human feedback（NeurIPS 2022，arXiv:2203.02155）](<https://arxiv.org/abs/2203.02155>) — 核对排序数据与奖励模型训练目标。
+- **原始论文** [Bradley–Terry Model](<https://doi.org/10.1093/biomet/39.3-4.324>) — 原文对应：1952；成对偏好概率。
 
-- **原始论文** [Bradley、Terry，RANK ANALYSIS OF INCOMPLETE BLOCK DESIGNS: THE METHOD OF PAIRED COMPARISONS（Biometrika 39(3–4)，324–345，1952）](<https://doi.org/10.1093/biomet/39.3-4.324>) — 从成对比较概率推导分差的可辨识性。
+- **原始论文** [Training Verifiers to Solve Math Word Problems](<https://arxiv.org/abs/2110.14168>) — 原文对应：2021；结果验证与候选排序。
 
-- **原始论文** [Lightman 等，Let's Verify Step by Step（ICLR 2024，arXiv:2305.20050）](<https://arxiv.org/abs/2305.20050>) — §2–3，重点对照过程监督、结果监督和评测候选数量。对照结果监督与过程监督、PRM800K 标注及候选采样；区分步骤评分和最后答案正确性。
+- **原始论文** [InstructGPT](<https://arxiv.org/abs/2203.02155>) — 原文对应：2022；经典奖励模型。
 
-- **原始论文** [Mahan 等，Generative Reward Models（2024，arXiv:2410.12832）](<https://arxiv.org/abs/2410.12832>) — §4 生成式奖励方法、§5.2 推理任务实验。方法段核对用 LLM 生成判断的反馈形式，以及候选输入、生成长度与打分开销。
+- **原始论文** [Constitutional AI](<https://arxiv.org/abs/2212.08073>) — 原文对应：2022；AI Feedback。
 
-- **原始论文** [Zijun Liu 等，Inference-Time Scaling for Generalist Reward Modeling（2025，arXiv:2504.02495）](<https://arxiv.org/abs/2504.02495>) — 比较增加评判预算后的可靠性。
+- **原始论文** [Lightman 等，Let's Verify Step by Step（ICLR 2024）](<https://arxiv.org/html/2305.20050>) — §2–3，重点对照过程监督、结果监督和评测候选数量。对照结果监督与过程监督、PRM800K 标注及候选采样；区分步骤评分和最后答案正确性。
 
-- **原始论文** [Gunjal 等，Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains（2025，arXiv:2507.17746）](<https://arxiv.org/abs/2507.17746>) — 检查评分细则怎样聚合成奖励。
+- **原始论文** [Rafailov 等，Direct Preference Optimization: Your Language Model is Secretly a Reward Model（NeurIPS 2023）](<https://arxiv.org/html/2305.18290>) — §4，重点式 (5)–(7) 的奖励重参数化和偏好损失。对照 Bradley–Terry 偏好、带 KL 约束的最优策略和 DPO 的相对参考策略对数比。
 
-- **原始论文** [Rafailov 等，Direct Preference Optimization: Your Language Model is Secretly a Reward Model（NeurIPS 2023，arXiv:2305.18290）](<https://arxiv.org/abs/2305.18290>) — §4，重点式 (5)–(7) 的奖励重参数化和偏好损失。对照 Bradley–Terry 偏好、带 KL 约束的最优策略和 DPO 的相对参考策略对数比。
+- **原始论文** [IPO](<https://arxiv.org/abs/2310.12036>) — 原文对应：2023；偏好优化与过拟合。
 
-- **原始论文** [Malik 等，RewardBench 2: Advancing Reward Model Evaluation（2025，arXiv:2506.01937）](<https://arxiv.org/abs/2506.01937>) — 检查候选回答构造和分项评测。
+- **原始论文** [KTO](<https://arxiv.org/abs/2402.01306>) — 原文对应：2024；非成对偏好反馈。
 
-- **原始论文** [Gao 等，Scaling Laws for Reward Model Overoptimization（ICML 2023，arXiv:2210.10760）](<https://arxiv.org/abs/2210.10760>) — 比较代理奖励增长与独立评价回落。
+- **原始论文** [SimPO](<https://arxiv.org/abs/2405.14734>) — 原文对应：2024；长度归一化与 Reference-free。
 
-- **官方文档** [Hugging Face TRL，DPO Trainer](<https://huggingface.co/docs/trl/dpo_trainer>) — 核对参考模型、损失类型和训练参数。
+- **原始论文** [RM-R1: Reward Modeling as Reasoning](<https://arxiv.org/abs/2505.02387>) — 原文对应：2025；Reasoning Reward Model。
 
-### 延伸阅读
+- **原始论文** [Rubrics as Rewards](<https://arxiv.org/abs/2507.17746>) — 原文对应：2025；开放任务的结构化奖励。
 
-- **原始论文** [Bai 等，Constitutional AI: Harmlessness from AI Feedback（2022，arXiv:2212.08073）](<https://arxiv.org/abs/2212.08073>) — 区分基于规则的自我修订和 AI 偏好标注。
+- **原始论文** [RewardBench 2](<https://arxiv.org/abs/2506.01937>) — 原文对应：2025；奖励模型可靠性。
 
-- **原始论文** [Chen 等，RM-R1: Reward Modeling as Reasoning（2025，arXiv:2505.02387）](<https://arxiv.org/abs/2505.02387>) — 追踪评分前的推理过程与训练反馈。
+- **官方技术资料** [Olmo 3](<https://allenai.org/blog/olmo3>) — 原文对应：2025；DPO 与 RLVR 的组合实践。
 
-- **原始论文** [Xie 等，Step-wise Rubric Rewards for LLM Reasoning（2026，arXiv:2605.17291）](<https://arxiv.org/abs/2605.17291>) — 定位逐步评分与整段评分的差异。
+- **原始论文** [A Comprehensive Survey of Reward Models](<https://arxiv.org/abs/2504.12328>) — 原文对应：2025；奖励模型分类体系。
 
-- **原始论文** [Ding 等，EvoRubrics: Dynamic Rubrics as Rewards via Adversarial Co-Evolution for LLM Reinforcement Learning（2026，arXiv:2606.23038）](<https://arxiv.org/abs/2606.23038>) — 检查评分细则如何随训练演化。
+- **原始论文** [Step-wise Rubric Rewards for LLM Reasoning](<https://arxiv.org/abs/2605.17291>) — 原文对应：2026；步骤级评价与奖励。
 
-- **原始论文** [Azar 等，A General Theoretical Paradigm to Understand Learning from Human Preferences（AISTATS 2024，arXiv:2310.12036）](<https://arxiv.org/abs/2310.12036>) — 比较 IPO 与 DPO 对偏好差距的约束。
+- **原始论文** [EvoRubrics](<https://arxiv.org/abs/2606.23038>) — 原文对应：2026；动态评价准则探索。
 
-- **原始论文** [Ethayarajh 等，KTO: Model Alignment as Prospect Theoretic Optimization（ICML 2024，arXiv:2402.01306）](<https://arxiv.org/abs/2402.01306>) — 检查非配对反馈如何进入训练。
+- **技术资料** [RLHF and Post-Training Book](<https://rlhfbook.com/>) — 原文对应：统一数学体系。
 
-- **原始论文** [Meng 等，SimPO: Simple Preference Optimization with a Reference-Free Reward（NeurIPS 2024，arXiv:2405.14734）](<https://arxiv.org/abs/2405.14734>) — 分析长度归一化和目标间隔。
+- **官方文档** [Hugging Face TRL Reward Trainer](<https://huggingface.co/docs/trl/reward_trainer>) — 原文对应：奖励模型训练。
 
-- **官方技术资料** [Ai2，Olmo 3: Charting a path through the model flow to lead open-source AI（2025）](<https://allenai.org/blog/olmo3>) — 核对公开后训练阶段及其数据配方。
+- **官方文档** [Hugging Face TRL DPO Trainer](<https://huggingface.co/docs/trl/dpo_trainer>) — 原文对应：成对偏好数据与 Loss。
 
-- **原始论文** [Cobbe 等，Training Verifiers to Solve Math Word Problems（arXiv:2110.14168）](<https://arxiv.org/abs/2110.14168>) — 检查数学候选答案的生成与验证器排序。
+- **官方文档** [NVIDIA NeMo RL Environments](<https://docs.nvidia.com/nemo/rl/latest/guides/environments.html>) — 原文对应：Verifier、环境及奖励接口。
 
-- **综述** [Zhong 等，A Comprehensive Survey of Reward Models: Taxonomy, Applications, Challenges, and Future（arXiv:2504.12328）](<https://arxiv.org/abs/2504.12328>) — 按输入、输出和监督粒度比较奖励模型。
+- **原始论文** [Mahan 等，Generative Reward Models（2024）](<https://arxiv.org/html/2410.12832>) — §4 生成式奖励方法、§5.2 推理任务实验。方法段核对用 LLM 生成判断的反馈形式，以及候选输入、生成长度与打分开销。
 
-- **技术资料** [Nathan Lambert，RLHF Book: Reinforcement Learning from Human Feedback and LLM Post-Training](<https://rlhfbook.com/>) — 对照偏好数据收集与策略优化章节。
+- **同一资料的原文链接** [Let's Verify Step by Step](<https://arxiv.org/abs/2305.20050>) — 原文对应：2023；Process Reward。
 
-- **官方文档** [Hugging Face TRL，Reward Modeling](<https://huggingface.co/docs/trl/reward_trainer>) — 核对成对样本格式和奖励差损失。
+- **同一资料的原文链接** [Direct Preference Optimization](<https://arxiv.org/abs/2305.18290>) — 原文对应：2023；隐式奖励的数学推导。
 
-- **官方文档** [NVIDIA，Environments for GRPO Training](<https://docs.nvidia.com/nemo/rl/latest/guides/environments.html>) — 查看环境如何返回可验证奖励。
+## 正文图源与复算
 
-## 复算入口
-
-在本节运行 `python3 images/verify-preference.py` 与 `node images/reward.js`。前者读取正文两段 Python，后者检查交互公式与两种骨干的五条计算路径。
+- [Lightman 等图 3](https://arxiv.org/pdf/2305.20050#page=7) 接在纠错实验后。区分 PRM800K 步骤标注和独立构造的 ORM 训练集，核对 Best-of-1860 的 78.2、72.4 与 69.6。
+- [DeepSeek-GRM 图 1 与表 6](https://arxiv.org/pdf/2504.02495) 接在评语解析后。32 次采样对照 Voting 71.0 和 MetaRM 72.8。
+- [DPO 图 2](https://arxiv.org/html/2305.18290v3#S6.F2) 用左图比较相近 KL 的奖励，右图作为摘要任务延伸阅读。原始 SVG 遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+- [Gao 等图 2(a)](https://proceedings.mlr.press/v202/gao23h/gao23h.pdf#page=3) 放在筛选实验前，分清代理与独立 Gold RM。
+- 依次试验[投票](images/votes.html)、[过程聚合](images/process.html)、[偏好梯度](images/dpo.html)、[候选筛选](images/risk.html)、[评审负载](images/workload.html)和[专家覆盖](images/coverage.html)。在本节执行 `python3 images/verify-preference.py` 和 `node images/reward.js`。参数取自根目录 model-spec.md，表中 100 GB 和 1,000 GB 是骨干近似值，独立词表另计。

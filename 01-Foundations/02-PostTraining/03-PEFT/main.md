@@ -8,17 +8,45 @@ By: 李亚鹏, ZOMI
 
 给同一个 50B 模型加一项设备诊断能力，显存只够保存一部分训练状态。把低秩分支从查询和值投影扩到主干线性层，可训练参数会变为原来的约 7.5 倍。每个 Token 的训练计算也会增加这么多吗？先找出梯度必须经过哪些矩阵，再决定把有限的参数放在哪里。
 
-## 参数更新与适配位置
+同一批维修记录可以有几种用法。用工程师的诊断作示范，模型学习复现答案。给出两个诊断及偏好，模型学习提高优选答案的相对概率。让模型调用检测工具，按是否找到故障计分，训练还要承担生成与交互的开销。这三种学习信号都可以用全参数微调，也都可以只训练少量参数。
 
-参数高效微调（PEFT）把训练预算集中在少量参数上。沿 @fig-peft-methods 从左向右看，先找优化器要写回的绿色模块，再看输入到输出之间多了哪些计算。全量微调（Full FT）更新整个模型。选择性更新可以只放开输出层，此时损失只需要输出层的输入特征，冻结的主干可以只做前向。
+沿 @fig-peft-overview 向下读，学习目标决定损失，更新机制决定优化器能修改什么，模型结构决定梯度要经过什么。最后一行的系统代价还取决于张量保留多久、在哪些设备之间传输。下文以本书的两套假想规格为例，LLMSys-50B 用来逐矩阵计数，LLMSys-500B-A40 用来区分常驻权重和稀疏执行。视觉与视频算例另行给出假设。
 
-![四种更新方式。第三栏并列示意两种插入位置，第四栏的低秩分支与目标线性层并行。](images/peft-methods.png){#fig-peft-methods}
+![从基础模型到能力交付。每一行都要单独作出选择，同一个学习目标可以搭配不同更新机制。](images/peft-overview.png){#fig-peft-overview width=76%}
 
-瓶颈 Adapter 在层内把隐藏态降维，经非线性变换再升维，加回残差路径。Prefix Tuning 给每层注意力额外提供一段可学习的 K/V，原查询会同时读取前缀和正文，注意力的键长随之增加。这两种插入方式可以单独使用。LoRA [[1]](#ref-1) 则在目标线性层旁加一条低秩分支，训练后可把线性增量合回原矩阵。
+## 全参数微调与高效学习
 
-估计模型对某个任务的内在维度时，可以在全局参数空间中寻找能达到指定性能的低维子空间，考察需要多少个自由度。一次参数扰动可以同时改变许多矩阵。LoRA 的秩只约束某一块权重增量的行列空间。即使任务需要的全局自由度很少，也推不出每层都该用同一个秩。
+设备诊断至少涉及两类变化。把已有判断写进规定字段，可能只需改变输出行为。分辨一组训练中从未出现过的仪表刻度，则可能要改变特征提取过程。参数高效微调（Parameter-Efficient Fine-Tuning，PEFT）的第一步是找出需要改变的计算。
 
-## LoRA 的计算图与目标矩阵
+### 哪些参数允许改变
+
+记基座输出为 $y=f(x;\theta_0)$。全参数微调（Full FT）把全部权重交给优化器。以梯度下降为例，前向生成预测，反向计算 $g_t=\nabla_\theta\mathcal L_t$，再执行 $\theta_{t+1}=\theta_t-\eta_t g_t$。训练结束时所有步的改变量之和为 $\Delta\theta$。若优化器维护动量和二阶矩，每个可训练参数还要对应两份历史状态。
+
+@fig-peft-methods 上排的每个小格代表原模型的一个参数，下排的蓝色则是新增参数。选择性更新可以只开放偏置，如 BitFit [[23]](#ref-23)，也可以按层、通道或权重掩码选择。若掩码很零散，优化器可以只维护选中的状态，底层矩阵乘仍可能按稠密形状执行。实现时还要阻止权重衰减和历史动量改写被冻结的元素。
+
+![四种更新机制。上排比较原参数中允许更新的范围，下排分别用低秩乘积改变权重、在冻结层之间加入模块。](images/peft-methods.png){#fig-peft-methods}
+
+若模型拓扑不变，把三种可写回原权重的结果并列起来，就能看到限制发生在何处。$M$ 为二值掩码，$\phi$ 是新引入的少量自由参数。
+
+$$
+\begin{aligned}
+\text{Full FT}\quad &\theta^*=\theta_0+\Delta\theta,\\
+\text{Selective FT}\quad &\theta^*=\theta_0+M\odot\Delta\theta,\\
+\text{Reparameterization}\quad &\theta^*=\theta_0+g(\phi).
+\end{aligned}
+$$
+
+插入新计算时，更一般的写法是 $y=f_{\rm aug}(x;\theta_0,\phi)$。例如瓶颈 Adapter [[21]](#ref-21) 把层内隐藏态 $h$ 变为 $h+U\sigma(Dh)$。先从 $d$ 维降到 $b$ 维，再升回原宽度，忽略偏置共需 $2db$ 个参数。非线性使这条路径通常无法折叠进相邻线性层，推理时仍要依次执行。
+
+Prompt Tuning [[24]](#ref-24) 在输入端加入连续向量。Prefix Tuning [[22]](#ref-22) 给每层注意力提供额外 K/V，长度为 $m$ 的前缀使 $S$ 个正文查询每头多出 $Sm$ 个注意力位置对。IA³ [[25]](#ref-25) 用可学习向量按通道缩放键、值和前馈中间特征。工程上也常混合使用几种机制，例如放开新任务头、冻结视觉编码器、给语言层加低秩分支。
+
+### 需要多少个自由度
+
+估计任务的内在维度时，可以固定随机映射 $R\in\mathbb R^{P\times k}$，只学习 $u\in\mathbb R^k$，令 $\theta=\theta_0+Ru$。逐渐增大 $k$，在同一训练预算下测达到目标分数所需的维度 [[20]](#ref-20)。一次扰动可以同时改变许多层，这个值依赖任务、基座、子空间构造和达标门槛。
+
+LoRA [[1]](#ref-1) 约束的是单块矩阵增量的秩。一个全局方向也可能在某层产生满秩矩阵，反过来，许多层独立的秩一增量可能包含大量自由度。因此要分开记录可训练参数比例、峰值显存、每 Token 运算量与实测吞吐、分布式通信量、达到目标分数的样本数与旧能力保留率，以及交付文件大小和加载延迟。下面先计算其中最容易混淆的两项。
+
+## 低秩适配与学习空间优化
 
 设备诊断的答案由最后一层给出，最早的适配分支却可能在第一层。两者之间的冻结层需要把损失对输入的梯度继续传回去。
 
@@ -36,21 +64,25 @@ $$
 
 由 $P_L=r(d_{\rm in}+d_{\rm out})$ 与 $P=d_{\rm in}d_{\rm out}$ 得参数比例 $\rho=P_L/P$，等宽方阵化简为 $2r/d$。实际代码常用行向量批量，乘法顺序转置。初始化通常令 $A$ 随机、$B=0$，使初始有效权重与基座相同。若启用 Adapter Dropout，通常在训练时先对低秩分支的输入应用掩码，推理时关闭。
 
+从几何上看，$A$ 决定读出输入的哪些方向，$B$ 决定增量可以写入输出的哪些方向。若 $Ax=0$，这个输入在该层得不到修正。若所需修正落在 $B$ 的列空间之外，当前分支也无法表示它。两个因子可以一起转动这些空间。对于可逆的 $r\times r$ 矩阵 $R$，$(BR)(R^{-1}A)=BA$，所以存储的参数数目还包含冗余。满列秩、满行秩的因子在秩恰为 $r$ 时对应 $r(d_{\rm in}+d_{\rm out}-r)$ 维的矩阵集合。
+
 令 $g=\partial\mathcal L/\partial y$，对 $y$ 做微分。$\mathrm dy$ 中的参数项为 $s(\mathrm dB)Ax+sB(\mathrm dA)x$，输入项为 $(W_0+sBA)\mathrm dx$。将其与 $g$ 做内积，得到
 
 $$
-\frac{\partial\mathcal L}{\partial B}=s\,g z^\mathsf{T},\qquad
-\frac{\partial\mathcal L}{\partial A}=s\,B^\mathsf{T}g x^\mathsf{T},\qquad
-\frac{\partial\mathcal L}{\partial x}=W_0^\mathsf{T}g+sA^\mathsf{T}B^\mathsf{T}g.
+\begin{aligned}
+\frac{\partial\mathcal L}{\partial B}&=s\,g z^\mathsf{T},\\
+\frac{\partial\mathcal L}{\partial A}&=s\,B^\mathsf{T}g x^\mathsf{T},\\
+\frac{\partial\mathcal L}{\partial x}&=W_0^\mathsf{T}g+sA^\mathsf{T}B^\mathsf{T}g.
+\end{aligned}
 $$
 
 这三项分别给出两个低秩因子的参数梯度和向前一层传递的输入梯度。最后一式里的 $W_0^\mathsf{T}g$ 正是冻结层要做的大矩阵乘。只要更早的模块需要梯度，就不能把这条路径截断。如果首个可训练模块之前的整个前缀都冻结，那个前缀才可以只做前向。
 
-一个线性层的前向、输入梯度、权重梯度分别约为 $2P$ FLOPs/token。忽略重算、非线性、通信等成本，Full FT 约为 $6P$，冻结基座且需要输入梯度时约为 $4P$，LoRA 双因子的训练开销为 $6P_L$。当 $P_L/P\rightarrow 0$，该线性层的计算比趋近 $2/3$。例如 $d=6144,r=64$ 时，方阵 Adapter 只有约 2.08% 的参数，线性训练计算仍约为 Full FT 的 68.75%。此比例也给出理想盈亏边界 $P_L<P/3$，超过该值时低秩分支的训练开销抵消节省的权重梯度算术量。
+一个线性层的前向、输入梯度、权重梯度分别约为 $2P$ FLOPs/Token。忽略重算、非线性、通信等成本，Full FT 约为 $6P$，冻结基座且需要输入梯度时约为 $4P$，LoRA 双因子的训练开销为 $6P_L$。当 $P_L/P\rightarrow 0$，该线性层的计算比趋近 $2/3$。例如 $d=6144,r=64$ 时，方阵 Adapter 只有约 2.08% 的参数，线性训练计算仍约为 Full FT 的 68.75%。此比例也给出理想盈亏边界 $P_L<P/3$，超过该值时低秩分支的训练开销抵消节省的权重梯度算术量。
 
 ### 第一次更新落在哪个因子上
 
-这个最小线性层实现使用单 token 列向量，展示 $Ax$ 和基座分支怎样在输出处汇合。给定数值时，两个输出为 $0.23$ 和 $0.20$。将 $B$ 置零会得到基座的输出 $0.05$ 和 $0.50$。
+这个最小线性层实现使用单 Token 列向量，展示 $Ax$ 和基座分支怎样在输出处汇合。给定数值时，两个输出为 $0.23$ 和 $0.20$。将 $B$ 置零会得到基座的输出 $0.05$ 和 $0.50$。
 
 ~~~js
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
@@ -69,6 +101,16 @@ console.log(y.map(value => value.toFixed(2)));
 
 [配套校验程序](images/check-peft.mjs) 在同一工作点对 $A$、$B$ 和 $x$ 做中心差分，并核对显式双分支与合并后一次 GEMM 的输出。这样可以在引入 GPU kernel、量化与并行之前，先定位矩阵方向、缩放和合并误差。
 
+### 增大秩以后怎样调整学习
+
+两个因子的梯度尺度不同。由乘积法则，一步更新对有效权重的影响为
+
+$$
+\delta W=s\left[(\delta B)A+B(\delta A)+(\delta B)(\delta A)\right].
+$$
+
+即使两边使用相同学习率，前两项也会受到另一侧因子范数的影响。LoRA+ [[26]](#ref-26) 把 $A,B$ 分到不同优化器组，通常让 $B$ 的学习率更大。调整两者比值时应记录 $\Vert sBA\Vert_F/\Vert W_0\Vert_F$ 和验证损失，避免把更新步幅的变化误读成容量收益。
+
 保持目标矩阵不变时，还可以改变分支的缩放、预算分配和参数化。下表中的方向按输出通道逐行归一化，对应本文的列向量记法。
 
 |方法|改变了什么|对照时要控制的量|
@@ -78,9 +120,17 @@ console.log(y.map(value => value.toFixed(2)));
 |DoRA [[7]](#ref-7)|单独学习幅值，以 $W_0+BA$ 归一化后的方向更新权重|归一化开销与峰值显存|
 |PiSSA [[5]](#ref-5)、LoRA-GA [[6]](#ref-6)|分别利用主奇异分量、初始梯度选择起点|起始有效权重与训练步数|
 
+以 DoRA 为例，记某一输出行的方向向量为 $v=w_0+s(BA)_{i,:}$，写成 $w=m v/\Vert v\Vert_2$。改变 $m$ 就能单独改变该行的长度，方向的梯度则要经过归一化。AdaLoRA 改变的是各层保留的分量数。即便有相同总预算，这两种方法也会产生不同的中间张量和执行形状。
+
+初始化还可以从下游数据入手。EVA [[27]](#ref-27) 从输入激活的高方差方向构造基底，LoRA-GA 从初始梯度近似全量更新，而 PiSSA 分解预训练权重，把主分量交给分支、残差留在冻结部分。后两者若使用非零的初始乘积，要核对基座与分支之和。VeRA [[28]](#ref-28) 进一步共享冻结随机矩阵，只训练缩放向量，节省状态的同时限制可选方向。
+
+若任务要求保留向量几何关系，可以让 OFT 用正交变换旋转权重，BOFT 用蝶形因子构造这种变换 [[29]](#ref-29)。若长期训练受固定秩约束，ReLoRA [[30]](#ref-30) 周期性合并增量再启动新分支。多轮增量相加的秩可以增长，但需要保存基座变化，并处理重启时的优化器状态。
+
 ### 50B 的目标矩阵怎样计数
 
 LLMSys-50B 的 64 层由 48 层 GDN 与 16 层 Gated GQA 构成。GDN 的 $Q,K,V$ 合并投影输出宽度为 $2K+U=12288$，其余可适配线性投影含输出门控、两个宽为 64 的控制投影和输出投影。Gated GQA 的 Q 与输出门控可合封为 16384 宽，K、V 各 1024，O 的输入宽 8192。两类层都有三块 $6144\leftrightarrow 30720$ 的 SwiGLU 矩阵。给融合 QKV 整块挂一个 Adapter 与分别修改 Q/V 切片是两个参数化方案，后者需要支持切片的实现。下表的 Q/V 使用独立因子，Q 门控保持冻结。
+
+例如对一层 Gated GQA 单独加分支，Rank 64 的 Q、K、V、O 分别需要 917504、458752、458752、917504 个元素。Q 与门控合封时，整块变为 $64(6144+16384)=1441792$ 个元素，不能再给门控重复加一套输入因子。每层 SwiGLU 的 Gate、Up、Down 虽然方向不同，单块都需 $64(6144+30720)=2359296$ 个元素。
 
 比较 @fig-peft-targets 前两行。整块投影共用一个 $A$，参数为 $r(6144+12288)$，K 行也能改变。只改 Q/V 时，两个分支各读一次 6144 维输入，合计 $r(6144+2048)+r(6144+8192)$。少改一个切片反而多了 $4096r$ 个参数，因为省下的 K 行比新增的输入因子小。
 
@@ -114,9 +164,9 @@ LLMSys-50B 的 64 层由 48 层 GDN 与 16 层 Gated GQA 构成。GDN 的 $Q,K,V
 
 <iframe src="images/lab-dense.html" title="Dense LoRA 参数量和训练 FLOPs" loading="lazy" style="width:100%;height:690px;border:0"></iframe>
 
-第二组可以把 Q/V 的 Rank 固定为 64，令 MLP 的 Rank 为 13，后者有 $64\times3\times13\times(6144+30720)=92.01$ M 个参数，与 91.23 M 相差不到 1%。正式训练前逐层核验注入的模块、切片和因子形状，按去重后的可训练张量重新计数。两组的实测方法见本节末尾。
+做第二组等预算对照时，可以把 Q/V 的 Rank 固定为 64，令 MLP 的 Rank 为 13，后者有 $64\times3\times13\times(6144+30720)=92.01$ M 个参数，与 91.23 M 相差不到 1%。正式训练前逐层核验注入的模块、切片和因子形状，按去重后的可训练张量重新计数。两组的实测方法见「能力适配与动态部署」。
 
-## QLoRA 与训练显存
+## 量化微调与训练资源优化
 
 即使分支很小，50B 基座按 BF16 保存也要约 101 GB。QLoRA [[2]](#ref-2) 把冻结权重压缩存储，计算时将近似值转换为浮点数。先看哪些状态常驻，再沿一层的计算看何时需要临时空间。
 
@@ -126,27 +176,41 @@ LLMSys-50B 的 64 层由 48 层 GDN 与 16 层 Gated GQA 构成。GDN 的 $Q,K,V
 
 ### 一次线性层计算中的三种精度
 
-沿 @fig-peft-quant 上支路，每 64 个权重组成一块，以块内绝对值最大值为尺度，将归一化权重映射到 NF4 的 16 个非均匀代表值。每个权重只存 4 bit 索引。若尺度用 FP32，每个权重还要分摊 $32/64=0.5$ bit。
+沿 @fig-peft-quant 左支路，每 64 个权重组成一块，以块内绝对值最大值为尺度，将归一化权重映射到 NF4 的 16 个非均匀代表值。每个权重只存 4 bit 索引。若尺度用 FP32，每个权重还要分摊 $32/64=0.5$ bit。
 
-![QLoRA 的局部计算。上路按块恢复权重，下路用浮点因子计算增量，两路输出相加后共同影响损失。](images/qlora-linear.png){#fig-peft-quant}
+![QLoRA 的局部计算。左路按块恢复权重，右路用浮点因子计算增量，两路输出相加后共同影响损失。](images/qlora-linear.png){#fig-peft-quant}
 
 双重量化先将一级尺度减去均值，用 8 bit 表示偏差，再让每 256 个一级尺度共用一个 FP32 二级尺度。忽略均值、码表、尾块填充和元数据，量化权重及其缩放常量平均占用
 
 $$
 \frac{4+8/64+32/(64\times256)}{8}
-=0.515869\ldots\approx0.516\ \text{B/参数}
+\approx0.516\ \text{B/参数}
 $$
 
 计算时先恢复尺度，再查表并缩放，得到近似权重 $\widehat W_0$。以 BF16 计算为例，输出为 $\widehat W_0x+sB(Ax)$。反传仍需 $\widehat W_0^\mathsf T g$ 才能更新更早的分支，优化器只写回浮点 $A,B$。融合内核可以逐块使用反量化结果，若实现先展开整层，峰值还要容纳这份浮点副本。
 
-### 长序列下哪些张量同时驻留
+### 量化误差会占用多少学习容量
 
-统一记 $M_{\rm train}=M_W+M_G+M_O+M_A+M_{\rm workspace}$。采用 BF16 模型权重和梯度各 2 byte、FP32 master 权重 4 byte、FP32 Adam 两个矩共 8 byte 的教学配置。令基座参数数目为 $P$、Adapter 参数数目为 $P_L$，则全模型聚合静态状态可估为
+记 $\widehat W_0=D(Q(W_0))$，其中 $Q$ 编码，$D$ 反量化。令 $E_q=W_0-\widehat W_0$，则同一输入上的输出误差为 $(sBA-E_q)x$。因此 $B=0$ 只保证起点与量化基座一致。若目标是在微调前尽可能接近浮点模型，LoftQ [[31]](#ref-31) 联合考虑量化码和低秩初始化，近似求解
 
 $$
-M_{\rm Full,static}=16P,\qquad
-M_{\rm LoRA,static}=2P+16P_L,\qquad
-M_{\rm QLoRA,static}\simeq0.516P+16P_L.
+\min_{Q,A,B}\Vert W_0-D(Q)-sBA\Vert_F^2.
+$$
+
+固定量化结果时，可用残差的前 $r$ 个奇异分量构造因子，剩余平方误差为 $\sum_{i>r}\sigma_i(E_q)^2$。若误差集中在少数方向，低秩补偿就很有效。若谱很平，升秩的边际收益会较小。权重误差也不能完全预测输出误差，真实输入在各方向上的能量并不均匀。
+
+QLoRA 冻结量化码，量化感知训练（QAT）在训练路径中模拟目标部署格式，并允许相关浮点权重继续调整。原生低精度训练还要说明哪些前反向矩阵乘实际使用 FP8 或 FP4。MXFP4、NVFP4 的块尺度布局和转换开销不同，估算时需分别列出数据位、尺度和累加精度。NF4 的 0.516 B 不能直接套到其他格式。
+
+### 长序列下哪些张量同时驻留
+
+下式中的 $P$ 改指整个 Backbone 的参数量。统一记 $M_{\rm train}=M_W+M_G+M_O+M_A+M_{\rm workspace}$。采用 BF16 模型权重和梯度各 2 byte、FP32 master 权重 4 byte、FP32 Adam 两个矩共 8 byte 的教学配置。令基座参数数目为 $P$、Adapter 参数数目为 $P_L$，则全模型聚合静态状态可估为
+
+$$
+\begin{aligned}
+M_{\rm Full,static}&=16P,\\
+M_{\rm LoRA,static}&=2P+16P_L,\\
+M_{\rm QLoRA,static}&\simeq0.516P+16P_L.
+\end{aligned}
 $$
 
 下面逐项列出 QLoRA 的预算。前三项对应上式的静态状态，后两项的峰值取决于执行顺序，不能简单相加各自的最大值。
@@ -159,7 +223,7 @@ $$
 |激活 $M_A$|保存的隐藏态、低秩中间量和反向所需张量，受序列长度与重算影响|
 |工作区 $M_{\rm workspace}$|反量化缓冲、矩阵乘临时空间与通信缓冲|
 
-取 $P_L/P=0.5\%$ 得到下表。这是十进制 GB 的 Backbone 口径，未假定所有状态驻留同一 GPU。N-gram 表若冻结并按 BF16 驻留主机，两模型各另占 160 GB 的主机容量，单 token 的逻辑查表量为 4096 byte。若要训练表，还需要按实际稀疏更新、状态与分片方式计算。
+取 $P_L/P=0.5\%$ 得到下表。先按名称取整，50B 对应 800、104、29.8 GB，500B 对应 8000、1040、298 GB。表中使用模型规格的实际元素数。这是十进制 GB 的 Backbone 口径，未假定所有状态驻留同一 GPU。N-gram 表若冻结并按 BF16 驻留主机，两模型各另占 160 GB 的主机容量，单 Token 的逻辑查表量为 4096 byte。若要训练表，还需要按实际稀疏更新、状态与分片方式计算。
 
 | Backbone | Full FT | LoRA | QLoRA 理想量化 |
 |---|---:|---:|---:|
@@ -170,15 +234,38 @@ $$
 
 <iframe src="images/lab-memory.html" title="不同微调方法的静态状态和长序列激活" loading="lazy" style="width:100%;height:740px;border:0"></iframe>
 
-## MoE 的专家适配
+若长序列占主导，可以从反向公式判断哪些张量能提前释放。训练 $A$ 时，$dA$ 需要原输入 $x$。LoRA-FA [[32]](#ref-32) 固定 $A$，只训练 $B$，分支反向只需保存 $Ax$ 来求 $dB$。以 8192 个位置、输入宽 6144、秩 64 为例，单个 BF16 输入副本为 96 MiB，投影结果为 1 MiB。若残差、归一化或其他分支还在引用输入，实际释放量会更小。
+
+优化器占主导时，8 位优化器 [[35]](#ref-35) 分块压缩历史状态，卸载则以主机传输换取设备容量。若每步要回传 $D$ 字节，单向带宽为 $b$，无重叠时仅传输就需 $D/b$ 秒。重算、分页和卸载分别增加算术、缺页和传输成本，比较时要同时看峰值与每步时间。
+
+当任务需要改变完整权重，GaLore [[33]](#ref-33) 把梯度投影到低维空间维护优化器状态，再映射回原权重空间，投影基可以周期更新。LISA [[34]](#ref-34) 则分阶段抽取一部分层更新。它们都能在训练期间接触比分支持久参数更大的权重集合，最终交付时还要保存变化后的权重。
+
+## MoE 与稀疏模型微调
 
 若新术语在所有请求中都被误解，先测共享路径。若错误集中在路由到少数专家的领域样本上，再按路由频率选择专家分支。MoE-Sieve [[9]](#ref-9) 提供了基于路由筛选的例子。验收时按领域报告准确率和专家覆盖率，避免平均分掩盖长尾退化。
 
+### 一次路由能训练哪些专家
+
+LLMSys-500B-A40 约有 501.38B 个主干参数，按模型规格每个 Token 涉及的逻辑参数约 39.34B。前者决定保存全部权重的成本，后者包含共享模块，也不能直接代入稠密矩阵 FLOPs 公式。原生 MoE 已经有一套路由。额外给稠密层加多个可路由的 LoRA 分支时，选择的是增量，基础模型未必含有稀疏专家。
+
 @fig-peft-moe 中每个 Token 都经过共享 Attention 和 Shared Expert。Router 读入 Attention 后的表示 $h$，选出集合 $T(h)$。忽略残差，输出为 $E_s(h)+\sum_{e\in T(h)}p_e(h)E_e(h)$。若输出梯度为 $g$，共享专家收到 $g$，入选专家收到 $p_e(h)g$。只有入选且挂了 Adapter 的路由专家才为这个 Token 产生分支参数梯度。冻结 Router 时，若门权重仍对输入可微，反传还要计入门权重对 $h$ 的导数。
 
-![共享与路由路径。蓝色专家仍执行，绿色专家额外经过低秩分支，虚线表示汇合后的梯度返回共享主干。](images/moe-experts.png){#fig-peft-moe}
+![共享与路由路径。Shared 绕过路由，Expert 2 被选中时仍执行冻结矩阵，只有标出 LoRA 的模块额外计算增量。](images/moe-experts.png){#fig-peft-moe}
 
-LLMSys-500B-A40 的每个专家包含三块 $6144\leftrightarrow 2176$ 矩阵，Rank 32 时每专家每层 $P_e=3\times32(6144+2176)=798720$。公共 Attention LoRA 本例只覆盖 DSA 五组主投影，按冻结规格的 Q/KV latent 和展开宽度分别计数，独立 Indexer、融合投影和 Embedding 均冻结。以下为 48 层合计的理论估算，单 token 列按均匀 Top-16 且含总是执行的共享分支。共享 A 的执行列按调用的因子元素计，不能拿它作持久存储量。
+用 $m_i\in\{0,1\}$ 表示是否给专家 $i$ 安装分支，$W'_{ij}=W_{ij}+m_i s_{ij} B_{ij} A_{ij}$。把专家各投影的因子数加起来，记作 $a_i=\sum_j r_{ij}(d_{{\rm in},ij}+d_{{\rm out},ij})$。假定专家之间没有共享因子，单层路由部分有
+
+$$
+\begin{aligned}
+P_L^{\rm total}&=\sum_{i=1}^E m_i a_i,\\
+P_L^{\rm active}(h)&=\sum_{i\in T(h)}m_i a_i.
+\end{aligned}
+$$
+
+左式取决于安装清单，右式还取决于输入。若只训练 48 层的 Router 矩阵，需要 $48\times6144\times256=75.50$ M 个参数。单独训练 Router 时，更新的是专家组合权重，离散 Top-K 的成员变化不能直接按普通可微函数求导。即使专家权重冻结，也要重新检查训练后的路由负载、溢出率和旧任务表现。
+
+### 500B-A40 的参数与批次覆盖
+
+LLMSys-500B-A40 的每个专家包含三块 $6144\leftrightarrow 2176$ 矩阵，Rank 32 时每专家每层 $P_e=3\times32(6144+2176)=798720$。公共 Attention LoRA 本例只覆盖 DSA 五组主投影，按冻结规格的 Q/KV latent 和展开宽度分别计数，独立 Indexer、融合投影和 Embedding 均冻结。以下为 48 层合计的理论估算，单 Token 列按均匀 Top-16 且含总是执行的共享分支。共享 A 的执行列按调用的因子元素计，不能拿它作持久存储量。
 
 | 选用的更新位置 | 总可训练参数 | 单 Token 执行涉及的适配因子元素数 |
 |---|---:|---:|
@@ -191,13 +278,40 @@ LLMSys-500B-A40 的每个专家包含三块 $6144\leftrightarrow 2176$ 矩阵，
 
 最后一行还计入全量训练的 Router 元素。每层从 256 个专家中选 16 个，若其中 32 个挂有分支且路由均匀，平均命中 $16\times32/256=2$ 个。于是持久参数约为 $131.23584+48\times32\times0.79872=1358.07$ M，执行列约为 $131.23584+48\times2\times0.79872=207.91$ M。真实训练按层记录每个专家接收的 Token 数 $n_e$，设适配集合为 $S$、原始 Token 数为 $N$，则命中率为 $\sum_{e\in S}n_e/(16N)$，每个 Token 的平均命中个数为 $\sum_{e\in S}n_e/N$。另查负载最高和最低的专家，识别拥塞与样本不足。
 
+批次越大，单 Token 的稀疏性越难转化为整批的稀疏性。若各 Token 独立均匀路由，$N$ 个 Token 对 $m$ 个适配专家的期望覆盖数是 $m[1-(1-k/E)^N]$。取 $m=32,k=16,E=256$，只看一个 Token 是 2 个，64 个 Token 已约为 31.49 个。梯度缓冲和优化器状态一般仍要为全部安装的分支预留。
+
+### 共享因子和专家并行
+
 同一层的 32 个专家若逐投影共享 $A$，每层少存 $31\times32(2\times6144+2176)$ 个元素。表中仍按每次调用读取因子计数。若 Gate 和 Up 各自在分发前为同一输入算一次共享的 $Ax$，多个专家便能复用结果。Down 的输入已经过各自的非线性变换，通常仍要分开算。框架若将专家堆成三维参数，需核对 PEFT 的 `target_parameters` 和专家维度 [[8]](#ref-8)。
 
-专家并行（EP）下，Dispatch 按路由把 Token 表示送到专家所在设备，Combine 将输出送回并加权合并，反向还要交换对应梯度。即使专家全部冻结，这些激活传输也可能保留。参数梯度同步发生在持有同一可训练参数副本的设备之间，例如同一专家的数据并行副本或跨 EP 复制的共享 $A$。在[路由与通信实验](images/lab-moe.html)中固定 Top-K，只改变适配专家数，就能分辨哪些字节随分支数变化。
+共享 $A$ 让各专家从相同输入子空间取特征，独立的 $B_i$ 决定输出方向。共享 $B$ 则让所有修正落在同一个输出子空间。若专家内部只有部分通道响应新任务，可以联合选择 Gate、Up 的对应行和 Down 的对应列 [[36]](#ref-36)，或按重要性分配不同的 $r_i$。更细粒度的块对角或逐权重掩码要考虑内核是否支持。关于模块和粒度的比较可参阅 MoE 实证研究 [[37]](#ref-37) 的消融。Grouped GEMM 可以把同形状的专家调用分组，秩过于分散或每组 Token 太少时，启动和填充开销可能抵消节省的计算。
 
-## 多模态与生成模型的模块适配
+专家并行（EP）下，Dispatch 按路由把 Token 表示送到专家所在设备，Combine 将输出送回并加权合并，反向还要交换对应梯度。即使专家全部冻结，这些激活传输也可能保留。参数梯度同步发生在持有同一可训练参数副本的设备之间，例如同一专家的数据并行副本或跨 EP 复制的共享 $A$。
 
-表盘读数和视频生成都依赖条件信息。要判断信息在哪一步丢失，可以沿损失向前追踪梯度，再逐段改变可训练模块，观察哪一类错误随之减少。
+设数据、张量、专家并行度为 $D,T,H$，每个来源 rank 有 $N$ 个 Token，层数 $L$，隐藏宽 $d$。按 BF16、张量并行均分载荷、无容量填充、路由目的与来源独立估算。若本地有 $P_{\rm local}$ 个训练元素，环形 All-Reduce 和前反向共四次专家交换的单 rank 发送字节分别为
+
+$$
+\begin{aligned}
+V_{\rm DP}&=2\frac{D-1}{D}\,2P_{\rm local},\\
+V_{\rm EP}&=4LNk\frac{2d}{T}\left(1-\frac1H\right).
+\end{aligned}
+$$
+
+默认 $D=4,T=2,H=8,N=256$，公共分支按 TP 均分，独立专家分支再按 EP 均分。DP 约发送 0.427 GB，EP 约发送 4.228 GB，100 GB/s 下后者折合 42.28 ms。两者约在每 rank 26 个 Token 时等量。这里分别计算逻辑载荷，公共副本的额外归约、实际拓扑和通信重叠需结合进程组测量。
+
+把固定命中前 16 个专家的比例从 0 调到 50%，其余 Token 仍均匀路由。前 32 个专家都安装分支时，平均命中从 2 增至 9，EP 总发送估算保持不变。每个热门专家却平均要处理这批输入中的 136 个 Token，冷门专家只有 8 个。即使总字节数不变，最忙设备也可能拖长整步时间。
+
+<iframe src="images/lab-moe.html" title="专家覆盖、共享因子与每个并行进程的通信量" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
+
+类似的计数也适用于循环和混合架构。若一个 Recurrent Transformer 块重复调用四次并共享分支，持久状态只付一次，分支前向却要算四次。GDN 或 SSM 的门控和状态投影会改变信息在时间上的保留方式。比较它们与输出投影时，还要记录反向跨越的时间长度和保存的状态。
+
+## 多模态大模型微调
+
+设备诊断从读取报错代码扩展到看表盘、听异响时，输入端也承担了任务。沿 @fig-peft-modules 从左上角的图像到右下角的动作头，感知、对齐、联合推理和输出控制依次影响结果。若只看最终成功率，很难决定下一轮该训练哪一段。
+
+![模块化多模态模型的适配位置。视觉和音频通过连接器进入主干，文本走嵌入路径，任务损失可从不同输出头传回。](images/vlm-modules.png){#fig-peft-modules}
+
+以视觉输入为例，令 $z_v=E_v(I;\theta_v)$，$h_v=P(z_v;\theta_p)$，$y=F([h_v,h_t];\theta_l)$。一种混合微调方案是 $\Delta\theta_v=0$，全量更新 $\theta_p$，对 $\theta_l$ 中选定的矩阵使用 $sBA$。若把 $g_v$ 记为损失对视觉前缀 $h_v$ 的梯度，则连接器梯度为 $(J_{\theta_p}P)^\mathsf T g_v$，这里转置作用于整个雅可比矩阵。只有继续训练视觉编码器，才需要再向前求 $(J_{z_v}P)^\mathsf T g_v$。
 
 ### VLM 读错了表盘，还是填错了字段
 
@@ -215,26 +329,83 @@ LLMSys-500B-A40 的每个专家包含三块 $6144\leftrightarrow 2176$ 矩阵，
 |仅语言侧 LoRA|未适配基座|给定正确秒数后，毫秒换算正确率和字段合法率是否提高|
 |Connector 加视觉末层|仅 Connector|小字与密集刻度子集的误差是否进一步下降，峰值显存增加多少|
 
-解冻视觉末层后，缓存点要移到可训练层之前。若只提高图像分辨率，还要区分视觉编码器的序列增长与送入 LLM 的前缀增长。固定长度的查询模块可以让两者变化不同步。[视觉前缀与缓存实验](images/lab-vlm.html)
+解冻视觉末层后，缓存点要移到可训练层之前。若只提高图像分辨率，还要区分视觉编码器的序列增长与送入 LLM 的前缀增长。固定长度的查询模块可以让两者变化不同步。
 
-### DiT 与 Flow 如何学习颜色和动作
+### 分辨率、帧数与缓存位置
 
-给定提示「红色机械臂抓起蓝盒」，把训练视频编码为干净的 latent $z_0$，另采样同形状噪声 $\epsilon$ 和时间步 $t$。@fig-peft-dit 上排把带噪张量、时间嵌入和文本条件 $c$ 送入生成骨干。损失直接比较连续张量，梯度经输出投影返回条件注入层、注意力和 MLP 中选定的分支。
+对直接拼接模态 Token 的模型，$T_{\rm total}=T_{\rm text}+T_{\rm image}+T_{\rm video}+T_{\rm audio}$。一段音频有 $n$ 个采样点，分析窗步幅为 $h$，再下采样 $q$ 倍，忽略边界时约产生 $n/(hq)$ 个位置。视频还要看时间压缩和空间合并。工程实现可对照 Qwen2.5-VL [[38]](#ref-38)。若使用独立交叉注意力，还要按查询长度与媒体长度的乘积核算。
 
-![生成模型的两种训练路径。上排每个样本随机取一个时间步，下排先完成多步采样，再用奖励更新策略。](images/dit-training.png){#fig-peft-dit}
+下面的 LLMSys-VLM 假定逐帧编码，视觉骨干有 32 层、宽度 2048、前馈宽度 8192。448 像素的正方形图像用边长 14 的 Patch 划成 $32^2=1024$ 个位置。编码后每 $2\times2$ 格合成一个等宽向量，得到 256 个视觉 Token。拼上 1024 个文本位置后，50B 主干每层保留一份 BF16 输入共约 1.01 GB。改成 16 帧，序列增至 5120，边界激活为 4.03 GB。把合并边长调到 4 能压低主干开销，却不改变合并前的视觉计算。
 
-以噪声预测为例，构造 $z_t=\alpha_t z_0+\sigma_t\epsilon$，最小化 $\mathbb E\Vert f_\theta(z_t,t,c)-\epsilon\Vert_2^2$。若采用从数据指向噪声的直线插值 $z_t=(1-t)z_0+t\epsilon$，则目标速度为 $\partial_t z_t=\epsilon-z_0$，损失换成 $\mathbb E\Vert v_\theta(z_t,t,c)-(\epsilon-z_0)\Vert_2^2$。生成时从 $t=1$ 向 0 积分。反过来定义时间，速度符号也要跟着变。
+两层 Projector 的形状为 $2048\to4096\to6144$，共 33.55M 个权重。与主干 Rank 64 联合训练时共 721.81M 个参数。令两块权重元素数为 $P_1,P_2$。视觉端冻结时，第一层只做前向和权重梯度，第二层还要算输入梯度，故每个视觉 Token 共约 $4P_1+6P_2$ FLOPs。再解冻视觉端，第一层多出 $2P_1$，视觉骨干也要恢复反传。
+
+<iframe src="images/lab-vlm.html" title="分辨率、帧数、视觉特征缓存与训练策略" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
+
+图文混合训练可以按合并后的长度分桶，打包时隔离不同样本的注意力。若把 Dense 换成 MoE，还应分模态观察路由直方图。大量视觉 Token 可能挤占少数专家的容量，此时只给文本高频专家增加秩，未必能改善感知。原生多模态或 Omni 模型可能共享早期层，可对照模态专属分支和共享分支，同时验收语音、文本等输出。
+
+视觉语言动作模型（VLA）还要区分动作表示。OpenVLA [[39]](#ref-39) 将动作离散化，适配结果可以从动作 Token 的预测误差检查。采用连续动作流的模型 [[40]](#ref-40) 则要检查动作块的速度预测与闭环执行成功率。对于 JEPA 一类在表征空间预测未来的模型，先固定编码器检查预测器，再判断是否需要一起改变状态表征。
+
+## Diffusion 与 Flow 模型微调
+
+让模型解释一段机械臂视频，可以用自回归损失 $\mathcal L_{\rm AR}=-\sum_j\log p_\theta(x_j\mid x_{<j})$ 监督回答。要求模型生成这段视频时，同一句话变成了条件，预测对象换成带有时间和空间坐标的张量。两者都可以在投影层训练低秩增量，误差信号的来源和计算次数却很不一样。
+
+### 一次监督更新预测什么
+
+给定提示「红色机械臂抓起蓝盒」，把训练视频编码为干净的 latent $z_0$，另采样同形状噪声 $\epsilon$ 和时间步 $t$。@fig-peft-dit 的三条输入路径在生成骨干汇合，Transformer 同时接收带噪张量、时间嵌入和文本条件 $c$。损失直接比较连续张量，梯度经输出投影返回条件注入层、注意力和 MLP 中选定的分支。
+
+![DiT 的监督训练路径。VAE 提供潜变量，噪声、时间和文本分别参与构造输入与条件，底部损失监督选定的注意力和 MLP 分支。](images/dit-training.png){#fig-peft-dit}
+
+以噪声预测为例，构造 $z_t=\alpha_t z_0+\sigma_t\epsilon$，最小化 $\mathbb E\Vert f_\theta(z_t,t,c)-\epsilon\Vert_2^2$。在 Flow Matching [[42]](#ref-42) 中，若采用从数据指向噪声的直线插值 $z_t=(1-t)z_0+t\epsilon$，则目标速度为 $\partial_t z_t=\epsilon-z_0$，损失换成 $\mathbb E\Vert v_\theta(z_t,t,c)-(\epsilon-z_0)\Vert_2^2$。生成时从 $t=1$ 向 0 积分。反过来定义时间，速度符号也要跟着变。
 
 DiT [[11]](#ref-11) 是骨干架构，训练目标由噪声过程和预测参数化决定。原始 DiT 用类别条件，文本和图像联合注意力可参考 MMDiT [[12]](#ref-12)。实际注入前要像检查 FLUX.2 训练代码 [[19]](#ref-19) 那样核对条件投影、时间采样和损失目标，不能假定每种骨干都有独立的交叉注意力。
+
+### 让生成结果服从哪一种条件
+
+以潜空间扩散模型 [[41]](#ref-41) 为例，冻结 VAE 可保持潜变量坐标稳定。固定裁剪、采样和文本处理时，可以缓存干净 latent 与冻结文本编码器的输出，每轮再抽噪声和时间。若缓存的是一次随机采样的 latent，就同时固定了这次编码噪声。训练文本概念向量、改变字幕或启用随机裁剪后，相关缓存也必须随之更新。
+
+要生成同一台机械臂，可以用 DreamBooth [[43]](#ref-43) 将少量参考图与特定标识关联，并用类别样本约束先验漂移。DreamBooth 定义训练样本与目标，可以和 LoRA 搭配。Textual Inversion [[44]](#ref-44) 只学习概念嵌入，模型其余部分冻结，适合先检验已有特征能否表示目标主体。
+
+若每次都要按输入轮廓摆放手臂，ControlNet [[45]](#ref-45) 通过可训练条件分支向冻结骨干注入多尺度残差，零初始化的连接使新增路径起初不扰动基座。若输入是产品参考照片，IP-Adapter [[46]](#ref-46) 用独立的图像注意力读取参考特征，再与文本条件的结果相加。前者要保存条件分支激活，后者多出图像键值和注意力计算。
+
+U-Net 的卷积核为 $C_o\times C_i\times k_h\times k_w$。无分组时，将输入通道与核展平再分解，可用一次空间卷积降到 $r$ 通道，接一次 $1\times1$ 卷积升维，参数为 $r(C_i k_h k_w+C_o)$。LoCon 将适配扩展到卷积，LoHa 用两个低秩结果逐元素相乘，LoKr 用 Kronecker 积构造增量 [[47]](#ref-47)。这些结构的参数预算要按实际因子逐一求和。
+
+### 一次训练和一轮采样各算几遍
+
+@fig-peft-rollout 左侧的训练样本提供了构造监督目标所需的信息，模型可以直接跳到随机时间步。右侧只有初始噪声和条件，要先生成可评分的结果。两侧的蓝框分别承担一次预测和整条轨迹之后的评分。
+
+![监督生成微调与在线生成 RL。左侧从已知样本加噪，右侧反复调用策略后才得到奖励。](images/dit-rollout.png){#fig-peft-rollout}
+
+DDPO [[49]](#ref-49) 将逐步去噪视作决策序列。Diffusion-DPO [[50]](#ref-50) 可利用已有偏好对，比较模型相对参考模型的去噪误差。Flow-GRPO [[51]](#ref-51) 在采样阶段引入随机性，利用同条件下多份样本的相对奖励。DiffusionNFT [[52]](#ref-52) 则把正负反馈带回前向加噪过程构造流匹配训练信号。选择 LoRA 可以改变更新成本，却不会自动减少生成候选的次数。
 
 |训练方式|一次更新的信号|主要开销|
 |---|---|---|
 |单时间步监督|已知噪声或插值速度，在采样点直接回归|该步前向、反向与保存的激活|
 |生成 RL 的一种做法|多步 rollout 后给完整视频打分，按优势加权更新采样策略|反复调用骨干、奖励评估和轨迹保存或重算，通常无需贯穿整条轨迹反传|
 
-固定提示、随机种子和采样步数，先只改条件相关投影，统计机械臂与盒子颜色同时正确的视频占比。再加入视频骨干的时空注意力分支，按相邻帧中机械臂都可见的帧对统计结构断裂率，同时检查抓取成功率，防止静止画面得到虚高的一致性。若每帧有 $N$ 个 Token，$F$ 帧全局注意力的分数矩阵有 $(FN)^2$ 个元素，降低 Rank 不能缩短这条序列。[视频长度与计算实验](images/lab-dit.html)
+固定提示、随机种子和采样步数，先只改条件相关投影，统计机械臂与盒子颜色同时正确的视频占比。再加入视频骨干的时空注意力分支，按相邻帧中机械臂都可见的帧对统计结构断裂率，同时检查抓取成功率，防止静止画面得到虚高的一致性。若每帧有 $N$ 个 Token，$F$ 帧全局注意力的分数矩阵有 $(FN)^2$ 个元素，降低 Rank 不能缩短这条序列。
 
-## 微调验证与 Adapter 交付
+### 视频长度如何放大训练成本
+
+潜变量形状为 $F_l\times H_l\times W_l$，时空 Patch 为 $(p_t,p_h,p_w)$。在整除时 $T_{\rm latent}=(F_l/p_t)(H_l/p_h)(W_l/p_w)$，有填充时各维分别向上取整。下面将时间总压缩设为 4，空间每轴总压缩设为 16。120 帧、边长 512 的视频得到 $t=30$ 组时间位置，每组 $n=1024$ 个空间位置。再加 $c=256$ 个文本位置，全局和分解注意力的每层位置对分别为
+
+$$
+\begin{aligned}
+J_{\rm full}&=(tn+c)^2,\\
+J_{\rm split}&=tn^2+nt^2+2ctn+c^2.
+\end{aligned}
+$$
+
+第二式把视觉位置对分解为逐帧空间注意力与逐位置时间注意力，保留双向文本交互。位置对从 959.51M 降至 48.17M。实际分解层可能增加投影，这里固定同一组投影来隔离位置对的影响。位置对描述运算规模，分块内核不必把整张分数矩阵保存在显存。
+
+LLMSys-DiT 取 40 层、宽度 $d=6144$，每层四个方阵投影和两个连接 18432 维的前馈投影。令 $P,P_L$ 为这些矩阵和分支的全模型元素数，$S=tn+c$，$C_a=4LdJ$ 为注意力前向运算量。单次前向约为 $2(P+P_L)S+C_a$，一次监督更新约为 $(4P+6P_L)S+3C_a$。采样按网络评估次数、条件分支数、候选数相乘，每次只算前向。默认全局注意力下，监督更新约为 4.75 PFLOPs，30 次采样约为 56.83 PFLOPs，尚未加奖励与策略更新。
+
+<iframe src="images/lab-dit.html" title="视频时空分解、低秩激活与多步生成成本" loading="lazy" style="width:100%;height:840px;border:0"></iframe>
+
+在帧数曲线上把 Rank 从 64 提到 256。若每层六个分支都保存 BF16 的 $Ax$，这部分为 $2LS\cdot6r$ 字节，增长四倍，而每层入口隐藏态 $2LSd$ 不变。使用整层检查点时可以重算前者，两条曲线展示不同张量的大小，不能直接相加当作峰值。
+
+扩散式语言模型还需换掉回归目标。例如 LLaDA [[48]](#ref-48) 对被掩码的离散位置预测词元分布，监督来自恢复缺失符号。迁移到视频世界模型时则要区分生成外观与预测状态转移，可固定初始帧和动作条件，分别测短期重建和多步预测漂移。
+
+## 能力适配与动态部署
 
 设备诊断上线前，先用固定的故障样本检查诊断准确率、单位换算和旧任务退化，再在相同硬件、序列长度和微批下测量峰值显存与每秒监督 Token 数。固定秩和固定参数预算回答不同的问题，可以先用小模型把对照跑通。
 
@@ -255,6 +426,28 @@ DiT [[11]](#ref-11) 是骨干架构，训练目标由噪声过程和预测参数
 |MLP 两个投影|4|1536|98,172|0.000136|
 
 这些测量只验证小模型上的比较方法。50B 与 500B-A40 的表格均为理论估算。真实任务还要固定数据顺序和监督预算，为各组提供相同调参机会，并在目标设备上重新测量。
+
+### 当学习目标从示范转向奖励
+
+用 SFT 微调时，每个标注答案提供直接监督。DPO 通常要计算优选与拒绝回答在当前策略和固定参考模型下的对数概率。若参考策略恰好等于基座，可以关闭分支得到参考输出。若参考策略已经带有 SFT 增量，必须保留那个版本或预先缓存对应数据的参考分数。只关闭当前分支会改变比较基准。
+
+在可验证奖励训练（RLVR）中，一道题可以采样多个推理过程，再按测试结果评分。Agent 的轨迹还包括工具返回和环境等待。把一次迭代拆成采样、评分、更新和策略同步四段，分支大小直接影响更新和同步，未合并的分支还会增加采样时的推理开销。若同步 688.26M 个 BF16 分支元素，每份约 1.38 GB，在 25 GB/s 下理想传输约 55 ms。多副本广播、重排和等待新版本都要另计。
+
+训练进程发布时记录基座、分支和采样版本，Rollout 进程在约定的批次边界切换。多任务共训可按样本选择不同分支，分别维护梯度和优化器状态。若各任务共享主干且主干也在更新，旧分支的输入分布会跟着变化。持续学习应同时复测新任务、旧任务与通用能力。已有实验同时观察到适配不充分和遗忘较少 [[53]](#ref-53)，需要分开测量这两种现象。
+
+### 多个能力怎样组合
+
+选择一个适配器时 $W'=W_0+\Delta W_i$。静态组合时先指定系数，令 $\Delta W_i=s_iB_iA_i$，可将多个增量写成一个较宽的分支。
+
+$$
+\sum_i\lambda_i\Delta W_i=
+\begin{bmatrix}\lambda_1s_1B_1&\cdots&\lambda_ns_nB_n\end{bmatrix}
+\begin{bmatrix}A_1\\\vdots\\A_n\end{bmatrix}.
+$$
+
+增量秩最多为各秩之和，还受输入输出维度限制。分别把 $A_i$ 和 $B_i$ 相加再相乘会出现 $B_iA_j$ 交叉项，结果通常不同。即使精确求和，两个任务也可能对相同方向提出相反要求。可以像 LoraHub [[54]](#ref-54) 那样利用少量目标样本选择组合系数。若系数随输入变化，MoLE [[55]](#ref-55) 一类门控方案可写成 $y=W_0x+\sum_i g_i(x)s_i B_iA_i x$，通常无法提前合成一个固定矩阵。
+
+Model Soup 对兼容检查点求平均，Task Arithmetic 对相同起点的任务增量做运算。TIES [[56]](#ref-56) 筛掉小增量并协调冲突符号，DARE [[57]](#ref-57) 随机丢弃增量元素再缩放。这些操作发生在权重组合阶段。若组合后还需维持原秩，可对结果做截断分解，并把截断前后质量与每个原始任务一并验收。
 
 ### 合并权重还是动态加载
 
@@ -282,9 +475,15 @@ Punica [[14]](#ref-14) 和 S-LoRA [[15]](#ref-15) 的服务设计把同一基座
 
 这一曲线可以反过来做服务容量设计。将常用增量驻留设备，冷 Adapter 放主机或存储层，按实测命中分布检查 P99；不断加载基座副本的服务拓扑则要把每个副本计入常驻预算。在线采用 per-request Adapter 时，还需权衡保持独立分支带来的计算与调度开销，以及合并后牺牲的切换能力。
 
-回到开篇，固定 Rank 64，50B 从 Q/V 扩到主干后，**可训练参数变为 7.54 倍**。两组都要做冻结基座的前向和输入梯度计算。按表中读数，**线性层 FLOPs 只增加约 1.88%**。**实际训练吞吐**还受小矩阵利用率、显存带宽、重算和通信影响，必须单独测量。
+## 总结与思考
+
+回到开篇，固定 Rank 64，50B 从 Q/V 扩到主干后，**可训练参数变为 7.54 倍**。两组都要做冻结基座的前向和输入梯度计算。按表中读数，**线性层 FLOPs 只增加约 1.88%**。**实际训练吞吐**还受小矩阵算子的硬件利用率、显存带宽、重算和通信影响，必须单独测量。
+
+若调高秩、扩大目标层并给足调参机会后，训练损失仍明显高于全量基线，且留出集也同步落后，就值得测试全量或分层解冻。若训练损失已经很低而旧任务退化，先检查数据配比、分支隔离和交付方式。最终要以达到目标质量所需的总时间、设备容量和上线成本作选择。
 
 **思考题**　假设设备诊断质量已经达标，长对话仍然显存不足。固定序列长度，降低 Rank 后记录峰值变化；再恢复 Rank，把序列减半。哪一个结果更能说明下一轮应当压缩训练状态还是激活？
+
+再考虑两个边界情形。若一个批次几乎访问了所有专家，哪部分成本仍随 Top-K 变化？若表盘小字已经在视觉降采样时丢失，继续增加语言侧 Rank 能恢复哪些信息？
 
 ## 参考与引用
 
@@ -307,3 +506,41 @@ Punica [[14]](#ref-14) 和 S-LoRA [[15]](#ref-15) 的服务设计把同一基座
 17. []{#ref-17}**技术报告** John Schulman 等，[LoRA Without Regret](https://thinkingmachines.ai/blog/lora/#layers-where-lora-is-applied)，Thinking Machines Lab，2025，DOI 10.64434/tml.20250929
 18. []{#ref-18}**原始论文** Junnan Li 等，[BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models](https://arxiv.org/abs/2301.12597)，ICML 2023，arXiv:2301.12597
 19. []{#ref-19}**开源源码** Hugging Face Diffusers，[train_dreambooth_lora_flux2.py](https://github.com/huggingface/diffusers/blob/main/examples/dreambooth/train_dreambooth_lora_flux2.py)，main
+20. []{#ref-20}**原始论文** Armen Aghajanyan 等，[Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning](https://arxiv.org/abs/2012.13255)，arXiv:2012.13255
+21. []{#ref-21}**原始论文** Neil Houlsby 等，[Parameter-Efficient Transfer Learning for NLP](https://arxiv.org/abs/1902.00751)，arXiv:1902.00751
+22. []{#ref-22}**原始论文** Xiang Lisa Li 等，[Prefix-Tuning: Optimizing Continuous Prompts for Generation](https://arxiv.org/abs/2101.00190)，arXiv:2101.00190
+23. []{#ref-23}**原始论文** Elad Ben-Zaken 等，[BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models](https://arxiv.org/abs/2106.10199)，arXiv:2106.10199
+24. []{#ref-24}**原始论文** Brian Lester 等，[The Power of Scale for Parameter-Efficient Prompt Tuning](https://arxiv.org/abs/2104.08691)，arXiv:2104.08691
+25. []{#ref-25}**原始论文** Haokun Liu 等，[Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning](https://arxiv.org/abs/2205.05638)，arXiv:2205.05638
+26. []{#ref-26}**原始论文** Soufiane Hayou 等，[LoRA+: Efficient Low Rank Adaptation of Large Models](https://arxiv.org/abs/2402.12354)，arXiv:2402.12354
+27. []{#ref-27}**原始论文** Fabian Paischer 等，[Parameter Efficient Fine-tuning via Explained Variance Adaptation](https://arxiv.org/abs/2410.07170)，arXiv:2410.07170
+28. []{#ref-28}**原始论文** Dawid J. Kopiczko 等，[VeRA: Vector-based Random Matrix Adaptation](https://arxiv.org/abs/2310.11454)，arXiv:2310.11454
+29. []{#ref-29}**原始论文** Weiyang Liu 等，[Parameter-Efficient Orthogonal Finetuning via Butterfly Factorization](https://arxiv.org/abs/2311.06243)，arXiv:2311.06243
+30. []{#ref-30}**原始论文** Vladislav Lialin 等，[ReLoRA: High-Rank Training Through Low-Rank Updates](https://arxiv.org/abs/2307.05695)，arXiv:2307.05695
+31. []{#ref-31}**原始论文** Yixiao Li 等，[LoftQ: LoRA-Fine-Tuning-Aware Quantization for Large Language Models](https://arxiv.org/abs/2310.08659)，arXiv:2310.08659
+32. []{#ref-32}**原始论文** Longteng Zhang 等，[LoRA-FA: Efficient and Effective Low Rank Representation Fine-tuning](https://arxiv.org/abs/2308.03303)，arXiv:2308.03303
+33. []{#ref-33}**原始论文** Jiawei Zhao 等，[GaLore: Memory-Efficient LLM Training by Gradient Low-Rank Projection](https://arxiv.org/abs/2403.03507)，arXiv:2403.03507
+34. []{#ref-34}**原始论文** Rui Pan 等，[LISA: Layerwise Importance Sampling for Memory-Efficient Large Language Model Fine-Tuning](https://arxiv.org/abs/2403.17919)，arXiv:2403.17919
+35. []{#ref-35}**原始论文** Tim Dettmers 等，[8-bit Optimizers via Block-wise Quantization](https://arxiv.org/abs/2110.02861)，arXiv:2110.02861
+36. []{#ref-36}**原始论文** Zhentao Tan 等，[From Experts to Sub-experts: Fine-grained Parameter-Efficient Fine-Tuning for MoE LLMs](https://arxiv.org/abs/2609.25655)，arXiv:2609.25655
+37. []{#ref-37}**原始论文** Minglei Li 等，[An Empirical Study of Parameter-Efficient Fine-Tuning for Mixture-of-Experts LLMs](https://arxiv.org/abs/2610.26370)，arXiv:2610.26370
+38. []{#ref-38}**原始论文** Shuai Bai 等，[Qwen2.5-VL Technical Report](https://arxiv.org/abs/2502.13923)，arXiv:2502.13923
+39. []{#ref-39}**原始论文** Moo Jin Kim 等，[OpenVLA: An Open-Source Vision-Language-Action Model](https://arxiv.org/abs/2406.09246)，arXiv:2406.09246
+40. []{#ref-40}**原始论文** Kevin Black 等，[$\pi_0$: A Vision-Language-Action Flow Model for General Robot Control](https://arxiv.org/abs/2410.24164)，arXiv:2410.24164
+41. []{#ref-41}**原始论文** Robin Rombach 等，[High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752)，arXiv:2112.10752
+42. []{#ref-42}**原始论文** Yaron Lipman 等，[Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747)，arXiv:2210.02747
+43. []{#ref-43}**原始论文** Nataniel Ruiz 等，[DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation](https://arxiv.org/abs/2208.12242)，arXiv:2208.12242
+44. []{#ref-44}**原始论文** Rinon Gal 等，[An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion](https://arxiv.org/abs/2208.01618)，arXiv:2208.01618
+45. []{#ref-45}**原始论文** Lvmin Zhang 等，[Adding Conditional Control to Text-to-Image Diffusion Models](https://arxiv.org/abs/2302.05543)，arXiv:2302.05543
+46. []{#ref-46}**原始论文** Hu Ye 等，[IP-Adapter: Text Compatible Image Prompt Adapter for Text-to-Image Diffusion Models](https://arxiv.org/abs/2308.06721)，arXiv:2308.06721
+47. []{#ref-47}**原始论文** Shih-Ying Yeh 等，[Navigating Text-To-Image Customization: From LyCORIS Fine-Tuning to Model Evaluation](https://arxiv.org/abs/2309.14859)，arXiv:2309.14859
+48. []{#ref-48}**原始论文** Shen Nie 等，[Large Language Diffusion Models](https://arxiv.org/abs/2502.09992)，arXiv:2502.09992
+49. []{#ref-49}**原始论文** Kevin Black 等，[Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301)，arXiv:2305.13301
+50. []{#ref-50}**原始论文** Bram Wallace 等，[Diffusion Model Alignment Using Direct Preference Optimization](https://arxiv.org/abs/2311.12908)，arXiv:2311.12908
+51. []{#ref-51}**原始论文** Jie Liu 等，[Flow-GRPO: Training Flow Matching Models via Online RL](https://arxiv.org/abs/2505.05470)，arXiv:2505.05470
+52. []{#ref-52}**原始论文** Kaiwen Zheng 等，[DiffusionNFT: Online Diffusion Reinforcement with Forward Process](https://arxiv.org/abs/2509.16117)，arXiv:2509.16117
+53. []{#ref-53}**原始论文** Dan Biderman 等，[LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673)，arXiv:2405.09673
+54. []{#ref-54}**原始论文** Chengsong Huang 等，[LoraHub: Efficient Cross-Task Generalization via Dynamic LoRA Composition](https://arxiv.org/abs/2307.13269)，arXiv:2307.13269
+55. []{#ref-55}**原始论文** Xun Wu 等，[Mixture of LoRA Experts](https://arxiv.org/abs/2404.13628)，arXiv:2404.13628
+56. []{#ref-56}**原始论文** Prateek Yadav 等，[TIES-Merging: Resolving Interference When Merging Models](https://arxiv.org/abs/2306.01708)，arXiv:2306.01708
+57. []{#ref-57}**原始论文** Le Yu 等，[Language Models are Super Mario: Absorbing Abilities from Homologous Models as a Free Lunch](https://arxiv.org/abs/2311.03099)，arXiv:2311.03099

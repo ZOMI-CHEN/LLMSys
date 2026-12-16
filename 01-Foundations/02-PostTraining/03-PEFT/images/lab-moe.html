@@ -13,7 +13,7 @@
 <div class="experiment-heading"><h3 id="lab-title">MoE 训练通信</h3><button id="reset" type="reset" form="controls">重置</button></div>
 <form id="controls"></form>
 <div id="output"></div>
-<small>均匀独立 Top-k，忽略交换热点、容量裁剪、消息元数据和计算重叠。每 rank 字节是理想等分的逻辑发送量。TP 独立集合通信只估算公共 Attention 的两次聚合。</small>
+<small>按比例混合固定 Top-K 和均匀抽样，适配集合从首个专家起选取。覆盖数按单个来源 rank 统计，EP 流量按来源与目的独立估算，忽略交换热点、容量裁剪、消息元数据和计算重叠。每 rank 字节是理想等分的逻辑发送量。TP 独立集合通信只估算公共 Attention 的两次聚合。</small>
 </main>
 </body>
 </html>

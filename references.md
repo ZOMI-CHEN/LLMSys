@@ -30,14 +30,16 @@
 
 ### 第02章 后训练与微调算法
 
-- [2.1 后训练流程](01-Foundations/02-PostTraining/01-PostTrainingFlow/reference.md)
-- [2.2 监督微调](01-Foundations/02-PostTraining/02-InstructionTuning/reference.md)
+- [2.1 后训练与学习范式](01-Foundations/02-PostTraining/01-PostTrainingFlow/reference.md)
+- [2.2 监督微调与指令学习](01-Foundations/02-PostTraining/02-InstructionTuning/reference.md)
 - [2.3 参数高效微调](01-Foundations/02-PostTraining/03-PEFT/reference.md)
-- [2.4 奖励建模与偏好优化](01-Foundations/02-PostTraining/04-PreferenceOpt/reference.md)
-- [2.5 大模型强化学习与训练稳定性](01-Foundations/02-PostTraining/05-RLFoundations/reference.md)
-- [2.6 Agentic RL 与长轨迹学习](01-Foundations/02-PostTraining/06-AgenticRL/reference.md)
-- [2.7 知识蒸馏与能力迁移](01-Foundations/02-PostTraining/07-Distillation/reference.md)
-- [2.8 持续学习与知识保持](01-Foundations/02-PostTraining/08-ContinualLearning/reference.md)
+- [2.4 奖励与人类偏好](01-Foundations/02-PostTraining/04-PreferenceOpt/reference.md)
+- [2.5 强化学习基础](01-Foundations/02-PostTraining/05-RLFoundations/reference.md)
+- [2.6 大模型 RL 算法](01-Foundations/02-PostTraining/06-LLMRL/reference.md)
+- [2.7 RL 稳定性与探索](01-Foundations/02-PostTraining/07-RLStability/reference.md)
+- [2.8 Agentic RL 与长轨迹学习](01-Foundations/02-PostTraining/08-AgenticRL/reference.md)
+- [2.9 知识蒸馏与能力迁移](01-Foundations/02-PostTraining/09-Distillation/reference.md)
+- [2.10 持续学习与能力演进](01-Foundations/02-PostTraining/10-ContinualLearning/reference.md)
 
 ### 第03章 大模型应用与 Agent
 

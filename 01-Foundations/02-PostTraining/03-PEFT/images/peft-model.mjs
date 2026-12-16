@@ -2,7 +2,7 @@
 export const denseBase = 50_416_609_280;
 export const moeBase = 501_384_950_784;
 export const d = 6144;
-export const ranks = [8, 16, 32, 64, 128, 256];
+export const ranks = [8, 13, 16, 32, 64, 128, 256];
 export const targets = ["Q/V 子矩阵", "Attention", "MLP", "七类主干投影及 GDN 门控"];
 const ff = 30720;
 const K = 2048;
@@ -46,7 +46,7 @@ const moeLayers = 48;
 const expertWidth = 2176;
 const dsaShapes = [[d,2048],[2048,64*192],[d,576],[512,64*256],[8192,d]];
 const attnWidth = dsaShapes.reduce((n,[a,b]) => n+a+b, 0);
-export function moe({experts, top, selected, rank, policy, tokens, dp, tp, ep, bandwidth}) {
+export function moe({experts, top, selected, rank, policy, tokens, dp, tp, ep, bandwidth, skew=0}) {
   const k = Math.min(top, experts);
   const count = policy === "all" || policy === "joint" ? experts :
     policy === "select" || policy === "sharedA" ? Math.min(selected,experts) : 0;
@@ -56,9 +56,15 @@ export function moe({experts, top, selected, rank, policy, tokens, dp, tp, ep, b
   const attention = attnWidth * rank;
   const sharedAB = policy === "sharedA" && count > 0 ? (count-1)*(2*d+expertWidth)*rank : 0;
   const train = moeLayers * (attention +(count+shared)*per - sharedAB + router);
-  const activeHits = count*k/experts;
+  // A fraction skew of tokens always selects the same first k experts.
+  // The adapted set is the first count experts. All remaining routes are uniform.
+  const hot = Math.min(count,k);
+  const coldProb = (1-skew)*k/experts;
+  const hotProb = coldProb+skew;
+  const activeHits = hot*hotProb+(count-hot)*coldProb;
   const active = moeLayers * (attention+(activeHits+shared)*per+router);
-  const covered = count*(-Math.expm1(tokens*Math.log1p(-k/experts)));
+  const seen = p => -Math.expm1(tokens*Math.log1p(-p));
+  const covered = hot*seen(hotProb)+(count-hot)*seen(coldProb);
   // DP rings over equal logical replicas. Expert A, if shared, is replicated within EP.
   const expertUnique = count*per - (policy === "sharedA" && count > 0 ? count*(2*d+expertWidth)*rank : 0);
   const local = moeLayers/tp*(attention+shared*per+router+expertUnique/ep+
@@ -71,7 +77,7 @@ export function moe({experts, top, selected, rank, policy, tokens, dp, tp, ep, b
     ? 2*(ep-1)/ep*2*moeLayers*(2*d+expertWidth)*rank/tp : 0;
   const linkMS = epBytes/(bandwidth*1e9)*1000;
   const tokenBoundary = ep > 1 ? dpBytes/(epBytes/tokens) : Infinity;
-  return { train, active, covered, activeHits, dpBytes, epBytes, tpBytes, sharedGradBytes, linkMS, tokenBoundary, count, shared, k };
+  return { train, active, covered, hotTokens:tokens*hotProb, coldTokens:tokens*coldProb, activeHits, dpBytes, epBytes, tpBytes, sharedGradBytes, linkMS, tokenBoundary, count, shared, k };
 }
 
 export function vlm({resolution, frames, merge, strategy, rank}) {
@@ -92,8 +98,8 @@ export function vlm({resolution, frames, merge, strategy, rank}) {
     ? visionForward+4*32*2048*visualPairs+6*encoderLoRA*patches : 0;
   const llmLinear = (strategy === "projector" ? 4*llm.base : llm.lora)*sequence;
   // The connector's dX is only needed when the visual encoder is trainable.
-  const projectorPasses = {llm: 1, projector: 2, hybrid: 2, joint: 3};
-  const projectorFLOPs = 2*projectorPasses[strategy]*projector*media;
+  const projectorFLOPs = 2*media*(projector + (strategy==="llm" ? 0 : projector+4096*d)
+    + (strategy==="joint" ? 2048*4096 : 0));
   const llmPairs = sequence*(sequence+1)/2;
   const cacheBytes = patches*2048*2; // Pre-merger, with post-encoder pooling applied at train time.
   return {patches, media, sequence, train, activation, visionForward, encoderExtra, llmLinear, projectorFLOPs, llmPairs, cacheBytes};
@@ -112,7 +118,9 @@ export function dit({frames, resolution, steps, branches, attention, candidates,
   const attentionFLOPs = 4*40*d*pairs;
   const forward = 2*(linear+adapter)*joint+attentionFLOPs;
   const update = (4*linear+6*adapter)*joint+3*attentionFLOPs;
-  return {latent,joint,pairs,adapter,forward,update,rollout:steps*branches*candidates*forward};
+  const boundaries = 40*joint*d*2;
+  const lowRank = 40*joint*rank*6*2; // Retaining all six Ax tensors in each layer.
+  return {latent,joint,pairs,adapter,forward,update,boundaries,lowRank,rollout:steps*branches*candidates*forward};
 }
 
 export function serving(n, rank, base, bytes, bandwidth) {

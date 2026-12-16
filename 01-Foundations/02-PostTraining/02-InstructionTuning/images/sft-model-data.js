@@ -106,7 +106,9 @@ globalThis.sftData = {
           "attention": 13510901961326592,
           "indexer": 0
         }
-      ]
+      ],
+      "backboneBudget": 50000000000,
+      "budget": 50000000000
     },
     "moe": {
       "name": "LLMSys-500B-A40",
@@ -180,7 +182,9 @@ globalThis.sftData = {
           "attention": 1570933277982720,
           "indexer": 2533294117748736
         }
-      ]
+      ],
+      "backboneBudget": 500000000000,
+      "budget": 40000000000
     },
     "moe8": {
       "name": "MoE · Top-8 教学变体",
@@ -254,7 +258,9 @@ globalThis.sftData = {
           "attention": 1570933277982720,
           "indexer": 2533294117748736
         }
-      ]
+      ],
+      "backboneBudget": 500000000000,
+      "budget": 23938937856
     },
     "moe32": {
       "name": "MoE · Top-32 教学变体",
@@ -328,7 +334,9 @@ globalThis.sftData = {
           "attention": 1570933277982720,
           "indexer": 2533294117748736
         }
-      ]
+      ],
+      "backboneBudget": 500000000000,
+      "budget": 70143390720
     }
   }
 };

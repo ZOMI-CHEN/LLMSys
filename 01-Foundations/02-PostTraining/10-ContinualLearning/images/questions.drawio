@@ -1,0 +1,64 @@
+<mxfile host="Electron">
+  <diagram name="questions" id="questions">
+    <mxGraphModel math="1" background="#FFFFFF" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#e4edf8;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="0" y="0" width="332" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="知识从哪里来？" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="10" y="10" width="316" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="新数据、环境、模型生成、用户反馈" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#51677e;align=left;dashed=0;">
+          <mxGeometry x="10" y="39" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#e0efe8;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="365" y="0" width="332" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="能力如何更新？" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="375" y="10" width="316" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="CPT、SFT、RL、蒸馏、TTT" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#51677e;align=left;dashed=0;">
+          <mxGeometry x="375" y="39" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#efe8f7;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="0" y="112" width="332" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="如何继续演进？" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="10" y="122" width="316" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="评估、反馈、经验沉淀、新一轮学习" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#51677e;align=left;dashed=0;">
+          <mxGeometry x="10" y="151" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#f8efde;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="365" y="112" width="332" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="如何保持旧能力？" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="375" y="122" width="316" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="Replay、约束、隔离、能力回归测试" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#51677e;align=left;dashed=0;">
+          <mxGeometry x="375" y="151" width="316" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="341" y="37" as="sourcePoint" />
+            <mxPoint x="356" y="37" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="368" y="84" as="sourcePoint" />
+            <mxPoint x="368" y="102" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="356" y="149" as="sourcePoint" />
+            <mxPoint x="341" y="149" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

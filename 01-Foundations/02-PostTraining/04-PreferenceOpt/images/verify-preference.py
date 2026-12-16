@@ -7,7 +7,7 @@ import re
 
 root = Path(__file__).resolve().parent
 article = (root.parent/'main.md').read_text()
-verifier, torch_code = re.findall(r'```python\n(.*?)```', article, re.S)
+scalar_code, verifier, torch_code = re.findall(r'```python\n(.*?)```', article, re.S)
 exec(verifier)
 assert verify(lambda rows: len(set().union(*rows))) == 1
 assert verify(lambda rows: sum(map(len, rows))) == 0
@@ -33,6 +33,18 @@ try:
 except ImportError:
     print('Optional PyTorch check skipped')
 else:
+    exec(scalar_code)
+    hidden = torch.tensor([[[0.], [1.4], [9.]], [[9.], [0.], [.4]]], requires_grad=True)
+    attn = torch.tensor([[1, 1, 0], [0, 1, 1]])
+    head = torch.nn.Linear(1, 1)
+    with torch.no_grad():
+        head.weight.fill_(1)
+        head.bias.zero_()
+    scores, objective = scalar_pair_loss(hidden, attn, head)
+    torch.testing.assert_close(scores, torch.tensor([1.4, .4]))
+    objective.backward()
+    assert head.bias.grad.item() == 0 and hidden.grad[0, 2].item() == 0
+    assert isclose(objective.item(), loss(5), abs_tol=1e-6)
     exec(torch_code)
     lp = sequence_logp(torch.tensor([rows]), torch.tensor([ids]), torch.tensor([mask]))
     assert isclose(lp.item(), expected, abs_tol=1e-6)
@@ -41,4 +53,11 @@ else:
     result.backward()
     assert isclose(result.item(), loss(5), abs_tol=1e-6)
     assert isclose(x.grad[0].item(), -0.2/(1+exp(1)), abs_tol=1e-6)
-    print('PyTorch passed')
+    import io
+    ref = torch.tensor([-15., -14.]).repeat_interleave(256)
+    cache = io.BytesIO(ref.numpy().tobytes())
+    assert len(cache.getvalue()) == 2048
+    cached = torch.frombuffer(cache.getbuffer(), dtype=torch.float32)
+    torch.testing.assert_close(cached, ref)
+    torch.testing.assert_close(pair_loss(x.detach().repeat_interleave(256), cached), result)
+    print('PyTorch scalar readout, mask, DPO gradient and cache passed')

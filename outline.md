@@ -44,21 +44,25 @@
 
 ### 第02章 后训练与微调算法
 
-2.1 后训练流程（从基座模型到目标行为；四种反馈怎样进入训练；三种公开配方的检查点与数据流；在线后训练的预算与瓶颈）
+2.1 后训练与学习范式（预训练与后训练的学习目标；监督学习、偏好学习、强化学习与知识蒸馏；SFT、RLHF、RLVR、Reasoning RL、Agentic RL；监督信号、采样分布、能力迁移与能力提升）
 
-2.2 监督微调（SFT 的训练目标与指令泛化；对话序列化与监督标签；从答案示范到推理与工具轨迹；监督密度、训练成本与评估）
+2.2 监督微调与指令学习（监督学习目标、Instruction Tuning、Conversation Modeling、Loss Masking；指令遵循、多轮对话与工具调用学习）
 
-2.3 参数高效微调（Full FT、LoRA 与 QLoRA 的更新路径；目标矩阵、秩预算与训练开销；MoE、多模态和生成模型的适配位置；从训练目标到微调方案）
+2.3 参数高效微调（全参数微调：Full Fine-Tuning；参数高效微调：PEFT、Adapter；低秩适配：LoRA、QLoRA、DoRA；参数效率与显存开销）
 
-2.4 奖励建模与偏好优化（从示范到偏好数据；奖励模型与过程监督；可验证奖励与评分细则；从显式奖励到直接偏好优化；奖励可靠性与系统开销）
+2.4 奖励与人类偏好（从监督学习到偏好学习；奖励模型与生成式反馈；可验证奖励与奖励设计；直接偏好优化；反馈可靠性与系统开销）
 
-2.5 大模型强化学习与训练稳定性（从 PPO 到组相对优势；GRPO、DAPO 与 GSPO 的更新差异；RL 训练稳定性的诊断；多模态与扩散模型上的策略优化）
+2.5 强化学习基础（决策建模：MDP、Reward、Return；策略学习：Policy Gradient、REINFORCE；价值与优势估计：Value Function、Actor-Critic、GAE；策略更新：PPO、KL Constraint；On-policy 与 Off-policy）
 
-2.6 Agentic RL 与长轨迹学习（从单次回答到多轮环境交互；一条 Agent 轨迹的训练表示；跨轮信用分配与轨迹更新；长轨迹的 Prefill、等待与异步成本）
+2.6 大模型 RL 算法（可验证奖励：RLVR、Verifier；优势估计：RLOO、GRPO；策略更新与采样优化：DAPO、GSPO、CISPO；Importance Sampling、Token/Sequence-level Optimization）
 
-2.7 知识蒸馏与能力迁移（从教师回答到可监督样本；从教师前缀到学生前缀；多教师与跨模型迁移；生成、缓存与重算成本）
+2.7 RL 稳定性与探索（训练稳定性：Entropy Collapse、Length Bias；奖励失效：Reward Hacking、Reward Sparsity；探索与采样：Entropy Regularization、Dynamic Sampling、Curriculum Learning）
 
-2.8 持续学习与知识保持（连续更新与灾难性遗忘；持续预训练与领域适应；持续后训练与能力保持；跨版本评估与发布；部署后的经验积累）
+2.8 Agentic RL 与长轨迹学习（环境交互：POMDP、Multi-turn Rollout、Environment Reward；长程优化：Hierarchical Credit Assignment、Trajectory Learning；能力扩展：Self-Play、Environment Scaling）
+
+2.9 知识蒸馏与能力迁移（知识表示：Logit KD、Sequence KD；轨迹学习：Offline Distillation、GKD、On-Policy Distillation；教师机制：Multi-Teacher Distillation、On-Policy Self-Distillation；Distribution Shift、蒸馏与强化学习）
+
+2.10 持续学习与能力演进（持续更新：Continual Pre-Training、Continual Fine-Tuning；知识保持：Replay、Catastrophic Forgetting、Knowledge Retention；能力迁移与持续提升）
 
 ### 第03章 大模型应用与 Agent
 

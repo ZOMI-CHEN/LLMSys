@@ -6,7 +6,11 @@
 By: 潘江, ZOMI
 :::
 
-## 从示范到偏好数据
+一位工程师问，既然每个 Token 只选 16 个专家，为什么部署时还要为 256 个专家准备内存？模型给出两份回答。一份只说「稀疏激活减少计算」，另一份还解释不同 Token 会访问不同的权重。两句话都对，只有后一份能帮助工程师做容量规划。
+
+如果十位评审中有八位选择后一份回答，这八票怎样变成模型参数的一次更新？我们先用这道题训练一个能给新答案打分的模型，再用同一份记录直接调整生成策略。两条路径都要面对同一个问题。模型越来越擅长拿高分时，工程师收到的答案是否也越来越可靠？
+
+## 从监督学习到偏好学习
 
 固定同一个 Prompt $x$，要求「解释 MoE 为什么能降低每个 Token 的计算量，并指出存储和通信代价」。假设我们已经有一条完整回答 A，另有一条只解释了计算量的回答 B。
 
@@ -23,21 +27,33 @@ By: 潘江, ZOMI
 |B|稀疏激活减少了每个 Token 的专家计算。|正确，遗漏存储和通信|
 |C|选中十六个专家就只需要存十六个专家的参数。|混淆单次访问与总存储|
 
+@fig-pref-ranking 中 A 和 B 的差距来自信息是否完整，B 和 C 的差距则来自事实是否成立。只记下名次，下一轮训练就很难区分这两类错误。
+
 ![同一 MoE 问题的候选回答与排序](images/moe-ranking.png){#fig-pref-ranking}
 
 训练记录至少保存 `prompt`、`candidates`、`ranking=[A,B,C]` 和 `criteria`。把提示改成「用一句话定义稀疏激活」，B 可能排在 A 前面。若丢掉提示，同一对回答会留下看似冲突的标签。
+
+### 谁提供答案，谁提供判断
+
+同一个问题可以留下多种记录。示范 $(x,y^*)$ 给出目标文本，排序 $(x,y_1,\ldots,y_K,\rho)$ 保留相对次序。若评审只看到 B，能留下的是单条标签 $(x,B,r)$，例如「未满足要求」。再加上评语 $c$ 「缺少跨设备分发的开销」，下一轮改写就有了具体方向。
 
 人评时可以请评审者圈出 B 遗漏的要求，分别记录每人的选择和理由。用 AI 评审时，把同一套标准写入评审提示，交换 A、B 的位置再判一次，映射回原编号后标记冲突。两次判断来自同一个模型，不能当成两张独立的人类选票。候选来自哪次采样或哪条日志、评审者或模型版本、标准和分歧都应随记录保存。
 
 从 $A\succ B\succ C$ 可以拆出 $(A,B),(A,C),(B,C)$ 三对。一个有 $K$ 条候选的全排序最多提供 $K(K-1)/2$ 对比较，8 条候选最多拆出 28 对。它们共享题目和回答，一次错误判断可能同时影响七对。InstructGPT [[1]](#ref-1) 将一道题的多条回答放在一起打分，复用分数计算各对损失，还能避免把高度相关的比较当作独立样本分散到多次更新中。划分训练集和评估集时先按 Prompt 分组，再在组内拆对，避免同题的衍生对跨集。
 
-## 奖励模型与过程监督
+基于人类反馈的强化学习（RLHF）可以用上述人类比较训练奖励模型，再让策略生成新回答并按奖励更新。基于 AI 反馈的强化学习（RLAIF）把一部分比较交给模型。Constitutional AI [[2]](#ref-2) 在监督阶段先按原则批评、修订回答，随后让模型依照原则比较候选。若原则只有「尽量简洁」，再多轮评审也可能一直漏掉通信成本。
+
+沿 @fig-pref-history 从上往下读，变化发生在几个不同的位置。谁给标签、标签落在哪一步、评审要不要生成理由，以及能否在环境中执行，都可以独立选择。代码可以由模型生成，由程序验收，再由人判断解释是否清楚。
+
+![反馈来源、监督位置与计算方式的演进。时间段表示研究侧重，末段为趋势展望。](images/reward-history.png){#fig-pref-history width=68%}
+
+## 奖励模型与生成式反馈
 
 如果十人里有八人选择 A，奖励模型应该给 A 多大的领先优势？先把投票换成分差，再看模型从哪里读出这两个分数。
 
 ### 从比较频率推到奖励差
 
-假设评审者对同一对回答独立投票，十人中八人选 A。把每个候选的潜在效用记为 $u_i=u(x,y_i)$，Bradley–Terry 模型 [[2]](#ref-2) 令正强度 $s_i=\exp u_i$，并假设两者胜算之比为 $s_i/s_j$。由 $p_{ij}/(1-p_{ij})=s_i/s_j$ 得
+假设评审者对同一对回答独立投票，十人中八人选 A。把每个候选的潜在效用记为 $u_i=u(x,y_i)$，Bradley–Terry 模型 [[3]](#ref-3) 令正强度 $s_i=\exp u_i$，并假设两者胜算之比为 $s_i/s_j$。由 $p_{ij}/(1-p_{ij})=s_i/s_j$ 得
 
 $$
 \begin{gathered}
@@ -62,6 +78,17 @@ $$
 
 两者同分时梯度为 $-0.5$，胜者已经领先很多时梯度接近零。若保留全部十票，平均梯度变成 $\sigma(d)-0.8$，在 $d=\log4$ 处为零。只保留多数票方向会丢掉分歧程度，单独优化这一个比较时，任何有限分差都还有继续增大的动力。
 
+设 A 得票比例为 $q$，将两个方向的负对数似然按票数加权，就能直接看到分歧如何约束分差。
+
+$$
+\ell_q(d)=q\log(1+e^{-d})+(1-q)\log(1+e^d),
+\qquad \ell'_q(d)=\sigma(d)-q.
+$$
+
+下面把分差从 1.4 拉到 4。八票情形下，模型预测 A 胜的概率从约 80% 升到 98%，逐票平均损失却上升了。此时模型只给 B 留下约 2% 的获胜概率，远低于实际的 20%。再把 A 的票数调到十票，两条曲线重合，有限的最优分差也随之消失。
+
+<iframe src="images/votes.html" title="十票与多数标签的损失" width="100%" height="670" style="border:0"></iframe>
+
 单一效用还要求三个对数胜算满足 $\operatorname{logit}p_{AC}=\operatorname{logit}p_{AB}+\operatorname{logit}p_{BC}$。如果聚合后的多数意见出现 $A\succ B\succ C\succ A$，三个正分差相加却必须为零。此时需要回查评审群体和任务条件，或保留多个评价维度。
 
 ### 从序列表示读出标量
@@ -78,9 +105,33 @@ $$
 
 若模板保留 EOS，可以在 EOS 处读出。右侧补齐的批次直接取最后一列会读到 Padding。更稳妥的做法是从注意力掩码取最后一个非零下标，并单独检查截断有没有删掉结论。对本书两种骨干，$d=6144$，带偏置的头只需 6,145 个参数。共享偏置 $b$ 在成对作差时也会消掉。
 
+例如把 A 补齐成 `[x₁, x₂, A₁, A₂, EOS, PAD]`，最后有效下标是 4。若 B 的 EOS 落在下标 5，同一批前向就要分别取第 4 和第 5 个下标。下面的实现先用原始位置编号遮掉补齐位，对左补齐和右补齐都适用。
+
+::: {.callout-note collapse="true"}
+### 用掩码定位每条序列的最后一个有效位置
+
+```python
+import torch
+import torch.nn.functional as F
+
+def scalar_pair_loss(hidden, attention, head):
+    # 前半批为 chosen，后半批为同题 rejected
+    if hidden.size(0) % 2 or not attention.bool().any(dim=1).all():
+        raise ValueError("Expected pairs of nonempty sequences")
+    positions = torch.arange(hidden.size(1), device=hidden.device)
+    end = positions.expand_as(attention).masked_fill(~attention.bool(), -1).amax(1)
+    row = torch.arange(hidden.size(0), device=hidden.device)
+    scores = head(hidden[row, end]).squeeze(-1)
+    chosen, rejected = scores.chunk(2)
+    return scores, -F.logsigmoid(chosen - rejected).mean()
+```
+
+评分头为 `torch.nn.Linear(d, 1)`。这里的 `attention` 标出整条序列的有效位置，稍后 DPO 的回答掩码只标出需要累加概率的目标 Token。批内若把多条样本打包进同一行，还需按样本边界分别取末位。
+:::
+
 训练时将 $B$ 对候选展开为 $2B$ 条序列，按配对索引取分差并反向传播到可训练参数。推理时冻结权重，给一组候选各做一次前向即可排序。训练时见过一对回答，不意味着推理时也必须把两条回答拼进同一个上下文。直接同时阅读两条回答的比较器可以利用细节对照，却无法这样复用单条分数。
 
-用 $x$ 表示原提示，奖励模型分别输出 $r_A=r_\phi(x,A)$ 和 $r_B=r_\phi(x,B)$。设一次前向得到 1.4 和 0.4，则
+用 $x$ 表示原提示，奖励模型分别输出 $r_A=r_\phi(x,A)$ 和 $r_B=r_\phi(x,B)$。图中 0.82 是单条序列的示例读数。另取一批 A、B，设前向得到 1.4 和 0.4，则
 
 $$
 P_\phi(A\succ B\mid x)=\sigma(r_A-r_B)=\frac{1}{1+e^{-1}}\approx0.731.
@@ -90,10 +141,9 @@ $$
 
 结果奖励模型（Outcome Reward Model，ORM）为完整回答提供监督，过程奖励模型（Process Reward Model，PRM）在步骤边界提供监督。两者都能用标量头，也都能让评审生成文字。
 
-|监督粒度|标量评分|生成式评审|
-|---|---|---|
-|整条回答|给 A 一个总体分|列出 A 涵盖的代价后给出选择|
-|过程步骤|分别给路由解释和存储推断打分|指出 C 从激活数推到存储量时遗漏的前提|
+沿 @fig-pref-matrix 横向看，左上角只给 B 一个分数，右上角可以写出「B 漏掉了通信」再给总体判断。纵向移到下排，评审才开始对每一步负责。评语写了几百个 Token，也可能只产生一个终答标签。
+
+![整体与步骤监督分别配合标量读出或生成式评审](images/reward-matrix.png){#fig-pref-matrix width=83%}
 
 ### 过程监督怎样看待自我修正
 
@@ -111,15 +161,15 @@ $$
 
 默认的四步得到最小值 0.10、均值 0.70、乘积 0.0722。修正再好，最小值仍由第二步决定。在默认值后追加一个 0.95，均值上升到 0.75，乘积却降到 0.06859。只有各项刻画此前各步均成立条件下的成功概率时，才可按概率链式法则把乘积解释为全部成立的概率。一般评分连乘只是一种排序规则。要鼓励自我纠错，可以分别标记试探、撤回与保留的结论，对最终仍被采用的错误推导实施约束。
 
-步骤评分怎样影响最后交付的答案？Lightman 等 [[3]](#ref-3) 在 MATH 上对同一题采样 $N$ 份解答，用 PRM 将各步正确概率相乘后选出第一名，再检查所选解答是否答对。沿 @fig-pref-math 横轴增加候选数，过程监督曲线与结果监督曲线的差距逐渐拉开。多数投票则直接选出现次数最多的答案。 在 $N=1860$ 时，PRM、ORM 和多数投票的解题率分别为 78.2%、72.4% 和 69.6%。
+步骤评分怎样影响最后交付的答案？Lightman 等 [[4]](#ref-4) 在 MATH 上对同一题采样 $N$ 份解答，用 PRM 将各步正确概率相乘后选出第一名，再检查所选解答是否答对。沿 @fig-pref-math 横轴增加候选数，过程监督曲线与结果监督曲线的差距逐渐拉开。多数投票则直接选出现次数最多的答案。在 $N=1860$ 时，PRM、ORM 和多数投票的解题率分别为 78.2%、72.4% 和 69.6%。
 
-![Lightman 等 [[3]](#ref-3) 图 3。MATH 实验中 PRM 使用 PRM800K 人工步骤标注，ORM 另用每题均匀采样的 100 份解答按终答匹配标注。曲线比较的是这套设置下的解题率。](images/lightman-fig3.png){#fig-pref-math width=78%}
+![Lightman 等 [[4]](#ref-4) 图 3。MATH 实验中 PRM 使用 PRM800K 人工步骤标注，ORM 另用每题均匀采样的 100 份解答按终答匹配标注。曲线比较的是这套设置下的解题率。](images/lightman-fig3.png){#fig-pref-math width=78%}
 
 ### 当评审也需要生成
 
-@fig-pref-heads 左边的 1.4 是一个标量，单凭这个数看不出评审是否检查过通信开销。右边把检查准则一起送入模型，让它先定位候选中的断言，再核对正确性和约束，最后输出分数或偏好。两边即使给出相同的排序，右边也多了一段可以复核的证据。
+@fig-pref-heads 左边的 0.82 是一个标量，单凭这个数看不出评审是否检查过通信开销。右边把检查准则一起送入模型，让它先定位候选中的断言，再核对正确性和约束，最后输出分数或偏好。两边即使给出相同的排序，右边也多了一段可以复核的证据。
 
-LLM-as-a-Judge 描述模型承担的评判角色，通用指令模型也可以接受这项任务。Generative RM [[4]](#ref-4) 把评语 $c$ 和裁决 $v$ 建模成条件生成问题。Reasoning RM 进一步训练模型在裁决前推理。给定准则 $\mathcal C$，
+LLM-as-a-Judge 描述模型承担的评判角色，通用指令模型也可以接受这项任务。Generative RM [[5]](#ref-5) 把评语 $c$ 和裁决 $v$ 建模成条件生成问题。RM-R1 [[6]](#ref-6) 进一步训练评审在裁决前推理。比如先推导不同 Token 所访问专家的并集，再判断候选回答是否混淆了激活量与存储量。给定准则 $\mathcal C$，
 
 $$
 \begin{gathered}
@@ -133,13 +183,13 @@ $$
 例如要求评审返回证据片段、逐项判定和最终选择。映射 $g$ 先检查字段、证据位置和选择范围，再把合法的选择映射为偏好对。格式解析失败应单列为缺失反馈。如果统一算作候选答错，评审器自己的超长截断也会变成策略的负样本。
 
 
-同一回答还可以生成 $k$ 份评价。@fig-pref-grm 的横轴是评审采样数，红线用另一层 Meta RM 筛选评审，蓝线聚合投票。DeepSeek-GRM-27B [[5]](#ref-5) 在论文表 6 的 32 次采样设置下，Voting 综合得分为 **71.0**，MetaRM 为 **72.8**。
+同一回答还可以生成 $k$ 份评价。@fig-pref-grm 的横轴是评审采样数，红线用另一层 Meta RM 筛选评审，蓝线聚合投票。DeepSeek-GRM-27B [[7]](#ref-7) 在论文表 6 的 32 次采样设置下，Voting 综合得分为 **71.0**，MetaRM 为 **72.8**。
 
 ![DeepSeek-GRM 的评审采样次数与基准得分，论文原图](images/paper-deepseek-grm-sampling.png){#fig-pref-grm width=85%}
 
 横轴每前进一格，采样次数翻倍。最后一次翻倍只使红线上升约半分，还要支付 Meta RM 的前向开销。系统可以共享相同评审前缀的 Prefill，分叉后的评语仍要各自 Decode、保存 KV Cache 或递归状态。把预算用于多写一个候选还是多评一次已有候选，要看错误主要来自候选集缺少好答案，还是评委没有认出好答案。
 
-## 可验证奖励与评分细则
+## 可验证奖励与奖励设计
 
 把刚才的问答改成编程题，要求实现一个函数，输入各 Token 的专家编号，返回整批实际访问过的不同路由专家数。现在至少有一项争议可以交给程序裁定。两个 Token 都访问同一组十六个专家时，输出应是 16，不能把两次访问相加得到 32。
 
@@ -176,7 +226,7 @@ def verify(count_experts):
 
 ### 把评价准则拆成可复核的条件
 
-接着要求实现「在不改变输入的前提下，以有限内存统计不同专家数，并解释复杂度」。完整回答既有程序也有解释。Rubric 把目标拆成逐项可检查的条件，为每一项指定判断依据。Rubrics as Rewards [[6]](#ref-6) 将这种方法用于难以用唯一答案验证的开放任务。
+接着要求实现「在不改变输入的前提下，以有限内存统计不同专家数，并解释复杂度」。完整回答既有程序也有解释。Rubric 把目标拆成逐项可检查的条件，为每一项指定判断依据。Rubrics as Rewards [[8]](#ref-8) 将这种方法用于难以用唯一答案验证的开放任务。
 
 | 评价维度 | 对这道题检查什么 | 证据及类型 |
 |---|---|---|
@@ -203,15 +253,19 @@ $$
 
 例如用集合收集 $M$ 次路由中的 $U$ 个不同编号，通常需要期望 $O(M)$ 时间和 $O(U)$ 额外空间。评审可据此指出「空间恒定」遗漏了编号范围的假设。先淘汰功能错误、修改输入或违规访问资源的实现，再对合格实现比较解释质量、耗时和内存。
 
+如果把复杂度评语和代码合成一个总分，正确的程序也会和错误的解释一起受到惩罚。Step-wise Rubric Rewards [[9]](#ref-9) 探索把准则落实到步骤。对这道题，可以把「正确去重」绑定到集合更新，把「额外空间随不同编号数增长」绑定到复杂度说明。这样既保留通过的测试，也能定位需要改写的句子。
+
+随着策略改进，所有候选都可能通过最初的两个测试。EvoRubrics [[10]](#ref-10) 探索随策略更新准则。工程上可以先固定一组历史提交，同时运行新旧两套准则。若同一个程序只因加入部分重叠样例就从通过变成失败，分数变化来自测试覆盖面。跨版本比较应另外保留一套固定验收题。
+
 ### 从一条回答延伸到一条轨迹
 
 模型如果能修改文件、运行测试再提交，观察对象就变为 $\tau=(s_0,a_0,o_1,\ldots,s_T)$。可以在起始快照上回放最终补丁，使用受控测试集检查终态，再根据工具日志计算重试次数和执行成本。一个简单设计是 $R(\tau)=\mathbb I[\text{终态验收通过}]-\lambda\sum_t c_t$，其中 $c_t$ 是归一化的调用成本。若成本惩罚超过成功收益，模型可能学会立即退出，因此要比较两条轨迹的实际回报。
 
-例如每次调用扣 0.02，先失败再修复、共调用三次且通过验收的轨迹得 0.94，直接退出得 0。中途一次失败为修复提供了证据，单独惩罚每次测试失败反而可能让模型少做检查。更长的轨迹见[长轨迹学习](../06-AgenticRL/section.qmd)。
+例如每次调用扣 0.02，先失败再修复、共调用三次且通过验收的轨迹得 0.94，直接退出得 0。中途一次失败为修复提供了证据，单独惩罚每次测试失败反而可能让模型少做检查。更长的轨迹见[长轨迹学习](../08-AgenticRL/section.qmd)。
 
-## 从显式奖励到直接偏好优化
+## 直接偏好优化
 
-回到同一条 `chosen=A, rejected=B` 记录。训练 RM 时，梯度沿分差回到评分头和可训练的骨干参数。直接偏好优化（DPO）[[7]](#ref-7) 则要让梯度回到生成 A、B 的策略。
+回到同一条 `chosen=A, rejected=B` 记录。训练 RM 时，梯度沿分差回到评分头和可训练的骨干参数。直接偏好优化（DPO）[[11]](#ref-11) 则要让梯度回到生成 A、B 的策略。
 
 @fig-pref-paths 左路先拟合 $r_\phi$，让策略生成新的候选，再对新候选打分、更新策略。右路把已标注的两条回答同时交给策略和冻结的参考模型，以四个序列对数概率构造损失。两条路径用到的偏好信息相同，训练时需要运行的模型不同。
 
@@ -255,7 +309,7 @@ $$
 \end{gathered}
 $$
 
-对 A 和 B 作差，$r(x,A)-r(x,B)=\beta[\Delta_\theta(x,A)-\Delta_\theta(x,B)]=\beta h$。由于 A、B 共享同一个 Prompt，两个 $\beta\log Z(x)$ 抵消，得到 DPO 论文第 4 节 [[7]](#ref-7) 的偏好似然目标。
+对 A 和 B 作差，$r(x,A)-r(x,B)=\beta[\Delta_\theta(x,A)-\Delta_\theta(x,B)]=\beta h$。由于 A、B 共享同一个 Prompt，两个 $\beta\log Z(x)$ 抵消，得到 DPO 论文第 4 节 [[11]](#ref-11) 的偏好似然目标。
 
 $$
 \boxed{\mathcal L_{\mathrm{DPO}}
@@ -343,42 +397,50 @@ def pair_loss(policy_logp, reference_logp, beta=0.2):
 
 [原论文图 2 左图](https://openreview.net/attachment?id=53HUHMvQLQ&name=pdf#page=6)（@fig-dpo-frontier）比较情感控制任务的期望奖励和相对参考策略的 KL。先固定横轴上相近的 KL，再看各方法纵轴上的奖励。例如横轴 KL 接近 5 时，黄色 DPO 点接近 1.0，红色 PPO 点约为 0.7。这个比较限于图中的 IMDb 任务。
 
-![Rafailov 等 [[7]](#ref-7) 图 2 左，IMDb 情感控制的奖励与 KL。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-frontier.svg){#fig-dpo-frontier width=75%}
+![Rafailov 等 [[11]](#ref-11) 图 2 左，IMDb 情感控制的奖励与 KL。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-frontier.svg){#fig-dpo-frontier width=75%}
 
 ::: {.callout-note collapse="true"}
 ### 延伸阅读：摘要胜率与采样温度
 
 @fig-pref-tldr 改变生成摘要时的采样温度，纵轴是相对基准的胜率。比较不同方法时要先选定同一温度。这里的横轴不能用来估计策略偏离参考分布多少。
 
-![Rafailov 等 [[7]](#ref-7) 图 2 右，摘要任务。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-tldr.svg){#fig-pref-tldr}
+![Rafailov 等 [[11]](#ref-11) 图 2 右，摘要任务。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)](images/dpo-tldr.svg){#fig-pref-tldr}
 :::
 
 ### IPO、KTO、SimPO 与反馈更新频率
 
-刚才的多数票例子揭示了一个问题。若偏好数据只有确定方向，DPO 的单对损失会随 $h$ 增大持续下降。IPO [[11]](#ref-11) 在常用参数化下最小化 $(h-1/(2\beta))^2$，给出有限的目标间隔。当 $\beta=0.2$ 时目标是 2.5，默认算例的 $h=5$ 已越过目标，IPO 和 DPO 在这里会把间隔推向相反方向。比较实现时还要核对 $h$ 使用的长度规约。
+刚才的多数票例子揭示了一个问题。若偏好数据只有确定方向，DPO 的单对损失会随 $h$ 增大持续下降。IPO [[12]](#ref-12) 在常用参数化下最小化 $(h-1/(2\beta))^2$，给出有限的目标间隔。当 $\beta=0.2$ 时目标是 2.5，默认算例的 $h=5$ 已越过目标，IPO 和 DPO 在这里会把间隔推向相反方向。比较实现时还要核对 $h$ 使用的长度规约。
 
 | 方法 | 训练样本 | 主要比较量 | 冻结参考 |
 |---|---|---|---|
 | DPO | 同题偏好对 | 相对参考的对数比之差 | 需要，可缓存 |
-| IPO [[11]](#ref-11) | 同题偏好对 | 与有限目标间隔的距离 | 需要 |
-| KTO [[12]](#ref-12) | 带好坏标签的单条回答 | 相对基线的收益或损失 | 通常需要 |
-| SimPO [[13]](#ref-13) | 同题偏好对 | 按回答长度归一化的平均对数概率差与目标间隔 | 无需 |
+| IPO [[12]](#ref-12) | 同题偏好对 | 与有限目标间隔的距离 | 需要 |
+| KTO [[13]](#ref-13) | 带好坏标签的单条回答 | 相对基线的收益或损失 | 通常需要 |
+| SimPO [[14]](#ref-14) | 同题偏好对 | 按回答长度归一化的平均对数概率差与目标间隔 | 无需 |
+
+KTO [[13]](#ref-13) 适合每次交互只留下点赞或点踩的场景。它把单条回答相对参考策略的对数概率变化与 KL 基线比较，允许对好坏两类分别加权。把甲题的赞和乙题的踩硬凑成一对，会破坏消去 $Z(x)$ 所需的同题条件。
+
+SimPO [[14]](#ref-14) 仍用同题比较，定义 $s_\theta(x,y)=\beta\log\pi_\theta(y\mid x)/|y|$，单对损失为 $-\log\sigma(s_\theta^+-s_\theta^--\gamma)$。此处 $\gamma$ 是目标间隔。按长度取平均能消除求和直接带来的尺度差异，却不能消除评审者对长答案的偏爱。
 
 Online DPO 改变的是数据刷新频率。若当前策略很少再犯 C 的错误，反复使用旧样本仍在教它区分 A 和 C。可以定期用当前策略生成新候选，重新评审、配对，再做若干步更新。刷新越频繁，生成和评审服务的负担越重，经典 DPO 还要为新序列重新计算参考值。
 
-## 奖励可靠性与系统开销
+Ai2 的 Olmo 3-Think [[15]](#ref-15) 依次使用推理示范微调、DPO 和可验证奖励强化学习（RLVR）。同一道专家计数题，可以先示范如何构造集合，再比较两份解释的完整性，最后给新生成的程序运行隐藏测试。每个阶段都要重新说明训练数据能证明什么。
 
-成对准确率高也可能漏掉最重要的那一次错误。八条回答共有 28 对，仅把第一名和第二名排反，仍可答对 27 对，最终交付的答案却变了。RewardBench 2 [[8]](#ref-8) 用多技能评测和更有挑战性的候选比较检验奖励模型。训练服务还应按当前策略版本留出样本，分别报告完整候选集的正确答案覆盖率、选中答案的正确率，以及两者的差距。
+## 反馈可靠性与系统开销
+
+成对准确率高也可能漏掉最重要的那一次错误。八条回答共有 28 对，仅把第一名和第二名排反，仍可答对 27 对，最终交付的答案却变了。RewardBench 2 [[16]](#ref-16) 用多技能评测和更有挑战性的候选比较检验奖励模型。训练服务还应按当前策略版本留出样本，分别报告完整候选集的正确答案覆盖率、选中答案的正确率，以及两者的差距。
 
 位置偏差可以在交换顺序后把裁决映射回原回答，统计翻转率。长度偏差可以给同一内容添加不改变结论的冗余段落，检查分数增量。分布漂移则要在新旧策略的回答上用同一组题、同一批独立评审复测。若旧策略主要混淆激活和存储，新策略主要漏算通信，旧验证集上的高分就很难代表当前的区分能力。
 
-模型学会利用测试遗漏或冗长偏好获取高分，称为 Reward Hacking。持续优化代理指标后，独立质量先升后降，是奖励过度优化（Reward Overoptimization）的一种表现。Gao 等 [[9]](#ref-9) 比较了 Best-of-$N$ 和 RL 两种优化方式，在可控实验中用更强模型充当独立奖励来源。
+模型学会利用测试遗漏或冗长偏好获取高分，称为 Reward Hacking。持续优化代理指标后，独立质量先升后降，是奖励过度优化（Reward Overoptimization）的一种表现。Gao 等 [[17]](#ref-17) 比较了 Best-of-$N$ 和 RL 两种优化方式，在可控实验中用更强模型充当独立奖励来源。
+
+校准还要回答另一个问题。把预测胜率落在 75% 到 85% 的留出对放在一起，若 100 次独立判断只支持预测胜者 60 次，而平均预测是 80%，这一组的校准差就是 20 个百分点。这里要使用原始投票。若每题先聚合成一个多数标签，测到的就是另一种事件。对于多对共享同一题的评估集，估计不确定性时也应整题重采样。
 
 ### 为什么候选越多，独立评分反而下降
 
 @fig-pref-gao 展示 Best-of-$N$ 筛选。每题生成更多候选，仍然只交付代理奖励最高的一条。沿横轴向右，所选分布逐渐偏离原策略。以紫色的 3M 代理模型为例，虚线所示的代理分继续上升，实线所示的独立分越过峰值后下降，说明代理模型选出的高分回答在更强的 Gold RM 看来质量反而变差。
 
-![Gao 等 [[9]](#ref-9) 图 2(a)，Best-of-$N$ 实验。独立评价来自更强的 Gold RM，曲线对应不同规模的代理模型。](images/gao-fig2a.png){#fig-pref-gao width=78%}
+![Gao 等 [[17]](#ref-17) 图 2(a)，Best-of-$N$ 实验。独立评价来自更强的 Gold RM，曲线对应不同规模的代理模型。](images/gao-fig2a.png){#fig-pref-gao width=78%}
 
 假设每次独立生成有三种结果。普通回答的代理分与任务分均为 0.2，优质回答的两项分数为 0.8 和 1，能钻评分漏洞的回答为 1 和 0.1。设后两类概率分别为 $p,q$。按代理分选第一名，只要出现一次漏洞回答，它就会胜出。令 $a=(1-q)^N$ 为未遇到漏洞的概率，$b=(1-p-q)^N$ 为全部普通的概率，则
 
@@ -397,7 +459,7 @@ $$
 
 64 个 Prompt 各生成 8 条候选，逐条独立评分。每条含 512 个提示 Token 和 2,048 个回答 Token，标量 RM 共读入 $512\times2560=1{,}310{,}720$ 个 Token。若每条再写一份 512 Token 的评语，生成式评审就多出 **262,144 个输出 Token**，约为标量评审输入量的 **20%**。Decode 与输入处理的吞吐不同，耗时增幅可能更大。
 
-对于冻结参考和固定序列，经典 DPO 每条只需一个 FP32 对数概率和。512 条共 2,048 字节，另计索引和版本元数据。TRL 的 `precompute_ref_log_probs` [[10]](#ref-10) 支持在训练前算好这些值。这样可以分阶段加载模型，释放约 1.003 TB 的 MoE 参考骨干存储，独立的 N-gram 表还可释放 160 GB。首轮即使没有减少总前向次数，也能避免两套完整权重同时驻留。
+对于冻结参考和固定序列，经典 DPO 每条只需一个 FP32 对数概率和。512 条共 2,048 字节，另计索引和版本元数据。TRL 的 `precompute_ref_log_probs` [[18]](#ref-18) 支持在训练前算好这些值。这样可以分阶段加载模型，释放约 1.003 TB 的 MoE 参考骨干存储，独立的 N-gram 表还可释放 160 GB。首轮即使没有减少总前向次数，也能避免两套完整权重同时驻留。
 
 缓存键应包含参考权重版本、实际 Token 序列、回答掩码和规约方式。检查时抽取若干样本重新前向，逐条比较缓存值，再比较配对后的 $h$。换模板、改截断或刷新参考策略后必须重算受影响的记录。若改为逐 Token 加权，仅存一个序列和已不足以恢复每一项。
 
@@ -408,8 +470,7 @@ $$
 |生成式评审|读候选，再生成评语与判决|相同评审前缀|逐步 Decode 与 KV Cache|
 |规则验证|运行判定程序|确定性输入、规则和环境均相同时的结果|执行时间和并发容量|
 
-::: {.callout-note collapse="true"}
-### 进阶复算：512 条候选的评分、生成与缓存
+### 从一次前向到连续生成
 
 用全书的两种教学模型处理相同的 64 个 Prompt，每题 $K=8$ 条候选，Prompt 长度 $P=512$，回答长度 $L=2048$，平均评语长度 $J=512$。为单独观察评分成本，假设每条候选独立处理，无前缀复用，不计评审模板、Padding 和重试。模型名表示 Backbone 预算，存储按十进制 GB 和 BF16 每参数 2 字节计算。
 
@@ -423,7 +484,7 @@ $$
 | 独立 N-gram 表 | 160 GB | 160 GB |
 | 整模 BF16 权重与表 | 260.833 GB | 1,162.770 GB |
 
-MoE 每个 Token 只调用部分专家，同一批的不同 Token 却可能覆盖大多数专家。例如假设各 Token 独立均匀选 16 个不同专家，$m$ 个 Token 预计覆盖 $256[1-(1-16/256)^m]$ 个路由专家。$m=64$ 时已接近 252 个。真实路由可能集中在少数专家，但按 40B 激活量预算 80 GB 权重，无法容纳完整参考模型。表中的 N-gram 表默认驻留主机，整模存储也不能全部算作单卡 HBM。
+MoE 每个 Token 只调用部分专家，同一批的不同 Token 却可能覆盖大多数专家。真实路由可能集中在少数专家，但按 40B 激活量预算 80 GB 权重，无法容纳完整参考模型。表中的 N-gram 表默认驻留主机，整模存储也不能全部算作单卡 HBM。
 
 令 $B$ 为 Prompt 数，$n=BK$。策略 Prefill 处理 $nP=262{,}144$ 个逻辑 Token，生成 $nL=1{,}048{,}576$ 个回答 Token。标量 RM 要把 Prompt 和回答重新读一遍，$F=n(P+L)=1{,}310{,}720$。生成式评委每条评审 $k$ 次时，
 
@@ -442,6 +503,25 @@ $$
 <iframe src="images/workload.html" title="两种骨干下的奖励计算工作负载" width="100%" height="1040" style="border:0"></iframe>
 
 默认每条有效回答分摊 $(F_{\mathrm{judge}}+D_{\mathrm{judge}})/(n\eta)=3840$ 个额外逻辑 Token，标量路径为 3200。把评审次数从 1 提到 2，若有效率从 80% 提高到 100%，仍需 6144 个 Token。一般地，在长度不变且不共享前缀时，只有 $k_2/k_1<\eta_2/\eta_1$ 才会降低这项单位成本。有效率只衡量可用数量，若增加评审显著减少高分误判，还应把独立复核通过率纳入分母。
+
+### 一个 Token 激活的参数能代表整批工作量吗
+
+回到开头的容量规划问题。对同一层中的某个路由专家，一个 Token 没选中它的概率为 $1-16/U$，其中 $U$ 是这批输入可能访问的专家数。假设每个 Token 独立地在固定集合中均匀无放回选 16 个，把各专家「至少出现一次」的指示变量相加，得到 $m$ 个 Token 的期望覆盖数。
+
+$$
+\mathbb E[C_m]=U\left[1-\left(1-\frac{16}{U}\right)^m\right].
+$$
+
+LLMSys-500B-A40 每个路由专家包含三块矩阵，共 $3\times6144\times2176=40{,}108{,}032$ 个参数。下面固定模型的 256 个路由专家和一个共享专家，只改变输入分布。共享专家始终执行，图中只算路由部分。蓝线允许访问全部专家，绿线把访问集中在其中一部分。
+
+<iframe src="images/coverage.html" title="路由集中度与单层权重覆盖" width="100%" height="780" style="border:0"></iframe>
+
+在 64 个 Token 处，均匀基线平均触及 251.88 个专家，涉及约 20.21 GB 的 BF16 权重。若只有 128 个专家可达，访问集合缩至约 10.27 GB。两种情况下都执行 1,024 次路由分配，整层路由权重仍有 20.54 GB。这里算的是不同权重的字节数。缓存命中、重复加载和专家分片都会改变实际访存量。
+
+这也解释了为什么只看覆盖数无法预测延迟。若所有 Token 都投向同一组 16 个专家，权重复用机会最多，但承载这些专家的设备可能收到大部分工作。部署时还要按设备记录接收的 Token 数、最慢专家执行时间和跨卡分发字节数。
+
+::: {.callout-note collapse="true"}
+### 进阶复算：吞吐、并行验证与参考缓存
 
 把模型从 Dense 换到 MoE，逻辑 Token 数不变，改变的是每个 Token 经过哪些矩阵、访问哪些状态、专家之间如何通信。若以实测聚合吞吐 $v_f,v_d$ 分别表示输入处理和生成速度，串行估计为 $T_{\mathrm{judge}}\approx kF/v_f+knJ/v_d$。当 $v_f/v_d>(P+L)/J=5$，仅占输入长度五分之一的评语反而耗时更长。并发服务还要实测排队、批大小和缓存占用，不能从 20% 直接推算延迟。
 
@@ -473,18 +553,20 @@ $$
 ## 参考与引用
 
 1. []{#ref-1}**原始论文** Ouyang 等，[Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)，NeurIPS 2022，arXiv:2203.02155
-2. []{#ref-2}**原始论文** Bradley、Terry，[RANK ANALYSIS OF INCOMPLETE BLOCK DESIGNS: THE METHOD OF PAIRED COMPARISONS](https://doi.org/10.1093/biomet/39.3-4.324)，Biometrika 39(3–4)，324–345，1952
-3. []{#ref-3}**原始论文** Lightman 等，[Let's Verify Step by Step](https://arxiv.org/abs/2305.20050)，ICLR 2024，arXiv:2305.20050
-4. []{#ref-4}**原始论文** Mahan 等，[Generative Reward Models](https://arxiv.org/abs/2410.12832)，2024，arXiv:2410.12832
-5. []{#ref-5}**原始论文** Zijun Liu 等，[Inference-Time Scaling for Generalist Reward Modeling](https://arxiv.org/abs/2504.02495)，2025，arXiv:2504.02495
-6. []{#ref-6}**原始论文** Gunjal 等，[Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains](https://arxiv.org/abs/2507.17746)，2025，arXiv:2507.17746
-7. []{#ref-7}**原始论文** Rafailov 等，[Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://arxiv.org/abs/2305.18290)，NeurIPS 2023，arXiv:2305.18290
-8. []{#ref-8}**原始论文** Malik 等，[RewardBench 2: Advancing Reward Model Evaluation](https://arxiv.org/abs/2506.01937)，2025，arXiv:2506.01937
-9. []{#ref-9}**原始论文** Gao 等，[Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760)，ICML 2023，arXiv:2210.10760
-10. []{#ref-10}**官方文档** Hugging Face TRL，[DPO Trainer](https://huggingface.co/docs/trl/dpo_trainer)
-
-11. []{#ref-11}**原始论文** Azar 等，[A General Theoretical Paradigm to Understand Learning from Human Preferences](https://arxiv.org/abs/2310.12036)，AISTATS 2024，arXiv:2310.12036
-
-12. []{#ref-12}**原始论文** Ethayarajh 等，[KTO: Model Alignment as Prospect Theoretic Optimization](https://arxiv.org/abs/2402.01306)，ICML 2024，arXiv:2402.01306
-
-13. []{#ref-13}**原始论文** Meng 等，[SimPO: Simple Preference Optimization with a Reference-Free Reward](https://arxiv.org/abs/2405.14734)，NeurIPS 2024，arXiv:2405.14734
+2. []{#ref-2}**原始论文** Bai 等，[Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073)，2022，arXiv:2212.08073
+3. []{#ref-3}**原始论文** Bradley、Terry，[RANK ANALYSIS OF INCOMPLETE BLOCK DESIGNS: THE METHOD OF PAIRED COMPARISONS](https://doi.org/10.1093/biomet/39.3-4.324)，Biometrika 39(3–4)，324–345，1952
+4. []{#ref-4}**原始论文** Lightman 等，[Let's Verify Step by Step](https://arxiv.org/abs/2305.20050)，ICLR 2024，arXiv:2305.20050
+5. []{#ref-5}**原始论文** Mahan 等，[Generative Reward Models](https://arxiv.org/abs/2410.12832)，2024，arXiv:2410.12832
+6. []{#ref-6}**原始论文** Chen 等，[RM-R1: Reward Modeling as Reasoning](https://arxiv.org/abs/2505.02387)，2025，arXiv:2505.02387
+7. []{#ref-7}**原始论文** Zijun Liu 等，[Inference-Time Scaling for Generalist Reward Modeling](https://arxiv.org/abs/2504.02495)，2025，arXiv:2504.02495
+8. []{#ref-8}**原始论文** Gunjal 等，[Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains](https://arxiv.org/abs/2507.17746)，2025，arXiv:2507.17746
+9. []{#ref-9}**原始论文** Xie 等，[Step-wise Rubric Rewards for LLM Reasoning](https://arxiv.org/abs/2605.17291)，2026，arXiv:2605.17291
+10. []{#ref-10}**原始论文** Ding 等，[EvoRubrics: Dynamic Rubrics as Rewards via Adversarial Co-Evolution for LLM Reinforcement Learning](https://arxiv.org/abs/2606.23038)，2026，arXiv:2606.23038
+11. []{#ref-11}**原始论文** Rafailov 等，[Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://arxiv.org/abs/2305.18290)，NeurIPS 2023，arXiv:2305.18290
+12. []{#ref-12}**原始论文** Azar 等，[A General Theoretical Paradigm to Understand Learning from Human Preferences](https://arxiv.org/abs/2310.12036)，AISTATS 2024，arXiv:2310.12036
+13. []{#ref-13}**原始论文** Ethayarajh 等，[KTO: Model Alignment as Prospect Theoretic Optimization](https://arxiv.org/abs/2402.01306)，ICML 2024，arXiv:2402.01306
+14. []{#ref-14}**原始论文** Meng 等，[SimPO: Simple Preference Optimization with a Reference-Free Reward](https://arxiv.org/abs/2405.14734)，NeurIPS 2024，arXiv:2405.14734
+15. []{#ref-15}**官方技术资料** Ai2，[Olmo 3: Charting a path through the model flow to lead open-source AI](https://allenai.org/blog/olmo3)，2025
+16. []{#ref-16}**原始论文** Malik 等，[RewardBench 2: Advancing Reward Model Evaluation](https://arxiv.org/abs/2506.01937)，2025，arXiv:2506.01937
+17. []{#ref-17}**原始论文** Gao 等，[Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760)，ICML 2023，arXiv:2210.10760
+18. []{#ref-18}**官方文档** Hugging Face TRL，[DPO Trainer](https://huggingface.co/docs/trl/dpo_trainer)

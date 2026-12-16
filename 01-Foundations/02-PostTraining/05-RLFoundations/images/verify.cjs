@@ -41,3 +41,33 @@ for(const k of [1,8,16,21,22,32]){
   assert.equal(moe.sum>dense.sum,k>=22);
 }
 console.log('PASS: GAE mixtures, PPO, KL, entropy, model configuration and FLOPs');
+
+// Independent checks against finite differences on selected logits.
+const {baseline}=require('./rl.js');
+close(baseline(0,0).variance,.26);
+close(baseline(0,.6).variance,.02);
+close(baseline(1,0).opt,.5135294117647059);
+for(const skew of [0,1]){
+  const {grad,opt,variance}=baseline(skew,0);
+  for(let j=0;j<=100;j++){
+    const sample=baseline(skew,j/100);
+    sample.grad.forEach((g,i)=>close(g,grad[i]));
+    assert.ok(sample.variance>=baseline(skew,opt).variance-1e-12);
+  }
+  assert.ok(variance>baseline(skew,opt).variance);
+}
+const prob=[.44,.45,.25,.57,.52],old=[.4,.5,.2,.6,.4];
+for(const sign of [1,-1]){
+  rows.forEach(({a,ratio},i)=>{
+    const loss=h=>{
+      const p=prob[i]*Math.exp(h)/(1-prob[i]+prob[i]*Math.exp(h));
+      return -clip(p/old[i],sign*a,.2)/5;
+    };
+    const slope=(loss(1e-5)-loss(-1e-5))/2e-5;
+    const flat=sign>0?ratio>1.2:ratio<.8;
+    close(slope,flat?0:-sign*a*ratio*(1-prob[i])/5);
+  });
+}
+close(rows[3].a,.42515);
+close(rows[2].obj,.65322429);
+console.log('PASS: enumerated baseline variance and PPO logit gradients');

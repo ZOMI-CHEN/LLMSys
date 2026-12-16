@@ -1,0 +1,97 @@
+<mxfile host="Electron">
+  <diagram name="experience" id="experience">
+    <mxGraphModel math="1" background="#FFFFFF" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#ffffff;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="0" y="0" width="758" height="131" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="第一层：上下文适应" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="10" y="9" width="400" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="In-Context Learning、Reflection。权重不变，适应可能随上下文消失。" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#536272;align=left;dashed=0;">
+          <mxGeometry x="10" y="94" width="742" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="历史上下文" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#f2f2f2;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="12" y="46" width="98" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="121" y="67" as="sourcePoint" />
+            <mxPoint x="133" y="67" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="&amp;nbsp; 固定权重模型" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#ffffff;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="144" y="46" width="536" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="67" as="sourcePoint" />
+            <mxPoint x="702" y="67" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" value="输出" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="712" y="46" width="34" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#ffffff;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="0" y="143" width="758" height="131" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="第二层：外部经验学习" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="10" y="152" width="400" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="Experience Memory、Skill Library、经验检索。经验能够跨任务持久化，但权重不一定改变。" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#536272;align=left;dashed=0;">
+          <mxGeometry x="10" y="237" width="742" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="经验记忆库" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#e0efe8;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="12" y="189" width="98" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="121" y="210" as="sourcePoint" />
+            <mxPoint x="133" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="133" y="217" as="sourcePoint" />
+            <mxPoint x="121" y="217" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="&amp;nbsp; 固定权重模型" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#ffffff;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="144" y="189" width="604" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#ffffff;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="0" y="286" width="758" height="131" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="第三层：参数级学习" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontStyle=1;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="10" y="295" width="400" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="Test-Time Training、Test-Time RL、Online Self-Distillation。参数更新可能是临时的，也可能跨任务保持。" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#536272;align=left;dashed=0;">
+          <mxGeometry x="10" y="380" width="742" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="模型 \(\theta_t\)" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#ffffff;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="12" y="332" width="98" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="121" y="353" as="sourcePoint" />
+            <mxPoint x="133" y="353" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" value="&amp;nbsp; 经验驱动训练" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=#efe8f7;strokeColor=#edf0f2;strokeWidth=1.5;fontSize=16;fontStyle=0;fontColor=#24394e;align=left;dashed=0;">
+          <mxGeometry x="144" y="332" width="482" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" edge="1" style="endArrow=open;endSize=9;strokeWidth=2;strokeColor=#8396ae;dashed=0;curved=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="636" y="353" as="sourcePoint" />
+            <mxPoint x="648" y="353" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="24" value="模型 \(\theta_{t+1}\)" parent="1" vertex="1" style="rounded=1;arcSize=18;html=1;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=14;fontStyle=0;fontColor=#24394e;align=center;dashed=0;">
+          <mxGeometry x="658" y="332" width="88" height="43" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

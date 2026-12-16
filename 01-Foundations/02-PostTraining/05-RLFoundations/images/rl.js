@@ -14,6 +14,16 @@ function trace(g=.99,l=.95,end=1,e=.2){
   }
   return rows;
 }
+// Enumerate the three outcomes. Gradients are with respect to the logits.
+function baseline(skew,b){
+  const p=skew?[.8,.1,.1]:[1/3,1/3,1/3], q=[.9,.6,.3];
+  const mean=fn=>p.reduce((sum,prob,i)=>sum+prob*fn(i),0);
+  const score=(i,j)=>Number(i===j)-p[j];
+  const norm=i=>p.reduce((s,_,j)=>s+score(i,j)**2,0);
+  const grad=p.map((_,j)=>mean(i=>(q[i]-b)*score(i,j)));
+  const variance=mean(i=>(q[i]-b)**2*norm(i))-grad.reduce((s,g)=>s+g*g,0);
+  return {value:mean(i=>q[i]),opt:mean(i=>q[i]*norm(i))/mean(norm),grad,variance};
+}
 function cost(b,g,o,k,p,exact,top){
   const n=b*g*o,m=k*b*g*(p+o);
   // One additional routed SwiGLU expert per layer, shared expert unchanged.
@@ -24,11 +34,12 @@ function cost(b,g,o,k,p,exact,top){
     return {n,m,w,dec,train,sum:dec+train,state:16*total};
   });
 }
-if(typeof module!=='undefined')module.exports={trace,clip,cost,kl,entropy};
+if(typeof module!=='undefined')module.exports={baseline,trace,clip,cost,kl,entropy};
 if(typeof document!=='undefined')init();
 function init(){
   const mode=document.body.dataset.lab, form=document.querySelector('form'), result=document.querySelector('#result');
   const conf={
+    variance:[['动作概率',0,['等概率','0.8 / 0.1 / 0.1']],['基线 b',.6,0,1,.01]],
     gae:[['折扣因子 γ',.99,0,1,.01],['GAE 参数 λ',.95,0,1,.01],['终止奖励',1,-1,2,.05]],
     ratio:[['固定单步比 ρ',1.001,.995,1.005,.0001],['轨迹长度 T',2,[128,1024,4096,32768]],['二元目标概率 p',.51,.45,.55,.001]],
     dist:[['轨迹位置',5,1,5,1],['当前概率 q',.52,.01,.99,.01]],
@@ -67,9 +78,16 @@ function init(){
       return val;
     });
     let out='';
+    if(mode==='variance'){
+      const {value,opt,grad,variance}=baseline(a,b);
+      out=table(['V','最优基线','总方差','无基线方差'],[[f(value),f(opt),f(variance),f(baseline(a,0).variance)]])+
+        '<p>期望梯度（按三个动作的 logits 排列）　('+grad.map(x=>f(x)).join(', ')+')</p>'+
+        plot('纵轴梯度总方差 · 横轴基线 b',0,1,[['等概率',x=>baseline(0,x).variance],['偏向第一个动作',x=>baseline(1,x).variance]],b)+
+        '<p>竖线标出当前基线。每个动作的回报固定，全部结果由三个分支逐一加权得到。</p>';
+    }
     if(mode==='gae'){
       const rows=trace(a,b,c);
-      out=table(['Token','Reward','Value','TD Error','GAE'],rows.map(({r,v,d,a},i)=>[i+1,f(r,2),f(v,2),f(d),f(a)]));
+      out=table(['Token','Reward','Value','TD Error','GAE'],rows.map(({r,v,d,a},i)=>[i+1,f(r,2),f(v,2),f(d),f(a,6)]));
       const scale=Math.max(1,...rows.map(x=>Math.abs(x.a)));
       out+=rows.map(({a},i)=>'<div class="bar">Token '+(i+1)+'<div><i style="left:'+(50+50*Math.min(0,a)/scale)+'%;width:'+50*Math.abs(a)/scale+'%;background:'+(a<0?'#af5644':'#539571')+'"></i></div>'+f(a)+'</div>').join('');
       out+=plot('优势估计随 λ 的变化',0,1,[0,2,4].map(i=>['Token '+(i+1),l=>trace(a,l,c)[i].a]),b);
@@ -101,6 +119,9 @@ function init(){
         table(['累计 PFLOPs','50B Dense',exact?'500B · k='+t:'500B-A40'],['Rollout Decode','Actor Training','两项合计'].map((s,i)=>[s,...pair.map(x=>f([x.dec,x.train,x.sum][i],1))]).concat([['训练状态 / GB',...pair.map(x=>f(x.state,1))],['计算参数 / B',...pair.map(x=>f(x.w,3))]]))+
         (exact?'<p>Dense　64 层 × SwiGLU<br>MoE　48 层 ×（1 共享 + '+t+' / 256 路由）'+(t===16?'　标准配置':'　结构假设')+'</p><div class="experts">'+Array.from({length:256},(_,i)=>'<i style="background:'+(i<t?'#176e66':'#dee8ed')+'"></i>').join('')+'</div>绿色表示选通数量，位置仅示意。':'<p>整数估算仅计 Backbone。切换完整配置可调整专家数量。</p>')+
         plot('累计 PFLOPs · 横轴输出 Token 数',0,16384,[['Dense 合计',x=>calc(x)[0].sum],['MoE 合计',x=>calc(x)[1].sum],['Dense 解码',x=>calc(x)[0].dec],['MoE 解码',x=>calc(x)[1].dec]],c)+
+        (exact?plot('纵轴两项合计 / PFLOPs · 横轴每层选通专家数',1,32,
+          [['Dense',()=>d.sum],['MoE',x=>cost(a,b,c,k,p,true,x)[1].sum]],t)+
+          '<p>竖线为当前 Top-k。两条曲线相交于 k ≈ 21.38，连线仅辅助读图，实际按整数选通。</p>':'')+
         '<p>不计采样预填充、其他角色、额外注意力、重计算及通信。累计运算量不代表吞吐或耗时。</p>';
     }
     result.innerHTML=out;

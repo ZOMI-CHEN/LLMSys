@@ -7,7 +7,6 @@ project:
     - config.md
     - "00-Overview/*/section.qmd"
     - "0[1-3]-*/*/*/section.qmd"
-    - "01-Foundations/02-PostTraining/05-RLFoundations/advanced*.qmd"
   output-dir: _book
   resources:
     - assets/logo-wordmark.png
@@ -111,9 +110,11 @@ website:
               - 01-Foundations/02-PostTraining/03-PEFT/section.qmd
               - 01-Foundations/02-PostTraining/04-PreferenceOpt/section.qmd
               - 01-Foundations/02-PostTraining/05-RLFoundations/section.qmd
-              - 01-Foundations/02-PostTraining/06-AgenticRL/section.qmd
-              - 01-Foundations/02-PostTraining/07-Distillation/section.qmd
-              - 01-Foundations/02-PostTraining/08-ContinualLearning/section.qmd
+              - 01-Foundations/02-PostTraining/06-LLMRL/section.qmd
+              - 01-Foundations/02-PostTraining/07-RLStability/section.qmd
+              - 01-Foundations/02-PostTraining/08-AgenticRL/section.qmd
+              - 01-Foundations/02-PostTraining/09-Distillation/section.qmd
+              - 01-Foundations/02-PostTraining/10-ContinualLearning/section.qmd
           - section: "第03章 大模型应用与 Agent"
             contents:
               - 01-Foundations/03-Agents/01-AgentWorkload/section.qmd

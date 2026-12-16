@@ -3,6 +3,24 @@ const modelPaths = {
   moe: 'LLMSys-500B-A40 MoE ｜ 48 层 DSA，每四层共享一次索引。每层路由从 256 个专家选 16 个，另有 1 个共享专家，专家中间宽度 2,176',
 };
 
+// Four possible next tokens. Update only the logits for this prefix.
+const prefixes = {
+  split: {context: '24 = 20 +', labels: ['4', '3', '2', '5'], teacher: [.65,.23,.08,.04]},
+  repair: {context: '24 = 20 + 3。', labels: ['等等', '核对', '所以', '于是'], teacher: [.46,.44,.06,.04]},
+};
+function fitPrefix(teacher, hard) {
+  const target = hard ? [1,0,0,0] : teacher;
+  const z = [.38,.34,.18,.10].map(Math.log);
+  return Array.from({length: 41}, () => {
+    const w = z.map(Math.exp);
+    const sum = w.reduce((a,b) => a+b);
+    const p = w.map(v => v/sum);
+    const kl = teacher.reduce((s,q,i) => s+q*Math.log(q/p[i]), 0);
+    p.forEach((q,i) => { z[i] += .5*(target[i]-q); });
+    return {p,kl};
+  });
+}
+
 function probabilities(p, candidates, shared) {
   const attempts = Math.ceil(candidates / shared);
   const hit = 1 - (1 - p) ** attempts;
@@ -35,8 +53,13 @@ if (typeof document === 'undefined') {
   const {hit, mixed} = probabilities(0.1, 16, 1);
   const pipe = schedule([16, 32, 8], 0);
   const near = (a, b) => Math.abs(a - b) < 1e-10;
+  const soft = fitPrefix(prefixes.split.teacher, false);
+  const hard = fitPrefix(prefixes.split.teacher, true);
   const checks = [
-    near(probabilities(.1, 8, 1).mixed * 256, 145.80039167999996),
+    soft[40].kl < soft[0].kl && hard[40].kl > soft[40].kl,
+    soft.every(({p}) => near(p.reduce((a,b) => a+b),1)),
+    near(probabilities(.1, 8, 1).mixed * 256, 145.80039168),
+
     near(hit, 0.8146979811148158), near(mixed, hit),
     near(probabilities(.1, 16, 4).hit, .3439),
     probabilities(0, 8, 1).mixed === 0,
@@ -47,7 +70,7 @@ if (typeof document === 'undefined') {
     schedule([16, 32, 8], 3).growth === 0,
   ];
   if (!checks.every(Boolean)) throw new Error('算例校验失败');
-  console.log({hit, expectedGroups: 128 * mixed, tokens: 128 * 16 * 1024, queuedAt10s: 10 * pipe.growth});
+  console.log({soft40:soft[40],hard40:hard[40],hit, expectedGroups: 128 * mixed, tokens: 128 * 16 * 1024, queuedAt10s: 10 * pipe.growth});
 }
 
 const candidates = [4, 8, 16, 32, 64, 128];
@@ -116,7 +139,7 @@ function timeline(run) {
 }
 
 if (typeof document !== 'undefined') {
-  const mode = ['rollout', 'signal', 'pipeline'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'rollout';
+  const mode = ['rollout', 'signal', 'pipeline', 'distill'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'rollout';
   const controls = document.querySelector('#controls');
   const form = document.querySelector('#lab');
   const params = {};
@@ -166,7 +189,12 @@ if (typeof document !== 'undefined') {
     structure.replaceChildren(description, path);
   }
 
-  if (mode === 'pipeline') {
+  if (mode === 'distill') {
+    heading.textContent = '同一前缀下的硬目标与软目标';
+    add('prefix','学生前缀','split',Object.entries(prefixes).map(([id,row]) => [id,row.context]));
+    add('step','更新步数',10,null,0,40);
+    note.textContent = '四个候选均为教学设定。只更新当前前缀的四个 logit，步长 0.5。两条曲线都用教师到学生的 KL 评估，单位为 nat。';
+  } else if (mode === 'pipeline') {
     heading.textContent = '在线闭环的时间线与背压';
     add('task', '反馈路径', 'rules', [['rules', '规则验证'], ['tools', '规则验证 + 工具等待']]);
     add('g', '生成速率（条/秒）', 16, null, 4, 48);
@@ -192,6 +220,20 @@ if (typeof document !== 'undefined') {
   }
 
   function update() {
+    if (mode === 'distill') {
+      const {context,labels,teacher} = prefixes[value('prefix')];
+      const step = number('step');
+      const runs = [true,false].map(hard => fitPrefix(teacher, hard));
+      const curves = runs.map((run,i) => ({name:i?'软目标':'硬目标',values:run.map(row=>row.kl)}));
+      showPath('学生写到「' + context + '」', ['读取教师分布','更新四个 logit','比较学生分布']);
+      const rows = [teacher,...runs.map(run=>run[step].p)];
+      const table = '<table><thead><tr><th>分布</th>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+        rows.map((row,i)=>'<tr><th>'+['教师','硬目标','软目标'][i]+'</th>'+row.map(q=>'<td>'+pct(q)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      drawing.innerHTML = table + chart('更新步数','相对教师的 KL（nat）',runs[0].map((_,i)=>i),curves,step,
+        Math.ceil(10*Math.max(...curves.flatMap(c=>c.values)))/10,v=>v.toFixed(2),5);
+      result.textContent = curves.map(c=> c.name+' KL '+c.values[step].toFixed(4)).join(' ｜ ');
+      return;
+    }
     if (mode === 'pipeline') {
       const tool = value('task') === 'tools';
       const delay = tool ? number('wait') : 0;
@@ -202,13 +244,15 @@ if (typeof document !== 'undefined') {
         ? ['生成', '执行工具并等待', '规则检查', '优势估计与更新']
         : ['生成', '规则检查', '优势估计与更新']);
       const time = number('time');
+      const pending = Math.max(0,run.effective[0]-run.effective[1]);
       const times = Array.from({length: 61}, (_, i) => i);
       drawing.innerHTML = timeline(run) + chart('稳定供给开始后的时间（秒）', '积压（条）', times, [
-        {name: '无界缓冲积压', values: times.map(seconds => run.growth * seconds)},
-      ], time, Math.max(4, Math.ceil(60 * run.growth / 4) * 4), Math.round, 15);
-      result.textContent = '同步 ' + run.syncRate.toFixed(2) + ' 条/秒｜流水上限 ' + steady.toFixed(2) +
-        ' 条/秒｜有效反馈 ' + run.effective[1].toFixed(2) + ' 条/秒｜积压增长 ' + run.growth.toFixed(2) +
-        ' 条/秒｜' + time + ' 秒后积压 ' + (run.growth * time).toFixed(1) + ' 条';
+        {name: '待训练', values: times.map(seconds => run.growth * seconds)},
+        {name: '待验证', values: times.map(seconds => pending * seconds)},
+      ], time, Math.max(4, Math.ceil(60 * Math.max(run.growth,pending) / 4) * 4), Math.round, 15);
+      result.textContent = '三批同步 ' + run.synchronous.at(-1).end.toFixed(1) + ' 秒｜流水 ' + run.pipeline.at(-1).end.toFixed(1) + ' 秒｜同步 ' + run.syncRate.toFixed(2) + ' 条/秒｜流水上限 ' + steady.toFixed(2) +
+        ' 条/秒｜有效反馈 ' + run.effective[1].toFixed(2) + ' 条/秒｜待训练增长 ' + run.growth.toFixed(2) +
+        ' 条/秒｜' + time + ' 秒后待训练 ' + (run.growth * time).toFixed(1) + ' 条，待验证 ' + (pending*time).toFixed(1) + ' 条';
       return;
     }
     const p = number('p') / 100;
@@ -224,13 +268,18 @@ if (typeof document !== 'undefined') {
         model === 'moe'
           ? ['DSA', 'Top-16 路由 + 共享专家', '专家输出合并', '后续层与 LM Head']
           : ['GDN 或 Gated GQA', '每个 Token 经过同一 SwiGLU', '后续层与 LM Head']);
+      const block = model === 'moe' ? 48 : 64;
+      const visits = model === 'moe' ? 17 : 1;
+      const tokenCount = questions * k * length;
+      const info = '按每个生成位置一次解码估算，' + block + ' 层共 ' + format.format(tokenCount * block * visits) +
+        (visits === 1 ? ' 次 Dense FFN 调用' : ' 次专家调用（含共享专家）') + '，每次调用计一个位置，不代表等量运算。';
       drawing.innerHTML = chart('每题 Rollout 数（档位）', '至少一次正确（%）', candidates, [
         {name: '独立采样', values: candidates.map(count => 100 * probabilities(p, count, 1).hit)},
         {name: '当前分支结构', values: outcomes.map(outcome => 100 * outcome.hit)},
       ], candidates.indexOf(k), 100, Math.round);
       result.textContent = '发现概率 ' + pct(chosen.hit) + '｜' + format.format(questions * k) + ' 条轨迹｜' +
         format.format(questions * k * length) + ' 生成 Token｜每题 ' + format.format(k * length) +
-        ' Token｜期望混合组 ' + (questions * chosen.mixed).toFixed(2);
+        ' Token｜每题相对单条 512 Token 基线 ' + (k*length/512) + '×｜期望混合组 ' + (questions * chosen.mixed).toFixed(2) + '。' + info;
     } else {
       const budget = number('budget');
       const groups = candidates.map((count, i) => Math.floor(budget / count) * outcomes[i].mixed);

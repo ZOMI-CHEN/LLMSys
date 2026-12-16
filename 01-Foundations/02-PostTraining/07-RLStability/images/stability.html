@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RL 训练稳定性实验</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+[hidden]{display:none!important}body{margin:0;font:15px system-ui}main{padding:clamp(12px,3vw,25px)}
+#path{border-left:3px solid #10877c;padding-left:12px;margin:16px 0}
+svg{display:block;width:100%;overflow:visible}text{font:clamp(10px,2.8vw,12px) system-ui;fill:#47616a}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:14px;margin:18px 0}
+b{display:block;font-size:19px;color:#11695f}footer{border-top:1px solid #ddd;padding-top:12px}
+#bar{height:10px;border-radius:6px;margin-top:18px}small{color:#50636b}output{float:right}
+</style>
+<main><div class="experiment-heading"><h3></h3><button id="reset">复位</button></div>
+<p id="desc"></p><div id="controls"></div><div id="path"></div>
+<div id="legend"></div><svg role="img"></svg><small id="tip"></small>
+<div id="bar"></div><div id="stats" aria-live="polite"></div><footer></footer></main>
+<script type="module">
+import {branch} from './branch.mjs'
+const $=s=>document.querySelector(s), mode=location.hash.slice(1)||'groups'
+const colors=['#098d80','#486ab4','#db654d'], lengths=[1,2,4,8,16,32]
+const range=n=>Array.from({length:n},(_,i)=>i)
+const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:0})
+const pct=x=>(100*x).toFixed(1)+'%'
+const valid=(p,g)=>1-p**g-(1-p)**g
+const [title,desc,params]={
+ branch:['温度怎样改变首次分叉？','四条路径的 logit 为 Δ、0、−1、−2，只有 B 正确。不截断词表。',[
+ ['采样温度',range(101).map(i=>(.2+.03*i).toFixed(2)),30,''],['采样次数',[1,2,4,8,16,32],3,' 次'],['错误路径 A 的 logit',[-2,-1,0,1,2,3,4],4,'']]],
+ explore:['解法集中后还能解出多少题？','等量两类题。每题只有一条正确路径和一条错误路径，按相同分布独立重试。',[
+ ['变化进度',range(101),100,'%'],['重试预算 K',[1,2,4,8,16,32],3,' 次'],['难题趋势',['正确路径逐渐消失','保留正确路径'],0]]],
+ length:['长短回答，谁占了更多权重？','固定短回答为 128 个位置。各条回答的优势绝对值相同，只比较归一化系数。',[
+ ['长回答长度',[128,256,512,1024,2048,4096],2,''],['长回答数量',[1,2,4,8,16],0,' 条']]],
+ groups:['有效 Rollout 组比例仿真','二值奖励，组内独立，单次回答正确率固定。每条生成 4,096 个 Token。',[
+ ['单次回答正确率',range(101),33,'%'],['每组 Rollout 数量 G',[4,8,16,32],1,'']]],
+ ratio:['长轨迹概率比','固定一条路径，比较同向、逐步交替和反向偏差。1K = 1,024 个生成 Token。',[
+ ['生成长度',lengths,2,'K'],['每步偏差绝对值',range(21).map(i=>(i/1e5).toFixed(5)),10,'']]],
+ route:['路由记录容量','16,384 条回答，仅计生成位置的路由专家编号。1K = 1,024 个 Token。',[
+ ['模型',['LLMSys-500B-A40','LLMSys-50B Dense','自定义 MoE'],0],['生成长度',lengths,2,'K'],['ID 字节数',[1,2,4],1,' B'],['路由层数',[12,24,36,48,60,64],3,''],['每层 Top-K',[2,4,8,16,32],3,''],['每批传输窗口',[1,2,4,8,16],2,' s'],['有效带宽',[4,8,12,16,24,32,48,64],3,' GiB/s']]]
+}[mode]
+$('h3').textContent=title;$('#desc').textContent=desc
+const inputs=params.map(([label,values,i,unit])=>{
+ const el=document.createElement('label')
+ el.innerHTML=label+(unit===undefined?'<select>'+values.map(v=>'<option>'+v+'</option>').join('')+'</select>':
+ '<output class="reading"></output><input type="range" min="0" max="'+(values.length-1)+'" value="'+i+'">')
+ $('#controls').append(el)
+ const input=el.lastChild
+ if(unit!==undefined){
+   const ticks=document.createElement('span')
+   ticks.style.cssText='display:flex;justify-content:space-between;order:3;width:100%;font-size:12px;color:#50636b'
+   const marks=values.length>6?[values[0],values[Math.floor((values.length-1)/2)],values.at(-1)]:values
+   ticks.innerHTML=marks.map(x=>'<span>'+x+unit+'</span>').join('')
+   el.append(ticks)
+ }
+ input.oninput=render
+ return input
+})
+$('#reset').onclick=()=>{inputs.forEach((e,i)=>e.tagName==='SELECT'?e.selectedIndex=0:e.value=params[i][2]);render()}
+function chart(xs,index,series,fmt,xt,limit,unit){
+ const svg=$('svg'), w=svg.clientWidth,h=212,x=i=>50+(w-73)*i/(xs.length-1),y=v=>h-25-167*v/limit
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('aria-label',unit)
+ $('#legend').innerHTML=series.map(([name],j)=>'<span style="color:'+colors[j]+'">● '+name+'</span>').join('　')+'<br><small>'+unit+'</small>'
+ let html=''
+ for(const r of [0,.5,1])html+='<path stroke="#d5e0e0" d="M50 '+y(limit*r)+' H'+(w-23)+'"/><text x="44" y="'+(y(limit*r)+4)+'" text-anchor="end">'+fmt(limit*r)+'</text>'
+ xs.forEach((v,i)=>{if(xs.length<10||i%25===0)html+='<text text-anchor="middle" x="'+x(i)+'" y="207">'+xt(v)+'</text>'})
+ html+='<path stroke="#64757e" stroke-dasharray="4 4" d="M'+x(index)+' 15V187"/>'
+ series.forEach(([,data],j)=>{
+ html+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="'+(j?2:3)+'" points="'+data.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'
+ html+='<circle fill="'+colors[j]+'" cx="'+x(index)+'" cy="'+y(data[index])+'" r="5"/>'
+ })
+ svg.innerHTML=html
+ const show=i=>$('#tip').textContent=xt(xs[i])+' · '+series.map(([n,d])=>n+' '+fmt(d[i])).join(' / ')
+ show(index);svg.onpointerleave=()=>show(index)
+ svg.onpointermove=e=>show(Math.max(0,Math.min(xs.length-1,Math.round((e.clientX-svg.getBoundingClientRect().left-50)*(xs.length-1)/(w-73)))))
+}
+function results(path,items,note){
+ $('#path').textContent=path
+ $('#stats').innerHTML=items.map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('')
+ $('footer').textContent=note
+}
+function render(){
+ const v=inputs.map((e,i)=>{
+ if(e.tagName==='SELECT')return e.selectedIndex
+ const value=params[i][1][e.value];e.previousSibling.textContent=value+params[i][3];e.setAttribute('aria-valuetext',e.previousSibling.textContent);return +value})
+ $('#bar').hidden=mode!=='groups'
+ if(mode==='branch'){
+ const [t,k,gap]=v,ts=params[0][1],row=branch(t,k,gap)
+ const rows=ts.map(x=>branch(+x,k,gap))
+ chart(ts,+inputs[0].value,[['B 的概率',rows.map(r=>r.p[1])],['至少一次正确',rows.map(r=>r.pass)],['覆盖比例',rows.map(r=>r.coverage/4)]],pct,x=>x,1,'横轴为温度，纵轴为成功概率或期望覆盖比例')
+ results(row.p.map((p,i)=>'ABCD'[i]+' '+pct(p)).join('　'),[['行为熵',row.entropy.toFixed(3)+' nat'],['Pass@'+k,pct(row.pass)],['预计路径数',row.coverage.toFixed(2)+' / 4']],'固定模型，独立采样。覆盖率计入错误解法。')
+ }else if(mode==='explore'){
+ const [a,k,hold]=v
+ const entropy=p=>p===0||p===1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p)
+ const rows=range(101).map(i=>{
+   const easy=.5+.004*i, hard=hold ? .2 : (100-i)/500
+   return [(easy+hard)/2,1-((1-easy)**k+(1-hard)**k)/2,(entropy(easy)+entropy(hard))/2,easy,hard]
+ })
+ const [one,many,h,easy,hard]=rows[a]
+ chart(range(101),a,['Pass@1','Pass@'+k,'归一化熵'].map((n,j)=>[n,rows.map(r=>r[j])]),pct,n=>n+'%',1,'横轴为假设的变化进度，纵轴为成功率及二元熵占最大熵的比例')
+ results('常规题正确率 '+pct(easy)+'　难题正确率 '+pct(hard),[['Pass@1',pct(one)],['Pass@'+k,pct(many)],['平均熵',(h*Math.LN2).toFixed(3)+' nat']],'进度不是训练步数。两类题分别计算后等权平均。增加 K 只能找回仍有非零概率的解法。')
+ }else if(mode==='length'){
+ const [l,n]=v,xs=params[0][1],share=x=>n*x/(128+n*x)
+ chart(xs,xs.indexOf(l),[['按回答',xs.map(()=>n/(n+1))],['按 Token',xs.map(share)]],pct,x=>x,1,'横轴为长回答长度档位，纵轴为全部长回答的合计系数占比')
+ results('1 条短回答 + '+n+' 条长回答 → '+num(128+n*l)+' 个位置',[['按回答',pct(n/(n+1))],['按 Token',pct(share(l))],['短 / 长单位置系数比',l/128+' 倍']],'单位置系数比按回答平均计算。按 Token 平均时该比值始终为 1。曲线只表示损失系数。')
+ }else if(mode==='groups'){
+ const [a,g]=v,p=a/100,q=valid(p,g),yes=p**g,no=(1-p)**g
+ chart(range(101),a,[['有区分度',range(101).map(i=>valid(i/100,g))],['全对',range(101).map(i=>(i/100)**g)],['全错',range(101).map(i=>(1-i/100)**g)]],pct,n=>n+'%',1,'横轴为单次正确率，纵轴为组占比')
+ $('#bar').style.background='linear-gradient(to right,#098d80 '+q*100+'%,#486ab4 '+q*100+'% '+(1-no)*100+'%,#db654d '+(1-no)*100+'%)'
+ results('1,024 个问题 × '+g+' 条 → 期望 '+(1024*q).toFixed(2)+' 个有区分度的组',[['有区分度的组',pct(q)],['全对组',pct(yes)],['全错组',pct(no)]],
+ '获得 1,024 个有区分度的组，期望生成轨迹数为 '+(q?num(1024*g/q):'∞')+'。固定采样 1,024 组时，预计有 '+num(1024*g*4096*q)+' 个 Token 落在有区分度的组内。')
+ }else if(mode==='ratio'){
+ const [l,d]=v,s=l*1024*d,r=Math.exp(s),hi=lengths.map(k=>Math.exp(k*1024*d))
+ chart(lengths,lengths.indexOf(l),[['同向',hi],['交替',hi.map(()=>1)],['反向',hi.map(x=>1/x)]],x=>+x.toPrecision(3),x=>x+'K',Math.max(2,Math.ceil(hi[5])),'横轴为长度档位，纵轴为序列概率比（倍）')
+ results(num(l*1024)+' 步 × '+d+' → 累积 log 比 '+s.toFixed(5),[['同向概率比',r.toFixed(3)],['反向概率比',(1/r).toFixed(4)],['ESS / 16',pct((r+15)**2/(r*r+15)/16)]],'ESS 示例中一条轨迹权重为同向概率比，其余 15 条权重为 1。偶数步等幅交替时累积偏差为零。')
+ }else{
+ const [model,l,b,layers,k,windowSec,bw]=v,m=model===1?0:model===0?48:layers,t=model===0?16:k,bytes=m*t*b
+ inputs.forEach((e,i)=>e.parentNode.hidden=((i===3||i===4)&&model!==2)||(i===2&&model===1))
+ const cost=c=>lengths.map(x=>x*c/64)
+ const refBytes=bytes===768?2:1, size=bytes*l/64
+ chart(lengths,lengths.indexOf(l),[['当前配置',cost(bytes)],['固定 MoE · '+refBytes+' B',cost(refBytes*768)],['Dense',cost(0)]],n=>+n.toFixed(2),x=>x+'K',Math.max(refBytes*384,bytes/2),'横轴为长度档位，纵轴为整批容量（GiB）')
+ results(m?m+' 层 → 每层从 256 个专家选 '+t+' 个 → 每个 ID '+b+' B':'Dense FFN → 无路由专家编号',[['每 Token',bytes+' B'],['每条轨迹',bytes*l/1024+' MiB'],['整批',size+' GiB'],['传输时间',+(size/bw).toFixed(3)+' s'],['所需带宽',size/windowSec+' GiB/s']],(size>bw*windowSec?'超过传输窗口。':'可在窗口内传完。')+'只传一次专家 ID，排除提示、权重和协议开销。共享专家固定执行。自定义结构仅用于敏感性分析。')
+ }}
+new ResizeObserver(()=>{if(frameElement)frameElement.style.height=Math.ceil($('main').getBoundingClientRect().height+3)+'px'}).observe($('main'))
+let previousWidth
+new ResizeObserver(()=>{
+ const width=$('main').clientWidth
+ if(width!==previousWidth){previousWidth=width;render()}
+}).observe($('main'))
+render()
+</script></html>

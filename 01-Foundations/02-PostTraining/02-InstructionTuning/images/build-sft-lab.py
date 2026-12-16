@@ -53,13 +53,19 @@ assert models["dense"]["total"] == 50416609280
 assert models["moe"]["total"] == models["moe8"]["total"] == models["moe32"]["total"] == 501384950784
 assert models["moe32"]["active"] > models["moe"]["active"] > models["moe8"]["active"]
 assert models["moe"]["active"] == 39340422144
+for key, m in models.items():
+    m["backboneBudget"] = 50_000_000_000 if key == "dense" else 500_000_000_000
+    m["budget"] = {"dense": 50_000_000_000, "moe": 40_000_000_000}.get(key, m["active"])
 for preset in PRESETS:
     counts = preset["samples"] * preset["epoch"]
     for key in ("dense", "moe"):
         m = models[key]
         row = next(r for r in m["rows"] if r["length"] == preset["length"])
         subtotal = sum(row[col] for col in ("body", "head", "attention", "indexer"))
-        print(preset["name"], key, f'{counts * preset["length"]:,} token',
+        tokens = counts * preset["length"]
+        base = 6 * m["budget"] * tokens
+        assert subtotal > row["head"] > 0
+        print(f'6PD={base/1e18:.2f} EFLOPs', preset["name"], key, f'{counts * preset["length"]:,} token',
               f'{counts * preset["length"] * preset["ratio"] // 100:,} supervised',
               f'{subtotal * counts / 1e18:.2f} EFLOPs')
 (HERE / "sft-model-data.js").write_text(
@@ -68,3 +74,18 @@ for preset in PRESETS:
                                                ensure_ascii=False, indent=2) + ";\n",
     encoding="utf-8",
 )
+
+for k, m in models.items():
+    row = m["rows"][3]
+    full = sum(row[c] for c in ("body", "head", "attention", "indexer"))
+    selected = full - .75 * row["head"]
+    print(k, "8K EFLOPs", round(full*200000/1e18, 2), "25% selected", round(selected*200000/1e18, 2),
+          "active B", m["active"]/1e9)
+    assert full > selected > full * .25
+for n in range(1,17):
+    for i in range(21):
+        p = i / 20
+        first = [p*(1-p)**j for j in range(n)]
+        assert abs(sum(first) - (1-(1-p)**n)) < 1e-12
+        expected = sum((j+1)*v for j,v in enumerate(first)) + n*(1-p)**n
+        assert abs(expected - sum((1-p)**j for j in range(n))) < 1e-12
