@@ -82,7 +82,7 @@
         <mxCell id="22" parent="1" style="html=1;rounded=0;strokeColor=none;fillColor=#d5e8d4;fontFamily=Helvetica;" value="" vertex="1">
           <mxGeometry height="125" width="512" x="890" y="272" as="geometry" />
         </mxCell>
-        <mxCell id="38" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;fontColor=#095E58;fontStyle=1;" value="大模型算法架构 (01)" vertex="1">
+        <mxCell id="38" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=18;fontColor=#095E58;fontStyle=1;" value="大模型算法架构 (01)" vertex="1">
           <mxGeometry height="34" width="761" x="122" y="361" as="geometry" />
         </mxCell>
         <mxCell id="39" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=18;fontColor=#095E58;fontStyle=1;" value="后训练与微调算法 (02)" vertex="1">
@@ -502,10 +502,10 @@
         <mxCell id="162" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#2B4E87;fontStyle=1;" value="型" vertex="1">
           <mxGeometry height="30" width="127" x="1418" y="590" as="geometry" />
         </mxCell>
-        <mxCell id="163" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#2B4E87;fontStyle=1;" value="系" vertex="1">
+        <mxCell id="163" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#2B4E87;fontStyle=1;" value="基" vertex="1">
           <mxGeometry height="30" width="127" x="1418" y="620" as="geometry" />
         </mxCell>
-        <mxCell id="164" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#2B4E87;fontStyle=1;" value="统" vertex="1">
+        <mxCell id="164" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#2B4E87;fontStyle=1;" value="础" vertex="1">
           <mxGeometry height="30" width="127" x="1418" y="650" as="geometry" />
         </mxCell>
         <mxCell id="165" parent="1" style="html=1;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#2B4E87;fontStyle=1;" value="软" vertex="1">
