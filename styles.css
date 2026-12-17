@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap");
 
 :root {
+  --llmsys-reading-scale: 1.1;
   --llmsys-gold: #d2a36c;
   --llmsys-ink: #222832;
   --llmsys-muted: #586270;
@@ -121,7 +122,7 @@ summary:focus-visible {
 #quarto-sidebar .sidebar-item-text {
   padding-block: .16rem;
   color: var(--llmsys-ink);
-  font-size: .94rem;
+  font-size: calc(.94rem * var(--llmsys-reading-scale));
   font-weight: 400;
   line-height: 1.47;
 }
@@ -168,7 +169,7 @@ summary:focus-visible {
 
 #quarto-sidebar .sidebar-section.depth2 > .sidebar-item-section > .sidebar-item-container > .sidebar-item-text {
   color: var(--llmsys-muted);
-  font-size: .89rem;
+  font-size: calc(.89rem * var(--llmsys-reading-scale));
 }
 
 #quarto-sidebar .llmsys-chapter-number {
@@ -217,6 +218,7 @@ summary:focus-visible {
 }
 
 #quarto-document-content {
+  font-size: calc(1rem * var(--llmsys-reading-scale));
   color: var(--llmsys-ink);
   line-height: 1.68;
 }
@@ -229,14 +231,14 @@ summary:focus-visible {
   row-gap: .32rem;
   margin-bottom: 1.05rem;
   color: var(--llmsys-muted);
-  font-size: .9rem;
+  font-size: calc(.9rem * var(--llmsys-reading-scale));
   line-height: 1.55;
 }
 
 #quarto-document-content h1.title {
   margin-top: 0;
   color: var(--llmsys-ink);
-  font-size: clamp(1.95rem, 1.15rem + 1.305vw, 2.5rem);
+  font-size: calc(clamp(1.95rem, 1.15rem + 1.305vw, 2.5rem) * var(--llmsys-reading-scale));
   font-weight: 700;
   line-height: 1.28;
 }
@@ -245,20 +247,20 @@ summary:focus-visible {
   margin: 2.15rem 0 .95rem;
   padding-bottom: .48rem;
   border-color: var(--llmsys-rule);
-  font-size: clamp(1.42rem, 1rem + .585vw, 1.86rem);
+  font-size: calc(clamp(1.42rem, 1rem + .585vw, 1.86rem) * var(--llmsys-reading-scale));
   font-weight: 700;
   line-height: 1.37;
 }
 
 #quarto-document-content h3 {
   margin-top: 1.6rem;
-  font-size: 1.32rem;
+  font-size: calc(1.32rem * var(--llmsys-reading-scale));
   line-height: 1.4;
 }
 
 #quarto-document-content h4 {
   margin-top: 1.4rem;
-  font-size: 1.12rem;
+  font-size: calc(1.12rem * var(--llmsys-reading-scale));
   line-height: 1.45;
 }
 
@@ -272,30 +274,98 @@ summary:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-#TOC #toc-title {
-  margin-bottom: .64rem;
-  color: var(--llmsys-ink);
-  font-size: .98rem;
-  font-weight: 700;
+#TOC {
+  --toc-indent: 1.1rem;
+  border-inline-start: 1px solid #d1d5db;
+  padding-inline-start: 0;
 }
 
-#TOC .nav-link,
+#TOC #toc-title {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  margin: 0 0 .85rem var(--toc-indent);
+  color: #293241;
+  font-weight: 400;
+}
+
+#TOC #toc-title button {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+#TOC #toc-title button:is(:hover, :focus-visible) { color: var(--llmsys-accent); }
+
+#TOC #toc-title button::after {
+  content: "";
+  width: .45em;
+  height: .45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #TOC #toc-title button::after { transition: transform .18s ease; }
+}
+
+#TOC #toc-title button[aria-expanded="true"]::after { transform: translateY(-.1em) rotate(45deg); }
+#TOC #toc-title:has(button[aria-expanded="false"]) + ul > li > ul { display: none; }
+
+#TOC #toc-title:not(:has(button))::before,
+#TOC #toc-title button::before {
+  content: "";
+  flex: 0 0 1em;
+  height: 1em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='black' stroke-width='2.2' stroke-linecap='round' d='M2 3h1m3 0h8M2 8h1m3 0h8M2 13h1m3 0h8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#TOC #toc-title,
+#TOC .nav-link {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+#TOC > ul { margin-inline-start: 0; }
+#TOC ul ul { margin-inline-start: var(--toc-indent); }
+#TOC .llmsys-heading-number { color: inherit; }
+
+#TOC .nav-link {
+  padding: .15rem 0 .15rem var(--toc-indent);
+  border-inline-start: 0;
+  color: #47566e;
+  font-weight: 400;
+}
+
+/* Quarto starts the outline at ##. Nested links represent ### and below. */
+#TOC > ul > li > .nav-link { font-weight: 700; }
+#TOC ul ul .nav-link { font-size: .9rem; }
+
+#TOC .nav-link:is(:hover, :focus-visible) {
+  color: var(--llmsys-accent) !important;
+  text-decoration: underline;
+}
+
+#TOC .nav-link.active,
+#TOC li:has(> ul .nav-link.active) > .nav-link {
+  color: var(--llmsys-accent) !important;
+  box-shadow: inset 3px 0 currentColor;
+}
+
 .section-source-links a {
   padding-block: .23rem;
   color: var(--llmsys-muted);
   font-size: .92rem;
   line-height: 1.52;
-}
-
-#TOC .nav-link:hover,
-#TOC .nav-link.active,
-.section-source-links a:hover {
-  color: var(--llmsys-accent-hover);
-}
-
-#TOC .nav-link.active {
-  color: var(--llmsys-accent-hover) !important;
-  border-left-color: var(--llmsys-accent);
 }
 
 .section-source-links {
@@ -373,13 +443,6 @@ summary:focus-visible {
 
 #quarto-sidebar .quarto-navigation-tool {
   font-size: 1.97rem;
-}
-
-#TOC .nav-link:hover,
-#TOC .nav-link:focus-visible {
-  color: var(--llmsys-accent-hover) !important;
-  font-weight: 700;
-  text-decoration: underline;
 }
 
 .section-source-links a {
@@ -629,7 +692,7 @@ summary:focus-visible {
 #quarto-document-content .source-credit {
   margin: -.25rem 0 .8rem;
   color: var(--llmsys-muted);
-  font-size: .88rem;
+  font-size: calc(.88rem * var(--llmsys-reading-scale));
   line-height: 1.35;
 }
 #quarto-document-content .source-credit p { margin: 0; }
@@ -643,24 +706,6 @@ footer.footer { display: none; }
   font-size: .94rem;
   line-height: 1.5;
 }
-
-#TOC .nav-link {
-  font-size: inherit;
-  font-weight: 400;
-}
-
-#TOC > ul > li > a.nav-link {
-  color: #171b20;
-  font-size: 1.02em;
-  font-weight: 400;
-}
-
-#TOC > ul > li > ul {
-  margin-inline-start: .5em;
-}
-
-#TOC .nav-link.active { font-weight: 600; }
-#TOC > ul > li > a.nav-link:is(:hover, :focus-visible, .active) { font-weight: 400; }
 
 .page-navigation {
   gap: .75rem;

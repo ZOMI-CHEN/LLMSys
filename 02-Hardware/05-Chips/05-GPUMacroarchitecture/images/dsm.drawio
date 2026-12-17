@@ -1,0 +1,43 @@
+<mxfile>
+  <diagram name="Architecture">
+    <mxGraphModel math="1" background="#ffffff" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=#f5f8fa;strokeColor=#9aadba;strokeWidth=1.8;">
+          <mxGeometry x="0" y="0" width="280" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="CTA rank 0" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=none;strokeColor=none;strokeWidth=1.8;">
+          <mxGeometry x="0" y="0" width="280" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Thread 0" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=#e1efff;strokeColor=#3772a2;strokeWidth=1.8;">
+          <mxGeometry x="22" y="55" width="236" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="SMEM   /   0" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=#dff5ed;strokeColor=#25806b;strokeWidth=1.8;">
+          <mxGeometry x="22" y="168" width="236" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" edge="1" source="4" target="5" value="local store" style="html=1;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;strokeColor=#25806b;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=#f5f8fa;strokeColor=#9aadba;strokeWidth=1.8;">
+          <mxGeometry x="445" y="0" width="280" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="CTA rank 1" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=none;strokeColor=none;strokeWidth=1.8;">
+          <mxGeometry x="445" y="0" width="280" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="Thread 0" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=#e1efff;strokeColor=#3772a2;strokeWidth=1.8;">
+          <mxGeometry x="467" y="55" width="236" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="SMEM   /   1" style="rounded=1;arcSize=12;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#183247;fillColor=#dff5ed;strokeColor=#25806b;strokeWidth=1.8;">
+          <mxGeometry x="467" y="168" width="236" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" edge="1" source="9" target="10" value="local store" style="html=1;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;strokeColor=#25806b;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" edge="1" source="4" target="10" value="remote load" style="html=1;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;fontFamily=Helvetica;fontSize=14;labelBackgroundColor=#ffffff;strokeColor=#c67c2e;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=orthogonalEdgeStyle;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

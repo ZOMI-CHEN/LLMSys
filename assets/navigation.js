@@ -1,6 +1,23 @@
 const llmsysSearchIndex = new URL("../search.json", document.currentScript.src);
 
 document.addEventListener("DOMContentLoaded", () => {
+  const tocTitle = document.querySelector("#TOC > #toc-title");
+  const outline = document.querySelector("#TOC > ul");
+  if (tocTitle && outline?.querySelector(":scope > li > ul .nav-link")) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = tocTitle.textContent;
+    outline.id ||= "llmsys-outline";
+    toggle.setAttribute("aria-controls", outline.id);
+    function setExpanded(expanded) {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.title = expanded ? "仅显示二级标题" : "展开全部标题";
+    }
+    setExpanded(true);
+    toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") !== "true"));
+    tocTitle.replaceChildren(toggle);
+  }
+
   for (const section of document.querySelectorAll("#quarto-document-content section.level2")) {
     const heading = section.querySelector(":scope > h2");
     if (!heading || heading.textContent.replace(/^\s*[\d.]+\s+/, "").trim() !== "本节视频") continue;

@@ -329,8 +329,9 @@ format:
     css: styles.css
     include-in-header: assets/navigation.html
     toc: true
-    toc-title: Contents 本节目录
+    toc-title: Content
     toc-depth: 4
+    toc-expand: true
     grid:
       sidebar-width: 345px
       body-width: 980px

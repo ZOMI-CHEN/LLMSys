@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU 宏架构实验</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:14px system-ui}main{padding:16px}h3{margin:0}output{display:block;background:#e4f5f1;color:#104f49;border-radius:7px;padding:12px}
+#matrix{display:grid;gap:1px;margin:10px auto;max-width:540px;text-align:center;font:12px/22px system-ui}
+p{margin:16px 0 6px}canvas{display:block;width:100%;height:220px}
+#keys{display:flex;flex-wrap:wrap;gap:6px 18px}#keys span{border-bottom:3px solid}small{display:block;color:#475966;margin-top:10px}
+</style>
+<main><h3></h3><div id="controls"></div><output></output>
+<p id="caption"></p><div id="matrix"></div><p id="axes"></p><div id="keys"></div>
+<canvas></canvas><small>虚线标出当前横坐标，圆点对应所选配置。滑条可用方向键逐档移动。</small></main>
+<script src="model.js"></script><script src="view.js"></script></html>
