@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芯片负载实验</title><link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px system-ui}main{padding:15px}h3{margin:0;color:#144b54}
+#view{display:grid;gap:14px}section{border-top:1px solid #ccdcdf;padding-top:10px;min-width:0}
+strong{color:#126860}svg{display:block;width:100%;max-width:660px;margin:auto}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+button{background:#176e66;color:white;border:0;border-radius:7px;min-height:44px;padding:8px 18px;margin:10px 8px 0 0}
+i{display:inline-block;width:11px;height:11px;margin:0 5px}
+small{display:block;color:#476273}label b{font-weight:500}
+</style><main><h3></h3><div id="controls"></div><div id="view"></div><button id="reset">恢复默认</button><button id="csv">导出 CSV</button><button id="plot">保存曲线 SVG</button></main>
+<script src="workload-data.js"></script><script src="model.js"></script><script src="view.js"></script></html>

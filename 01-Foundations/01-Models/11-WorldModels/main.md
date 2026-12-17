@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.11 世界模型与具身智能
+# 1.11 世界模型与具身智能 (DONE)
 
 <style>
 @media (max-width: 767.98px) {

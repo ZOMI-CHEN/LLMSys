@@ -282,7 +282,10 @@ def prepare():
         main = reference.with_name("main.md")
         done = article_done(main)
         source = main if main.is_file() else reference
-        styled_done = done and page.startswith("01-Foundations/03-Agents/")
+        styled_done = done and page.startswith((
+            "01-Foundations/03-Agents/",
+            "02-Hardware/05-Chips/01-ChipWorkloads/",
+        ))
         if done and not styled_done:
             title += " (DONE)"
         reference_content = normalize_article(reference)

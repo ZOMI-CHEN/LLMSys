@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.10 超越传统 Transformer
+# 1.10 超越传统 Transformer (DONE)
 
 ::: {.source-credit}
 By: 张嘉瑶, ZOMI

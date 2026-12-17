@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 1.9 多模态大模型
+# 1.9 多模态大模型 (DONE)
 
 ::: {.source-credit}
 By ZOMI

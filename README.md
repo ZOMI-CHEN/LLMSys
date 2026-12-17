@@ -55,10 +55,10 @@
 | Transformer 演进 | 1.5 Linear Attention 与混合架构 | 突破 Attention 计算复杂度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/05-LinearAttention/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/05-LinearAttention/section.html#section-slide-downloads) | ✅ |
 | Transformer 演进 | 1.6 MoE 专家与稀疏激活 | MOE 在有限计算成本下扩大模型参数规模 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/06-MoE/section.html#本节视频) | ✅ |
 | Transformer 演进 | 1.7 残差连接与循环 Transformer | 改善跨层信息传递，突破网络深度 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/07-Residual%26Loops/section.html) | ✅ |
-| 新模型架构 | 1.8 扩散模型与生成架构 | Diffusion 实现复杂数据分布并行生成 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/08-Diffusion/section.html) | ⭕ |
-| 新模型架构 | 1.9 多模态大模型 | 统一多模态的信息表示，跨模态理解与生成 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html#section-slide-downloads) | ⭕ |
-| 新模型架构 | 1.10 超越传统 Transformer | 突破 Transformer 逐 Token 预测的架构 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html#section-slide-downloads) | ⭕ |
-| 新模型架构 | 1.11 世界模型与具身智能 | 从信息理解走向世界预测、物理行动 | [参考](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/11-WorldModels/section.html) | ⭕ |
+| 新模型架构 | 1.8 扩散模型与生成架构 | Diffusion 实现复杂数据分布并行生成 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/08-Diffusion/section.html) | ✅ |
+| 新模型架构 | 1.9 多模态大模型 | 统一多模态的信息表示，跨模态理解与生成 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/09-Multimodal/section.html#section-slide-downloads) | ✅ |
+| 新模型架构 | 1.10 超越传统 Transformer | 突破 Transformer 逐 Token 预测的架构 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/10-Predictive/section.html#section-slide-downloads) | ✅ |
+| 新模型架构 | 1.11 世界模型与具身智能 | 从信息理解走向世界预测、物理行动 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/11-WorldModels/section.html) | ✅ |
 
 #### [第02章 后训练与微调算法](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/01-PostTrainingFlow/section.html)
 
@@ -103,7 +103,7 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 5.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/01-ChipWorkloads/section.html) | ⭕ |
+|  | 5.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/01-ChipWorkloads/section.html) | ✅ |
 |  | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ⭕ |
 |  | 5.3 并行计算与数据流 | 将并行运算映射到计算阵列，通过分块提高数据复用 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/03-ParallelDataflow/section.html) | ⭕ |
 |  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroarchitecture/section.html) | ⭕ |
