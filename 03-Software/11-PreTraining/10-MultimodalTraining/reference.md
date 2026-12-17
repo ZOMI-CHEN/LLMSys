@@ -8,8 +8,8 @@
 
 ## 关联章节
 
-- [1.8 扩散模型与生成架构 (DONE)](../../../01-Foundations/01-Models/08-Diffusion/reference.md)
-- [1.9 多模态大模型](../../../01-Foundations/01-Models/09-Multimodal/reference.md)
-- [1.11 世界模型与具身智能](../../../01-Foundations/01-Models/11-WorldModels/reference.md)
-- [4.4 多模态数据](../../../01-Foundations/04-Data/04-MultimodalData/reference.md)
+- [1.8 扩散模型与生成架构 (DONE)](../../../01-Foundations/01-Models/08-Diffusion/section.qmd)
+- [1.9 多模态大模型](../../../01-Foundations/01-Models/09-Multimodal/section.qmd)
+- [1.11 世界模型与具身智能](../../../01-Foundations/01-Models/11-WorldModels/section.qmd)
+- [4.4 多模态数据](../../../01-Foundations/04-Data/04-MultimodalData/section.qmd)
 - [12.9 多模态与物理 AI 后训练](../../12-RLSystems/09-PhysicalAI/reference.md)

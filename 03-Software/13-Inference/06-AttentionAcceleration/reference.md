@@ -12,7 +12,7 @@
 
 ## 关联章节
 
-- [1.4 Attention 架构演进 (DONE)](../../../01-Foundations/01-Models/04-AttentionVariants/reference.md)
+- [1.4 Attention 架构演进 (DONE)](../../../01-Foundations/01-Models/04-AttentionVariants/section.qmd)
 - [11.9 训练加速算法](../../11-PreTraining/09-TrainingAcceleration/reference.md)
 - [13.5 KV Cache 管理](../05-KVCache/reference.md)
 - [13.10 长上下文与混合架构推理](../10-LongContext/reference.md)

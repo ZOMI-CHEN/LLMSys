@@ -23,7 +23,7 @@
 
 ## 关联章节
 
-- [2.10 Agentic RL 与长轨迹学习](../../../01-Foundations/02-PostTraining/10-AgenticRL/reference.md)
+- [2.10 Agentic RL 与长轨迹学习](../../../01-Foundations/02-PostTraining/10-AgenticRL/section.qmd)
 - [12.5 同步与异步强化学习](../../12-RLSystems/05-AsyncRL/reference.md)
 - [12.6 奖励计算与轨迹管理](../../12-RLSystems/06-RewardTrajectories/reference.md)
 - [14.6 Agent 计算环境](../06-AgentEnvironment/reference.md)

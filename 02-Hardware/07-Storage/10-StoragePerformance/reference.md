@@ -8,7 +8,7 @@
 
 ## 关联章节
 
-- [0.5 参考大模型 (DONE)](../../../00-Overview/05-Models/reference.md)
+- [0.5 参考大模型 (DONE)](../../../00-Overview/05-Models/section.qmd)
 - [7.1 存储墙与分层架构](../01-StorageModel/reference.md)
 - [7.6 Checkpoint 存储与加载](../06-Checkpoints/reference.md)
 - [7.7 模型权重与专家分层存储](../07-ExpertStorage/reference.md)

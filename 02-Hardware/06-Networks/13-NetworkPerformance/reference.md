@@ -23,6 +23,6 @@
 
 ## 关联章节
 
-- [0.4 大模型性能建模](../../../00-Overview/04-Performance/reference.md)
+- [0.4 大模型性能建模](../../../00-Overview/04-Performance/section.qmd)
 - [8.8 集群硬件压测](../../08-Clusters/08-HardwareBenchmarks/reference.md)
 - [10.8 通信性能分析](../../../03-Software/10-Collectives/08-CommPerformance/reference.md)

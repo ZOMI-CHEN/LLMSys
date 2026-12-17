@@ -277,19 +277,20 @@ def prepare():
         if not re.fullmatch(SECTION_PATH, page) or not re.match(r"^\d+\.\d+ \S", title):
             raise SystemExit(f"_quarto.yml 的节路径或节标题无效：{page} · {title}")
         reference = ROOT / Path(page).with_name("reference.md")
-        if not reference.is_file():
-            raise SystemExit(f"节目录缺少参考稿：{reference.relative_to(ROOT)}")
         main = reference.with_name("main.md")
         done = article_done(main)
         source = main if main.is_file() else reference
+        if not source.is_file():
+            raise SystemExit(f"节目录缺少正文和参考稿：{source.parent.relative_to(ROOT)}")
         styled_done = done and page.startswith((
             "01-Foundations/03-Agents/",
             "02-Hardware/05-Chips/01-ChipWorkloads/",
         ))
         if done and not styled_done:
             title += " (DONE)"
-        reference_content = normalize_article(reference)
-        content = normalize_article(main) if source == main else reference_content
+        if source == main and reference.is_file():
+            normalize_article(reference)
+        content = normalize_article(source)
         if content.startswith("---\n"):
             raise SystemExit(f"{source.relative_to(ROOT)} 请使用正文 Markdown，页面元数据由构建脚本生成。")
         content = re.sub(
