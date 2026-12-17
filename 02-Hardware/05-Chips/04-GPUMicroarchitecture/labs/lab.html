@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU 微架构实验</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:14px system-ui}main{padding:16px}main #controls{padding:12px;margin:12px 0 16px;gap:10px 20px}
+output{display:block;background:#e5f5f1;padding:10px;color:#094e47;border-radius:6px}
+section{margin:18px 0 4px;font-weight:600}canvas{display:block;width:100%}small{display:block;color:#425463;font-size:13px;margin:8px 0}
+.grid{display:grid;gap:2px;margin:6px 0;font-variant-numeric:tabular-nums;text-align:center;font-size:clamp(11px,2.5vw,14px)}
+.grid span{padding:6px 0;align-content:center}
+</style>
+<main><div class="experiment-heading"><h3></h3><button id="reset">复位</button></div>
+<div id="controls"></div><output></output><div id="plots"></div></main>
+<script src="model.js"></script><script src="view.js"></script></html>

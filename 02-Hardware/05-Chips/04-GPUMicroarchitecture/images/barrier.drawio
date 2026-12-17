@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="barrier">
+    <mxGraphModel math="1" background="#ffffff" grid="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" vertex="1" parent="1" value="Producer" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#202020;">
+          <mxGeometry x="0" y="0" width="166" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="3" vertex="1" parent="1" value="Acquire slot" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#555555;fillColor=#E3D7F2;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="0" y="50" width="166" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="4" vertex="1" parent="1" value="TMA" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#202020;">
+          <mxGeometry x="204" y="0" width="166" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="5" vertex="1" parent="1" value="Write A and B" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#555555;fillColor=#FBC59E;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="204" y="50" width="166" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" edge="1" source="3" target="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#555555;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7" vertex="1" parent="1" value="Consumer" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#202020;">
+          <mxGeometry x="408" y="0" width="166" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="8" vertex="1" parent="1" value="Issue WGMMA" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#555555;fillColor=#B7DDF5;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="408" y="50" width="166" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" edge="1" source="5" target="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#555555;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" vertex="1" parent="1" value="Consumer" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#202020;">
+          <mxGeometry x="612" y="0" width="166" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="11" vertex="1" parent="1" value="Wait for last use" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#555555;fillColor=#B7DDF5;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="612" y="50" width="166" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" edge="1" source="8" target="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#555555;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="13" vertex="1" parent="1" value="Empty · next phase" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#555555;fillColor=#CDEEB5;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="0" y="176" width="166" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="14" vertex="1" parent="1" value="Release slot" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#555555;fillColor=#E3D7F2;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="612" y="176" width="166" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" edge="1" source="11" target="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#555555;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" edge="1" source="14" target="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#555555;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" edge="1" source="13" target="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#555555;dashed=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="18" vertex="1" parent="1" value="All readers finished" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="236" y="148" width="308" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="19" vertex="1" parent="1" value="Full · bytes arrived" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=15;fontStyle=0;fontColor=#202020;">
+          <mxGeometry x="311" y="107" width="160" height="38" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
