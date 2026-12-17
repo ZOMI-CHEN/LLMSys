@@ -1,12 +1,14 @@
 const $=q=>document.querySelector(q), plots=$('#plots'), controls=$('#controls')
 const labs={
- tile:['分块与波次',['输入行 M',256,1,768],['行块',64,[32,64,128]],['路由',1,['Dense','MoE · 129/63/48/16','MoE · 均分','MoE · 253/1/1/1']],['SM 数',132,64,144]],
+ ilp:['FFMA 依赖链',['独立链数',4,1,8],['依赖延迟（拍）',4,1,16],['发射间隔（拍）',1,1,4],['基础寄存器 / 线程',60,16,128]],
+ lane:['MMA · 输出追踪',['输出行 i',9,0,15],['输出列 j',5,0,7],['归约下标 k',12,0,15]],
+ mma:['MMA · ILP 与 Warp',['累加组数',2,1,8],['Warp 数',4,[1,2,3,4,6,8,12,16,24,32]],['依赖延迟（拍）',24,4,48],['分区发射间隔（拍）',8,2,16],['基础寄存器 / 线程',48,16,128],['假设频率 (MHz)',1500,500,2500,100]],
  occ:['驻留资源',['寄存器 / 线程',96,32,224,32],['SMEM / CTA (KiB)',64,0,224,32],['线程 / CTA',256,[128,256,512]]],
  stride:['Warp 地址与 Bank',['步长 (FP32)',32,1,64],['起点偏移 (字)',0,0,7]],
  pipe:['缓冲槽与执行时间',['缓冲级数',2,1,8],['搬运延迟',3,1,12],['计算时间',4,1,10],['分块数',8,2,16],['归约块宽',64,[32,64,128]],['传输发起间隔',0,['等于搬运延迟','每单位时间一次']]],
- video:['视频 Patch 与工作量',['时间 Patch',1,[1,2,4,8]],['潜空间帧数',16,8,64,8]]
+
 }
-const mode=location.search.slice(1) in labs?location.search.slice(1):'tile'
+const mode=location.search.slice(1) in labs?location.search.slice(1) :'ilp'
 const [title,...spec]=labs[mode]
 $('h3').textContent=document.title=title
 const blue='#2869ad',green='#147769',orange='#b65813',ink='#304352'
@@ -71,7 +73,7 @@ function lines(label,xs,series,point,top){
   const [p,w]=canvas(186), X=x=>40+(w-62)*(x-xs[0])/(xs.at(-1)-xs[0]),Y=y=>158-142*y/top
   p.textAlign='right'
   for(const y of [0,top/2,top]){
-    p.fillStyle=ink;p.fillText(y,35,Y(y)+4)
+    p.fillStyle=ink;p.fillText(+y.toFixed(2),35,Y(y)+4)
     p.fillStyle='#dbe4ea';p.fillRect(40,Y(y),w-62,1)
   }
   p.textAlign='center'
@@ -104,22 +106,92 @@ function draw(){
   })
   plots.replaceChildren()
   const show=t=>$('output').textContent=t
-  if(mode==='tile'){
-    const [m,b,r,s]=args,g=grid(...args),at=(x,k=r)=>grid(x,b,k,s)
-    show(g.blocks+' 行块 × 32 列块 = '+g.cta+' CTA · '+g.waves+' 波 ｜ 有效行 '+pct(g.tile)+' · 波次填充 '+pct(g.wave))
-    add('section','行块分配 · 蓝色有效，灰色填充')
-    const [p,w]=canvas(g.rows.length*31)
-    const unit=(w-76)/Math.ceil(Math.max(...g.rows)/b)
-    g.rows.forEach((n,i)=>{
-      p.fillStyle=ink;p.fillText((r?'E'+i:'X')+' · '+n,33,i*31+18)
-      for(let j=0;j<Math.ceil(n/b);j++){
-        p.fillStyle='#e1e7ee';p.fillRect(74+j*unit,i*31,unit-2,25)
-        p.fillStyle=blue;p.fillRect(74+j*unit,i*31,(unit-2)*Math.min(1,n/b-j),25)
+  if(mode==='lane'){
+    const [i,j,k]=args,{a,b,d}=fragment(i,j,k)
+    const label=(x,n)=>'L'+x.lane+' '+n+x.reg+(x.half==null?'':x.half?' hi':' lo')
+    show('D['+i+','+j+'] → '+label(d,'d')+'，初值 '+label(d,'c')+' ｜ A['+i+','+k+'] '+label(a,'a')+' × B['+k+','+j+'] '+label(b,'b'))
+    add('section','C / D · 点击格子选择输出，数字为 lane')
+    const mat=add('div')
+    mat.className='matrix'
+    for(let r=0;r<16;r++)for(let c=0;c<8;c++){
+      const btn=document.createElement('button')
+      btn.textContent=fragment(r,c,k).d.lane
+      btn.setAttribute('aria-label','D['+r+','+c+']')
+      btn.setAttribute('aria-pressed',r===i&&c===j)
+      btn.onclick=()=>{
+        const inputs=controls.querySelectorAll('input')
+        inputs[0].value=r;inputs[1].value=c;draw()
+        plots.querySelector('[aria-pressed=true]').focus({preventScroll:true})
       }
-    })
-    lines('横轴 M · 纵轴填充率 (%)',seq(768),[['有效行',blue,x=>at(x).tile*100],['波次',orange,x=>at(x).wave*100],['二者乘积',green,x=>at(x).tile*at(x).wave*100]],m,100)
-    lines('横轴 M · 纵轴执行波数',seq(768),[['当前路由',blue,x=>at(x).waves],['Dense',orange,x=>at(x,0).waves]],m,Math.ceil((768/b+3)*32/s))
-    add('small','按累计比例四舍五入分行。每 SM 一块，等时执行，所有专家共用一个 Grid。')
+      mat.append(btn)
+    }
+    add('section','输入片段 · 色带为整条点积，橙框为当前乘数')
+    const panels=add('div')
+    panels.className='panels'
+    function panel(name,cols,element){
+      const region=document.createElement('div')
+      region.textContent=name
+      const board=document.createElement('div')
+      board.className='panel'
+      board.style.gridTemplateColumns='repeat('+cols+',1fr)'
+      for(let r=0;r<16;r++)for(let c=0;c<cols;c++){
+        const [v,active,chosen]=element(r,c)
+        const s=document.createElement('span')
+        s.textContent=v.lane
+        s.title=name[0]+'['+r+','+c+'] '+label(v,name[0].toLowerCase())
+        if(active)s.className='band'
+        if(chosen)s.classList.add('factor')
+        board.append(s)
+      }
+      region.append(board)
+      panels.append(region)
+    }
+    panel('A · 16 × 16',16,(r,c)=>[fragment(r,j,c).a,r===i,r===i&&c===k])
+    panel('B · 16 × 8',8,(r,c)=>[fragment(i,c,r).b,c===j,c===j&&r===k])
+    add('section','完整点积 · 橙框为当前 k')
+    let items=[['k'],['A 行 '+i],['B 列 '+j]]
+    for(let h=0;h<16;h++){
+      const v=fragment(i,j,h)
+      items.push([h,'',h===k],[label(v.a,'a'),'#d0efe3',h===k],[label(v.b,'b'),'#dbe9fc',h===k])
+    }
+    cells(3,items)
+    add('small','L 为 lane 编号，a、b、c、d 后为寄存器序号。lo / hi 表示 32 位寄存器的低 / 高 16 位。')
+  }else if(mode==='ilp'){
+    const [p,l,g,base]=args,trace=schedule(64,p,l,g)
+    const rate=x=>Math.min(1/g,x/l)
+    const res=x=>throughput(x,8,l,g,base,1)
+    show('64 条 FFMA · 末条完成于 '+trace.at(-1).end+' 拍 ｜ 稳态 '+rate(p).toFixed(3)+' 条 / 拍 · 饱和需 '+Math.ceil(l/g)+' 条链 ｜ '+res(p).r+' 个寄存器 / 线程')
+    add('section','前 24 拍 · 蓝色为在途，深色为发射')
+    const [ctx,w]=canvas(30*p+32),dx=(w-38)/24
+    for(let id=0;id<p;id++){
+      ctx.fillStyle=ink;ctx.fillText('x'+id,14,30*id+17)
+    }
+    for(const {id,t,end} of trace.filter(v=>v.t<24)){
+      ctx.fillStyle='#add3f4';ctx.fillRect(32+t*dx,id*30,(Math.min(24,end)-t)*dx-1,24)
+      ctx.fillStyle=blue;ctx.fillRect(32+t*dx,id*30,dx-1,24)
+    }
+    for(let x=0;x<24;x+=3)ctx.fillText(x,32+(x+.5)*dx,p*30+17)
+    lines('横轴独立链数 · 纵轴指令 / 拍',seq(8),[['稳态上限',blue,rate],['64 条含排空',orange,x=>64/schedule(64,x,l,g).at(-1).end]],p,1)
+    lines('横轴独立链数 · 纵轴百分比',seq(8),[['发射能力使用率',blue,x=>rate(x)*g*100],['理论驻留率',green,x=>res(x).occ*100],['寄存器预算占比',orange,x=>res(x).r/256*100]],p,100)
+    add('small','单 Warp 发射。驻留对照假设每块 8 Warp、无额外 SMEM，每链增加一个寄存器，预算按 65536 / 256 线程折算。')
+  }else if(mode==='mma'){
+    const [p,w,l,g,base,mhz]=args,at=(x,y=w)=>throughput(x,y,l,g,base,4)
+    const a=at(p),rate=x=>x.ipc*mhz,tf=x=>rate(x)*4096/1e6
+    show('单 SM · '+a.r+' 个寄存器 / 线程 · '+a.blocks+' CTA 可驻留 ｜ '+(a.blocks?rate(a).toFixed(1)+' M MMA/s · '+tf(a).toFixed(3)+' TFLOP/s · 上限利用率 '+pct(a.util):'该 CTA 超出预算'))
+    lines('横轴独立累加组 · 纵轴百万条 MMA/s',seq(8),[['当前 Warp 数',blue,x=>at(x).blocks?rate(at(x)):null],['单 Warp',orange,x=>rate(at(x,1))]],p,4*mhz/g)
+    lines('横轴 Warp 数 · 纵轴 TFLOP/s / SM',seq(32),[['当前 ILP',blue,x=>at(p,x).blocks?tf(at(p,x)):null],['单链',orange,x=>at(1,x).blocks?tf(at(1,x)):null]],w,+(4*mhz/g*4096/1e6).toFixed(3))
+    lines('横轴独立累加组 · 纵轴百分比',seq(8),[['执行上限利用率',blue,x=>at(x).blocks?100*at(x).util:null],['理论驻留率',green,x=>100*at(x).occ],['单 CTA 寄存器占比',orange,x=>100*at(x).r*w/2048]],p,Math.max(100,Math.ceil(100*at(8).r*w/2048)))
+    add('section','横轴 ILP →　纵轴 Warp ↓　利用率 (%)')
+    const items=[['W'],...seq(8).map(x=>[x])]
+    for(const y of [1,2,3,4,6,8,12,16,24,32]){
+      items.push([y])
+      for(const x of seq(8)){
+        const v=at(x,y)
+        items.push([v.blocks?Math.round(v.util*100):'×',v.blocks?'hsl(166 49% '+(98-42*v.util)+'%)':'#eee',x===p&&y===w])
+      }
+    }
+    cells(9,items)
+    add('small','教学上限，非实测。只调度一个 CTA 的 Warp，均分到四个分区。驻留率另按最大可放块数计算。× 为超预算。每组增加 4 个 FP32 寄存器。')
   }else if(mode==='occ'){
     const [r,s,t]=args,a=resident(...args)
     show('各上限（CTA / SM） · 硬件 '+a.limits[0]+'，Warp '+a.limits[1]+'，寄存器 '+a.limits[2]+'，SMEM '+a.limits[3]+'。驻留 '+a.blocks+' CTA，Occupancy '+pct(a.occ))
@@ -157,13 +229,6 @@ function draw(){
     lines('横轴缓冲级数 · 纵轴抽象时间',seq(8),[['总时间',blue,x=>x<=limit?at(x).time:null],['无限缓冲下界',green,()=>l+c+(n-1)*Math.max(c,gap)]],d,n*(l+c))
     lines('横轴缓冲级数 · 纵轴驻留块数',seq(8),[['CTA / SM',orange,x=>at(x).cap.blocks]],d,4)
     add('small','S 为循环槽号。每块 256 线程，每线程 64 个寄存器。曲线仅预测单 CTA 时间，不计跨 CTA 竞争。')
-  }else{
-    const [p,t]=args,a=video(p,t)
-    show(a.tokens+' tokens · '+a.cta+' 投影 CTA · '+a.scores.toLocaleString()+' scores / head · BF16 '+a.scores/524288+' MiB')
-    add('section','时间轴 · 每个色块覆盖 '+p+' 帧')
-    cells(Math.min(t/p,8),seq(t/p).map(i=>[i,i%2?'#ade0d3':'#b9d8f3']))
-    lines('横轴时间 Patch · 纵轴相对工作量 (%)',[1,2,4,8],[['投影 CTA',blue,x=>100*video(x,t).cta/video(1,t).cta],['全局分数',orange,x=>100*video(x,t).scores/video(1,t).scores]],p,100)
-    add('small','固定空间 Patch 为 2 × 2。每个时间块含 256 个空间 token。连线只连接合法档位。')
   }
 }
 controls.oninput=draw

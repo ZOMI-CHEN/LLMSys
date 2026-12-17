@@ -8,6 +8,17 @@ output{display:block;background:#e5f5f1;padding:10px;color:#094e47;border-radius
 section{margin:18px 0 4px;font-weight:600}canvas{display:block;width:100%}small{display:block;color:#425463;font-size:13px;margin:8px 0}
 .grid{display:grid;gap:2px;margin:6px 0;font-variant-numeric:tabular-nums;text-align:center;font-size:clamp(11px,2.5vw,14px)}
 .grid span{padding:6px 0;align-content:center}
+.matrix{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:10px 0}
+.matrix button{padding:0;border:0;border-radius:4px;background:#e5f1f6;color:#20405a;cursor:pointer}
+.matrix button[aria-pressed=true]{background:#a74709;color:white}
+.matrix button:hover{box-shadow:inset 0 0 0 2px #b65813}
+.panels{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.panel{display:grid;gap:1px;font-size:clamp(10px,1.8vw,13px);text-align:center;margin-top:6px}
+.panel span{color:#617080;background:#f1f5f8;line-height:1.7}
+.panel .band{background:#b9e7d9;color:#124237;font-weight:600}
+.panels>div+div .band{background:#c4e2fa;color:#143f63}
+.panel .factor{outline:2px solid #b65813;z-index:1}
+@media(max-width:550px){.panels{grid-template-columns:1fr}.panels>div+div{width:50%}}
 </style>
 <main><div class="experiment-heading"><h3></h3><button id="reset">复位</button></div>
 <div id="controls"></div><output></output><div id="plots"></div></main>
