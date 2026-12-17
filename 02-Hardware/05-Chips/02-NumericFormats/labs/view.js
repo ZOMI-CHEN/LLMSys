@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),id=+location.search.slice(1)||1
 const titles=['','浮点数轴与编码','一万次更新','通道与长尾','点积的归约顺序','突发峰值与历史窗口','矩阵分块','两级尺度','低秩旁路','专家选择','迭代去噪','容量与 Roofline']
-const state={},colors=['#087e76','#c55726','#5455b5','#9e4673']
+const state={},colors=['#087e76','#c55726','#5455b5','#9e4673','#2673ac','#806020']
 const fmt=x=>Number.isFinite(x)?+x.toPrecision(4):'∞'
 function control(name,values,d=values[0]){
  if(!state[name]){
@@ -35,6 +35,7 @@ function line(name,labels,data,log=false,point=null){
  const X=x=>57+((log?Math.log2(x):x)-left)/(right-left||1)*(w-71)
  const Y=y=>h-24-(y-lo)/(hi-lo||1)*(h-40)
  for(let i=0;i<4;i++){
+  if(hi===lo&&i)continue
   const y=lo+(hi-lo)*i/3
   g.fillStyle='#425865';g.fillText(fmt(y),0,Y(y)+3,54)
   g.fillStyle='#dae4e8';g.fillRect(57,Y(y),w-65,1)
@@ -103,11 +104,11 @@ function render(){
   }).flat())
   const quant=v=>v.map(abs).sort((a,b)=>a-b),A=samples[j],q=quant(A)
   heat('热图 · 横轴通道，纵轴 token',A,32)
-  line('位置编号 → log₁₀ 幅值',['P50','P99','最大值'],samples.map((v,i)=>[i,...[511,1013,1023].map(l=>Math.log10(quant(v)[l]))]))
-  result('P50 '+fmt(q[511])+' ｜ P99 '+fmt(q[1013])+' ｜ max / P50 '+fmt(q[1023]/q[511]),names.map((n,i)=>i+' '+n).join(' · '))
+  line('位置编号 → log₁₀ 幅值',['P50','P99','P99.9','最大值'],samples.map((v,i)=>[i,...[511,1013,1022,1023].map(l=>Math.log10(quant(v)[l]))]))
+  result('P50 '+fmt(q[511])+' ｜ P99 '+fmt(q[1013])+' ｜ max / P99 '+fmt(q[1023]/q[1013]),names.map((n,i)=>i+' '+n).join(' · '))
  }
  if(id===4){
-  const k=c('K',powers(4,14),1024),t=c('输入',['BF16','FP16','E4M3','FP32']),p=c('局部累加',['BF16','FP16','FP32']),s=c('分段长度',powers(0,14),16384)
+  const k=c('K',powers(5,14),1024),t=c('输入',['BF16','FP16','E4M3','FP32']),p=c('局部累加',['BF16','FP16','FP32']),s=c('分段长度',powers(0,14),16384)
   const z=gemm(k,t,p,s),b=gemm(k,t,'FP32',16384)
   line('K（对数）→ 相对误差',['当前','FP32 累加'],z.curve.map((a,i)=>[...a,b.curve[i][1]]),true)
   line('k → 左上角部分和',['FP64','当前'],z.trace)
@@ -178,11 +179,18 @@ function render(){
   const target=seq(576,i=>Math.exp(-((i%24-12)**2+(i/24-12)**2)/52)*Math.cos(i%24/2))
   const noise=target.map(()=>rng()*2-1)
   const frame=i=>target.map((v,j)=>v+(noise[j]-v)*(1-i/n)**2)
+  const fpStates=[noise,noise,noise,noise],fpRows=[]
   const states=[noise,noise],q=2**(bits-1)-1
   let s0,mid
   const rows=seq(n,i=>{
    const a=frame(i),b=frame(i+1),u=diff(b,a),s=max(u)/q
    if(!i)s0=s
+   fpRows.push([i+1,...fpStates.map((v,l)=>{
+    const type=['BF16','E4M3','E2M1',i<n/4?'BF16':'E2M1'][l]
+    const f=formats[type],scale=type==='BF16'?1:max(u)/f.hi
+    fpStates[l]=v.map((x,j)=>a[j]+g*(x-a[j])+scale*f.q(u[j]/scale))
+    return Math.sqrt(norm(diff(fpStates[l],b))/576)
+   })])
    const errors=states.map((v,l)=>{
     const h=l?s:s0
     states[l]=v.map((x,j)=>a[j]+g*(x-a[j])+h*even(u[j]/h))
@@ -193,6 +201,8 @@ function render(){
   })
   line('步数 → RMSE',['固定','逐步'],rows.map(a=>a.slice(0,3)))
   line('步数 → 尺度',['逐步','固定'],rows.map(a=>[a[0],a[3],a[4]]))
+  line('浮点增量 · 步数 → RMSE',['BF16','FP8','FP4','前 ¼ BF16'],fpRows)
+  heat('热图 · FP4 末步误差',diff(fpStates[2],target),24)
   for(const [i,v] of [mid,states[0],states[1],target].entries())heat('热图 · '+['中途动态','最终固定','最终动态','目标'][i],v,24,1,118)
   result('末步 RMSE '+rows.at(-1).slice(1,3).map(fmt).join(' / '),'24 × 24 合成场，量化每一步参考增量。')
  }
@@ -202,16 +212,20 @@ function render(){
   const modes=['BF16','FP8','MXFP8','MXFP4','NVFP4','W4A16'],t=c('格式',modes,'NVFP4')
   const peak=c('低精度峰值倍数',[1,2,3,4],4),kv=c('KV 位宽',[4,8,16],16),extra=c('额外 μs',seq(51),0)
   const get=(mode=t,batch=b,len=l)=>roof(model,phase,batch,len,mode,extra,peak,kv)
+  const share=c('投影时间占比 %',seq(21,i=>i*5),60)/100,over=c('整网新增开销 %',seq(21),3)/100
   const r=get(),base=get('BF16'),speed=base.time/r.time
   const a=powers(-2,18).concat(r.ai,r.ridge).sort((a,b)=>a-b)
   line('FLOP/B（对数）→ TFLOP/s',['上限','含开销'],a.map(i=>[i,4*Math.min(r.ridge,i),r.perf]),true,[r.ai,r.perf])
   line('Batch（对数）→ 百万行/s',['BF16',t],powers(0,10).map(i=>[i,get('BF16',i).rate/1e6,get(t,i).rate/1e6]),true)
   line('序列长度（对数）→ 缓存 GiB',['含固定状态'],powers(4,17).map(i=>[i,get(t,b,i).states[3]/2**30]),true)
-  line('格式序号 → 投影加速比',['相对 BF16'],modes.map((m,i)=>[i,get(m).time?base.time/get(m).time:0]))
+  line('格式序号 → 加速比',['投影','整网'],modes.map((m,i)=>{
+   const speed=base.time/get(m).time
+   return [i,speed,m==='BF16'?1:1/(1-share+share/speed+over)]
+  }))
   const [ctx,w,h,s]=panel('容量构成 · GB',32)
   let x=0
-  r.states.forEach((v,i)=>{const len=w*v/sum(r.states);ctx.fillStyle=colors[i];ctx.fillRect(x,6,len,21);x+=len;s.insertAdjacentHTML('beforeend','<b style="color:'+colors[i]+'">'+['权重','尺度','训练状态','缓存'][i]+' '+fmt(v/1e9)+'　</b>')})
-  result('M '+r.m+' ｜ '+fmt(r.bytes/2**20)+' MiB ｜ '+fmt(r.ai)+' FLOP/B ｜ '+(r.ai<r.ridge?'带宽':'计算')+'受限 ｜ 分界 '+fmt(r.boundary)+' 行 ｜ '+fmt(r.time)+' μs ｜ '+fmt(speed)+'× ｜ 额外时间预算 '+fmt(base.time-r.time+(t==='BF16'?0:extra))+' μs',modes.join(' / ')+'。时间仅计一次前向。'+(model==='DiT'?'每样本固定 75600 行，容量限该层，序列长度和 KV 无效。':model==='MoE'?'单个活跃专家，行数向上取整。':'容量计主干。')+'训练关闭缓存。')
+  r.states.forEach((v,i)=>{const len=w*v/sum(r.states);ctx.fillStyle=colors[i];ctx.fillRect(x,6,len,21);x+=len;s.insertAdjacentHTML('beforeend','<b style="color:'+colors[i]+'">'+['权重','尺度','主权重','梯度','双矩','缓存'][i]+' '+fmt(v/1e9)+'　</b>')})
+  result('M '+r.m+' ｜ '+fmt(r.bytes/2**20)+' MiB ｜ '+fmt(r.ai)+' FLOP/B ｜ '+(r.ai<r.ridge?'带宽':'计算')+'受限 ｜ 分界 '+fmt(r.boundary)+' 行 ｜ '+fmt(r.time)+' μs ｜ '+fmt(speed)+'× ｜ 整网 '+fmt(t==='BF16'?1:1/(1-share+share/speed+over))+'× ｜ 额外时间预算 '+fmt(base.time-r.time+(t==='BF16'?0:extra))+' μs',modes.join(' / ')+'。时间仅计一次前向。'+(model==='DiT'?'每样本固定 75600 行，容量限该层，序列长度和 KV 无效。':model==='MoE'?'单个活跃专家，行数向上取整。':'容量计主干。')+'训练关闭缓存。')
  }
 }
 $('h3').textContent=id+' · '+titles[id]
@@ -219,4 +233,6 @@ $('#reset').onclick=()=>location.reload()
 render()
 let width=innerWidth
 onresize=()=>{if(width!==innerWidth){width=innerWidth;render()}}
-new ResizeObserver(()=>{if(frameElement)frameElement.style.height=document.documentElement.querySelector('main').offsetHeight+6+'px'}).observe($('main'))
+new ResizeObserver(()=>{
+ if(window.frameElement)frameElement.style.height=$('main').offsetHeight+6+'px'
+}).observe($('main'))

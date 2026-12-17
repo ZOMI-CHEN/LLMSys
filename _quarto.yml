@@ -10,6 +10,7 @@ project:
   output-dir: _book
   resources:
     - assets/logo-wordmark.png
+    - assets/llmsys-stack.png
     - assets/logo-square.svg
     - assets/simulation.css
     - assets/simulation.js

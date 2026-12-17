@@ -2,7 +2,9 @@
   <img src="assets/logo-wordmark.png" alt="LLMSys 标志" width="380">
 </p>
 
-# 
+<p align="center">
+  <a href="assets/llmsys-stack.png"><img src="assets/llmsys-stack.png" alt="LLMSys 大模型系统全栈架构图，从模型与应用、训练推理、编译通信到集群、芯片、互联和存储，含 RDMA 网卡、光模块与光交换机产品图" width="100%"></a>
+</p>
 
 文字内容和课件正在逐节更新，欢迎参与维护、提出勘误和补充工程案例。
 

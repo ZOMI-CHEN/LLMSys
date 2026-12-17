@@ -6,515 +6,523 @@
 By 汪袁烁, ZOMI, 焦方正
 :::
 
-在大模型部署和应用中，推理效率和精度之间的平衡一直是一个关键挑战。随着模型规模的不断增长（从几亿参数到千亿参数），存储需求和计算开销也随之急剧增加。低精度推理技术通过使用更少的比特数来表示模型参数和计算中间结果，为解决这一问题提供了有效途径。
+[上一节](../01-ChipWorkloads/section.qmd)算过 LLMSys-50B 的一次 FFN 上投影。只生成一个 token，芯片也要读完 $6144\times30720$ 个权重。用 BF16 存，恰好是 360 MiB。把每个权重压到 4 bit，矩阵只剩 90 MiB。现在给这次投影配一个 90 MiB 的缓冲区，能装下它吗？
 
-本文将以 Qwen3 4B 模型为研究对象，对比 FP16（作为基线）、FP8、FP6 和 INT8 四种精度在推理效率和精度上的表现，帮助读者理解不同精度量化对模型性能的影响。
+如果用 NVFP4，还差 11.25 MiB 和一个浮点数。每 16 个权重共用一个 8 bit 的尺度，整张矩阵再配一个 FP32 尺度。即使装下这些数据，矩阵单元还得知道每段乘积应该放大多少，才能把它们加到一起。
 
-## 技术原理：量化基础
+把这笔账扩大到两套假想模型。先用名字里的 50B 和 500B 作为主干预算，每 GB 按 $10^9$ B 计。表内计入 MX 和 NVFP4 的块尺度，暂略张量级尺度、对齐、副本与保留高精度的层。
 
-模型量化的核心思想是将神经网络中的浮点数参数和激活值从高精度（如 FP32）转换为低精度（如 FP16、INT8 等）表示。这一过程可以用以下公式表示：
+| 权重表示 | bit/参数 | LLMSys-50B（GB） | LLMSys-500B-A40（GB） | 相对 FP32 |
+|---|---:|---:|---:|---:|
+| FP32 | 32 | 200 | 2,000 | 100% |
+| BF16 / FP16 | 16 | 100 | 1,000 | 50% |
+| FP8 裸码 | 8 | 50 | 500 | 25% |
+| MXFP8 | 8.25 | 51.56 | 515.63 | 25.78% |
+| MXFP6 | 6.25 | 39.06 | 390.63 | 19.53% |
+| MXFP4 | 4.25 | 26.56 | 265.63 | 13.28% |
+| NVFP4 | 4.5 | 28.13 | 281.25 | 14.06% |
+| INT4 裸码 | 4 | 25 | 250 | 12.50% |
 
-对于整数量化，我们有：
+按全书配置逐层相加，两个主干分别有 50,416,609,280 和 501,384,950,784 个参数。后者每个 token 只激活约 39.34B，未选中的专家仍要有地方存放。两套配置另有 80B 的 N-gram 表，若用 BF16 常驻，还要各加 160 GB。一次查表只取其中一小部分，不能把整张表的容量当成每步流量。
 
-$$ x_{int} = \text{round}(x_{float} / s + z) $$
+芯片设计者也在改变乘加器。@fig-nf-evolution 中，NVIDIA [[1]](#ref-1) 用各代 GPU 支持的最低浮点位宽标注峰值。先沿灰柱看 A100 的 FP16、H100 的 FP8 和 B200 的 FP4，再看同代绿色的结构化稀疏峰值。灰柱之间还包含架构、频率和资源规模的变化，绿柱另有稀疏条件。MoE 选部分专家执行，也不会自动满足矩阵内部的稀疏条件。
 
-其中，$s$ 是缩放因子（scale），$z$ 是零点（zero point），用于将浮点数映射到整数域。
+![不同架构的低精度峰值，灰色为 Dense，绿色为 Sparse。NVIDIA，图 1 [[1]](#ref-1)](images/evolution.png){#fig-nf-evolution}
 
-对于浮点数量化（如 FP8），则是通过减少指数位和尾数位的数量来实现，这会直接影响数值的表示范围和精度。
+要从这些峰值走到一次可用的计算，先要解决一个矛盾。矩阵里的每个乘数只用几位，部分和却要接纳数千个量级不同的乘积。**一次矩阵乘法需要多少比特，取决于问的是哪一步。**
 
-量化带来的好处主要有三点：
+## 数值表示与计算误差
 
-1. 减少内存占用：例如 INT8 仅需 FP32 1/4 的存储空间
-2. 提高计算效率：低精度计算通常更快，尤其在支持 SIMD 指令的硬件上
-3. 降低功耗：低精度计算需要更少的能量
+一串二进制码能表示哪些实数，决定了哪些输入在乘法开始前就已经相同。先把数轴上的点放好，再看计算结果落在两点之间时会发生什么。
 
-但量化也可能导致精度损失，这也是我们本次实验需要验证的重点。
+### 浮点数与定点数表示
 
-## 实验环境准备
+给一个 $b$ 位有符号整数 $q$ 约定 $f$ 位小数，便得到定点数 $x=q2^{-f}$。二进制补码的范围是 $[-2^{b-1},2^{b-1}-1]2^{-f}$。例如 8 位中留 4 位小数，步长为 $1/16$，上端到 7.9375。多留一位小数，步长减半，正端也缩到 3.96875。所有元素都受这一次选择约束。
 
-首先，让我们准备实验所需的环境和库。我们将使用 Hugging Face 的 Transformers 库加载 Qwen3 4B 模型，使用 Accelerate 库进行分布式加速，并使用 Evaluate 库评估模型性能。
+浮点数把小数点的位置也写进编码。设符号位为 $s$，指数域读成无符号整数 $E$，$m$ 位小数域对应整数 $F$，偏置为 $B$。正规数把二进制最高位的 1 隐去，
 
-```python
-# 安装必要的库
-!pip install transformers accelerate evaluate datasets bitsandbytes
-```
+$$
+x=(-1)^s(1.F)_2\,2^{E-B}
+  =(-1)^s\left(1+\frac{F}{2^m}\right)2^{E-B}.
+$$
 
-接下来，导入所需的库：
+例如 $-6.5=-(110.1)_2=-(1.101)_2\,2^2$。FP16 的偏置为 15，写成三段就是 `1 10001 1010000000`。同样 16 位，@fig-nf-fields 中 BF16 把绿色小数域的三位交给蓝色指数域。TF32 那一行只画乘法输入的有效位，张量在内存中仍可占 32 位。
 
-```python
-import torch
-import time
-import numpy as np
-from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
-from evaluate import load
-from datasets import load_dataset
-import matplotlib.pyplot as plt
-import re
+![浮点位域按位宽等比例排列。红色表示符号，格内数字是位数](images/fields.png){#fig-nf-fields}
 
-# 设置随机种子，保证实验可复现
-torch.manual_seed(42)
-np.random.seed(42)
-```
+通常 $E=0$ 时去掉隐含的 1，指数固定在 $1-B$，于是 $x=(-1)^s F2^{1-B-m}$。$F=0$ 给出零，其余码点称为次正规数。它们填补了零到最小正规数之间的空隙。IEEE 型编码把全一指数留给无穷和 NaN。位数很少时，这一整排码点的代价很高，后面会看到几种不同的取舍。
 
-## 模型与数据集准备
+### 动态范围与有效精度
 
-我们将使用 Qwen3 4B 模型和一个常用的评估数据集。为了简化实验，我们选择了相对较小的数据集。
+把指数固定为 $e$，在 $[2^e,2^{e+1})$ 内让 $F$ 每次加一，相邻两个数相差 $2^e/2^m$。这就是该区间一个末位单位（ULP）的大小。特别地，从 1 向右走一步的间隔为机器 epsilon，
 
-```python
-# 模型名称
-#model_name = "Qwen/Qwen3-4B-Chat"
-model_name = "Qwen/Qwen3-4B-Instruct-2507"  # 或者 "Qwen/Qwen3-4B" / "Qwen/Qwen3-4B-Thinking-2507"
+$$
+\epsilon=2^{-m},\qquad \operatorname{ULP}(x)=2^{e-m}.
+$$
 
-# 加载分词器
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-# 设置 padding 和截断策略
-tokenizer.pad_token = tokenizer.eos_token
-tokenizer.padding_side = "left"
-```
+最近舍入的最大距离通常是半个间隔。对没有上溢或下溢的正规结果，常用相对误差界 $u=2^{-m-1}$。跨过 2 的整数次幂时要分左右方向，1 左侧的间隔只有右侧的一半。表中使用 FP8 论文 [[2]](#ref-2) 与 OCP MX 规范 [[3]](#ref-3) 的低位编码，列出未缩放的正数。
 
-对于评估数据集，我们选择了常用的"lambada"数据集，它主要用于评估模型的句子续写能力：
+| 格式 | 最大有限值 | 最小正规数 | 最小次正规数 | 1 向右的间隔 |
+|---|---:|---:|---:|---:|
+| FP32 | $3.40\times10^{38}$ | $2^{-126}$ | $2^{-149}$ | $2^{-23}$ |
+| FP16 | 65,504 | $2^{-14}$ | $2^{-24}$ | $2^{-10}$ |
+| BF16 | $3.39\times10^{38}$ | $2^{-126}$ | $2^{-133}$ | $2^{-7}$ |
+| E4M3FN | 448 | $2^{-6}$ | $2^{-9}$ | 0.125 |
+| E5M2 | 57,344 | $2^{-14}$ | $2^{-16}$ | 0.25 |
+| E3M2 | 28 | 0.25 | 0.0625 | 0.25 |
+| E2M3 | 7.5 | 1 | 0.125 | 0.125 |
+| E2M1 | 6 | 1 | 0.5 | 0.5 |
 
-```python
-# 加载评估数据集
-# dataset = load_dataset("lambada")
-dataset = load_dataset("EleutherAI/lambada_openai")
+下面把输入放在 1.19。三位小数能在附近给出 1.125 和 1.25，后者近 0.005，所以选 1.25。把舍入改为向零，再把输入拖到负半轴，观察它与向下取整的差异。实验采用保留全一指数的通用编码，越界钳到有限端点，便于独立考察位数。
 
-# 取前 128 个样本作为测试集（简化实验）
-test_dataset = dataset["test"].select(range(128))
-```
+<iframe src="labs/lab.html?1" title="浮点数轴与编码" width="100%" height="850" style="border:0"></iframe>
 
-让我们看看数据集中的样本是什么样子的：
+### 舍入、溢出与误差累积
 
-```python
-# 查看一个样本
-print("样本示例：")
-print(test_dataset[0]["text"])
-```
+数值转换写作 $\hat x=Q(x)$。最近偶数舍入只在正好居中时检查保留部分的最低位。越过最大值后，饱和转换停在端点，另一些指令会产生无穷或 NaN。很小的数进入次正规区后绝对间隔固定，相对误差迅速上升。若执行路径把次正规数冲零，实际能用的范围还要缩小。
 
-    样本示例：
-    In my palm is a clear stone, and inside it is a small ivory statuette. A guardian angel.
+参数更新还会遇到一种更隐蔽的损失。令 $w_{t+1}=w_t-\eta g_t$，$w_t=1$，$\eta g_t=10^{-4}$。这个减量本身在 FP16 中是正规数，减完却落在 1 与左邻点的中点右侧，因为 $10^{-4}<2^{-12}$。每次把新权重写回 FP16 都得到 1。重复一万次，丢掉的更新也不会自行合并。
 
-    "Figured if you're going to be out at night getting hit by cars, you might as well have some backup."
+把减量改为 $10^{-5}$，理想终点是 0.9。看两条重合的低精度轨迹，再把减量提高到 $5\times10^{-4}$。FP16 开始移动，BF16 仍停在原地。保留 FP32 主权重的价值就在这里，下一步能读到上一步积累的小变化。
 
-    I look at him, feeling stunned. Like this is some sort of sign. But as I stare at Harlin, his mouth curved in a confident grin, I don't care about signs
+<iframe src="labs/lab.html?2" title="一万次更新" width="100%" height="850" style="border:0"></iframe>
 
-## 评估函数定义
+## 大模型的数值分布与混合精度计算
 
-在开始实验前，我们需要定义一个评估函数，用于计算模型在不同精度下的推理时间和准确率。
+同一个 Linear 层要同时应付突出的激活通道、反向传播的小梯度和长点积。把三个问题都交给同一种 16 位格式，会在哪一步先出错？
 
-```python
+### 权重、激活与梯度的数值分布
 
-import os, re, time, math
-import numpy as np
-import torch
-from datasets import load_dataset
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import transformer_engine.pytorch as te
-from transformer_engine.common import recipe as te_recipe
-from transformer_engine.common.recipe import Format
-from accelerate.utils import convert_model, has_transformer_engine_layers
+令 $X$ 有 $M$ 行、$K$ 列，$W$ 有 $K$ 行、$N$ 列。对损失求导，记输出梯度为 $dY$，由 $d(XW)=(dX)W+X(dW)$ 与链式法则得到三次矩阵乘。
 
-def build_samples(ds):
-    samples = []
-    for item in ds:
-        ws = item["text"].split()
-        if len(ws) < 2:
-            continue
-        prefix = " ".join(ws[:-1])
-        target = re.sub(r"[^\w'-]+$", "", ws[-1]).lower()
-        samples.append((prefix, target))
-    return samples
+$$
+Y=XW,\qquad dX=dY W^\top,\qquad dW=X^\top dY.
+$$
 
+三次的归约长度分别是 $K,N,M$。在 50B 的上投影中，$dX$ 要加 30,720 项；换成 500B 的单个路由专家，这一维变成 2,176。反过来，$dW$ 的长度取决于实际送到该专家的 token 数。即使两层采用相同的权重格式，也要分开检查部分和与跨批梯度。
 
-def batch_iter(lst, bs):
-    for i in range(0, len(lst), bs):
-        yield lst[i:i+bs]
+@fig-nf-layer 把注意力路径的几个计算位置展开。沿上排读，Embedding 和残差流可以保留 BF16，投影读入 FP8，注意力分数经减最大值、指数和归一化变成概率。沿下排反向读，梯度再次穿过这些变换。浅橙色归约处的误差可能同时影响整行概率。
 
-def norm(w: str) -> str:
-    return re.sub(r"[^\w'-]+$", "", w).lower()
+![前反向的精度边界示例，省略残差、部分投影和分支，箭头表示传播方向](images/layer.png){#fig-nf-layer}
 
-def pad_batch_to_multiple(batch, multiple=8):
-    """把最后一个 batch 补齐到 multiple 的倍数（只在 FP8 路径用）。
-       通过重复最后一个样本来补齐；返回 (padded_batch, valid_len)。"""
-    n = len(batch)
-    if n % multiple == 0:
-        return batch, n
-    need = multiple - (n % multiple)
-    return batch + [batch[-1]] * need, n  # valid_len=n，后处理时只取前 n 个结果
+SmoothQuant [[4]](#ref-4) 图 4 展示了 OPT-13B 某线性层的实际分布。把 token 沿一个方向排开，少数特征通道形成连续的高脊。它们会反复支配整行最大值。相比之下，Micikevicius 等 [[5]](#ref-5) 图 3 统计的是 Multibox SSD 的反向激活梯度，横轴按二的幂分桶，左尾揭示了 FP16 下溢的风险。这两项观察分别指向通道缩放和损失缩放。
 
-@torch.inference_mode()
-def evaluate_model(model, tokenizer, test_dataset,max_new_tokens=1,
-                   use_te_fp8=False, fp8_recipe=None, batch_size=8):
-    samples = build_samples(test_dataset)
-    model.eval()
-    total_t, correct, total = 0.0, 0, 0
+如何判断峰值是否具有代表性？可比较 $R_{\rm outlier}=\max|X|/\operatorname{P99}(|X|)$，再查 P50 与热图。下面用固定种子 52 构造八组独立样本，每组 $32\times32$。从 FFN Up 起，第八列整体放大。该列占 3.125%，足以抬高 P99，因而即使最大值与 P99 相近，普通通道也可能远小于峰值。切回 Softmax 可观察归一化的影响。
 
-    for batch in batch_iter(samples, batch_size):
-        # —— 若走 FP8，为避免 Decode阶段 S=1 导致 B×S 不是 8 的倍数，这里把最后批次凑齐到 8 ——
-        valid_len = len(batch)
-        if use_te_fp8 and fp8_recipe is not None:
-            batch, valid_len = pad_batch_to_multiple(batch, multiple=8)
+<iframe src="labs/lab.html?3" title="通道与长尾" width="100%" height="850" style="border:0"></iframe>
 
-        prefixes = [p for p, _ in batch]
-        targets  = [t for _, t in batch]
+### FP32、TF32、FP16 与 BF16
 
-        # pad 到 16 的倍数，满足线性层最后一维/前导维的对齐要求
-        inputs = tokenizer(
-            prefixes,
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            pad_to_multiple_of=16,
-        )
-        inputs = {k: v.to(model.device) for k, v in inputs.items()}
+先试 $10^5$，它超出 FP16 的有限范围，BF16 仍能给出有限近似。再试 1.001，FP16 得到 1.0009765625，BF16 却回到 1。梯度跨度大时，保住指数很有用；比较两个相近分数时，多三位小数可能更重要。
 
-        if torch.cuda.is_available(): torch.cuda.synchronize()
-        t0 = time.perf_counter()
+TF32 是另一种取舍。按 PyTorch 的数值说明 [[6]](#ref-6)，支持这条路径的 NVIDIA Tensor Core 可读取 FP32 张量，在乘法入口只保留十位小数，使用 FP32 累加。这样可沿用 FP32 存储与接口，权重读取量依然是每元素 4 B。排查误差时要同时记录矩阵乘精度开关、归约选项和设备，同一个张量类型可能走不同指令。
 
-        if use_te_fp8 and fp8_recipe is not None:
-            with te.fp8_autocast(enabled=True, fp8_recipe=fp8_recipe):
-                out_ids = model.generate(
-                    **inputs,
-                    max_new_tokens=max_new_tokens,
-                    do_sample=False,
-                    pad_token_id=tokenizer.eos_token_id,
-                )
-        else:
-            out_ids = model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                do_sample=False,
-                pad_token_id=tokenizer.eos_token_id,
-            )
+### 混合精度训练与高精度累加
 
-        if torch.cuda.is_available(): torch.cuda.synchronize()
-        total_t += (time.perf_counter() - t0)
+以 $C_{ij}=\sum_{k=1}^K A_{ik}B_{kj}$ 为例，把读入、乘法、部分和与写回分别展开。令 $a_k=Q_A(A_{ik}), b_k=Q_B(B_{kj})$。顺序累加的一种模型为
 
-        # 只评前 valid_len 个（如果我们为对齐补了样本，其余不要计入指标）
-        out_texts = tokenizer.batch_decode(out_ids, skip_special_tokens=True)[:valid_len]
-        targets   = targets[:valid_len]
+$$
+h_0=0,\quad h_k=Q_p(h_{k-1}+a_k b_k),\qquad
+\hat C_{ij}=Q_{\rm out}(h_K).
+$$
 
-        for pred_text, tgt in zip(out_texts, targets):
-            m = re.match(r"\s*([A-Za-z]+(?:['-][A-Za-z]+)?)", pred_text)
-            pred = norm(m.group(1)) if m else ""
-            correct += int(pred == tgt)
-            total   += 1
+这里乘积与加法合并舍入一次。若乘积先截断，还需把 $a_k b_k$ 换成 $Q_{\rm mul}(a_k b_k)$。FP32 累加可以减少 $h_k$ 的舍入，却无法从 $a_k$ 找回原输入。把总误差拆开就能看清这条界线，
 
-    avg = (total_t / total) if total else 0.0
-    acc = (correct / total) if total else 0.0
-    return total_t, avg, acc
+$$
+\hat C-AB=(\hat C-\hat A\hat B)
+ +(\hat A-A)B+\hat A(\hat B-B).
+$$
 
+最后两项来自操作数。第一项还取决于归约树。假定乘积精确、每次加法的相对误差至多为 $u$，一个早期乘积最多经历 $K$ 个 $(1+\delta)$ 因子。展开并以几何级数放大各阶系数，在 $Ku<1$ 时得到
 
+$$
+|h_K-\textstyle\sum_k a_k b_k|
+\le \frac{Ku}{1-Ku}\sum_k |a_k b_k|.
+$$
 
-```
+正负项抵消时，右边的绝对值和可以远大于结果。BF16 顺序累加 6,144 项甚至不满足这个界的前提。把长点积切成短段，先在局部求和，再用较宽的累加器归并，可以缩短误差反复传递的路径。具体硬件可能采用不同分组和内部位宽。
 
-## FP16 精度实验
+@fig-nf-train 最下一行还要处理跨迭代的误差。FP16 训练可先把损失乘以 $L$，反向得到 $L g$，转入高精度后除以 $L$，再做梯度裁剪和更新。遇到非有限梯度时跳过更新并减小 $L$。损失缩放保护反向的小量，FP32 主权重保护更新，两者解决的是不同环节。
 
-首先，我们以 FP16 精度作为基线进行实验。FP16（半精度浮点数）使用 16 位表示一个浮点数，相比 FP32（单精度）能节省一半的存储空间。
+![三种训练路径。混合路径从主权重生成工作副本，更新结果留在 FP32](images/train.png){#fig-nf-train}
+
+下面的实验取 $M=N=6$，便于逐格观察。每增加一项，读取两组均匀分布的随机数构成外积。所有配置复用相同前缀，以未量化的 FP64 顺序和为参考，报告 $\|\hat C-C_{\rm ref}\|_F/\|C_{\rm ref}\|_F$。默认 $K=1024$ 时，BF16 输入和 BF16 累加得到约 3.14%，只换 FP32 累加后约为 0.289%。把局部长度缩到 1，仍会先把单个乘积舍入到局部格式。
+
+<iframe src="labs/lab.html?4" title="点积的归约顺序" width="100%" height="850" style="border:0"></iframe>
+
+## FP8 与低精度浮点计算
+
+从 BF16 再减八位，单靠调整指数和小数域已经很难兼顾前向和反向。FP8 训练增加了两个自由度，分别为不同张量选择编码，并让编码覆盖的实数区间随数据变化。
+
+### E4M3 与 E5M2
+
+E4M3FN 的偏置为 7。指数全一时仍可放有限数，只把小数全一的组合留给 NaN，最大值为 $(1+6/8)2^8=448$。E5M2 保留无穷和 NaN，最大值是 $(1+3/4)2^{15}=57344$。后者多覆盖了七个二进制数量级，在 1 附近却只有前者一半的码点密度。
+
+经典混合配方给权重和前向激活用 E4M3，给反向梯度用 E5M2。@fig-nf-loss 中同色的实线与虚线是一组模型的 BF16 和 FP8 训练曲线。比较同色曲线沿训练进度的距离，才能判断换精度的影响。论文 [[2]](#ref-2) 报告 175B 的对照困惑度时，BF16 基线只进行到 75%，不能把它读成两次完整训练的终值比较。
+
+![GPT-3 系列不同规模的训练困惑度，横轴是归一化迭代进度。Micikevicius 等，图 1 [[2]](#ref-2)](images/loss.png){#fig-nf-loss width=78%}
+
+### 张量缩放与动态范围管理
+
+给定 $X=[0.001,0.02,0.5,1.2,10,1000]$，直接转 E4M3FN 时饱和端点只有 448。若让峰值恰好落在这个端点，定义解码尺度 $s$、编码 $X_q$ 和重建值 $\hat X$ 为
+
+$$
+s=\frac{\max|X|}{q_{\max}},\qquad X_q=Q(X/s),\qquad \hat X=sX_q.
+$$
+
+这里 $s=1000/448$，最小非零重建幅度变成 $s2^{-9}\approx0.00436$，于是 0.001 被舍到零。尺度把整条数轴伸缩，却无法拉大最大值与最小非零值之比。全零张量可约定 $s=1$。有些库把乘到输入上的 $1/s$ 称为 scale，接入算子前要先确认方向。
+
+下面的 Python 参考实现把正半轴按编码顺序列出，去掉末尾的 NaN。枚举 127 个候选值，先比距离，再用最低位打破平局。最高一位单独写入符号，零统一写为正零。输入取有限非空数组，返回紧密存放的字节和解码尺度。实际内核可用向量转换指令替代逐点搜索。
 
 ```python
-# 加载 FP16 精度的模型
-# 可以先在命令行 export HF_HUB_DISABLE_XET=1 有效预防 504 超时
-model_fp16 = AutoModelForCausalLM.from_pretrained(
-    model_name,
-    torch_dtype=torch.float16,  # 指定为 FP16 精度
-    device_map={"": "cuda:0"}  # 自动分配设备
-)
+def encode_e4m3(x):
+    peak = max(map(abs, x))
+    s = peak / 448 if peak else 1.
+    levels = [(int(e > 0) + f / 8) * 2**(max(e, 1) - 7)
+              for e in range(16) for f in range(8)][:-1]
 
-# 评估 FP16 模型
-print("开始评估 FP16 模型...")
-total_time_fp16, avg_time_fp16, acc_fp16 = evaluate_model(
-    model_fp16,
-    tokenizer,
-    test_dataset,
-    max_new_tokens=1
-)
+    def encode(v):
+        u = abs(v) / s
+        i = min(range(127), key=lambda k: (abs(levels[k] - u), k % 2))
+        return (int(v < 0) << 7) | i
 
-# 打印结果
-print(f"FP16 - 总推理时间: {total_time_fp16:.2f}秒, "
-      f"平均每个样本: {avg_time_fp16:.4f}秒, "
-      f"准确率: {acc_fp16:.4f}")
+    return bytes(encode(v) for v in x), s
 ```
 
-    `torch_dtype` is deprecated! Use `dtype` instead!
+尺度什么时候算？静态校准把成本放到部署前。当前缩放必须先知道本次的绝对最大值（amax），若一块片上存储装不下张量，归约后可能再读一次。延迟缩放用历史值编码当前输出，同时记录新峰值供后续迭代使用。Transformer Engine [[7]](#ref-7) 把这些决策封装在低精度配方中。时间上的更新频率和空间上的共享粒度可以独立选择。
 
-    Loading checkpoint shards:   0%|                                                                                           | 0/3 [00:00<?, ?it/s]
-    Loading checkpoint shards:  33%|███████████████████████████▋                                                       | 1/3 [00:00<00:00,  2.19it/s]
-    Loading checkpoint shards:  67%|███████████████████████████████████████████████████████▎                           | 2/3 [00:00<00:00,  2.00it/s]
-    Loading checkpoint shards: 100%|███████████████████████████████████████████████████████████████████████████████████| 3/3 [00:01<00:00,  2.97it/s]
-    The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+实验第 20 步把峰值放大 32 倍。历史窗口来不及响应，256 个数中仅一个越界，占 0.390625%，却可能主导归一化均方误差 $\mathrm{NMSE}=\|X-\hat X\|_F^2/\|X\|_F^2$。拉长窗口再看第 21 步以后，旧峰值会继续占用范围。观察越界率和 NMSE，可以区分饱和与小值分辨率损失。
 
+<iframe src="labs/lab.html?5" title="突发峰值与历史窗口" width="100%" height="850" style="border:0"></iframe>
 
-    开始评估 FP16 模型...
-    FP16 - 总推理时间: 0.83 秒, 平均每个样本: 0.0065 秒, 准确率: 0.0312
+### FP8 训练与推理计算路径
 
-FP16 之所以被广泛用作基线，是因为它在精度损失相对较小的情况下，能显著提升推理速度并减少内存占用。对于大多数模型，从 FP32 转为 FP16 不会导致明显的精度下降，但能带来约 2 倍的性能提升。
+如果 $X$ 每行共享 $s_i^X$，$W$ 每列共享 $s_j^W$，一次点积里的尺度不随 $k$ 变化，可以在输出阶段恢复，
 
-## INT8 精度实验
+$$
+\hat Y_{ij}=s_i^X s_j^W\left(\sum_k X^q_{ik} W^q_{kj}\right).
+$$
 
-### 快速开始
+50B 的 4,096 行投影只要读 4,096 个激活尺度和 30,720 个权重尺度。每个尺度若占 4 B，合计 136 KiB。推理可以提前打包固定的权重。训练中权重更新后旧编码失效，且 $W^\top$ 用于 $dX$ 时，原来的列尺度可能转到归约维上。MoE 还要让专家的尺度与重排后的 token 行一致，不能只交换裸码。
 
-接下来，我们尝试 INT8 精度。INT8 使用 8 位整数表示数据，相比 FP16 能再减少一半的存储空间，即仅为 FP32 的 1/4。
+注意力提供了一个比独立 GEMM 更严格的检验。在 $S=QK^\top/\sqrt{d}$、$P=\operatorname{softmax}(S)$、$O=PV$ 之间，$P$ 是第一段的归约结果，也是第二次乘法的输入。PyTorch 的低精度 Flash Attention 4 案例 [[8]](#ref-8) 在 FP32 Softmax 后生成 MXFP8 的 $P$ 和尺度。原本可复用的片上空间现在可能同时被另一阶段的累加器和尺度写入，需要额外同步。
+
+反向还会同时使用 $dS$ 和它的转置。该实现以 $32\times32$ 区域求共同峰值，使两个方向可以复用转换。把量化融合进前一个生产算子的输出阶段，还能省下一次完整读写。
+
+Shankar 等 [[8]](#ref-8) 还在 Meta 内部的 GB300 上实测了内核吞吐。在文章的 LLM 测试形状下，前向吞吐从 BF16 的 2.00 PFLOP/s 提高到 MXFP8 的 2.85 PFLOP/s，约为 1.43 倍。反向保留 FP32 的 $dQ$ 累加时为 1.82 PFLOP/s，换成 FP16 累加为 1.98 PFLOP/s。后一个差值来自另一处精度选择。文章的模块集成则用于广告推荐的 Cross-Attention，换成短序列 Decode，需要重新测量归约、同步与布局开销。
+
+## 微缩浮点与块缩放计算
+
+当同一行里既有 0.1 又有 400 时，逐行缩放也可能无能为力。把归约维切成小块，每一段使用自己的数轴，就能限制一个离群值影响的邻居数量。代价是矩阵乘的内部也要处理尺度。
+
+### Microscaling 与共享尺度
+
+先看一张各行相差十倍的矩阵。用 E2M1 编码，非负半轴只有 $0,0.5,1,1.5,2,3,4,6$。为分清误差来源，先允许尺度取任意实数。
+
+$$
+X=\begin{bmatrix}
+0.1&0.2&0.3&0.4\\
+1&2&3&4\\
+10&20&30&40\\
+100&200&300&400
+\end{bmatrix}.
+$$
+
+全局尺度 $400/6$ 使第一个正码点落在 33.33，前两行全归零。逐列缩放也保不住第一行，因为同列的首尾仍差一千倍。逐行缩放后，每行编码前都变成 $[1.5,3,4.5,6]$，只剩第三列需要舍入。决定共享方向的是幅度沿哪一维变化。
+
+MX 把一组元素表示成 $\hat x_i=s_bq_i$。E8M0 块尺度只有指数，$s_b=2^{e_b}$，偏置 127，编码 255 留给 NaN，有限指数从 $-127$ 到 127。乘以二的幂可以化为指数调整。以下实验对非零块取 $e_b=\lceil\log_2(\max_{i\in b}|x_i|/q_{\max})\rceil$，保证覆盖峰值。这是一种保守策略，规范 [[3]](#ref-3) 也允许其他转换算法。
+
+实验把矩阵扩到 $8\times128$，每行幅度翻倍，每隔 97 个元素放大一次。先选 1024 个元素共享，再改成 128 和 32。对照输入与误差热图，观察每个高峰影响的横向范围。曲线上越靠左，存储越少，越靠下，误差越小。若另一个点同时更低且更靠左，原点就没有容量或误差优势。
+
+<iframe src="labs/lab.html?6" title="矩阵分块" width="100%" height="850" style="border:0"></iframe>
+
+### MXFP8、MXFP6、MXFP4 与 NVFP4
+
+减少块长会增加尺度的密度。若每块有 $G$ 个元素，元素位宽为 $b$，块尺度占 $b_s$ 位，满块平均位宽为 $b+b_s/G$。下表只计逐块开销。MXINT8 也使用共享指数，块内的八位定点数含一位符号、一位整数和六位小数，未缩放的步长为 $1/64$。
+
+| 表示 | 元素 | $G$ | 块尺度 | bit/元素 |
+|---|---|---:|---|---:|
+| MXFP8 | E4M3 / E5M2 | 32 | E8M0 | 8.25 |
+| MXFP6 | E2M3 / E3M2 | 32 | E8M0 | 6.25 |
+| MXFP4 | E2M1 | 32 | E8M0 | 4.25 |
+| MXINT8 | INT8 | 32 | E8M0 | 8.25 |
+| NVFP4 | E2M1 | 16 | E4M3 | 4.5 |
+
+MXFP6 在两个方向上折中。若块内最大幅度相对最小值仍很大，E3M2 能把小值留在数轴上；若幅度集中，E2M3 在同一指数区间多一位小数。但四个 6 位数占三个字节，读写端需要支持跨字节打包。展开成每元素一字节后，片上节省会小于文件里的节省。
+
+NVFP4 [[1]](#ref-1) 图 2 至图 5 展示了第二种选择。给整张张量一个 FP32 因子 $t$，块内用带小数的正 E4M3 值 $v_b$，令 $s_b=t v_b$。实验取
+
+$$
+t=\frac{\max|X|}{448\times6},\qquad
+v_b=Q_{\rm E4M3}\left(\frac{\max_{i\in b}|x_i|}{6t}\right),
+\qquad \hat x_i=t v_b Q_{\rm E2M1}\left(\frac{x_i}{t v_b}\right).
+$$
+
+例如理想尺度为 1.375，向上选二的幂只能取 2，若 $t=1$，E4M3 可直接表示 1.375。小数尺度也有代价，块尺度向下舍入可能让最大元素饱和，极小的尺度还可能被舍到零，实验将这类块重建为零。下面先固定块长比较两条误差曲线，再比较 32 与 16 的实际工作点。默认样本的 NMSE 分别约为 0.0410 和 0.00914，不能把全部差异归给小数位。
+
+<iframe src="labs/lab.html?7" title="两级尺度" width="100%" height="850" style="border:0"></iframe>
+
+### Block Scaling 的硬件实现
+
+设 $A$ 形状为 $M\times K$，$B$ 为 $K\times N$，沿 $K$ 切为 $H=\lceil K/G\rceil$ 段。@fig-nf-blocks 中左下绿色矩阵每行分两段，配右边蓝色的 $M\times H$ 个尺度；右上绿色矩阵每列分两段，配下方 $H\times N$ 个尺度。黄色输出的一格要同时读取这两组蓝色数据。
+
+![块缩放矩阵乘的数据与尺度形状。Colfax Research，图 1，引自 NVIDIA PTX 文档 [[9]](#ref-9)](images/blocks.png){#fig-nf-blocks width=78%}
+
+把 $\hat A_{ik}=s^A_{i,b}A^q_{ik}$ 和 $\hat B_{kj}=s^B_{b,j}B^q_{kj}$ 代回点积，能提到括号外的因子只在当前段内不变，
+
+$$
+\hat C_{ij}=\sum_{b=1}^{H}s^A_{i,b}s^B_{b,j}
+       \left(\sum_{k\in b}A^q_{ik}B^q_{kj}\right).
+$$
+
+若两段裸点积为 8 和 $-8$，尺度乘积分别为 1 和 4，正确结果是 $8-32=-24$。若先把裸点积加成零，任何输出尺度都救不回来。硬件可以在乘前恢复，也可以在分段累加途中对齐量级。指令要保证的是这些乘积在合并前获得各自的权重。
+
+把一行与一列的四位数据解包成数值数组 $a,b$，尾块补零，尺度放在 $sa,sb$ 中。下面的参考实现把乘尺度放在内层循环外，两个输入的块边界必须对齐。
 
 ```python
-# 加载 INT8 精度的模型
-model_int8 = AutoModelForCausalLM.from_pretrained(
-    model_name,
-    load_in_8bit=True,  # 启用 INT8 量化
-    device_map="auto"
-)
-
-# 评估 INT8 模型
-print("开始评估 INT8 模型...")
-total_time_int8, avg_time_int8, acc_int8 = evaluate_model(
-    model_int8,
-    tokenizer,
-    test_dataset,
-    max_new_tokens=1
-)
-
-# 打印结果
-print(f"INT8 - 总推理时间: {total_time_int8:.2f}秒, "
-      f"平均每个样本: {avg_time_int8:.4f}秒, "
-      f"准确率: {acc_int8:.4f}")
+def block_dot(a, b, sa, sb, group):
+    total = 0.
+    for h, (u, v) in enumerate(zip(sa, sb)):
+        start = h * group
+        partial = sum(a[k] * b[k] for k in range(start, start + group))
+        total += u * v * partial
+    return total
 ```
 
-    The `load_in_4bit` and `load_in_8bit` arguments are deprecated and will be removed in the future versions. Please, pass a `BitsAndBytesConfig` object in `quantization_config` argument instead.
+可以用另一条路径校验它。先逐个元素解码，再做普通点积。对两条路径输入同一组编码，差异应只来自浮点归约顺序。若误差总在块边界附近跳变，先检查半字节的高低顺序、尺度索引和尾块填充。
 
-    Loading checkpoint shards:   0%|                                                                                           | 0/3 [00:00<?, ?it/s]
-    Loading checkpoint shards:  33%|███████████████████████████▋                                                       | 1/3 [00:01<00:02,  1.44s/it]
-    Loading checkpoint shards:  67%|███████████████████████████████████████████████████████▎                           | 2/3 [00:03<00:01,  1.54s/it]
-    Loading checkpoint shards: 100%|███████████████████████████████████████████████████████████████████████████████████| 3/3 [00:03<00:00,  1.03s/it]
+@fig-nf-mma 对比两条路径。上排普通 BF16 矩阵乘只画操作数供给，下排增加了独立的尺度通路。在 Colfax 分析的 Blackwell 实现 [[9]](#ref-9) 中，块尺度经共享内存（SMEM）暂存，再复制到 Tensor Memory（TMEM）。异步矩阵乘累加指令（MMA）需要两条路径的数据都就绪。即使尺度只有几个字节，等错一个阶段也会读到上一块的数据。
 
+![以两个操作数都从 SMEM 读取为例，紫色通路把尺度送到块缩放 MMA](images/mma.png){#fig-nf-mma}
 
-    开始评估 INT8 模型...
-    INT8 - 总推理时间: 2.55 秒, 平均每个样本: 0.0199 秒, 准确率: 0.0312
+为什么还要专门设计尺度布局？沿 $K$ 取一个 32 B 的指令输入片段。它能放 32 个 FP8，或紧密打包的 64 个 FP4。前者按 32 个一组要一个尺度；后者若用 MXFP4 要两个，用 NVFP4 则要四个。对应的尺度向量长度分别是 1X、2X、4X。通用混合位宽路径还可能为子字节元素填充，只有选对打包指令才有上述密度。
 
-### 理论分析 - LLM.int8()
+在 @fig-nf-tmem 中沿一行看，绿色区域按列和子列分布。每行的四个尺度必须落到指令约定的位置。沿纵向看，连续的逻辑矩阵行还要映射到不同 lane。若把普通行主序数组原样复制进去，地址连续也不能保证指令读对。
 
-快速实验的部分到这里就结束了，可是这些简短的代码后面采用的技术却值得我们深究。其实刚才我们使用的就是之前介绍的[LLM.int8()](https://arxiv.org/pdf/2208.07339)量化技术。它提出了**向量级（vector-wise）量化** + **异常值（outliers）混合精度路径**
+![Blackwell 的 4X 尺度在 TMEM 中的布局。Colfax Research，图 5，引自 NVIDIA PTX 文档 [[9]](#ref-9)](images/tmem.png){#fig-nf-tmem}
 
-INT8 量化是目前应用最广泛的低精度技术之一，因为它在精度和性能之间取得了很好的平衡。其核心原理是将浮点范围映射到整数范围，通常使用最小-最大量化方法：
+以 $128\times128\times64$ 的 NVFP4 计算块为例，$A,B$ 各有 8,192 个元素，打包后各 4 KiB，每侧另有 $128\times4=512$ B 尺度。合计 9 KiB，双缓冲至少需要 18 KiB 的输入与尺度暂存。若完整输出片段以 FP32 驻留，还需 64 KiB 的累加空间。实际预算要按 SMEM 与 TMEM 分开检查，减少输入字节不一定能多驻留一个输出片段。
 
-$$ x_{int8} = \text{clip}(\text{round}(x_{float} / s + 127), 0, 255) $$
+工程上可先在全局内存把尺度排成适合搬运的交错小块，让一个线程块所需的区域连续，再分阶段发起复制。前向权重能离线完成这种排列。反向若改沿原矩阵另一维分组，原来共享峰值的元素已经分散，单纯转置尺度矩阵不够。可从高精度源同时生成两份方向不同的编码，付出额外容量，或按需重算，付出归约、重排和同步时间。
 
-其中 $s$ 是缩放因子，计算方式为：$s = \frac{\text{max}(|x_{float}|)}{127}$。
+## 整数量化与低比特推理
 
-### 源码阅读 - LLM.int8()
+如果硬件擅长整数点积，还可以把实数映射到等间隔网格。这里首先要选的是零落在哪个整数上。这个选择会一直影响到矩阵乘的修正项。
 
-为了更形象的了解 LLM.int8()，我找出了其中[源码](https://github.com/bitsandbytes-foundation/bitsandbytes)的部分。由于需要解读的内容比较多，我单独放在了`./LLM.int8()源码阅读`下。
+### INT8、INT4 与非均匀量化
 
-## FP8 精度实验
+设尺度 $s>0$，零点 $z$ 为整数，采用仿射量化，
 
-FP8 是一种较新的低精度浮点格式，相比 FP16 进一步减少了位数，但保留了浮点数的动态范围优势。
-更具体的，在使用 FP8 量化前，我们应该先将模型转换成 Transformer Engine（TE）的形式以来支持 FP8（E4M3 / E5M2）的算子，并且由于 H100（Hopper）硬件对 BF16 有很好的支持。可以有接近 FP16 的速度并且更加稳定，因此我们推荐先将模型转为 BF16 格式
+$$
+q=\operatorname{clip}\left(\operatorname{round}(x/s)+z,q_{\min},q_{\max}\right),
+\qquad \hat x=s(q-z).
+$$
 
-```python
-import torch
-import types
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from accelerate.utils import convert_model, contextual_fp8_autocast, has_transformer_engine_layers
-from transformer_engine.common import recipe as te_recipe
-from transformer_engine.common.recipe import Format
-from accelerate import Accelerator
-from accelerate.utils import has_transformer_engine_layers
-accelerator = Accelerator()
+有符号 INT8 从 $-128$ 到 127，INT4 从 $-8$ 到 7。对称量化常取 $z=0$，用 $[-7,7]$ 对称覆盖 INT4 的两端。非对称量化可用 $s=(x_{\max}-x_{\min})/(q_{\max}-q_{\min})$，再把 $q_{\min}-x_{\min}/s$ 舍入并限制在整数范围内作为零点。区间要包含零，常数张量需单独处理。
 
-model_bf16 = AutoModelForCausalLM.from_pretrained(
-    model_name,
-    torch_dtype=torch.bfloat16,
-    device_map={"": "cuda:0"}
-)
+对一个共享尺度的点积展开，得到
 
-tokenizer = AutoTokenizer.from_pretrained(model_name)
+$$
+\begin{aligned}
+\hat y&=s_Xs_W\sum_k(q_{X,k}-z_X)(q_{W,k}-z_W)\\
+&=s_Xs_W\left[\sum_k q_{X,k}q_{W,k}
+-z_W\sum_k q_{X,k}-z_X\sum_k q_{W,k}+Kz_Xz_W\right].
+\end{aligned}
+$$
 
+权重固定时可以预存列和。令 $z_W=0$，还可省去运行时的激活行和。整数累加也有上限，最坏情况下两个有符号 INT8 的乘积可达 16,384，连续累加 131,072 项就会超过 INT32 正端。分组、零点修正和偏置应一起做溢出检查。
 
-with torch.no_grad():
-    convert_model(
-        model_bf16,
-        to_transformer_engine=True,
-        _convert_linear=True,
-        _convert_ln=True,
-    )
+@fig-nf-codebook 把三个码本缩到相近的区间。INT4 的步长固定，FP4 的步长随指数增大，正负零重合成一个点。QLoRA [[10]](#ref-10) 的 NF4 按近似正态权重的分位数构造非均匀码本，四位存的是索引。以块绝对最大值归一化后，小幅度权重密集的区域可以分到更多点。
 
+![三种四位编码的重建位置。INT4 除以 8，E2M1 除以 6，NF4 使用归一化码本](images/codebook.png){#fig-nf-codebook}
 
-model_te = model_bf16
+NF4 的索引不能直接送进按 E2M1 解码的乘法器。典型路径先查表、乘块尺度，再用 BF16 参与矩阵乘。把一组尺度再量化一次可以进一步节省存储，也增加一级解码依赖。
 
+### 权重量化与激活量化
 
-assert has_transformer_engine_layers(model_te), "TE 层替换失败"
+W4A16 里，W 和 A 分别说明权重和激活的位宽。看 @fig-nf-linear 的第二行，读取 INT4 后要拆出半字节，恢复有符号值、乘尺度，与 BF16 激活相乘。若先把整张矩阵写回 HBM 再交给另一个 GEMM，省下的流量很快就会被中间副本吃掉。
 
+![同一 Linear 层的四种实现。橙色框为操作数准备，蓝色框为点积与累加，最右侧写回 BF16](images/linear.png){#fig-nf-linear}
 
-# 2) 定义 FP8 配方（HYBRID=前向 E4M3，反向 E5M2；纯推理时只会用到前向 E4M3）
-fp8_recipe = te_recipe.DelayedScaling(
-    fp8_format=Format.HYBRID,
-    amax_history_len=16,
-    amax_compute_algo="max",
-)
+回到开篇的矩阵。W4A16 每 128 个权重共用一个 FP16 尺度，紧密存放为 $90+2.8125=92.8125$ MiB。若每组再存一个字节的零点，加 1.40625 MiB。若另行物化 BF16 权重，还要写 360 MiB、读 360 MiB。融合内核把展开值留在寄存器或片上缓冲，才有机会保住这部分收益。
 
-# 3) 用 Accelerate 的 FP8 上下文包一层 forward
-#    注：默认 eval() 时会禁用 FP8，为推理生效需 use_during_eval=True
-wrapped_forward = contextual_fp8_autocast(
-    model_te.forward,
-    fp8_recipe=fp8_recipe,
-    use_during_eval=True
-)
+W8A16 同样可以只压缩权重。W8A8 能让两侧都以 INT8 进入点积，再把 INT32 结果按行列尺度恢复。W4A8 要检查内核能否直接处理异宽操作数，或者需要把权重展开到 8 位。W4A4 若选择前面的块浮点路径，还要为动态激活做分块归约。短 Decode 常受权重带宽限制，长 Prefill 才更有机会摊薄准备开销，发挥低位乘法阵列的吞吐。
 
-model_te.forward = types.MethodType(wrapped_forward, model_te)
+### 低精度计算与模型结构变化
 
-model_te.eval()
+同一份权重误差 $\Delta W$ 在不同输入上造成的输出误差为 $X\Delta W$。若第 $j$ 个输入通道反复出现大值，第 $j$ 行权重上的舍入就格外显眼。SmoothQuant [[4]](#ref-4) 图 5 利用正对角矩阵 $S$ 做等价变换，
 
-def generate_one(prompt, max_new_tokens=64):
-    inputs = tokenizer(prompt, return_tensors="pt").to(model_te.device)
-    with torch.inference_mode():
-        # 这里 forward 已被 FP8 autocast 包裹，无需再写 with te.fp8_autocast(...)
-        out = model_te.generate(**inputs, max_new_tokens=max_new_tokens)
-    return tokenizer.decode(out[0], skip_special_tokens=True)
+$$
+Y=XW=(XS^{-1})(SW),\qquad
+S_{jj}=\frac{(\max_i|X_{ij}|)^\alpha}{(\max_l|W_{jl}|)^{1-\alpha}}.
+$$
 
-total_time_fp8, avg_time_fp8, acc_fp8 = evaluate_model(model_te, tokenizer, test_dataset, max_new_tokens=1,use_te_fp8=True, fp8_recipe=fp8_recipe, batch_size=8)
-print(f"FP8 - 总推理时间: {total_time_fp8:.2f}s, 平均每样本: {avg_time_fp8:.4f}s, 准确率: {acc_fp8:.4f}")
+非零通道上取 $\alpha=1/2$，若激活峰值为 64，权重峰值为 0.25，尺度就是 16。变换后两者峰值都为 4。可把逆尺度折进上游归一化的仿射参数，权重侧离线处理。若一份激活供多个投影共享，折叠前要协调各消费者的尺度。论文图 6 的算子映射说明，变换之后仍需在整数投影与高精度非线性之间转换。
 
-```
+对主要压缩权重的 AWQ [[11]](#ref-11)，校准激活用于定位敏感通道。放大重要权重再在输入端抵消，能改变它们在组内量化网格上的相对误差。放大过多又会挤占同组其他权重的范围，因此要依据输出误差选尺度。GPTQ [[12]](#ref-12) 则利用校准输入形成的二阶信息，让尚未量化的权重补偿已量化部分造成的偏差。
 
+当激活、权重都要压到 4 位时，迁移可能只是把离群值集中到权重一端。看 @fig-nf-pixart 的中间两幅，平滑后激活的红色尖峰减少，权重却出现更高的峰。SVDQuant [[13]](#ref-13) 再从平滑后的权重中抽出主奇异方向，右侧剩余矩阵的范围随之收缩。
 
-    Loading checkpoint shards:   0%|                                                                                           | 0/3 [00:00<?, ?it/s]
-    Loading checkpoint shards:  33%|███████████████████████████▋                                                       | 1/3 [00:00<00:00,  2.45it/s]
-    Loading checkpoint shards:  67%|███████████████████████████████████████████████████████▎                           | 2/3 [00:00<00:00,  2.11it/s]
-    Loading checkpoint shards: 100%|███████████████████████████████████████████████████████████████████████████████████| 3/3 [00:00<00:00,  3.18it/s]
+![PixArt-Σ 的输入、权重与残差分布，红色标注离群部分。Li 等，图 4 [[13]](#ref-13)](images/pixart.png){#fig-nf-pixart}
 
+把变换后的操作数仍记为 $X,W$。令 $W=U_r\Sigma_rV_r^\top+R$，用 $\mathcal Q$ 表示含尺度恢复的低位近似。@fig-nf-residual 上方处理大矩阵，下方保留宽度为 $r$ 的中间表示，
 
-    FP8 - 总推理时间: 0.85s, 平均每样本: 0.0067s, 准确率: 0.0312
+$$
+\hat Y=\mathcal Q(X)\mathcal Q(R)+(XU_r)(\Sigma_rV_r^\top).
+$$
 
-FP8 有两种主要格式：E4M3（4 位指数，3 位尾数）和 E5M2（5 位指数，2 位尾数）。E4M3 提供更高的精度但范围较小，而 E5M2 则相反。在实际应用中，会根据具体场景选择合适的格式。
+![低位残差主路与高精度低秩分支，两路在输出处相加](images/residual.png){#fig-nf-residual}
 
-相比 INT8，FP8 在表示非常大和非常小的数值时更有优势，这使得它在某些场景下能保持比 INT8 更高的精度。
+主路原需 $MKN$ 次 MAC，旁路增加 $Mr(K+N)$ 次。以视频 DiT 的 $K=5120,N=13824,r=32$ 为例，额外 MAC 约为 0.86%。但旁路要读高精度 $X$，若单独启动还要物化 $M\times r$ 和一份待合并的输出。把降维和输入量化融合、升维和输出合并融合，能让高精度输入及部分和就地复用。
 
-```python
-fp8_recipe = te_recipe.DelayedScaling(
-    margin=0, interval=1, fp8_format=Format.HYBRID, amax_history_len=16, amax_compute_algo="max"
-)
-```
+下面用余弦正交基合成 $16\times16$ 矩阵，奇异值为 $(j+1)^{-p}$。为隔离权重误差，令 $X=I$，旁路用 FP64，残差以最大幅度除以 7 做对称 INT4 量化。默认 $p=1,r=4$ 时，旁路增加 128 次 MAC，相对误差约为 4.81%。把谱调平，比较同样的秩能移走多少能量。截断残差的范数随秩下降，重新选择尺度后的量化误差却不必逐点下降。
 
-比如这里，设 Format.HYBRID，那么 forward 用 E4M3，backward 用 E5M2（以适应梯度阶段对动态范围更大的需求），如果你设 fp8_format = Format.E4M3，那么 forward 和 backward 中的所有 FP8 张量／算子都用 E4M3 格式。
+<iframe src="labs/lab.html?8" title="低秩旁路" width="100%" height="850" style="border:0"></iframe>
 
-## FP6 精度实验
+## 大模型精度选择与系统效率
 
-FP6 是一种更激进的低精度格式，使用 6 位表示浮点数。由于位数更少，它的精度会受到更大影响，但理论上能提供更高的性能。
+到这里可以为每类张量分别记账。训练先查哪些状态必须跨步保存，推理先查哪些数据每步重读，分布式执行还要查跨设备发送的究竟是哪份表示。
 
-```python
-# 加载基础模型
-model_fp6 = AutoModelForCausalLM.from_pretrained(
-    model_name,
-    torch_dtype=torch.float16,
-    device_map={"": 2}
-)
+### 训练与推理的精度配置
 
-# 实现 FP6 量化（简化版）
-def quantize_to_fp6(tensor):
-    """将张量量化为 FP6 精度（简化实现）"""
-    # 在实际应用中，这会更复杂，需要考虑指数和尾数位的分配
-    # 这里使用一种简单的缩放方法作为示例
-    min_val = tensor.min()
-    max_val = tensor.max()
-    scale = (max_val - min_val) / 63  # 6 位可以表示 64 个值
-    return ((tensor - min_val) / scale).round().clamp(0, 63)
+下表给出两套主干的一组训练基线。矩阵输入、乘法类型、累加目标和输出分开列，便于对照实际算子。FP32 目标表示希望保留的部分和精度，内部截断行为仍需按指令验证。
 
-# 对模型参数应用 FP6 量化
-for param in model_fp6.parameters():
-    param.data = quantize_to_fp6(param.data).float() / 63 * (param.data.max() - param.data.min()) + param.data.min()
+| 对象 | LLMSys-50B | LLMSys-500B-A40 |
+|---|---|---|
+| 工作权重与残差流 | BF16 | BF16 |
+| 前向权重与激活输入 | FP8 E4M3 | 专家 FP8 或 MXFP8 |
+| 反向梯度输入 | FP8 E5M2 | FP8 或 MXFP8 |
+| 矩阵乘法 | FP8 乘法 | FP8 或块缩放乘法 |
+| 局部累加与输出 | FP32 累加，BF16 写回 | 同左 |
+| 梯度累积、主权重与更新 | FP32 | FP32 |
+| Adam 一阶矩、二阶矩 | FP32 | FP32 |
+| Softmax、Norm 关键归约 | FP32 | FP32，Router 关键路径也用 FP32 |
+| 跨卡通信 | BF16 | BF16，另测 FP8 派发 |
 
-# 评估 FP6 模型
-print("开始评估 FP6 模型...")
-total_time_fp6, avg_time_fp6, acc_fp6 = evaluate_model(
-    model_fp6,
-    tokenizer,
-    test_dataset
-)
+为什么 FP8 训练没有让显存减半？未分片 Adam 的工作权重、主权重、梯度和双矩分别需要 2、4、4、8 B。$P$ 个参数仅常驻状态就要 $18P$ B，按名义主干为 900 GB 和 9 TB。即便用一份 FP8 权重完全替换 BF16，也只省 $1/18$。若 BF16 仍在，额外缓存正向与转置两份 MXFP8，理想满块下反而加 $2.0625P$ B。训练激活、重计算与临时工作区还需单列。
 
-# 打印结果
-print(f"FP6 - 总推理时间: {total_time_fp6:.2f}秒, "
-      f"平均每个样本: {avg_time_fp6:.4f}秒, "
-      f"准确率: {acc_fp6:.4f}")
-```
+推理可释放梯度和 Adam 状态。小批量先考虑 W4A16 降低权重流量，长输入可以测试 W8A8 或具备块缩放支持的 W4A4。长上下文还要查 KV Cache。50B 有 16 层 GQA，每个位置存 $16\times2\times4\times256=32768$ 个 KV 元素。单序列 32K 用 BF16 占 2 GiB，加 48 层固定递归与卷积状态共约 2.192 GiB。只把 KV 裸码改为 8 位，总量约 1.192 GiB。
+
+500B 的 DSA 每个位置存 $48(512+64)+12\times128=29184$ 个元素，BF16 下为 57 KiB。32K 时占 1.78125 GiB。一次只选部分历史位置参与注意力，未来查询仍可能选到其余位置。减少参与点积的位置数，不能按相同比例删掉缓存。压缩键还可能改变选中的位置，压缩值则直接影响聚合结果，两者应分开验证。
+
+### 多模态与生成模型的精度需求
+
+图像经 Vision Encoder、Projector 进入语言主干，语音经声学编码器进入同一残差流。不同模态占用的 token 数和幅度不一样。校准时可以分模态记录投影前后 P99、饱和率和零值率，再用混合序列复查。视频还要跨帧检查亮度和运动的一致性，语音可对照静音段与强音段的频谱误差。只统计整个序列的平均误差，很容易淹没短暂事件。
+
+MoE 的 Router 还存在离散边界。一般路由可用 $p=\operatorname{softmax}(xW_r)$ 后取 Top-k。全书 500B 基线用 sigmoid 打分，加专家校正偏置后从 256 个候选中选 16 个，再按所选原始分数归一化并乘 2.5，共享专家始终执行。令排序用的分数为 $p$，边界间隔为
+
+$$
+\Delta=p_{(k)}-p_{(k+1)}.
+$$
+
+若每个分数的误差不超过 $\varepsilon$，最坏情况下选中侧减 $\varepsilon$，落选侧加 $\varepsilon$，因此 $\Delta>2\varepsilon$ 足以保证集合不变。间隔更小时要实测切换率。集合不变也可能改变混合权重，集合改变则还会改变 All-to-All 的目的地和最忙专家的负载。
+
+下面缩为 32 个专家，256 个 token，零偏置，只舍入 sigmoid 输出。按原始间隔排序后每 32 行一组。默认 BF16、Top-4 有 17 行改变集合。看热图中同一行的橙色和青色，再比较专家负载曲线。一次替换使两个专家的接收计数同时改变。
+
+<iframe src="labs/lab.html?9" title="专家选择" width="100%" height="850" style="border:0"></iframe>
+
+扩散模型的误差会沿时间传递。Q-Diffusion [[14]](#ref-14) 讨论了去噪各步激活分布的变化和跨时间步校准。对于 $x_{t-1}=f_\theta(x_t,t)$，早期一次量化会改变下一次网络的输入。若在视频 DiT 中反复执行同一个低位投影，单步重建误差无法直接预测最终画质。
+
+下面用可精确复算的二维场隔离这一机制。令目标为 $y$，初始噪声为 $z$，第 $i$ 帧参考为 $x_i=y+(z-y)(1-i/n)^2$。量化增量 $u_i=x_{i+1}-x_i$，令 $e_{i+1}=g e_i+Q(u_i)-u_i$。固定尺度沿用第一步的峰值，动态尺度随增量缩小。默认 $g=0.9$ 时两种整数路径的末步 RMSE 很接近，改到 1.05，再看早期误差的影响。前两幅曲线使用对称整数网格。浮点曲线则对同一组增量分别使用 BF16、逐步缩放的 E4M3 和 E2M1，第四条曲线只在前四分之一步骤保留 BF16。热图由递推生成，仅用于分析误差传播。
+
+<iframe src="labs/lab.html?10" title="迭代去噪" width="100%" height="850" style="border:0"></iframe>
+
+同样的推导适用于世界模型。固定动作序列，令 $z_{t+1}=f_\theta(z_t,a_t)$，低精度路径为 $\hat z_{t+1}=f_\theta(\hat z_t,a_t)+\delta_t$。若在两条轨迹附近对状态满足 Lipschitz 条件，反复代入三角不等式得到
+
+$$
+\|e_{t+1}\|\le L\|e_t\|+\|\delta_t\|,\qquad
+\|e_T\|\le L^T\|e_0\|+\sum_{t=0}^{T-1}L^{T-1-t}\|\delta_t\|.
+$$
+
+$L<1$ 时旧扰动衰减，$L>1$ 时上界允许放大。闭环策略若还根据预测改变动作，就要另计动作差异。工程验收应固定初态和动作测开环轨迹，再切回闭环测任务成功率。
 
 
-    Loading checkpoint shards:   0%|                                                                                           | 0/3 [00:00<?, ?it/s]
-    Loading checkpoint shards:  33%|███████████████████████████▋                                                       | 1/3 [00:00<00:00,  2.43it/s]
-    Loading checkpoint shards:  67%|███████████████████████████████████████████████████████▎                           | 2/3 [00:00<00:00,  2.10it/s]
-    Loading checkpoint shards: 100%|███████████████████████████████████████████████████████████████████████████████████| 3/3 [00:00<00:00,  3.16it/s]
+### 计算吞吐、存储容量与通信开销
 
+开篇的容量估算现在可以推广到真实缓冲区。设 $N_e$ 为逻辑元素数，$N_b$ 是逐行分组后实际块数。把零点、张量尺度和索引归入元数据，尾块无效元素和对齐字节归入填充，则
 
-    开始评估 FP6 模型...
-    FP6 - 总推理时间: 0.63 秒, 平均每个样本: 0.0049 秒, 准确率: 0.0312
+$$
+D_{\rm total}=\frac{N_e b_{\rm data}}8+
+\frac{N_b b_{\rm scale}}8+D_{\rm metadata}+D_{\rm padding}.
+$$
 
-注意：上面的 FP6 量化是一个简化实现。在实际应用中，FP6 的实现会更复杂，通常采用 E2M3（2 位指数，3 位尾数）的格式。由于 FP6 的表示能力有限，它通常只用于对精度要求不高的场景，或者作为研究探索。
+例如 130 个 INT4 权重按 128 分组，若每组都补满，数据区为 128 B，其中 63 B 是填充；再加两个 FP16 尺度和两个单字节零点共 134 B。按裸码算只有 65 B。若换成多个短行，要对每行分别向上取整。
 
-## 实验结果对比
+通信只计真正过链路的字节。500B 派发一行 6,144 维激活，BF16 为 12,288 B，MXFP8 为 $6144+192=6336$ B。4,096 个 token 各选 16 个路由专家，若每份都跨卡、逐份复制，单向载荷分别为 768 和 396 MiB。若先在源端还原 BF16，就要按 768 MiB 记。实际还应扣除本地路由和同卡复用，另加目的索引、对齐与返回流量。若链路有效带宽为 100 GB/s，节约的串行传输时间至多约 3.90 ms，可与编解码未被覆盖的时间比较。
 
-现在我们已经完成了所有精度的实验，让我们将结果汇总并进行分析。
+怎样计算一次投影能省多少时间？沿用 5.1 的冷读模型，设输入、权重、输出的平均字节数为 $b_X,b_W,b_Y$，尺度已均摊进去，激活按预编码输入计。一次读入、一次写出时，
 
-```python
-# 汇总结果
-results = {
-    "Precision": ["FP16", "FP8", "FP6", "INT8"],
-    "Total Time (s)": [total_time_fp16, total_time_fp8, total_time_fp6, total_time_int8],
-    "Avg Time per Sample (s)": [avg_time_fp16, avg_time_fp8, avg_time_fp6, avg_time_int8],
-    "Accuracy": [acc_fp16, acc_fp8, acc_fp6, acc_int8],
-    "Speedup vs FP16": [1.0, total_time_fp16/total_time_fp8,
-                       total_time_fp16/total_time_fp6,
-                       total_time_fp16/total_time_int8],
-    "Accuracy Drop": [0.0, acc_fp16 - acc_fp8,
-                     acc_fp16 - acc_fp6,
-                     acc_fp16 - acc_int8]
-}
+$$
+F=2MKN,\quad D=KNb_W+M(Kb_X+Nb_Y),\quad
+I=\frac FD,\quad P_{\rm roof}=\min(P_{\rm eff},I\,BW_{\rm eff}).
+$$
 
-# 打印结果表格
-import pandas as pd
-results_df = pd.DataFrame(results)
-print(results_df)
-```
+令 $\rho=P_{\rm eff}/BW_{\rm eff}$，解 $I=\rho$ 得到从带宽受限转入计算受限的行数，
 
-      Precision  Total Time (s)  Avg Time per Sample (s)  Accuracy  \
-    0      FP16        0.830089                 0.006485   0.03125
-    1       FP8        0.852010                 0.006656   0.03125
-    2       FP6        0.630452                 0.004925   0.03125
-    3      INT8        2.547618                 0.019903   0.03125
+$$
+M_*=\frac{\rho KNb_W}{2KN-\rho(Kb_X+Nb_Y)}.
+$$
 
-       Speedup vs FP16  Accuracy Drop
-    0         1.000000            0.0
-    1         0.974271            0.0
-    2         1.316658            0.0
-    3         0.325829            0.0
+分母若不为正，行数再多也碰不到计算上限。分母为正时，压缩权重会减小分子，但提高峰值也会提高 $\rho$。以 50B 上投影为例，BF16 峰值 1 PFLOP/s、HBM 4 TB/s，分界约为 263 行。假设 NVFP4 两侧输入均为 0.5625 B，输出仍是 2 B，峰值提高到 4 PFLOP/s，分界反而升到约 340 行。
 
-让我们可视化这些结果，以便更直观地比较不同精度的表现：
+以下实验的时间只覆盖一次代表性前向投影。Training 显示未分片状态，并用 $M=BS$ 估算其前向；Prefill 使用相同行数；Decode 每条序列贡献一行。MoE 取路由均衡时单个活跃专家的近似行数 $\lceil M/16\rceil$，不含共享专家。DiT 固定为每样本 75,600 行的上投影。缓存曲线按裸位宽改变 KV，保留 Dense 固定状态。训练容量以所选格式替换工作权重，其余 16 B/参数不变。低位训练选项用于测算容量，未验证收敛。
 
-```python
-# 创建对比图表
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
+<iframe src="labs/lab.html?11" title="容量与Roofline" width="100%" height="850" style="border:0"></iframe>
 
-# 速度对比
-ax1.bar(results["Precision"], results["Speedup vs FP16"], color=['blue', 'green', 'red', 'purple'])
-# 准确率
-ax1.set_title('Speedup vs. FP16 Across Precisions')
-ax1.set_ylabel('')
-ax1.grid(axis='y', linestyle='--', alpha=0.7)
+看 Roofline 黑点与上限的距离。黑点按实际估计用时折算，包含 2 μs 发射开销。这里假设计算与搬运充分重叠，只有未融合、未隐藏的部分才另外计时，
 
-# 精度对比
-ax2.bar(results["Precision"], results["Accuracy"], color=['blue', 'green', 'red', 'purple'])
-ax2.set_title('Model Accuracy Across Different Precisions​​')
-ax2.set_ylabel('Accuracy')
-ax2.set_ylim(0, 1.0)  # 准确率范围在 0-1 之间
-ax2.grid(axis='y', linestyle='--', alpha=0.7)
+$$
+T_{\rm op}\approx\max\left(\frac F{P_{\rm eff}},\frac D{BW_{\rm eff}}\right)
+ +T_{\rm scale}+T_{\rm cast}+T_{\rm layout}+T_{\rm launch}.
+$$
 
-plt.tight_layout()
-plt.show()
-```
+默认低位额外开销取零，W4A16 沿用 BF16 峰值，其余低位共用可调峰值倍数。实验只取 HBM 和计算两项上限，暂不加入片上带宽、并行块尾波和容量导致的重读。比较同一组假设下的四个工作点，可以看到峰值倍数在哪些地方起作用。
 
-原仓库缺少此处的实验图，运行上方代码可以生成当前环境对应的结果。
+| 前向工作点 | 行数 | BF16 用时 | NVFP4 用时 | 主要限制 |
+|---|---:|---:|---:|---|
+| Dense 训练投影或 Prefill | 4,096 | 1,548.19 μs | 388.55 μs | 计算 |
+| Dense Decode | 1 | 96.39 μs | 28.56 μs | 权重读取 |
+| MoE 单专家，4,096 个输入 token | 256 | 9.75 μs | 4.38 μs | 带宽与发射 |
+| 视频 DiT 单轮 FFN 上投影 | 75,600 | 10.704 ms | 2.677 ms | 计算 |
 
-结果需要按当前硬件、后端、量化粒度和模型逐项比较。示例中的模拟结果不能视为原生低精度 kernel 的吞吐或准确率实测。报告加速倍数时应同时记录批大小、输入输出长度、预热次数和测量范围。
+单行时，权重容量比为 $16/4.5\approx3.56$，计入输入、输出和发射后，时间比降到 3.375。若未隐藏的格式转换再花 67.83 μs，收益就消失。单专家那一行只有约 5.37 μs 的余量。Grouped GEMM 可以合并发射，但还要看专家间行数不均、分组填充和尺度寻址。不能把单专家时间乘专家数当作并行执行时间。
+
+最后把投影放回系统。若可替换的投影占原端到端时间的比例为 $f$，投影加速 $s$ 倍，额外串行开销占原时间的比例为 $c$，则
+
+$$
+S_{\rm end}=\frac{1}{(1-f)+f/s+c}.
+$$
+
+实验中的整网曲线取 $f=0.6,s=3.375,c=0.03$，整步只有约 1.65 倍。上下文变长后，KV 访问占比增加，$f$ 还会变化。对训练要分别计前向、两个梯度投影、优化器与通信；对视频要逐轮累加去噪时间，再加只执行一次的编码和解码。这个比例应从同一负载的时间线取得。
+
+实际校验可以从同一个输入批次开始。固定权重、随机种子与生成策略，先记录每个算子输入的 amax、非有限值、归零比例和输出相对误差，再查训练损失、验证集困惑度、路由切换率或多步轨迹。性能侧先预热并同步设备，分别测打包、内核与整步延迟，检查指令类型、HBM 字节和峰值分配。若权重文件已经变小，硬件计数器却显示读取量上升，优先查中间副本和反量化位置。
 
 ## 总结与思考
 
-本实验对比了不同低精度格式（FP16、FP8、FP6 和 INT8）对 Qwen3 4B 模型推理性能和精度的影响。实验结果表明，低精度推理确实能显著提升模型的推理速度，但也可能带来一定的精度损失。
+开篇的 90 MiB 只装得下权重裸码。从数轴到矩阵乘，尺度决定哪些值能保留，累加与更新决定这些值能否在长归约和多步迭代中留下作用。从矩阵乘到整机，尺度又变成需要传送、寻址和同步的数据。选择精度时，先找出对误差最敏感的计算，再找出占用时间最多的路径，两者往往落在不同的张量上。
 
-这些发现对于大模型的实际部署具有重要指导意义，帮助开发者在不同的硬件条件和精度要求下选择合适的量化策略。
+1. 若 FP4 峰值是 FP8 的两倍，哪些矩阵形状和尺度布局能让实测加速接近两倍？
+2. 对 LLMSys-500B-A40，压缩专家权重和压缩 Router 分别能省多少字节？哪一项可能改变通信目的地？
+3. 若缩小块能降低误差，为什么不让每个元素都带独立尺度？把尺度读取与解码算进去，答案会怎样变化？
+
+::: {.callout-note collapse="true" title="配图来源与使用说明"}
+
+本文为解释具体曲线、数值分布与硬件布局，局部引用 NVIDIA [[1]](#ref-1) 图 1、Micikevicius 等 [[2]](#ref-2) 图 1、Colfax Research [[9]](#ref-9) 图 1 和图 5（原图来自 NVIDIA PTX 文档）、Li 等 [[13]](#ref-13) 图 4。FP8 曲线裁去论文页边与正文，其余保留原图。原图权利归原作者或机构，未另获开放转载授权。位域、运算路径和码本图按文中编码与计算关系绘制。交互曲线均为本地数值仿真或解析估计，未在 GPU 上实测。
+:::
+
+## 参考与引用
+
+1. []{#ref-1}**技术文章** Alvarez 等，[Introducing NVFP4 for Efficient and Accurate Low-Precision Inference](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/)，NVIDIA Technical Blog，2025
+2. []{#ref-2}**论文** Micikevicius 等，[FP8 Formats for Deep Learning](https://arxiv.org/pdf/2209.05433)，arXiv:2209.05433，2022
+3. []{#ref-3}**规范** Open Compute Project，[OCP Microscaling Formats (MX) Specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)，Version 1.0，2023
+4. []{#ref-4}**论文** Xiao 等，[SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models](https://arxiv.org/pdf/2211.10438)，ICML，2023
+5. []{#ref-5}**论文** Micikevicius 等，[Mixed Precision Training](https://arxiv.org/pdf/1710.03740)，ICLR，2018
+6. []{#ref-6}**技术文档** PyTorch，[Numerical accuracy](https://docs.pytorch.org/docs/main/notes/numerical_accuracy.html)，main
+7. []{#ref-7}**技术文档** NVIDIA，[Introduction](https://nvidia.github.io/TransformerEngine/features/low_precision_training/introduction/introduction.html)，Transformer Engine 3.1.0-dev.0
+8. []{#ref-8}**技术文章** Shankar 等，[Low Precision Flash Attention 4: End-to-End Block-Scaled Attention for Blackwell](https://pytorch.org/blog/low-precision-flash-attention-4-end-to-end-block-scaled-attention-for-blackwell/)，PyTorch，2026
+9. []{#ref-9}**技术文章** Colfax Research，[CUTLASS Tutorial: Hardware-supported Block-scaling with NVIDIA Blackwell GPUs](https://research.colfax-intl.com/cutlass-tutorial-hardware-supported-block-scaling-with-nvidia-blackwell-gpus/)，2026
+10. []{#ref-10}**论文** Dettmers 等，[QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/pdf/2305.14314)，NeurIPS，2023
+11. []{#ref-11}**论文** Lin 等，[AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978)，MLSys，2024
+12. []{#ref-12}**论文** Frantar 等，[GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323)，ICLR，2023
+13. []{#ref-13}**论文** Li 等，[SVDQuant: Absorbing Outliers by Low-Rank Components for 4-Bit Diffusion Models](https://arxiv.org/html/2411.05007v1)，arXiv:2411.05007v1，2024
+14. []{#ref-14}**论文** Li 等，[Q-Diffusion: Quantizing Diffusion Models](https://arxiv.org/abs/2302.04304)，ICCV，2023

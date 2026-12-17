@@ -80,6 +80,6 @@ function roof(model,phase,batch,length,mode,extra,peak,kv){
  const time=Math.max(F/P,bytes/4e12)*1e6+2+(mode==='BF16'?0:extra)
  const params=video?K*N:moe?501384950784:50416609280
  const cache=train||video?0:batch*(length*(moe?29184:32768)*kv/8+(moe?0:48*64*128*128*4+48*12288*4*2))
- return {m,time,bytes,F,ai:F/bytes,ridge,boundary,rate:m*1e6/time,states:[params*bits/8,params*sc,train?params*14:0,cache],perf:F/time/1e6}
+ return {m,time,bytes,F,ai:F/bytes,ridge,boundary,rate:m*1e6/time,states:[params*bits/8,params*sc,train?params*4:0,train?params*4:0,train?params*8:0,cache],perf:F/time/1e6}
 }
 if(typeof module!=='undefined')module.exports={formats,block,gemm,low,roof,even,seq}
