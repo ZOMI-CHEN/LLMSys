@@ -2,16 +2,10 @@
 
 # 5.1 大模型计算负载 (DONE)
 
-<style>
-@media (max-width: 767.98px) {
-  main mjx-container[display="true"] {
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-block: .25rem;
-  }
-}
-</style>
+::: {.source-credit}
+By ZOMI
+:::
+
 
 LLMSys-50B 的一个 FFN 上投影，训练时一次处理 4096 个 token，前向需要约 1.55 TFLOP。把同一份权重放进单请求的自回归生成循环，每一步只需要约 0.38 GFLOP。计算量缩小了 4096 倍，执行时间也能缩短 4096 倍吗？
 

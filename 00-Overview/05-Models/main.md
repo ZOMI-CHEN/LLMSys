@@ -2,15 +2,9 @@
 
 # 0.5 参考大模型 (DONE)
 
-<style>
-@page { margin: 14mm 15mm; }
-@media print {
-  iframe[src^="labs/reference-model-lab.html"], #quarto-sidebar, #quarto-margin-sidebar { display: none !important; }
-  #quarto-content { display: block !important; }
-  #quarto-document-content { width: auto !important; max-width: none !important; margin: 0 !important; }
-  .quarto-figure { break-inside: avoid; }
-}
-</style>
+::: {.source-credit}
+By ZOMI
+:::
 
 一个约有 500B 参数的 MoE 模型，每生成一个 token，按公共权重和所选专家的权重计算，激活参数约为 40B。把同一段长提示词交给它和 50B Dense 模型，哪个能更快生成下一个 token？如果几十个请求一起执行，这些请求选中的专家又不完全相同，结果会不会变？
 

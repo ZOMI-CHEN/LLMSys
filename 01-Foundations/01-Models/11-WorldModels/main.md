@@ -2,16 +2,9 @@
 
 # 1.11 世界模型与具身智能 (DONE)
 
-<style>
-@media (max-width: 767.98px) {
-  main mjx-container[display="true"] {
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-block: .25rem;
-  }
-}
-</style>
+::: {.source-credit}
+By ZOMI
+:::
 
 机械臂正要抓起红杯，夹爪挡住了手腕相机。杯子还在原处吗？如果它刚被推偏，沿原来的路径合拢就会抓空。再拍一帧、比较两条抓取路径，也许能挽回这次操作。可一旦控制器已经下发合拢命令，再准确的预测也来不及改变这次抓取。
 
