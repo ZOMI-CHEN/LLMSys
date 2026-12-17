@@ -20,7 +20,7 @@
 
 从 $y=ax+b$ 开始。乘累加（Multiply-Accumulate，MAC）描述乘积加到累加器上的工作量。浮点融合乘加（Fused Multiply-Add，FMA）还规定了数值语义，乘积和加法结果之间不单独舍入，只对最终结果舍入。统计浮点计算量时，通常把一次浮点乘加计作 2 FLOPs。指令条数、舍入次数和 FLOPs 各有各的计数方法。
 
-把 $x$ 换成八个元素，共用同一个 $a$，就得到 $\mathbf y=a\mathbf x+\mathbf b$。这八个输出互不依赖。再把 $a$ 换成矩阵 $A$，写成 $Y=AX+B$，每个输出都要沿一个维度做归约。此时增加一个下标，计算之间的依赖也跟着变了。
+把 $x$ 换成八个元素，共用同一个 $a$，就得到 $\mathbf y=a\mathbf x+\mathbf b$。这八个输出互不依赖。再把 $a$ 换成矩阵 $A$，写成 $Y=AX+B$，每个输出都要沿一个维度做归约。依赖来自运算定义。比如三维逐元素乘法 $Y_{ijk}=A_{ijk}B_{ijk}$ 的各个输出仍能独立计算。矩阵乘法的同一个 $Y_{ij}$ 却要收齐沿 $k$ 产生的多个乘积。下标告诉我们工作沿哪些方向展开，求和符号告诉我们哪些工作最后还得汇合。
 
 | 粒度 | 运算实例 | 独立工作与协作范围 | 典型执行资源 |
 |---|---|---|---|
@@ -81,13 +81,29 @@ VSTORE C, V2
 
 **向量长度描述一条指令处理的有效元素数，Lane 是执行这些操作的通道。** 即使指令指定八个元素，实现也可以用四条物理通道分两拍完成。CPU 处理循环时，让多个元素共享取指、译码和循环控制，可以在保留标量控制流的同时提高规则运算的吞吐。
 
-以 FP32 为例，Intel AVX-512 [[2]](#ref-2) 的 512 位向量能容纳 16 个元素，Arm Neon [[3]](#ref-3) 的 128 位向量能容纳 4 个。Arm SVE 的可伸缩向量循环根据实现宽度推进，用谓词标出当前有效元素。RISC-V Vector（RVV）[[4]](#ref-4) 可以根据剩余元素数和向量配置设置 `vl`，循环用实际返回的长度更新指针。处理 19 个元素时，固定 16 路的实现可以先算满一组，再只打开下一组的 3 路。
+要看清哪些资源可以共享，先从 @fig-classic 底部往上读。程序计数器（PC）指向要取的指令，指令寄存器（IR）保存当前指令。控制单元向上发出同一组控制信号。叠在一起的处理单元各有自己的算术逻辑单元（ALU）和寄存器，操作数可以不同。再沿最上面的实线看，多路计算还要共同访问存储器。
+
+![经典 SIMD 共享控制结构。按 ZOMI《AI 系统》课程图 02 重绘 [[2]](#ref-2)，框叠表示重复的处理单元](images/simd-classic.png){#fig-classic width=69%}
+
+把这张图里的四个处理位置放大。设输入是 $(2,4,-3,1)$，只把正数翻倍。@fig-lanes 中，紫色虚线把同一条乘法指令送到各个 Lane。沿蓝线往下读，第三个位置的掩码为 0，写回时保留 $-3$，其余三个位置选择乘积，得到 $(4,8,-3,2)$。掩码规定结果是否更新，不能仅凭它推断某个乘法器内部有没有翻转。
+
+![四路合并掩码写回示例。紫虚线表示控制，蓝实线表示数据，橙色为计算，绿色为存储](images/simd-lanes.png){#fig-lanes}
+
+复制 Lane 时，译码工作可以共享，但一个向量加法的每个有效位置仍需读两个数、写一个数。四路 FP32 加法若每拍都发射一组，仅操作数读取和结果写回就分别需要 32 B/拍和 16 B/拍。这里计算的是寄存器接口需求，不能将它当作外部存储带宽。
+
+以 FP32 为例，Intel AVX-512 [[3]](#ref-3) 的 512 位向量能容纳 16 个元素，Arm Neon [[4]](#ref-4) 的 128 位向量能容纳 4 个。Arm SVE 的可伸缩向量循环根据实现宽度推进，用谓词标出当前有效元素。RISC-V Vector（RVV）[[5]](#ref-5) 可以根据剩余元素数和向量配置设置 `vl`，循环用实际返回的长度更新指针。处理 19 个元素时，固定 16 路的实现可以先算满一组，再只打开下一组的 3 路。
 
 掩码（Mask）解决哪些元素有效的问题。若第 $i$ 路要读 `A[index[i]]`，还需要按索引收集（Gather），反向把结果写到各自地址则用分散写（Scatter）。一条 Gather 可以描述 16 个读请求，地址却可能落在 16 条不同的缓存行上。共享了控制，存储系统仍然要满足这些请求。
 
+现代向量处理器怎样供给这些操作数？Perotti 等人的 Ara2 [[6]](#ref-6) 将向量寄存器文件（VRF）分布在多个 Lane 内。对照 [Ara2 原论文图 1](https://arxiv.org/pdf/2311.07493#page=3) 和 @fig-ara，标量核心 CVA6 把向量指令交给 Dispatcher，Sequencer 协调操作，MASKU 处理掩码。这里的一个 Lane 既包含一部分数据状态，也包含消费这些数据的计算资源。
+
+![Ara2 标量前端、向量控制和分布式 VRF。依据 Perotti 等图 1（2024 年修订版）简化 [[6]](#ref-6)，省略跨通道交换网络](images/ara.png){#fig-ara}
+
+再从图底部沿 VLSU 反向读。向量装载与存储单元在内存互联与各 Lane 的寄存器分片间搬运数据。算术指令从本地分片读取元素，经操作数队列送往整数算术单元 VALU 或浮点等运算使用的 VMFPU。逐元素加法可以在各 Lane 内完成，跨 Lane 的移位、排列和归约还需要交换数据。Lane 越多，这些路径的带宽和时延就越值得单独核算。
+
 ### SIMT 与线程并行
 
-单指令多线程（Single Instruction, Multiple Threads，SIMT）把索引交给线程。CUDA 的编程模型 [[5]](#ref-5) 允许每个线程用自己的编号、寄存器和控制状态描述工作。下面的 kernel 使用一维网格，最后一个线程块可以超出数组长度，越界线程不读写数组。
+单指令多线程（Single Instruction, Multiple Threads，SIMT）把索引交给线程。CUDA 的编程模型 [[7]](#ref-7) 允许每个线程用自己的编号、寄存器和控制状态描述工作。下面的 kernel 使用一维网格，最后一个线程块可以超出数组长度，越界线程不读写数组。
 
 ```cpp
 __global__ void add(const float* A, const float* B, float* C, int N) {
@@ -100,9 +116,27 @@ __global__ void add(const float* A, const float* B, float* C, int N) {
 
 再看 @fig-grid 的另一个例子。假设网格有六个块，每块 64 个线程，两个流式多处理器（Streaming Multiprocessor，SM）各能驻留两块。图中紫色的逻辑块有六个，蓝色的驻留位置只有四个。任一 SM 腾出足够资源就可以接收后续块，无须等前四块一起结束。编号仅示意一种可能的分配顺序。
 
-![六个线程块分批使用两个 SM。线程层次见 NVIDIA 编程指南图 3 [[5]](#ref-5)，驻留数为教学假设](images/grid.png){#fig-grid}
+![六个线程块分批使用两个 SM。线程层次见 NVIDIA 编程指南图 3 [[7]](#ref-7)，驻留数为教学假设](images/grid.png){#fig-grid}
 
 在 NVIDIA GPU [[1]](#ref-1) 上，一个 Warp 包含 32 个线程。调度器从可以发射的 Warp 中选择工作，同一条指令作用于当前参与的线程。不同 Warp 可以分别推进，同一 Warp 内线程也可能走向不同分支。支持独立线程调度的架构能更细致地维护线程状态，依赖线程间通信的代码仍需按接口要求同步。
+
+一个 Warp 有 32 个线程，需要 32 套独立的取指、译码和发射逻辑吗？先看 @fig-front 的下半部。左侧绿色前端从多个 Warp 中选择工作，检查依赖，取出要发射的指令和活跃掩码。右侧橙色数据通路收集操作数，让多路 ALU 或访存管线处理参与的线程。[高清图](images/simt-classic.png)上方的四个区域分别放大了取指选择、指令缓冲、分支汇合和访存路径。
+
+![经典 SIMT 前端与 SIMD 数据通路。按 ZOMI 课程图 06 [[2]](#ref-2) 重绘，早期设计参见 Fung 与 Aamodt（2011）图 4 [[8]](#ref-8)](images/simt-classic.png){#fig-front}
+
+这里的 SIMT Stack 是一种经典分支汇合机制。[Fung 与 Aamodt 的图 4](https://people.ece.ubc.ca/~aamodt/papers/wwlfung.hpca2011.pdf#page=3) 展示了每个 Warp 保存的汇合栈。读 NVIDIA 的 [Volta 白皮书图 21](https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=32) [[9]](#ref-9) 时，要把视线移到每个线程的程序计数器和调用栈上。@fig-volta 上半部以共享的 PC 和掩码表示一条当前路径，下半部则为每个线程保留控制状态。调度逻辑可以把处在相同执行位置的活跃线程重新组织起来，共享指令执行资源。
+
+![从共享控制状态到独立线程调度。依据 NVIDIA Volta 白皮书（2017）图 21 示意 [[9]](#ref-9)，仅展开八个位置](images/volta.png){#fig-volta}
+
+回到某一次发射。@fig-dispatch 左侧 W0 等待访存，W2 的源操作数还没有就绪，W1 可以发射。调度器先选 W1，再由这条指令的活跃掩码决定 W1 内谁参加。只看前四个线程，T2 本次不写回，不能把空出的算术位置随意交给 W0 的一个线程。W0 还没有就绪，它的寄存器和指令上下文也与 W1 不同。
+
+![调度先选择 Warp，掩码再限定指令的参与者。RF 表示相应线程的寄存器状态，图中仅展开 W1 的四个位置](images/simt-select.png){#fig-dispatch}
+
+::: {.callout-note collapse="true" title="沿 Volta GV100 的一个 SM 分区追踪指令"}
+在 [NVIDIA 原厂白皮书图 5](https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf#page=18) [[9]](#ref-9) 中，先选左上分区，沿 @fig-sm 的同一列往下看。Warp Scheduler 选出可发射指令，Dispatch Unit 把工作交给相应管线，Register File 提供操作数。整数、浮点和矩阵指令分别使用相应的执行资源。加载和存储另有 LD/ST 通路，四个分区共享下方的 L1 数据缓存与共享存储资源。
+
+![Volta GV100 的四个 SM 内部分区。依据 NVIDIA（2017）图 5 简化 [[9]](#ref-9)，省略专用管线及单元数量](images/sm.png){#fig-sm}
+:::
 
 现在让两段程序处理完全相同的输入 $X=(2,4,-3,1,-2,-5,3,-1)$。先令 $Y=X$，只把正数翻倍。左侧的向量程序使用合并掩码，未选中的元素保留旧值。
 
@@ -123,6 +157,8 @@ if (i < 8 && x[i] > 0) y[i] = x[i] * 2;
 @fig-control 左边的比较指令生成谓词，按下标从小到大读是 11010010。右边是线程 0、1、3、6 进入乘法路径，其他线程跳过写回。两边最终都得到 $(4,8,-3,2,-2,-5,6,-1)$。只看哪四个通道亮起来，能认出是哪种执行模型吗？不能，必须追溯谁生成了这组有效位置。
 
 ![同一输入和输出，左侧从向量谓词选择元素，右侧从线程控制流选择参与者](images/control.png){#fig-control}
+
+结果相同，写入量也相同吗？上面的向量程序用一次整向量 Store 写八个元素。线程程序在 $Y$ 预先等于 $X$ 的条件下，只更新四个位置。若 $Y$ 是一个新数组，初始化所需的复制也得记账。即使只改四个位置，它们仍可能落在同一条缓存行上。数学结果、指令发出的有效写入和最终存储事务需要分开统计。
 
 **SIMD 用一条指令表达多个数据元素的操作，SIMT 用多个逻辑线程表达同一段程序。** 两者可以使用相似的多通道硬件。再往上一层，多个 CPU 核各取自己的指令、处理各自的数据，形成多指令多数据（MIMD），每个核内部仍可执行 SIMD。
 
@@ -185,13 +221,13 @@ SIMD 用两条互补掩码执行同样的代码也会空出通道。若实现无
 
 向量加法里，一个线程独立读两个数、写一个数就能结束。换成 $D=AB+C$，同一行的线程会反复用到 $A$ 的同一行，同一列的线程又共享 $B$ 的同一列。若每个线程都独自完成一个点积，公共操作数的装载、地址计算和乘加指令会反复出现。
 
-CUDA 的 Warp Matrix Multiply Accumulate（WMMA）接口 [[6]](#ref-6) 让整个 Warp 共同持有矩阵片段（Fragment）。例如一次 $16\times16\times16$ 的矩阵乘累加描述 $4096$ 次 MAC。线程共同执行 `load_matrix_sync`、`mma_sync` 和 `store_matrix_sync`，必须满足接口对全 Warp 参与和一致参数的要求。片段元素到线程的对应关系由实现规定，不能假定第 0 个线程总是拿到矩阵的第一行。
+CUDA 的 Warp Matrix Multiply Accumulate（WMMA）接口 [[10]](#ref-10) 让整个 Warp 共同持有矩阵片段（Fragment）。例如一次 $16\times16\times16$ 的矩阵乘累加描述 $4096$ 次 MAC。线程共同执行 `load_matrix_sync`、`mma_sync` 和 `store_matrix_sync`，必须满足接口对全 Warp 参与和一致参数的要求。片段元素到线程的对应关系由实现规定，不能假定第 0 个线程总是拿到矩阵的第一行。
 
 如果把前面正数分支里的乘法直接换成 WMMA，会怎么样？只有四个线程进入分支，违反了 Warp 一致参与的约束，行为未定义，甚至可能挂起。处理矩阵尾块时，可以由各线程检查各自负责的地址，将越界输入在共享存储里补零，按协作范围同步，再让整个 Warp 对合法、对齐的片段执行 WMMA。结果先协作存入完整的临时块，再由线程逐元素判断哪些输出可以写回。这样既保留了边界判断，又让集体操作的参与者保持一致。
 
-沿 NVIDIA CUTLASS [[7]](#ref-7) 的 @fig-cutlass 从左向右读，先用线程块分割输出，再把块分给 Warp，最后把 Warp 的工作拆到[指令级片段](images/gemm.png)。沿归约维每走一步，只换入新的一对输入片段，累加器跟着同一块输出走。右端的 Epilogue 负责调整写回布局，也可以趁结果还在片上执行缩放或加偏置。
+沿 NVIDIA CUTLASS [[11]](#ref-11) 的 @fig-cutlass 从左向右读，先用线程块分割输出，再把块分给 Warp，最后把 Warp 的工作拆到[指令级片段](images/gemm.png)。沿归约维每走一步，只换入新的一对输入片段，累加器跟着同一块输出走。右端的 Epilogue 负责调整写回布局，也可以趁结果还在片上执行缩放或加偏置。
 
-![GEMM 的线程块、Warp、指令分块和写回阶段。NVIDIA CUTLASS 4.2.1 [[7]](#ref-7)](images/gemm.png){#fig-cutlass .column-page}
+![GEMM 的线程块、Warp、指令分块和写回阶段。NVIDIA CUTLASS 4.2.1 [[11]](#ref-11)](images/gemm.png){#fig-cutlass}
 
 这就解释了 GPU 有了 SIMT 为什么还需要 Tensor Core。线程负责寻址、边界、协作装载和写回，矩阵指令把规则的内层乘加密集地交给专门硬件。对写程序的人，仍然需要决定哪一组线程拿到哪一块矩阵。换到阵列设计者的位置，还得继续回答每一拍哪两个元素会相遇。
 
@@ -202,6 +238,12 @@ CUDA 的 Warp Matrix Multiply Accumulate（WMMA）接口 [[6]](#ref-6) 让整个
 ### PE Array 与空间映射
 
 处理单元（Processing Element，PE）可以包含乘加器、局部寄存器和收发接口。把多个 PE 连接起来，让输入在本地使用后继续传向邻居，中间数据就不必每经过一次乘加都返回集中存储器。脉动阵列（Systolic Array）让这种接收、计算与转发按固定节拍发生。
+
+@fig-inject 定格在第一次注入之前。沿左上角的 PE 反向看，最近的是 $A_{00}$ 和 $B_{00}$。第二行的 $A_{10}$ 向左多退了一格，第二列的 $B_{01}$ 向上也多退了一格。这里空出的一格表示晚一拍进入。这样，每一拍只需把输入向右或向下传递一跳，配对就能在阵列内部自然发生。
+
+![三阶矩阵的错位注入与九个局部累加器。取自 Shaaban 的 EECC756 算例（2003）第 2 页 [[12]](#ref-12) 的数据排列，按本节记号重绘](images/inject.png){#fig-inject}
+
+[EECC756 原课件第 2 页](https://web.cecs.pdx.edu/~mperkows/temp/May22/0020.Matrix-multiplication-systolic.pdf#page=2) 把这张注入前的快照标成 $T=0$。下文和实验从第一次乘加开始编号，第一拍是 $t=0$，对应课件中的 $T=1$。预先错开的距离，正好就是下面时间式里的行号和列号。
 
 考虑 $A\in\mathbb R^{P\times K}$、$B\in\mathbb R^{K\times Q}$，先让输出块恰好覆盖 $P\times Q$ 个 PE。点积可以写成
 
@@ -280,13 +322,38 @@ $$
 
 ### GPU 与 TPU 的矩阵计算路径
 
-沿 @fig-tpu 左侧从权重队列往下看。Jouppi 等人 [[8]](#ref-8) 在 [TPU v1 论文图 1 和图 4](https://arxiv.org/pdf/1704.04760#page=4) 中给出了从权重装入、激活横向流入到部分和纵向累加的路径。第一代矩阵单元用 $256\times256$ 个 8 位乘加位置，结果进入阵列外的累加器。右边是 Norrie 等人 [[9]](#ref-9) 在 [Hot Chips 32 第 32 页](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Training_Google_Norrie_Patil.v01.pdf#page=32) 介绍的 TPUv2/v3 训练芯片。这里每个 MXU 是 $128\times128$ 阵列，采用 BF16 乘法，右操作数驻留，左操作数和结果流过阵列。
+切换到 Jouppi 等人 [[13]](#ref-13) 的 [TPU v1 论文图 4](https://arxiv.org/pdf/1704.04760#page=4)。图中 Data 从左边进入，Partial Sums 逐级向下，底边是阵列外的累加结构。读这张图时要把装载和计算分开。权重从上方预装，计算期间留在乘加单元旁。控制序列组织数据的读取和推进，同一份激活经过一行时，与各列不同的权重相乘。
 
-![两代 TPU 的矩阵数据路径。依据 Jouppi 等图 1、4 [[8]](#ref-8) 和 Norrie 等第 32 页 [[9]](#ref-9) 简化](images/tpu.png){#fig-tpu}
+把 $256\times256$ 的 INT8 矩阵单元缩成 @fig-tpu 的九个 PE，令 $Y=XW$。每个灰框里，绿色寄存器保存一个 $W_{kn}$，橙色乘法器把它与横向到达的 $X_{mk}$ 相乘。加法器把乘积计入上方传下来的部分和。图中的紫色控制线表示阵列统一推进，蓝色竖线表示部分和在行间流动。
 
-在三阶算例中，送走的是两个输入，留在 PE 的是输出。把右操作数固定在 PE 里，让激活和部分和移动，同样可以逐拍传给邻居。**脉动描述相邻单元怎样传播数据，OS 和 WS 说明传播期间谁留在原处。** 因此不能从阵列的外形反推出驻留对象。
+![TPU v1 式权重驻留阵列，按 Jouppi 等（2017）图 4 [[13]](#ref-13) 的传播关系展开 PE 内部运算。上方只示意装载入口](images/tpu.png){#fig-tpu}
 
-Google 的 TPU 架构文档 [[10]](#ref-10) 还区分标量、向量和矩阵单元。循环控制、逐元素非线性和大块矩阵乘各有适合的路径。和前面的 CUTLASS 对照，双方都要分块并复用数据，显露给软件的调度单位却有区别。
+从 0 开始编号，固定输出列 $n=1$，即图中间一列。让输入依次与同一个 $m$ 的部分和相遇，沿三行向下读，得到
+
+$$
+\begin{aligned}
+P_0 &= X_{m0}W_{01},\\
+P_1 &= P_0+X_{m1}W_{11},\\
+P_2 &= P_1+X_{m2}W_{21}.
+\end{aligned}
+$$
+
+如果 $K=3$，$P_2$ 就是 $Y_{m1}$。如果 $K=6$，第一块只算完一半。换入下一块权重时，底部累加器保存第一块的贡献，再与下一块的贡献相加。换一个输入行 $m$，相同的权重还能继续用。**脉动描述数据怎样逐拍传递，驻留描述这段时间内谁留在原处。**
+
+| 观察位置 | 输出驻留 OS | 权重驻留 WS |
+|---|---|---|
+| PE 坐标 | $(m,n)$ | $(k,n)$ |
+| 时间轴 | 沿 $K$ 更新 | 沿 $M$ 换输入行 |
+| 激活 | 横传 | 横传 |
+| 权重 | 纵向传播 | 预装后驻留 |
+| 部分和 | 在本地寄存器累加 | 沿归约方向逐级传递 |
+| 输出完成位置 | 对应输出的 PE | 归约末端，必要时跨块累加 |
+
+::: {.callout-note collapse="true" title="Google 训练 TPU 的 MXU 怎样供数"}
+Norrie 等人 [[14]](#ref-14) 的 [Hot Chips 32 第 32 页](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Training_Google_Norrie_Patil.v01.pdf#page=32) 描述的是 TPUv2 与 TPUv3。这里每个 MXU 使用 $128\times128$ 的脉动阵列，左操作数和结果流过阵列，右操作数驻留，乘法采用 BF16，累加采用 FP32。若右操作数是权重，就能沿用上面的 WS 读法。这里的尺寸和精度属于训练芯片，不能回填到第一代 TPU 的规格中。
+:::
+
+Google 的 TPU 架构文档 [[15]](#ref-15) 还区分标量、向量和矩阵单元。循环控制、逐元素非线性和大块矩阵乘各有适合的路径。和前面的 CUTLASS 对照，双方都要分块并复用数据，显露给软件的调度单位却有区别。
 
 | 维度 | GPU 线程协作的矩阵乘 | TPU 式脉动矩阵计算 |
 |---|---|---|
@@ -335,11 +402,11 @@ WS 和 IS 都把 $K$ 展开到空间。以 $K=4$ 为例，同一输出的四个�
 
 卷积里还有一种容易被矩阵形式掩盖的关系。给 $3\times3$ 输入按行编号 1 到 9。一个 $2\times2$ 窗口以步长 1 滑动四次，中心元素 5 每次都出现，依次占据右下、左下、右上、左上。把四个窗口显式展开成四列，9 个输入元素就占了 16 个位置。
 
-Eyeriss 的行驻留（Row Stationary，RS）[[11]](#ref-11) 利用的正是这种重叠。把二维卷积拆成一维行卷积，一个 PE 在本地保留一行滤波器系数，随着窗口右移，只换入新到的像素。行宽为 3、步长为 1 时，相邻两个窗口共享两个像素。窗口完成后留下的是某一输出行的一部分。
+Eyeriss 的行驻留（Row Stationary，RS）[[16]](#ref-16) 利用的正是这种重叠。把二维卷积拆成一维行卷积，一个 PE 在本地保留一行滤波器系数，随着窗口右移，只换入新到的像素。行宽为 3、步长为 1 时，相邻两个窗口共享两个像素。窗口完成后留下的是某一输出行的一部分。
 
 沿 @fig-rs 看[原论文图 5、6](https://www.cs.cmu.edu/~15740-f20/papers/isca16-chen-eyeriss.pdf#page=7) 的三个方向。设逻辑 PE 坐标 $(r,y)$ 表示滤波器第 $r$ 行为输出第 $y$ 行贡献结果。它读取输入第 $r+y$ 行。固定 $r$，同一行权重横向复用。固定 $r+y$，同一行输入沿斜线复用。固定 $y$，部分和纵向归约。芯片再将逻辑 PE 组复制或折叠到物理阵列上，适应不同层的行数和通道数。RS 同时利用三类关系，直接把 GEMM 表中的时间轴再换一次得不到它。
 
-![行驻留中的权重、输入与部分和路径，同色表示同一行。依据 Eyeriss 图 6 改绘 [[11]](#ref-11)](images/rs.png){#fig-rs}
+![行驻留中的权重、输入与部分和路径，同色表示同一行。依据 Eyeriss（2016）图 6 改绘 [[16]](#ref-16)](images/rs.png){#fig-rs}
 
 ### 分块以后，谁需要重新装入
 
@@ -357,7 +424,22 @@ Eyeriss 的行驻留（Row Stationary，RS）[[11]](#ref-11) 利用的正是这�
 
 为了把这种差别换成字节数，固定一条统计边界，只计上级存储与一块可管理 SRAM 之间的双向搬运。设 $M,N,K$ 均为 32 的倍数，按 $32\times32$ 切块，三个方向分别有 $m,n,k$ 块。每个 BF16 输入块占 2 KiB，FP32 部分和与最终输出块各占 4 KiB。$C$ 从零开始，结果只需写出。暂不计双缓冲、访存粒度、其他缓存命中与 PE 内部传递。
 
-先推 OS。一次留下 $a\times b$ 个输出块，每走一个归约块，读 $a$ 块输入和 $b$ 块权重。因此同时需要 $4ab+2a+2b$ KiB。输出列方向分成 $\lceil n/b\rceil$ 组，每份输入跟着读这么多次。行方向有 $\lceil m/a\rceil$ 组，每份权重也跟着读这么多次。输出只写一次。
+先从一对具体分组看起。取 $M=N=256,K=512$，SRAM 容量为 64 KiB。输出有 $8\times8$ 块，沿 $K$ 要走 16 步。若一次留下 $3\times4$ 个输出块，部分和占 $12\times4=48$ KiB，配套的三块输入和四块权重再占 14 KiB。改成 $4\times3$，工作集仍是 62 KiB。下表各项均为 KiB。
+
+| OS 分组 | 输入读取 | 权重读取 | 输出写回 | 总量 |
+|---|---:|---:|---:|---:|
+| $3\times4$ | 512 | 768 | 256 | 1536 |
+| $4\times3$ | 768 | 512 | 256 | 1536 |
+
+占用相同，搬运总量也相同，传输时间就一定相同吗？若输入、权重和输出分别使用独立端口，数据量为 $D_A,D_B,D_C$，各端口的可持续带宽为 $B_A,B_B,B_C$，即使传输完全交叠，也要等最慢的端口结束。
+
+$$
+T\geq\max\left(\frac{D_A}{B_A},\frac{D_B}{B_B},\frac{D_C}{B_C}\right).
+$$
+
+令三个端口分别提供 16、8、64 KiB/拍。第一组的三项是 32、96、4 拍，第二组是 48、64、4 拍，时间下界分别为 96 拍和 64 拍。把权重端口加宽到 16 KiB/拍，两组的下界才都变成 48 拍。要知道为什么转一下矩形就能把压力从一个端口移到另一个端口，需要数清每块数据被装入几次。
+
+推广到任意 OS 分组。一次留下 $a\times b$ 个输出块，每走一个归约块，读 $a$ 块输入和 $b$ 块权重。因此同时需要 $4ab+2a+2b$ KiB。输出列方向分成 $\lceil n/b\rceil$ 组，每份输入跟着读这么多次。行方向有 $\lceil m/a\rceil$ 组，每份权重也跟着读这么多次。输出只写一次。
 
 换到 WS，$a,b$ 现在沿 $K,N$ 取块。保留 $ab$ 个权重块，逐个遍历输入块行，每次配 $a$ 块输入和 $b$ 块部分和。若归约分成 $g=\lceil k/a\rceil$ 组，第一组从零开始写出，后续每组先读回再写出，每个输出块共有 $g+(g-1)=2g-1$ 次传输。把行、列对调即可得到 IS。三种策略的完整计数如下，容量与流量均以 KiB 计，尾组只传有效块。
 
@@ -386,7 +468,7 @@ Eyeriss 的行驻留（Row Stationary，RS）[[11]](#ref-11) 利用的正是这�
 
 默认 $M=N=256,K=512$，即 $m=n=8,k=16$。64 KiB 下，OS 用 $3\times4$ 个输出块占 62 KiB，输入读两遍、权重读三遍，合计 $512+768+256=1536$ KiB。WS 可以把权重读数降到 256 KiB，却要分两段做归约，部分和与结果从 256 增至 768 KiB，加上 1024 KiB 输入，总共 2048 KiB。只看权重一栏会选错策略。
 
-把 OS 的矩形转过来，$4\times3$ 也只用 62 KiB，总量仍为 1536 KiB，但三项变成 $768+512+256$。若三个端口各自独立，传输能充分交叠，时间下界是 $\max(D_A/B_A,D_B/B_B,D_C/B_C)$。令三个端口分别提供 16、8、64 KiB/拍，$3\times4$ 至少需要 96 拍，$4\times3$ 的下界是 64 拍。把 B 端口调到 16，两者又都变成 48 拍。这里的端口读数是独立的教学假设，和上方按总带宽比较的机器平衡点分开使用。
+在实验中固定 A 端口，沿 B 端口的曲线移动工作点，可以重现前面的 96 拍和 64 拍。端口下界只比较同总量的 OS 分组，机器平衡点则用合计字节数与总带宽估计瓶颈。两项读数分别对应独立端口和共享带宽的假设。
 
 把 $M,N,K$ 改成 $1024,64,256$，仍给 64 KiB。此时完整权重只有 32 KiB，WS 留下 $8\times2$ 个权重块，加一条输入和一条输出共占 56 KiB。只搬 $512+32+256=800$ KiB，正好达到两份输入各读一次、输出写一次的下界，OS 需要 960 KiB。交换 $M,N$，原先权重的优势就转到了输入一侧。
 
@@ -429,31 +511,31 @@ $X$ 与 $Y$ 可以同时开始，$Z$ 必须等两者完成。假设加法需要�
 
 驻留 Warp 数相对硬件上限的比例称为 Occupancy。驻留数过少时，等待期间可能没有候选者。若所有 Warp 都等同一份输入，满驻留也找不到就绪工作。为增加可选的 Warp，每个 SM 要同时保存更多线程状态。这里就撞上了前面讨论的数据复用。一块输出留在寄存器中越久、每个线程负责的输出越多，越能省下部分和搬运，却也可能让每个线程块占用更多寄存器，使同时驻留的块数下降。[5.4 GPU 微架构](../04-GPUMicroarchitecture/section.qmd)将继续分析这笔资源开销。
 
-静态调度走另一条路。已知一条流从生产者到消费者要走 $h$ 跳，每跳一拍，生产者本身需要 $L$ 拍，那么第 $t$ 拍启动的操作可以和第 $t+L+h$ 拍的消费者对齐。两路输入路程不同，可以让近的一路晚出发，也可以给它增加缓冲。若每拍到一份、相差七拍，早到的一路就需要暂存七份数据。传播距离直接进入编译器的排程问题。
+静态调度走另一条路。已知一条流从生产者到消费者要走 $h$ 跳，每跳一拍，生产者本身需要 $L$ 拍，那么第 $t$ 拍启动的操作可以和第 $t+L+h$ 拍的消费者对齐。两路输入路程不同，可以让近的一路晚出发，也可以给它增加缓冲。
 
 ### 从功能切片到分布式局部存储
 
-Groq 的 Tensor Streaming Processor（TSP）[[12]](#ref-12) 将这种时序安排扩展到不同功能单元之间。@fig-slices 左边每行是一个重复的核，右边把同类功能聚在纵向切片内。顺着右边一行读，数据横向从存储切片流向矩阵、向量等切片。沿一列看，多条数据通道又能用 SIMD 方式工作。
+在 Groq 的 Tensor Streaming Processor（TSP）[[17]](#ref-17) 上，指令和数据沿两个方向传播。打开 [Hot Chips 34 第 11 页右图](https://hc34.hotchips.org/assets/program/conference/day2/Machine%20Learning/HotChips34%20-%20Groq%20-%20Abts%20-%20final.pdf#page=11) [[18]](#ref-18)，对照 @fig-slices 先从上往下看。指令控制单元（Instruction Control Unit，ICU）把指令沿功能切片纵向送下去，依次驱动各行的 SIMD 运算。再沿一行横着看，数据流穿过不同功能的切片，在指定的周期遇到相应的指令。
 
-![从复制计算核到按功能组织切片。依据 Groq ISCA 2020 图 1 的组织原则简化，省略交换单元和具体切片数 [[12]](#ref-12)](images/slices.png){#fig-slices}
+![Groq TSP 的两条传播路径。紫色虚线沿切片传递指令，蓝色实线横向传递操作数。依据 Abts 等，ISCA 2020 图 1、2 [[17]](#ref-17) 和 Hot Chips 34，2022 年第 11 页 [[18]](#ref-18) 绘制，省略重复切片](images/slices.png){#fig-slices}
 
-在该论文的设计中，指令沿切片纵向传播，操作数横向传播。编译器要让一条指令与它需要的数据在正确的位置和周期相遇。规则、重复且传输时间可预测的计算很适合提前排好。遇到动态路由，若发送量直到运行时才知道，就需要在静态片段之间安排分桶、缓冲或重新选择执行计划。
+以 $Y=\operatorname{GELU}(XW+B)$ 为例。存储切片（MEM）从 SRAM 读出数据，交换切片（SXM）调整元素排列，矩阵切片（MXM）计算点积，向量切片（VXM）加偏置并做激活，最后把结果写回 SRAM。这条示例路径只描述运算顺序。实际走哪几个切片、何时读偏置，要结合放置位置排定。
+
+假设矩阵运算耗时 4 拍，结果还要走 3 跳，向量切片就在 $t+7$ 拍消费第 $t$ 拍启动的结果。偏置若在 $t+2$ 拍就到了，每拍一份，便要缓冲 5 份，或把偏置读取推迟 5 拍。GPU 的 Warp 调度器可以在运行时另选就绪指令，静态计划则要在编译时把这 5 拍安排好。
 
 把同类单元排在一起，一条沿切片传播的指令就能驱动多条数据通道，固定路径上的冲突和相遇时间可以预先算好，省去部分运行时仲裁。代价也落在时间表上。若外部输入晚到十拍，照原计划启动消费者就拿不到对应的值。一个可行的排程方法是把不确定的通信放在片段入口，等缓冲就绪后再启动整段，把相对时序保持不变。对于 MoE，哪些 token 发给哪个专家、每桶有多少行仍需在路由后确定，桶内的矩阵乘才适合套用预先编译的计划。这是处理可变输入的设计例子，具体芯片的同步接口各有不同。
 
-再看同样重视空间布局的 Cerebras。Sean Lie 在 [Hot Chips 34 第 11、12 页](https://hc34.hotchips.org/assets/program/conference/day2/Machine%20Learning/HC2022_Cerebras_Final_v02.pdf#page=11) [[13]](#ref-13) 展示了互联消息如何驱动核心。@fig-fabric 上路的颜色标识（Fabric Color）是消息的逻辑通道标记。核心用标记或控制信息查找处理程序，按张量描述符组织数据访问。下路的载荷可以直接参与运算，另一个操作数可以来自本地 SRAM。消息既能携带数值，也能告诉接收侧该启动哪段程序。
+再看同样重视空间布局的 Cerebras。Sean Lie 在 [Hot Chips 34 第 11、12 页](https://hc34.hotchips.org/assets/program/conference/day2/Machine%20Learning/HC2022_Cerebras_Final_v02.pdf#page=12) [[19]](#ref-19) 展示了互联消息如何驱动核心。沿 @fig-fabric 追踪一次 $z\leftarrow z+a\times w$。假设 $a$ 从 Fabric Input 到达，$w$ 和 $z$ 留在本地 SRAM。先看控制路径。消息的颜色（Fabric Color）标识逻辑通道，核心可以据此触发对应的任务。张量控制逻辑借助数据结构寄存器（Data Structure Registers）中的描述符，确定从哪里取得操作数、如何推进地址。再看数据路径。浮点乘加单元（FMAC）接收 $a,w,z$，更新后的部分和可以写回本地，等下一项到来，也可以交给 Fabric Output 送往别的核心。触发任务的消息和参与计算的数值可以分开传送。
 
-![从消息识别到执行。虚线表示控制，实线表示查找或数据路径。依据 Lie 第 11、12 页 [[13]](#ref-13) 与图 6 [[14]](#ref-14) 简化](images/fabric.png){#fig-fabric}
+![Cerebras 核心内的任务触发与乘加。虚线表示控制，实线表示数据，突出一条 16 位 FMAC 路径。依据 Lie，Hot Chips 34，2022 年第 12 页 [[19]](#ref-19) 和 IEEE Micro，2023 年图 6 [[20]](#ref-20) 绘制](images/fabric.png){#fig-fabric}
 
 收到触发消息还不等于立刻占到计算单元。调度器要检查输入张量可用、输出有空间，并考虑优先级。如果等 $D$ 的任务暂时不能推进，核心可交错执行其他就绪张量的迭代。若下游队列也满了，阻塞会沿依赖反向传播。Groq 的例子把规则流上的相遇时刻交给编译器，Cerebras 的例子展示如何在核内按运行时可用性选工作。两者都需要规划数据路径，等待发生时的决策位置却不同。
 
 假设按输出列切一层投影，每个核组可以留下各自的权重，代价是把同一批输入送到多个地方。若改按归约维切，各组拥有不同的输入和权重，但输出要跨组求和。两种方案的 MAC 数相同，前者考验多播，后者考验归约和等待最慢分片的时间。即使全片 SRAM 总量足够，也要检查每个核的局部容量和路径上最繁忙的链路。
 
-### 同一个输出位置的五条归约路径
+### 并行计算架构的组织与执行
 
-固定 $Y=\operatorname{GELU}(XW+B)$，只追踪 $Y_{ij}$。它用到输入第 $i$ 行、权重第 $j$ 列和一个偏置 $B_j$。沿 @fig-five 每行从左往右读，蓝色标出乘加怎样分工，绿色标出部分和经过的位置，橙色接收完整点积并处理偏置与激活。五行是可组合的实现例子，同一颗芯片可以同时用到其中几条。
-
-![追踪同一输出的乘积、部分和与激活。右端交付的是完成归约和后处理的元素](images/five.png){#fig-five}
+固定 $Y=\operatorname{GELU}(XW+B)$，只追踪 $Y_{ij}$。它用到输入第 $i$ 行、权重第 $j$ 列和一个偏置 $B_j$。无论乘积分给哪些执行单元，都有一个共同的问题。谁能最先拿到完整的点积，并在本地完成偏置和激活？
 
 ::: {.callout-note collapse="true" title="展开分阶段演示"}
 
@@ -464,26 +546,23 @@ Groq 的 Tensor Streaming Processor（TSP）[[12]](#ref-12) 将这种时序安�
 [独立打开同一输出的五种执行路径](labs/lab.html?five)
 :::
 
-| 实现 | 输入和归约 | 完成交付的条件 |
-|---|---|---|
-| CPU 向量循环 | 广播 $X_{ik}$，各 Lane 读不同列的权重，向量寄存器沿 $k$ 累加 | 最后一项完成，向量指令加偏置、算 GELU |
-| GPU Warp 协作 | 共同装入两块片段，MMA 更新分布在 Warp 中的累加片段 | 完成全部 K 块，Epilogue 处理偏置、激活和有效位置 |
-| OS 阵列 | 输入横传、权重纵传，PE$(i,j)$ 保留局部和 | 最后一对到达，向量单元接收结果并做后处理 |
-| 空间拆分 K | 两组 PE 各算一段点积，树形归约合并部分和 | 两段都到齐，下游 PE 加一次偏置并激活 |
-| 静态流式实现 | 存储切片按计划供数，矩阵切片完成点积后送出结果流 | 向量切片在约定时刻收到完整值和偏置，激活后送走 |
+为什么要等部分和合并才能激活？取两个部分和 $s_1=2,s_2=-2$，偏置为 0。精确 GELU 定义为 $x\Phi(x)$，其中 $\Phi$ 是标准正态分布函数。先归约再激活得到 $\operatorname{GELU}(0)=0$。若两个 PE 先各自激活再相加，结果却是 $2\Phi(2)-2\Phi(-2)\approx1.909$。因此沿 $K$ 拆开的部分和必须在非线性之前汇合。能否把激活融合进写回，取决于最后一次归约在哪里完成。
 
-为什么橙色总在绿色之后？取两个部分和 $s_1=2,s_2=-2$，偏置为 0。精确 GELU 定义为 $x\Phi(x)$，其中 $\Phi$ 是标准正态分布函数。先归约再激活得到 $\operatorname{GELU}(0)=0$。若两个 PE 先各自激活再相加，结果却是 $2\Phi(2)-2\Phi(-2)\approx1.909$。因此沿 $K$ 拆开的部分和必须在非线性之前汇合。能否把激活融合进写回，取决于最后一次归约在哪里完成。
+演示中的 Split-K 是沿归约维拆分工作的映射方法，GPU 和阵列都能采用。SIMD、SIMT 描述指令如何组织并行工作，具体芯片还要决定状态存在哪里、数据如何传递。下表选取五种代表性实现，同一设计可以结合多种机制，例如 Groq 的切片内部也使用 SIMD。
 
-把五条路径放回实际产品，分别检查等待发生在哪里，以及哪种资源限制了其他工作填补空闲的能力。
+::: {.table-responsive}
 
-| 代表设计 | 首先安排的对象 | 最容易遇到的约束 |
-|---|---|---|
-| CPU 向量扩展 | 指令、元素、掩码 | 地址连续性与有效 Lane |
-| NVIDIA GPU | Block、Warp、矩阵片段 | 就绪工作量、寄存器和共享存储 |
-| Google TPU | 阵列块及供数顺序 | 形状、流水填排、向量后处理 |
-| Eyeriss | 逻辑 PE 组与物理折叠 | 局部复用、多播和部分和汇总 |
-| Groq TSP | 功能切片间的流与时刻 | 路程、同步和可预测性 |
-| Cerebras WSE | 分布式核心上的子图 | 局部容量、跨核通信与负载平衡 |
+| 观察维度 | SIMD 向量处理器 | SIMT GPU | TPU MXU | Groq TSP | Cerebras WSE |
+|---|---|---|---|---|---|
+| 计算组织 | Lane | Warp 与执行管线 | MAC 阵列 | 功能切片 | 分布式核心 |
+| 控制来源 | 向量指令与谓词 | 线程状态与 Warp 调度 | 阵列控制序列 | 编译排程与指令流 | 消息触发与本地调度 |
+| 驻留位置 | 向量寄存器 | 寄存器、共享存储 | PE 与局部缓冲 | SRAM 切片 | 核内 SRAM |
+| 数据传输 | 寄存器到运算单元 | 分层存储与线程协作 | 相邻 PE 传递 | 跨切片横向传输 | 片上网络 |
+| 并行方式 | 向量元素并行 | 多个 Warp 交错执行 | 空间展开与流水 | 多条流同步推进 | 跨核并行 |
+| 效率约束 | 向量长度与掩码 | 就绪 Warp 与资源占用 | 形状、填排与供数 | 路径时序与输入波动 | 局部容量与通信 |
+| 优化对象 | 循环向量化 | 线程与分块 | 阵列映射 | 指令与数据排程 | 子图划分与消息路由 |
+
+:::
 
 还有一种改变数据路径的办法，把计算放到存储附近，甚至让存储阵列参与运算。前面算过一份权重要读多少次，近存与存算一体还要追问每次读要经过哪些接口、跨越多远的距离。第五章后面的 5.7 至 5.9 会把这条路径继续拆开。
 
@@ -505,11 +584,15 @@ $$
 U_{\rm space}=\frac{240}{2\times128}=93.75\%.
 $$
 
-公平比较的基线是原映射的空间利用率 $1/128\approx0.78\%$。前面的 0.75% 还包含填排损失。分区要求能独立寻址、同时供应不同权重列，还要把同一份激活广播到所有组。即使这三件事都做到了，仍需读 360 MiB 权重。空间槽位提高的倍数不能直接当作吞吐加速比。
+公平比较的基线是原映射的空间利用率 $1/128\approx0.78\%$。前面的 0.75% 还包含填排损失。分区要求能独立寻址、同时供应不同权重列，还要把同一份激活广播到所有组。
+
+以每个活跃乘加单元每拍消费一个 BF16 权重为例。原映射一行需要 $128\times2=256$ B/拍。分区后第一轮各组读取不同列，合计每拍需要 $128\times128=16384$ 个不同的权重，即 **32 KiB/拍**，是原来的 128 倍。第二轮只开 112 组，仍需 28 KiB/拍。两轮各走 6144 拍，总量恰好是 $(32+28)\times6144$ KiB，即 360 MiB。
+
+这是计算端在满速推进时的供数需求。若没有本地预装、预取或复用，上游端口也得跟上这个速率。若权重已分散在各组的局部存储中，外部接口可以提前搬运，但各组的读端口仍要同时供数。空间利用率提高到 93.75% 并不能保证吞吐按比例增加。
 
 ### MoE 把一个行维拆成一组分布
 
-混合专家模型（MoE）按 token 选择专家，Mixtral [[15]](#ref-15) 是这种稀疏路由的例子。下面采用全书 [LLMSys-500B-A40 配置](../../../model-spec.md)，每个 token 从 256 个路由专家中选择 16 个不同专家，另有一个始终执行的共享专家。每个路由专家的上投影是 $[T_e,6144]\times[6144,2176]$，$T_e$ 是这一轮分给专家 $e$ 的行数。
+混合专家模型（MoE）按 token 选择专家，Mixtral [[21]](#ref-21) 是这种稀疏路由的例子。下面采用全书 [LLMSys-500B-A40 配置](../../../model-spec.md)，每个 token 从 256 个路由专家中选择 16 个不同专家，另有一个始终执行的共享专家。每个路由专家的上投影是 $[T_e,6144]\times[6144,2176]$，$T_e$ 是这一轮分给专家 $e$ 的行数。
 
 若有 $T$ 个 token，路由选择数为 $R$，专家总数为 $E$，则 $\sum_e T_e=TR$。每个专家独立按 $P$ 行分块，空专家不启动。把有效行数除以所有实际分配的行槽，得到
 
@@ -551,15 +634,15 @@ $$
 
 对一个 head，注意力输出为 $\operatorname{softmax}(QK^\mathsf T/\sqrt d)V$。第一段矩阵乘产生分数，第二段需要归一化后的权重。每行最大值和分母都依赖整行分数。若每个列块先各自做完 Softmax 就送往下一段乘法，不同块的分母并不一致。
 
-FlashAttention [[16]](#ref-16) 把分数分块消费，关键问题随之变成由谁保留一行的状态。看 [FlashAttention-2 图 3](https://arxiv.org/pdf/2307.08691#page=9) [[17]](#ref-17) 和 @fig-attention 左侧。第一代典型的 Split-K/V 划分让多个 Warp 共享查询行，各看一部分键和值。同一行的局部输出分散在不同 Warp，必须借助共享存储交换信息、同步并合并。
+FlashAttention [[22]](#ref-22) 把分数分块消费，关键问题随之变成由谁保留一行的状态。看 [FlashAttention-2 图 3](https://arxiv.org/pdf/2307.08691#page=9) [[23]](#ref-23) 和 @fig-attention 左侧。第一代典型的 Split-K/V 划分让四个 Warp 共享同一组查询行，各自只看一段序列中的键和值。同一行的局部输出分散在不同 Warp，必须借助共享存储交换信息、同步并合并。
 
-![以两个 Warp 示意两种前向划分。左侧两个局部结果属于同一组行，右侧各自拥有完整的行。依据 Dao 图 3 [[17]](#ref-17) 简化](images/attention.png){#fig-attention}
+![四个 Warp 如何分配查询行与键值行。左侧沿序列切分键和值，右侧切分查询行。依据 Dao，FlashAttention-2（2023）图 3 [[23]](#ref-23) 绘制](images/attention.png){#fig-attention}
 
 右侧改为沿 $Q$ 切行，同一块 $K,V$ 供多个 Warp 读取。每个 Warp 维护自己查询行的最大值、归一化分母与输出向量，沿键块逐步更新。这样省去了为合并同一行局部输出而进行的跨 Warp 写读和同步。装入共享的键和值仍需协作，行内也仍有归约。
 
 ::: {.callout-note collapse="true" title="展开在线 Softmax 的状态更新"}
 
-FlashAttention [[16]](#ref-16) 在片上维护每一行已经看过的最大值 $m$、归一化分母 $\ell$ 和未除分母的向量 $o$。对新分数块 $s_j$ 及其值向量 $v_j$，令初值为 $(-\infty,0,\mathbf0)$，跳过完全被掩蔽的块。遇到有效元素后更新
+FlashAttention [[22]](#ref-22) 在片上维护每一行已经看过的最大值 $m$、归一化分母 $\ell$ 和未除分母的向量 $o$。对新分数块 $s_j$ 及其值向量 $v_j$，令初值为 $(-\infty,0,\mathbf0)$，跳过完全被掩蔽的块。遇到有效元素后更新
 
 $$
 \begin{aligned}
@@ -575,7 +658,7 @@ $$
 
 ### 视频 DiT、多模态与多步推理
 
-扩散 Transformer（DiT）[[18]](#ref-18) 把潜空间切成 token，去噪过程反复执行 Transformer。按全书 [LLMSys-Video 教学配置](../../../model-spec.md)，5 秒、24 fps、$1280\times720$ 的视频共有 120 帧。VAE 在时间、高、宽上分别压缩 4、8、8 倍，再按 $1\times2\times2$ 分块，得到 $30\times45\times80=108000$ 个视频 token。加入 256 个条件 token 后，联合序列长 $S=108256$。
+扩散 Transformer（DiT）[[24]](#ref-24) 把潜空间切成 token，去噪过程反复执行 Transformer。按全书 [LLMSys-Video 教学配置](../../../model-spec.md)，5 秒、24 fps、$1280\times720$ 的视频共有 120 帧。VAE 在时间、高、宽上分别压缩 4、8、8 倍，再按 $1\times2\times2$ 分块，得到 $30\times45\times80=108000$ 个视频 token。加入 256 个条件 token 后，联合序列长 $S=108256$。
 
 单个 head 若显式保存 BF16 的全局分数矩阵，需要 $2S^2$ 字节，约 21.83 GiB。把视频时长减半，序列变为 54256，线性投影工作约减半，分数元素数降到约四分之一。分块注意力能省下分数矩阵的片外物化，稠密全局注意力仍需计算这些位置对。默认 40 层、30 步、单分支共有 1200 次层执行，步骤之间可以复用排程和固定条件投影，随去噪状态改变的激活必须更新。
 
@@ -595,11 +678,11 @@ $$
 
 ### 从片上驻留到跨设备交接
 
-把边界从 SRAM 移到两台设备之间，先确定哪份状态必须跟着工作走。DistServe [[19]](#ref-19) 的 [图 6](https://www.usenix.org/system/files/osdi24-zhong-yinmin.pdf#page=9) 中，控制器把请求送到 Prefill 实例，生成的 KV Cache 交给 Decode 实例继续使用。沿 @fig-pools 上路看，Prefill–Decode Disaggregation（PD 分离）按请求阶段划分工作，可以分别配置首 token 延迟（TTFT）和后续生成间隔（TPOT）所需的资源。只有交接代价没有抵消收益，才可能提高满足两项时延目标的请求吞吐（Goodput）。
+把边界从 SRAM 移到两台设备之间，先确定哪份状态必须跟着工作走。DistServe [[25]](#ref-25) 的 [图 6](https://www.usenix.org/system/files/osdi24-zhong-yinmin.pdf#page=9) 中，控制器把请求送到 Prefill 实例，生成的 KV Cache 交给 Decode 实例继续使用。沿 @fig-pools 上路看，Prefill–Decode Disaggregation（PD 分离）按请求阶段划分工作，可以分别配置首 token 延迟（TTFT）和后续生成间隔（TPOT）所需的资源。只有交接代价没有抵消收益，才可能提高满足两项时延目标的请求吞吐（Goodput）。
 
-![上路按阶段交接请求状态，下路在层内往返。依据 DistServe 图 6 [[19]](#ref-19) 与 MegaScale-Infer 图 3、4 [[20]](#ref-20) 简化](images/pools.png){#fig-pools}
+![上路按阶段交接请求状态，下路在层内往返。依据 DistServe（2024）图 6 [[25]](#ref-25) 与 MegaScale-Infer（2025）图 3、4 [[26]](#ref-26) 简化](images/pools.png){#fig-pools}
 
-下路的 Attention–FFN Disaggregation（AF 分离）在一层内部切开。Attention 池保留注意力状态，FFN 池保留专家权重。MegaScale-Infer [[20]](#ref-20) 在 [图 1](https://arxiv.org/pdf/2504.02263#page=2) 比较两类计算随批量变化的利用率，[图 3](https://arxiv.org/pdf/2504.02263#page=5) 展示分离的专家并行实例。区别在于，下一层 Attention 要等这一层 FFN 的结果回来。PD 的 KV 可以按层分段传输，逻辑上仍是阶段交接。AF 的往返却会在每个切开的层重复。两种划分也可以同时使用。
+下路的 Attention–FFN Disaggregation（AF 分离）在一层内部切开。Attention 池保留注意力状态，FFN 池保留专家权重。MegaScale-Infer [[26]](#ref-26) 在 [图 1](https://arxiv.org/pdf/2504.02263#page=2) 比较两类计算随批量变化的利用率，[图 3](https://arxiv.org/pdf/2504.02263#page=5) 展示分离的专家并行实例。区别在于，下一层 Attention 要等这一层 FFN 的结果回来。PD 的 KV 可以按层分段传输，逻辑上仍是阶段交接。AF 的往返却会在每个切开的层重复。两种划分也可以同时使用。
 
 以 LLMSys-500B-A40 为例，假设路由、专家计算、共享专家与合并都在远端 FFN 池。每个 token 只发一份 BF16 隐藏状态，返回一份同宽结果。宽度 $D=6144$，单向 $6144\times2=12$ KiB。忽略元数据、重传和协议开销，48 层的双向有效载荷为
 
@@ -613,7 +696,18 @@ $$
 
 若在发送前就完成路由，先数跨池的不同目标和返回的副本。多个专家在同一设备上可以共享一次发送，远端若先合并也能减少返回份数。Top-16 只说明选了几个专家，不能据此把 1.125 MiB 直接乘 16。假设每层单程固定延迟为 $\tau$，两向有效带宽相同且为 $B$，逐层串行、没有重叠时，单个 token 的通信时间模型为 $96\tau+Q_{\rm token}/B$，其中容量和带宽要换成相同字节单位。
 
-如何利用等待？[MegaScale-Infer 图 4](https://arxiv.org/pdf/2504.02263#page=6) 的 Ping-Pong 流水把批次拆开，让另一微批的计算与当前微批的分发、合并交错。SemiAnalysis 的 GPU 与 LPU 案例 [[21]](#ref-21) 也讨论了这条往返路径。若没有其他就绪微批，或网络长期饱和，排程无法让依赖凭空消失。这与 W0 等十拍时需要另一个就绪 Warp 是同一道调度问题。
+现在把 $b$ 个请求各自的一个 token 合在一起，每层每个方向只发一条消息，且有效带宽保持不变。启动次数仍是 96 次，载荷变为 $b$ 倍。于是
+
+$$
+\begin{aligned}
+T_{\rm batch}&=96\tau+bQ_{\rm token}/B,\\
+T_{\rm batch}/b&=96\tau/b+Q_{\rm token}/B.
+\end{aligned}
+$$
+
+例如 $\tau=1\,\mu\mathrm{s}$，$B=96$ GiB/s，传送 1.125 MiB 需要约 11.44 微秒。单个请求独占链路时用时 107.44 微秒。8 个请求合发时，每个 token 均摊的链路服务时间降到 23.44 微秒，但若每层都要等整批传完才继续，每个请求经历的通信时间却增至 187.55 微秒，还没算等待凑批的时间。评估吞吐可以看第二行，评估请求延迟要沿第一行追踪依赖。
+
+如何利用等待？[MegaScale-Infer 图 4](https://arxiv.org/pdf/2504.02263#page=6) 的 Ping-Pong 流水把批次拆开，让另一微批的计算与当前微批的分发、合并交错。SemiAnalysis 的 GPU 与 LPU 案例 [[27]](#ref-27) 也讨论了这条往返路径。若没有其他就绪微批，或网络长期饱和，排程无法让依赖凭空消失。这与 W0 等十拍时需要另一个就绪 Warp 是同一道调度问题。
 
 | 观察层次 | 数据流问题 | 例子 |
 |---|---|---|
@@ -622,21 +716,9 @@ $$
 | 执行架构 | 何时触发消费者？ | 静态排程、消息触发、就绪选择 |
 | 服务系统 | 谁持有状态，何时跨池交接？ | PD、AF、专家分离 |
 
-PD 和 AF 描述系统级数据流，无法由此推断池内芯片采用数据驱动执行。SemiAnalysis 对推理数据移动的讨论 [[22]](#ref-22) 还提醒我们区分一次请求与多轮会话中反复使用的状态。
+PD 和 AF 描述系统级数据流，无法由此推断池内芯片采用数据驱动执行。SemiAnalysis 对推理数据移动的讨论 [[28]](#ref-28) 还提醒我们区分一次请求与多轮会话中反复使用的状态。
 
 语音流、世界模型和 Agent 推理还有一个共同约束，下一段工作可能尚未产生。语音块要等输入到达，世界模型的下一状态依赖当前动作和预测结果，Agent 可能在等外部工具返回。此时可以跨独立请求、候选轨迹或环境并行，不能把有因果关系的未来步骤直接拼成一次大矩阵乘。
-
-| 负载 | 先量什么 | 优先检查的硬件与调度条件 |
-|---|---|---|
-| Dense 训练与长 Prefill | 有效行数、归约长度 | 矩阵吞吐、供数与流水重叠 |
-| Dense Decode | 每次读权重服务的行数 | 权重带宽、小矩阵映射与等待时间 |
-| MoE | 专家行数直方图、设备最大负载 | 灵活分块、动态调度、互联 |
-| FlashAttention | 每个查询块的驻留状态 | 矩阵和向量单元协作、归约位置 |
-| 视频 DiT | 时空 token 数、注意力范围 | 长序列分块、局部存储 |
-| 多步扩散 | 每步变化的数据与固定条件 | 重复排程、条件复用与步间依赖 |
-| 流式语音 | 块长、状态大小、到达间隔 | 低延迟启动、状态驻留 |
-| 世界模型 | 独立轨迹数、展开步数 | 轨迹内因果依赖、轨迹间并行 |
-| Agent 推理 | 就绪请求数、序列长度分布 | 动态组批与请求调度 |
 
 ## 总结与思考
 
@@ -644,33 +726,41 @@ PD 和 AF 描述系统级数据流，无法由此推断池内芯片采用数据�
 
 拿到一个新算子，可以先写出一次乘加的下标，圈出各个张量缺少的维度。沿那些维度走，就找到了复用机会。接着画出哪些下标落在空间、哪些留在时间，算尾块和填排。最后选定一条存储边界，逐项统计读写，再问数据晚到时能否找到别的就绪工作。到这一步，计算峰值、存储带宽和调度方式才有了共同的比较对象。
 
-最后把供数、归约和调度连起来想一遍。如果把 128 个分区全部打开，哪条链路必须同时送出更多权重？如果把一层 FFN 移到远端，哪一份结果必须回来之后下一层才能开始？先画出这条依赖，再找等待期间真正独立的工作，才能判断新增的并行资源有没有用。
+最后把供数、归约和调度连起来想一遍。如果每拍只能读出 16 KiB 权重，又没有提前装载，第一轮的 128 个分区最多能同时喂满几个？如果把一层 FFN 移到远端，哪一份结果必须回来之后下一层才能开始？先画出这条依赖，再找等待期间真正独立的工作，才能判断新增的并行资源有没有用。
 
 ::: {.callout-note collapse="true" title="配图来源与许可"}
 
-NVIDIA [CUTLASS 4.2.1 原图](https://docs.nvidia.com/cutlass/4.2.1/_images/gemm-hierarchy-with-epilogue.png) 保留完整分块和写回路径，见 [BSD-3-Clause 声明](images/CUTLASS-LICENSE.txt)。其余机制图为教学示意，图注列出相应原始资料。GPU 线程层次参见 [NVIDIA 图 3](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#thread-blocks-and-grids)，Groq 的切片和数据传播见 [Abts 等图 1、2](https://doi.org/10.1109/ISCA45697.2020.00023)，Cerebras 的控制与载荷路径另见 Lie [[14]](#ref-14) 的图 6。
+NVIDIA [CUTLASS 4.2.1 原图](https://docs.nvidia.com/cutlass/4.2.1/_images/gemm-hierarchy-with-epilogue.png) 保留完整分块和写回路径，见 [BSD-3-Clause 声明](images/CUTLASS-LICENSE.txt)。其余机制图为教学示意，图注列出相应原始资料。GPU 线程层次参见 [NVIDIA 图 3](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html#thread-blocks-and-grids)，Groq 的切片和数据传播见 [Abts 等图 1、2](https://doi.org/10.1109/ISCA45697.2020.00023)，Cerebras 的控制与载荷路径另见 Lie [[20]](#ref-20) 的图 6。
+
+经典 SIMD 和 SIMT 图依据 ZOMI 团队 AISystem [[2]](#ref-2) 的 [02SIMT_SIMD02.png](https://github.com/Infrasys-AI/AISystem/blob/0eb42d19cf69f6870588d561e33b1588a632517d/02Hardware/07Thought/images/02SIMT_SIMD02.png) 与 [02SIMT_SIMD06.png](https://github.com/Infrasys-AI/AISystem/blob/0eb42d19cf69f6870588d561e33b1588a632517d/02Hardware/07Thought/images/02SIMT_SIMD06.png) 重绘，重新排印文字和连线，保留原图的组织结构。原图版权归原作者，参见 [Apache License 2.0](images/AISystem-LICENSE.txt)。
 :::
 
 ## 参考与引用
 1. []{#ref-1}**编程指南** NVIDIA，[CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/archive/12.6.0/cuda-c-programming-guide/index.html)，12.6.0
-2. []{#ref-2}**技术文档** Intel，[Intel® AVX-512 Instructions](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-avx-512-instructions.html)
-3. []{#ref-3}**技术文档** Arm，[SVE and Neon coding compared](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/102131_0100_01_SVE_and_Neon_coding_compared.pdf?revision=feaaf72e-a941-461c-bd92-0d960d0f8615)，Issue 0101，2020
-4. []{#ref-4}**指令集规范** RISC-V International，[“V” Standard Extension for Vector Operations, Version 1.0](https://docs.riscv.org/reference/isa/unpriv/v-st-ext.html)
-5. []{#ref-5}**编程指南** NVIDIA，[1.2. Programming Model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)，CUDA Programming Guide
-6. []{#ref-6}**编程指南** NVIDIA，[5.4. C/C++ Language Extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)，CUDA Programming Guide
-7. []{#ref-7}**工程文档** NVIDIA，[Efficient GEMM in CUDA](https://docs.nvidia.com/cutlass/4.2.1/media/docs/cpp/efficient_gemm.html)，CUTLASS 4.2.1
-8. []{#ref-8}**论文** Jouppi 等，[In-Datacenter Performance Analysis of a Tensor Processing Unit](https://arxiv.org/abs/1704.04760)，ISCA 2017，arXiv:1704.04760
-9. []{#ref-9}**会议演讲** Norrie 等，[Google’s Training Chips Revealed: TPUv2 and TPUv3](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Training_Google_Norrie_Patil.v01.pdf)，Hot Chips 32，2020
-10. []{#ref-10}**架构文档** Google Cloud，[TPU architecture](https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm)
-11. []{#ref-11}**论文** Chen 等，[Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks](https://www.cs.cmu.edu/~15740-f20/papers/isca16-chen-eyeriss.pdf)，ISCA 2016
-12. []{#ref-12}**论文** Abts 等，[Think Fast: A Tensor Streaming Processor (TSP) for Accelerating Deep Learning Workloads](https://doi.org/10.1109/ISCA45697.2020.00023)，ISCA 2020
-13. []{#ref-13}**会议演讲** Lie，[Cerebras Architecture Deep Dive: First Look Inside the HW/SW Co-Design for Deep Learning](https://hc34.hotchips.org/assets/program/conference/day2/Machine%20Learning/HC2022_Cerebras_Final_v02.pdf)，Hot Chips 34，2022
-14. []{#ref-14}**论文** Lie，[Cerebras Architecture Deep Dive: First Look Inside the Hardware/Software Co-Design for Deep Learning](https://8968533.fs1.hubspotusercontent-na2.net/hubfs/8968533/IEEE%20Micro%202023-03%20Hot%20Chips%2034%20Cerebras%20Architecture%20Deep%20Dive.pdf)，IEEE Micro 43(3)，2023
-15. []{#ref-15}**论文** Jiang 等，[Mixtral of Experts](https://arxiv.org/abs/2401.04088)，arXiv:2401.04088，2024
-16. []{#ref-16}**论文** Dao 等，[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135)，NeurIPS 2022，arXiv:2205.14135
-17. []{#ref-17}**论文** Dao，[FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning](https://arxiv.org/abs/2307.08691)，ICLR 2024，arXiv:2307.08691
-18. []{#ref-18}**论文** Peebles、Xie，[Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748)，ICCV 2023，arXiv:2212.09748
-19. []{#ref-19}**论文** Zhong 等，[DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](https://www.usenix.org/system/files/osdi24-zhong-yinmin.pdf)，OSDI 2024
-20. []{#ref-20}**论文** Zhu 等，[MegaScale-Infer: Serving Mixture-of-Experts at Scale with Disaggregated Expert Parallelism](https://arxiv.org/pdf/2504.02263)，arXiv:2504.02263，2025
-21. []{#ref-21}**行业分析** Patel 等，[GTC 2026 – The Inference Kingdom Expands](https://newsletter.semianalysis.com/p/nvidia-the-inference-kingdom-expands)，SemiAnalysis，2026
-22. []{#ref-22}**行业分析** Bennett 等，[Computation and Data Movement for Inference](https://newsletter.semianalysis.com/p/computation-and-data-movement-for)，SemiAnalysis，2026
+2. []{#ref-2}**课程** ZOMI 团队，[SIMD & SIMT 与芯片架构](https://github.com/Infrasys-AI/AISystem/blob/0eb42d19cf69f6870588d561e33b1588a632517d/02Hardware/07Thought/02SIMTSIMD.md)，AISystem，版本 0eb42d1
+3. []{#ref-3}**技术文档** Intel，[Intel® AVX-512 Instructions](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-avx-512-instructions.html)
+4. []{#ref-4}**技术文档** Arm，[SVE and Neon coding compared](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/102131_0100_01_SVE_and_Neon_coding_compared.pdf?revision=feaaf72e-a941-461c-bd92-0d960d0f8615)，Issue 0101，2020
+5. []{#ref-5}**指令集规范** RISC-V International，[“V” Standard Extension for Vector Operations, Version 1.0](https://docs.riscv.org/reference/isa/unpriv/v-st-ext.html)
+6. []{#ref-6}**论文** Perotti 等，[Ara2: Exploring Single- and Multi-Core Vector Processing with an Efficient RVV 1.0 Compliant Open-Source Processor](https://arxiv.org/abs/2311.07493v2)，arXiv:2311.07493v2，2024
+7. []{#ref-7}**编程指南** NVIDIA，[1.2. Programming Model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)，CUDA Programming Guide
+8. []{#ref-8}**论文** Fung、Aamodt，[Thread Block Compaction for Efficient SIMT Control Flow](https://people.ece.ubc.ca/~aamodt/papers/wwlfung.hpca2011.pdf)，HPCA 2011
+9. []{#ref-9}**白皮书** NVIDIA，[NVIDIA Tesla V100 GPU Architecture](https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf)，WP-08608-001_v1.1，2017
+10. []{#ref-10}**编程指南** NVIDIA，[5.4. C/C++ Language Extensions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)，CUDA Programming Guide
+11. []{#ref-11}**工程文档** NVIDIA，[Efficient GEMM in CUDA](https://docs.nvidia.com/cutlass/4.2.1/media/docs/cpp/efficient_gemm.html)，CUTLASS 4.2.1
+12. []{#ref-12}**课程讲义** Shaaban，[Systolic Architectures](https://web.cecs.pdx.edu/~mperkows/temp/May22/0020.Matrix-multiplication-systolic.pdf)，EECC756，2003
+13. []{#ref-13}**论文** Jouppi 等，[In-Datacenter Performance Analysis of a Tensor Processing Unit](https://arxiv.org/abs/1704.04760)，ISCA 2017，arXiv:1704.04760
+14. []{#ref-14}**会议演讲** Norrie 等，[Google’s Training Chips Revealed: TPUv2 and TPUv3](https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Training_Google_Norrie_Patil.v01.pdf)，Hot Chips 32，2020
+15. []{#ref-15}**架构文档** Google Cloud，[TPU architecture](https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm)
+16. []{#ref-16}**论文** Chen 等，[Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks](https://www.cs.cmu.edu/~15740-f20/papers/isca16-chen-eyeriss.pdf)，ISCA 2016
+17. []{#ref-17}**论文** Abts 等，[Think Fast: A Tensor Streaming Processor (TSP) for Accelerating Deep Learning Workloads](https://doi.org/10.1109/ISCA45697.2020.00023)，ISCA 2020
+18. []{#ref-18}**技术演讲** Abts，[The Groq Software-defined Scale-out Tensor Streaming Multiprocessor](https://hc34.hotchips.org/assets/program/conference/day2/Machine%20Learning/HotChips34%20-%20Groq%20-%20Abts%20-%20final.pdf)，Hot Chips 34，2022
+19. []{#ref-19}**会议演讲** Lie，[Cerebras Architecture Deep Dive: First Look Inside the HW/SW Co-Design for Deep Learning](https://hc34.hotchips.org/assets/program/conference/day2/Machine%20Learning/HC2022_Cerebras_Final_v02.pdf)，Hot Chips 34，2022
+20. []{#ref-20}**论文** Lie，[Cerebras Architecture Deep Dive: First Look Inside the Hardware/Software Co-Design for Deep Learning](https://8968533.fs1.hubspotusercontent-na2.net/hubfs/8968533/IEEE%20Micro%202023-03%20Hot%20Chips%2034%20Cerebras%20Architecture%20Deep%20Dive.pdf)，IEEE Micro 43(3)，2023
+21. []{#ref-21}**论文** Jiang 等，[Mixtral of Experts](https://arxiv.org/abs/2401.04088)，arXiv:2401.04088，2024
+22. []{#ref-22}**论文** Dao 等，[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135)，NeurIPS 2022，arXiv:2205.14135
+23. []{#ref-23}**论文** Dao，[FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning](https://arxiv.org/abs/2307.08691)，ICLR 2024，arXiv:2307.08691
+24. []{#ref-24}**论文** Peebles、Xie，[Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748)，ICCV 2023，arXiv:2212.09748
+25. []{#ref-25}**论文** Zhong 等，[DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](https://www.usenix.org/system/files/osdi24-zhong-yinmin.pdf)，OSDI 2024
+26. []{#ref-26}**论文** Zhu 等，[MegaScale-Infer: Serving Mixture-of-Experts at Scale with Disaggregated Expert Parallelism](https://arxiv.org/pdf/2504.02263)，arXiv:2504.02263，2025
+27. []{#ref-27}**行业分析** Patel 等，[GTC 2026 – The Inference Kingdom Expands](https://newsletter.semianalysis.com/p/nvidia-the-inference-kingdom-expands)，SemiAnalysis，2026
+28. []{#ref-28}**行业分析** Bennett 等，[Computation and Data Movement for Inference](https://newsletter.semianalysis.com/p/computation-and-data-movement-for)，SemiAnalysis，2026

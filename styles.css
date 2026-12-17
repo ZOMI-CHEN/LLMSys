@@ -408,7 +408,7 @@ summary:focus-visible {
 }
 
 @media (max-width: 767px) {
-  #quarto-document-content:has(.title .llmsys-section-done) :is(.math.display, .table) {
+  #quarto-document-content:has(.title .llmsys-section-done, #fig-front) :is(.math.display, .table) {
     display: block;
     max-width: 100%;
     overflow-x: auto;

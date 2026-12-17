@@ -2,13 +2,13 @@
   <img src="assets/logo-wordmark.png" alt="LLMSys 标志" width="380">
 </p>
 
-<p align="center">
-  <a href="assets/llmsys-stack.png"><img src="assets/llmsys-stack.png" alt="LLMSys 大模型系统全栈架构图，涵盖模型架构、后训练、Agent 应用与数据评估，以及训练推理、编译通信和硬件，含 Muse、Manus、Agent Harness、MLIR、Mooncake、KTransformers、后摩 M30、RDMA、IB、Ethernet、800G 光模块和 Palomar 光交换机内部图" width="100%"></a>
-</p>
-
 文字内容和课件正在逐节更新，欢迎参与维护、提出勘误和补充工程案例。
 
 [在线阅读](https://zomi-chen.github.io/LLMSys/) · [B 站 ZOMI 酱](https://space.bilibili.com/517221395) · [YouTube ZOMI 酱](https://www.youtube.com/@ZOMI666) · [构建与发布](https://zomi-chen.github.io/LLMSys/config.html)
+
+<p align="center">
+  <a href="assets/llmsys-stack.png"><img src="assets/llmsys-stack.png" alt="LLMSys 大模型系统全栈架构图，涵盖模型架构、后训练、Agent 应用与数据评估，以及训练推理、编译通信和硬件，含 Muse、Manus、Agent Harness、MLIR、Mooncake、KTransformers、后摩 M30、RDMA、IB、Ethernet、800G 光模块和 Palomar 光交换机内部图" width="100%"></a>
+</p>
 
 ## 课程背景
 

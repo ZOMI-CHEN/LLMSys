@@ -79,9 +79,20 @@ print("PASS: V1.2 configurations, article C/Python, online softmax")
 import sys
 sys.dont_write_bytecode = True
 from route import evaluate
-assert (n // 128) / (128 * 2) == .9375
+# Two waves of independent 1 x 128 groups, one BF16 weight per active MAC.
+groups = [128, n // 128 - 128]
+rates = [g * 128 * 2 for g in groups]
+assert sum(groups) / (128 * len(groups)) == .9375
+assert rates == [32 * 1024, 28 * 1024]
+assert sum(rates) * dense["hidden_size"] == 360 * 2**20
 assert abs(2 * math.erf(math.sqrt(2)) - 1.909) < .001
-assert 2 * moe['layers'] * moe['hidden_size'] * 2 == 1.125 * 2**20
+messages = 2 * moe['layers']
+payload = messages * moe['hidden_size'] * 2
+assert payload == 1.125 * 2**20
+def batch_us(b):
+    return messages * 1.0 + b * payload * 1e6 / (96 * 2**30)
+assert [round(x, 2) for x in (batch_us(1), batch_us(8), batch_us(8)/8)] == [
+    107.44, 187.55, 23.44]
 assert (108000**2,30*3600**2,3600*30**2)==(11664000000,388800000,3240000)
 sweep = subprocess.check_output(["node", "-e", """
 const {route,placement}=require('./model')
