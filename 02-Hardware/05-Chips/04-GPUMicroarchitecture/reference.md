@@ -10,6 +10,8 @@
 
 ### SM、Warp、Scheduler 与 Thread Block
 
+- **配图参考** ZOMI，[SIMD & SIMT 与芯片架构](https://github.com/Infrasys-AI/AISystem/blob/0eb42d19cf69f6870588d561e33b1588a632517d/02Hardware/07Thought/02SIMTSIMD.md)，[课程许可](images/AISystem-LICENSE.txt)。[线程索引图](images/02SIMT_SIMD09.png)用于对照块内编号与全局下标，[SIMT 前端图](images/02SIMT_SIMD06.png)用于追踪记分牌、操作数收集和指令发射。图中的 SIMT Stack 反映经典实现，讲解时区分支持独立线程调度的代际。
+
 - **工程教程** [NVIDIA GPU Performance Background](<https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/>) — 以线程块、waves 和访存带宽解释吞吐，对照 compute、memory 与 launch 约束。
 - **课程讲义** [ANU Parallel Systems: GPU Memory Model and Management](<https://comp.anu.edu.au/courses/comp4300/assets/lectures/Lecture_GPUs_partIII.pdf>) — 查寄存器、shared memory 和全局内存的数据通路与访问代价。
 - **课程目录** [Stanford CS149: Parallel Computing Lectures](<https://gfxcourses.stanford.edu/cs149/fall25/lecture/>) — 定位 GPU architecture and CUDA programming、访存与NPU讲次，配合 slide 图示。
