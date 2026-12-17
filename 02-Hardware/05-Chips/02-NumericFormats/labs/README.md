@@ -16,20 +16,28 @@ python3 scripts/book.py render 02-Hardware/05-Chips/02-NumericFormats/section.qm
 python3 -m http.server 8080 --bind 127.0.0.1 --directory _book
 ```
 
-访问 [本节](http://127.0.0.1:8080/02-Hardware/05-Chips/02-NumericFormats/section.html)。在同一路径下用 labs/lab.html?1 至 labs/lab.html?11 可单独打开实验。默认参数见 view.js 的 control 调用，重置会回到初值。随机样本每次以 52 为种子重新生成，使用 numeric.js 中的 32 位线性同余生成器。参考值使用 JavaScript Number，等价于 IEEE binary64。FP32 累加为每次写回舍入，低精度只模拟数值，不改变宿主数组的物理大小。
+访问 [本节](http://127.0.0.1:8080/02-Hardware/05-Chips/02-NumericFormats/section.html)。同目录的 labs/lab.html?A 到 ?E 对应五组实验，?rank 与 ?router 为可展开的旁路和路由算例。页签共享已选参数，恢复默认会清除这一组的所有修改。
 
-| 编号 | 默认配置与复核值 |
+| 入口 | 数据和默认复核值 |
 |---|---|
-| 1 | 保留全一指数，1.19 → 1.25 |
-| 2 | 每步减 0.00001，FP16、BF16 终值均为 1 |
-| 3 | FFN Down，第 8 列放大 32 倍，P99 约 39.28 |
-| 4 | BF16 顺序累加，K=1024，相对 Frobenius 误差约 0.031434 |
-| 5 | 历史窗口 4，第 20 步越界 1/256 |
-| 6 | 32 个尺度，4.25 bit/元素，NMSE 约 0.04097 |
-| 7 | 16 元素块，两级尺度，NMSE 约 0.009141 |
-| 8 | 秩 4，谱衰减 1，相对误差约 0.048128 |
-| 9 | BF16，Top-4，17/256 个集合改变 |
-| 10 | 增益 0.9，整数 4 位，32 步，末步动态 RMSE 约 0.01087 |
-| 11 | 单行 Dense Decode，NVFP4 前向 28.558304 μs |
+| A | E4M3FN，1.19 → 1.25。每步减 0.00001，FP16 最近偶数、随机、FP32 一万步后分别为 1、0.8994140625、0.8998641968 |
+| B | 实测 Q 的峰值 1.698922，教学模式 FFN Down 第 8 列放大 32 倍，动态缩放在第 20 步有 1/256 越界 |
+| C | 6 × 1024 × 6，BF16 顺序累加，输入项 0.002893，累加项 0.030761，总误差 0.031434 |
+| D | 8 × 128，MXFP4 32 个块，4.25 bit/元素，NMSE 0.04097。NVFP4 计 4 B 全局尺度，NMSE 0.009141 |
+| E | Dense 单行 NVFP4 前向 28.558304 μs，额外开销 67.831968 μs 持平。Dense 32K 单行 BF16 缓存 2.19189453125 GiB |
+| rank / router | 秩 4、谱衰减 1，相对误差 0.048128。BF16 Top-4 有 17/256 个集合改变 |
 
-实验 11 的 GB 为十进制，MiB 和 GiB 为二进制。4 TB/s HBM 和峰值均假定可达。投影时间与主干状态分别计算，未纳入 N-gram 表。DiT 只算一次视频上投影。工作权重替换和训练低位格式只作容量假设。FP8 忽略张量尺度，NVFP4 在性能模型忽略固定的 4 B，实验 6 则把它摊入元素。W4A16 每 128 元素有 2 B 尺度，按融合解包、无中间写回估计。
+### 实测张量复现
+
+网页直接加载 tensors.js。重新采集使用 Python 3.12 和 NumPy 2.3.5，在 labs/ 下执行。仅需下载一次 [makemore 姓名语料](https://github.com/karpathy/makemore/blob/master/names.txt)，脚本先校验 SHA-256。使用与 [microgpt](https://karpathy.github.io/2026/02/12/microgpt/) 同类的单层字符 Transformer，本地重新训练，无预训练权重依赖。
+
+```sh
+curl -fL https://raw.githubusercontent.com/karpathy/makemore/master/names.txt -o /tmp/llmsys-names.txt
+python3 capture.py /tmp/llmsys-names.txt
+```
+
+使用 NumPy default_rng(52)、FP64、4 头、16 通道、长度上限 16 和 64 维 ReLU 中间层。逐姓名训练 1000 步，Adam 学习率从 0.01 线性衰减。输入 olivia，记录查询权重、投影、第一头概率、ReLU 激活、残差输出梯度和查询权重梯度。交叉熵约 2.32875，八组参数各取最大绝对梯度的位置做中心差分。不同 BLAS 和版本可能影响末位。合成模式独立使用 JavaScript 种子 52，参考值为 binary64，量化不改变实际数组字节数。
+
+### 系统估算
+
+GB 为十进制，MiB 和 GiB 为二进制。4 TB/s 与各格式峰值为教学假设。没有峰值参数的格式只计容量。训练按需转换不计临时内存，其他策略计算常驻副本。N-gram 仅计 BF16 查表本体。DiT 只计单次视频投影，MoE 时间为单个活跃专家。状态与计时分别建模，均不含额外布局填充。NVFP4 系统估计略去固定的 4 B，W4A16 每 128 个元素有 2 B 尺度，融合解包且不写回展开权重。

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="assets/llmsys-stack.png"><img src="assets/llmsys-stack.png" alt="LLMSys 大模型系统全栈架构图，从模型与应用、训练推理、编译通信到集群、芯片、互联和存储，含 RDMA 网卡、光模块与光交换机产品图" width="100%"></a>
+  <a href="assets/llmsys-stack.png"><img src="assets/llmsys-stack.png" alt="LLMSys 大模型系统全栈架构图，涵盖模型架构、后训练、Agent 应用与数据评估，以及训练推理、编译通信和硬件，含 WorkBuddy、OpenClaw、Codex、Claude Code、后摩 M30 和 Palomar 光交换机内部图" width="100%"></a>
 </p>
 
 文字内容和课件正在逐节更新，欢迎参与维护、提出勘误和补充工程案例。
@@ -106,7 +106,7 @@
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 5.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/01-ChipWorkloads/section.html) | ✅ |
-|  | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ⭕ |
+|  | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ✅ |
 |  | 5.3 并行计算与数据流 | 将并行运算映射到计算阵列，通过分块提高数据复用 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/03-ParallelDataflow/section.html) | ⭕ |
 |  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroarchitecture/section.html) | ⭕ |
 |  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroarchitecture/section.html) | ⭕ |

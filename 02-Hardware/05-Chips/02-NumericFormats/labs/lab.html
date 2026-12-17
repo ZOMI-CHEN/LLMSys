@@ -2,11 +2,14 @@
 <title>计算精度实验</title>
 <link rel="stylesheet" href="../../../../assets/simulation.css">
 <style>
-body{margin:0;font:15px system-ui}main{padding:16px}main #controls{margin:12px 0;gap:8px 16px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
-section{min-width:0;margin:14px 0}canvas{display:block;width:100%}
+body{margin:0;font:15px system-ui}main{padding:12px}main #controls{margin:12px 0;gap:8px 16px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+section{min-width:0;margin:8px 0}canvas{display:block;width:100%}
 output{display:block;background:#eff8f5;padding:10px;color:#125954;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 20px}
 small{display:block;color:#46616e}strong{font-size:14px}b{font-weight:550}
-</style><main><div class="experiment-heading"><h3></h3><button id="reset">重置</button></div><div id="controls"></div>
+main .experiment-heading,nav{display:flex;gap:6px;flex-wrap:wrap}main nav button{border:0;border-radius:7px;background:#eef4f6;color:#214c58;flex:auto}main nav button[aria-pressed=true]{background:#176e66;color:white}
+label[hidden]{display:none!important}summary{cursor:pointer;font-size:14px;margin-bottom:6px}
+main #inputs{margin:6px 0;padding:10px}main #controls{margin:6px 0;gap:6px 14px;padding:9px}main label select{min-width:0}small{margin-top:6px}
+</style><main><div class="experiment-heading"><nav></nav><button id="reset">恢复默认</button></div><div id="controls"></div><details><summary>高级参数</summary><div id="inputs"></div></details>
 <output></output><div class="grid"></div><small></small></main>
-<script src="numeric.js"></script><script src="view.js"></script></html>
+<script src="numeric.js"></script><script src="tensors.js"></script><script src="view.js"></script></html>
