@@ -11,7 +11,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}td,th{
 <div id="controls"><label>表格比较口径<select><option value="cost">等总成本上限</option><option value="steps">等学生更新次数</option></select></label>
 <label>预算<span class="reading" id="value"></span><input id="budget" type="range" min="30" max="1500" step="10" value="1000"></label>
 </div>
-<h4>自然运行 · 每组自行发起调用</h4>
+<p id="spread"></p><h4>自然运行 · 每组自行发起调用</h4>
 <table><thead><tr><th>训练组</th><th>任务成功</th><th>首次成功</th><th>条件恢复</th><th>调用/请求</th><th>调用/成功</th><th>成本/成功</th><th>答复正确</th></tr></thead><tbody id="natural"></tbody></table>
 <small>每个请求固定 1 单位，每次调用另计 2 单位。计入失败请求。答复正确率以工具成功为条件。</small>
 <h4>配对恢复 · 共享失败前缀与工具快照</h4>

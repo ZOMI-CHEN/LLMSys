@@ -21,11 +21,11 @@ a{color:#146a69}small{display:block}
 <div id="summary"></div>
 <div id="controls"><label>对照条件<select id="condition"></select></label>
 <label>请求明细<select id="request"></select></label></div>
-<section id="detail" aria-live="polite"></section>
+<div id="steps"></div><section id="detail" aria-live="polite"></section>
 <a id="download" download="release-audit.json">下载全部 80 条调用与决策记录（JSON）</a>
 </main>
 <script type="module">
-import {experiment} from './release.mjs'
+import {experiment,boundaries} from './release.mjs'
 const audit=experiment(), results=audit.results
 const $=id=>document.getElementById(id)
 const select=$('condition'), request=$('request')
@@ -39,6 +39,15 @@ function draw(){
  $('summary').innerHTML='<table>'+tr('条件',r=>r.name,'th')+
    Object.keys(current.slices).map(key=>tr(key,r=>r.slices[key].pass+'/'+r.slices[key].n)).join('')+
    tr('合计',r=>r.pass+'/20')+tr('旧版新增失败',r=>r.slices.旧版.lost)+'</table>'
+ const history=current.training?boundaries(current.training):[]
+ const summary=results.slice(1).map(r=>r.name+' '+r.pass*5+'% / '+r.slices.旧版.pass*25+'%').join('　')
+ $('steps').innerHTML='<p>总体 / 旧版　'+summary+'</p>'+(history.length?
+ '<b>六步更新 · 绿色通过，橙色失败</b><small>横轴是特征 x，分界点左侧输出秒，右侧含边界输出毫秒。两个圆点分别对应旧版 −0.5 与新版 +0.5。</small>'+
+ history.map(({boundary,old,recent,conflict},step)=>
+ '<div style="display:flex;align-items:center;gap:10px;font-size:13px;margin:8px 0">'+step+' 步<div style="height:18px;background:#edf2f5;position:relative;flex:1">'+
+ [old,recent].map((ok,j)=>'<i style="position:absolute;top:3px;left:'+((j?1.75:.75)*40)+'%;transform:translateX(-50%);border-radius:50%;width:12px;height:12px;background:'+(ok?'#0a806a':'#bf5427')+'"></i>').join('')+
+ '<i style="position:absolute;height:100%;left:'+((boundary+1.25)*40)+'%;border-left:2px solid #203857"></i></div>'+boundary.toFixed(2)+'</div>').join('')+
+ '<small>两类样本对共享偏置和权重的梯度内积从 '+history[0].conflict.toFixed(3)+' 变为 '+history.at(-1).conflict.toFixed(3)+'。负值表示沿新版的下降方向走一小步会抬高旧版损失。</small>':'')
  const fields=[
    ['请求区间（秒）','['+row.a+', '+row.b+')'],
    ['原始 → 可见版本',(row.version??'无')+' → '+(row.visible??'无')],

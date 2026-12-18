@@ -13,7 +13,7 @@
 <div class="experiment-heading"><h3 id="lab-title">微调显存</h3><button id="reset" type="reset" form="controls">重置</button></div>
 <form id="controls"></form>
 <div id="output"></div>
-<small>以十进制 GB 计。优化器列含 FP32 master weight 与两个 FP32 矩。只计 Backbone 和近似的保存边界，不含内部激活、重算临时空间及 HBM 拓扑。</small>
+<small>以十进制 GB 计。优化器含 FP32 master weight 与两个 FP32 矩。只计 Backbone 和近似的保存边界，工作区是独立假设，不含其他内部激活和分片开销。</small>
 </main>
 </body>
 </html>
