@@ -167,15 +167,21 @@ $$
 
 ![训练中一次前向和反向如何产生任务梯度，以及分配统计如何更新下一 Batch 的 expert bias。](images/moe-bias-feedback.png){#fig-moe-bias width="100%"}
 
+再看一个容量恰好用满的例子。@fig-router-capacity 左图中，8 个 Token 各选两个专家，16 次分配平均到 4 个专家，每个专家有 4 个槽位。按 Token 顺序接收，E1 的第 5、6 次分配已经超额，E4 却空着两个槽位。按列看是专家接收的输入，按行看则是一个 Token 需要合并的分支。
+
+![同一批输入的 Top-2 分配。橙色标出按顺序接收时超过容量的分支。](images/router-capacity.svg){#fig-router-capacity .lightbox}
+
+按截断前的负载 $(6,4,4,2)$，偏置调整量为 $(-u,0,0,+u)$。重放同一批输入，假设只有 T5、T6 的 E1 与 E4 分数差小于 $2u$，其余入选边界足够宽。右图中两条分支改投 E4，四列正好各有四个位置。合并时仍按原分数计算权重。真实训练的下一批输入会变化，负载不一定一次就能调平。
+
 ## MoE 稀疏激活的业务负载
 
 假设单条请求要以 **50 tokens/s** 持续生成，平均每个输出 token 只有 20 ms。先算一层 MoE 执行和读权重各需要多少，再乘上 48 层。这样可以在选 HBM、DRAM 或其他介质之前，先算出专家部分的算力、带宽和容量门槛。
 
 ### 一层 MoE 权重和计算量
 
-LLMSys-500B-A40B [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 shared expert。沿 @fig-moe-llmsys 自下往上看，Router 用 sigmoid score 加 correction bias 选出 16 个专家。实线把 hidden state 送到选中节点，黄色虚线则把原始 score 归一化、乘 2.5 后得到的权重送到各个乘法节点。右侧 shared expert 直接接收输入，输出绕过乘法节点，和 routed 分支相加。图中只展开 16 路中的两条。
+LLMSys-500B-A40 [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 shared expert。沿 @fig-moe-llmsys 自下往上看，Router 用 sigmoid score 加 correction bias 选出 16 个专家。实线把 hidden state 送到选中节点，黄色虚线则把原始 score 归一化、乘 2.5 后得到的权重送到各个乘法节点。右侧 shared expert 直接接收输入，输出绕过乘法节点，和 routed 分支相加。图中只展开 16 路中的两条。
 
-![LLMSys-500B-A40B 的单层 MoE。黑色实线传张量，黄色虚线传混合权重。](images/moe-llmsys-layer.png){#fig-moe-llmsys width="100%"}
+![LLMSys-500B-A40 的单层 MoE。黑色实线传张量，黄色虚线传混合权重。](images/moe-llmsys-layer.png){#fig-moe-llmsys width="100%"}
 
 每个 SwiGLU 专家有两个 $6144\times2176$ 输入投影和一个 $2176\times6144$ 输出投影，共 $X=3\cdot6144\cdot2176=40{,}108{,}032$ 个矩阵权重。这个数同时决定权重容量和矩阵乘 FLOPs。
 

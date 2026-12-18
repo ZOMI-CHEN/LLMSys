@@ -17,7 +17,7 @@
 希望和关注大模型工程的爱好者一起梳理大模型软硬件栈！！❤❤❤
 
 <!-- course-directory:start -->
-## 🎬 内容大纲
+## 🎬 课程内容大纲
 
 | 序列 | 教程内容 | 简介 | 地址 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 
 ✅ 正文已完成　⭕ 参考资料或课程可阅读
 
-## 🎬 课程细节
+## 课程细节
 
 <a id="课程细节-0"></a>
 
@@ -109,8 +109,8 @@
 |  | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ✅ |
 |  | 5.3 并行计算与数据流 | 将并行运算映射到计算阵列，通过分块提高数据复用 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/03-ParallelDataflow/section.html) | ✅ |
 |  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroarchitecture/section.html) | ✅ |
-|  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroarchitecture/section.html) | ⭕ |
-|  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArchitecture/section.html) | ⭕ |
+|  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroarchitecture/section.html) | ✅ |
+|  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArchitecture/section.html) | ✅ |
 |  | 5.7 存算一体计算原理 | 把计算移向存储，衡量节省的搬运量与付出的硬件成本 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ⭕ |
 |  | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ⭕ |
 |  | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ⭕ |

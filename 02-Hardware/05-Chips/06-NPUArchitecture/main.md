@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 5.6 NPU 架构
+# 5.6 NPU 架构 (DONE)
 
 矩阵阵列刚算完一块 $64\times128$ 的数据，下一条矩阵指令能立即使用它吗？
 

@@ -65,6 +65,41 @@ BPE [[4]](#ref-4) 最初来自文本压缩。子词训练从小单元出发，�
 
 Byte-level BPE（BBPE）将基础符号设为字节。以 tiktoken 0.8.0 的实现 [[3]](#ref-3) 为例，正则先对 Unicode 字符串预切分，再将每个片段视为字节数组。片段若已对应单个可合并 token，则直接查 rank。否则在片段内逐步应用字节对合并。因此空白、标点、数字分组与 Unicode 类别的预切分规则会影响序列长度，即使两个实现都称为 BBPE。
 
+### 固定原文的 Tokenization 对照
+
+选择长文问答与日志排障时，应先固定原始 UTF-8 文本、需要回查的证据片段和模板开销，再记录 $U,S,\Delta$。$U$ 是原文字节数，$S$ 是 token 数，$\Delta$ 是两个证据的 token 位置差。比较质量可以固定同一题和原文，比较计算可增加固定 $S$ 的控制组。跨 tokenizer 的困惑度受 token 粒度影响，常用可比口径为总负对数似然除以原文字节数再换算成 bit。
+
+固定一段中文告警，两个证据的起点在第 12、69 字节，均从 0 开始编号。用 tiktoken 0.8.0 的普通文本规则编码，81 字节在 cl100k_base 下得到 27 个 Token，证据落在第 5、23 号，间距为 18。o200k_base 得到 23 个 Token，间距变为 16。下图以相同的字节坐标对齐两行，橙色标记证据起点所在的 Token。
+
+<iframe title="固定原文的字节切分与证据位置" src="labs/workload-lab.html#tokens" loading="lazy" width="100%" height="870" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body;new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+6).observe(b)"></iframe>
+
+切换到英文问答和 JSON 日志，检查两条证据之间哪些字节被合并。一个汉字的字节也可能被分到不同的 Token 中。只对照词表大小，无法推断一段业务文本会缩短多少。
+
+为了检验多行输入是否仍有同样的压缩比例，再用同一套词表对三个 768 行的合成工单分别编码。每个工单保留原文，改变编号和重试次数，行之间使用 LF。样例中的中文、英文和 JSON 分别缩短 8.33%、4.55% 和 0%，因此容量估算需要按业务类型分桶。
+
+::: {.callout-note collapse="true" title="复算输入"}
+
+使用 tiktoken 0.8.0。编码文件的预期 SHA-256 由该版本的编码定义提供。以下样本用于检验算法和负载映射，重复模板的比例受构造方式影响。
+
+```python
+import tiktoken
+
+templates = (
+    "记录{i}：网关超时，已重试{r}次。检查上游服务与连接池。",
+    "Incident {i}: the gateway timed out after {r} retries. Check the upstream service and connection pool.",
+    '{{"id":{i},"service":"gateway","retry":{r},"status":504}}',
+)
+encodings = [tiktoken.get_encoding(name)
+             for name in ("cl100k_base", "o200k_base")]
+
+for template in templates:
+    text = "\n".join(template.format(i=i, r=i % 4 + 1)
+                     for i in range(1, 769))
+    print(len(text.encode("utf-8")),
+          *[len(enc.encode_ordinary(text)) for enc in encodings])
+```
+:::
+
 ### WordPiece 与 Unigram
 
 BERT 的 WordPiece 编码 [[5]](#ref-5) 给定词表，从当前位置选择最长的可匹配前缀，词内续接使用 `##`。例如有 `un`、`##aff`、`##able` 时，`unaffable` 可被拆成这三个片段。任一剩余部分无法匹配时，该实现将整个词返回为 `[UNK]`。早期 WordPiece 的词表增长以 LLM 似然为线索，公开 BERT 编码器验证的是给定词表后的匹配过程。
@@ -106,6 +141,10 @@ SuperBPE [[9]](#ref-9) 先在空白边界内学习子词，达到转折词表规
 
 两阶段顺序让词内高频组合优先占用名额，跨词组合再竞争剩余容量。固定词表大小比较同一原文中的 token 数，才能量出放宽边界本身的作用。如果同时扩大词表，节省的Backbone Step 还需与输入表和 LM Head 多出来的行数一起衡量。
 
+[LLMSys V1.2 模型规范](../../../model-spec.md) 中两模型 $d=6144$，Dense 与 MoE 的 $V$ 分别为 248320 和 131072。独立的输入表和 LM Head 共 $2Vd$ 个参数，BF16 下约为 5.68 GiB 和 3.00 GiB。两张矩阵的权重若绑定，驻留容量会变，但每个实际输出位置仍要做 logits 投影。
+
+设基线与对照分别使用 $m_0,m_1$ 个 logits 位置和词表大小 $V_0,V_1$，LM Head 工作量分别为 $2dm_0V_0$ 与 $2dm_1V_1$。当 $S$ 降 25% 且训练阶段在每个位置求 logits 时，$m_1/m_0=0.75$，单看 LM Head 的持平条件为 $V_1/V_0=4/3$。如果 Prefill 只计算最后位置，$m_0=m_1=1$，增大词表会直接增加该项工作量。整体取舍还应加上Backbone计算节省。交互算例可切换这两种 logits 范围，观察词表预算相同变化下的不同结果。
+
 ### 动态字节分块：BLT 与 H-Net {#动态字节分块-blt}
 
 BLT [[11]](#ref-11) 用小型字节模型估计下一字节分布，以 $H_t=-\sum_b p(b\mid x_{<t})\log p(b\mid x_{<t})$ 表示当前位置的不确定性，并按熵信号分块。@fig-blt-paper 中的 Local Encoder 将字节组织成 patch 表示，Latent Transformer 按 patch 更新全局历史，Local Decoder 仍按字节预测。拉长平均 patch 能减少Backbone Step ，局部编 Decode和熵模型的工作量仍需单独计入。
@@ -146,6 +185,10 @@ $$
 读图时分别跟踪左侧的蓝色Backbone和右侧的两条哈希支路。每组各取 $2\times512$ 维，两组在 Concat 合并为 2048 维。右侧投影后才与 Block 1 输出同宽并相加。扩大每张表的行数会增加驻留容量；保持取行数和行宽时，一次查表的有效字节数保持不变。
 
 ![LLMSys 的普通 Embedding、四表 N-gram 查找及 Block 2 输入。](images/ngram.png){#fig-ngram}
+
+每模型标配四张 $39{,}062{,}500\times512$ 的表，共 800 亿元素。每 token 读取四行，拼接 2048 个元素。BF16、FP8 和 INT4 的理想表容量分别为 160、80 和 40 GB，每 token 有效负载为 4096、2048 和 1024 B，均省略量化元数据。投影工作量为 $2\cdot2048\cdot6144=25{,}165{,}824$ FLOPs/token。
+
+在 BF16 示例里，单请求从 32K 缩至 24K 时，有效查表从 128 MiB 降至 96 MiB，表容量仍为 160 GB。若 $h$ 表示可由设备热点缓存供应的有效字节比例，理想 Host 供给的有效负载为 $(1-h)S\cdot4096$ B，设备热点分支为 $hS\cdot4096$ B。实际内存与链路流量还受 cache line、重复行、批处理和传输放大影响。算例的图同时显示两条供给路径，比例变化只表示有效负载条件。
 
 ### 条件记忆与 Engram
 
@@ -306,11 +349,17 @@ $$
 
 互动算例默认选择 $\theta=8\times10^6,d_r=64,k=16,s=8$，两条主曲线是固定单位 Q/K 下的 $\cos(\Delta\omega_k)$ 和 $\cos(\Delta\omega_k/s)$。频率从约 $3.536\times10^{-4}$ 降到 $4.419\times10^{-5}$ rad/token，波长从约 $17{,}771.5$ 增至 $142{,}172.3$ token。曲线上移动距离游标，同时观察相位向量及全频段缩放线。切换局部或扩展观察范围时，横轴范围会改变；频带的缩放关系保持可读。
 
+在下方对照图中，Key 放在位置 $n$，Query 放在 $n+\Delta$。固定频率与距离，只移动起点，两根向量一起旋转，内积保持不变。再移动距离游标，比较原始频率与插值频率，观察同一距离在三个圆上张开的角度。
+
 ::: {.content-visible when-format="html"}
 <iframe title="RoPE 频率和位置插值交互算例" src="labs/rope-lab.html" style="width:100%;height:940px;border:0;display:block" loading="lazy" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px';new this.contentWindow.ResizeObserver(()=>this.style.height=this.contentDocument.body.offsetHeight+'px').observe(this.contentDocument.body)"></iframe>
 
 [独立打开 RoPE 频率实验](labs/rope-lab.html)
 :::
+
+先把短样本的切分差异传到位置映射。中文问答的证据间距从 18 变为 16。对前面同一个 $k=16$、$\theta=8\times10^6$ 的频率对，原始 RoPE 的相位差由约 0.00636 降至 0.00566 rad。选定任一序列后，再固定其 Q/K、mask、证据位置和训练窗口来比较原始 RoPE、PI 与 YaRN。例如对 $\Delta=16$ 应用 $8\times$ PI，所得相位差约为 0.000707 rad。这两个步骤分别改变位置差和位置映射，算例中的相位只反映某个二维子空间。启用 YaRN 温度开关可将幅度变化与波形相位变化分开。
+
+相同序列长度与 cache 布局下，改变相位映射不会改变 KV 项数。若变更请求中途的位置规则，执行上还要考虑前述历史 K 的重用条件。实际业务的 $L_0$ 由模型训练记录确定，参考模型的 256K/1M 仅表示设计目标。
 
 ### 从 NTK-aware 到 YaRN 分频缩放 {#ntk-aware-scaling}
 
@@ -349,118 +398,9 @@ Llama 3.1 的频带缩放 [[29]](#ref-29) 对长波长、短波长和中间带�
 
 判定有效窗口时应事先定义聚合规则。假设业务要求任一证据位置组的正确率均至少为 90%。若 32K 的组均通过，128K 的首尾组通过、中央组只有 78%，可以报告「在给定采样点与阈值下，已验证到 32K」，并在两点之间继续扫长度。把三个位置组做平均，可能掩盖中部证据失效；把失败样本按取证、关联和生成拆开，才能判断改动应落到扩窗策略还是其他环节。
 
-## LLMSys 模型负载分析
+**序列缩短能省下多少计算？** 回到 768 行的中文工单。原文不变，编码长度从 18,432 降到 16,896，减少 8.33%。代入每层的因果配对数 $S(S+1)/2$，全局 Attention 的位置对减少约 16%。LLMSys-50B Dense 的 16 个 GQA 层合计每个历史位置保存 64 KiB BF16 KV，因而从 1.125 GiB 降至约 1.031 GiB。GDN 的定长状态不会按同样比例缩小。
 
-固定原文和冻结模型配置，分别计算 token 数、词表、查表和上下文对计算与驻留的影响。
-
-```{=html}
-<style>
-.tokenpos-metrics table { width: 100%; table-layout: fixed; }
-.tokenpos-metrics th:first-child, .tokenpos-metrics td:first-child { width: 46%; }
-.tokenpos-metrics td, .tokenpos-metrics th { white-space: normal; overflow-wrap: anywhere; }
-@media (max-width: 520px) {
-  .tokenpos-metrics td, .tokenpos-metrics th { padding: .35rem .30rem; font-size: .83rem; }
-}
-</style>
-```
-
-### 固定原文的 Tokenization 对照
-
-选择长文问答与日志排障时，应先固定原始 UTF-8 文本、需要回查的证据片段和模板开销，再记录 $U,S,\Delta$。$U$ 是原文字节数，$S$ 是 token 数，$\Delta$ 是两个证据的 token 位置差。比较质量可以固定同一题和原文，比较计算可增加固定 $S$ 的控制组。跨 tokenizer 的困惑度受 token 粒度影响，常用可比口径为总负对数似然除以原文字节数再换算成 bit。
-
-交互算例的第一张图用三条自造短样本复算切分和两个证据起始位置。用 tiktoken 0.8.0 的预切分规则与公开 rank 文件复算普通文本，词表文件按源码中的 SHA-256 校验；从累计字节长度确定证据起始字节落在哪个 token。表格与图使用同一份边界数据。比对显示，缩短的 token 序列和缩短的证据间距也可以有不同幅度。
-
-两列编码的读数格式为「token 数 / 证据间距」。
-
-::: {.tokenpos-metrics}
-
-| 样本（字节） | cl100k | o200k |
-| --- | ---: | ---: |
-| 中文问答（81） | 27 / 18 | 23 / 16 |
-| 英文问答（74） | 14 / 10 | 13 / 9 |
-| JSON 日志（71） | 19 / 12 | 19 / 12 |
-
-:::
-
-为了检验多行输入是否仍有同样的压缩比例，再用同一套词表对三个 768 行的合成工单分别编码。每个工单保留原文，改变编号和重试次数，行之间使用 LF。样例中的中文、英文和 JSON 分别缩短 8.33%、4.55% 和 0%，因此容量估算需要按业务类型分桶。
-
-::: {.tokenpos-metrics}
-
-| 工单（原文字节） | cl100k | o200k |
-| --- | ---: | ---: |
-| 中文（59,027） | 18,432 | 16,896 |
-| 英文（77,459） | 16,896 | 16,128 |
-| JSON（41,363） | 13,056 | 13,056 |
-
-:::
-
-::: {.callout-note collapse="true" title="复算输入"}
-
-使用 tiktoken 0.8.0。编码文件的预期 SHA-256 由该版本的编码定义提供。以下样本用于检验算法和负载映射，重复模板的比例受构造方式影响。
-
-```python
-import tiktoken
-
-templates = (
-    "记录{i}：网关超时，已重试{r}次。检查上游服务与连接池。",
-    "Incident {i}: the gateway timed out after {r} retries. Check the upstream service and connection pool.",
-    '{{"id":{i},"service":"gateway","retry":{r},"status":504}}',
-)
-encodings = [tiktoken.get_encoding(name)
-             for name in ("cl100k_base", "o200k_base")]
-
-for template in templates:
-    text = "\n".join(template.format(i=i, r=i % 4 + 1)
-                     for i in range(1, 769))
-    print(len(text.encode("utf-8")),
-          *[len(enc.encode_ordinary(text)) for enc in encodings])
-```
-:::
-
-以中文工单为例，将实算的 $18{,}432\rightarrow16{,}896$ 个 token 代入后文公式。Dense 的 BF16 GQA KV 从 1.125 GiB 降至约 1.031 GiB，每层因果对数约降 16%；固定的 GDN 状态单列。下文另用 $32{,}768\rightarrow24{,}576$ 的教学假设放大趋势，展示不同架构的敏感性。
-
-### 词表容量与序列压缩
-
-[LLMSys V1.2 模型规范](../../../model-spec.md) 中两模型 $d=6144$，Dense 与 MoE 的 $V$ 分别为 248320 和 131072。独立的输入表和 LM Head 共 $2Vd$ 个参数，BF16 下约为 5.68 GiB 和 3.00 GiB。两张矩阵的权重若绑定，驻留容量会变，但每个实际输出位置仍要做 logits 投影。
-
-设基线与对照分别使用 $m_0,m_1$ 个 logits 位置和词表大小 $V_0,V_1$，LM Head 工作量分别为 $2dm_0V_0$ 与 $2dm_1V_1$。当 $S$ 降 25% 且训练阶段在每个位置求 logits 时，$m_1/m_0=0.75$，单看 LM Head 的持平条件为 $V_1/V_0=4/3$。如果 Prefill 只计算最后位置，$m_0=m_1=1$，增大词表会直接增加该项工作量。整体取舍还应加上Backbone计算节省。交互算例可切换这两种 logits 范围，观察词表预算相同变化下的不同结果。
-
-### N-gram 计算与访存
-
-每模型标配四张 $39{,}062{,}500\times512$ 的表，共 800 亿元素。每 token 读取四行，拼接 2048 个元素。BF16、FP8 和 INT4 的理想表容量分别为 160、80 和 40 GB，每 token 有效负载为 4096、2048 和 1024 B，均省略量化元数据。投影工作量为 $2\cdot2048\cdot6144=25{,}165{,}824$ FLOPs/token。
-
-在 BF16 示例里，单请求从 32K 缩至 24K 时，有效查表从 128 MiB 降至 96 MiB，表容量仍为 160 GB。若 $h$ 表示可由设备热点缓存供应的有效字节比例，理想 Host 供给的有效负载为 $(1-h)S\cdot4096$ B，设备热点分支为 $hS\cdot4096$ B。实际内存与链路流量还受 cache line、重复行、批处理和传输放大影响。算例的图同时显示两条供给路径，比例变化只表示有效负载条件。
-
-### 固定序列的位置映射对照
-
-先把短样本的切分差异传到位置映射。中文问答的证据间距从 18 变为 16。对前面同一个 $k=16$、$\theta=8\times10^6$ 的频率对，原始 RoPE 的相位差由约 0.00636 降至 0.00566 rad。选定任一序列后，再固定其 Q/K、mask、证据位置和训练窗口来比较原始 RoPE、PI 与 YaRN。例如对 $\Delta=16$ 应用 $8\times$ PI，所得相位差约为 0.000707 rad。这两个步骤分别改变位置差和位置映射，算例中的相位只反映某个二维子空间。启用 YaRN 温度开关可将幅度变化与波形相位变化分开。
-
-相同序列长度与 cache 布局下，改变相位映射不会改变 KV 项数。若变更请求中途的位置规则，执行上还要考虑前述历史 K 的重用条件。实际业务的 $L_0$ 由模型训练记录确定，参考模型的 256K/1M 仅表示设计目标。
-
-### 长上下文计算与状态容量
-
-Dense 有 16 层 Gated GQA 和 48 层 GDN。GQA 每层的可见因果对数为 $S(S+1)/2$，全模型 GQA 的 BF16 KV 随 $S$ 按 64 KiB/token 增长。GDN 递归和卷积状态按每序列固定容量约 0.192 GiB 计。MoE 的 48 层 DSA 在每个 query 上最多选 2048 个主注意力条目。设 $k=\min(S,2048)$，每层主注意力对数为 $k(k+1)/2+(S-k)k$。执行索引的 12 层仍需对各 query 的可见历史评分，合计 $12S(S+1)/2$ 个评分条目。每个 GQA 对的 QK 与权重聚合约为 $4\cdot32\cdot256$ FLOPs。DSA 主注意力若按展开后的 Q/K/V 计算，每对约 $2\cdot64\cdot(128+64+128)$ FLOPs；索引每个可见历史条目约 $2\cdot32\cdot128$ FLOPs。以上分别省略 softmax、Top-k 和投影，使用吸收投影的潜空间内核时需按实际张量重算。每 token 驻留 57 KiB BF16 状态，包含所有原始 token 的潜空间主 KV 和 12 份索引 key。
-
-::: {.tokenpos-metrics}
-
-| 指标（单序列） | 32K | 24K |
-| --- | ---: | ---: |
-| Dense：每层 GQA 对数 | 537 M | 302 M |
-| Dense：总逻辑缓存 | 2.192 GiB | 1.692 GiB |
-| MoE：每层主注意力对数 | 65.01 M | 48.24 M |
-| MoE：总逻辑缓存 | 1.781 GiB | 1.336 GiB |
-
-:::
-
-表中 M 表示百万，交互算例提供逐对计数的完整读数。Dense 的 GQA 对数约降 44%，含固定 GDN 状态的总逻辑缓存约降 23%。MoE 主注意力的对数约降 26%，总逻辑缓存降 25%；索引器的全历史评分条目仍按相应的因果三角增长。将这些变化用于容量规划时，须分别查看Backbone、查表和缓存这几项。
-
-模型负载算例提供 Dense/MoE 切换、Batch、序列压缩率、词表增量和查表精度等输入。观察序列图中的可见范围、曲线上的 2048 饱和点、固定状态和随序列增长的分量。它计算选定算子与状态的工作量和逻辑容量，整模型延迟、HBM 流量及吞吐需结合部署条件测量。
-
-::: {.content-visible when-format="html"}
-<iframe title="LLMSys 模型负载交互算例" src="labs/workload-lab.html" style="width:100%;height:1240px;border:0;display:block" loading="lazy" onload="this.style.height=this.contentDocument.documentElement.scrollHeight+'px';new this.contentWindow.ResizeObserver(()=>this.style.height=this.contentDocument.body.offsetHeight+'px').observe(this.contentDocument.body)"></iframe>
-
-[独立打开 LLMSys 负载实验](labs/workload-lab.html)
-:::
+分词决定一个证据落在序列的哪里，位置映射决定这个位置怎样影响打分。比较长文检索时，先固定原文和证据，再比较位置规则，才能区分两种变化。具体的 [Dense、MoE、Indexer 和 KV 负载对照](labs/workload-lab.html)可用来检验不同输入长度的影响。
 
 ## 总结与思考
 

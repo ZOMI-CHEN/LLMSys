@@ -7,9 +7,9 @@ const labs = {
   ], ([m,h,b,r,t]) => {
     const waves=Math.ceil(m/b), depth=r*h*waves;
     return [`每轮采样 ${m} 条 → 逐步更新 → 选优并更新分布 × ${r} 轮`,
-      trajectories(m,h)+'<g transform="translate(0 206) scale(1 .58)">'+grid(m,h,(i,j)=>Math.floor(i/b)%2)+'</g>',
+      trajectories(m,h)+'<g transform="translate(0 206) scale(.62 .65)">'+grid(m,h,(i,j)=>Math.floor(i/b)%2)+'</g>',
       {"状态转移":r*m*h,"每步批次":waves,"串行批次":depth,"推演耗时":depth*t+" ms"},
-      "上图为一轮候选，绿色为累计代价最小的轨迹，橙点只提交第一步。下图一行一条轨迹，一列一步。交替色区分相邻批次，仅绘一轮。固定每批耗时，尾批不打折，未计采样、排序和调度。"];
+      "上图为一轮候选，绿色为累计代价最小的轨迹，橙点只提交第一步。下图一行一条轨迹，一列一步。交替色区分相邻批次，右侧为同一候选的累计代价，最长条对应本轮最大值。固定每批耗时，尾批不打折，未计采样、排序和调度。"];
   }],
   space:["时空注意力的可见范围",[
     ["注意力",["全连接","空间后接时间"]],["时间位置 T",8,1,16],["每帧位置 S",16,1,32]
@@ -58,7 +58,8 @@ function trajectories(m,h){
   paths.sort((a,b)=>b.cost-a.cost);
   const best=paths.at(-1);
   return '<path d="M28 32V141H449M28 81H448" fill="none" stroke="#a1b1ba" stroke-dasharray="4 3"/>'+
-    '<g fill="#264256" font-size="16"><text x="8" y="17">位置　最佳 #'+(best.i+1)+'　累计代价 '+best.cost.toFixed(3)+'</text><text x="6" y="86">1</text><text x="6" y="146">0</text><text x="195" y="162">未来步 1–'+h+'</text><text x="0" y="192">批次分组 · 行为候选，列为预测步</text></g>'+
+    '<g fill="#264256" font-size="16"><text x="8" y="17">位置　最佳 #'+(best.i+1)+'　累计代价 '+best.cost.toFixed(3)+'</text><text x="6" y="86">1</text><text x="6" y="146">0</text><text x="195" y="162">未来步 1–'+h+'</text><text x="0" y="192">批次分组 · 每行一条轨迹</text><text x="312" y="192">代价 0–'+paths[0].cost.toFixed(2)+'</text></g>'+
+    paths.map(p=>'<rect x="312" y="'+(206+117*p.i/m)+'" width="'+166*p.cost/paths[0].cost+'" height="'+(117/m-1)+'" fill="'+(p===best?'#00725a':'#b6cedf')+'"><title>候选 '+(p.i+1)+' · 代价 '+p.cost.toFixed(3)+'</title></rect>').join('')+
     paths.map(p=>'<polyline points="'+p.points.join(' ')+'" fill="none" stroke="'+(p===best?'#00725a':'#b6cedf')+'" stroke-width="'+(p===best?3:1.2)+'"><title>#'+(p.i+1)+' · '+p.cost.toFixed(3)+'</title></polyline>').join('')+
     '<circle cx="'+best.points[1][0]+'" cy="'+best.points[1][1]+'" r="5" fill="#cb6613"/>';
 }
@@ -105,7 +106,7 @@ if(typeof document==="undefined"){
     });
     const [path,diagram,metrics,note]=calc(values);
     $("#path").textContent=path;
-    if(calc===labs.search[2])$("svg").setAttribute('viewBox','0 0 480 312');
+    if(calc===labs.search[2])$("svg").setAttribute('viewBox','0 0 480 326');
     $("svg").innerHTML=diagram;
     $("svg").setAttribute("aria-label",path);
     $("#values").innerHTML=Object.entries(metrics).map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("");

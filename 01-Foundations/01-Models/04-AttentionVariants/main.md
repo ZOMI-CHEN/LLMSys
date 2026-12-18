@@ -60,6 +60,12 @@ FlashAttention [[3]](#ref-3) 通过分块和在线 Softmax 降低中间矩阵往
 
 固定 $H_q,a$ 和访问集合时，QK 和 AV 依旧逐 Query Head 计算。KV 投影和缓存会随 $H_{\mathrm{kv}}$ 变小，主 Attention 的 FLOPs 仍是每个位置对 $4H_qa$。理想的单 Query Decode 中，一组 K/V 只加载一次供组内各 Head 使用，主 Attention 的算术强度为 $2H_q/(H_{\mathrm{kv}}b)$ FLOP/byte。若在执行时显式复制 KV，或者多个并行分区各读一份，物理流量的收益会小于这个模型。
 
+@fig-head-groups 把 64 个 Query Head 连到不同数量的 KV 组。固定 64 层、头宽 128、Batch 1、128K 个位置，按 FP8 每元素 1 字节估算。MHA 每个查询头保留一组 KV，GQA-8 每八个查询头共用一组，MQA 只保留一组。三者的缓存依次为 128、16、2 GiB。
+
+![Query 到 KV 的分组映射。右侧横条按同一容量比例绘制，未计缩放元数据。](images/head-groups.svg){#fig-head-groups .lightbox}
+
+每个新位置也只需要追加各组的 K 和 V。GQA-8 每步写入 128 KiB，MHA 写入 1 MiB。[扩展阅读 · 改变 KV 组数与缓存精度](labs/attention-lab.html?view=heads)
+
 ### MLA 的 KV latent 与矩阵吸收
 
 读 @fig-paper-mla 时，先只看带阴影的缓存。前三栏的变化是减少 KV Head 数，最后一栏把多个 Head 的内容压进同一个 latent。再沿最后一栏的投影箭头 看，恢复各 Head 的表示仍然需要运算。下面的推导说明怎样把这些运算移出历史扫描。
@@ -125,6 +131,19 @@ $$
 原图出自[DeepSeek-V3.2，图 2](https://arxiv.org/html/2512.02556v1#S2.F2)。
 
 在 DeepSeek-V3.2 中，Indexer 通过 KL 损失对齐主 Attention 的分布。它先在稠密阶段 warm-up，再切换到稀疏训练。选出位置后，模型以 MLA 的共享 latent 路径计算主 Attention。若 $k$ 固定，Prefill 的主 Attention 每 Head 只剩 $\sum_t\min(t,k)$ 个配对，对 $S\ge k$ 等于 $kS-k(k-1)/2$。执行 Indexer 的层仍对当前 Query 的全部可见位置做约 $2H_Id_I S(S+1)/2$ FLOPs 的点积，Decode 则是约 $2H_Id_It$ FLOPs。Top-k 的输入大小为 $t$，要独立预算。任意历史 Token 都有机会在未来被选中，主 KV 依然随 $S$ 增长。
+
+**选中的位置更少，为什么读索引反而更贵？** 对 LLMSys-500B-A40，设已有历史为 $S$。每四层共享一次选址，12 组索引各扫描 $S$ 个候选。48 层主 Attention 各自从最多 2048 个历史位置读取 KV。BF16 下每个历史位置要驻留 $48\times576\times2+12\times128\times2=57$ KiB。只计这一步的历史读取，有
+
+$$
+Q_{\rm main}=54\min(S,2048)\ \mathrm{KiB},\qquad
+Q_{\rm index}=3S\ \mathrm{KiB}.
+$$
+
+主 KV 读量在 108 MiB 封顶。令 $3S=54\times2048$，得 $S=36{,}864$。面板上半部按含当前 Token 的可见长度计数，默认 8192。选择 36,865，下面两条曲线恰在 36,864 个历史位置相交。高于此点，全量扫描索引键的逻辑字节超过主 KV。实际 HBM 流量还受缓存、重读与非连续访问影响。
+
+<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=access" title="主 Attention 与 Indexer 访问仿真" width="100%" height="925" style="border:0" loading="lazy"></iframe>
+
+[独立打开稀疏访问仿真](labs/attention-lab.html?view=access)
 
 ### MSA 组内路由复用连续块
 
@@ -231,51 +250,25 @@ DeepSeek-V4.1-Flash 的 CSA2 [[22]](#ref-22) 将主 KV 和 Indexer Key 的共享
 
 [1.5 Linear Attention 与混合架构](../05-LinearAttention/section.qmd) 讨论以固定形状状态递推的层。包含 Full Attention 的混合模型仍有随上下文增长的缓存部分。
 
-## LLMSys 模型负载
+## 四个维度怎样共同改变 Attention 成本
 
-贯穿模型按冻结的 [LLMSys Model Spec](../../../model-spec.md) 执行。下列对照只替换指定 Attention 变量，结果为理论账目。LLMSys-50B Dense 的 64 层中有 16 个 Gated GQA 层（$H_q=32,H_{\mathrm{kv}}=4,a=256$），其余 48 层的 GDN 递推及卷积状态在模型总账中另计。LLMSys-500B-A40B 的 48 层采用 GLM-style DSA，缓存每 Token 每层 512 维内容 latent 和 64 维位置 Key。12 层运行 Indexer，以 32 个宽 128 的 Indexer Query Heads 评分，Top-k 为 2,048。12 份独立 Indexer Key 各宽 128。范例以 BF16 为基线，主 KV 与 Indexer Key 都按每元素 2 bytes，主模型权重、N-gram 表、通信和辅助状态均有单独的账目。
-
-### KV Head 分组与缓存写入
-
-先为一个位置计算所有层新增的 K/V 字节，再乘以可见长度和并发序列数。改变 Head 分组时，观察同一个 Query Head 连到哪个 KV Head，以及每组缓存承担多少个查询。
-
-**案例 A · 为什么减少 KV Heads 非常重要？** 用独立教学配置固定 64 层、64 个 Query Heads、Head Dimension 为 128，FP8 按每元素 1 byte 计，默认 Batch 为 1。长度为 128 Ki token 时，MHA 的缓存为 128 GiB，GQA-8 为 16 GiB，MQA 为 2 GiB。GQA-8 每序列每步写入 128 KiB KV，MHA 则写入 1 MiB。容量之比来自同样多的 Query Heads 连接到不同数量的 KV 组。以下交互图同步改变 Head 分组、容量和逻辑写入量。
-
-<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=heads" title="KV Heads 缓存仿真" width="100%" height="765" style="border:0" loading="lazy"></iframe>
-
-[独立打开 KV Heads 仿真](labs/attention-lab.html?view=heads)
-
+贯穿模型按冻结的 [LLMSys Model Spec](../../../model-spec.md) 执行。下列对照只替换指定 Attention 变量，结果为理论账目。LLMSys-50B Dense 的 64 层中有 16 个 Gated GQA 层（$H_q=32,H_{\mathrm{kv}}=4,a=256$），其余 48 层的 GDN 递推及卷积状态在模型总账中另计。LLMSys-500B-A40 的 48 层采用 GLM-style DSA，缓存每 Token 每层 512 维内容 latent 和 64 维位置 Key。12 层运行 Indexer，以 32 个宽 128 的 Indexer Query Heads 评分，Top-k 为 2,048。12 份独立 Indexer Key 各宽 128。范例以 BF16 为基线，主 KV 与 Indexer Key 都按每元素 2 bytes，主模型权重、N-gram 表、通信和辅助状态均有单独的账目。
 
 ### Prefill 与 Decode 负载
 
-@fig-attention-pairs 用 8 个位置演示下表的计数过程。Prefill 沿所有 Query 行求和，Decode 只数最后一行。绿色选中的是一种合法的 $k=3$ 访问方式；同一行也可以选更远的位置。数完配对，再乘每对 FLOPs、执行层数和 Batch，最后加上实际运行的 Indexer。
+@fig-attention-pairs 用 8 个位置演示两种阶段的计数过程。Prefill 沿所有 Query 行求和，Decode 只数最后一行。绿色选中的是一种合法的 $k=3$ 访问方式；同一行也可以选更远的位置。数完配对，再乘每对 FLOPs、执行层数和 Batch，最后加上实际运行的 Indexer。
 
 ![从 causal mask 推导两个阶段的配对数。稠密计算覆盖蓝色和绿色区域，稀疏示例只计算绿色区域。原创示意。](images/attention-pairs.png){#fig-attention-pairs}
 
-令 $A=S(S+1)/2$，$J=\sum_{t=1}^{S}\min(t,2048)$。Dense 的 16 个 GQA 层的主 Attention Prefill 为 $B\times16\times32768A$ FLOPs。MoE 采用展开宽度核算有效 QK+AV（每对 $2\times64\times(128+64+128)=40960$ FLOPs），另计 12 层 Indexer 点积，因此是 $B(48\times40960J+12\times8192A)$。这项 FLOP 口径对应展开的数学运算量，如改用吸收路径则须重算。表中逻辑读取按实际存储的 latent 与位置 Key 的有效负载记账，供单独比较容量和访问规模。
+令 $A=S(S+1)/2$，$J=\sum_{t=1}^{S}\min(t,2048)$。Dense 的 16 个 GQA 层的主 Attention Prefill 为 $B\times16\times32768A$ FLOPs。MoE 采用展开宽度核算有效 QK+AV（每对 $2\times64\times(128+64+128)=40960$ FLOPs），另计 12 层 Indexer 点积，因此是 $B(48\times40960J+12\times8192A)$。这项 FLOP 口径对应展开的数学运算量，如改用吸收路径则须重算。逻辑读取按实际存储的 latent 与位置 Key 的有效负载记账，供单独比较容量和访问规模。
 
-| 模型及可见长度 | Prefill TFLOPs（B=1 / 8） | Decode GFLOPs（B=1 / 32） | 主 KV 与 Indexer Key，GiB（B=1 / 32） | 单步逻辑读 GiB，B=1 / 32 |
-|---|---:|---:|---:|---:|
-| Dense 8 Ki | 17.59 / 140.75 | 4.29 / 137.44 | 0.50 / 16.00 | 0.50 / 16.00 |
-| Dense 32 Ki | 281.48 / 2,251.87 | 17.18 / 549.76 | 2.00 / 64.00 | 2.00 / 64.00 |
-| Dense 128 Ki | 4,503.63 / 36,029.07 | 68.72 / 2,199.02 | 8.00 / 256.00 | 8.00 / 256.00 |
-| Dense 256 Ki | 18,014.47 / 144,115.74 | 137.44 / 4,398.05 | 16.00 / 512.00 | 16.00 / 512.00 |
-| MoE 8 Ki | 32.16 / 257.31 | 4.83 / 154.62 | 0.45 / 14.25 | 0.13 / 4.12 |
-| MoE 32 Ki | 180.60 / 1,444.79 | 7.25 / 231.93 | 1.78 / 57.00 | 0.20 / 6.38 |
-| MoE 128 Ki | 1,368.08 / 10,944.61 | 16.91 / 541.17 | 7.12 / 228.00 | 0.48 / 15.38 |
-| MoE 1 Mi | 58,261.25 / 466,090.00 | 107.11 / 3,427.38 | 57.00 / 1,824.00 | 3.11 / 99.38 |
-
-开篇的问题可以直接用 128 Ki、Batch 1 的两行回答。Dense 的 16 个 GQA 层每步都读完整前缀，逻辑读取约 8.00 GiB。MoE 保留完整前缀以供未来选址，主分支每步只读 2,048 条，因此连同 Indexer 一共读约 0.48 GiB。两者的 KV 相关常驻容量分别为 8.00 和 7.125 GiB，容量接近，读取量相差约 17 倍。这个倍率来自逻辑读取字节数。
+开篇的问题可以直接用 128K、Batch 1 的例子回答。Dense 的 16 个 GQA 层每步都读完整前缀，逻辑读取约 8.00 GiB。MoE 保留完整前缀以供未来选址，主分支每步只读 2,048 条，因此连同 Indexer 一共读约 0.48 GiB。两者的 KV 相关常驻容量分别为 8.00 和 7.125 GiB，容量接近，读取量相差约 17 倍。这个倍率来自逻辑读取字节数。
 
 在规范的 MoE 长上下文目标 $S=2^{20}$ 下，单请求常驻缓存为 57 GiB。主分支每步仍读 $48\times2048\times576\times2=108$ MiB，12 层 Indexer 读取 $12\times2^{20}\times128\times2=3$ GiB。与 128 Ki 一行相比，历史增长八倍主要增加了索引扫描。此时若以固定 2,048 条主访问来估计整步带宽，会漏掉最大的读取项。
 
-Prefill 的 FLOPs 覆盖主 Attention 的配对矩阵乘和 MoE 的 Indexer 点积。Decode 把 $A,J$ 分别替换为 $S,\min(S,2048)$。MoE 单步逻辑读取为 $B[48\,\min(S,2048)\times576\times2+12S\times128\times2]$ bytes，前一项是主 KV、后一项是 Indexer Key。投影、Softmax、Top-k 以及缓存写入不在表内。Prefill 的累计逻辑访问可把 Decode 读取式逐 Query 求和，物理 HBM 流量还取决于多 Query 分块复用。例如 Dense 32 Ki、Batch 1 的累计逐 Query KV 需求是 $16\times4096A$ bytes，约 32 TiB，同一个 2 GiB 常驻缓存可以反复被 Query 使用。
+Prefill 的 FLOPs 覆盖主 Attention 的配对矩阵乘和 MoE 的 Indexer 点积。Decode 把 $A,J$ 分别替换为 $S,\min(S,2048)$。MoE 单步逻辑读取为 $B[48\,\min(S,2048)\times576\times2+12S\times128\times2]$ bytes，前一项是主 KV、后一项是 Indexer Key。投影、Softmax、Top-k 以及缓存写入未计入。Prefill 的累计逻辑访问可把 Decode 读取式逐 Query 求和，物理 HBM 流量还取决于多 Query 分块复用。例如 Dense 32 Ki、Batch 1 的累计逐 Query KV 需求是 $16\times4096A$ bytes，约 32 TiB，同一个 2 GiB 常驻缓存可以反复被 Query 使用。
 
 MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072$ FLOPs，约 1.07 GFLOPs。12 层合计约 12.88 GFLOPs，已经超过 48 层合计约 4.03 GFLOPs 的主 Attention 配对运算量。在这个区间，只缩小主 Attention 的 Top-k 会逐渐碰到评分和流量瓶颈。若把 0.4805 GiB/序列步的逻辑读取假定为从 HBM 各读一次，32 条活跃序列要求 20 ms 完成一次 Decode 步，仅这一部分就约需 0.83 TB/s 的聚合有效带宽。实际还要把权重和其他状态算入，并结合分片、缓存命中和布局验证。
-
-选择模型、长度和 Batch 后，先数执行主 Attention 和 Indexer 的层，再根据各层访问范围累计配对运算和逻辑读取。图中的节点按层类型计数。对 MoE，第二行的 12 个索引执行层属于上方 48 个主 Attention 层。
-
-<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=load" title="LLMSys Prefill 与 Decode 理论负载仿真" width="100%" height="700" style="border:0" loading="lazy"></iframe>
 
 [独立打开 LLMSys 模型负载仿真](labs/attention-lab.html?view=load)
 
@@ -283,21 +276,9 @@ MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072
 
 先确定压缩器已经写出的完整摘要数，再按 Top-k 截断主分支，最后单独加上局部窗口。索引分支需要给选择之前的候选打分。
 
-**案例 B · 稀疏访问到底减少了多少计算？** 用统一教学预算 $k=2048,m=4,m'=128,W=128$，对同一个 Decode Query 计主 Attention 的访问条目。令 $C_m=\lfloor t/m\rfloor$，$W_t=\min(t,W)$，则 DSA 访问 $\min(t,k)$ 条，CSA 访问 $\min(C_m,k)+W_t$ 条，HCA 访问 $C_{m'}+W_t$ 条。两路表示分别计数，即使它们覆盖相同的原始 Token。访问对象的示意见 @fig-attention-history。
+**稀疏访问到底减少了多少计算？** 用统一教学预算 $k=2048,m=4,m'=128,W=128$，对同一个 Decode Query 计主 Attention 的访问条目。令 $C_m=\lfloor t/m\rfloor$，$W_t=\min(t,W)$，则 DSA 访问 $\min(t,k)$ 条，CSA 访问 $\min(C_m,k)+W_t$ 条，HCA 访问 $C_{m'}+W_t$ 条。两路表示分别计数，即使它们覆盖相同的原始 Token。访问对象的示意见 @fig-attention-history。
 
-
-| 可见长度 | Full | DSA | CSA | HCA | Sliding Window |
-|---:|---:|---:|---:|---:|---:|
-| 8 Ki | 8,192 | 2,048 | 2,176 | 192 | 128 |
-| 32 Ki | 32,768 | 2,048 | 2,176 | 384 | 128 |
-| 128 Ki | 131,072 | 2,048 | 2,176 | 1,152 | 128 |
-| 1 Mi | 1,048,576 | 2,048 | 2,176 | 8,320 | 128 |
-
-若各方案有相同的 Query Heads 和执行宽度，表内条目之比也是 QK+AV FLOPs 之比。例如 8 Ki 时，DSA 的主 Attention 为 Full 的 25%，CSA 为 26.56%，HCA 为 2.34%。同一位置上，DSA 和 CSA 的 Indexer 还分别要对 8,192 和 2,048 个候选评分。走到 1 Mi 时，HCA 无需选择却要逐次读 8,192 条全局摘要，超过 CSA 的 2,048 条选择预算。比较总成本要再加入投影、压缩、不同宽度及评分和选择。交互图可切换长度并核对候选和主 Attention 的不同增长曲线。
-
-<iframe class="attention-lab-frame" src="labs/attention-lab.html?view=access" title="主 Attention 与 Indexer 访问仿真" width="100%" height="925" style="border:0" loading="lazy"></iframe>
-
-[独立打开稀疏访问仿真](labs/attention-lab.html?view=access)
+若各方案有相同的 Query Heads 和执行宽度，访问条目之比也是 QK+AV FLOPs 之比。例如 8 Ki 时，DSA 的主 Attention 为 Full 的 25%，CSA 为 26.56%，HCA 为 2.34%。同一位置上，DSA 和 CSA 的 Indexer 还分别要对 8,192 和 2,048 个候选评分。走到 1 Mi 时，HCA 无需选择却要逐次读 8,192 条全局摘要，超过 CSA 的 2,048 条选择预算。比较总成本要再加入投影、压缩、不同宽度及评分和选择。可回到前文的[稀疏访问算例](labs/attention-lab.html?view=access)，对照两条增长曲线。
 
 ### 四组控制变量
 

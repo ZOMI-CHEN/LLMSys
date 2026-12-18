@@ -17,7 +17,7 @@
 <circle cx="94.0" cy="188.49376" r="3" fill="#92afc2"/>
 <circle cx="98.0" cy="191.52888000000002" r="3" fill="#92afc2"/>
 <circle cx="88" cy="188.81424" r="5" fill="#08776a"/>
-<text x="88" y="177.81424" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">3.27</text>
+<text x="88" y="170.99088" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">3.27</text>
 <text x="88" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">2</text>
 <circle cx="162.0" cy="163.6012" r="3" fill="#92afc2"/>
 <circle cx="166.0" cy="182.0136" r="3" fill="#92afc2"/>
@@ -27,7 +27,7 @@
 <circle cx="182.0" cy="183.4588" r="3" fill="#92afc2"/>
 <path d="M88 188.81424L172 177.4194" stroke="#08776a" stroke-width="2.5" stroke-dasharray="none"/>
 <circle cx="172" cy="177.4194" r="5" fill="#08776a"/>
-<text x="172" y="166.4194" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">4.7</text>
+<text x="172" y="153.6012" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">4.70</text>
 <text x="172" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">4</text>
 <circle cx="246.0" cy="134.60664" r="3" fill="#92afc2"/>
 <circle cx="250.0" cy="152.9" r="3" fill="#92afc2"/>
@@ -37,7 +37,7 @@
 <circle cx="266.0" cy="163.84136" r="3" fill="#92afc2"/>
 <path d="M172 177.4194L256 151.51396" stroke="#08776a" stroke-width="2.5" stroke-dasharray="none"/>
 <circle cx="256" cy="151.51396" r="5" fill="#08776a"/>
-<text x="256" y="140.51396" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">7.94</text>
+<text x="256" y="124.60664" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">7.94</text>
 <text x="256" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">8</text>
 <circle cx="330.0" cy="78.26784" r="3" fill="#92afc2"/>
 <circle cx="334.0" cy="107.29176" r="3" fill="#92afc2"/>
@@ -47,7 +47,7 @@
 <circle cx="350.0" cy="104.70016000000001" r="3" fill="#92afc2"/>
 <path d="M256 151.51396L340 90.05732" stroke="#08776a" stroke-width="2.5" stroke-dasharray="none"/>
 <circle cx="340" cy="90.05732" r="5" fill="#08776a"/>
-<text x="340" y="79.05732" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">15.62</text>
+<text x="340" y="68.26784" fill="#08776a" text-anchor="middle" font-size="15" font-weight="650">15.62</text>
 <text x="340" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">16</text>
 <text x="603" y="25" fill="#183850" text-anchor="middle" font-size="18" font-weight="650">CLIP 余弦（均值）</text>
 <path d="M448 215.0L775 215.0" stroke="#e7eef2" stroke-width="1.6" stroke-dasharray="5 4"/>
@@ -67,7 +67,7 @@
 <circle cx="492.0" cy="177.498" r="3" fill="#92afc2"/>
 <circle cx="496.0" cy="113.58533333333334" r="3" fill="#92afc2"/>
 <circle cx="486" cy="134.90055555555557" r="5" fill="#2866a3"/>
-<text x="486" y="123.90055555555557" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3001</text>
+<text x="486" y="103.58533333333334" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3001</text>
 <text x="486" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">2</text>
 <circle cx="560.0" cy="114.70599999999999" r="3" fill="#92afc2"/>
 <circle cx="564.0" cy="109.36733333333332" r="3" fill="#92afc2"/>
@@ -77,7 +77,7 @@
 <circle cx="580.0" cy="94.44199999999998" r="3" fill="#92afc2"/>
 <path d="M486 134.90055555555557L570 101.41711111111108" stroke="#2866a3" stroke-width="2.5" stroke-dasharray="none"/>
 <circle cx="570" cy="101.41711111111108" r="5" fill="#2866a3"/>
-<text x="570" y="90.41711111111108" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3504</text>
+<text x="570" y="61.21733333333333" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3504</text>
 <text x="570" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">4</text>
 <circle cx="644.0" cy="112.31733333333334" r="3" fill="#92afc2"/>
 <circle cx="648.0" cy="91.90666666666664" r="3" fill="#92afc2"/>
@@ -87,7 +87,7 @@
 <circle cx="664.0" cy="94.68466666666667" r="3" fill="#92afc2"/>
 <path d="M570 101.41711111111108L654 102.135" stroke="#2866a3" stroke-width="2.5" stroke-dasharray="none"/>
 <circle cx="654" cy="102.135" r="5" fill="#2866a3"/>
-<text x="654" y="91.135" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3493</text>
+<text x="654" y="81.90666666666664" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3493</text>
 <text x="654" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">8</text>
 <circle cx="728.0" cy="107.29533333333333" r="3" fill="#92afc2"/>
 <circle cx="732.0" cy="98.1933333333333" r="3" fill="#92afc2"/>
@@ -97,7 +97,7 @@
 <circle cx="748.0" cy="91.288" r="3" fill="#92afc2"/>
 <path d="M654 102.135L738 98.30299999999998" stroke="#2866a3" stroke-width="2.5" stroke-dasharray="none"/>
 <circle cx="738" cy="98.30299999999998" r="5" fill="#2866a3"/>
-<text x="738" y="87.30299999999998" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.355</text>
+<text x="738" y="69.6326666666667" fill="#2866a3" text-anchor="middle" font-size="15" font-weight="650">0.3550</text>
 <text x="738" y="236" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">16</text>
 <text x="398" y="263" fill="#183850" text-anchor="middle" font-size="16" font-weight="500">NFE（每档翻倍）　灰点为单次请求，橙线为 5 秒目标</text>
 </g></svg>

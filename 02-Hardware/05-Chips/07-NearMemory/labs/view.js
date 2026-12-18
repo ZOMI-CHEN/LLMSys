@@ -1,0 +1,151 @@
+const adc = location.search === "?adc";
+const get = s=>document.querySelector(s);
+const view = get("#view");
+const range = (n,start=0)=>Array.from({length:n},(_,i)=>i+start);
+const palette = ["#166ea8","#00806b","#9956b5","#cb540a"];
+const fmt = x=>x.toFixed(2);
+const settings = adc ? [
+  ["ADC 位宽",[4,6,8],6,"bit"],["半量程 A / 16",sweep.scales,3.3,""],["阵列行数",[64,128,256,512],256,"行"]
+] : [
+  ["单个上投影",["50B Dense","500B-A40 单专家"],"50B Dense"],
+  ["局部输入 M",range(128,1),1,"行"],["装入间隔 R",[...range(64,1),Infinity],Infinity,"次"],
+  ["内部有效带宽",range(31,2),16,"TB/s"],["近存算力",range(20,1).map(i=>10*i),100,"TFLOP/s"],
+  ["额外归约延迟",range(41),0,"μs"]
+];
+get("h3").textContent=document.title=adc?"分块读出与量化误差":"驻留、装载与单次投影时间";
+get("#controls").innerHTML=settings.map(([name,values,v,unit],i)=>
+  '<label>'+name+(unit===undefined?'<select>'+values.map((s,j)=>'<option value="'+j+'">'+s+'</option>').join("")+'</select>':
+  '<output class="reading"></output><input type="range" min="0" max="'+(values.length-1)+'" step="1">')+'</label>').join("");
+const inputs = [...document.querySelectorAll("#controls input,#controls select")];
+function reset(){
+  inputs.forEach((el,i)=>el.value=settings[i][1].indexOf(settings[i][2]));
+  render();
+}
+get("#reset").onclick=reset;
+get("#controls").oninput=render;
+const path = (...steps)=>'<div class="path">'+steps.map(s=>'<span>'+s.replace('<br>','<br><strong>')+'</strong></span>').join('<i>→</i>')+'</div>';
+let plots;
+function plot(title,xs,ys,names,at,options={}){
+  const id=plots.length;
+  plots.push({title,xs,ys,names,at,options});
+  return '<section class="plot"><h4>'+title+'</h4><div id="p'+id+'"></div></section>';
+}
+function draw({title,xs,ys,names,at,options:o},id){
+  const el=get("#p"+id), w=Math.max(205,el.clientWidth), h=id?158:215;
+  const left=43,right=w-22, top=15, bottom=h-26;
+  const lo=o.lo??0, hi=o.hi??Math.max(...ys.flat())*1.05;
+  const x=v=>left+(right-left)*(v-xs[0])/(xs.at(-1)-xs[0]);
+  const y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
+  const line=(a,b,c,d,color="#dbe6eb",dash="")=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>';
+  const label=(a,b,t,align="middle")=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+t+'</text>';
+  let body="";
+  for(let j=0;j<=4;j++){
+    const v=lo+(hi-lo)*j/4;
+    body+=line(left,y(v),right,y(v))+label(left-5,y(v)+4,+v.toFixed(2),"end");
+  }
+  const ticks=o.ticks||range(5).map(j=>xs[Math.round(j*(xs.length-1)/4)]);
+  for(const t of ticks)body+=label(x(t),h-5,t);
+  if(o.limit && hi>=1)body+=line(left,y(1),right,y(1),"#b1353c","5 3");
+  if(o.cross){
+    const cx=x(o.cross);
+    body+=line(cx,top,cx,bottom,"#b1353c","3 3")+label(cx+4,top+10,"M ≈ "+fmt(o.cross),"start");
+  }
+  if(o.bounds)for(const t of o.bounds)body+=line(x(t),top,x(t),bottom,"#b1353c","4 3");
+  if(at!=null)body+=line(x(xs[at]),top,x(xs[at]),bottom,"#536c7b","3 3");
+  ys.forEach((vs,j)=>{
+    const color=palette[j];
+    if(o.hist){
+      vs.forEach((v,i)=>body+=line(x(xs[i]),y(0),x(xs[i]),y(v),Math.abs(xs[i])>o.bound?"#ce5d3a":color).replace("<line ",'<line stroke-width="'+(right-left)/xs.length+'" '));
+    }else{
+      const points=vs.map((v,i)=>(o.step&&i?x(xs[i])+","+y(vs[i-1])+" ":"")+x(xs[i])+","+y(v)).join(" ");
+      body+='<polyline points="'+points+'" stroke="'+color+'" stroke-width="'+(o.active===j?3:1.9)+'" fill="none"/>';
+      if(at!=null)body+='<circle cx="'+x(xs[at])+'" cy="'+y(vs[at])+'" r="4" fill="'+color+'"/>';
+    }
+  });
+  const legend=i=>names.map((n,j)=>'<span style="border-color:'+palette[j]+'">'+n+' '+fmt(ys[j][i])+'</span>').join("");
+  el.innerHTML='<svg width="'+w+'" height="'+h+'" role="img" aria-label="'+title+'">'+body+'</svg><div class="key"></div>';
+  const key=el.lastElementChild, chart=el.firstElementChild;
+  function read(i){key.innerHTML='x = '+xs[i]+' '+legend(i)}
+  chart.onpointermove=e=>{
+    const pos=e.clientX-chart.getBoundingClientRect().left;
+    read(Math.min(xs.length-1,Math.max(0,Math.round((pos-left)/(right-left)*(xs.length-1)))));
+  };
+  chart.onpointerleave=()=>read(at??Math.floor(xs.length/2));
+  chart.onpointerleave();
+}
+function readout(bits,scale,rows){
+  const data=sweep.adc[rows], values=data.error[bits], a=scale*16, step=a/(2**(bits-1)-1);
+  const i=sweep.scales.indexOf(scale), best=values.indexOf(Math.min(...values));
+  const bins=range(96).map(k=>2*k-95), xs=range(769).map(k=>k/4-96);
+  // Match numpy.rint, including half-way samples.
+  const quant=xs.map(x=>{
+    const v=Math.abs(x)/step, k=Math.floor(v);
+    const q=v-k===0.5 ? k+k%2 : Math.round(v);
+    return Math.sign(x)*Math.min(a,q*step);
+  });
+  return path('6144 项<br>'+6144/rows+' 块 × '+rows+' 行','逐块 ADC<br>±'+fmt(a)+' · '+bits+' bit','浮点求和<br>128 × 256')+
+    '<p>相对误差 <b>'+fmt(values[i])+'%</b>，超量程比例 '+data.clip[i].toFixed(4)+'%，步长 '+step.toFixed(3)+'。本档扫描最低 <b>'+fmt(values[best])+'%</b>，对应 A / 16 = '+sweep.scales[best]+'。</p>'+
+    plot("输出相对误差 (%) / 半量程 A ÷ 16",sweep.scales,[4,6,8].map(b=>data.error[b]),["4 bit","6 bit","8 bit"],i,{active:[4,6,8].indexOf(bits),ticks:[0.5,2,3,4,5,6]})+
+    '<div class="pair">'+plot("样本占比 (%) / 部分和",bins,[data.hist.map(v=>100*v/data.count)],["比例"],null,{hist:true,bound:a})+
+    plot("读出值 / 部分和",xs,[quant],["输出"],null,{lo:-96,hi:96,step:true,bounds:[-a,a]})+'</div>'+
+    '<small>固定种子 57。直方图每箱宽 2，按箱中心标橙，区间外尾部省略。红虚线为量程边界，传输曲线按 0.25 间距采样。误差与超量程比例用全部样本计算。</small>';
+}
+function placement(model,m,r,bw,peak,reduce){
+  const s=model===settings[0][1][0]?sweep.dense:sweep.moe;
+  const run=(a,b)=>timing(s,a,b,bw,peak,reduce);
+  const t=run(m,r), ms=range(128,1), rs=range(64,1);
+  const intervals=[Infinity,4,1], names=["已就位","R=4","R=1"];
+  if(!intervals.includes(r)){intervals.push(r);names.push("R="+r)}
+  const curves=intervals.map(b=>ms.map(a=>run(a,b).speed));
+  const index=intervals.indexOf(r), win=ms.filter(a=>curves[index][a-1]>1);
+  const boundary=win.length?'M = '+win[0]+' 至 '+win.at(-1):'无';
+  const max=Math.max(t.base,t.pim);
+  const end=win.at(-1);
+  const margin=a=>{
+    const {base,pim}=run(a,r);
+    return base-pim;
+  };
+  const cross=end && end<128 ? end+margin(end)/(margin(end)-margin(end+1)) : null;
+  const bar=vals=>'<div class="bar">'+vals.map((v,i)=>'<span style="background:'+palette[i]+';width:'+v/max*100+'%"></span>').join("")+'</div>';
+  return path('输入 '+m+' × '+s.k+'<br>'+fmt(t.x/1024)+' KiB','权重 '+s.k+' × '+s.n+'<br>'+fmt(t.w/2**20)+' MiB','输出 '+m+' × '+s.n+'<br>'+fmt(t.y/1024)+' KiB')+
+    '<section><b>常规 '+fmt(t.base)+' μs</b> · 发射 2 + max(外存 '+fmt(t.baseRead)+', 计算 '+fmt(t.baseCompute)+')'+bar([2,t.base-2])+
+    '<b>近存 '+fmt(t.pim)+' μs</b> · 控制与 I/O '+fmt(6+t.io)+' + max(内部读取 '+fmt(t.read)+', 计算 '+fmt(t.compute)+') + 装载 '+fmt(t.load)+' + 归约 '+reduce+
+    bar([6+t.io,Math.max(t.read,t.compute),t.load,reduce])+
+    '<small>同一时间尺度。蓝色为发射或控制与 I/O，绿色为重叠阶段，紫色为摊销装载，橙色为额外归约。</small></section>'+
+    '<p>加速比 <b>'+fmt(t.speed)+'×</b>，当前 R 下扫描获益区间为 <b>'+boundary+'</b>。当前 M 下'+(isFinite(t.minReuse)?'至少复用 <b>'+t.minReuse+' 次</b>才有收益。':'即使常驻也无时间收益。')+'</p>'+
+    plot("加速比 (×) / 局部行数 M",ms,curves,names,m-1,{active:index,limit:true,cross,hi:1.1*Math.max(1,...curves.flat())})+
+    plot("加速比 (×) / 两次装载之间的调用次数 R",rs,[rs.map(b=>run(m,b).speed),rs.map(()=>run(m,Infinity).speed)],["摊销装载","已就位"],isFinite(r)?r-1:null,{limit:true,hi:Math.max(1.1,run(m,Infinity).speed*1.1)})+
+    '<small>红虚线为等速线。常规算力 1 PFLOP/s，外部带宽 4 TB/s。单专家只计一次本地投影，M 是实际分到的行数。已就位对应 R → ∞，第二张图用水平线表示。</small>';
+}
+function render(){
+  plots=[];
+  const values=inputs.map((el,i)=>{
+    const [,options,,unit]=settings[i], v=options[+el.value];
+    if(unit!==undefined){
+      const label=v===Infinity?"已就位":v+" "+unit;
+      el.previousElementSibling.textContent=label;
+      el.setAttribute("aria-valuetext",label);
+    }
+    return v;
+  });
+  view.innerHTML=(adc?readout:placement)(...values);
+  plots.forEach(draw);
+}
+get("#save").onclick=()=>{
+  const svg=get("#p0 svg").cloneNode(true), w=+svg.getAttribute("width");
+  const {title,names}=plots[0];
+  svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  svg.setAttribute("viewBox","0 -32 "+w+" "+(260+names.length*20));
+  svg.setAttribute("height",260+names.length*20);
+  svg.setAttribute("style","font:12px system-ui;background:white");
+  svg.innerHTML+='<text x="6" y="-9">'+title+'</text>'+names.map((n,i)=>'<text x="6" y="'+(235+i*20)+'" fill="'+palette[i]+'">'+n+'</text>').join("");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([svg.outerHTML],{type:"image/svg+xml"}));
+  link.download=adc?"readout.svg":"placement.svg";link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+reset();
+window.addEventListener("resize",()=>plots.forEach(draw));
+new ResizeObserver(()=>{
+  if(window.frameElement)window.frameElement.style.height=get("main").offsetHeight+5+"px";
+}).observe(get("main"));

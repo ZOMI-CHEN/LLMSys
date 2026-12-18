@@ -135,7 +135,11 @@ $$
 
 取 $B=1,S=4,d=4,L=1,h=2,a=2,f=8,V=8$，输入 ID 为 $[0,2,4,6]$。使用独立输入表和 LM Head，两处子层和末端都用 RMSNorm，增益为 1，$\epsilon=10^{-5}$。把位置变换设为恒等，独立观察因果 mask。所有矩阵采用确定性的 $W_{ij}=\sin((i+1)(j+2)+o)/2$，$i,j$ 从 0 开始，偏移 $o$ 按 Embedding、Q、K、V、输出、gate、up、down、词表的顺序从 0 到 8。
 
-下面把先前追踪的第 3 行集中对齐。两头聚合后合并为长度 4 的向量，写回 $U_0[3]$。SwiGLU 将两个 8 维分支的乘积压回残差宽度，再写回 $X_1[3]$。末端归一化将这一行送进 LM Head，得到 8 个词表 logits。代码分别执行显式矩阵 mask 的整段前向和仅提供已缓存前缀的逐位置前向，对照所有 32 个 logits。
+沿 @fig-four-token-path 追踪第 3 个位置。每个头的 Q、K、V 都有四行。第 3 个 Query 和四行 Key 做点积后，第 4 列被因果掩码置为负无穷。Softmax 只在前三列分配权重，两个头因此可以从同一个前缀中读出不同的内容。
+
+![四个位置的前向路径。橙色标出第 3 行可见的位置与每头最大的权重。](images/four-token-path.svg){#fig-four-token-path .lightbox}
+
+第一个头给第 2 个位置约 43.5% 的权重，第二个头给当前位置约 75.7%。分别用这些权重加权各头的 Value，拼接成长度 4 的向量，经输出投影加回原输入，得到 $U_0[3]$。SwiGLU 将两个 8 维分支的乘积压回残差宽度，再写回 $X_1[3]$。末端归一化将这一行送进 LM Head，得到 8 个词表 logits。代码分别执行显式矩阵 mask 的整段前向和仅提供已缓存前缀的逐位置前向，对照所有 32 个 logits。
 
 | 第 3 个位置 | 关键值 |
 | --- | --- |
@@ -278,11 +282,11 @@ print("All vocabulary logits:", full)
 
 对 Decode 的一个 BF16 投影 $[B,d][d,f]$，一次矩阵乘为 $2Bdf$ FLOPs。若权重每步从所讨论的存储层读取一次，批内共享 $2df$ bytes，理想的权重读取口径算术强度就是 $B$ FLOPs/byte，每 token 分摊 $2df/B$ bytes。SwiGLU 的三个矩阵都采用这个读取假设时，分子、分母同乘 3。真正的算术强度还要把该层级的激活、KV 等物理流量计入。MoE 的单专家投影使用路由到该专家的行数 $T_e$。整批的历史状态也仍然分属各序列。
 
-## LLMSys 模型负载分析
+## 同一层在 Prefill 与 Decode 中做什么
 
-同一层 Transformer 在不同序列长度和 Batch 下会遇到不同瓶颈。下面用冻结规格比较权重复用与算子开销。
+长文档和多请求并发都增大了输入张量，二者改变的维度却不同。用同一层的矩阵形状，可以判断新增的工作落在历史配对还是逐位置投影上。
 
-### 同一单层的交叉点与权重复用
+### Attention 核心与 FFN 的计算交叉点
 
 按 LLMSys 模型规范 V1.2 [[12]](#ref-12)，取 50B Dense 中一个 Gated GQA block，固定 $d=6144,f=30720,h=32,a=256$，KV head 数为 4。此时 $ha=8192$，Attention 投影、输出门控投影和 Q/K RMSNorm 合计 163,578,368 个参数。下面只比较 Attention 的两次核心矩阵乘与 SwiGLU 的三次投影。
 
@@ -293,27 +297,31 @@ $$
 S^\ast=69{,}119.
 $$
 
-先在 Prefill 仿真中选 $S=8192$，Attention 核心只占两项计算之和的 10.6%。再选交叉点，两项各占 50%，移到 $S=131072$ 时 Attention 升到 65.5%。默认 $S=65{,}536$ 的 70.37 和 74.22 TFLOPs 可以逐项代回公式。虚线标出交叉点，实线标出当前长度。横轴按对数变化，超过 Dense 参考模型上下文目标的部分为数学外推。
+在下方选择 Prefill，取 $S=8192$，Attention 核心只占两项计算之和的 10.6%。再选交叉点，两项各占 50%，移到 $S=131072$ 时 Attention 升到 65.5%。默认 $S=65{,}536$ 的 70.37 和 74.22 TFLOPs 可以逐项代回公式。虚线标出交叉点，实线标出当前长度。横轴按对数变化，超过 Dense 参考模型上下文目标的部分为数学外推。这个交点只比较当前层的两项 FLOPs，不能据此判定整层耗时或硬件瓶颈。
 
-<iframe id="transformer-prefill-lab" data-transformer-lab src="labs/transformer-layer-lab.html?stage=prefill" title="单层 Prefill 的 Attention 与 FFN 计算交叉点仿真" width="100%" height="600" loading="lazy" style="display:block;border:0"></iframe>
+<iframe id="transformer-prefill-lab" data-transformer-lab src="labs/transformer-layer-lab.html?stage=prefill" title="单层 Prefill 与 Decode 的 Attention 与 FFN 计算交叉点仿真" width="100%" height="600" loading="lazy" style="display:block;border:0"></iframe>
 
-Decode 每步每序列只有一个 query，使用 $4Bhat$ 与 $6Bdf$。用 Decode 仿真的默认点 $B=32,t=32768$ 核对两项合计 70.60 GFLOPs/步、2.21 GFLOPs/token。保持 $t$，把 $B$ 从 32 提到 128，对照每步量变为 4 倍而每 token 量不变，权重读取口径的算术强度从 32 提到 128 FLOPs/byte。再固定 $B$ 将 $t$ 从 8K 提到 32K，单层 KV 逻辑容量和 Attention 核心计算增加 4 倍，FFN 的矩阵形状保持相同。
+Decode 每步每序列只有一个 query，使用 $4Bhat$ 与 $6Bdf$。切换到 Decode，用默认点 $B=32,t=32768$ 核对两项合计 70.60 GFLOPs/步、2.21 GFLOPs/token。保持 $t$，把 $B$ 从 32 提到 128，对照每步量变为 4 倍而每 token 量不变，权重读取口径的算术强度从 32 提到 128 FLOPs/byte。再固定 $B$ 将 $t$ 从 8K 提到 32K，单层 KV 逻辑容量和 Attention 核心计算增加 4 倍，FFN 的矩阵形状保持相同。
 
-<iframe id="transformer-decode-lab" data-transformer-lab src="labs/transformer-layer-lab.html?stage=decode" title="单层 Decode 并发、上下文与权重复用仿真" width="100%" height="510" loading="lazy" style="display:block;border:0"></iframe>
+[扩展阅读 · 从 Decode 形状开始对照](labs/transformer-layer-lab.html?stage=decode)
 
-### 整模型分项和换算口径
+### 从单层估算到整模型
 
-两个模型采用相同的隐宽 $d=6144$。Dense 有 48 个 GDN、16 个 Gated GQA 层，FFN 为各层共享规格的 SwiGLU。MoE 有 48 个 DSA 层、12 个独立 Indexer，每 token 每层执行 16 个 routed experts 和 1 个 shared expert。Backbone有 50.42B 与 501.38B 个参数，MoE 活跃Backbone为 39.34B。仅比较 FFN 的矩阵运算，每个处理 token 分别为 72.48 与 65.46 GFLOPs。两模型另有各自的 80B N-gram 表，按 BF16 容量各为 160 GB。每 token 有效查表 4096 bytes，融合投影按 $2\cdot2048\cdot6144$ FLOPs 计。
+两个模型采用相同的隐宽 $d=6144$。Dense 有 48 个 GDN、16 个 Gated GQA 层，FFN 为各层共享规格的 SwiGLU。MoE 有 48 个 DSA 层、12 个独立 Indexer，每 token 每层执行 16 个 routed experts 和 1 个 shared expert。Backbone 有 50.42B 与 501.38B 个参数，MoE 激活的 Backbone 参数为 39.34B。仅比较 FFN 的矩阵运算，每个处理 token 分别为 72.48 与 65.46 GFLOPs。两模型另有各自的 80B N-gram 表，按 BF16 容量各为 160 GB。每 token 有效查表 4096 bytes，融合投影按 $2\cdot2048\cdot6144$ FLOPs 计。
+
+::: {.callout-note collapse="true" title="复算口径：GDN 递推与 MLA 两条计算路径"}
 
 Dense 的 GDN 采用直接递推 [[13]](#ref-13) 作为统一的工作量基线。对参考模型每层 64 个 value head，状态读取的两次矩阵向量乘合计 $4\cdot64\cdot128^2$ FLOPs/token。另计输入、门控与输出的线性投影及因果卷积乘加。状态衰减、外积写回及逐元素工作另列于口径之外。真实 Prefill 可分块执行，分块内核的 FLOPs 和 Workspace 随实现而变。
 
 DSA 按展开表示统计主 Attention [[14]](#ref-14) 的两次核心矩阵乘。在第 $i$ 个 query 的可见长度 $i$ 上，主 Attention 最多处理 $J_i=\min(i,2048)$ 条。一个 query 的核心运算为 $2h(n+p+v)J_i$，规范中的 $(h,n,p,v)=(64,128,64,128)$。Indexer 仍对 $i$ 条候选打分，独立执行层每个 query 的点积运算为 $2\cdot32\cdot128\cdot i$。整段 Prefill 对 $i=1,\dots,S$ 求和，单步 Decode 代入 $i=t$。仿真另列“展开 K/V”投影：Prefill 假设每个位置展开一次供各 query 复用，Decode 假设从 latent 缓存为当前 query 仅展开选中的条目。**吸收式 latent 对照。** DeepSeek-V2 [[15]](#ref-15) 给出 MLA 的投影交换关系。设每头非位置部分的 key 为 $W_K c_j$，value 为 $W_V c_j$，其中 $c_j\in\mathbb R^r$ 是共享的 latent。固定同一组索引与 Attention 缩放，内容点积可从 $q_i^\top(W_Kc_j)$ 移到 $(W_K^\top q_i)^\top c_j$，加权 value 可从 $\sum_j A_{ij}W_Vc_j$ 移到 $W_V\sum_j A_{ij}c_j$。因此可以每个 query 先映射一次 Q，在 latent 空间加权求和，再映射一次聚合结果。独立的 $p$ 维旋转分量继续参与打分。这个版本每个 query、每层的两次显式映射共 $2hr(n+v)$ FLOPs，每个有效配对的核心计算为 $2h(2r+p)$ FLOPs。本对照保留两次映射，未假定与前后投影合并。两种路径使用相同的逻辑 KV 和 Indexer 状态。
 
-### Prefill 与 Decode 的负载变化
+:::
 
-在下方仿真中切换参考模型和执行阶段。长文档 Prefill 取 $B=1$，扫描 8K、32K、128K，并保留末位置词表投影。云端 Decode 取 $B=32,128,256$，可见长度取 8K、32K。选择 MoE 后可切换 DSA 的计算表示。控件同时给出相同输入下两种表示的对照总量，分项表随所选路径变化。Decode 的每 token 分母为当步产生的 $B$ 个输出，Prefill 的分母为处理的 $BS$ 个输入 token。
+把输入从 8K 延长到 32K，Dense 的 GQA 核心和 MoE 的 Indexer 评分都近似增加 16 倍，FFN 增加 4 倍。DSA 在前 2048 个位置之后，每个 Query 只选固定数量的位置，主 Attention 配对数随后近似线性增长。这也是为什么要把选址和读取分开计数。
 
-<iframe id="transformer-load-lab" data-transformer-lab src="labs/transformer-load-lab.html" title="LLMSys Transformer Prefill 与 Decode 负载仿真" width="100%" height="780" loading="lazy" style="display:block;border:0"></iframe>
+以 32K、Batch 1 为例，MoE 在 Prefill 展开一次 K/V 供不同 Query 复用，已计入的运算约 2.653 PFLOPs。Decode 每条序列每步只有一个 Query，展开结果难以复用。若每步重建所选 K/V，Batch 128 仅展开就需要约 211.11 TFLOPs。把两次映射移到 Query 和聚合结果上，这一项可降到约 0.10 TFLOPs，代价是每个配对的计算宽度增加。
+
+[扩展阅读 · 整模型 Prefill、Decode 与状态分项](labs/transformer-load-lab.html)。对照 [0.5 参考大模型](../../../00-Overview/05-Models/section.qmd#sec-reference-system-resources)时，注意区分本例的 GDN 逐步递推估算与 W05 的分块算子小计。
 
 ~~~{=html}
 <script>
@@ -326,25 +334,6 @@ window.addEventListener("message", (event) => {
 </script>
 ~~~
 
-**长文档 Prefill。** 以下运算量均以一个 batch 为单位，单位为 TFLOPs。两种 MoE 计算表示分别列出，显式展开 K/V 的成本单列。
-
-| 长度（B=1） | Dense | MoE 吸收式 | MoE 显式展开 | 其中展开 K/V |
-| --- | ---: | ---: | ---: | ---: |
-| 8K | 795.27 | 719.59 | 650.32 | 6.60 |
-| 32K | 3392.16 | 2959.98 | 2653.21 | 26.39 |
-| 128K | 16946.33 | 12515.27 | 11258.53 | 105.55 |
-
-**云端 Decode。** 以 32K、$B=128$ 为例，下表单位为 TFLOPs/步。显式展开总量为 221.80，其中 211.11 来自为当步的 query 重建所选 K/V。换为吸收式后，两次映射移到 query 和聚合结果上，但每个配对运算的 latent 维度增大。对照总量为 12.03，同一场景的 Dense 计算量为 14.74。只切换 MoE 的计算表示，计入运算量的相对大小就会反转，逻辑缓存容量保持相同。设备上的时延还受分块、访存及通信影响。
-
-| 32K，B=128 | 其他计入的运算 | 主 Attention 核心 | K/V 展开或 query/输出映射 | 合计 |
-| --- | ---: | ---: | ---: | ---: |
-| MoE 显式展开 | 10.17 | 0.52 | 211.11 | 221.80 |
-| MoE 吸收式 | 10.17 | 1.75 | 0.10 | 12.03 |
-
-Dense 的 GDN 递推和卷积状态每序列固定，16 个 Gated GQA 层的 KV 状态随长度线性增长。MoE 的每条原始位置仍保存主 latent KV 和独立 Indexer 的 Key，合计 57 KiB/token。以 $B=128,t=32768$ 为例，两者逻辑状态分别约 280.56 与 228.00 GiB。按同一层布局，两模型的 N-gram 表和Backbone权重都独立于这些状态。逻辑容量可用来比较部署需求，设备分配峰值仍需加上临时张量、对齐、分页与并行副本。
-
-回到开篇的两种变化。Prefill 从 8K 拉到 32K，Dense 的 GQA 核心和 MoE 的 Indexer 评分都近似增加 16 倍，FFN 增加 4 倍。DSA 主 Attention 在前 2048 个位置之后，每个 query 的有效条目已经封顶，后续总量近似线性，因此必须把主 Attention 和 Indexer 拆开。反过来，固定历史长度把 Decode 并发从 32 提到 128，增加的是独立序列数。每步计算和全批逻辑状态增加 4 倍，每输出 token 的理论计算量不变，同时有更多 token 可以分摊同一次权重读取。
-
 ## 总结与思考
 
 Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示，用残差流沿深度组合更新。判断架构变化时，先查它改了哪些可见配对、逐位置投影或持久状态，再区分理论运算、逻辑容量与实际流量。单层的 69,119-token 交叉点是两项计算量相等的位置。整模型的时延还取决于层布局、内核与数据移动。MoE 的两种 DSA 表示则给出一个可复算的例子，同样的索引和持久状态可以对应不同的矩阵形状和计算量。1.2 和 1.3 分别接续输入表示与预测，1.4–1.7 再沿 Token Mixing、Channel Mixing 与 Residual Stream 讨论历史表示、专家化与深度演进。
@@ -356,8 +345,6 @@ Transformer 用 Attention 沿序列交换信息，用 FFN 沿特征变换表示�
 <iframe title="Transformer 结构" data-poster="https://i2.hdslb.com/bfs/archive/60c82a97d44628a8bcfc6103dbe8af3906153480.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=1801208097&bvid=BV1rt421476q&cid=1455010750&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 
 <iframe title="Tokenizer 核心算法" data-poster="https://i0.hdslb.com/bfs/archive/a6de2d4e15b43e5cfda5e095f424d58e8e155278.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=114625194497651&bvid=BV16pTJz9EV4&cid=30319903448&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
-
-<iframe title="Transformer 结构" data-poster="https://i2.hdslb.com/bfs/archive/60c82a97d44628a8bcfc6103dbe8af3906153480.jpg" src="https://player.bilibili.com/player.html?isOutside=true&aid=1801208097&bvid=BV1rt421476q&cid=1455010750&p=1&autoplay=0" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
 
 ## 参考与引用
 

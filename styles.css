@@ -477,10 +477,18 @@ summary:focus-visible {
 }
 
 @media (max-width: 767px) {
+  body:has(.sidebar-link.active[href*="/01-Models/"][href$="/section.html"]) #quarto-document-content :is(.math.display, .table),
   #quarto-document-content:has(.title .llmsys-section-done, #fig-front, #fig-gh100) :is(.math.display, .table) {
     display: block;
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  body:has(.sidebar-link.active[href*="/01-Models/"][href$="/section.html"]) #quarto-document-content .math.inline {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
   }
 }
 

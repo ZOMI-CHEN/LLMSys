@@ -98,6 +98,7 @@ if(typeof document!=="undefined"){
   function update(){
     const k=+form.elements.k.value,delay=+form.elements.delay.value;
     const phases=scan(k,delay),count=phases[0].values.length;
+    form.elements.shift.max=Math.max(130,count);
     const shift=+form.elements.shift.value,end=Math.max(65,shift+50);
     $("#step").max=end;
     const step=+$("#step").value;
@@ -133,6 +134,13 @@ if(typeof document!=="undefined"){
   module.exports={simulate,scan};
   if(require.main===module){
     const assert=require("node:assert/strict");
+    // Independent check: wait for acquisition, then inference/handoff and five moves.
+    for(let s=1;s<=130;s++){
+      for(const [mode,period,lag] of [[1,13,8],[2,10,10]]){
+        const next=Math.ceil(s/period)*period;
+        assert.equal(simulate(mode,5,160,s).recovery,20*(next-s+lag+5));
+      }
+    }
     const curves=scan(5,160);
     assert.equal(curves[0].values.length,130);
     assert.deepEqual(curves.map(p=>p.stats),[[260,380,500],[300,390,480]]);
