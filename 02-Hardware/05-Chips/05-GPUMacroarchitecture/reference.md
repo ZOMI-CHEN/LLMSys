@@ -1029,6 +1029,7 @@ NVSwitch 的内部交换架构、集合通信协议、跨节点网络可以留�
 | 6.2 | cluster.webp | NVIDIA [Figure 17 原图](https://docs.nvidia.com/reference-architectures/_fern-files/_img/ec0201befd1f6f50fbdda37cc38a34835902e3137d29f9ef4f27d36eed176ef1.webp)，对照 Figure 16 核算两个平面的上行与下行 |
 | 6.2 | fabrics | 区分 Scale-Up、计算、存储和管理流量，复用机柜正视图 |
 | 7.1 | step | 以 TP 组、DP 组和分桶时间轴对照数据依赖，标明属于示例 |
+| 7.2 实验 | pd | 对照本地 HBM 复用和跨柜 READ，虚线标控制，蓝线标有效载荷，复用 NVIDIA 和 Ingrasys 机柜及托盘素材 |
 | 7.2 | nixl.svg | NVIDIA [How NIXL Works in Dynamo 原图](https://docs.nvidia.com/dynamo/_fern-files/dynamo.docs.buildwithfern.com/6fd35a6342b48e72848ff6db3871a4bcd4b67db2e8b668a367e153b18452e8f8/assets/img/nixl-pull-push.svg)，保留版权和许可，区分控制消息和 KV 方向 |
 | 7.3 | moemap | 追踪共享专家、Top-16、Dispatch 与 Combine，按四个目标机柜标明 SU 归属 |
 

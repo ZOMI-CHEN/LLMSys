@@ -47,7 +47,8 @@ function plot(id,h){
 }
 function chart(id,xs,labels,series,point,stack=false){
  const {canvas,w,c,text,line}=plot(id,215);
- const x=i=>44+(w-66)*i/(xs.length-1), y0=186;
+ const left=stack?64:44, span=w-left-(stack?32:22);
+ const x=i=>left+span*i/(xs.length-1), y0=186;
  const max=stack?Math.max(...xs.map((_,i)=>series.reduce((a,row)=>a+row[i],0))):Math.max(...series.flat());
  const y=v=>y0-v*163/max;
  for(let k=0;k<=4;k++){
@@ -58,10 +59,12 @@ function chart(id,xs,labels,series,point,stack=false){
  series.forEach((row,j)=>row.forEach((v,i)=>{
    c.fillStyle=colors[j];
    if(stack){
-     const base=series.slice(0,j).reduce((s,r)=>s+r[i],0),width=Math.min(48,(w-66)/8);
+     const base=series.slice(0,j).reduce((s,r)=>s+r[i],0),width=Math.min(42,span/6);
      c.fillRect(x(i)-width/2,y(base+v),width,y(base)-y(base+v));
    } else {
+     if(j===3)c.setLineDash([6,5]);
      if(i)line(x(i-1),y(row[i-1]),x(i),y(v),colors[j],2);
+     c.setLineDash([]);
      c.beginPath();c.arc(x(i),y(v),i===point?4:xs.length>10?1.8:3,0,2*Math.PI);c.fill();
    }
  }));
@@ -70,7 +73,7 @@ function chart(id,xs,labels,series,point,stack=false){
    i=Math.max(0,Math.min(j,xs.length-1));
    canvas.nextElementSibling.textContent=(first?'n = ':'Matrix × ')+xs[i]+' ｜ '+labels.map((a,k)=>a+' '+fmt(series[k][i])).join(' · ');
  }
- canvas.tabIndex=0;canvas.onpointermove=e=>show(Math.round((e.offsetX-44)/(w-66)*(xs.length-1)));
+ canvas.tabIndex=0;canvas.onpointermove=e=>show(Math.round((e.offsetX-left)/span*(xs.length-1)));
  canvas.onpointerleave=()=>show(point);
  canvas.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(i+(e.key==='ArrowRight'?1:-1))}};
  show(point);
@@ -79,7 +82,7 @@ function showPipe(n,k,a,b,c){
  const p=pipeline(n,a,b,c,k),times=[a,b,c], labels=['输入','矩阵','输出'], ink=[colors[2],colors[0],colors[1]];
  const layout=[1,2].map(d=>'<div class="'+(k===d?'on':'')+'">'+(d===1?'单':'双')+'缓冲 · '+80*d+' KiB<br>'+
    ['输入','输出'].map((s,j)=>seq(d).map(i=>'<span>'+s+' '+(i-1)+' · '+[48,32][j]+'</span>').join('')).join('<br>')+'</div>').join('');
- const lines=['当前','计算 3/5/2','搬运 6/2/2','均衡 3/3/3'];
+ const lines=['计算 3/5/2','搬运 6/2/2','均衡 3/3/3','当前'];
  $('result').innerHTML=cards([['串行时间',p.serial],['流水时间',p.time],['加速比',p.speed.toFixed(2)+'×']])+
  '<h4>A　输入与输出槽位（KiB）</h4><div class="buffers">'+layout+'</div>'+
  '<p>描边为当前配置。输入保留到计算结束，输出从计算开始占用到写回完成。每侧每槽分别为 48 和 32 KiB。</p>'+
@@ -104,7 +107,7 @@ function showPipe(n,k,a,b,c){
    });
    canvas.nextElementSibling.textContent=id==='serial'?'末块写回完成于 '+p.serial:'首块于 '+(a+b+c)+' 完成，末块于 '+p.time+' 完成。';
  }
- chart('speed',seq(32),lines,[[a,b,c],[3,5,2],[6,2,2],[3,3,3]].map(t=>seq(32).map(i=>pipeline(i,...t,k).speed)),n-1);
+ chart('speed',seq(32),lines,[[3,5,2],[6,2,2],[3,3,3],[a,b,c]].map(t=>seq(32).map(i=>pipeline(i,...t,k).speed)),n-1);
 }
 function showScale(id,r,v,bw){
  const z=scaling(id,r,v,bw),i=ratios.indexOf(r);
@@ -122,7 +125,7 @@ function showScale(id,r,v,bw){
  panel('A　各负载的串行加速比（倍）','serial',keys(labels))+
  panel('B　所选负载的串行时间（时间单位）','parts',keys(names))+
  panel('C　独立资源与稳态周期（时间单位）','cycle',keys([...names.slice(0,3),'周期']))+
- '<p>矩阵与其余阶段持平时需 '+fmt(z.knee)+'× 矩阵吞吐。当前配置下，搬运追上较慢计算阶段所需带宽为基线的 '+fmt(z.balance)+' 倍。周期取三项最大值，未计同步。</p>'+
+ '<p>矩阵与其余阶段持平时需 '+fmt(z.knee)+'× 矩阵吞吐。当前配置下，搬运与较慢计算阶段用时相等时，带宽为基线的 '+fmt(z.balance)+' 倍。周期取三项最大值，未计同步。</p>'+
  '<h4>D　Vector（行）与 Matrix（列）的串行加速比</h4><table><thead><tr><th>V / M</th>'+ratios.map(m=>'<th>'+m+'×</th>').join('')+'</tr></thead><tbody>'+heat+'</tbody></table><p>带宽固定为 '+bw+'×。橙框为当前选择，绿色越深加速越大，5 倍以上同色。</p>';
  chart('serial',ratios,labels,profiles.map((p,k)=>ratios.map(m=>scaling(k,m,v,bw).speed)),i);
  const stages=names.map((_,j)=>curves.map(t=>t.parts[j]));

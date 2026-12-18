@@ -45,7 +45,7 @@ $B$、$\tau$、$M_{\rm cap}$ 分别是成本、时延和显存上限；并发容
 
 ### Kaplan Scaling Law 参数&数据&算力
 
-只有当其他资源足够时，才能看清单独增加参数、数据或计算量的效果。Kaplan 等 [[2]](#ref-2) 用 WebText2 训练 Transformer，测量验证交叉熵。设 $N$ 为非嵌入参数量，$D$ 为训练数据集大小，$C_{\min}$ 为按临界 batch 口径修正的有效计算量，论文 §1.1、§5.1 给出三条近似关系：
+只有当其他资源足够时，才能看清单独增加参数、数据或计算量的效果。Kaplan 等 [[2]](#ref-2) 用 WebText2 训练 Transformer，测量验证交叉熵。设 $N$ 为非嵌入参数量，$D$ 为训练数据集大小，$C_{\min}$ 为按临界 Batch 口径修正的有效计算量，论文 §1.1、§5.1 给出三条近似关系：
 
 $$
 \begin{aligned}
@@ -59,7 +59,7 @@ $$
 
 @fig-kaplan 从左到右改变有效计算量、数据集大小和参数量。纵轴是 WebText2 上的交叉熵。对 $L=Ax^{-\alpha}$ 取对数，得到 $\log L=\log A-\alpha\log x$，所以双对数坐标上的斜率是 $-\alpha$。以参数为例，翻倍后 loss 约为原来的 $2^{-0.076}\approx0.949$。每次翻倍带来的相对改善近似相同，所需新增参数却越来越多。若模型写成 $L=E+Ax^{-\alpha}$，取对数的对象是超出常数项的 $L-E$。
 
-同时改变参数和数据时，就要找当前的瓶颈。@fig-kaplan-fixed-data 固定数据集大小，横轴是非嵌入参数，纵轴是测试 loss。21M token 那条曲线很快趋平，22B token 那条曲线在 $10^9$ 参数附近仍下降。论文图 4 反过来固定参数量，同样观察到小模型继续增加数据时收益变小。论文图 2 还表明，在该实验中，大模型达到同一 loss 所需的训练 token 较少；但每个 token 更贵。图 8 的跨语料验证也显示，换语料后 loss 会偏移。这些条件决定了单因素曲线能外推多远。
+同时改变参数和数据时，就要找当前的瓶颈。@fig-kaplan-fixed-data 固定数据集大小，横轴是非嵌入参数，纵轴是测试 loss。21M Token 那条曲线很快趋平，22B Token 那条曲线在 $10^9$ 参数附近仍下降。论文图 4 反过来固定参数量，同样观察到小模型继续增加数据时收益变小。论文图 2 还表明，在该实验中，大模型达到同一 loss 所需的训练 Token 较少；但每个 Token 更贵。图 8 的跨语料验证也显示，换语料后 loss 会偏移。这些条件决定了单因素曲线能外推多远。
 
 ![Kaplan 等图 9 左。不同训练集大小下，测试 loss 随模型参数量变化](images/paper-kaplan-data-bottleneck.png){#fig-kaplan-fixed-data}
 
@@ -67,13 +67,13 @@ $$
 
 给定 $6\times10^{23}$ FLOPs，训练 50B 参数的 Dense 模型，还是把参数量翻倍？用 $C\approx6ND$ 估算，前者可处理 2T Token，后者只够处理 1T Token。这里 $N$ 是参与主要矩阵乘的参数量，$D$ 是训练处理的 Token 数。一次乘加计 2 FLOPs，前向、输入梯度和权重梯度各做一次规模相近的矩阵乘，因而有系数 6。固定预算后，增大 $N$ 就要减少 $D$，两者对 loss 的影响决定了该怎样分配算力。
 
-Hoffmann 等 [[4]](#ref-4) 用三种方法找这个最低点，实验覆盖 400 多次训练。**IsoFLOP** 直接固定预算，试不同的模型大小，并相应调整训练 token 数。@fig-chin-isoflop 左图横轴是参数，纵轴是训练 loss。每条 U 形曲线对应一个 FLOPs 预算。中图和右图分别用各预算的谷底拟合最优参数量和 token 数。
+Hoffmann 等 [[4]](#ref-4) 用三种方法找固定预算下的最低 loss，实验覆盖 400 多次训练。**IsoFLOP** 直接固定预算，试不同的模型大小，并相应调整训练 Token 数。@fig-chin-isoflop 左图横轴是参数，纵轴是训练 loss。每条 U 形曲线对应一个 FLOPs 预算。中图和右图分别用各预算的谷底拟合最优参数量和 Token 数。
 
-![Hoffmann 等图 3。IsoFLOP 曲线及各计算预算的最优参数量、训练 token 数](images/paper-chinchilla-isoflop.png){#fig-chin-isoflop}
+![Hoffmann 等图 3。IsoFLOP 曲线及各计算预算的最优参数量、训练 Token 数](images/paper-chinchilla-isoflop.png){#fig-chin-isoflop}
 
-**训练曲线包络**用另一批训练轨迹寻找给定预算下 loss 最低的配置。@fig-chin-envelope 左图在共享的 FLOPs 横轴上比较不同规模的训练曲线，同一预算下取最低 loss。中图和右图再用最低点对应的参数与 token 数拟合前沿。两种方法对训练点的取样方式不同。比较时需要让 learning rate 的衰减周期与各自训练长度配合，避免把训练进度的差异计成参数或数据的影响。
+**训练曲线包络**用另一批训练轨迹寻找给定预算下 loss 最低的配置。@fig-chin-envelope 左图在共享的 FLOPs 横轴上比较不同规模的训练曲线，同一预算下取最低 loss。中图和右图再用最低点对应的参数与 Token 数拟合前沿。两种方法对训练点的取样方式不同。比较时需要让 learning rate 的衰减周期与各自训练长度配合，避免把训练进度的差异计成参数或数据的影响。
 
-![Hoffmann 等图 2。训练曲线包络与由包络得到的最优参数、token 数](images/paper-chinchilla-training-envelope.png){#fig-chin-envelope}
+![Hoffmann 等图 2。训练曲线包络与由包络得到的最优参数、Token 数](images/paper-chinchilla-training-envelope.png){#fig-chin-envelope}
 
 **联合拟合**给出可以直接求导的模型。令 $L(N,D)=E+A N^{-\alpha}+B D^{-\beta}$，$E$ 是拟合中的不可约项，后两项分别表示参数、数据有限带来的额外 loss。用 $D=C/(6N)$ 消去数据量：
 
@@ -84,7 +84,7 @@ L_C(N)&=E+A N^{-\alpha}+B(6N/C)^\beta,\\
 \end{aligned}
 $$
 
-增加参数会让第一项下降，但减少可训练的 token 又会让第二项上升。二阶导数为正，两个边际贡献相等时得到唯一极小值：
+增加参数会让第一项下降，但减少可训练的 Token 又会让第二项上升。二阶导数为正，两个边际贡献相等时得到唯一极小值：
 
 $$
 N_* = G(C/6)^{\beta/(\alpha+\beta)},\qquad
@@ -92,12 +92,12 @@ D_* = G^{-1}(C/6)^{\alpha/(\alpha+\beta)},\qquad
 G=\left(\frac{\alpha A}{\beta B}\right)^{1/(\alpha+\beta)}.
 $$
 
-论文表 2 中，训练曲线包络、IsoFLOP、联合拟合得到的参数指数依次约为 0.50、0.49、0.46。用附录的舍入系数代入最后一项约得 0.45。由于拟合使用的目标和样本权重不同，三个估计无需相等。参数和数据指数都接近 0.5 时，预算扩大四倍，两者各扩大约两倍。论文还用近似相同的算力训练了 70B、约 1.4T token 的 Chinchilla，与 280B、约 300B token 的 Gopher 对照，两者的 5-shot MMLU 分别为 67.6% 和 60.0%。
+论文表 2 中，训练曲线包络、IsoFLOP、联合拟合得到的参数指数依次约为 0.50、0.49、0.46。用附录的舍入系数代入最后一项约得 0.45。由于拟合使用的目标和样本权重不同，三个估计无需相等。参数和数据指数都接近 0.5 时，预算扩大四倍，两者各扩大约两倍。论文还用近似相同的算力训练了 70B、约 1.4T Token 的 Chinchilla，与 280B、约 300B Token 的 Gopher 对照，两者的 5-shot MMLU 分别为 67.6% 和 60.0%。
 
-沿用开头的预算，代入论文的拟合系数 $(E,A,B,\alpha,\beta)=(1.69,406.4,410.7,0.34,0.28)$。下图默认从 50B 参数、2T Token 出发，拟合 loss 为 1.9313。先只调参数量，沿同一条 IsoFLOP 曲线向左移动，约在 32.79B 参数、3.05T Token 处达到最低值 1.9292。再增加预算，观察谷底怎样移动。这里的差值来自历史拟合，预测 LLMSys 模型的训练结果还需要用自己的数据校准。
+沿用开头的预算，代入论文的拟合系数 $(E,A,B,\alpha,\beta)=(1.69,406.4,410.7,0.34,0.28)$。下图默认从 50B 参数、2T Token 出发，拟合 loss 为 1.9313。先只调参数量，沿同一条 IsoFLOP 曲线向左移动，约在 32.79B 参数、3.05T Token 处达到最低值 1.9292。再切换到 1000 PF-days 的预设，比较同一笔较小预算下 30B 与 100B 的结果。这里的差值来自历史拟合，预测 LLMSys 模型的训练结果还需要用自己的数据校准。
 
 ```{=html}
-<iframe src="labs/scaling-lab.html?mode=pre" title="固定训练预算算例" data-scaling-lab style="width:100%;height:505px;border:0" loading="lazy"></iframe>
+<iframe src="labs/scaling-lab.html?mode=pre" title="固定训练预算算例" data-scaling-lab style="width:100%;height:560px;border:0;display:block" loading="lazy" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.querySelector('main').getBoundingClientRect().height)+4+'px';new ResizeObserver(fit).observe(f.contentDocument.querySelector('main'));fit();}"></iframe>
 ```
 
 ### 训练效率与超参数扩展
@@ -106,45 +106,45 @@ $$
 
 Step Law [[3]](#ref-3) 在 1B 参数、100B Token 下联合考察学习率和 Batch。@fig-step-law 中红叉标出实测最低 loss，星号标出预测位置。沿等值线可以找到质量相近的组合，再按设备利用率选择配置。
 
-![Step Law 图 1。固定模型和训练 token 预算时的 learning rate 与 batch size 搜索](images/step-law.png){#fig-step-law width="74%"}
+![Step Law 图 1。固定模型和训练 Token 预算时的 learning rate 与 Batch size 搜索](images/step-law.png){#fig-step-law width="74%"}
 
 ### Beyond Chinchilla
 
-固定训练预算得到的最优模型只考虑了训练阶段。模型上线后要处理的 token 越多，每次推理节省的计算就越重要。Sardana 等 [[12]](#ref-12) 把两笔计算放进生命周期预算。对以稠密矩阵乘为主的模型，一阶近似为
+固定训练预算得到的最优模型只考虑了训练阶段。模型上线后要处理的 Token 越多，每次推理节省的计算就越重要。Sardana 等 [[12]](#ref-12) 把两笔计算放进生命周期预算。对以稠密矩阵乘为主的模型，一阶近似为
 
 $$
 C_{\rm life}\approx 6ND_{\rm train}+2ND_{\rm serve}.
 $$
 
-$D_{\rm train}$ 是训练 token 数，$D_{\rm serve}$ 是模型上线后累计执行相应矩阵乘的推理 token 数。固定目标 loss $L_0$，令 $\ell=L_0-E$。当 $AN^{-\alpha}<\ell$ 时，达到该目标所需的训练 token 为 $D_{\rm train}(N)=[B/(\ell-AN^{-\alpha})]^{1/\beta}$。减小模型会降低每次推理的计算，却需要更多训练数据。模型缩到参数项接近 $\ell$ 时，所需训练数据会急剧增加。部署期推理 token 足够多、可用数据也足够时，小模型加长训练可能更省总算力。
+$D_{\rm train}$ 是训练 Token 数，$D_{\rm serve}$ 是模型上线后累计执行相应矩阵乘的推理 Token 数。固定目标 loss $L_0$，令 $\ell=L_0-E$。当 $AN^{-\alpha}<\ell$ 时，达到该目标所需的训练 Token 为 $D_{\rm train}(N)=[B/(\ell-AN^{-\alpha})]^{1/\beta}$。减小模型会降低每次推理的计算，却需要更多训练数据。模型缩到参数项接近 $\ell$ 时，所需训练数据会急剧增加。部署期推理 Token 足够多、可用数据也足够时，小模型加长训练可能更省总算力。
 
-![Sardana 等图 2。模型部署期的推理 token 与目标 loss 对生命周期最优配置的影响](images/paper-lifetime-optimal.png){#fig-lifetime-optimal}
+![Sardana 等图 2。模型部署期的推理 Token 与目标 loss 对生命周期最优配置的影响](images/paper-lifetime-optimal.png){#fig-lifetime-optimal}
 
-@fig-lifetime-optimal 横轴是部署期累计推理 token，纵轴是目标 loss。左图用 Chinchilla 配置的总 FLOPs 除以生命周期最优配置的总 FLOPs，比值越大表示节省越多。中图和右图用最优配置的参数量、训练 token 数分别除以 Chinchilla 对应值。固定目标 loss 沿横轴向右，比较三幅图就能看到节省的推理算力如何换来更长的训练。实际部署还要分别核算 prefill、decode、前缀复用与显存、带宽、时延。
+@fig-lifetime-optimal 横轴是部署期累计推理 Token，纵轴是目标 loss。左图用 Chinchilla 配置的总 FLOPs 除以生命周期最优配置的总 FLOPs，比值越大表示节省越多。中图和右图用最优配置的参数量、训练 Token 数分别除以 Chinchilla 对应值。固定目标 loss 沿横轴向右，比较三幅图就能看到节省的推理算力如何换来更长的训练。实际部署还要分别核算 prefill、decode、前缀复用与显存、带宽、时延。
 
 ### Dense、MoE 与多模态 Scaling
 
-**架构改变时，先区分存了多少参数和每个 token 实际用了多少参数。** 对 MoE，设 $P$ 为公共参数，$L$ 为 MoE 层数，每层有 $E_r$ 个路由专家、$E_s$ 个共享专家，每个专家有 $X$ 个参数，每 token 选 $k$ 个路由专家，则参数量为
+**架构改变时，先区分存了多少参数和每个 Token 实际用了多少参数。** 对 MoE，设 $P$ 为公共参数，$L$ 为 MoE 层数，每层有 $E_r$ 个路由专家、$E_s$ 个共享专家，每个专家有 $X$ 个参数，每 Token 选 $k$ 个路由专家，则参数量为
 
 $$
 N_{\rm total}=P+L(E_r+E_s)X,\qquad N_a=P+L(k+E_s)X.
 $$
 
-固定 $k$ 增加专家时，总容量变大，单 token 激活的专家数保持相同。Clark 等 [[5]](#ref-5) 同时扫基础模型和专家规模。@fig-routed-scaling 左图按基础规模看专家数与验证 loss，中图沿等 loss 曲线比较基础规模和专家数量，右图用论文拟合的有效参数量对照稠密与路由模型。有效参数量是解释 loss 的量，核算显存、算力和通信仍要分别看物理权重、激活算子和路由负载。
+固定 $k$ 增加专家时，总容量变大，单 Token 激活的专家数保持相同。Clark 等 [[5]](#ref-5) 同时扫基础模型和专家规模。@fig-routed-scaling 左图按基础规模看专家数与验证 loss，中图沿等 loss 曲线比较基础规模和专家数量，右图用论文拟合的有效参数量对照稠密与路由模型。有效参数量是解释 loss 的量，核算显存、算力和通信仍要分别看物理权重、激活算子和路由负载。
 
 ![Clark 等图 1。基础模型规模、专家数量、验证 loss 与拟合的有效参数量](images/paper-routed-scaling.png){#fig-routed-scaling}
 
 | 指标 | LLMSys-50B Dense | LLMSys-500B-A40 MoE |
 | --- | ---: | ---: |
-| Backbone总参数 | 约 50B | 约 500B |
-| 单 token 激活Backbone参数 | 约 50B | 约 40B |
-| 单 token 的主要计算 | 稠密矩阵乘 | 稀疏激活部分专家 |
+| Backbone 总参数 | 50.42B | 501.38B |
+| 单 Token 激活 Backbone 参数 | 50.42B | 39.34B |
+| 单 Token 的主要计算 | 稠密矩阵乘 | 稀疏激活部分专家 |
 
-500B-A40 的总权重显著更多，每 token 的参数相关计算却与 50B Dense 处在同一量级。是否能在固定训练预算下处理更多 token，还取决于专家负载、跨设备通信与放置。模型层序、权重容量与算子核算见 [0.5《参考大模型》](../05-Models/section.qmd)。
+500B-A40 的总权重显著更多，每 Token 的参数相关计算却与 50B Dense 处在同一量级。是否能在固定训练预算下处理更多 Token，还取决于专家负载、跨设备通信与放置。模型层序、权重容量与算子核算见 [0.5《参考大模型》](../05-Models/section.qmd)。
 
-**数据组成变化时，总 token 相同也可能学到不同的东西。** Aghajanyan 等 [[6]](#ref-6) 将混合模态训练与单模态基线对照，观察到不同模态之间有时能共享学习信号，有时会竞争同一模型容量。Shukor 等 [[8]](#ref-8) 把域权重与模型大小、训练 token 数一起拟合。@fig-data-optima 的三个顶点分别对应纯文本、图文描述和图文交错数据，每个点的位置表示三类数据的配比。点的形状区分模型大小，颜色表示训练 token 数。图上标的是联合 Scaling Law 预测的最优配比，说明改变模型和数据预算时，最优配比也会变。
+**数据组成变化时，总 Token 相同也可能学到不同的东西。** Aghajanyan 等 [[6]](#ref-6) 将混合模态训练与单模态基线对照，观察到不同模态之间有时能共享学习信号，有时会竞争同一模型容量。Shukor 等 [[8]](#ref-8) 把域权重与模型大小、训练 Token 数一起拟合。@fig-data-optima 的三个顶点分别对应纯文本、图文描述和图文交错数据，每个点的位置表示三类数据的配比。点的形状区分模型大小，颜色表示训练 Token 数。图上标的是联合 Scaling Law 预测的最优配比，说明改变模型和数据预算时，最优配比也会变。
 
-![Shukor 等图 5。不同模型大小与训练 token 数下预测的最优多模态数据配比](images/paper-data-optima.png){#fig-data-optima width="68%"}
+![Shukor 等图 5。不同模型大小与训练 Token 数下预测的最优多模态数据配比](images/paper-data-optima.png){#fig-data-optima width="68%"}
 
 数据配比还取决于迁移方向。@fig-multimodal-transfer 左图中，行是来源模态，列是目标模态，交换两者后收益可能不同。右图显示复用数据的边际价值也因模态而异。在这组实验中，第三轮音频和视觉数据分别约相当于一轮新数据的 43.2% 和 23.2% [[9]](#ref-9)。换用其他模型和分词方式需要重新估计。
 
@@ -160,9 +160,9 @@ $$
 
 ![Wei 等的涌现能力实验。不同模型规模、模型系列与任务随机基线](images/paper-emergent-abilities.png){#fig-emergence-tasks}
 
-Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage-metrics 左图按严格匹配计分，右图使用负 token 编辑距离。横轴仍是模型规模，变的是纵轴怎样给接近正确的答案计分。严格评分下看似突然出现的能力，可以在连续指标上呈现渐进变化。这组实验说明评分规则能够制造或放大转折，判断其他任务仍要回到各自的实验。
+Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage-metrics 左图按严格匹配计分，右图使用负 Token 编辑距离。横轴仍是模型规模，变的是纵轴怎样给接近正确的答案计分。严格评分下看似突然出现的能力，可以在连续指标上呈现渐进变化。这组实验说明评分规则能够制造或放大转折，判断其他任务仍要回到各自的实验。
 
-![Schaeffer 等图 3 的乘法实验分图。严格匹配准确率与负 token 编辑距离](images/paper-mirage-metrics.png){#fig-mirage-metrics}
+![Schaeffer 等图 3 的乘法实验分图。严格匹配准确率与负 Token 编辑距离](images/paper-mirage-metrics.png){#fig-mirage-metrics}
 
 假设一道题的 $k$ 步相互独立，每步正确率都是 $p$，整题全对率就是 $p^k$。取 $k=20$，当单步正确率依次为 90%、95%、99% 时，整题全对率分别为 12.16%、35.85%、81.79%。单步能力平滑改善，严格匹配得分却可能陡升。可以在[单步与整题正确率算例](labs/scaling-lab.html?mode=metric)中改变步数。真实推理还会传播错误或主动纠错，因此后训练需要区分过程反馈与最终结果。
 
@@ -192,19 +192,19 @@ Schaeffer 等 [[11]](#ref-11) 用同一批乘法答案重新评分。@fig-mirage
 
 ### 固定预算下的采样、题量与更新
 
-把一批 rollout 都给少数难题，可以探索同一题的不同解法。把同一笔算力分给更多问题，则能扩大反馈覆盖。设每个更新 step 有 $q$ 个 prompt，每题生成 $G$ 条轨迹，共更新 $U$ 次，平均输出长度 $\bar T$，每 token 执行矩阵乘所用的参数为 $N_{\rm mat}$。光是候选生成，就约需要
+把一批 rollout 都给少数难题，可以探索同一题的不同解法。把同一笔算力分给更多问题，则能扩大反馈覆盖。设每个更新 step 有 $q$ 个 prompt，每题生成 $G$ 条轨迹，共更新 $U$ 次，平均输出长度 $\bar T$，每 Token 执行矩阵乘所用的参数为 $N_{\rm mat}$。光是候选生成，就约需要
 
 $$
 C_{\rm rollout,gen}\approx 2N_{\rm mat}qUG\bar T.
 $$
 
-完整 RL 预算还包括输入 prefill、奖励计算、参数更新等。固定上式这部分预算时，增加 $G$ 就需要减少题数、更新次数或平均输出长度。IsoCompute Playbook [[17]](#ref-17) 对这三个分配维度做了实验。@fig-iso-frontier 固定每个 batch 32 道题，横轴是累计 rollout 数，纵轴是验证奖励，分别比较易题与难题。较大组在部分预算区间有优势，最合适的组大小会随预算、难度变化。
+完整 RL 预算还包括输入 prefill、奖励计算、参数更新等。固定上式这部分预算时，增加 $G$ 就需要减少题数、更新次数或平均输出长度。IsoCompute Playbook [[17]](#ref-17) 对这三个分配维度做了实验。@fig-iso-frontier 固定每个 Batch 32 道题，横轴是累计 rollout 数，纵轴是验证奖励，分别比较易题与难题。较大组在部分预算区间有优势，最合适的组大小会随预算、难度变化。
 
-![IsoCompute Playbook 图 6。每个 batch 固定 32 道题，不同 rollout 组大小与验证奖励](images/iso-frontier.png){#fig-iso-frontier}
+![IsoCompute Playbook 图 6。每个 Batch 固定 32 道题，不同 rollout 组大小与验证奖励](images/iso-frontier.png){#fig-iso-frontier}
 
 用一个二元奖励算例比较每题多采样和覆盖更多题目的效果。如果一条轨迹独立正确的概率是 $p$，一组 $G$ 条轨迹里同时有成功和失败的概率是 $1-p^G-(1-p)^G$。当 $p=0.2$、总轨迹数是 64，$G$ 从 4 增到 8，单组出现对照的概率从 58.88% 升到 83.22%，整批预期混合组却从 9.42 降到 6.66。每题更容易出现可以比较的反馈，同一批里得到这种反馈的题目可能更少。算例描述的是独立二元奖励，真实轨迹有相关性，奖励也可能有多个维度。
 
-估算工程开销时还要保留三个独立计数。仓库 W04 每题最多 8 条候选，输入 2048 token、每条最多输出 8192 token。独立前缀下，候选生成合计处理 16,384 个输入 token，最多输出 65,536 个 token。若验证器逐条读完整序列，还要处理最多 81,920 个输入 token。按冻结模型的算子口径，50B Dense 的 rollout prefill、decode、一次策略训练 pass 分别约为 $1.561\times10^{15}$、$6.642\times10^{15}$、$2.469\times10^{16}$ FLOPs，500B-A40 MoE 对应 $1.271\times10^{15}$、$5.987\times10^{15}$、$1.995\times10^{16}$ FLOPs。奖励模型、参考策略、优化器与通信另计。
+估算工程开销时还要保留三个独立计数。仓库 W04 每题最多 8 条候选，输入 2048 Token、每条最多输出 8192 Token。独立前缀下，候选生成合计处理 16,384 个输入 Token，最多输出 65,536 个 Token。若验证器逐条读完整序列，还要处理最多 81,920 个输入 Token。按冻结模型的算子口径，50B Dense 的 rollout prefill、decode、一次策略训练 pass 分别约为 $1.561\times10^{15}$、$6.642\times10^{15}$、$2.469\times10^{16}$ FLOPs，500B-A40 MoE 对应 $1.271\times10^{15}$、$5.987\times10^{15}$、$1.995\times10^{16}$ FLOPs。奖励模型、参考策略、优化器与通信另计。
 
 ### 反馈质量与数据复用
 
@@ -230,7 +230,7 @@ OpenAI 的 o1 报告 [[13]](#ref-13) 把 RL 训练与测试时计算的效果放
 
 ### 深度扩展：延长一条推理路径
 
-对需要多步演算的题，模型可能要列中间结果、检查约束，再修订答案。Chain-of-Thought [[18]](#ref-18) 用带过程的示例，让模型更可能显式生成这些中间步骤。@fig-cot 把直接作答和带推导的示例放在一起，展示提示怎样改变输出方式。生成更长的推导会增加串行 decode 工作量，也会延长必须等待的关键路径。新增 token 是否有用，取决于它们能否补上推导或检查，而非简单重复已得结论。
+对需要多步演算的题，模型可能要列中间结果、检查约束，再修订答案。Chain-of-Thought [[18]](#ref-18) 用带过程的示例，让模型更可能显式生成这些中间步骤。@fig-cot 把直接作答和带推导的示例放在一起，展示提示怎样改变输出方式。生成更长的推导会增加串行 decode 工作量，也会延长必须等待的关键路径。新增 Token 是否有用，取决于它们能否补上推导或检查，而非简单重复已得结论。
 
 ![Wei 等图 1。直接回答与带中间推导的 CoT 提示示例](images/paper-cot-prompting-example.png){#fig-cot}
 
@@ -287,7 +287,7 @@ Diffusion 也有相同的预算选择。单纯增加去噪步骤，把计算用�
 
 ![Agent 与环境的交互。行动产生新观测，观测进入下一轮决策](images/agent-loop.png){#fig-agent-loop width="100%"}
 
-@fig-agent-loop 上半部是在给定输入内做推理，下半部多了来自环境的观测。若模型、工具和等待顺序执行，任务时延近似为 $\sum_t(T_{{\rm model},t}+T_{{\rm tool},t}+T_{{\rm wait},t})$，存在重叠时按关键路径核算。仓库 W08 的示例里，10 次调用累计有 81,920 个输入 token，命中历史前缀后需要新做 prefill 的是 45,056 个。本例说明复用状态可以降低一部分模型开销，工具运行时间仍要实测。prefill、decode 与 Prefix Cache 的实现见 [推理执行流程](../../03-Software/13-Inference/01-InferenceFlow/section.qmd) 和 [KV Cache 管理](../../03-Software/13-Inference/05-KVCache/section.qmd)。
+@fig-agent-loop 上半部是在给定输入内做推理，下半部多了来自环境的观测。若模型、工具和等待顺序执行，任务时延近似为 $\sum_t(T_{{\rm model},t}+T_{{\rm tool},t}+T_{{\rm wait},t})$，存在重叠时按关键路径核算。仓库 W08 的示例里，10 次调用累计有 81,920 个输入 Token，命中历史前缀后需要新做 prefill 的是 45,056 个。本例说明复用状态可以降低一部分模型开销，工具运行时间仍要实测。prefill、decode 与 Prefix Cache 的实现见 [推理执行流程](../../03-Software/13-Inference/01-InferenceFlow/section.qmd) 和 [KV Cache 管理](../../03-Software/13-Inference/05-KVCache/section.qmd)。
 
 ### Reliability Scaling：验证与重试能挽回多少失败？
 
@@ -311,7 +311,7 @@ Diffusion 也有相同的预算选择。单纯增加去噪步骤，把计算用�
 
 设报告需要核查几个相互独立的证据来源。单 Agent 往往依次查证。多个 Worker 可以分别负责来源、不同工具或不同解题方向，由一个 Lead Agent 合并结果。如果子任务互相依赖，后续任务仍要等前序结果，最长的那条依赖链会限制整体进度。加 Agent 的第一步因此是明确哪些结果可以独立获得、哪些结果必须同步、谁来检查冲突。
 
-Anthropic Research [[26]](#ref-26) 用 Claude Opus 4 统筹、Claude Sonnet 4 Worker 并行检索。其内部研究评测里，这套配置相对单 Agent Opus 4 的得分提高 90.2%。同一工程文章也报告多 Agent 研究的 token 量约为普通聊天的 15 倍。两项比较的基线不同。这个案例的工程价值在于展示怎样拆分检索、给 Worker 独立上下文、把证据交回主节点，并让 Citation Agent 补上来源。
+Anthropic Research [[26]](#ref-26) 用 Claude Opus 4 统筹、Claude Sonnet 4 Worker 并行检索。其内部研究评测里，这套配置相对单 Agent Opus 4 的得分提高 90.2%。同一工程文章也报告多 Agent 研究的 Token 量约为普通聊天的 15 倍。两项比较的基线不同。这个案例的工程价值在于展示怎样拆分检索、给 Worker 独立上下文、把证据交回主节点，并让 Citation Agent 补上来源。
 
 ### 协作拓扑与通信机制
 
@@ -319,7 +319,7 @@ Anthropic Research [[26]](#ref-26) 用 Claude Opus 4 统筹、Claude Sonnet 4 Wo
 
 ![五种 Agent 拓扑。Single Agent、Independent、Centralized、Decentralized 和 Hybrid](images/agent-topologies.png){#fig-agent-topologies width="100%"}
 
-TUMIX [[27]](#ref-27) 具体展示了跨轮共享的作用。多个 Agent 使用不同工具解同一道题，下一轮看到原始问题与共享候选，再决定如何修订。文章中部分评测的平均正确率在早期提高，但至少保留一个正确候选的覆盖率下降：不同分支可能逐渐采用同一个答案，也可能一起舍弃少数分支里的正确解。在作者实验中，带最少轮数限制的 LLM 早停判定，用约 49% 的模型调用接近完整流程的峰值表现，这个比例计入了判定调用。若 $M$ 个 Agent 每人生成 $s$ 个 token，下一轮都接收其余所有结果，就会增加 $M(M-1)s$ 个输入 token。实际系统可按任务依赖只共享有用证据或摘要。
+TUMIX [[27]](#ref-27) 具体展示了跨轮共享的作用。多个 Agent 使用不同工具解同一道题，下一轮看到原始问题与共享候选，再决定如何修订。文章中部分评测的平均正确率在早期提高，但至少保留一个正确候选的覆盖率下降：不同分支可能逐渐采用同一个答案，也可能一起舍弃少数分支里的正确解。在作者实验中，带最少轮数限制的 LLM 早停判定，用约 49% 的模型调用接近完整流程的峰值表现，这个比例计入了判定调用。若 $M$ 个 Agent 每人生成 $s$ 个 Token，下一轮都接收其余所有结果，就会增加 $M(M-1)s$ 个输入 Token。实际系统可按任务依赖只共享有用证据或摘要。
 
 ### Agent 数量、协调成本与错误传播
 
@@ -337,7 +337,7 @@ Kim 等 [[28]](#ref-28) 在初版中把五种拓扑放在不同任务上比较�
 | Centralized | 46.3% | 27.7 | 285% | 4.4× | 21.5 |
 | Hybrid | 45.2% | 44.3 | 515% | 5.1× | 13.6 |
 
-Decentralized 的汇总成功率比 Single Agent 高 1.1 个百分点，单位 token 效率约为后者的 35%。Independent 的错误放大高于 Centralized，说明在这组任务中，中心验证或协调可以改善部分错误的传播。部署时，质量、成本和时延要按任务类型分别统计。若一组任务成功了 $m_s>0$ 个，用于全部任务的总成本除以 $m_s$，得到每个成功任务的成本，失败与重试也计入分子。
+Decentralized 的汇总成功率比 Single Agent 高 1.1 个百分点，单位 Token 效率约为后者的 35%。Independent 的错误放大高于 Centralized，说明在这组任务中，中心验证或协调可以改善部分错误的传播。部署时，质量、成本和时延要按任务类型分别统计。若一组任务成功了 $m_s>0$ 个，用于全部任务的总成本除以 $m_s$，得到每个成功任务的成本，失败与重试也计入分子。
 
 ### 最优规模与扩展边界
 

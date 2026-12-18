@@ -16,7 +16,7 @@
         <mxCell id="7" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="187.9" y="150.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="8" parent="paths" edge="1" source="6" target="7" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="8" parent="paths" edge="1" source="6" target="7" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="9" parent="modules" vertex="1" value="Router" style="html=1;whiteSpace=nowrap;fillColor=#1E3043;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -28,7 +28,7 @@
         <mxCell id="11" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="378.9" y="150.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="paths" edge="1" source="10" target="11" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="12" parent="paths" edge="1" source="10" target="11" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="13" parent="modules" vertex="1" value="Top-16" style="html=1;whiteSpace=nowrap;fillColor=#245D93;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -43,7 +43,7 @@
         <mxCell id="16" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="379.9" y="28.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="17" parent="paths" edge="1" source="15" target="16" style="html=1;edgeStyle=none;rounded=0;strokeColor=#475D73;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="17" parent="paths" edge="1" source="15" target="16" style="html=1;edgeStyle=none;rounded=0;strokeColor=#475D73;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="68" y="29" />
@@ -56,7 +56,7 @@
         <mxCell id="19" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="912.9" y="117.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="20" parent="paths" edge="1" source="18" target="19" style="html=1;edgeStyle=none;rounded=0;strokeColor=#475D73;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="20" parent="paths" edge="1" source="18" target="19" style="html=1;edgeStyle=none;rounded=0;strokeColor=#475D73;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="913" y="29" />
@@ -72,7 +72,7 @@
         <mxCell id="23" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="446.9" y="240.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="24" parent="paths" edge="1" source="22" target="23" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="24" parent="paths" edge="1" source="22" target="23" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="25" parent="modules" vertex="1" value="Dispatch    /    local fan-out + 3 remote copies" style="html=1;whiteSpace=nowrap;fillColor=#245D93;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -84,7 +84,7 @@
         <mxCell id="27" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="118.9" y="328.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="28" parent="paths" edge="1" source="26" target="27" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="28" parent="paths" edge="1" source="26" target="27" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="29" parent="modules" vertex="1" value="SU 0    /    Rack 0" style="html=1;whiteSpace=nowrap;fillColor=#475D73;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -99,7 +99,7 @@
         <mxCell id="32" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="28.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="33" parent="paths" edge="1" source="31" target="32" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="33" parent="paths" edge="1" source="31" target="32" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="34" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -108,7 +108,7 @@
         <mxCell id="35" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="28.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="36" parent="paths" edge="1" source="34" target="35" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="36" parent="paths" edge="1" source="34" target="35" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="37" parent="modules" vertex="1" value="GPU 1&lt;br&gt;E1" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -120,7 +120,7 @@
         <mxCell id="39" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="88.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="40" parent="paths" edge="1" source="38" target="39" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="40" parent="paths" edge="1" source="38" target="39" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="41" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -129,7 +129,7 @@
         <mxCell id="42" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="88.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="43" parent="paths" edge="1" source="41" target="42" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="43" parent="paths" edge="1" source="41" target="42" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="44" parent="modules" vertex="1" value="GPU 2&lt;br&gt;E2" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -141,7 +141,7 @@
         <mxCell id="46" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="148.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="47" parent="paths" edge="1" source="45" target="46" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="47" parent="paths" edge="1" source="45" target="46" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="48" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -150,7 +150,7 @@
         <mxCell id="49" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="148.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="50" parent="paths" edge="1" source="48" target="49" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="50" parent="paths" edge="1" source="48" target="49" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="51" parent="modules" vertex="1" value="GPU 3&lt;br&gt;E3" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -162,7 +162,7 @@
         <mxCell id="53" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="208.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="54" parent="paths" edge="1" source="52" target="53" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="54" parent="paths" edge="1" source="52" target="53" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="55" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -171,7 +171,7 @@
         <mxCell id="56" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="208.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="57" parent="paths" edge="1" source="55" target="56" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="57" parent="paths" edge="1" source="55" target="56" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="58" parent="modules" vertex="1" value="Partial sum 0" style="html=1;whiteSpace=nowrap;fillColor=#087B74;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -183,7 +183,7 @@
         <mxCell id="60" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="118.9" y="607.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="61" parent="paths" edge="1" source="59" target="60" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="61" parent="paths" edge="1" source="59" target="60" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="62" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -192,7 +192,7 @@
         <mxCell id="63" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="369.9" y="328.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="64" parent="paths" edge="1" source="62" target="63" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="64" parent="paths" edge="1" source="62" target="63" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="65" parent="modules" vertex="1" value="SU 0    /    Rack 1" style="html=1;whiteSpace=nowrap;fillColor=#475D73;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -207,7 +207,7 @@
         <mxCell id="68" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="279.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="69" parent="paths" edge="1" source="67" target="68" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="69" parent="paths" edge="1" source="67" target="68" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="70" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -216,7 +216,7 @@
         <mxCell id="71" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="279.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="72" parent="paths" edge="1" source="70" target="71" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="72" parent="paths" edge="1" source="70" target="71" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="73" parent="modules" vertex="1" value="GPU 1&lt;br&gt;E5" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -228,7 +228,7 @@
         <mxCell id="75" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="339.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="76" parent="paths" edge="1" source="74" target="75" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="76" parent="paths" edge="1" source="74" target="75" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="77" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -237,7 +237,7 @@
         <mxCell id="78" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="339.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="79" parent="paths" edge="1" source="77" target="78" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="79" parent="paths" edge="1" source="77" target="78" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="80" parent="modules" vertex="1" value="GPU 2&lt;br&gt;E6" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -249,7 +249,7 @@
         <mxCell id="82" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="399.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="83" parent="paths" edge="1" source="81" target="82" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="83" parent="paths" edge="1" source="81" target="82" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="84" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -258,7 +258,7 @@
         <mxCell id="85" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="399.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="86" parent="paths" edge="1" source="84" target="85" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="86" parent="paths" edge="1" source="84" target="85" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="87" parent="modules" vertex="1" value="GPU 3&lt;br&gt;E7" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -270,7 +270,7 @@
         <mxCell id="89" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="459.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="90" parent="paths" edge="1" source="88" target="89" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="90" parent="paths" edge="1" source="88" target="89" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="91" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -279,7 +279,7 @@
         <mxCell id="92" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="459.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="93" parent="paths" edge="1" source="91" target="92" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="93" parent="paths" edge="1" source="91" target="92" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="94" parent="modules" vertex="1" value="Partial sum 1" style="html=1;whiteSpace=nowrap;fillColor=#087B74;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -291,7 +291,7 @@
         <mxCell id="96" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="369.9" y="607.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="97" parent="paths" edge="1" source="95" target="96" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="97" parent="paths" edge="1" source="95" target="96" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="98" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -300,7 +300,7 @@
         <mxCell id="99" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="620.9" y="328.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="100" parent="paths" edge="1" source="98" target="99" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="100" parent="paths" edge="1" source="98" target="99" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="101" parent="modules" vertex="1" value="SU 0    /    Rack 2" style="html=1;whiteSpace=nowrap;fillColor=#475D73;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -315,7 +315,7 @@
         <mxCell id="104" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="530.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="105" parent="paths" edge="1" source="103" target="104" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="105" parent="paths" edge="1" source="103" target="104" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="106" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -324,7 +324,7 @@
         <mxCell id="107" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="530.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="108" parent="paths" edge="1" source="106" target="107" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="108" parent="paths" edge="1" source="106" target="107" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="109" parent="modules" vertex="1" value="GPU 1&lt;br&gt;E9" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -336,7 +336,7 @@
         <mxCell id="111" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="590.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="112" parent="paths" edge="1" source="110" target="111" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="112" parent="paths" edge="1" source="110" target="111" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="113" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -345,7 +345,7 @@
         <mxCell id="114" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="590.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="115" parent="paths" edge="1" source="113" target="114" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="115" parent="paths" edge="1" source="113" target="114" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="116" parent="modules" vertex="1" value="GPU 2&lt;br&gt;E10" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -357,7 +357,7 @@
         <mxCell id="118" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="650.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="119" parent="paths" edge="1" source="117" target="118" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="119" parent="paths" edge="1" source="117" target="118" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="120" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -366,7 +366,7 @@
         <mxCell id="121" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="650.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="122" parent="paths" edge="1" source="120" target="121" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="122" parent="paths" edge="1" source="120" target="121" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="123" parent="modules" vertex="1" value="GPU 3&lt;br&gt;E11" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -378,7 +378,7 @@
         <mxCell id="125" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="710.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="126" parent="paths" edge="1" source="124" target="125" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="126" parent="paths" edge="1" source="124" target="125" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="127" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -387,7 +387,7 @@
         <mxCell id="128" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="710.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="129" parent="paths" edge="1" source="127" target="128" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="129" parent="paths" edge="1" source="127" target="128" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="130" parent="modules" vertex="1" value="Partial sum 2" style="html=1;whiteSpace=nowrap;fillColor=#087B74;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -399,7 +399,7 @@
         <mxCell id="132" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="620.9" y="607.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="133" parent="paths" edge="1" source="131" target="132" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="133" parent="paths" edge="1" source="131" target="132" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="134" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -408,7 +408,7 @@
         <mxCell id="135" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="871.9" y="328.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="136" parent="paths" edge="1" source="134" target="135" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="136" parent="paths" edge="1" source="134" target="135" style="html=1;edgeStyle=none;rounded=0;strokeColor=#245D93;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="137" parent="modules" vertex="1" value="SU 1    /    Rack 0" style="html=1;whiteSpace=nowrap;fillColor=#1E3043;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -423,7 +423,7 @@
         <mxCell id="140" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="781.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="141" parent="paths" edge="1" source="139" target="140" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="141" parent="paths" edge="1" source="139" target="140" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="142" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -432,7 +432,7 @@
         <mxCell id="143" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="781.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="144" parent="paths" edge="1" source="142" target="143" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="144" parent="paths" edge="1" source="142" target="143" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="145" parent="modules" vertex="1" value="GPU 1&lt;br&gt;E13" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -444,7 +444,7 @@
         <mxCell id="147" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="841.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="148" parent="paths" edge="1" source="146" target="147" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="148" parent="paths" edge="1" source="146" target="147" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="149" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -453,7 +453,7 @@
         <mxCell id="150" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="841.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="151" parent="paths" edge="1" source="149" target="150" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="151" parent="paths" edge="1" source="149" target="150" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="152" parent="modules" vertex="1" value="GPU 2&lt;br&gt;E14" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -465,7 +465,7 @@
         <mxCell id="154" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="901.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="155" parent="paths" edge="1" source="153" target="154" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="155" parent="paths" edge="1" source="153" target="154" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="156" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -474,7 +474,7 @@
         <mxCell id="157" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="901.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="158" parent="paths" edge="1" source="156" target="157" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="158" parent="paths" edge="1" source="156" target="157" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="159" parent="modules" vertex="1" value="GPU 3&lt;br&gt;E15" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -486,7 +486,7 @@
         <mxCell id="161" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="961.9" y="414.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="162" parent="paths" edge="1" source="160" target="161" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="162" parent="paths" edge="1" source="160" target="161" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="163" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
@@ -495,7 +495,7 @@
         <mxCell id="164" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="961.9" y="525.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="165" parent="paths" edge="1" source="163" target="164" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="165" parent="paths" edge="1" source="163" target="164" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="166" parent="modules" vertex="1" value="Partial sum 3" style="html=1;whiteSpace=nowrap;fillColor=#087B74;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -507,7 +507,7 @@
         <mxCell id="168" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="871.9" y="607.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="169" parent="paths" edge="1" source="167" target="168" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="169" parent="paths" edge="1" source="167" target="168" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="170" parent="modules" vertex="1" value="Combine    /    3 remote sums + local contributions" style="html=1;whiteSpace=nowrap;fillColor=#087B74;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=89;">
@@ -519,7 +519,7 @@
         <mxCell id="172" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="991.9" y="150.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="173" parent="paths" edge="1" source="171" target="172" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=2.5;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="173" parent="paths" edge="1" source="171" target="172" style="html=1;edgeStyle=none;rounded=0;strokeColor=#087B74;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1025" y="633" />

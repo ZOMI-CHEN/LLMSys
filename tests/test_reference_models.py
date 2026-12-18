@@ -112,6 +112,14 @@ class ReferenceModels(unittest.TestCase):
         source=decode(self.moe,32,32768,'bf16','bf16')
         self.assertEqual(browser['weights'],source['weight_bytes_expected'])
         self.assertEqual(data['cache']['precisions']['bf16']['dense'][-1],None)
+        index = data['cache']['lengths'].index(32768)
+        cache = data['cache']['precisions']['bf16']
+        self.assertEqual(cache['moe_reads'][index], 204 * 2**20)
+        self.assertEqual(cache['dense_reads'][index], sum(cache['dense'][index].values()))
+        for pool, samples in data['routing']['variants'].items():
+            row = samples[16][idx]
+            self.assertAlmostEqual(row['experts'], pool * (1 - (1 - 16/pool)**32))
+            self.assertEqual(row['dispatch'], browser['dispatch'])
         i=data['video']['durations'].index(5)
         self.assertEqual(data['video']['curves']['720p'][24][30][i]['total'],
                          workload('W11',self.workloads['W11'],self.dense,True)['total_flops'])

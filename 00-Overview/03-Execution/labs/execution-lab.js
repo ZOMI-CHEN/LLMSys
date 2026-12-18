@@ -181,10 +181,12 @@ function startLab() {
       const point = serving(domains,a,input,output,rates);
       const roles = ["Prefill","Attention","FFN"];
       const limiting = cap => roles.filter((_,i)=>point.capacities[i]===cap).join(" / ");
-      const next = limiting(Math.min(...point.capacities.slice(1)));
+      const decodeCap = Math.min(...point.capacities.slice(1));
+      const next = roles.slice(1).filter((_,i)=>point.capacities[i+1]===decodeCap).join(" / ");
+      const decodeColor = next==="FFN" ? palette[2] : next==="Attention" ? palette[1] : palette[3];
       const crossover = point.crossover;
       const visible = crossover>=xs[0] && crossover<=xs.at(-1);
-      return {x:xs,current:output,axis:"输出 Token / 请求",unit:"请求/s",log:true,crossover:visible ? crossover : null,
+      return {x:xs,current:output,axis:"输出 Token / 请求",unit:"请求/s",log:true,crossover,decodeColor,
         plots:[...roles.map((name,i) => series(name,outputCaps.map(v=>v.capacities[i]))),series("系统上限",outputCaps.map(v=>v.reqPerSecond))],
         lead:clusterMap(domains,a)+"<p>图中的卡组决定各池的容量。随着每个请求的输出长度增加，Decode 两池能完成的请求数会下降。</p>", compact:true,
         extra:"<p>当前瓶颈："+limiting(point.reqPerSecond)+"　·　Prefill → "+next
@@ -325,10 +327,10 @@ function startLab() {
     }).join("");
     let transition="";
     if(plot.crossover!=null){
-      const cut=x(plot.crossover);
-      transition="<rect x='"+x0+"' y='"+y1+"' width='"+(cut-x0)+"' height='"+(y0-y1)+"' fill='#edf6f2'/>"
-        +"<rect x='"+cut+"' y='"+y1+"' width='"+(x1-cut)+"' height='"+(y0-y1)+"' fill='#fff6e9'/>"
-        +"<path d='M"+cut+" "+y1+"V"+y0+"' stroke='#a85c13' stroke-width='2' stroke-dasharray='5 4'/>"
+      const cut=x(Math.max(lo,Math.min(hi,plot.crossover)));
+      const band=(left,width,color)=>"<rect x='"+left+"' y='"+y1+"' width='"+width+"' height='"+(y0-y1)+"' fill='"+color+"' opacity='.09'/>";
+      transition=band(x0,cut-x0,palette[0])+band(cut,x1-cut,plot.decodeColor);
+      if(plot.crossover>=lo && plot.crossover<=hi) transition+="<path d='M"+cut+" "+y1+"V"+y0+"' stroke='#a85c13' stroke-width='2' stroke-dasharray='5 4'/>"
         +"<text x='"+Math.max(250,Math.min(x1-65,cut))+"' y='19' text-anchor='middle'>切换 "+number(plot.crossover)+"</text>";
     }
     const cursor="<path class='grid cursor' d='M"+x(plot.current,index)+" "+y1+"V"+y0+"'/>";

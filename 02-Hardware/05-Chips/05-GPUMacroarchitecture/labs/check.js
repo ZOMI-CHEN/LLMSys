@@ -59,4 +59,56 @@ for(const [m,total] of [['全局',6],['对齐窗口',0],['错位窗口',2]]){
   assert.equal(a.received,total)
   assert.equal(a.cells.filter(Boolean).length,a.links)
 }
-console.log('All checks passed')
+
+const {projection,multicast,tensor,training,inference,routing}=require('./systems')
+for(const [m,cta,i] of [[1,32,1],[32,32,31.51],[2048,512,1024]]){
+  const a=projection(m)
+  assert.equal(a.cta,cta)
+  assert.equal(+a.intensity.toFixed(2),i)
+}
+for(const m of [1,32,128,129,2048]){
+  for(const r of [1,2,4])for(const c of [1,2,4]){
+    const a=multicast(m,r,c)
+    const blocks=new Set()
+    for(let i=0;i<Math.ceil(m/128);i++)for(let j=0;j<32;j++){
+      blocks.add('A'+i+':'+Math.floor(j/c))
+      blocks.add('B'+j+':'+Math.floor(i/r))
+    }
+    assert.equal(a.source,blocks.size*16)
+    assert(a.source<=a.target)
+    assert.equal(a.target,projection(m).cta*32)
+  }
+}
+assert.equal(multicast(2048,2,2).first,64)
+for(const [op,mib] of [['AllReduce',28],['AllGather',14],['ReduceScatter',14]]){
+  assert.equal(tensor(2048,8,100,op).bytes,mib*2**20)
+  assert.equal(tensor(2048,1,100,op).us,0)
+}
+const ar=(bw,o)=>training(8,16,2,3125,bw,o,0)
+const close=(a,b)=>assert(Math.abs(a-b)<1e-7)
+assert.equal(ar(100,100).gb,23.4375)
+close(ar(100,0).tail,234.375+.08)
+close(ar(100,100).tail,234.375/4+.02)
+close(ar(50,100).tail,288.75+.08)
+for(const p of [1,2,8,16,64])for(const cap of [25,3125,12500]){
+  const run=o=>training(8,p,2,cap,200,o,50)
+  assert(run(100).ms<=run(0).ms+1e-6)
+  if(p===1)assert.equal(run(100).eff,1)
+}
+assert.equal(inference(1,8192,2,0,100).kv,2**30)
+close(inference(1,131072,2,0,100).handoff,171.79869184)
+assert.equal(inference(64,8192,2,100,100).transfer,0)
+assert.equal(inference(64,8192,2,0,0).handoff,0)
+assert.equal(48*(64*128*128*4+12288*4*2)/2**20,196.5)
+assert.equal(8192*2*(48*576+12*128)/2**20,456)
+for(const k of [1,4,16])for(const l of ['连续','轮转'])for(const hot of [0,50,100]){
+  const route=mode=>routing(k,l,hot,4,mode)
+  const a=route('按域聚合'),d=route('逐分支')
+  const sum=x=>x.reduce((n,v)=>n+v,0)
+  assert.equal(sum(a.tx),sum(a.rx))
+  assert.equal(sum(a.load),400*k)
+  assert(a.flow.every((x,i)=>x<=d.flow[i]&&(i%5!==0||x===0)))
+}
+assert.equal(9*3*18*4,1944)
+assert.equal(36*54,18*108)
+console.log('All seven groups passed')

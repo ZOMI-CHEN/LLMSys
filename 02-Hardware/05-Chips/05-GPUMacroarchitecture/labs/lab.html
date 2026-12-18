@@ -7,8 +7,17 @@ body{margin:0;font:14px system-ui}main{padding:16px}h3{margin:0}output{display:b
 #matrix{display:grid;gap:1px;margin:10px auto;max-width:540px;text-align:center;font:12px/22px system-ui}
 p{margin:16px 0 6px}canvas{display:block;width:100%;height:220px}
 #keys{display:flex;flex-wrap:wrap;gap:6px 18px}#keys span{border-bottom:3px solid}small{display:block;color:#475966;margin-top:10px}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+main nav button{flex:1 1 100px;font:inherit;color:#215751;background:#eef5f5;border:1px solid #8cbcb7;border-radius:6px;min-height:44px;padding:5px 12px;cursor:pointer}
+nav [aria-pressed=true]{background:#0d655e;color:white}
+.lane{display:grid;grid-template-columns:90px 1fr;align-items:center;font-size:13px;margin-top:6px}
+.lane div{height:16px;position:relative;background:#eef1f4}
+.lane span{position:absolute;height:100%}
+#matrix span{min-width:0;overflow-wrap:anywhere}
+#controls label{min-width:0}
+#controls select{max-width:100%}
 </style>
-<main><h3></h3><div id="controls"></div><output></output>
-<p id="caption"></p><div id="matrix"></div><p id="axes"></p><div id="keys"></div>
+<main><nav></nav><h3></h3><img hidden id="handoff" style="width:100%" src="../images/pd.png" alt="同组 GPU 直接复用 KV，跨柜通过两侧 ConnectX 与交换网络交接"><div id="controls"></div><output></output>
+<p id="caption"></p><div id="matrix"></div><div id="extra"></div><p id="axes"></p><div id="keys"></div>
 <canvas></canvas><small>虚线标出当前横坐标，圆点对应所选配置。滑条可用方向键逐档移动。</small></main>
-<script src="model.js"></script><script src="view.js"></script></html>
+<script src="model.js"></script><script src="systems.js"></script><script src="view.js"></script></html>
