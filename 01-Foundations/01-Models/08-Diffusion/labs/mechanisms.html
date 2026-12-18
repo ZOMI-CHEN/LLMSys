@@ -10,7 +10,7 @@ body{margin:0;font:15px system-ui}h3{margin:0}canvas{width:100%;display:block}se
 <script>
 const mode=location.search.slice(1)||'flow'
 const settings={
- flow:['积分误差与网络调用',['等距步数',1,16,1],['二次项系数',0,6,0],['CFG 分支',1,2,1]],
+ flow:['积分误差与网络调用',['Heun 步数',1,16,1],['二次项系数',0,6,0],['CFG 分支',1,2,1],['比较方式',['固定步数','固定 NFE'],1]],
  grid:['一个查询能读到哪里？',['连接方式',['全时空','帧内','跨帧同位置','块因果','局部 2 × 2'],3],['潜时间位置',2,10,3],['每帧 Patch',2,12,4],['查询帧',1,3,2],['查询列',1,4,2]],
  patch:['从潜网格到 DiT 序列',['潜网格边长',[16,32,64,128],2],['Patch 边长',[1,2,4,8],1],['文本长度',1,256,77],['条件注入',['AdaLN','Cross Attention','联合 Attention'],2]],
  mask:['并行解掩码与顺序交付',['活动块宽度',[2,4,8],2],['每轮最多写入',1,4,2],['执行轮次',1,8,1]]
@@ -40,23 +40,29 @@ function draw(){
  function label(s,x,y,c=ink){ctx.fillStyle=c;ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(s,x,y)}
  function path(data,c,dash=[]){
  ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=2;ctx.setLineDash(dash)
- data.forEach(([x,y])=>ctx.lineTo(32+x*(w-54)*2,210-180*y));ctx.stroke()
+ data.forEach(([x,y])=>ctx.lineTo(32+x*(w-54)*2,210-180*y/Math.max(1,exactLimit)));ctx.stroke()
  }
+ let exactLimit=1
  const seq=n=>Array.from({length:n},(_,i)=>i)
  let [a,b,c,t,s]=inputs.map(f=>f()),msg
  if(mode==='flow'){
  const exact=x=>x+x*x/2+b*x**3/3,vel=x=>1+x+b*x*x
- const step=.5/a,e=[[0,0]],r=[[0,0]]
- for(let i=1;i<=a;i++){
- const x=i*step,u=vel(x-step)
- e.push([x,e[i-1][1]+step*u]);r.push([x,r[i-1][1]+step*(u+vel(x))/2])
+ exactLimit=.625+b/16
+ const integrate=(steps,heun)=>{
+   const step=.5/steps,points=[[0,0]]
+   for(let i=0;i<steps;i++){
+     const x=i*step,v=heun?(vel(x)+vel(x+step))/2:vel(x)
+     points.push([x+step,points[i][1]+step*v])
+   }
+   return points
  }
+ const e=integrate(t?2*a:a,false),r=integrate(a,true)
  path([[0,1],[0,0],[.5,0]],'#9cafba')
  path(seq(101).map(i=>[i/200,exact(i/200)]),green)
  path(e,orange);path(r,blue,[5,4])
- label('y',12,24);label('0',21,223);label('0.5',w-24,228);label('x',(w+10)/2,232)
+ label('y',12,24);label('0.5',15,214-90/Math.max(1,exactLimit));label('0',21,223);label('0.5',w-24,228);label('x',(w+10)/2,232)
  label('解析',w*.26,19,green);label('Euler',w*.53,19,orange);label('Heun',w*.8,19,blue)
- msg='解析终点 y = '+exact(.5).toFixed(6)+'。'+[e,r].map((arr,i)=>['Euler','Heun'][i]+' 误差 '+Math.abs(arr[a][1]-exact(.5)).toFixed(6)+'，NFE '+a*(i+1)+'，分支评估 '+a*(i+1)*c+'。').join(' ')
+ msg='解析终点 y = '+exact(.5).toFixed(6)+'。'+[e,r].map((arr,i)=>['Euler','Heun'][i]+' '+(arr.length-1)+' 步，终点 '+arr.at(-1)[1].toFixed(6)+'，误差 '+Math.abs(arr.at(-1)[1]-exact(.5)).toFixed(6)+'，NFE '+(arr.length-1)*(i+1)+'，分支评估 '+(arr.length-1)*(i+1)*c+'。').join(' ')
  }else if(mode==='grid'){
  const ranges=document.querySelectorAll('input');ranges[2].max=b;ranges[3].max=c
  t=inputs[3]()-1;s=inputs[4]()-1

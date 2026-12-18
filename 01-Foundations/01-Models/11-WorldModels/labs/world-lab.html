@@ -15,15 +15,20 @@ strong{display:block;font-size:19px}small{display:block}
 <main>
 <div class="experiment-heading"><h3>红杯移位后，哪一拍能纠正？</h3><button type="reset" form="controls" id="reset">复位</button></div>
 <form id="controls">
-<label>执行步数 K <output></output><input name="k" type="range" min="5" max="10" step="5" value="10"></label>
+<label>执行步数 K <output></output><input name="k" type="range" min="5" max="10" step="5" value="5"></label>
 <label>策略耗时 (ms) <output></output><input name="delay" type="range" min="0" max="260" step="10" value="160"></label>
+<label>杯子移位步 <output></output><input name="shift" type="range" min="1" max="130" value="23"></label>
 </form>
 <p id="budget"></p>
 <canvas role="img" aria-label="三种执行方式的绝对位置误差与交接事件，共用控制步横轴"></canvas>
-<small>横轴每步 20 ms。竖虚线为第 23 步移位。下方三行中，● 表示实际换块，红叉表示异步漏期，灰条表示同步等待。重合曲线用不同线型显示。</small>
+<small>横轴每步 20 ms。竖虚线标出杯子移位。下方三行中，● 表示实际换块，红叉表示异步漏期，灰条表示同步等待。重合曲线用不同线型显示。</small>
 <label id="cursor">读取控制步 <output></output><input id="step" type="range" min="0" max="65" value="23"></label>
-<div id="metrics" aria-live="polite"></div>
+<div id="motion"></div>
+<div id="metrics"  aria-live="polite"></div>
 <small>卡片列出移位后第一次采集对应的动作块。时刻从实验起点按步编号。观测年龄从采集算到首条命令生效，恢复时间从移位算到误差首次归零。同步和即时模式没有异步交接期限。</small>
+<h4>一个共同周期内，移位时刻如何改变恢复时间？</h4>
+<div id="scan"></div>
+<small>每个相位独立运行一次。起点均为夹爪对准杯子，移位后的时间计至步首误差首次归零。均值对各相位等权，未加入推理抖动。</small>
 </main>
 <script src="world-lab.js"></script>
 </html>

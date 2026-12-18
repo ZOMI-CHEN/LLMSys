@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 800 342" width="800" height="342"><title>同一序列的监督对与两种输出投影</title><rect width="100%" height="100%" fill="white"/><g font-family="system-ui, PingFang SC, sans-serif">
+<text x="175" y="32" fill="#183850" text-anchor="end" font-size="17" font-weight="550">输入位置</text>
+<rect x="190" y="8" width="93" height="36" rx="5" fill="#dcecfb"/>
+<text x="236.5" y="31.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">A</text>
+<rect x="288" y="8" width="93" height="36" rx="5" fill="#dcecfb"/>
+<text x="334.5" y="31.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">B</text>
+<rect x="386" y="8" width="93" height="36" rx="5" fill="#dcecfb"/>
+<text x="432.5" y="31.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">C</text>
+<rect x="484" y="8" width="93" height="36" rx="5" fill="#dcecfb"/>
+<text x="530.5" y="31.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">D</text>
+<rect x="582" y="8" width="93" height="36" rx="5" fill="#dcecfb"/>
+<text x="628.5" y="31.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">E</text>
+<rect x="680" y="8" width="93" height="36" rx="5" fill="#dcecfb"/>
+<text x="726.5" y="31.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">F</text>
+<text x="175" y="75" fill="#183850" text-anchor="end" font-size="17" font-weight="550">NTP · +1</text>
+<rect x="190" y="51" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="236.5" y="74.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">B</text>
+<rect x="288" y="51" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="334.5" y="74.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">C</text>
+<rect x="386" y="51" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="432.5" y="74.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">D</text>
+<rect x="484" y="51" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="530.5" y="74.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">E</text>
+<rect x="582" y="51" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="628.5" y="74.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">F</text>
+<rect x="680" y="51" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="726.5" y="74.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<text x="175" y="118" fill="#183850" text-anchor="end" font-size="17" font-weight="550">MTP · 再加 +2</text>
+<rect x="190" y="94" width="93" height="36" rx="5" fill="#ffead2"/>
+<text x="236.5" y="117.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">C</text>
+<rect x="288" y="94" width="93" height="36" rx="5" fill="#ffead2"/>
+<text x="334.5" y="117.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">D</text>
+<rect x="386" y="94" width="93" height="36" rx="5" fill="#ffead2"/>
+<text x="432.5" y="117.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">E</text>
+<rect x="484" y="94" width="93" height="36" rx="5" fill="#ffead2"/>
+<text x="530.5" y="117.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">F</text>
+<rect x="582" y="94" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="628.5" y="117.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<rect x="680" y="94" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="726.5" y="117.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<text x="175" y="161" fill="#183850" text-anchor="end" font-size="17" font-weight="550">MLM · 遮住 B、E</text>
+<rect x="190" y="137" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="236.5" y="160.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<rect x="288" y="137" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="334.5" y="160.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">B</text>
+<rect x="386" y="137" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="432.5" y="160.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<rect x="484" y="137" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="530.5" y="160.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<rect x="582" y="137" width="93" height="36" rx="5" fill="#d9f1ea"/>
+<text x="628.5" y="160.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">E</text>
+<rect x="680" y="137" width="93" height="36" rx="5" fill="#e7eef2"/>
+<text x="726.5" y="160.78" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">–</text>
+<text x="198" y="209" fill="#183850" text-anchor="middle" font-size="18" font-weight="650">独立词表头</text>
+<rect x="12" y="223" width="106" height="39" rx="5" fill="#dcecfb"/>
+<text x="65.0" y="248.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">主分支</text>
+<path d="M122 242L151 242" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M151 242L143 237" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M151 242L143 247" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="156" y="223" width="90" height="39" rx="5" fill="#ffead2"/>
+<text x="201.0" y="248.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">W₁</text>
+<path d="M250 242L279 242" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M279 242L271 237" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M279 242L271 247" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="283" y="223" width="104" height="39" rx="5" fill="#e7eef2"/>
+<text x="335.0" y="248.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">logits +1</text>
+<rect x="12" y="277" width="106" height="39" rx="5" fill="#dcecfb"/>
+<text x="65.0" y="302.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">辅助分支</text>
+<path d="M122 296L151 296" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M151 296L143 291" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M151 296L143 301" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="156" y="277" width="90" height="39" rx="5" fill="#ffead2"/>
+<text x="201.0" y="302.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">W₂</text>
+<path d="M250 296L279 296" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M279 296L271 291" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M279 296L271 301" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="283" y="277" width="104" height="39" rx="5" fill="#e7eef2"/>
+<text x="335.0" y="302.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">logits +2</text>
+<text x="597" y="209" fill="#183850" text-anchor="middle" font-size="18" font-weight="650">共享词表头</text>
+<rect x="411" y="223" width="106" height="39" rx="5" fill="#dcecfb"/>
+<text x="464.0" y="248.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">主分支</text>
+<path d="M521 242L550 242" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M550 242L542 237" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M550 242L542 247" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="555" y="223" width="90" height="93" rx="5" fill="#d9f1ea"/>
+<text x="600.0" y="275.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">同一 W</text>
+<path d="M649 242L678 242" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M678 242L670 237" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M678 242L670 247" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="682" y="223" width="104" height="39" rx="5" fill="#e7eef2"/>
+<text x="734.0" y="248.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">logits +1</text>
+<rect x="411" y="277" width="106" height="39" rx="5" fill="#dcecfb"/>
+<text x="464.0" y="302.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">辅助分支</text>
+<path d="M521 296L550 296" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M550 296L542 291" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M550 296L542 301" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M649 296L678 296" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M678 296L670 291" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<path d="M678 296L670 301" stroke="#183850" stroke-width="2" stroke-dasharray="none"/>
+<rect x="682" y="277" width="104" height="39" rx="5" fill="#e7eef2"/>
+<text x="734.0" y="302.28" fill="#183850" text-anchor="middle" font-size="17" font-weight="600">logits +2</text>
+</g></svg>

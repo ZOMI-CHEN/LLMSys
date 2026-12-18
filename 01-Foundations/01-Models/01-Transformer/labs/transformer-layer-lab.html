@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gated GQA 单层负载仿真</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#152638;background:#fff;font:15px/1.55 system-ui,sans-serif}
@@ -29,7 +30,9 @@ svg{display:block;width:100%;height:auto;font-family:inherit}
 .blue{--swatch:#2864bc}.green{--swatch:#157d68}
 </style>
 <main id="lab">
-<section id="prefill" hidden>
+<label>执行阶段 <select id="stage"><option value="prefill">Prefill · 处理整段</option><option value="decode">Decode · 追加一个位置</option></select></label>
+<p id="shapes" style="background:#ecf5f3;padding:10px"></p>
+<section id="prefill"  hidden>
 <h1>单层 Prefill · Attention 与 FFN 的计算交叉点</h1>
 <div class="controls">
 <label>上下文长度 S（tokens）<input id="tokens" type="number" min="1024" max="1048576" step="1" value="65536"></label>
@@ -84,7 +87,15 @@ const format = (n, digits = 2) => n.toLocaleString("en-US", {minimumFractionDigi
 const percent = (fraction) => format(fraction * 100, 1) + "%";
 const set = (id, text) => { byId(id).textContent = text; };
 const stage = new URLSearchParams(location.search).get("stage") === "decode" ? "decode" : "prefill";
-byId(stage).hidden = false;
+byId('stage').value=stage;
+function switchStage(){
+  const pre=byId('stage').value==='prefill';
+  byId('prefill').hidden=!pre;
+  byId('decode').hidden=pre;
+  if(pre)renderPrefill(+byId('tokens').value||65536);
+  else renderDecode();
+}
+byId('stage').onchange=switchStage;
 
 function chart(length) {
   const x = (n) => 50 + (Math.log2(n) - 10) * 43.5;
@@ -102,6 +113,7 @@ function chart(length) {
   const ticks = [10,12,14,16,18,20].map((p) => '<text x="'+x(2**p)+'" y="209" text-anchor="middle">'+(p===20?"1M":2**(p-10)+"K")+'</text>').join("");
   const cursor = x(length), crossing = x(crossover), r = ratio(length);
   byId("chart").innerHTML = '<g font-size="13" fill="#435569">'+grid+ticks+'<text x="267" y="230" text-anchor="middle">序列长度 S（对数刻度）</text></g>'
+    +'<text x="'+crossing+'" y="14" font-size="14" fill="#875012" text-anchor="middle">交点 69,119</text><circle cx="'+crossing+'" cy="'+y(.5)+'" r="8" fill="#e7993e"/>'
     +'<line x1="'+crossing+'" x2="'+crossing+'" y1="19" y2="190" stroke="#526880" stroke-dasharray="5 4"/>'
     +'<polyline points="'+coords(true)+'" fill="none" stroke="#2864bc" stroke-width="3"/>'
     +'<polyline points="'+coords(false)+'" fill="none" stroke="#157d68" stroke-width="3"/>'
@@ -117,12 +129,14 @@ function renderPrefill(length) {
   const part = attention / (attention + ffn);
   set("p-attn", format(attention / 1e12) + " TFLOPs · " + percent(part));
   set("p-ffn", format(ffn / 1e12) + " TFLOPs · " + percent(1 - part));
+  set('shapes','每头 Q、K、V 各 '+format(length,0)+' × 256，因果可见对 '+format(length*(length+1)/2,0)+'。FFN 输入 '+format(length,0)+' × 6144。');
   chart(length);
 }
 function renderDecode() {
   const b = +byId("batch").value, n = +byId("context").value;
   const {attention, ffn} = work("decode", n, b);
   const total = attention + ffn, part = attention / total;
+  set("shapes","每序列每头 Q 为 1 × 256，K、V 各 "+format(n,0)+" × 256，打分为 1 × "+format(n,0)+"。合批 FFN 输入 "+b+" × 6144。");
   const weightBytes = 2 * 3 * d * f;
   set("d-step", format(total / 1e9) + " GFLOPs");
   set("d-token", format(total / (b * 1e9)) + " GFLOPs");
@@ -134,7 +148,7 @@ function renderDecode() {
   byId("bar-attn").style.width = part * 100 + "%";
   byId("bar-ffn").style.width = (1 - part) * 100 + "%";
 }
-if (stage === "prefill") {
+{
   byId("sweep").addEventListener("input", event => renderPrefill(Math.round(2 ** +event.target.value)));
   byId("tokens").addEventListener("change", event => {
     const value = event.target.valueAsNumber;
@@ -143,10 +157,9 @@ if (stage === "prefill") {
   for (const button of document.querySelectorAll("[data-length]")) {
     button.addEventListener("click", () => renderPrefill(+button.dataset.length));
   }
-  renderPrefill(65536);
-} else {
+
   for (const id of ["batch", "context"]) byId(id).addEventListener("change", renderDecode);
-  renderDecode();
+  switchStage();
 }
 new ResizeObserver(() => {
   if (window.parent !== window) window.parent.postMessage({

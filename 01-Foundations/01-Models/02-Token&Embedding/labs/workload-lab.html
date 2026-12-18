@@ -3,8 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLMSys 固定原文的模型负载</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
 <link rel="stylesheet" href="lab.css">
-<main>
+<style>
+.bound{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 16px}
+.bound span{display:grid;min-width:48px;background:#ecf3fb;text-align:center;padding:5px;border-radius:5px;font-size:14px}
+.bound small{color:#43566d}.bound span.hit{background:#ffdb9d}
+body.sample main> :not(:first-child):not(:first-of-type):not(figure:first-of-type){display:none}
+body.sample main>:not(figure:first-of-type):not(h1){display:none}
+</style><main>
 <h1>LLMSys 固定原文的模型负载</h1>
 <p class="note">参考模型 V1.2。改变同一内容的 token 数，观察每层注意力、全模型逻辑容量和条件查表。词表增量是模型内的敏感性变量。</p>
 <figure>
@@ -12,7 +19,7 @@
 <label>固定原文<select id="sample"></select></label>
 <p id="sampleText" class="sample-text"></p>
 <svg id="boundaries" role="img" aria-label="两个 tokenizer 按原文 UTF-8 字节坐标的切分路径"></svg>
-<figcaption>每个色块对应一个 token 的字节跨度。竖线标出同一原文证据的起始位置。此处复算短样本，下方用独立的长度参数做长文本负载敏感性分析。</figcaption>
+<figcaption>每个色块对应一个 token 的字节跨度。竖线标出同一原文证据的起始位置。此处复算短样本，下方用独立的长度参数做长文本负载敏感性分析。</figcaption><div id="cuts"></div>
 </figure>
 <div class="controls">
 <label>参考模型<select id="model"><option value="dense">50B Dense</option><option value="moe">500B-A40B</option></select></label>
@@ -56,6 +63,12 @@
 <script>
 const length = byId("length"), modelSelect = byId("model");
 
+const sampleOnly=location.hash==='#tokens';
+if(sampleOnly){
+  document.body.classList.add('sample');
+  document.title=document.querySelector('h1').textContent='同一段原文，两种 Token 边界';
+  document.querySelector('figcaption').textContent='橙色表示两个证据起点所在的 Token。下方依次标出内容和 UTF-8 字节区间 [起点, 终点)。单个 Token 只有部分字符时显示十六进制。';
+}
 const samples = JSON.parse(byId("sample-data").textContent);
 const sampleSelect = byId("sample");
 sampleSelect.replaceChildren(...samples.map((s, i) => new Option(s.label, i)));
@@ -70,6 +83,23 @@ function renderSample() {
   const left = 12, width = chartWidth - 24;
   const map = byte => left + byte / sample.bytes * width;
   const rows = Object.entries(sample.runs);
+  const bytes=new TextEncoder().encode(sample.input);
+  const cuts=byId('cuts');
+  cuts.replaceChildren();
+  if(sampleOnly)for(const [name,{ends,evidence}] of rows){
+    const list=document.createElement('div');
+    list.className='bound';
+    cuts.append(name,list);
+    ends.forEach((end,j)=>{
+      const start=ends[j-1]||0,part=bytes.slice(start,end);
+      const tag=document.createElement('span'),interval=document.createElement('small');
+      if(evidence.includes(j))tag.className='hit';
+      try{tag.textContent=new TextDecoder('utf-8',{fatal:true}).decode(part).replaceAll(' ','␣')}
+      catch{tag.textContent=Array.from(part,b=>b.toString(16).toUpperCase()).join(' ')}
+      interval.textContent=start+'–'+end;
+      tag.append(interval);list.append(tag);
+    });
+  }
   rows.forEach(([name, {ends, evidence}], i) => {
     const y = 32 + i * 65;
     const fill = i ? "#b6e2cc" : "#a3c6f4";

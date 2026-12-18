@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLMSys 序列负载仿真</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: white; color: #18283a; font: 15px/1.5 system-ui, sans-serif; }
@@ -109,6 +110,7 @@
       </label>
     </div>
     <div class="diagram" id="draft-structure" aria-label="草稿位置与连续前缀接受概率"></div>
+    <svg id="speed-curve" style="display:block;width:100%" viewBox="0 0 440 210" role="img" aria-label="接受概率与草稿验证理论加速比"></svg>
     <dl aria-live="polite">
       <dt>期望每轮提交 Token</dt><dd id="commit"></dd>
       <dt>理论吞吐倍率</dt><dd id="speed"></dd>
@@ -232,6 +234,25 @@
       lane(box('Drafter'),element('span','→'),box('Target Model'),element('span','→'),box('提交前缀 + 1','out')),
       lane(...positions));
   }
+  if(location.hash==='#draft'){
+    document.querySelectorAll('section').forEach((el,i)=>{el.hidden=i<2});
+    document.querySelector('h1').textContent='块级生成与草稿验证';
+    document.querySelector('main > p').textContent='固定输出 128 Token，比较块内评分与草稿验证的提交粒度。';
+    document.querySelector('section:last-of-type h2').textContent='生成轮次与理论盈亏平衡';
+  }
+  function speedCurve(k,p,c){
+    const x=v=>40+380*v,y=v=>166-130*v/Math.max(1.3,(k+1)/c);
+    const speed=v=>commitsPerRound(k,v)/c;
+    const points=Array.from({length:101},(_,i)=>x(i/100)+','+y(speed(i/100)));
+    let left=0,right=1;
+    for(let j=0;j<40;j++){const mid=(left+right)/2;if(speed(mid)<1)left=mid;else right=mid}
+    const canBreakEven=c<=k+1;
+    const caption=canBreakEven?'持平 p ≈ '+format(100*right,1)+'%':'当前成本下无法持平';
+    byId('speed-curve').innerHTML='<g fill="#294863" font-size="14"><text x="6" y="18">理论倍率 · K = '+k+'</text><text x="245" y="18">'+caption+'</text><text x="4" y="'+(y(1)+4)+'">1×</text><text x="32" y="187">0%</text><text x="383" y="187">100%</text><text x="170" y="197">条件接受率 p</text></g>'+
+      '<path d="M40 30V166H420M40 '+y(1)+'H420" fill="none" stroke="#93a9b9" stroke-dasharray="4 3"/><polyline points="'+points.join(' ')+'" fill="none" stroke="#117967" stroke-width="3"/>'+
+      (canBreakEven?'<circle cx="'+x(right)+'" cy="'+y(1)+'" r="5" fill="#b96318"/>':'')+
+      '<circle cx="'+x(p)+'" cy="'+y(speed(p))+'" r="5" fill="#2259a0"/>';
+  }
   function render() {
     const ntp = sequence - 1;
     const mtp = labelsForSpan(sequence, num('span'));
@@ -256,6 +277,7 @@
     const commits = commitsPerRound(num('draft'), acceptance);
     set('p-readout', num('acceptance') + '%');
     set('c-readout', format(num('cost'), 2) + '×');
+    speedCurve(num('draft'),acceptance,num('cost'));
     set('commit', format(commits, 3));
     set('speed', format(commits / num('cost'), 2) + '×');
     set('threshold', format(commits, 3) + '×');

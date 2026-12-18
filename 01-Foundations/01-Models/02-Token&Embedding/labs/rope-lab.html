@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RoPE 频率与位置插值</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
 <link rel="stylesheet" href="lab.css">
 <main>
 <h1>RoPE 频率与位置插值</h1>
@@ -21,6 +22,10 @@
 <label>距离游标 <output id="distanceValue" for="distance"></output><input id="distance" type="range" min="0" max="1000" value="250" aria-label="距离游标，按范围比例移动"></label>
 <figcaption id="waveNote"></figcaption>
 </figure>
+<figure><h2>同移两个位置，内积保持不变</h2>
+<label>Key 的起点 n <output id="originValue"></output><input type="range" id="origin" min="0" max="8192" value="512"></label>
+<svg id="pairPlot" viewBox="0 0 480 175" aria-label="三种频率下 Key 和 Query 的旋转"></svg>
+<figcaption>深色为位置 n 的 Key，橙色为位置 n + 距离的 Query。两向量均从 (1, 0) 出发，读数为温度缩放前的内积。</figcaption></figure>
 <div class="panels">
 <figure><h2>32 个频率对的相对频率</h2><svg id="bands" role="img" aria-label="按频率索引比较三个方案"></svg><figcaption>竖线标出当前频率索引。PI 对各频率同倍率缩放，YaRN 过渡取决于训练窗口内的转数。</figcaption></figure>
 <figure><h2>游标位置的相位向量</h2><svg id="phase" role="img" aria-label="三种方法在单位圆上的相位向量"></svg><figcaption>从正横轴逆时针读取相位，横坐标是固定单位 Q/K 的余弦响应。温度只作用于分数曲线。</figcaption></figure>
@@ -88,6 +93,20 @@ function render() {
   chart(byId("bands"), spectrum, {
     xDomain: [0, 31], yDomain: [0, 1], xTicks: [0, 8, 16, 24, 31], yTicks: [0, .5, 1],
     xTitle: "频率索引 k", yTitle: "ω′ / ω", width: 360, cursor: {x: k},
+  });
+  const origin=+byId('origin').value;
+  byId('originValue').textContent=origin;
+  const pairs=byId('pairPlot');pairs.replaceChildren();
+  omega.forEach((w,i)=>{
+    const x=80+160*i,y=85;
+    pairs.append(svgEl('circle',{cx:x,cy:y,r:54,stroke:grid,fill:'none'}));
+    for(const [pos,color,r] of [[origin,'#204867',54],[origin+distance,'#ce650e',54]]){
+      const x2=x+r*Math.cos(pos*w),y2=y-r*Math.sin(pos*w);
+      pairs.append(svgEl('line',{x1:x,y1:y,x2,y2,stroke:color,'stroke-width':color==='#204867'?5:2.5}),
+        svgEl('circle',{cx:x2,cy:y2,r:4,fill:color}));
+    }
+    pairs.append(svgEl('text',{x,y:18,'text-anchor':'middle',fill:ink},['原始','PI','YaRN'][i]),
+      svgEl('text',{x,y:164,'text-anchor':'middle',fill:ink},'Q·K = '+Math.cos(distance*w).toFixed(3)));
   });
   drawPhase(omega.map((w, i) => [distance * w, colors[i], dash[i]]));
   readouts(byId("frequencyStats"), [

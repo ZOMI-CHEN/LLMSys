@@ -7,9 +7,9 @@ const labs = {
   ], ([m,h,b,r,t]) => {
     const waves=Math.ceil(m/b), depth=r*h*waves;
     return [`每轮采样 ${m} 条 → 逐步更新 → 选优并更新分布 × ${r} 轮`,
-      grid(m,h,(i,j)=>Math.floor(i/b)%2),
+      trajectories(m,h)+'<g transform="translate(0 206) scale(1 .58)">'+grid(m,h,(i,j)=>Math.floor(i/b)%2)+'</g>',
       {"状态转移":r*m*h,"每步批次":waves,"串行批次":depth,"推演耗时":depth*t+" ms"},
-      "一行一条轨迹，一列一步。交替色区分相邻批次，仅绘一轮。固定每批耗时，尾批不打折，未计采样、排序和调度。"];
+      "上图为一轮候选，绿色为累计代价最小的轨迹，橙点只提交第一步。下图一行一条轨迹，一列一步。交替色区分相邻批次，仅绘一轮。固定每批耗时，尾批不打折，未计采样、排序和调度。"];
   }],
   space:["时空注意力的可见范围",[
     ["注意力",["全连接","空间后接时间"]],["时间位置 T",8,1,16],["每帧位置 S",16,1,32]
@@ -42,6 +42,26 @@ const labs = {
       "横条为所有轮次累计的配对数，共用零点与尺度。纯动作阶段不再读取世界键，忽略前缀。联合轮数上限仅用于分阶段路径。"];
   }]
 };
+function trajectories(m,h){
+  // A deterministic 1-D example, independent of the timing model.
+  const paths=Array.from({length:m},(_,i)=>{
+    let pos=0,cost=0;
+    const points=[[28,141]];
+    for(let t=1;t<=h;t++){
+      const action=(.4+1.2*((i*7)%m+.5)/m+.18*Math.sin(i+t))/h;
+      pos+=action;
+      cost+=(1-pos)**2+.1*action**2;
+      points.push([28+420*t/h,141-60*pos]);
+    }
+    return {cost,points,i};
+  });
+  paths.sort((a,b)=>b.cost-a.cost);
+  const best=paths.at(-1);
+  return '<path d="M28 32V141H449M28 81H448" fill="none" stroke="#a1b1ba" stroke-dasharray="4 3"/>'+
+    '<g fill="#264256" font-size="16"><text x="8" y="17">位置　最佳 #'+(best.i+1)+'　累计代价 '+best.cost.toFixed(3)+'</text><text x="6" y="86">1</text><text x="6" y="146">0</text><text x="195" y="162">未来步 1–'+h+'</text><text x="0" y="192">批次分组 · 行为候选，列为预测步</text></g>'+
+    paths.map(p=>'<polyline points="'+p.points.join(' ')+'" fill="none" stroke="'+(p===best?'#00725a':'#b6cedf')+'" stroke-width="'+(p===best?3:1.2)+'"><title>#'+(p.i+1)+' · '+p.cost.toFixed(3)+'</title></polyline>').join('')+
+    '<circle cx="'+best.points[1][0]+'" cy="'+best.points[1][1]+'" r="5" fill="#cb6613"/>';
+}
 function grid(m,n,color){
   let cells="";
   for(let i=0;i<m;i++)for(let j=0;j<n;j++)
@@ -85,6 +105,7 @@ if(typeof document==="undefined"){
     });
     const [path,diagram,metrics,note]=calc(values);
     $("#path").textContent=path;
+    if(calc===labs.search[2])$("svg").setAttribute('viewBox','0 0 480 312');
     $("svg").innerHTML=diagram;
     $("svg").setAttribute("aria-label",path);
     $("#values").innerHTML=Object.entries(metrics).map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join("");

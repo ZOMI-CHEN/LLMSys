@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Attention 架构仿真</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
 <style>
 :root {
   color-scheme: light;
@@ -104,7 +105,7 @@ body {display:flow-root;}
     <label>可见长度（含当前 Token）
       <select id="access-length">
         <option value="64">64</option><option value="8192" selected>8 Ki</option>
-        <option value="32768">32 Ki</option><option value="131072">128 Ki</option><option value="1048576">1 Mi</option>
+        <option value="32768">32 Ki</option><option value="36865">36,865</option><option value="131072">128 Ki</option><option value="1048576">1 Mi</option>
       </select>
     </label>
   </div>
@@ -117,6 +118,9 @@ body {display:flow-root;}
     <div id="indexer-metrics" class="metrics" aria-live="polite"></div>
   </div>
   <div class="diagram">
+    <h2>DSA · 每步历史逻辑读取</h2>
+    <svg id="read-curve" viewBox="0 0 400 200" style="width:100%" role="img" aria-label="DSA 主 KV 和索引键历史读取量"></svg>
+    <p id="read-note"></p>
     <h2>原始历史、摘要和局部窗口的路径</h2>
     <svg id="access-curve" class="topology" viewBox="0 0 360 197" role="img" aria-label="上下文长度与主访问条数的双对数曲线"></svg>
     <div id="access-paths" aria-live="polite"></div>
@@ -293,6 +297,22 @@ function updateAccess() {
     shape(svg, 'circle', {cx:keyX,cy:183,r:4,fill:color});
     label(svg,keyX+7,187,name);
   }
+  const S=visible-1,main=t=>48*576*2*Math.min(2048,t)/2**20,index=t=>12*128*2*t/2**20;
+  const reads=byId('read-curve'),xx=t=>42+330*Math.log2(t/512)/11,yy=v=>161-125*Math.log2(v/1.5)/11;
+  reads.replaceChildren();
+  for(const v of [1.5,12,108,768,3072]){
+    shape(reads,'path',{d:'M42 '+yy(v)+'H372',stroke:'#dce5e7'});label(reads,4,yy(v)+4,v);
+  }
+  for(const t of [512,2048,8192,32768,131072,524288])label(reads,xx(t)-12,181,t<1024?t:t/1024+'K');
+  label(reads,5,14,'MiB');label(reads,135,198,'历史 Token（对数）');
+  for(const [f,color,name,at] of [[main,'#107560','主 KV',60],[index,'#ba5a22','索引键',295]]){
+    shape(reads,'polyline',{points:[512,2048,1048576].map(t=>xx(t)+','+yy(f(t))).join(' '),stroke:color,'stroke-width':2.5,fill:'none'});
+    if(S>=512)shape(reads,'circle',{cx:xx(S),cy:yy(f(S)),r:4,fill:color});
+    shape(reads,'text',{x:at,y:17,fill:color}).textContent=name;
+  }
+  shape(reads,'path',{d:'M'+xx(36864)+' 40V161',stroke:'#314457','stroke-dasharray':'4 3'});
+  label(reads,xx(36864)-20,33,'36,864');
+  byId('read-note').textContent='历史 '+number.format(S)+' 个位置，主 KV '+main(S).toFixed(3)+' MiB，索引键 '+index(S).toFixed(3)+' MiB。按 48 层主 KV 和 12 组索引键计，均为 BF16。双对数坐标从 512 开始，不含当前写入。';
   const paths = byId('access-paths');
   paths.replaceChildren();
   const fmt = n => number.format(n);

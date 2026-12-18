@@ -10,14 +10,14 @@
   <a href="assets/llmsys-stack.png"><img src="assets/llmsys-stack.png" alt="LLMSys 大模型系统全栈架构图，涵盖模型架构、后训练、Agent 应用与数据评估，以及训练推理、编译通信和硬件，含 Muse、Manus、Agent Harness、MLIR、Mooncake、KTransformers、后摩 M30、RDMA、IB、Ethernet、800G 光模块和 Palomar 光交换机内部图" width="100%"></a>
 </p>
 
-## 课程背景
+## 🎬 课程背景
 
-开源项目英文名为 **LLMSys**，中文名为 **大模型系统**。书中从芯片、互联和集群讲到编译器、分布式训练与推理，再延伸到 Agent 的执行环境与调度。我们希望和关注大模型工程的读者一起梳理这套软硬件栈，欢迎用可复核的实验和工程经验补充书稿。
+开源项目 **LLMSys**(**大模型系统**)。像上面的架构图我们先了解大模型&Agent的算法，然后看从硬件底层的芯片、互联、存储到AI的硬件产品形态，包括节点、超节点、AI集群到底是如何支撑大模型训练和推理的业务负载；另外一方面，从底层的基础软件有 AI 编译器、分布式训练框架、推理和分布式推理框架，再延伸到 Agent 执行环境与调度。
 
-全书使用 **50B Dense Transformer** 和 **500B-A40 MoE Transformer** 两个参考模型，贯穿预训练、后训练、推理和 Agent 工作负载。参数口径和工作负载见[参考模型规格](https://zomi-chen.github.io/LLMSys/model-spec.md)。
+希望和关注大模型工程的爱好者一起梳理大模型软硬件栈！！❤❤❤
 
 <!-- course-directory:start -->
-## 🎬 课程内容大纲
+## 🎬 内容大纲
 
 | 序列 | 教程内容 | 简介 | 地址 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 
 ✅ 正文已完成　⭕ 参考资料或课程可阅读
 
-## 课程细节
+## 🎬 课程细节
 
 <a id="课程细节-0"></a>
 
@@ -258,7 +258,7 @@
 | Agentic Infra | 14.8 Agentic RL 系统 | 扩展环境和采样并行度，把验证结果回流到策略训练 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/08-AgenticRLSystems/section.html) | ⭕ |
 <!-- course-directory:end -->
 
-## 本地阅读
+## Install
 
 安装 Python 3 和 [Quarto](https://quarto.org/docs/download/)，在仓库根目录运行：
 
@@ -268,7 +268,7 @@ python3 scripts/book.py preview
 
 更多写作和发布步骤见[构建与发布](https://zomi-chen.github.io/LLMSys/config.html)。
 
-## Contributing to LLMSys
+## Contribution
 
 欢迎参与 LLMSys 的编写和维护。开始前请阅读[贡献指南](https://zomi-chen.github.io/LLMSys/about.html)，了解勘误、写作和课件提交方式。
 

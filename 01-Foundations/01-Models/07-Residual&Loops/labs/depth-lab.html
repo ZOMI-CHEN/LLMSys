@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>残差与循环深度仿真</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
 <style>
 :root{font:16px/1.5 Helvetica,Arial,sans-serif;color:#19232d;color-scheme:light}
 *{box-sizing:border-box}
@@ -79,6 +80,11 @@ fieldset.round-choice{display:flex;gap:.35rem;flex-wrap:wrap;border:none;padding
 <script src="depth-lab-model.js"></script>
 <script>
 const controls = Array.from(document.querySelectorAll("select"));
+if(location.hash==='#loops'){
+  document.querySelectorAll('section').forEach(el=>el.hidden=el.getAttribute('aria-labelledby')!=='b');
+  document.getElementById('b').textContent='Decode 权重、计算与状态';
+  document.querySelector('h1').textContent='重复执行同一个核心，哪些状态随深度增长？';
+}
 const read = (id) => document.getElementById(id).value;
 const show = (id, html) => document.getElementById(id).innerHTML = html;
 const fmt = (n, digits = 3) => n.toFixed(digits);
