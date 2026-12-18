@@ -42,22 +42,26 @@ const memoryConfig = {
     batch:slider("Microbatch",[1,2,4,8,16],1,"条"),
     stride:slider("检查点间隔",[1,2,4,8,16],1,"层"),
     precision:category("冻结基座精度",["NF4 + 双重量化","FP8（理想）","BF16"],"NF4 + 双重量化"),
-    workspace:slider("额外工作区假设",[0,2,4,8,16,32],0,"GB"),
     coverage:slider("基座量化覆盖率",[0,25,50,75,90,95,100],100,"%"),
     ratio:slider("扫描时的 Adapter 比例",[0.1,0.25,0.5,1,2],0.5,"%"),
   },
-  evaluate({model,sequence,batch,stride,precision,ratio,coverage,workspace}) {
+  evaluate({model,sequence,batch,stride,precision,ratio,coverage}) {
     const preset=presets[model];
     const fraction=preset.ratio ?? ratio/100;
     model=preset.base===moeBase?"500B-A40":"50B";
     const bytes = {"NF4 + 双重量化":0.516,"FP8（理想）":1,"BF16":2}[precision];
     const a = memory(model,sequence,batch,stride,bytes,fraction,coverage/100);
-    const pieces=[["冻结基座",gb(a.quant[0]-2*a.train)],["Adapter",gb(2*a.train)],["梯度",gb(2*a.train)],
-      ["优化器及主副本",gb(12*a.train)],["边界激活",gb(a.activation)],["工作区",workspace]];
-    return {pieces,route:"冻结权重 → GEMM / 输入梯度；检查点之间重算 → 恢复反向所需内部激活",
+    return {route:"冻结权重 → GEMM / 输入梯度；检查点之间重算 → 恢复反向所需内部激活",
       result:[["分支训练状态",gb(16*a.train).toFixed(2)+" GB"],["可训练参数",(a.train/1e6).toFixed(2)+" M"],["边界激活",fmt(gb(a.activation))+" GB"],["边界激活估值与权重节省量相等的序列长度",a.crossover ? fmt(a.crossover)+" token/序列" : "冻结权重等量"],
         ["独立 N-gram 表","另计 160 GB（BF16）"]],
-      plots:[      chart("每条序列（token，倍增刻度）","边界激活与量化节省（GB）",sequence,[
+      table:{headers:["方法","权重 GB","梯度 GB","优化器 GB","静态合计 GB"],
+        rows:[["Full FT",a.full],["LoRA",a.lora],[precision+" + LoRA",a.quant]].map(([n,x])=>[n,...x.map(v=>fmt(gb(v))),gb(sum(x)).toFixed(2)])},
+      plots:[chart("每条序列（token，倍增刻度）","静态 + 边界激活（GB）",sequence,
+        [["Full FT","full"],["LoRA","lora"],[precision+" + LoRA","quant"]].map(([name,k])=>curve(name,lengths.map(l=>{
+          const p=memory(model,l,batch,stride,bytes,fraction,coverage/100);
+          return [l,gb(sum(p[k])+p.activation)];
+        }))),true),
+      chart("每条序列（token，倍增刻度）","边界激活与量化节省（GB）",sequence,[
         curve("边界激活",lengths.map(l=>[l,gb(a.activation*l/sequence)])),
         curve("冻结权重节省",lengths.map(l=>[l,gb(a.lora[0]-a.quant[0])]))
       ],true)]};
@@ -280,35 +284,14 @@ for(const event of ["focusin","pointerover"]){
   });
 }
 
-function capacity(pieces){
-  const colors=["#215a83","#955dba","#c07125","#448ac2","#08786a","#a9b6c2"];
-  const total=sum(pieces.map(([,v])=>v));
-  const fixed=total-pieces[4][1], top=fixed+pieces[4][1]*lengths.at(-1)/state.sequence;
-  const path=(l,i)=>[48+51*i,165-130*(fixed+pieces[4][1]*l/state.sequence)/top];
-  const xy=path(state.sequence,lengths.indexOf(state.sequence));
-  let y=165;
-  const stack=pieces.map(([,v],i)=>{
-    if(i===4)return "";
-    const h=130*v/top;y-=h;
-    return '<rect x="48" y="'+y+'" width="408" height="'+h+'" fill="'+colors[i]+'"/>';
-  }).join("");
-  return '<h4>当前配置 · 合计 '+fmt(total)+' GB</h4><div style="display:flex;flex-wrap:wrap;gap:6px 18px">'+
-    pieces.map(([n,v],i)=>'<span><b style="color:'+colors[i]+'">■</b> '+n+' '+fmt(v)+'</span>').join("")+
-    '</div><svg viewBox="0 0 490 208" width="100%" role="img" aria-label="基座、分支训练状态、工作区与边界激活随长度的堆叠容量">'+stack+
-    '<polygon points="48,'+y+' '+lengths.map(path).join(' ')+' 456,'+y+'" fill="#08786a" opacity=".85"/>'+
-    '<path d="M'+xy[0]+' 25V165" stroke="#37465a" stroke-dasharray="4 3"/><circle cx="'+xy[0]+'" cy="'+xy[1]+'" fill="#dc7232" r="5"/>'+
-    '<g font-size="13" fill="#294754"><text x="4" y="18">GB</text><text x="2" y="40">'+Math.round(top)+'</text><text x="22" y="165">0</text>'+
-    lengths.map((n,i)=>i%2?'':'<text x="'+(48+51*i)+'" text-anchor="middle" y="183">'+n/1024+'K</text>').join('')+
-    '<text x="246" text-anchor="middle" y="204">每条序列长度（Token，倍增刻度）</text></g></svg>';
-}
 function render(){
   if(lab===memoryConfig || lab===servingConfig){
     const scan=fields.querySelector(lab===memoryConfig?'[data-key="ratio"]':'[data-key="rank"]');
     scan.style.display=presets[state.model].ratio?"none":"";
     if(lab===memoryConfig) fields.querySelector('[data-key="coverage"]').style.display=state.precision==="BF16"?"none":"";
   }
-  const {route,result,plots,table,bars,pieces}=lab.evaluate(state);
-  output.innerHTML=(pieces?capacity(pieces):"")+`<p class="path">${route}</p><dl>${result.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
+  const {route,result,plots,table,bars}=lab.evaluate(state);
+  output.innerHTML=`<p class="path">${route}</p><dl>${result.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>
     ${table ? `<div class="table"><table><thead><tr>${table.headers.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead>
       <tbody>${table.rows.map(([n,...row])=>`<tr><th scope="row">${n}</th>${row.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
     ${bars ? `<div class="bars">${bars.map(([n,v])=>`<label>${n}<progress value="${v}" max="${bars[0][1]}"></progress></label>`).join("")}</div>`:""}

@@ -6,7 +6,7 @@ import json
 
 from llmsys_common import ROOT, backbone
 from performance_model import (
-    BATCHES, PRECISIONS as NATIVE, RATES, cache_sweep, engineering_cases, gemm_roofline,
+    BATCHES, RATES, cache_sweep, engineering_cases, gemm_roofline,
     resources, serve, time_to_quality,
 )
 
@@ -20,13 +20,7 @@ PRECISIONS = {
 
 def roofline_workloads(models):
     """Precompute work and traffic. The browser applies the selected hardware ceilings."""
-    profiles = {'native': {}}
-    for name, (peak, width) in NATIVE.items():
-        rows = []
-        for batch in BATCHES:
-            result = gemm_roofline(batch, 6144, 6144, width, width, 2, peak*1000, 2)
-            rows.append(dict(batch=batch, flops=result['flops'], bytes=result['hbm_bytes']))
-        profiles['native'][name] = dict(peak=peak, rows=rows)
+    profiles = {}
     for dtype, width in PRECISIONS.items():
         gemm = []
         for batch in BATCHES:

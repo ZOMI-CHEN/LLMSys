@@ -31,7 +31,18 @@ def sweep():
     y = x @ w
     # Keep physical full scale fixed across row settings. One unit = sqrt(256).
     scales = [i / 10 for i in range(5, 61)]
-    data = dict(seed=seed, dense=dense, moe=moe, scales=scales, adc={})
+    data = dict(seed=seed, dense=dense, moe=moe, scales=scales, adc={}, delayed={},
+                outputs=y.size, reference_rows=256)
+    # Ideal charge retention. The final converter has its own full scale.
+    for bits in (4, 6, 8):
+        errors = []
+        for a in scales:
+            q = 2**(bits-1)-1
+            step = a*np.sqrt(k)/q
+            reconstructed = np.clip(np.rint(y/step), -q, q)*step
+            errors.append(round(float(100*np.linalg.norm(reconstructed-y)/np.linalg.norm(y)), 6))
+        data["delayed"][bits] = errors
+        print("ideal final ADC", bits, "error % at 3.3:", errors[28])
     for rows in (64, 128, 256, 512):
         parts = np.stack([x[:, i:i+rows] @ w[i:i+rows] for i in range(0, k, rows)])
         np.testing.assert_allclose(parts.sum(axis=0), y, atol=1e-10)

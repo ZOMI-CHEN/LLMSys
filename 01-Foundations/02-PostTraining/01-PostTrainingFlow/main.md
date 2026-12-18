@@ -95,6 +95,8 @@ $$
 
 学生也可以自己生成前缀。当它已经写出「24 = 20 + 3」时，教师可以在这个错误上下文中指导它回头核对。GKD [[5]](#ref-5) 研究了这种学生采样方式。完整输出仍可由程序判分，逐步的教师监督和最终的任务奖励可以同时参与更新。[2.4 的四候选实验](../04-Distillation/section.qmd#prefix-target)比较硬目标和软目标如何改变同一位置的预测。
 
+<iframe src="../04-Distillation/labs/prefix-target.html" title="相同学生前缀上的硬目标与软目标" style="width:100%;height:780px;border:0;display:block"></iframe>
+
 ### 一套配方中的八个技术维度
 
 假设用 LoRA 对代码模型做在线 GRPO 训练，以单元测试构造 RLVR 奖励。这句话同时指定了任务、反馈、算法和可更新参数。要复现这次训练，还需知道每题留下了哪些记录，以及谁生成了这些记录。

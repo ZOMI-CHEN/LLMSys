@@ -52,13 +52,6 @@ def data(n, shift):
     return x.to(device), ((digit + shift) % 10).to(device)
 
 
-if '--paired' in sys.argv:
-    from paired import train_paired
-    if gpu:
-        raise ValueError("The paired protocol uses single-threaded CPU execution")
-    train_paired(Block, Adapter, data)
-    sys.exit(0)
-
 base = Block().to(device)
 opt = torch.optim.AdamW(base.parameters(), lr=.003)
 for _ in range(200):

@@ -141,9 +141,7 @@ T=\frac{N}{1-r},\quad R=\frac{r N}{1-r},\\
 \end{gathered}
 $$
 
-以 $N=100$ B 为例，20% 回放需要 25 B 历史 Token，总计 125 B。40% 则需要 66.7 B，总计约 166.7 B。两次增加同样的 20 个百分点，第一次多训练 25 B，第二次多训练约 41.7 B。下面默认显示第二个工作点，切到固定总量后，观察合计曲线和新域曲线如何变化。
-
-<iframe src="labs/lab.html#replay" title="持续预训练 Replay 预算计算器" style="width:100%;height:690px;border:0;display:block"></iframe>
+以 $N=100$ B 为例，20% 回放需要 25 B 历史 Token，总计 125 B。40% 则需要 66.7 B，总计约 166.7 B。两次增加同样的 20 个百分点，第一次多训练 25 B，第二次多训练约 41.7 B。回放计算器默认显示第二个工作点，切到固定总量后，观察合计曲线和新域曲线如何变化。
 
 [单独打开持续预训练 Replay 预算计算器](labs/lab.html#replay)
 
@@ -270,8 +268,6 @@ L_1=\frac{16Ms}{32},\quad L_2=\frac{16M(1-s)}{224+e},\\
 \end{gathered}
 $$
 
-<iframe src="labs/lab.html#route" title="专家扩展与分派负载" style="width:100%;height:690px;border:0;display:block"></iframe>
-
 [单独打开专家扩展与分派负载](labs/lab.html#route)
 
 默认 $s=40\%$ 时，前组每个专家平均收到 13,107.2 次分派，全局平均为 4,096，峰均比 3.2。每层新增 32 个专家、保持 $s$ 不变，前组绝对负载没动，峰均比却升到 3.6。拖动占比到接近 $32/288$，两条曲线才相交。**扩容能否让忙碌的专家减负，取决于新路由能否分走它们的请求。**
@@ -333,8 +329,6 @@ q=pu+(1-p)v,\\
 P(\mathrm{正确}\mid\mathrm{通过})=\frac{pu}{q}\quad(q>0).
 \end{gathered}
 $$
-
-<iframe src="labs/lab.html#quality" title="验证器误差与有效轨迹" style="width:100%;height:690px;border:0;display:block"></iframe>
 
 [单独打开验证器误差与有效轨迹](labs/lab.html#quality)
 

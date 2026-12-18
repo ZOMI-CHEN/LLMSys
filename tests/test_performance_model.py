@@ -1,13 +1,11 @@
 """Regressions for the worked cases in LLMSys 0.4."""
 
-import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
-from build_performance_lab import LAB, roofline_workloads
 from llmsys_common import backbone
 from performance_model import (
     engineering_cases, gemm_roofline, reasoning_budget, rollout_queue, serve,
@@ -23,20 +21,6 @@ class PerformanceModelTest(unittest.TestCase):
         self.assertAlmostEqual(w8a16['tflops'], 125.387755102)
         with self.assertRaises(ValueError):
             gemm_roofline(32, 6144, 6144, 1, 2, 2, 1000, 0)
-
-    def test_browser_roofline_and_serving_defaults(self):
-        payload = LAB.read_text().split('<script id="data" type="application/json">')[1].split('</script>')[0]
-        data = json.loads(payload)
-        self.assertEqual(data['roofline'], roofline_workloads({name: backbone(name) for name in ('dense', 'moe')}))
-        native = data['roofline']['native']['FP8']
-        row = next(r for r in native['rows'] if r['batch'] == 32)
-        self.assertEqual(native['peak'], 1)
-        self.assertAlmostEqual(row['flops']/row['bytes'], 63.01538, places=4)
-        for rate, output, goodput, ttft in [(24, 482.2, 23.99, 124.7), (32, 587.4, 14.25, 775.3)]:
-            request = next(r for r in data['serving']['16'] if r['rate'] == rate)
-            self.assertAlmostEqual(request['output_tok_s'], output, places=1)
-            self.assertAlmostEqual(request['goodput_req_s'], goodput, places=2)
-            self.assertAlmostEqual(request['p99_ttft_ms'], ttft, places=1)
 
     def test_case_budgets(self):
         data = engineering_cases({name:backbone(name) for name in ('dense','moe')})

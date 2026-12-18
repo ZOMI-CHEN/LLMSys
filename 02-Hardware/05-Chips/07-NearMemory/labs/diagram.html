@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>存算一体计算原理</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body{margin:0;font:15px/1.6 system-ui;color:#163746}
+main{max-width:800px;margin:auto;padding:10px 6px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+main nav button{flex:1 0 100px}button{font:inherit;border:1px solid #b8cbd3;border-radius:4px;background:white;color:inherit;padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{background:#175974;color:white}
+img{display:block;width:100%;height:auto}
+#bits{margin:12px auto;display:grid;grid-template-columns:repeat(9,1fr);max-width:545px;text-align:center;gap:3px;align-items:center;font-size:clamp(11px,3.1vw,16px)}
+#bits sup{font-size:.75em}#bits button{font-size:inherit;padding:4px 0;font-weight:600;border:0}
+#bits .digital{background:#cfebff}#bits .analog{background:#ffe1b5}
+#bits [aria-current=true]{box-shadow:inset 0 0 0 2px #153849}
+output{display:block;margin-top:10px}
+</style>
+<main>
+<nav aria-label="选择演示状态"></nav>
+<div id="body"></div>
+<output aria-live="polite"></output>
+</main>
+<script src="sweep.js"></script>
+<script src="diagram.js"></script>
+</html>

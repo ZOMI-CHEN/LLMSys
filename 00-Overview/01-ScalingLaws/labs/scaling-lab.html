@@ -13,10 +13,6 @@
   #controls, #facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px 14px; }
   #controls { margin: 10px 0; }
   #facts { margin-top: 6px; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
-  #presets { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
-  #presets:empty { display:none; }
-  button { font:inherit; font-size:.84rem; border:1px solid #dce5ec; border-radius:16px; padding:4px 10px; background:white; color:inherit; cursor:pointer; }
-  button[aria-pressed=true] { color:#185b50; border-color:#aacfbe; background:#edf7f3; }
   label { display: block; font-size: .86rem; }
   label output { float: right; color: #154779; font-variant-numeric: tabular-nums; }
   input, select { display: block; width: 100%; accent-color: #28689d; margin: 3px 0 0; }
@@ -34,7 +30,6 @@
 <main>
   <h1 id="title"></h1>
   <p id="description" class="note"></p>
-  <div id="presets"></div>
   <div id="controls"></div>
   <p id="structure"></p>
   <div id="layers" hidden></div>
@@ -75,9 +70,9 @@ const modes = {
         })]],
         markers: [[logN, fit.loss, 0], [Math.log10(fit.optimum), fit.optimumLoss, 2]],
         formatX: x => fixed(10 ** (x - 9), 0) + "B",
-        facts: [["预算 FLOPs", exp(compute)], ["对应训练 Token", fixed(fit.tokens / 1e12) + "T"],
+        facts: [["预算 FLOPs", exp(compute)], ["对应训练 token", fixed(fit.tokens / 1e12) + "T"],
           ["当前拟合 Loss", fixed(fit.loss, 4)], ["拟合最优参数", fixed(fit.optimum / 1e9) + "B"],
-          ["最优训练 Token", fixed(fit.optimumTokens / 1e12) + "T"], ["拟合最优 Loss", fixed(fit.optimumLoss, 4)]],
+          ["最优训练 token", fixed(fit.optimumTokens / 1e12) + "T"], ["拟合最优 Loss", fixed(fit.optimumLoss, 4)]],
         note: "Chinchilla 历史拟合系数。横轴为参数量的对数，纵轴随预算调整。"
       };
     },
@@ -269,31 +264,6 @@ function drawPlot(result) {
   }
 }
 
-if (mode === modes.pre) {
-  for (const [label, budget, size] of [
-    ["正文默认 · 50B", 6e23, 50e9],
-    ["1000 PF-days · 30B", 8.64e22, 30e9],
-    ["1000 PF-days · 100B", 8.64e22, 100e9],
-  ]) {
-    const button = document.createElement("button");
-    button.textContent = label;
-    button.setAttribute("aria-pressed", String(size === 50e9));
-    button.onclick = () => {
-      for (const control of controls) {
-        control.initial = Math.log10(control.input.id === "logC" ? budget : size);
-        control.input.value = control.initial;
-        control.initialPosition = control.input.value;
-      }
-      for (const item of byId("presets").children) item.setAttribute("aria-pressed", String(item === button));
-      render();
-    };
-    byId("presets").append(button);
-  }
-  byId("controls").addEventListener("input", () => {
-    for (const item of byId("presets").children) item.setAttribute("aria-pressed", "false");
-  });
-}
-
 function render() {
   const values = {};
   for (const { input, value, initial, initialPosition } of controls) {
@@ -333,7 +303,9 @@ function render() {
 render();
 if (window.parent !== window) {
   new ResizeObserver(() => {
-    window.parent.postMessage({ llmsysScalingHeight: document.querySelector("main").offsetHeight + 4 }, "*");
+    const height = document.querySelector("main").offsetHeight + 4;
+    if (window.frameElement) window.frameElement.style.height = height + "px";
+    window.parent.postMessage({ llmsysScalingHeight: height }, "*");
   }).observe(document.querySelector("main"));
 }
 </script>

@@ -7,7 +7,7 @@ const labs={
  delta:['一次修订会改掉哪些关联？',['键的夹角 (°)',seq(10).map(i=>10*i),6],['学习率',seq(21).map(i=>i/10),10],['修订次数',seq(8).map(i=>i+1),0]],
  patch:['同一段字节的两种切法',['固定块长',[2,4,8,16],1],['切分阈值 (bit)',seq(16).map(i=>(i+1)/2),7],['动态块长上限',[2,4,8,16],2]],
  jepa:['低预测误差能否保证可区分？',['编码尺度',seq(21).map(i=>i/10),10],['预测偏差',seq(11).map(i=>i/10),2]],
- capacity:['上下文长度与推理状态容量',['已有历史 (Token)',lengths,lengths.indexOf(1536)],['GQA 层数',[0,4,8,16,32,48,64],3],['矩阵精度 (bit)',[16,32],1]],
+ capacity:['上下文长度与推理状态容量',['已有历史 (Token)',lengths,13],['GQA 层数',[0,4,8,16,32,48,64],3],['矩阵精度 (bit)',[16,32],1]],
  roof:['同一块状态上做多少计算？',['并行写入秩',[1,2,4,8,16,32,64],2],['带宽 (TB/s)',[1,2,3,4,6,8],2],['峰值 (TFLOP/s)',[30,60,120,240,480],2]]
 };
 const mode=location.hash.slice(1)||'capacity',[title,...params]=labs[mode];
@@ -75,7 +75,7 @@ function render(){
   note='第 '+c+' 行　块内 <b>'+fmt(local)+'</b> ＋ 跨块 '+fmt(part-local)+' ＝ '+fmt(part)+'<p>共 '+16/a+' 块，块内有效配对 '+8*(a+1)+'，传递 '+(16/a-1)+' 次边界状态。</p>';
   hint='行是输出位置，列是输入位置。蓝色为块内，绿色为跨块，越深权重越大。橙框标出选中行。';
  }else if(mode==='delta'){
-  const {rho,u}=revision(a,b,c);
+  const rho=Math.cos(a*Math.PI/180),u=1-(1-b)**c;
   let bars='';
   for(const [name,v] of [['修订键',u],['邻近键',rho*u]]){
    bars+=name+'　'+fmt(v)+'<div style="background:#eee;margin:6px 0 16px"><div style="height:24px;width:'+50*v+'%;background:'+green+'"></div></div>';
@@ -96,16 +96,12 @@ function render(){
  }else if(mode==='jepa'){
   const points=seq(12).map(i=>[Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)]);
   plot.innerHTML='<svg viewBox="0 0 350 240"><path d="M10 120H340M150 5V235" stroke="#ccdadd"/>'+points.map(([x,y])=>[0,b].map((v,i)=>'<circle fill="none" stroke="'+[blue,orange][i]+'" stroke-width="2" r="'+(4+2*i)+'" cx="'+(150+50*a*(x+v))+'" cy="'+(120+50*a*y)+'"/>').join('')).join('')+'</svg>';
-  plot.innerHTML+='<div style="display:flex;flex-wrap:wrap;gap:8px">'+[1,.35,0].map((scale,i)=>
-    '<div style="flex:1;min-width:90px;text-align:center"><svg viewBox="0 0 130 102"><path d="M8 51H123M54 6V96" stroke="#d7e2e5"/>'+
-    points.map(([x,y])=>[0,b].map((v,j)=>'<circle cx="'+(54+34*scale*(x+v))+'" cy="'+(51+34*scale*y)+'" r="'+(3+j)+'" fill="none" stroke="'+[blue,orange][j]+'"/>').join('')).join('')+
-    '</svg>'+['正常','部分收缩','完全坍塌'][i]+'<br>尺度 '+scale+'</div>').join('')+'</div>';
   note='平均平方距离 <b>'+fmt((a*b)**2)+'</b>，目标协方差的迹 '+fmt(a*a)+'，可区分目标 '+(a===0?1:12)+' 个。';
   hint='蓝圈为目标，橙圈为预测。两个坐标每格单位对应 50 个图内像素，偏差沿横轴加入后再共同缩放。';
  }else if(mode==='capacity'){
   const R=(64-b)*c/8,C=(64-b)*.09375,K=a*b/256;
   plot.innerHTML=capacityChart(a,b,c,false)+capacityChart(a,b,c,true);
-  note='当前 '+a+' Token · 混合模型 KV '+fmt(K)+' MiB，矩阵 '+R+' MiB，卷积 '+C+' MiB。<p>单步读写 · 混合 '+fmt(budget(a,b,c,true)[1])+' MiB，全 GQA '+fmt(budget(a,b,c,true)[0])+' MiB。</p>'+(b===64?'两条 GQA 曲线重合。':'容量交点 '+(c*32+24)+'，流量交点 '+(c*64+29)+' 个历史 Token。');
+  note='当前 '+a+' Token · 混合模型 KV '+fmt(K)+' MiB，矩阵 '+R+' MiB，卷积 '+C+' MiB。<p>单步 '+fmt(budget(a,b,c,true)[1])+' MiB。</p>'+(b===64?'两条 GQA 曲线重合。':'容量交点 '+(c*32+24)+'，流量交点 '+(c*64+29)+' 个历史 Token。');
   hint='横轴只放大 0–3072 个历史 Token，彩点标出区间内的选择。图下读数覆盖全部档位。BF16 KV 读历史、追加一项，矩阵读写各一次，BF16 卷积读四槽写一槽。橙线只含矩阵。';
  }else{
   const xs=seq(65),I=a/4;

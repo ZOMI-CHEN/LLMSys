@@ -6,7 +6,7 @@
 By ZOMI
 :::
 
-同样是让加速器执行一次前向计算，50B Dense 和 500B-A40 MoE 对系统资源的要求差别很大。Dense 层反复使用同一组权重。MoE 层为每个 Token 选出少量专家，但不同 Token 可能用到不同专家，因此大模型系统仍要为整套专家分配存储。如果目标专家位于另一块加速器，还要把激活传过去。**一个 Token 要算多少、整个大模型要存多少、每次计算要移动什么数据，分别决定了对算力、存储容量与互联的要求。** 这三类需求共同决定大模型系统架构如何分层。
+同样是让加速器执行一次前向计算，50B Dense 和 500B-A40 MoE 对系统资源的要求差别很大。Dense 层反复使用同一组权重。MoE 层为每个 token 选出少量专家，但不同 token 可能用到不同专家，因此大模型系统仍要为整套专家分配存储。如果目标专家位于另一块加速器，还要把激活传过去。**一个 token 要算多少、整个大模型要存多少、每次计算要移动什么数据，分别决定了对算力、存储容量与互联的要求。** 这三类需求共同决定大模型系统架构如何分层。
 
 ## 大模型系统的层次架构 {#sec-system-layers}
 
@@ -27,6 +27,12 @@ By ZOMI
 ### CPU、GPU 与 AI 加速器
 
 一台服务器既要接收请求并提交任务，也要执行大量规则的张量运算。CPU、GPU 与以 NPU 为代表的专用 AI 处理器在控制逻辑、并行方式和数据复用上作了不同取舍。GPU 和专用 AI 处理器都可用作 AI 加速器。
+
+| 处理器类别 | 设计侧重 | 大模型系统中的典型职责 |
+| --- | --- | --- |
+| CPU | 通用指令、分支处理和缓存层次 | 处理数据、运行控制面、提交任务 |
+| GPU | 大规模并行线程、向量和矩阵计算 | 执行 GEMM、注意力、归约和自定义内核 |
+| NPU、TPU 等专用 AI 处理器 | 面向张量的计算单元、局部缓冲和数据流 | 执行映射到设备的训练或推理计算 |
 
 例如，服务器要检查请求是否超长、选择后端并处理错误。各请求触发的分支可能不同，CPU 的通用指令、分支预测和缓存更适合这类控制工作。接下来要计算 $XW^\top$，输出矩阵中许多元素可以独立求取。GPU 能同时运行大量线程，并用矩阵单元做分块乘加。同一线程组中的线程如果走不同的分支，硬件可能需要分别执行这些分支，降低执行单元的利用率。
 
@@ -113,6 +119,8 @@ By ZOMI
 
 两个模型各有一套 80B 参数的 N-gram 查表模块。按参考放置方式，主干权重常驻设备 HBM，四张哈希表放在主机 DDR。整套表在 BF16 下占约 160 GB，计算时只传被选中的行。因此设备权重容量和主机查表容量需要分别核算。完整配置见[第 0.5 节](../05-Models/section.qmd#sec-reference-system-resources)。
 
+<iframe title="权重精度与驻留容量" src="../03-Execution/labs/execution-lab.html?view=weights" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+
 ### 数据移动路径与访问机制
 
 以主机向 GPU 传输输入为例，CPU 经运行时指定源、目的缓冲区与执行依赖 [[4]](#ref-4)。直接内存访问（Direct Memory Access，DMA）允许硬件搬运数据，CPU 可以继续准备后续工作，无需逐字节复制。设备间 P2P 能在拓扑和权限允许时直接访问对端缓冲区，底层路径可以走 PCIe 或专用互联。跨节点时，RDMA 网卡可对已注册的远端内存发起读写或消息传送。需要访问加速器 HBM 时，还要具备相应设备内存注册、驱动和拓扑支持。@fig-data-paths 上方的双向箭头对应主机内存与加速器内存之间的 PCIe/DMA 传输，右侧连线标出了网卡通过 RDMA 路径访问设备内存的可能性，下方斜虚线则标出受平台支持约束的直接存储访问。
@@ -195,6 +203,8 @@ Scale-up 扩大紧耦合的设备域，Scale-out 把设备域或服务器接入�
 
 即使域内链路很快，如果跨域流量集中在同一组叶交换机的上联端口，跨域传输也会受这组端口限制。并行任务怎样组织设备见[第 0.3 节「大模型计算范式」](../03-Execution/section.qmd)，割带宽和通信时间见[第 0.4 节「大模型性能建模」](../04-Performance/section.qmd#sec-performance-network)。
 
+<iframe src="../05-Models/labs/architecture-lab.html?experiment=traffic" title="参考模型结构变化与跨域流量" style="width:100%;height:600px;border:0;display:block" loading="lazy"></iframe>
+
 ### 千卡与万卡集群架构
 
 一批训练任务开始前，服务器要从存储系统读入训练数据或模型权重。计算过程中，加速器之间还要交换张量。大集群通常会对计算、存储和管理流量分别规划。可以用独立网络物理隔离，也可以在共享设备上用队列、带宽配置和访问控制降低干扰。管理节点还要发现资源、调度任务并监测故障。Fire-Flyer AI-HPC [[12]](#ref-12) 把计算、存储网络和作业协调作为同一套系统设计，开源 3FS [[13]](#ref-13) 展示了其中的分布式文件系统设计。
@@ -221,8 +231,10 @@ Scale-up 扩大紧耦合的设备域，Scale-out 把设备域或服务器接入�
 import torch
 import torch.nn.functional as F
 
+
 def forward(x, weight):
     return F.gelu(F.linear(x, weight))
+
 
 compiled_forward = torch.compile(forward)
 ~~~
@@ -233,11 +245,26 @@ compiled_forward = torch.compile(forward)
 
 ![Linear + GELU 的直接执行和编译执行路径](images/software-stack.png){#fig-software-stack}
 
-沿两条路径追踪中间结果。若 Linear 输出一个 $m\times n$ 的 BF16 张量，单独执行 GELU 通常要先写出 $2mn$ 字节，再读回 $2mn$ 字节。若在矩阵乘输出阶段直接执行 GELU，就能省去这对中间读写。实际减少的 HBM 流量还取决于缓存命中率。两条路径都由运行时安排缓冲区和执行队列，驱动将工作提交给 GPU 或 NPU。
+图中两支路径汇合到运行时和驱动，由它们安排内存和执行队列，再交给底部的 GPU 或 NPU 执行。使用算子库时，库会根据设备、数据类型、张量形状和布局选择适用的实现。手写的 CUDA、Triton 或 Ascend C 程序也可以封装成框架算子，供直接执行或编译后的程序调用。
 
-在 PyTorch 中，TorchDynamo 可以捕获两项运算的依赖，TorchInductor 再选择库调用或生成内核。中间表示（IR）从张量形状和依赖逐步细化到循环、分块与布局。MLIR 提供构建多层表示的基础设施 [[16]](#ref-16)。用 Triton [[15]](#ref-15)、CUDA C++ 或 Ascend C 编写的内核也可以封装为框架算子。
+| 路径 | 做什么 | 怎样与其他路径配合 |
+| --- | --- | --- |
+| Eager Execution | 框架随程序执行依次调用算子实现 | 可进入已有库或注册的自定义算子 |
+| Graph Compilation | 捕获可分析的图，进行融合、布局变换和代码生成 | 编译产物可以混用新生成的内核和已有库调用 |
+| Kernel Programming | 用 Triton [[15]](#ref-15)、CUDA C++ 或 Ascend C 编写计算内核 | 可注册为框架算子，也可供编译后的程序调用 |
+| Library Dispatch | 按设备、形状、类型和布局选择已调优的库实现 | Eager 路径与编译路径均可使用 |
 
-选择算子库时还要看数据形状。规则矩阵乘可调用 cuBLAS 或 hipBLAS，低精度矩阵乘还要处理缩放与累加。MoE 中各专家收到的 Token 数不同，适合用 Grouped GEMM 组织一组大小不一的矩阵乘。FlashAttention [[17]](#ref-17) 则利用注意力的归约结构减少中间数据搬运。
+对这个例子，PyTorch 的 TorchDynamo 可以捕获两项运算及其依赖，TorchInductor 再安排库调用或生成代码。输入条件变化可能触发重编译，遇到无法捕获的 Python 操作也可能出现图中断。编译器用中间表示（Intermediate Representation，IR）描述程序。较高层表示矩阵乘和 GELU 的输入、形状与依赖。接近硬件的表示可以继续描述矩阵分块、循环和内存布局，供后端选择库调用或生成内核。训练还涉及反向图的捕获，后端的中间表示基础设施也各不相同，例如 MLIR 提供构建多层中间表示的能力 [[16]](#ref-16)。
+
+算子库为常见张量运算提供针对目标平台优化的实现。即便两个内核做同一个矩阵乘，输入布局、分块大小、访存合并程度和可用矩阵指令也会决定它们在哪种形状上更快。固定形状的大型 GEMM、各专家处理的 token 数不同的小型 GEMM，以及需要在线归约的注意力算子，各有不同的优化重点。
+
+| 类型 | 代表实现 | 主要职责 |
+| --- | --- | --- |
+| 基础数学 | cuBLAS、hipBLAS | 矩阵与向量计算 |
+| 深度学习算子 | cuDNN、MIOpen、CANN 算子库 | 归一化等深度学习操作 |
+| Attention | FlashAttention [[17]](#ref-17)、FlashInfer | 针对注意力形状、布局和缓存组织优化 |
+| 低精度矩阵乘 | FP8／FP4 GEMM、DeepGEMM | 低精度输入、缩放与累加 |
+| MoE 专家计算 | Grouped GEMM、Fused MoE | 批量安排多个专家矩阵乘以及相关的数据整理 |
 
 ### 运行时与驱动
 
@@ -263,7 +290,16 @@ compiled_forward = torch.compile(forward)
 
 ![从分布式通信接口、集合通信库到传输机制与物理互联的映射](images/communication-stack.png){#fig-communication-stack width=80%}
 
-两台设备都需要完整分片集合时，可以通过 NCCL [[18]](#ref-18)、RCCL 或 HCCL 发起 AllGather。若只是把一段推理状态移交给另一个服务，可以用 NIXL [[19]](#ref-19) 传输缓冲区。MoE 的目的地和消息长度随路由变化，DeepEP [[20]](#ref-20) 则按专家组织分发和回收。这些接口都可能使用 RDMA，让网卡在已注册内存之间传输数据。
+同样的数据传输机制也可用于复制缓冲区，或支持特定模型的数据交换。NCCL、RCCL、HCCL 处理通用集合通信。RDMA 让网卡直接访问已注册的远端内存，NIXL 为不同资源上的缓冲区提供传输接口，DeepEP 则把 MoE 专家交换中变长的 token 批次组织起来。
+
+| 技术 | 核心定位 | 典型职责 |
+| --- | --- | --- |
+| NCCL [[18]](#ref-18) / RCCL / HCCL | 集合通信与设备间通信接口 | 组织一组设备的归约、拼接、分片和收发 |
+| RDMA | 网络数据传输机制 | 由网卡在已注册内存之间传输，减少远端 CPU 的数据面参与 |
+| NIXL [[19]](#ref-19) | 跨资源的缓冲区传输抽象 | 搬运缓冲区，例如服务组件之间的状态迁移 |
+| DeepEP [[20]](#ref-20) | MoE 专家并行的数据交换库 | 按专家分发变长 token 批次，并将结果送回来源侧 |
+
+以两台主机分别持有一片模型状态为例，如果下一个阶段只需要把片段搬到新的缓冲区，提交缓冲区传输即可，这类操作可以使用 NIXL。如果两台设备必须各拿到完整的一组分片，接口才需要描述 AllGather 的参与者和结果。如果输入来自 MoE 的路由，目的地与每个专家收到的 token 数随输入变化，DeepEP 提供面向这种分发与汇合的实现。这些接口可以共用 RDMA 等传输机制，但各自规定的数据移动和结果组织方式不同。
 
 一套软件生态要让框架识别设备后端、让后端找到合适的内核，并提供运行时和通信服务。以 Linear + GELU 为例，矩阵乘和逐元素操作可以由不同的库或内核提供，再由同一设备运行时处理提交与依赖。
 
@@ -289,7 +325,7 @@ compiled_forward = torch.compile(forward)
 
 计算时可以用原生低精度矩阵指令直接读取低精度权重，也可以先在内核中解码再用较高精度计算。前者需要指令和布局支持，后者仍可减少权重存储。Chen 的量化文章 [[21]](#ref-21) 给出了块缩放格式和硬件运算的例子。矩阵形状与数据复用对性能的影响见[第 0.4 节的 GEMM 算例](../04-Performance/section.qmd#sec-performance-ffn-intensity)。
 
-**MoE 与高速互联。** 跟踪 @fig-moe-system-mapping 中的一个 Token。Router 先选出目标专家及其权重，运行时据此分配缓冲区。Dispatch 把激活发到存放专家参数的设备，算子库用 Grouped GEMM 批量执行各专家的矩阵乘。Combine 将输出送回来源设备，按路由权重合成结果。若某个专家收到的 Token 特别多，其他分支即使先算完，也要等它返回才能完成合并。
+**MoE 与高速互联。** 专家权重存放在哪块设备上，决定了专家在哪里计算，以及激活需要发往哪里。如 @fig-moe-system-mapping 所示，左列的路由器（Router）为每个 token 选择目标专家，运行时据此安排变长缓冲区。中列的算子库用 Grouped GEMM 组织多个专家的矩阵乘，各专家的输入行数由它们收到的 token 数决定。右列的通信库负责将激活发往目标专家，再把结果送回并汇合。
 
 ![MoE 的动态路由、专家计算和专家数据交换对应的软硬件资源](images/moe-system-mapping.png){#fig-moe-system-mapping}
 

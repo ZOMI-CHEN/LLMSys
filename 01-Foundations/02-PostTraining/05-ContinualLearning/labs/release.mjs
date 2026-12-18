@@ -22,7 +22,6 @@ function train(oldCount){
   const batch=Array.from({length:4},(_,i)=>({
     device:i%2?'B':'A',version:i<oldCount?'v1':'v2',target:i<oldCount?0:1
   }))
-  const history=[{...model}]
   for(let step=0;step<6;step++){
     let db=0,dw=0
     for(const {version,target} of batch){
@@ -32,9 +31,8 @@ function train(oldCount){
     }
     model.bias-=.5*db
     model.weight-=.5*dw
-    history.push({...model})
   }
-  return {model,batch,history,steps:6,lr:.5,forward:96,supervised:24,old:6*oldCount}
+  return {model,batch,steps:6,lr:.5,forward:96,supervised:24,old:6*oldCount}
 }
 
 // Tool uses the actual endpoint, independent of what the policy predicts.
@@ -57,14 +55,6 @@ function run(model,req,drop){
   const pass=action===expectedAction && idsOK && Boolean(args)===Boolean(req.expected.length)
   return {...req,visible:version,rule,action,endpoint:args?req.version:null,args,returned,
     calls:args?1:0,retries:0,pass}
-}
-export function boundaries(training){
-  return training.history.map(model=>{
-    const pass=key=>requests.filter(r=>r.slice===key).map(r=>run(model,r,false).pass)
-    const grad=v=>1/(1+Math.exp(-score(model,v)))-Number(v==='v2')
-    return {boundary:-model.bias/model.weight, old:pass("旧版").every(Boolean),
-            recent:pass("新版").every(Boolean), conflict:.75*grad("v1")*grad("v2")}
-  })
 }
 export function experiment(){
   const reference=requests.map(r=>run(base,r,false))

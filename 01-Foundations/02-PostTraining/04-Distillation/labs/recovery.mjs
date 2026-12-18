@@ -140,10 +140,6 @@ if(typeof document==='undefined'){
     const limit=+$('#budget').value,steps=$('select').value==='steps'
     $('#value').textContent=limit+(steps?' 次更新':' 单位')
     const stats=groups.map((_,g)=>average(g,limit,steps))
-    const trials=data[3].map(rows=>rows.findLast(r=>(steps?r.units[0]:r.cost)<=limit).metrics[0])
-    $('#spread').innerHTML='自然运行成功率 · D 组 12 个种子　'+Math.min(...trials).toFixed(2)+'% – '+Math.max(...trials).toFixed(2)+'%'+
-      '<div style="display:flex;gap:4px;align-items:end;height:56px">'+trials.map((v,i)=>'<div title="'+(2026+i)+' · '+v.toFixed(2)+'%" style="flex:1;background:#137e67;height:'+v+'%"></div>').join('')+'</div>'+
-      '<small>种子 2026–2037，每柱从 0 起算。A–E 依次为 '+stats.map(r=>r[0].toFixed(2)+'%').join('、')+'。</small>'
     function table(id,rows,labels,digits){
       $(id).innerHTML=rows.map((row,g)=>'<tr><th style="color:'+colors[g]+'">'+groups[g]+'</th>'+row.map((v,i)=>'<td data-label="'+labels[i]+'">'+v.toFixed(digits[i])+(digits[i]===1?'%':'')+'</td>').join('')+'</tr>').join('')
     }

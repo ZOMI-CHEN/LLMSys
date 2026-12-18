@@ -122,12 +122,6 @@ if (typeof document !== 'undefined') {
     slider('k', '每题 Rollout 数', candidates, 16);
     slider('shared', '同成败分支宽度', sharedValues, 1);
 
-  for(const v of [10,50,90]){
-    const b=document.createElement('button');
-    b.type='button';b.textContent='成功率 '+v+'%';b.style.margin='0 5px 5px 0';
-    b.onclick=()=>{params.p.input.value=v;params.p.input.dispatchEvent(new Event('input',{bubbles:true}));};
-    form.append(b);
-  }
   note.textContent = '横轴为等距候选档位。宽度为 1 时独立采样，宽度增大时同一分支内的候选一起成功或失败。长度只影响预算，假定单次正确率不变。';
   function update() {
     const fixed = value('basis')==='tokens';
@@ -151,11 +145,7 @@ if (typeof document !== 'undefined') {
       + chart('每题 Rollout 数（档位）', '混合组（组）', candidates, [
         {name: '预期混合组数', values: groups},
       ], candidates.indexOf(k), Math.max(4, Math.ceil(Math.max(...groups) / 4) * 4), Math.round);
-      const parts=[p**chosen.attempts,chosen.mixed,(1-p)**chosen.attempts];
-      const segment=['全对','混合','全错'];
-      drawing.insertAdjacentHTML('afterbegin','<p>'+parts.map((v,i)=>'<b style="color:'+colors[i]+'">'+segment[i]+' '+pct(v)+'</b>').join('　')+
-        '</p><div style="display:flex;height:24px;border-radius:5px;overflow:hidden">'+parts.map((v,i)=>'<span style="background:'+colors[i]+';width:'+100*v+'%"></span>').join('')+'</div>');
-      result.textContent = '相对每题 4 条的覆盖率 '+pct(4/k)+'｜题组数 ' + Math.floor(budget / k) + '｜发现概率 ' + pct(chosen.hit) +
+      result.textContent = '题组数 ' + Math.floor(budget / k) + '｜发现概率 ' + pct(chosen.hit) +
         '｜混合组概率 ' + pct(chosen.mixed) + '｜期望混合组 ' + groups[candidates.indexOf(k)].toFixed(2);
   }
   form.addEventListener('input', update);

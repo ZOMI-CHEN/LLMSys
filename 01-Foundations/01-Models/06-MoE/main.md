@@ -167,21 +167,15 @@ $$
 
 ![训练中一次前向和反向如何产生任务梯度，以及分配统计如何更新下一 Batch 的 expert bias。](images/moe-bias-feedback.png){#fig-moe-bias width="100%"}
 
-再看一个容量恰好用满的例子。@fig-router-capacity 左图中，8 个 Token 各选两个专家，16 次分配平均到 4 个专家，每个专家有 4 个槽位。按 Token 顺序接收，E1 的第 5、6 次分配已经超额，E4 却空着两个槽位。按列看是专家接收的输入，按行看则是一个 Token 需要合并的分支。
-
-![同一批输入的 Top-2 分配。橙色标出按顺序接收时超过容量的分支。](images/router-capacity.svg){#fig-router-capacity .lightbox}
-
-按截断前的负载 $(6,4,4,2)$，偏置调整量为 $(-u,0,0,+u)$。重放同一批输入，假设只有 T5、T6 的 E1 与 E4 分数差小于 $2u$，其余入选边界足够宽。右图中两条分支改投 E4，四列正好各有四个位置。合并时仍按原分数计算权重。真实训练的下一批输入会变化，负载不一定一次就能调平。
-
 ## MoE 稀疏激活的业务负载
 
 假设单条请求要以 **50 tokens/s** 持续生成，平均每个输出 token 只有 20 ms。先算一层 MoE 执行和读权重各需要多少，再乘上 48 层。这样可以在选 HBM、DRAM 或其他介质之前，先算出专家部分的算力、带宽和容量门槛。
 
 ### 一层 MoE 权重和计算量
 
-LLMSys-500B-A40 [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 shared expert。沿 @fig-moe-llmsys 自下往上看，Router 用 sigmoid score 加 correction bias 选出 16 个专家。实线把 hidden state 送到选中节点，黄色虚线则把原始 score 归一化、乘 2.5 后得到的权重送到各个乘法节点。右侧 shared expert 直接接收输入，输出绕过乘法节点，和 routed 分支相加。图中只展开 16 路中的两条。
+LLMSys-500B-A40B [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 shared expert。沿 @fig-moe-llmsys 自下往上看，Router 用 sigmoid score 加 correction bias 选出 16 个专家。实线把 hidden state 送到选中节点，黄色虚线则把原始 score 归一化、乘 2.5 后得到的权重送到各个乘法节点。右侧 shared expert 直接接收输入，输出绕过乘法节点，和 routed 分支相加。图中只展开 16 路中的两条。
 
-![LLMSys-500B-A40 的单层 MoE。黑色实线传张量，黄色虚线传混合权重。](images/moe-llmsys-layer.png){#fig-moe-llmsys width="100%"}
+![LLMSys-500B-A40B 的单层 MoE。黑色实线传张量，黄色虚线传混合权重。](images/moe-llmsys-layer.png){#fig-moe-llmsys width="100%"}
 
 每个 SwiGLU 专家有两个 $6144\times2176$ 输入投影和一个 $2176\times6144$ 输出投影，共 $X=3\cdot6144\cdot2176=40{,}108{,}032$ 个矩阵权重。这个数同时决定权重容量和矩阵乘 FLOPs。
 
@@ -193,6 +187,8 @@ LLMSys-500B-A40 [[16]](#ref-16) 的每层有 256 个 routed experts 和 1 个 sh
 Prefill 一次把 8192 个 prompt token 交给这层，Decode 则取 128 条活跃序列，每条在当前迭代提供一个 token。假定 Top-16 的分配在 256 个专家间均匀轮换，单个 routed expert 分别收到 512 行和 8 行。它的输入投影是 $[M,6144]\times[6144,2176]$，输出投影是 $[M,2176]\times[2176,6144]$，$M$ 就是它收到的行数。
 
 以输出 tile 为 $64\times128$ 的教学 kernel 为例。输入投影的 2176 列刚好铺满 17 个列 tile。Prefill 的 512 行还能铺满 8 个行 tile，每次输入投影有 $8\times17=136$ 个完整输出 tile。Decode 的 8 行只有一个行 tile，行方向仅有 $8/64=12.5\%$ 有效。Grouped GEMM 可以把多个专家的小矩阵放进同一个 kernel，增加能同时调度的工作块。选较短的行 tile 则能减少单个专家的空算。要让同一份权重多服务几行，还得让更多 token 命中这个专家。例如按均匀轮换，要让 256 个专家各有 64 行，Decode Batch 得达到 $256\cdot64/16=1024$ 个 token。在线服务能否凑到这 Batch ，要看还有多少排队时间可用 [[17]](#ref-17)。
+
+<iframe src="../../../00-Overview/05-Models/labs/architecture-lab.html?experiment=gemm" title="单专家矩阵乘与权重复用" style="width:100%;height:600px;border:0;display:block" loading="lazy"></iframe>
 
 ### 从 50 tokens/s 反推算力
 
@@ -214,6 +210,8 @@ Prefill 一次把 8192 个 prompt token 交给这层，Decode 则取 128 条活�
 | Batch 128，每层覆盖全部 routed experts | $48\times257\times80.22$ MB，约 989.55 GB | 49.48 TB/s |
 
 为什么 Batch 128 要考虑全覆盖？如果每个 token 独立、均匀地选 16 个专家，某个专家在 128 行里一次也没被选中的概率是 $(1-16/256)^{128}$，所以期望触达 $256[1-(1-16/256)^{128}]\approx255.93$ 个 routed experts。实际路由可能集中。如果每层只触达 128 个 routed experts，加上 shared expert，每步读量约为 496.70 GB，50 步/s 需要约 24.83 TB/s。用了缓存时，只把需要从当前介质重新读取的权重算进去。
+
+<iframe title="Batch 与专家覆盖仿真" src="../../../00-Overview/05-Models/labs/reference-model-lab.html?view=routing" loading="lazy" style="width:100%;height:470px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
 算力和带宽都达标才有可能达到目标。以 Batch 128 全覆盖为例，$65.46$ GFLOPs/token 乘 128，除以每步的 $989.55$ GB，算术强度约为 **8.47 FLOPs/byte**。这里分母只算专家权重。若某个设备组能持续提供 200 TFLOP/s 和 3 TB/s，交点是 $200/3\approx66.7$ FLOPs/byte。8.47 低于交点，读权重更慢。直接拿 $989.55/3000$ 秒也能验算，一步光读权重就约 330 ms，已经超过 20 ms [[17]](#ref-17)。
 

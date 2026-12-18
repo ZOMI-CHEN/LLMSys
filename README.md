@@ -1,13 +1,5 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-<style>
-table {
-  width: 100% !important;
-  /* table-layout: auto; */
-  table-layout: fixed;
-}
-</style>
-
 <p align="center">
   <img src="assets/logo-wordmark.png" alt="LLMSys 标志" width="380">
 </p>

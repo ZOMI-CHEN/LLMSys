@@ -289,11 +289,11 @@ MoR 论文图 2(c) 对照两种历史布局。若 token A 只执行首轮、toke
 
 ![PLT 的 Decode 时序。横轴为生成步，纵轴为循环深度。](images/parallel-loop-decode.png){#fig-plt width="100%"}
 
-## 深度、权重与执行形状
+## 深度架构的系统开销与仿真
 
-同一次深度改造可能减少权重、增加计算，并让 KV 状态的变化取决于另一套存储策略。以下用 LLMSys V1.2 [[32]](#ref-32) 的冻结配置建立三组对照。LLMSys-50B Dense 有 64 层，每四层为三层 GDN 加一层 Gated GQA。LLMSys-500B-A40 有 48 层 DSA，每四层执行一次 Indexer 并复用其位置。循环变体按完整四层组绑定权重。N-gram 查表仍在原位置注入一次，其 80B 表项与后文的 Backbone 参数分开。
+同一次深度改造可能减少权重、增加计算，并让 KV 状态的变化取决于另一套存储策略。以下用 LLMSys V1.2 [[32]](#ref-32) 的冻结配置建立三组对照。LLMSys-50B Dense 有 64 层，每四层为三层 GDN 加一层 Gated GQA。LLMSys-500B-A40B 有 48 层 DSA，每四层执行一次 Indexer 并复用其位置。循环变体按完整四层组绑定权重。N-gram 查表仍在原位置注入一次，其 80B 表项与下表Backbone参数分开。
 
-### 残差更新需要读回多少历史
+### 仿真 A：残差历史怎样扩大 Prefill 访存
 
 设 $B$ 为 Batch Size，$T$ 为输入长度，$N$ 为残差更新位置数，$d$ 为 hidden size，$b$ 为每元素字节数。一个完整残差张量为 $Q=BTdb$ 字节。Dense 和 MoE 每层有 Attention、FFN 两个位置，故 $N$ 分别为 128 和 96。首次读 embedding 作为一个候选。第 $j$ 次聚合的 Full AttnRes 有 $j$ 个候选，Block AttnRes 在每块 $k$ 个位置时有
 
@@ -304,15 +304,22 @@ $$
 
 式中的三项分别为 embedding、已完成块、当前块部分和。逻辑驻留看最大候选数，朴素候选读取按所有位置的 $H_j$ 求和。对多流混合，容量为 $nQ$，朴素读入矩阵 $A_l$ 和混合矩阵 $M_l$ 分别需要 $n$ 和 $n^2$ 次向量读取当量。这是假设逐乘加重新读输入的教学口径，核心写回、系数生成和实际 HBM 流量独立计。若复用同一批已加载流，单次逻辑算子搬运量小于这一直算当量。
 
-@fig-residual-reads 取第 9 次更新之前的状态。标准残差只传递一个累加结果。Full AttnRes 可分别选择输入和八个历史增量。每四次子层更新为一块时，Block AttnRes 只保留输入与两个块摘要。
-
-![第九次更新能分别访问哪些历史贡献。每个色块表示一个独立候选。](images/residual-reads.svg){#fig-residual-reads .lightbox}
+| 残差机制 | 逻辑残差驻留量级 | 混合与聚合累计工作量级 |
+|---|---:|---:|
+| Standard | $O(BTdb)$ | $O(BTNd)$ |
+| HC / mHC | $O(BTndb)$ | $O(BTNn^2d)$ |
+| Full AttnRes | $O(BTNdb)$ | $O(BTN^2d)$ |
+| Block AttnRes | $O(BTdb(N/k+1))$ | $O(BTd(N^2/k+N))$ |
 
 Batch 1、32K、BF16、$n=4,k=8$ 时，Dense 的单流、多流、Full、Block 残差逻辑驻留分别为 **0.375、1.500、48.000、6.375 GiB**。MoE 的前两项相同，后两项为 **36.000、4.875 GiB**。固定统计口径把输入变为 8K，各项缩为原来的四分之一。这里计算的是深度聚合直接保留的状态。训练反向激活、算子工作区、输出张量与流水线复制都没有计入。
 
 Block AttnRes 将逐子层历史压成块摘要，代价是丢掉块内区分。mHC 的读取量与流数及实现复用相关，无需随网络深度保留每一份历史。因此两种机制的访存优化方向不同。mHC 优先减少同一次混合内的重复读取和中间结果，Block AttnRes 优先减少参与查询的历史对象。
 
-### 固定执行深度与固定唯一权重
+在仿真 A 拖动深度游标，可以看到当前子层究竟读到多少个候选。
+
+<iframe id="depth-lab-a" data-depth-lab src="labs/depth-lab.html?part=a" title="Prefill 残差历史" width="100%" height="1250" style="display:block;border:0"></iframe>
+
+### 仿真 B：固定深度和固定权重是两种对照
 
 在线 Decode 取 8K 或 32K 可见位置，活跃序列取 32、128 或 256。冻结模型作参照，变体用完整同构组进行共享。B1 固定逻辑执行深度，将独立权重绑定到同一实例。B2 固定唯一权重，以原基准一半的层组为核心，扫描 1、2、4 轮。两组都保持每轮的层类型和索引分组，暂按每个执行位置拥有自己的历史。设整组参数为 $P_g$，固定部分为 $P_0$，唯一组数为 $G$，执行组数为 $rG$，则独立Backbone参数为 $P_0+GP_g$。历史状态按执行组数计。
 
@@ -325,37 +332,36 @@ Block AttnRes 将逐子层历史压成块摘要，代价是丢掉块内区分。
 | MoE B1，两轮 | 24 / 48 | 251.504 | 0.0843 | 1.781 |
 | MoE B2，四轮 | 24 / 96 | 251.504 | 0.1670 | 3.563 |
 
-表中 FLOP 以一乘加计 2，包含 Backbone 与当步输出头的矩阵乘、N-gram 投影、GQA 的主要 Attention 乘加或 DSA 展开口径的稀疏 Attention 乘加，以及 DSA Indexer 的投影和评分。另有 GDN 核心递归、卷积、归一化、Top-k、softmax 等开销未计。MoE 每次执行按每 token 16 个 routed experts 加一个 shared expert 计，实际专家分布、HBM 读取与通信需单独测量。吸收投影的 latent kernel 需按实际张量另算。
+表中 FLOP 以一乘加计 2，包含Backbone与当步输出头的矩阵乘、N-gram 投影、GQA 的主要 Attention 乘加或 DSA 展开口径的稀疏 Attention 乘加，以及 DSA Indexer 的投影和评分。另有 GDN 核心递归、卷积、归一化、Top-k、softmax 等开销未计。MoE 每次执行按每 token 16 个 routed experts 加一个 shared expert 计，实际专家分布、HBM 读取与通信需单独测量。吸收投影的 latent kernel 需按实际张量另算。
 
-**权重共享与计算深度的解耦**在固定执行深度、循环四轮的 Dense 对照中尤其明显：**16 个独立层、64 层执行深度、25% 的核心层权重**。这里的 25% 以可共享的层组为分母。Embedding、LM Head 和 N-gram 融合投影仍各存一份，完整Backbone从 50.417B 变为 14.902B，约为原来的 29.6%。
+**权重共享与计算深度的解耦**在四轮 B1 的 Dense 对照中尤其明显：**16 个独立层、64 层执行深度、25% 的核心层权重**。这里的 25% 以可共享的层组为分母。Embedding、LM Head 和 N-gram 融合投影仍各存一份，完整Backbone从 50.417B 变为 14.902B，约为原来的 29.6%。
 
 再把循环权重和跨轮状态分开改一次。在一个独立的 DSA 教学例子中，令 $S$ 为历史长度、$W$ 为局部窗口，单个共享核心 Attention 位置的逐轮存储有 $rS$ 个 KV 条目。若后续轮保存自己的局部窗口、远端读取首轮历史，则只需 $S+(r-1)\min(S,W)$ 个条目。复用索引时再独立扣除后续轮的 Indexer key 和计算。取 MoE 两轮变体、$S=32768,W=512$，得到每序列 **1.781 GiB → 0.904 GiB** 的状态对照。$W=512$ 是仿真假设。两路位置重叠时保存的是不同轮表示，共享降低驻留量，读共享历史的工作仍然存在。
 
-先固定执行深度，切换 1、2、4 轮，核对有多少层共用一份参数。再固定唯一权重，比较逻辑层数、计算量与 KV 状态。相同权重可以在不同轮次读到不同输入，跨轮共享缓存还需要额外的结构假设。
+在仿真 B 选择曲线上的轮数，结构图会同步高亮已执行的一轮和可复用的层组。先固定执行深度比较权重容量，再固定唯一权重比较多跑几轮的算量和缓存。
 
-<iframe id="depth-lab" src="labs/depth-lab.html#loops" title="循环层的唯一权重与执行深度" width="100%" height="1250" style="display:block;border:0"></iframe>
+<iframe id="depth-lab-b" data-depth-lab src="labs/depth-lab.html?part=b" title="Decode 权重、计算与状态" width="100%" height="1250" style="display:block;border:0"></iframe>
+
+### 仿真 C：同均值下的深度分布与批形状 {#仿真-c相同平均深度为何产生不同的-batch-形状}
+
+考虑在 Prefill 前已决定轮次预算、并且整条请求在 Decode 沿用该预算的 8 条请求。集中分布采用 $(4,4,4,4,4,4,4,4)$，长尾采用 $(2,2,3,3,4,4,6,8)$。两组平均都是 **4 轮**、有效执行都是 **32 次**。若固定 Batch 形状锁步运行，长尾的最长请求将批次拉到 **8 轮**，一共需要 64 个槽位，32 个槽位无有效更新，槽位利用率为 **50%**。集中批只需 32 个槽位。
+
+长尾组每轮的活跃数为 $8,8,6,4,2,2,1,1$。紧凑执行可让已完成请求退出，但需要在活跃集合变化时重组任务，例中共有四次。实际收益还受较小 batch 下 kernel 形状、状态地址映射与调度开销影响。这里的槽位利用率是执行计数。若改用逐 token 停止，还需指定更深轮次如何访问早退 token 的历史。
+
+[独立打开完整仿真](labs/depth-lab.html)
+
+<iframe id="depth-lab" data-depth-lab src="labs/depth-lab.html?part=c" title="同均值的不同轮次分布" width="100%" height="1250" style="display:block;border:0"></iframe>
 <script>
 (() => {
-  const frame = document.getElementById("depth-lab");
+  const frames = [...document.querySelectorAll("[data-depth-lab]")];
   window.addEventListener("message", (event) => {
-    if (event.source !== frame.contentWindow || !event.data) return;
+    const frame = frames.find(el => el.contentWindow === event.source);
+    if (!frame || !event.data) return;
     const height = event.data.depthLabHeight;
     if (Number.isFinite(height) && height > 0 && height < 6000) frame.height = String(Math.ceil(height));
   });
 })();
 </script>
-
-### 平均深度相同，为什么有一半槽位空闲 {#仿真-c相同平均深度为何产生不同的-batch-形状}
-
-考虑在 Prefill 前已决定轮次预算、并且整条请求在 Decode 沿用该预算的 8 条请求。集中分布采用 $(4,4,4,4,4,4,4,4)$，长尾采用 $(2,2,3,3,4,4,6,8)$。两组平均都是 **4 轮**、有效执行都是 **32 次**。若固定 Batch 形状锁步运行，长尾的最长请求将批次拉到 **8 轮**，一共需要 64 个槽位，32 个槽位无有效更新，槽位利用率为 **50%**。集中批只需 32 个槽位。
-
-@fig-batch-tail 中，每一行是一条请求。右图第 5 轮开始只有两条请求仍在执行，最后两轮只剩一条。浅灰位置表示锁步运行时无法交给其他请求的槽位。
-
-![固定 Batch 下的执行槽位。两组都完成 32 次有效更新。](images/batch-tail.svg){#fig-batch-tail .lightbox}
-
-长尾组每轮的活跃数为 $8,8,6,4,2,2,1,1$。紧凑执行可让已完成请求退出，但需要在活跃集合变化时重组任务，例中共有四次。实际收益还受较小 batch 下 kernel 形状、状态地址映射与调度开销影响。这里的槽位利用率是执行计数。若改用逐 token 停止，还需指定更深轮次如何访问早退 token 的历史。
-
-[扩展阅读 · 残差历史、循环轮数与批次分布的完整对照](labs/depth-lab.html)
 
 ## 总结与思考
 

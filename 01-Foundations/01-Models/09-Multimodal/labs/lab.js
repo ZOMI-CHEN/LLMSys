@@ -27,24 +27,6 @@ function sweep(w,f,t,m,p,a,g,r,space) {
  const max=Math.ceil(Math.max(...lines.flat().map(x=>x[1])))
  return plot(lines,axis[0],axis.at(-1),max,space?'空间边长（px）':'采样率（FPS）',space?w:f,space?[224,448,672,896,1120,1344]:axis)
 }
-function timeline(clip,series,cost,beep,readings){
- const lanes=series.map((rows,j)=>{
-   const {n}=rows.find(r=>r.cost===cost)
-   if(j===2)return readings
-   const base=j===0?n:Math.floor(n/2)
-   const picks=new Set(range(0,base-1).map(i=>Math.floor(i*80/base)))
-   for(const t of range(0,79).sort((a,b)=>Math.abs(a-clip.peak)-Math.abs(b-clip.peak))){
-     if(picks.size===n)break
-     picks.add(t)
-   }
-   return [...picks]
- })
- return '<small>0–4 秒共用同一时钟。灰虚线为实际翻页，红线为提示音。短竖线表示读取帧，局部回看一行只画裁剪帧。</small>'+
- lanes.map((times,j)=>'<p>'+labels[j]+'</p><div class="track">'+times.map(i=>
-   '<span title="'+i*50+' ms · '+(clip.ocr[i][Number(j===2)]||'未读出')+'" style="background:'+colors[j]+';left:'+i*1.25+'%"></span>').join('')+
-   '<span style="left:'+clip.switch/40+'%;border-left:2px dashed #444;background:transparent"></span><span style="left:'+beep/40+'%;background:#c62b49"></span></div>').join('')+
-   '<div style="display:flex;justify-content:space-between"><small>0 s</small><small>2 s</small><small>4 s</small></div>'
-}
 const labs={
  revisit:['回看原片能确定先后吗？',[
  ['回看帧率 · FPS',[2,4,10,20,40],3],['提示音相对 12 秒 · ms',range(50,450,10),25],['两路误差之和 · ms',range(0,100,10),0]],
@@ -65,8 +47,7 @@ const labs={
  const {rows,count}=mask(k,v,t),n=t+v
  const names=['视觉 K/V 旁路','视觉前缀','视觉前缀','文本 → 图像 → 文本']
  const svg=rows.map((r,i)=>r.map((c,j)=>'<rect x="'+(j*16)+'" y="'+(i*16)+'" width="15" height="15" rx="2" fill="'+['#eff2f6','#5995df','#299788','#eda748'][c]+'"/>').join('')).join('')
- return path('图像 / 音频 → 编码器 → 投影','文本 → Embedding')+
- '<p>'+(k===0?'文本提供 Query，媒体特征提供独立的 Key 和 Value。':'统一序列的每个位置都生成 Query、Key 和 Value。')+'下图用图像代表媒体分支。</p>'+path(names[k],['文本自注意力 + 跨序列读取','统一自注意力','统一自注意力 + 三路残差','块内双向，块间因果'][k],rows.length+' 行输出')+
+ return path(names[k],['文本自注意力 + 跨序列读取','统一自注意力','统一自注意力 + 三路残差','块内双向，块间因果'][k],rows.length+' 行输出')+
  '<small>列为 Key，行为 Query，顺序从左到右、从上到下。蓝色为视觉内部，绿色为文本键，橙色为文本读取视觉，灰色为不可见。</small>'+
  '<svg style="max-width:320px" viewBox="0 0 '+16*n+' '+16*rows.length+'">'+svg+'</svg>'+
  stat([['可见对数 / 头',count],['主干位置',rows.length],['额外注入向量',k===2?3*v:0]])+
@@ -102,7 +83,7 @@ const labs={
    stat([['命中 %',x.hit],['页码 %',x.ocr],['先后 %',x.order],['不足 %',x.abstain]])
  }).join('')+
  '<hr><b>局部回看 · 第 '+id+' 组</b><p>源画面在 '+c.switch+' ms 切换。提示音在 '+beep+' ms 响起。</p>'+
- timeline(c,series,cost,beep,readings)+path(...readings.map(i=>i*50+' ms · '+(c.ocr[i][1]||'未读出')))+
+ path(...readings.map(i=>i*50+' ms · '+(c.ocr[i][1]||'未读出')))+
  (valid?'切换区间 ('+last+', '+next+'] ms':'缺少可核对的两个读数')+'　<b>'+answer+'</b>'+
  '<p><small>音轨开关只切换本组观测。总体曲线始终包含两条音轨。识别来自 macOS Vision，先后判定来自时间区间。</small></p>'
  }],

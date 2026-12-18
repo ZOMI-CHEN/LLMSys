@@ -75,17 +75,13 @@ $$
 
 用同一个单位 key 查询，新读出为 $(1-\beta_t)\hat v_t+\beta_tv_t$。换成另一个 key $k^\prime$，读出的改变量随 $(k^\prime)^\top k_t$ 缩放，正交方向不受影响。用 $S_t=A_tS_{t-1}+B_t$ 分别表示旧状态的变换和当前写入。
 
-把矩阵的第一行当作端口记录，第二行当作独立的另一条记录。初始矩阵为单位阵，列分别代表 8080 和 9090。默认沿第一行写入一次 $(0,1)$。外积累加给出 $(1,1)$，衰减写入给出 $(0.65,1)$，Delta Rule 给出 $(0.65,0.35)$。三种写法对第二行的影响也不同。
-
-<iframe title="状态写入、衰减、覆盖与邻键干扰" src="labs/memory.html" loading="lazy" width="100%" height="610" style="display:block;border:0" onload="const f=this,b=f.contentDocument.body;new ResizeObserver(()=>f.height=Math.ceil(b.getBoundingClientRect().height)+6).observe(b)"></iframe>
-
-固定更新率 $\beta=0.35$，把邻键与被修订键的夹角从 $60^\circ$ 调到 $90^\circ$。一次更新传给邻键的第二个分量从 0.175 降为 0。连续写 $n$ 次，原键对新值的响应为 $1-(1-\beta)^n$，邻键的增量再乘夹角的余弦。这里使用单位键和固定目标，实际模型会从输入生成键与门控。
-
 用 $S_t=A_tS_{t-1}+B_t$ 回看这个例子，累加保留全部旧状态，遗忘缩放旧状态，Delta Rule 只沿 key 方向减去旧预测。三种写入的数值在 @fig-la-repeat 的前三组。接下来把遗忘和纠错放进同一次更新。
 
 @fig-la-deltanet-paper 左边是一层 DeltaNet Transformer [[4]](#la-ref-delta)，右边展开 Delta Rule。沿底部输入向上，Q/K/V 经过投影、短卷积和 SiLU，Q/K 再做 L2 归一化。旁路生成写入率。Delta Rule 混合 token，SwiGLU 混合通道。
 
 ![DeltaNet Transformer 与 Delta Rule 模块。原图截取自 Yang 等人论文 Figure 2，CC0。](images/delta-net-paper-architecture.png){#fig-la-deltanet-paper width="72%"}
+
+<iframe src="../10-Predictive/labs/lab.html#delta" title="线性快权重的更新与键干扰" width="100%" height="520"></iframe>
 
 ## GDA 与 KDA 模型结构
 
@@ -256,19 +252,47 @@ C_{\mathrm{full}}(N)&=262{,}144N .
 \end{aligned}
 $$
 
-取单序列 8K 历史，Hybrid 需要 0.500 GiB KV、0.1875 GiB 矩阵状态和约 0.0044 GiB 卷积缓存，合计约 0.692 GiB。全 GQA 则需 2 GiB。这里仅计逻辑驻留，权重、临时缓冲和分页开销另计。
+以下为逻辑常驻量，$1\,\mathrm{GiB}=2^{30}$ 字节。权重、执行临时量、分页与多卡复制单列。
+
+| 单序列长度 | Hybrid（GiB） | 64 层 Full GQA（GiB） |
+|---|---:|---:|
+| 512 | 0.223 | 0.125 |
+| 1,048 | 0.256 | 0.256 |
+| 8,192 | 0.692 | 2.000 |
+| 32,768 | 2.192 | 8.000 |
+
+下面的模拟器直接用上面的公式。8K 时，Hybrid 的 0.692 GiB 由 0.1875 GiB 的矩阵状态、约 0.0044 GiB 的卷积缓存和 0.5000 GiB 的 KV 组成。切到 128K 可以比较增长斜率。放大短上下文，两条曲线在 $206{,}045{,}184/(262{,}144-65{,}536)=1{,}048$ token 相交。
+
+<iframe src="labs/la-cache-simulator.html" title="混合 Attention 交互式缓存容量模拟" width="100%" height="780" style="display:block;border:0;" loading="lazy"></iframe>
 
 [独立打开缓存容量模拟器](labs/la-cache-simulator.html)
 
 **短上下文可能更贵。** 单层 GDN 的固定状态约 4.09 MiB，而单层 GQA 缓存 512 token 只用 2 MiB。叠到整模，Hybrid 用到 0.223 GiB，高于 Full GQA 的 0.125 GiB。过了 1,048 token 才开始节省。Hybrid 的 16 个全局层仍写逐 token KV，每增长一个 token 就增加 64 KiB。整模缓存是「固定项 + 线性项」，长度翻倍时，全局层的 KV 仍然翻倍。
 
-从训练切换到 Decode，还要区分历史保存与更新。训练及 Prefill 可分块处理，Decode 只推进一个位置，却仍然需要读取并更新固定矩阵。
+**训练、Prefill、Decode 要分别算。** V1.2 规范 [[14]](#la-ref-spec) 给出的每层 Attention 参数量约为 177.0M（GDN）和 163.6M（Gated GQA）。48+16 层合计约 11.113B，64 层同配置 Full GQA 对照约 10.469B，均只统计 Attention 模块。训练取决于块内并行、反向要留多少激活和是否重算。Prefill 则有一个容易量化的差别。对全局层，因果打分与 value 聚合的前向核心算量是 $L_{\mathrm{full}}\cdot4h d\cdot N(N+1)/2$，其中 $h=32$、$d=256$，一次乘加计 2 FLOP。固定块长时，GDN 还要线性支付分块计算、投影和卷积成本。下表只列全局 Attention 的配对计算。
+
+| Prefill 长度 | 64 层 Full GQA | Hybrid 的 16 个全局层 |
+|---|---:|---:|
+| 8,192 | 70.38 TFLOP | 17.59 TFLOP |
+| 32,768 | 1,125.93 TFLOP | 281.48 TFLOP |
+| 131,072 | 18,014.54 TFLOP | 4,503.63 TFLOP |
+
+32K Decode 每步只处理一个新 token。16 个全局层的打分和聚合约为 17.18 GFLOP。GDN 的旧值预测、写回和读出三项约为 0.302 GFLOP，按 $48\times64\times6\times128^2$ 估算，衰减、卷积、归一化和投影另计。这些数字用于比较核心工作量，实际时延取决于 batch、硬件和实现。
 
 **固定容量仍要付读写账。** 同一步 Decode 中，全局层历史 KV 理想地各读一遍，单序列约读 2 GiB。若 48 层 GDN 的 FP32 矩阵状态各读写一次，单序列约搬 384 MiB，另计卷积和新增 KV。这是逻辑访问量。算子融合、分片、片上复用、重读和 batch 共同决定实际 HBM 流量。长上下文首先放大全局扫描，短上下文可能更受权重读取与固定状态搬运影响。单步并行处理 $B$ 条同长度序列时，状态驻留和上述逻辑访问量大致乘以 $B$，权重则可以跨 batch 复用。
 
 **混合比例也决定并发上限。** 若有 32 GiB 专供逻辑缓存，32K 时，64 层 Full GQA 对照可容纳 4 条等长序列，48+16 的 Hybrid 可容纳 14 条。将全局层减到 8 层、其余 56 层按同一 GDN 配置估算，单序列约 1.224 GiB，可容纳 26 条。这是只看容量的示例，质量仍需测量，实际并发还受权重、临时显存与带宽预算约束。
 
-DSA 保留逐位置的历史，在查询时筛选主 KV。Hybrid 只在部分层保留完整历史，其余层必须通过状态找回旧信息。两者的容量与读取差异可用[第 0.5 节统一算例](../../../00-Overview/05-Models/section.qmd#sec-reference-cache)复算。
+第 1.4 节的 DSA 在保留逐 token 历史的同时，用索引筛选参与主 Attention 的条目。V1.2 规范 [[14]](#la-ref-spec) 中的 LLMSys-500B-A40B 是 **48 层 DSA**，上面的 **64 层 Hybrid** 属于 LLMSys-50B Dense。表格比较的是检索和存储机制，容量数字不能直接作为不同模型整机效率的排名。
+
+| 维度 | Full GQA | DSA | Hybrid Attention |
+|---|---|---|---|
+| 检索方式 | 全历史检索 | 稀疏历史检索 | 固定状态与显式检索结合 |
+| 历史状态 | 逐 token KV | 逐 token 潜空间 KV 与 indexer 缓存 | 递推矩阵、卷积历史与逐 token KV |
+| 主 Attention 访问 | 扫描全量可见历史 | 由 indexer 选 Top-k；索引评分也有开销 | 递推层读状态，全局层读逐 token 历史 |
+| 缓存随长度增长 | 线性 | 线性；Top-k 不截断常驻缓存 | 固定项 + 全局层的线性项 |
+| 精确找回远端记录 | 有逐条访问路径，仍依赖打分 | 依赖候选召回 | 保留全局层逐条访问，递推层只读聚合状态 |
+| 系统瓶颈 | 长序列 KV 扫描 | 索引评分与稀疏读取 | 状态读写、全局 KV 和两类算子的调度 |
 
 ## 总结与思考
 

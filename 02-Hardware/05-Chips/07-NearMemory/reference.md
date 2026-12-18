@@ -2,6 +2,45 @@
 
 # 5.7 存算一体计算原理
 
+## 二审定稿依据与图源索引
+
+本轮沿一次乘加依次追踪操作数位置、局部乘积、列累加、跨块归约和最终输出。下列定位优先于初稿笔记。第三部分补全权重分片、模拟读出和混合部分积。两个性能实验共用原投影形状，新增的逐拍、位权与算子边界视图只演示计算过程。
+
+| 材料 | 原图定位与使用边界 |
+|---|---|
+| AMD、NVIDIA | Zen 4 p.4、Hopper Fig. 4。后者复用 5.4，操作数约束按 PTX |
+| Google、华为 | TPU v1 Fig. 1–2、Da Vinci p.9 复用 5.6 |
+| Qualcomm、Apple | Fig. 4 p.8 与 M1 封装照。WWDC 说明统一内存，ANE 文章 Fig. 2 讨论带宽，封装照不能证明内部电路 |
+| Samsung、后摩智能 | [HBM-PIM](https://semiconductor.samsung.com/news-events/tech-blog/the-industrys-first-hbm-pim/) 与 [SRAM CIM、3D CIM](https://www.houmoai.com/Technology.html) 为厂商示意，PCU 寄存器另按公开模型 |
+| Li 等 | H²-LLM Fig. 4–6，键合与单通道数据流，整网调度留到 5.9 |
+| Si 等 | [机构摘要](https://scholars.nthu.edu.tw/esploro/outputs/journalArticle/A-Local-Computing-Cell-and-6T/9957777405206774) 仅支持 LCC、位线选择与感测设计，未取得可核对的 2021 原图。后续论文电路单独标明 |
+| Xue 等 | AccelCIM v1 Fig. 1、4、10，层次、宏数据通路、外围开销，CC BY 4.0 |
+| Le Gallo、Wang 等 | [HERMES](https://arxiv.org/abs/2212.02872v1) Fig. 1c 与 Extended Data Fig. 4，[SRAM](https://arxiv.org/abs/2307.05944v3) Fig. 2、3。分别解释双路转换与复用放电 |
+| Guo 等 | [期刊入口](https://scis.scichina.com/en/2025/222401.pdf)，图号依 CityUHK 作者稿 Fig. 4–7、10–11。粗计数高五位为 12，最低位为 0，余量码 13 |
+| Wan、Xu、Heo 等 | [NeuRRAM](https://www.nature.com/articles/s41586-022-04992-8) Fig. 2、[NASiC v1](https://arxiv.org/abs/2605.23294v1) Fig. 4、[NeuPIMs](https://arxiv.org/abs/2403.00579v3) Fig. 1 |
+
+备选图核对后，Houshmand Fig. 2–4、7 的映射与开销由 AccelCIM 图及统一算例承接。Wang Fig. 7 仅取能效数据。NeuPIMs Fig. 4、7 的详细调度留到 5.9。Wang、Xu、Heo 的 arXiv 页面标示的是[存档分发许可](https://arxiv.org/licenses/nonexclusive-distrib/1.0/)，不等于 CC BY。Guo 等采用机构库接收稿，未将机构库的阅读权限解释为出版授权。
+
+仅限对照正文具体分析的插图摘引，版权归原作者或权利人。公开可读与再发行许可分开记录。未明确开放授权的资料不得随仓库统一授予下游使用权，正式出版前须逐项复核。
+
+- **会议报告** Kai Troester、Ravi Bhargava，[AMD Next Generation “Zen 4” Core and 4th Gen AMD EPYC™ 9004 Server CPU](https://hc2023.hotchips.org/assets/program/conference/day1/CPU1/HC_Zen4_Epyc_Final_20230825%20-%20Embargoed%20until%20Aug%2029%202023.pdf#page=4)，Hot Chips 35，2023
+- **技术文章** Michael Andersch 等，[NVIDIA Hopper Architecture In-Depth](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)，NVIDIA，2022
+- **指令手册** NVIDIA，[Parallel Thread Execution ISA](https://docs.nvidia.com/cuda/archive/12.5.1/parallel-thread-execution/index.html)，CUDA 12.5.1，Asynchronous Warpgroup Level Matrix Instructions
+- **会议论文** Norman P. Jouppi 等，[In-Datacenter Performance Analysis of a Tensor Processing Unit](https://arxiv.org/abs/1704.04760)，ISCA 2017
+- **会议报告** Heng Liao，[DaVinci: A Scalable Architecture for Neural Network Computing](https://old.hotchips.org/hc31/HC31_1.11_Huawei.Davinci.HengLiao_v4.0.pdf#page=9)，Hot Chips 31，2019
+- **白皮书** Qualcomm，[Unlocking on-device generative AI with an NPU and heterogeneous computing](https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Unlocking-on-device-generative-AI-with-an-NPU-and-heterogeneous-computing.pdf#page=8)，2024
+- **厂商资料** Apple，[Apple unleashes M1](https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/)，2020
+- **技术报告** Apple，[Explore the new system architecture of Apple silicon Macs](https://developer.apple.com/videos/play/wwdc2020/10686/)，WWDC20
+- **技术文章** Apple，[Deploying Transformers on the Apple Neural Engine](https://machinelearning.apple.com/research/neural-engine-transformers)，2022
+- **会议论文** Young-Cheon Kwon 等，[A 20nm 6GB Function-In-Memory DRAM, Based on HBM2 with a 1.2TFLOPS Programmable Computing Unit Using Bank-Level Parallelism, for Machine Learning Applications](https://doi.org/10.1109/ISSCC42613.2021.9365862)，ISSCC 2021，25.4
+- **模拟器** Samsung SAIT，[PIMSimulator](https://github.com/SAITPublic/PIMSimulator)，PIM Block 与 PIM ISA
+- **会议论文** Cong Li 等，[H²-LLM: Hardware-Dataflow Co-Exploration for Heterogeneous Hybrid-Bonding-based Low-Batch LLM Inference](https://chenzhangsjtu.github.io/files/2025-H2_LLM_ISCA25.pdf)，ISCA 2025
+- **预印本** Chenhao Xue 等，[AccelCIM: Systematic Dataflow Exploration for SRAM Compute-in-Memory Accelerator](https://arxiv.org/abs/2604.17692v1)，2026，arXiv:2604.17692v1
+- **期刊论文** Xin Si 等，[A Local Computing Cell and 6T SRAM-Based Computing-in-Memory Macro With 8-b MAC Operation for Edge AI Chips](https://doi.org/10.1109/JSSC.2021.3073254)，IEEE JSSC，2021
+- **期刊论文** An Guo 等，[A 22-nm 64-kB lightning-like hybrid computing-in-memory macro with a compressed adder tree and analog-storage quantizers for transformer and CNNs](https://doi.org/10.1007/s11432-025-4642-0)，Science China Information Sciences 68，222401，2025，[作者接收稿](https://scholars.cityu.edu.hk/ws/portalfiles/portal/418140296/371269602.pdf)
+
+## 初稿资料与推导记录
+
 - 一个存储单元为什么能够参与乘法？
 - SRAM 中存储的 0 和 1 怎样参与逻辑计算？
 - 多行同时激活为什么能够实现累加？
@@ -81,45 +120,54 @@
 ```markdown
 # 5.7 存算一体计算原理
 
-## 1 从存储墙到存算一体
-### 1.1 计算能力与存储带宽的差距
-### 1.2 数据搬运的时间与能量开销
-### 1.3 从计算中心到存储中心
+## 1 从冯·诺依曼架构到存算一体
+
+### 1.1 存算分离的计算机体系结构
+### 1.2 CPU、GPU 与 NPU 的数据通路
+### 1.3 移动 SoC 与统一内存
+### 1.4 存储墙与数据搬运开销
 
 ## 2 近存计算与存内计算
-### 2.1 存算架构的分类
-### 2.2 DRAM 近存计算
-### 2.3 HBM-PIM 与 Bank 级并行
-### 2.4 从近存计算到存内计算
+
+### 2.1 计算位置与存算架构分类
+### 2.2 DRAM 近存计算与 UPMEM
+### 2.3 HBM-PIM 与 Bank 级计算
+### 2.4 三维近存计算与混合键合
+### 2.5 从近存计算到 SRAM 存内计算
 
 ## 3 存储阵列的计算原理
-### 3.1 从存储单元到矩阵向量乘法
-### 3.2 数字存算的逻辑运算与累加
-### 3.3 模拟存算的电流与电荷计算
-### 3.4 多比特计算与部分和归约
+
+### 3.1 存储单元与矩阵向量乘法
+### 3.2 数字存算与局部逻辑计算
+### 3.3 模拟存算与电流、电荷累加
+### 3.4 多比特计算与跨阵列归约
+### 3.5 数模混合存算
 
 ## 4 存储介质与存算架构
-### 4.1 SRAM 与 DRAM 存算
-### 4.2 RRAM 与 PCM 存算
-### 4.3 Flash 与三维存算
+
+### 4.1 SRAM 与 DRAM
+### 4.2 RRAM 与 PCM
+### 4.3 Flash 与三维存储
 ### 4.4 存储密度与计算密度
 
 ## 5 存算一体的精度与能效
-### 5.1 数据转换与外围电路
-### 5.2 计算误差与精度恢复
+
+### 5.1 输入编码与数据转换
+### 5.2 多周期累加与精度恢复
 ### 5.3 从阵列能效到系统能效
 
 ## 6 大模型计算中的存算选择
+
 ### 6.1 权重复用与计算强度
 ### 6.2 Dense、MoE 与多模态计算
-### 6.3 存算一体的适用边界
+### 6.3 算子切分与存算收益边界
 
-## 小结
-## 思考题
-## 参考文献
+## 总结与思考
+
+## 参考与引用
 ```
 
-建议全文控制在 **9,000～12,000 字，12～15 幅图，2 个嵌入正文的仿真实验，最多 3 张核心表格**。
+按二审范围，约 1.4 万汉字。架构原图按技术路径分组，逐拍、位权和算子切分采用交互演示，数值实验保留两组。
 
 其中第 2、3、5 节是重点。第 4 节应适当收敛，避免写成存储器件百科。
 
@@ -811,7 +859,7 @@ X(W+\Delta W)+n
 
 
 
-原图：LLMSys-5.7-readout.png[LLMSys-5.7-readout.png](sandbox:/workspace/scratch/191900ad402d/LLMSys-5.7-readout.png)
+[本节可复现实验](labs/lab.html?adc)
 
 实验设置如下。
 
@@ -933,7 +981,7 @@ S=\frac{T_{\mathrm{base}}}{T_{\mathrm{PIM}}}
 
 
 
-原图：LLMSys-5.7-placement.png[LLMSys-5.7-placement.png](sandbox:/workspace/scratch/191900ad402d/LLMSys-5.7-placement.png)
+[本节可复现实验](labs/lab.html?placement)
 
 仿真参数如下。
 
@@ -966,7 +1014,7 @@ S=\frac{T_{\mathrm{base}}}{T_{\mathrm{PIM}}}
 
 两个实验的代码已经实际运行验证，可以直接交给 Codex 继续改造成书内交互实验。
 
-:chatgpt-content-reference{index="14"}[LLMSys-5.7.py](sandbox:/workspace/scratch/191900ad402d/LLMSys-5.7.py)
+[本节可复现实验](labs/readout.py)
 
 ### 6.2 Dense、MoE 与多模态计算
 
