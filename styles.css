@@ -167,6 +167,12 @@ summary:focus-visible {
   font-weight: 600;
 }
 
+#quarto-sidebar .sidebar-item-section > .sidebar-item-container > a.sidebar-item-text {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
 #quarto-sidebar .sidebar-section.depth2 > .sidebar-item-section > .sidebar-item-container > .sidebar-item-text {
   color: var(--llmsys-muted);
   font-size: calc(.89rem * var(--llmsys-reading-scale));

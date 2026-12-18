@@ -44,9 +44,9 @@ $$
 
 ![完整 GH100 的计算区、L2、显存控制器与外部接口，NVIDIA [[1]](#ref-1)](images/gh100.png){#fig-gh100}
 
-放大其中一组计算资源，如 @fig-gpc 所示。一个 GPU Processing Cluster（GPC）包含多个 Texture Processing Cluster（TPC）。完整 GH100 的每个 GPC 有 9 个 TPC，每个 TPC 有 2 个 Streaming Multiprocessor（SM）。因此全芯片有 $8\times9\times2=144$ 个 SM。图中每一对绿色方框都各有寄存器、共享内存和 Warp 调度资源。一个普通 CTA 从开始执行到完成，使用其中一个 SM 的驻留资源。
+放大其中一组计算资源，如 @fig-gpc 所示。一个 GPU Processing Cluster（GPC）包含多个 Texture Processing Cluster（TPC）。完整 GH100 的每个 GPC 有 9 个 TPC，每个 TPC 有 2 个 Streaming Multiprocessor（SM）。因此全芯片有 $8\times9\times2=144$ 个 SM。沿浅绿色引线看，左图选出一个 GPC，中图将它展开为九行，每行的两个红框对应两个 SM。再放大其中一个 SM，可以看到四个执行分区各有 Warp 调度和寄存器资源，底部的 L1 与共享内存资源由整个 SM 共用。一个普通 CTA 从开始执行到完成，使用其中一个 SM 的驻留资源。
 
-![完整 GH100 的一个 GPC，按资源数量展开，位置为示意 [[1]](#ref-1)](images/gpc.png){#fig-gpc}
+![从完整 GH100 到一个 SM 的资源展开，左图叠加在 GH100 展示图上，右两栏按功能分组 [[1]](#ref-1) [[31]](#ref-31)](images/gpc.png){#fig-gpc}
 
 对算子的波次数量、缓存容量和接口位宽做预算时，要换成实际产品启用的配置。NVIDIA 在同一份架构说明 [[1]](#ref-1) 里列出了以下两组数。
 
@@ -81,9 +81,9 @@ $$
 
 NVIDIA 为图中 Rubin 设计给出的上限为 224 个 SM、288 GB HBM4、22 TB/s 显存带宽和 3600 GB/s 的 NVLink 6 扩展带宽，具体可用资源随 SKU 变化。容量决定能同时放下多少权重和 KV Cache，显存带宽决定每秒能供给多少本地数据，NVLink 则影响设备间交换。一个只从本地读取的 Kernel 无法把最后两项相加作为可用读带宽。
 
-为了比较同一条数据路径，@fig-generations 只保留计算裸片、对应 HBM 和设备互联。左列向中列增加了裸片间连接，中列向右列保留双裸片组织，同时升级显存和外部接口。图中每个绿色方框代表一组显存资源，方框数量不代表堆栈数。
+在 @fig-generations 上排，先从基板或计算托盘的绿色框里选出一颗 GPU。左边的 H100 模组上装有散热器，中间的 B200 基板露出了两列 GPU 的封装顶盖。右图的绿色框横跨两组液冷组件，四颗 Rubin 就在这两组冷板下面。再看下排，同样是一颗 GPU，Hopper 的 SM 与显存控制器在同一块计算裸片上，Blackwell 和 Rubin 的读请求则可能先跨越 NV-HBI，才到达负责目标地址的控制器。图中每组箭头表示显存接口，数量不对应物理通道数。
 
-![三代数据中心 GPU 的计算裸片、显存与 Scale-Up 接口 [[1]](#ref-1) [[7]](#ref-7) [[11]](#ref-11)](images/generations.png){#fig-generations}
+![从三代平台上的 GPU 模组看单颗 GPU 的裸片、显存与互联，从左至右为 ServeTheHome 基板实拍 [[35]](#ref-35) [[33]](#ref-33) 与 Ingrasys 托盘展示图 [[36]](#ref-36)](images/generations.png){#fig-generations}
 
 按这三列分别做工程预算时，先确定比较的产品口径。下表取 H100 SXM5、Blackwell 数据中心双裸片设计和 Rubin 公开设计。NVLink 一行采用厂商给出的每 GPU 聚合规格，单方向有效负载还要扣除方向和协议等因素。
 
@@ -100,9 +100,9 @@ NVIDIA 为图中 Rubin 设计给出的上限为 224 个 SM、288 GB HBM4、22 TB
 
 ### 全局任务调度与动态工作分配 {#从-grid-到驻留-cta}
 
-启动 Kernel [[1]](#ref-1) [[2]](#ref-2) 时，程序给出 Grid 维度、每个 Block 的线程数、动态共享内存大小以及执行流等信息。工作满足流内依赖后，硬件可以把待执行 CTA 分配给有空间的 SM。@fig-dispatch 的紫色虚线表示放置约束。左边两个普通 CTA 可以独立安排，右边两个同簇 CTA 要在同一个 GPC 内共同获得资源。图中选了两个 GPC 示范这两种情况，实际的队列、选择顺序和仲裁策略没有在图中建模。
+启动 Kernel [[1]](#ref-1) [[2]](#ref-2) 时，程序给出 Grid 维度、每个 Block 的线程数、动态共享内存大小以及执行流等信息。工作满足流内依赖后，硬件可以把待执行 CTA 分配给有空间的 SM。在 @fig-dispatch 中跟踪红色的 CTA 0 和 CTA 1。左图中两者独立调度，分别落在 GPC 0 和 GPC 1。右图中绿色框把两者编为一个簇，调度时必须在同一个 GPC 内为它们同时找到可用资源。图中选了两个 GPC 示范这两种情况，实际的队列、选择顺序和仲裁策略没有在图中建模。
 
-![从 Kernel 启动到 SM 接纳 CTA 的逻辑过程](images/dispatch.png){#fig-dispatch}
+![同一组 CTA 在独立调度和簇调度下的两种可能放置，GH100 底图见 [[31]](#ref-31)](images/dispatch.png){#fig-dispatch}
 
 接纳一个 CTA 要同时有足够的寄存器、共享内存、Warp 和线程块名额。即使一个 SM 里还有空闲执行单元，只要剩余共享内存容不下下一个 CTA，它就得等。CTA 完成后，这些资源被收回。此前驻留的 Warp 由 SM 内的调度器逐条发射指令，全局工作分配只需决定下一份工作在哪里驻留。
 
@@ -116,9 +116,9 @@ $$
 
 H100 SXM5 上每个 SM 若只能容纳一个 CTA，512 个 CTA 排成 4 波，最后剩 $512-3\times132=116$ 个，整体填充率为 96.97%。若网格刚好从 528 增至 529 个 CTA，末波就只有一个，填充率降至 80.15%。这种台阶称为波次量化（Wave Quantization）。真实硬件上先完成的 SM 可以继续接活，波与波之间没有全局屏障。长短任务混合时，尾部由最后完成的工作决定，填充率也不能代替 Tensor Core 利用率。
 
-当一个逻辑 Tile 的准备工作很重，反复启动同样的 CTA 还会重复构造状态。@fig-workers 的三行给出了三种分工。普通 Grid 为每块工作提供独立 CTA，硬件动态分配。持久化 Kernel（Persistent Kernel）保留一批工作者，在循环里按固定步幅或从队列领取 Tile，能够复用初始化结果。固定步幅遇到长短任务可能失衡，动态队列则多了领取和协调的代价。
+当一个逻辑 Tile 的准备工作很重，反复启动同样的 CTA 还会重复构造状态。@fig-workers 的三列都用两个 SM 处理四个 Tile。沿每列的左半边看，完成 Tile 0 后，接手 Tile 2 的可能是新启动的 CTA，也可能是仍驻留在 SM 上的原工作者。普通 Grid 为每块工作提供独立 CTA，硬件动态分配。持久化 Kernel（Persistent Kernel）保留一批工作者，在循环里按固定步幅或从队列领取 Tile，能够复用初始化结果。固定步幅遇到长短任务可能失衡，动态队列则多了领取和协调的代价。
 
-![普通 Grid、持久化工作者和 CLC 获得下一个 Tile 的方式](images/workers.png){#fig-workers}
+![普通 Grid、持久化工作者与两次取消均成功的 CLC 示例，底图取自 B200 封装图 [[32]](#ref-32)](images/workers.png){#fig-workers}
 
 Blackwell 的 Cluster Launch Control（CLC） [[3]](#ref-3) 保留大 Grid 的索引空间，允许运行中的 CTA 尝试取消尚未启动的工作。沿 @fig-clc 的上排，工作者初始化屏障，提交异步取消请求，再执行手头的计算。沿下排返回，等请求完成后才可检查结果。成功时接管被取消的索引并继续循环，失败时结束这条领取路径。已经运行的 CTA 继续执行。若把一次尝试直接当成成功，同一输出就有被重复计算的风险。
 
@@ -158,9 +158,9 @@ Hopper 把线程块簇（Thread Block Cluster） [[1]](#ref-1) [[2]](#ref-2) 引
 
 ![经全局内存交换与簇内直接交换的路径，NVIDIA [[1]](#ref-1)](images/exchange.jpg){#fig-exchange}
 
-假设每个 CTA 分配 $S$ 字节共享内存，含 $c$ 个 CTA 的簇就能寻址 $cS$ 字节的分布式共享内存（Distributed Shared Memory，DSM）。这 $c$ 份存储由各 CTA 分别持有。沿 @fig-dsm 的绿色线，线程写自己分配的地址。沿橙色线，线程用目标 Block 的簇内编号和同一偏移量发起远端读取。远端请求需要经过 SM 间网络，访问频率和目标集中程度会影响开销。
+假设每个 CTA 分配 $S$ 字节共享内存，含 $c$ 个 CTA 的簇就能寻址 $cS$ 字节的分布式共享内存（Distributed Shared Memory，DSM）。这 $c$ 份存储由各 CTA 分别持有。沿 @fig-dsm 的青绿色线，线程写自己分配的地址。沿橙色线，线程用目标 Block 的簇内编号和同一偏移量发起远端读取。远端请求需要经过 SM 间网络，访问频率和目标集中程度会影响开销。
 
-![簇内相邻两个 rank 的本地写入和远端读取，箭头指向访问目标](images/dsm.png){#fig-dsm}
+![四个 CTA 各写本地共享内存，橙线展示 rank 0 读取 rank 1 的路径，底图见 [[31]](#ref-31)](images/dsm.png){#fig-dsm}
 
 同簇保证能够协作，远端访问的等待时间是否相同？Jin 等 [[14]](#ref-14) 在 H100 上改变请求 SM 和目标 SM 的位置，测量跨 SM 共享内存加载。@fig-cpc 右侧柱状图中，研究者标为 $(0,0)$ 和 $(2,2)$ 的两组平均延迟分别约为 196 和 213 个周期。即使两端都落在同一组内，不同组的结果也有差异。
 
@@ -202,9 +202,9 @@ $$
 \begin{bmatrix} A_0\\A_1\\A_2\\A_3\end{bmatrix}B_j .
 $$
 
-这里 $C_{ij}$ 表示一个 K 切片的部分积。沿 @fig-multicast 的橙色箭头，源端给出一个 $B_j$，四个目标在相同的共享内存偏移接收副本。PTX 的 `cp.async.bulk.tensor` 使用 `.multicast::cluster` [[4]](#ref-4) 修饰符和 16 bit 的 `ctaMask`，位号对应目标的簇内 rank。`0x000F` 选中 0 至 3。各目的地还要正确初始化对应的事务屏障，消费者等搬运完成后才能读，生产者等使用完毕后才能覆盖这一级缓冲。
+这里 $C_{ij}$ 表示一个 K 切片的部分积。从 @fig-multicast 底部的 L2 向上看，每条青绿色箭头各送一块激活。红色箭头在簇内分叉，源端只给出一个 $B_j$，四个目标在相同的共享内存偏移接收副本。PTX 的 `cp.async.bulk.tensor` 使用 `.multicast::cluster` [[4]](#ref-4) 修饰符和 16 bit 的 `ctaMask`，位号对应目标的簇内 rank。`0x000F` 选中 0 至 3。各目的地还要正确初始化对应的事务屏障，消费者等搬运完成后才能读，生产者等使用完毕后才能覆盖这一级缓冲。
 
-![同一列带的四个 CTA 各取自己的激活，接收同一个权重块](images/multicast.png){#fig-multicast}
+![同一列带的四个 CTA 各取自己的激活，接收同一个权重块，底图见 [[31]](#ref-31)](images/multicast.png){#fig-multicast}
 
 把源端请求和目标端容量分开计算，就能看出多播改变了哪一段。下表只计一个流水级的有效输入，不含屏障、对齐和额外缓冲。
 
@@ -217,9 +217,9 @@ $$
 
 权重请求减少 $1-16/64=75\%$，总输入请求减少 $1-80/128=37.5\%$。独立请求若已在 L2 复用同一份数据，HBM 一侧的节省可能很小。反过来，即便只取一次，目的端仍要写入四份数据，簇内分发也会消耗带宽。
 
-**簇形状决定可以合并哪些请求。** 以输出行数在前、列数在后，令簇覆盖 $m\times n$ 个输出块。沿 @fig-shapes 的绿色方向共享激活，沿橙色方向共享权重。若两种输入都能理想多播，源端只需 $mS_A+nS_B$，目标端仍要 $mn(S_A+S_B)$。箭头表示共享集合，硬件无须让 CTA 按图中相邻顺序逐一转发。
+**簇形状决定可以合并哪些请求。** 以输出行数在前、列数在后，令簇覆盖 $m\times n$ 个输出块。沿 @fig-shapes 的青绿色箭头横向看，同一行的输出块共享激活。沿红色箭头纵向看，同一列的输出块共享权重。若两种输入都能理想多播，源端只需 $mS_A+nS_B$，目标端仍要 $mn(S_A+S_B)$。箭头表示共享集合，硬件无须让 CTA 按图中相邻顺序逐一转发。
 
-![四个 CTA 的三种形状及单个 K 切片的唯一输入量](images/shapes.png){#fig-shapes}
+![四个 CTA 的三种输出排布及单个 K 切片的唯一输入量，底图见 [[31]](#ref-31)](images/shapes.png){#fig-shapes}
 
 固定 $mn=c$，由 $mS_A+cS_B/m\ge 2\sqrt{cS_AS_B}$，连续最优点满足 $m/n=S_B/S_A$。本例两块等大，$1\times4$、$2\times2$、$4\times1$ 分别需要 80、64、80 KiB。但若只支持对 B 做合并，需求变成 $cS_A+nS_B$，这时 $4\times1$ 反而更省。实际选择还要检查整数分块、网格边界、共享内存预算与簇驻留数。NVIDIA [[1]](#ref-1) 在不同算法上测得的簇收益也不同，直方图、FFT 和定价计算并没有一个通用加速比。
 
@@ -262,9 +262,9 @@ $$
 
 最后一行用同一负载下的条件均值，$h_{\rm L2}$ 为命中概率。下排测量对应回填这一部分，不能当成总访问时间。若同一数据有很多等待者，缺失合并会减少下游事务，却未必消除每个等待者的排队时间。
 
-跟踪一次已经离开 SM、需要访问 L2 的普通全局读。16 KiB 是算法分块的大小，硬件会将它拆成许多更小的事务。@fig-miss 把其中一笔读的地址和数据分开。左边紫色通路把地址送到负责它的 L2 分片，标签阵列（Tag Array）判断对应内容是否有效。若命中，数据阵列（Data Array）就能提供所需内容，沿右边绿色通路返回。图中标签与数据间的连线表达命中选择关系，两种阵列的具体访问时序由实现决定。
+跟踪一次已经离开 SM、需要访问 L2 的普通全局读。16 KiB 是算法分块的大小，硬件会将它拆成许多更小的事务。@fig-miss 把其中一笔读的地址和数据分开。两幅图中的红色通路都把地址送到负责它的 L2 分片，标签阵列（Tag Array）判断对应内容是否有效。若命中，数据阵列（Data Array）就能提供所需内容，沿青绿色通路返回。右图多出的两条显存连线对应缺失后的读请求与回填。图中标签与数据间的连线表达命中选择关系，两种阵列的具体访问时序由实现决定。
 
-![一笔读请求的命中与缺失回填路径。队列、网络和阵列为功能示意](images/miss.png){#fig-miss}
+![同一笔全局读在 L2 命中和缺失时占用的资源，阵列与队列按功能排列，底图见 [[31]](#ref-31)](images/miss.png){#fig-miss}
 
 若缺失，请求需要保留地址和等待者等信息，等待显存控制器安排读取。控制器结合通道、Bank 可用性及读写时序发出命令，HBM PHY 负责物理信号收发。数据返回后，缓存可以填入对应位置并唤醒等待者。假如另一条请求恰好在回填前到达，同一未完成地址的请求还可能合并。因此，多次查找、多个缺失和多次显存读之间没有固定的一一对应关系。
 
@@ -358,9 +358,9 @@ $$
 
 ### Partitioned Crossbar 与片上网络 {#partitioned-crossbar-与端口争用}
 
-交叉开关（Crossbar）允许多组输入同时选择不同输出。两个输入选中同一输出且合计需求超过端口能力时，就需要仲裁和排队。@fig-fabric 把计算端和存储端各分成两个区域。沿紫色线可以到达本区的不同 L2 分片，若目标在另一侧，还要占用橙色连接。这里把跨区路径画成一条等效链路，便于分别计算本地和跨区压力。NVIDIA [[1]](#ref-1) 披露了 H100 的分区结构，具体端口数、路由与哈希函数不从这张图推断。
+交叉开关（Crossbar）允许多组输入同时选择不同输出。两个输入选中同一输出且合计需求超过端口能力时，就需要仲裁和排队。@fig-fabric 把计算端和存储端各分成两个区域。沿红色线可以到达本区的不同 L2 分片。若左侧发出的请求要去分片 3，就要经过橙色的跨区连接，还可能与右侧 GPC 3 的请求争用同一个出口。这里把跨区路径画成一条等效链路，便于分别计算本地和跨区压力。NVIDIA [[1]](#ref-1) 披露了 H100 的分区结构，具体端口数、路由与哈希函数不从这张图推断。
 
-![分区交换、分片出口与显存控制器的等效连接](images/fabric.png){#fig-fabric}
+![两个分区的本地请求与跨区请求，端口及控制器数量为示意，底图见 [[31]](#ref-31)](images/fabric.png){#fig-fabric}
 
 片上网络（Network on Chip，NoC）还有其他组织方式。完整 Crossbar 的连接规模随输入、输出端口数的乘积增长。分区后，大量访问可以留在较小的局部交换结构里。Ring 沿相邻节点转发，远距离流量占用多段链路。Mesh 用二维相邻连接提供多条候选路径，流量能否分散取决于路由和缓冲。分层网络把局部交换和跨区传输分开，代价是上层连接可能聚集多个区域的流量。
 
@@ -399,9 +399,9 @@ Blackwell 数据中心 GPU 把两个接近光刻掩模尺寸上限的计算裸�
 
 ![Blackwell 两个局部性域的存储层次，NVIDIA [[8]](#ref-8)](images/domains.webp){#fig-domains}
 
-用开头的 $B_j$ 跟踪一次读取。若数据在本地 L2 命中，只使用本地返回通路。本地缺失且数据由本侧 HBM 提供时，增加一次本侧显存服务。若数据由对侧缓存提供，沿 @fig-remote 中间的紫线送出请求，橙线带回数据。若还要读对侧 HBM，右边的控制器也要参与。这里按最终服务位置分类，没有假设每一笔远端访问都先串行探测两级 L2。
+用开头的 $B_j$ 跟踪一次读取。若数据在本地 L2 命中，只使用本地返回通路。本地缺失且数据由本侧 HBM 提供时，增加一次本侧显存服务。若数据由对侧缓存提供，沿 @fig-remote 中间的红线送出请求，橙线带回数据。若还要读对侧 HBM，右边的控制器也要参与。这里按最终服务位置分类，没有假设每一笔远端访问都先串行探测两级 L2。
 
-![从 Die 0 观察本地服务和跨裸片返回，HBM 按服务归属分组](images/remote.png){#fig-remote}
+![从 Die 0 观察本地服务和跨裸片返回，底图为 B200 封装展示图，HBM 按服务归属分组 [[32]](#ref-32)](images/remote.png){#fig-remote}
 
 Wang 等 [[10]](#ref-10) 在 B300 上将发起访问的 SM 固定在裸片 0，分别把内存放在同侧、对侧，或用默认交错分配。@fig-ld 的 (a) 采用依赖加载绕过 L1。小工作集能留在 L2 时，8 MiB 一档的本地与远端分配只差约 3 ns。工作集扩大到 256 MiB 后，两者分别约为 295.3 ns 和 488.8 ns。分配在对侧的数据经首次访问后可以缓存在访问侧，因而不能给每次加载都加上固定的跨裸片延迟。
 
@@ -456,21 +456,25 @@ NVIDIA [[8]](#ref-8) 用 MIG 划分资源运行 Wilson-Dslash。@fig-power 的�
 
 为什么 HGX H100 要装四颗 NVSwitch？先按端口数做下界估计。每颗 H100 有 18 条第四代 NVLink，八卡共需 $8\times18=144$ 个 GPU 侧链路终端。第三代 NVSwitch 每颗有 64 个 NVLink 端口，一颗或两颗都接不下。若所有端口都用于连接本机 GPU，单纯按数量只得到 $\lceil144/64\rceil=3$ 颗的下界。实际设计还要让每颗 GPU 能通过多颗交换芯片并行发送，并为向外扩展保留连接。Hot Chips 2022 给出的 DGX H100 配置 [[18]](#ref-18) 同时展示了机内全带宽与对外半带宽的设计目标。按另需 72 个外联端口计算，$144+72=216$，三颗只能提供 192 个，四颗才够。在这张设计图上，每颗 GPU 向四颗交换芯片分别引出 4、4、5、5 条链路，合计 18 条。具体机器是否装有外联模块需另查配置。
 
-以 GPU 0 向 GPU 3 写一块结果为例。发起端按对端地址产生写事务，数据沿 NVLink 发往交换机，选定出口后送到 GPU 3 的存储子系统。如果改由 GPU 3 发起远端读，小的请求先从 GPU 3 发往 GPU 0，大的返回数据再从 GPU 0 流向 GPU 3。分析哪一方向先饱和时，要跟着有效载荷走。
+在 @fig-boardpath 的基板实拍图上，两列 GPU 中间是两颗 NVSwitch。以左上角的 GPU 0 向右下角的 GPU 7 写一块结果为例，发起端按对端地址产生写事务，数据沿 NVLink 发往交换芯片，再从目的端口送到 GPU 7。图中选取经过 NVSwitch 0 的一条路径，多条链路可以并行工作。
 
-@fig-switch 右侧是第三代 NVSwitch 的 NVLink 端口 [[18]](#ref-18) [[19]](#ref-19)，物理层 PHY 收发信号，数据链路层 DL 处理链路传输，事务层 TL 将事务交给端口逻辑。目的信息经 Routing 选择出口，数据穿过左侧 $64\times64$ 的交叉开关 XBAR，走到对应输出端口。若几个输入都向 GPU 3 的同一条链路发送数据，XBAR 能连接这些端口，出口却只能按自身的速率排出。
+![HGX B200 上的一条跨卡写入路径，编号仅用于跟踪本例，摄影 Eric Smith，ServeTheHome [[33]](#ref-33)](images/boardpath.png){#fig-boardpath}
+
+如果改由 GPU 7 发起远端读，小的请求先从 GPU 7 发往 GPU 0，大的返回数据仍从 GPU 0 流向 GPU 7。判断哪个方向先饱和时，要跟着有效载荷走。
+
+@fig-switch 右侧是第三代 NVSwitch 的 NVLink 端口 [[18]](#ref-18) [[19]](#ref-19)，物理层 PHY 收发信号，数据链路层 DL 处理链路传输，事务层 TL 将事务交给端口逻辑。目的信息经 Routing 选择出口，数据穿过左侧 $64\times64$ 的交叉开关 XBAR，走到对应输出端口。若几个输入都向 GPU 7 的同一条链路发送数据，XBAR 能连接这些端口，出口却只能按自身的速率排出。
 
 ![第三代 NVSwitch 的端口、交叉开关与 SHARP 单元，AISystem [[19]](#ref-19)，原图见 Hot Chips [[18]](#ref-18)](images/switch.png){#fig-switch}
 
 再沿端口逻辑下方的 SHARP Controller、SHARP ALU 和 Scratch SRAM 看另一种工作。若集合通信库为支持的归约建立了组，控制器跟踪参与者和进度，计算单元合并到达的部分结果，暂存区保存尚未完成的状态。这样可以先汇合再发送，减少部分链路上的重复传输。普通 P2P 写只需路由和转发，不执行这一步。后面的 MoE 加权合并也有自己的数值和同步要求，不能看到交换机有 ALU 就认定它会自动完成归约。
 
-::: {.callout-note collapse="true" title="传输发起者与双缓冲"}
-
 如果 $B_j$ 还在主机内存，或者下一层要在另一颗 GPU 上消费 $Y$，片内的读写预算就只覆盖了部分工作。先辨认传输由谁发起、经过哪个边界，才能判断它能否与计算重叠。
 
-@fig-io 左侧有两个数据搬运发起者。SM 可以执行加载、存储指令，把读到的数据马上交给算术指令。复制引擎（Copy Engine） [[2]](#ref-2) [[7]](#ref-7) 可以在支持的路径上执行独立的 DMA 传输，适合提前把下一批激活送到设备缓冲区。图中间的 D2D 连接在同一个 GPU 封装内，右边的 NVLink 和 PCIe 则连接其他设备。图中连线按功能分组，两个发起者都可能访问两侧内存。
+从 @fig-io 左下角的主机 DRAM 出发，一批输入经内存控制器、PCIe 根端口和 PCIe 链路进入 H100。右上角的复制引擎（Copy Engine） [[2]](#ref-2) [[7]](#ref-7) 可以用 DMA 把输入搬到设备缓冲区。沿旁边的红线看，SM 执行加载指令，把读到的数据交给算术指令。两条路径都会用到设备存储系统，所以复制和计算能够同时发起，仍可能争用显存带宽。图中的 PCIe 5.0 ×16 每方向约 64 GB/s 是取整后的标称值 [[1]](#ref-1)，实际有效载荷速率还要扣除协议开销。
 
-![SM 访存、复制引擎和设备外部接口的逻辑边界](images/io.png){#fig-io}
+![主机到 H100 SXM5 的 DMA 与 SM 访存路径，CPU 底图取自 ZOMI 示例，GH100 底图见 [[31]](#ref-31)](images/io.png){#fig-io}
+
+::: {.callout-note collapse="true" title="对等访问与双缓冲"}
 
 以两个 GPU 接力执行投影为例。若拓扑和运行环境允许，可以先用 `cudaDeviceCanAccessPeer` [[2]](#ref-2) 查询，再在访问方启用对等访问（Peer-to-Peer，P2P）。消费者的 SM 就可以直接读取对端分配的地址。也可以先把一整块数据异步复制到本地，再由消费者重复使用。前者省去显式中转和本地副本，后者把多次远端读取换成一次批量传输。实际路径可能经过 NVLink，也可能经过 PCIe。直接寻址仍需保证生产者写完后消费者才开始读。
 
@@ -493,13 +497,13 @@ $$
 
 从 GPU 0 下方选一束彩线，穿过 Cable Cartridge，到达下面九个 Switch Tray 中的一个。每个交换托盘装两颗交换 ASIC，图中每颗 GPU 都连到分布在九个托盘中的 18 颗交换芯片。要访问另一计算托盘的 GPU，可以从两者共同连接的交换芯片转出，无须依次经过九个托盘。交换层提供多条并行路径，九个托盘对应九组可选路径。
 
-::: {.callout-note collapse="true" title="从机柜背面看铜缆连接"}
+在 @fig-rack 左侧找到机柜中间的九层交换托盘。上方是十个计算托盘，下方还有八个。沿浅绿色引线看右上方的开盖实拍，后排并列四颗 Blackwell GPU，前面是两颗 Grace CPU。中间的交换托盘拆掉了冷板，可以看到两颗 NVSwitch 和向机柜背部引出的线束。
 
-@fig-rack 将逻辑图中的三处连接 [[21]](#ref-21) 放回机柜。左边是计算节点，中间展示一对交换芯片与交换托盘，右边是背部的铜缆组件。抽换托盘时，后部连接器与固定在机架中的线缆组件对接。这里的 NVLink spine 指机柜背部布线，下一节中 Leaf 上方的 Spine 则是主动转发数据的网络交换机。
+![GB200 NVL72 跨托盘写入。左侧为 NVIDIA 机柜正视图 [[20]](#ref-20)，右侧为 The Register 的开盖实拍 [[34]](#ref-34)，上下两幅复用同一张计算托盘照片](images/rack.png){#fig-rack}
 
-![GB200 计算节点、交换托盘与背部铜缆，Patrick Kennedy，ServeTheHome [[21]](#ref-21)](images/rack.png){#fig-rack}
+顺着青绿色箭头，从上图最左边的 GPU 0 出发。数据经机柜背部的铜缆组件 [[21]](#ref-21) 到达中图左侧的 NVSwitch 0，再经另一束铜缆送到下图最右边的 GPU 67。虽然数据从机柜上部送到了下部，沿途只经过一颗交换芯片。
 
-:::
+插入托盘时，后部连接器与固定在机架中的线缆组件对接。这里的 NVLink spine 指机柜背部布线，下一节中 Leaf 上方的 Spine 则是主动转发数据的网络交换机。
 
 沿计算侧和交换侧各数一次，可以核对是不是漏算了连接。计算侧有 $18\times4=72$ 颗 GPU，交换侧有 $9\times2=18$ 颗 ASIC。按双向聚合口径，每颗 GPU 的 18 条链路各贡献 100 GB/s，每颗交换芯片连接 72 颗 GPU。于是
 
@@ -518,9 +522,13 @@ Vera Rubin 保留了每托盘四颗 GPU 的组织。沿 @fig-vrtray 上面的横
 
 ![Vera Rubin 计算托盘的 CPU、GPU、ConnectX-9 与 BlueField-4，NVIDIA [[23]](#ref-23)](images/vrtray.webp){#fig-vrtray}
 
-把视线移到 @fig-vrrack 左侧的交换托盘，四颗交换 ASIC [[24]](#ref-24) [[25]](#ref-25) 共用一个托盘。右侧将 72 颗 GPU 分上下两排绘出，中间的交换层共有 36 颗芯片，每颗提供 72 个面向 GPU 的 NVLink 6 端口。任选一颗 GPU，它连接全部 36 颗交换芯片。这个全互联语义由交换层实现，不需要为每对 GPU 各布一根直连线。
+在 @fig-vrpath 左侧的计算托盘上，找到顶排最右边的 GPU 3。目标在本机柜的 NVLink 域内时，沿青绿色线就能找到机柜中段的交换托盘。若目标在另一机柜，沿蓝色虚线向下找到 ConnectX-9，两个端点分别接入两个计算网络平面。两条蓝色实线各标 800 Gb/s，表示这颗 GPU 对应的两个网络出口。中间的 BlueField-4 不在图示的计算网传输路径上。
 
-![Vera Rubin 的交换托盘与单个 NVLink 域，NVIDIA [[24]](#ref-24)](images/vrrack.png){#fig-vrrack}
+![Vera Rubin 的两类通信出口，左侧为 Ingrasys 计算托盘展示图 [[36]](#ref-36)，右侧为 NVIDIA 机柜图 [[23]](#ref-23)，网口按双平面方案标注 [[29]](#ref-29)](images/vrpath.png){#fig-vrpath}
+
+在 @fig-vrrack 左图中，沿铜管可以找到四块小冷板。图中的 S0 至 S3 标出冷板下方四颗交换 ASIC [[24]](#ref-24) [[25]](#ref-25) 的位置。底边的橙色保护盖罩住了对接机柜背部线缆的连接器。右侧将 72 颗 GPU 分上下两排绘出，中间的交换层共有 36 颗芯片，每颗提供 72 个面向 GPU 的 NVLink 6 端口。任选一颗 GPU，它连接全部 36 颗交换芯片。这个全互联语义由交换层实现，不需要为每对 GPU 各布一根直连线。
+
+![Vera Rubin 的交换芯片位置与单个 NVLink 域，左图为 ServeTheHome 实拍 [[37]](#ref-37)，右图为 NVIDIA 拓扑图 [[24]](#ref-24)](images/vrrack.png){#fig-vrrack}
 
 两代机柜占用相同数量的计算和交换托盘。区别在于相同托盘数背后，GPU 面向交换层的并行连接数量发生了变化。按下表从交换侧复算，Rubin 每托盘提供 $4\times72\times0.1=28.8$ TB/s，九个托盘恰好匹配 GPU 侧预算。
 
@@ -615,7 +623,9 @@ $$
 
 NVIDIA 的 GH100、Grid、跨线程块交换图依次取自 [[1]](#ref-1) Figure 3、11、12，CLC 流程取自 [[3]](#ref-3) Figure 54，局部性域与功耗曲线取自 [[8]](#ref-8) Figure 1、7，Rubin 取自 [[11]](#ref-11) Figure 2。遍历顺序并排组合自 PyTorch [[5]](#ref-5) Figure 2、3，性能分析器对照取自 PyTorch [[5]](#ref-5) Figure 4。Blackwell Ultra、NV-HBI、Rubin 描述符分别来自 [[12]](#ref-12) Figure 1、[[13]](#ref-13) 第 11 页、[[11]](#ref-11) Figure 3。CPC、访存延迟和分片带宽摘自 [[14]](#ref-14) Figure 7、8、13，多播示例来自 [[15]](#ref-15) Figure 2。B300 测量组合自 [[10]](#ref-10) Figure 1–3。
 
-HGX 系统与基板见 [[16]](#ref-16) Figure 3 和 [[17]](#ref-17) Figure 1.5、1.6。交换芯片图采用 AISystem [[19]](#ref-19) 的 06DeepNvswitch11，对应 [[18]](#ref-18) 第 14 页。GB200 连接图见 [[20]](#ref-20) Figure 5，机柜组图来自 [[21]](#ref-21) 的计算节点、交换托盘与背部布线图。Vera Rubin 托盘与拓扑图见 [[23]](#ref-23) Figure 3 和 [[24]](#ref-24) Figure 20、11。计算网、PXN 和双平面分别来自 [[26]](#ref-26) Figure 5、[[28]](#ref-28) Figure 2、[[29]](#ref-29) Figure 16。Hybrid-EP 两图取自 [[30]](#ref-30) Figure 2、3。
+HGX 系统与基板见 [[16]](#ref-16) Figure 3 和 [[17]](#ref-17) Figure 1.5、1.6。交换芯片图采用 AISystem [[19]](#ref-19) 的 06DeepNvswitch11，对应 [[18]](#ref-18) 第 14 页。GB200 机柜及托盘连接图见 [[20]](#ref-20) Figure 2、5。Vera Rubin 机柜与计算托盘的对应关系见 [[23]](#ref-23) Figure 1–3，域内拓扑见 [[24]](#ref-24) Figure 11。计算网、PXN 和双平面分别来自 [[26]](#ref-26) Figure 5、[[28]](#ref-28) Figure 2、[[29]](#ref-29) Figure 16。Hybrid-EP 两图取自 [[30]](#ref-30) Figure 2、3。
+
+GH100 底图取自 NVIDIA [[31]](#ref-31) 的 Hopper 芯片展示图。B200 封装展示图与 HGX B200 基板实拍分别取自 HardwareZone [[32]](#ref-32) 的产品报道和 ServeTheHome [[33]](#ref-33) 的基板特写。基板与托盘的斜拍图按同一平面的边缘校正透视，照片中的器件高度与遮挡仍会影响位置判断。GB200 开盖图展示拆去冷板的样机，Vera Rubin 托盘的芯片位置则依据 NVIDIA 硬件指南 [[25]](#ref-25) 标注在冷板上。SM 内部单元、队列与缓存分片按讲解需要展开，连线表示数据经过的部件。图示编号仅用于跟踪算例，箭头也不表示芯片或电路板的实际布线。
 
 以上原图用于就图讲解，版权归各自权利人。其余结构图按公开机制和本节算例绘制。交互实验为解析计算与离散访问模拟，未用 GPU 实测校准。
 :::
@@ -652,3 +662,10 @@ HGX 系统与基板见 [[16]](#ref-16) Figure 3 和 [[17]](#ref-17) Figure 1.5�
 28. []{#ref-28}**技术文章** NVIDIA，[Doubling all2all Performance with NVIDIA Collective Communication Library 2.12](https://developer.nvidia.com/blog/doubling-all2all-performance-with-nvidia-collective-communication-library-2-12/)，2022
 29. []{#ref-29}**参考架构** NVIDIA，[Network Logical Architecture](https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/network-logical-architecture)，Vera Rubin NVL72 AI Factory
 30. []{#ref-30}**技术文章** NVIDIA，[Optimizing Communication for Mixture-of-Experts Training with Hybrid Expert Parallel](https://developer.nvidia.com/blog/optimizing-communication-for-mixture-of-experts-training-with-hybrid-expert-parallel/)，2026
+31. []{#ref-31}**产品图** NVIDIA，[NVIDIA Hopper Architecture H100 Die](https://iprsoftwaremedia.com/219/files/20222/nvidia-hopper-architecture-h100-die.jpg)，2022
+32. []{#ref-32}**技术报道** Vijay Anand，[NVIDIA’s new 200-billion transistor Blackwell B200 GPU will tackle XXXL-sized generative AI models](https://www.hardwarezone.com.sg/pc/components/feature-nvidia-blackwell-b200-gpu-will-tackle-xl-sized-generative-ai-models-secure-accelerated-computing)，HardwareZone，2024
+33. []{#ref-33}**技术报道** Eric Smith，[New Shots of the NVIDIA HGX B200](https://www.servethehome.com/new-shots-of-the-nvidia-hgx-b200-astera-labs/)，ServeTheHome，2024
+34. []{#ref-34}**技术报道** Tobias Mann，[One rack. 120kW of compute. Taking a closer look at Nvidia’s DGX GB200 NVL72 beast](https://www.theregister.com/on-prem/2024/03/21/a-closer-look-at-nvidias-120kw-dgx-gb200-nvl72-rack-system/912087)，The Register，2024
+35. []{#ref-35}**技术报道** John Lee，[Touring the NVIDIA AI Servers at the ASUS SC23 Booth](https://www.servethehome.com/touring-the-ai-servers-at-the-asus-sc23-booth-nvidia/)，ServeTheHome，2023
+36. []{#ref-36}**产品资料** Ingrasys，[NVIDIA Vera Rubin NVL72](https://www.ingrasys.com/solutions/NVIDIA/nvidia_verarubin_nvl72_/)
+37. []{#ref-37}**技术报道** Patrick Kennedy，[Gigabyte NVIDIA Vera Rubin and More at NVIDIA GTC 2026](https://www.servethehome.com/gigabyte-nvidia-vera-rubin-and-more-at-nvidia-gtc-2026/)，ServeTheHome，2026

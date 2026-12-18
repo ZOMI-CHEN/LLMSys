@@ -17,8 +17,8 @@ const query = new URLSearchParams(location.search).get('view');
 let view = Object.hasOwn(titles,query) ? query : 'cache';
 let hover = null;
 const state = {
-  cache:{dtype:'bf16', batch:1, context:data.case.context},
-  routing:{top:data.routing.standard, batch:data.case.batch, context:data.case.context, remote:87.5},
+  cache:{budget:80, dtype:'bf16', batch:1, context:data.case.context},
+  routing:{pool:data.routing.expert_pool, top:data.routing.standard, batch:data.case.batch, context:data.case.context, remote:87.5},
   weights:{dtype:'bf16', table:'bf16', include:true},
   omni:{space:data.omni.spatial_merge, time:data.omni.temporal_merge, frames:data.omni.default.frames},
   video:{resolution:'720p', fps:data.video.default.fps, steps:data.video.default.steps, seconds:data.video.default.duration_seconds},
@@ -94,7 +94,14 @@ function showCache() {
   const sum=record=>Object.values(record).reduce((a,b)=>a+b,0);
   const make=(name,color,key)=>({name,color,points:series[key].map(r=>r&&gib(sum(r)*s.batch))});
   const dense=series.dense[index], moe=series.moe[index], v4=series.v4[index];
+  const metrics = (name,record,read) => [
+    [name+' · Batch 驻留',record ? format(gib(sum(record)*s.batch),3)+' GiB':'—'],
+    [name+' · 每步历史读取',record ? format(gib(read*s.batch),3)+' GiB':'—'],
+    [name+' · 并发上限',record ? format(Math.floor(s.budget/gib(sum(record))))+' 条':'—']
+  ];
   const details = [
+    ...metrics('Dense',dense,series.dense_reads[index]),
+    ...metrics('MoE',moe,series.moe_reads[index]),
     ['Dense KV',dense ? format(gib(dense.main_kv_bytes*s.batch),3)+' GiB':'—'],
     ['Dense 递归 + 卷积',dense ? format(gib((dense.recurrent_state_bytes+dense.convolution_state_bytes)*s.batch),3)+' GiB':'—'],
     ['MoE 主 KV',format(gib(moe.main_kv_bytes*s.batch),3)+' GiB'],
@@ -105,7 +112,7 @@ function showCache() {
   return plot({labels,values,title:'KV 与 State Cache 逻辑容量',unit:'GiB',digits:3,key:'context',
     lines:[make('Dense 混合层',colors.green,'dense'),make('MoE DSA',colors.blue,'moe'),
       make('Dense 全 Gated GQA 对照',colors.orange,'gqa'),make('V4-style SWA / CSA / HCA',colors.purple,'v4')]}) + cards(details) +
-    '<p class="note">横轴按选定上下文档位等距排列。Dense 曲线止于 256K 的设计上下文。KV 与索引键用所选精度，递归状态维持 FP32，短卷积状态维持 BF16。V4-style 曲线包含各层局部窗口、压缩 KV 和 CSA 索引键，压缩器工作状态另计。</p>';
+    '<p class="note">并发上限按可用状态预算除以单序列驻留量向下取整。历史读取按整批逻辑字节计，忽略重读、共享与追加写入。横轴档位等距。Dense 曲线止于 256K 的设计上下文。KV 与索引键用所选精度，递归状态维持 FP32，短卷积状态维持 BF16。V4-style 曲线包含各层局部窗口、压缩 KV 和 CSA 索引键，压缩器工作状态另计。</p>';
 }
 
 function showRouting() {
@@ -113,16 +120,18 @@ function showRouting() {
   const r=data.routing;
   const i=r.batches.indexOf(s.batch);
   const c=r.contexts.indexOf(s.context);
-  const current=r.curves[s.top][i];
-  const lines=Object.entries(r.curves).map(([k,rows],j)=>({
-    name:'Top-'+k+(Number(k)===r.standard?' · 标准':''),color:[colors.green,colors.blue,colors.orange][j],
+  const curves=s.pool===r.expert_pool ? r.curves : r.variants[s.pool];
+  const current=curves[s.top][i];
+  const lines=Object.entries(curves).map(([k,rows],j)=>({
+    name:'Top-'+k+(Number(k)===r.standard && s.pool===r.expert_pool?' · 标准':''),color:[colors.green,colors.blue,colors.orange][j],
     points:rows.map(v=>v.experts)
   }));
   return plot({labels:r.batches,values:r.batches,title:'每层路由专家并集期望',unit:'个',key:'batch',lines})+
-    cards([['涉及的 Backbone 权重',format(gb(current.weights))+' GB'],['历史主 KV + 索引键',
+    cards([['每层专家数期望',format(current.experts)+' / '+s.pool],
+      ['覆盖率',format(100*current.experts/s.pool)+'%'],['涉及的 Backbone 权重',format(gb(current.weights))+' GB'],['历史主 KV + 索引键',
       format(gib(current.main_kv[c]+current.index_keys[c]),3)+' GiB'],
       ['单层远端 Dispatch / Combine 各',format(mib(current.dispatch)*s.remote/100,3)+' MiB']])+
-    '<p class="note">Batch 各档位等距排列。均匀独立路由，各 token 无放回选择专家。按 BF16 和唯一权重集合估算，实际设备数据搬运另计。</p>';
+    '<p class="note">仅 256 个专家、Top-16 为参考配置，改变专家数时保持专家宽度不变。Batch 各档位等距排列。均匀独立路由，各 token 无放回选择专家。按 BF16 和唯一权重集合估算，实际设备数据搬运另计。</p>';
 }
 
 function showWeights() {
@@ -170,9 +179,11 @@ function controls() {
   const pairs=(values,formatter)=>values.map(x=>[x,formatter(x)]);
   switch(view) {
     case 'cache': return selector('context','历史长度',pairs(data.cache.lengths,contextLabel))+
-      selector('batch','序列数',[1,8,32,128,256])+selector('dtype','KV / Indexer 精度',dtypes.slice(0,2));
+      selector('batch','Batch（序列数）',[1,8,32,128,256])+
+      selector('budget','可用状态预算 (GiB)',[40,80,160,320,640])+selector('dtype','KV / Indexer 精度',dtypes.slice(0,2));
     case 'routing': return selector('batch','活跃 token 数',data.routing.batches)+
-      selector('top','每 token Top-k',Object.keys(data.routing.curves))+
+      selector('pool','每层路由专家数',[data.routing.expert_pool,...Object.keys(data.routing.variants)])+
+      selector('top','每 Token Top-k',Object.keys(data.routing.curves))+
       selector('context','历史长度',pairs(data.routing.contexts,contextLabel))+
       selector('remote','远端路由比例 (%)',[0,50,87.5,100]);
     case 'weights': return selector('dtype','Backbone精度',dtypes)+selector('table','表精度',dtypes)+

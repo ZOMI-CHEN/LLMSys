@@ -72,6 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!sidebar) return;
 
   const activeLink = sidebar.querySelector("a.sidebar-item-text.active");
+  activeLink?.setAttribute("aria-current", "page");
   function revealActiveLink() {
     if (!activeLink?.getClientRects().length) return;
     const link = activeLink.getBoundingClientRect();
@@ -93,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
   )).find(row => row.querySelector(".menu-text")?.textContent.trim() === "概述：大模型系统");
   const overviewToggle = overviewRow?.querySelector(".sidebar-item-toggle");
   const overview = overviewToggle && document.getElementById(overviewToggle.getAttribute("aria-controls"));
-  if (overview && !overview.contains(activeLink)) {
+  if (overview && !overviewRow.contains(activeLink) && !overview.contains(activeLink)) {
     overview.classList.remove("show");
     overviewToggle.classList.add("collapsed");
     overviewToggle.setAttribute("aria-expanded", "false");
@@ -116,7 +117,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const hasDoneSuffix = suffix?.nodeType === Node.TEXT_NODE && /\s+\(DONE\)\s*$/u.test(suffix.data);
     const done = hasDoneSuffix || Boolean(link.querySelector(".llmsys-section-done"));
     link.classList.toggle("llmsys-draft-link", !done);
-    if (link === activeLink) link.setAttribute("aria-current", "page");
     if (!done) continue;
 
     if (hasDoneSuffix) suffix.data = suffix.data.replace(/\s+\(DONE\)\s*$/u, "");

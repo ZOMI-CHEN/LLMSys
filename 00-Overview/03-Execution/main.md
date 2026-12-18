@@ -44,21 +44,21 @@ $$
 
 ### 从逻辑计算图到分布式执行图
 
-资源层级决定一次张量交换要经过哪段链路。单卡首先受算力、HBM 带宽和容量限制。多卡服务器能分摊参数和状态。超节点把高带宽互联域延伸到更多设备，适合频繁交换数据的模型内并行。跨节点网络把副本、流水线阶段和不同资源池组织起来。@fig-execution-resources 中的设备数用于说明层次与连线。
-
-域内扩展称为 Scale-up，跨节点扩大资源规模称为 Scale-out。NVIDIA GB200 NVL72 [[1]](#ref-1) 把 72 张 GPU 放在一个 NVLink 域内，跨域通常经过 InfiniBand 或以太网等集群网络。实际拓扑配置要区分域内带宽、跨域带宽以及网络争用。
-
-物理连接可以从交换托盘读起。GB200 NVL72 的单柜配置由 18 个计算托盘和 9 个 NVLink 交换托盘组成 [[1]](#ref-1)。每个计算托盘装有 4 张 GPU，跨托盘的 GPU 可以通过柜内交换托盘通信。@fig-execution-gb200-rack 把柜体、托盘和互联路径放在一起。域外网络由计算托盘的网卡接入。
-
-![GB200 NVL72 整柜、计算托盘与互联路径](images/execution-nvl72-hardware-local.png){#fig-execution-gb200-rack fig-alt="左侧为整柜实拍，中间是计算托盘实拍，右侧区分柜内 NVLink 与从计算托盘网卡进入域外网络的路径"}
-
-同一个 NVLink 域可以覆盖多个计算托盘，因此映射模型 Rank 时，要分别确认进程所在的计算节点和通信所在的高速域。跨出这个域后，张量交换便要占用集群网络的端口与带宽。
+把模型的一层拆到多张卡上，首先要确定哪些设备频繁交换张量。@fig-execution-resources 中，同一高速域内的设备通过 Scale-up 互联协作，跨域的副本和流水线阶段则占用 Scale-out 网络。域的边界会直接影响一次同步需要等待多久。
 
 ![数据中心内的集群分区、超节点、域内互联与跨域网络](images/execution-resources.png){#fig-execution-resources fig-alt="数据中心内的集群分区、超节点、域内互联与跨域网络"}
 
-华为 Atlas 900 A3 SuperPoD 将高速设备互联扩展到多个机柜。在 CloudMatrix384 的实现中，计算节点的 UB 接口进入两级交换网络 [[13]](#ref-13)。同柜和跨柜通信走过的交换层级不同，放置训练组时要确认哪些流量会经过跨柜链路。@fig-execution-atlas-rack 在实物旁标出这条路径。
+::: {.callout-note collapse="true" title="对照实物看高速域的边界"}
+
+GB200 NVL72 把 72 张 GPU 接入同一 NVLink 域 [[1]](#ref-1)。@fig-execution-gb200-rack 中，跨托盘通信可以留在柜内，跨域流量经计算托盘的网卡进入集群网络。
+
+![GB200 NVL72 整柜、计算托盘与互联路径](images/execution-nvl72-hardware-local.png){#fig-execution-gb200-rack fig-alt="左侧为整柜实拍，中间是计算托盘实拍，右侧区分柜内 NVLink 与从计算托盘网卡进入域外网络的路径"}
+
+CloudMatrix384 的 UB 互联跨越多个机柜 [[13]](#ref-13)。@fig-execution-atlas-rack 展示了流量从柜内交换到跨柜交换的路径。
 
 ![Atlas 900 A3 SuperPoD 展出实物与跨柜 UB 路径](images/execution-atlas-hardware-local.png){#fig-execution-atlas-rack fig-alt="左侧为 WAIC 2025 展出的 Atlas 机柜，右侧区分计算机柜、一级 UB 交换及连接机柜的二级 UB 交换"}
+
+:::
 
 设 $\mathcal R$ 为设备、存储和互联拓扑。模型的逻辑执行过程可映射为具体执行计划 $\mathcal X$：
 
@@ -66,7 +66,7 @@ $$
 \mathcal X=\operatorname{Mapping}(\mathcal E,\mathcal R).
 $$
 
-逻辑图约束层的先后关系。把层段映射到不同设备后，同一副本沿流水线传递激活，不同副本在对应层段归约梯度。这样的映射保留模型计算关系，同时改变每张设备上的驻留数据、通信路径与等待时间。
+@fig-execution-mapping 中，逻辑图约束层的先后关系。把层段映射到不同设备后，同一副本沿流水线传递激活，不同副本在对应层段归约梯度。这样的映射保留模型计算关系，同时改变每张设备上的驻留数据、通信路径与等待时间。
 
 ![从逻辑模型图映射到模型副本、流水线阶段与设备间通信](images/execution-mapping.png){#fig-execution-mapping fig-alt="从逻辑模型图映射到模型副本、流水线阶段与设备间通信"}
 
@@ -107,7 +107,9 @@ g_t&=\nabla_{\theta_t}\mathcal L,&
 \end{aligned}
 $$
 
-对一层 $Y=XW$，令反向传入的梯度为 $G=\partial\mathcal L/\partial Y$。反向同时需要 $GW^\top$ 向前一层传递输入梯度，以及 $X^\top G$ 产生权重梯度。优化器读取归约后的梯度和自身状态，再写回新权重。第二条路径需要前向的 $X$，这正是保存或重算激活的原因。三个矩阵乘的主项各约 $2Tdf$ FLOPs，因此前向加反向的矩阵计算约为同形状前向的三倍。优化器、重计算、归约和 Attention 的序列相关开销另计。训练的 $\mathcal G$ 包含前向、反向与优化器更新，$\mathcal S$ 中的权重与优化器状态跨步存活。每次 $\mathcal L$ 结束前，$\mathcal C$ 要确认本轮需要的梯度已经就绪，才能推进到下一版参数。
+对线性层 $Y=XW$，设 $X$ 有 $T$ 行、$d$ 列，$W$ 有 $d$ 行、$f$ 列。反向传入 $G=\partial\mathcal L/\partial Y$ 后，$dX=GW^\top$ 把梯度传向上一层，$dW=X^\top G$ 则用于更新权重。计算 $dW$ 需要前向的 $X$，因此必须保存激活或在反向时重算。梯度归约完成后，优化器读取梯度和自身状态，写回下一版权重。
+
+@fig-execution-training-step 中，前向和两条反向路径的矩阵乘各约 $2Tdf$ FLOPs。对稠密主干的矩阵权重求和，记参数量为 $N$，再累加训练处理的 $D$ 个 Token，就得到第 0.1 节的 $6ND$。注意力的序列相关项、激活重算、梯度归约与优化器更新另计。
 
 ![一次训练更新的损失、梯度、优化器写回和激活依赖](images/execution-training-step.png){#fig-execution-training-step fig-alt="一次训练更新的损失、梯度、优化器写回和激活依赖"}
 
@@ -123,7 +125,7 @@ $$
 
 ![Dense 与 MoE Backbone 的总容量和单 Token 激活路径，色块示意覆盖范围](images/execution-weights.png){#fig-execution-weights fig-alt="Dense 与 MoE Backbone 的总容量和单 Token 激活路径，色块示意覆盖范围"}
 
-容量表按每个 BF16 参数 2 字节计算。MoE 每次只调用部分路由专家，部署时仍要为全部专家的权重安排存储位置。
+@fig-execution-weights 的色块表示单 Token 覆盖的权重范围。容量表按每个 BF16 参数 2 字节计算。MoE 每次只调用部分路由专家，部署时仍要为全部专家的权重安排存储位置。
 
 | 项目 | LLMSys-50B Dense | LLMSys-500B-A40 MoE |
 | --- | ---: | ---: |
@@ -135,9 +137,7 @@ $$
 
 按规模名做粗略心算，若把实际参与乘法的权重近似为 50B 或 40B，每 Token 的矩阵计算约为 100 或 80 GFLOPs。准确计算需要从激活参数中扣除查表权重，按实际 logits 位置计 LM Head，另外加入 Attention、索引、递归状态和其他算子。这个例子解释了 MoE 总容量与单 Token 算术量为何可以朝不同方向变化。批次覆盖的专家数继续增加时，系统还要为新增的权重访问和跨设备路由付出代价。
 
-<iframe title="权重精度与驻留容量" src="labs/execution-lab.html?view=weights" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[单独打开权重精度与驻留容量仿真](labs/execution-lab.html?view=weights)
+[扩展阅读 · 权重精度与驻留容量仿真](labs/execution-lab.html?view=weights)
 
 同一个 MoE 层在不同 Token 上可能激活不同专家。以六专家、Top-2 为例，路由器先挑出两个专家，把输入分别派发，两个结果都就绪后再加权合并。专家分布到不同设备时，原本的层内分支就变成设备间的派发与回收。Dense 层的 FFN 则在这个例子中沿同一条固定路径执行。
 
@@ -162,7 +162,11 @@ $$
 
 万卡是集群的规模，频繁交换张量的设备组通常会小得多。JUPITER Booster（@fig-execution-jupiter）有 5,884 个计算节点，各配 4 颗 NVIDIA GH200，每个节点通过 4 条 NDR InfiniBand 链路接入集群 [[16]](#ref-16)。在一项公开的 MoE 训练中，一个数据并行副本用了 96 个节点。专家并行留在每个节点的 4 张 GPU 之间，参数分片跨节点展开 [[17]](#ref-17)。
 
+::: {.callout-note collapse="true" title="查看 JUPITER Booster 机柜与计算刀片"}
+
 ![JUPITER Booster 集群机柜与计算刀片实拍](images/execution-jupiter-hardware-local.png){#fig-execution-jupiter fig-alt="左侧为 JUPITER 机柜和布线桥架，右侧为柜内堆叠的计算刀片、线缆和液冷连接"}
+
+:::
 
 MegaScale [[4]](#ref-4) 在万卡训练中同时处理流水线空泡、通信、慢设备和故障恢复，实际程序的并行布局必须与网络、分片和调度一起设计。下文用 $80\times128=10{,}240$ 张加速卡做布局练习。128 卡是为算例设定的高速域大小，GB200 NVL72 则采用前文的 72 GPU NVLink 域。
 
@@ -195,17 +199,21 @@ Dense 例用 TP=4，四个 GQA KV heads 可均匀分片。MoE 的 EP=16 从 DP �
 
 MegaScale 的交错 1F1B 把一个物理阶段再划成多个虚拟阶段，让一个 Microbatch 等待前向依赖时，设备可以执行另一个 Microbatch 的前向或反向。交错安排时，每个微批的反向仍须等待自己的前向激活和下游梯度。论文报告在 12,288 张 GPU 上训练 175B 模型时得到 55.2% MFU。该数字对应其优化器、通信与数据流水线等整体配置。对一个训练作业，慢设备、输入断供、专家倾斜、网络拥塞和 Checkpoint 写入都可能把等待传到其它 Rank。
 
-若 $N$ 个设备的故障独立且服从平均间隔 $M$ 的指数模型，任一设备故障都暂停作业，则作业中断率为 $N/M$，平均中断间隔为 $M/N$。令 $C$ 为 Checkpoint 周期，$d$ 为写入造成的停顿，$r$ 为恢复耗时。在中断稀少、周期内中断位置近似均匀时，时间损失比例的一阶估算为
+若每台设备独立故障，平均间隔为 10 年，且任一故障都会中断作业，那么 10,240 台设备的作业平均约每 8.55 小时就会中断一次。缩短 Checkpoint 周期能减少回退的训练量，却会增加写入停顿。快照、存储与恢复路径见[第 7.6 节](../../02-Hardware/07-Storage/06-Checkpoints/section.qmd)。
+
+::: {.callout-note collapse="true" title="扩展推导：Checkpoint 周期的近似最优值"}
+
+设单设备故障服从平均间隔为 $M$ 的指数分布，$N$ 台设备的总中断率为 $N/M$。记周期为 $C$、写入停顿为 $d$、恢复时间为 $r$。中断稀少且周期内中断位置近似均匀时，每次平均回退 $C/2$，时间损失占比约为
 
 $$
 L(C)\approx \frac{d}{C}+\frac{C/2+r}{M/N}.
 $$
 
-第一项随周期拉长而下降，第二项上升。对 $C$ 求导得近似最优值 $C^\star=\sqrt{2dM/N}$。当 $M=10$ 年、$N=10{,}240$ 时，平均间隔约 8.55 小时。若 $d=1$ 分钟，$C^\star$ 约 32 分钟。相关故障、持续写入争用和异步快照会改变这个最优点。
+令 $L'(C)=-d/C^2+N/(2M)=0$，得 $C^\star=\sqrt{2dM/N}$。上例若写入停顿为 1 分钟，周期约为 32 分钟。相关故障、后台写入争用和异步快照都会改变结果。
 
-<iframe title="设备规模与 Checkpoint" src="labs/execution-lab.html?view=failure" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+:::
 
-[单独打开设备规模与 Checkpoint仿真](labs/execution-lab.html?view=failure)
+[扩展阅读 · 设备规模与 Checkpoint 仿真](labs/execution-lab.html?view=failure)
 
 ## 大模型推理 {#sec-execution-inference}
 
@@ -219,11 +227,9 @@ $$
 
 两阶段需要的资源会随负载变化。长 Prompt 能在一次前向中复用权重，也可能挤占正在生成的请求所需的算力和带宽。小批量 Decode 则在许多窄步骤中反复读取权重和历史状态。部署同一实例时，要同时观察首 Token 时延和后续 Token 的输出间隔。
 
-状态会进一步限制同一设备能并发处理多少请求。完整历史 KV 随上下文增长，固定形状的递归状态则跨步更新，混合模型可能同时保存两者。分页管理可以改善 KV 块的放置和共享 [[5]](#ref-5)。稀疏访问减少一次查询读取的位置，保留完整历史的配置仍需保存旧位置的 KV。下方仿真从各参考模型的层组出发，在改变上下文和活跃序列数后，分别显示主 KV、索引或递归状态的容量。
+状态会进一步限制同一设备能并发处理多少请求。完整历史 KV 随上下文增长，固定形状的递归状态则跨步更新，混合模型可能同时保存两者。分页管理可以改善 KV 块的放置和共享 [[5]](#ref-5)。稀疏访问减少一次查询读取的位置，保留完整历史的配置仍需保存旧位置的 KV。[第 0.5 节的统一实验](../05-Models/section.qmd#sec-reference-cache)用相同上下文比较两种参考模型的驻留量、单步读取量与并发上限。
 
-<iframe title="上下文长度与推理状态" src="labs/execution-lab.html?view=cache" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[单独打开上下文长度与推理状态仿真](labs/execution-lab.html?view=cache)
+[扩展阅读 · 上下文长度与推理状态仿真](labs/execution-lab.html?view=cache)
 
 当权重和状态挤不进单卡，可以在单节点内用张量并行切分矩阵，或用专家并行把专家放到不同设备上。张量并行需要在层内合并部分结果，专家并行需要随路由派发及回收 Token。如果单卡能放下模型，增加独立副本也能提高吞吐。这样一来，单卡的容量问题变成节点内的通信问题，或者变成副本之间的请求分配问题。
 
@@ -276,11 +282,13 @@ Attention–FFN 分离（AF）把交接点移到模型层内。@fig-execution-af
 设三个角色的设备数分别为 $n_P,n_A,n_F$，每卡等效服务速率分别为 $u_P,u_A,u_F$，单位为 Token/s。每个请求输入 $I$ Token、输出 $O$ Token，一阶吞吐上限取三个阶段中最低的容量：
 
 $$
-Q=minleft{rac{n_Pu_P}{I},rac{n_Au_A}{O},rac{n_Fu_F}{O}
-ight}.
+Q=\min\left\{\frac{n_Pu_P}{I},\frac{n_Au_A}{O},\frac{n_Fu_F}{O}\right\}.
+
 $$
 
-取 $(u_P,u_A,u_F)=(2000,1600,600)$、$I=4096$。输出为 512 Token 时，Prefill 先到 62.5 请求/s。把输出拉长到 8192 Token，Prefill 容量不变，Attention 降到 43.75 请求/s，成为新的瓶颈。下面的仿真可以调配 Prefill 域数和 Decode 域内的卡数，观察瓶颈如何移动。
+取每卡速率 $(u_P,u_A,u_F)=(2000,1600,600)$ Token/s，固定输入 $I=4096$。默认输出 512 Token 时，三个阶段分别能处理 62.5、700、787.5 请求/s，瓶颈在 Prefill。随着输出变长，Attention 和 FFN 的容量按 $1/O$ 下降。令 $224\times1600/O=62.5$，得到切换点 $O=5734.4$。输出 8192 Token 时，Attention 只能处理 43.75 请求/s。
+
+先调输出长度，观察当前点何时越过切换线。再把每个 Decode 域中的部分 FFN 卡分给 Attention，观察最慢阶段怎样变化。这里假设各池速率恒定，忽略跨域传输和排队，所得上限只用于比较资源配比。
 
 <iframe title="千卡推理资源配比" src="labs/execution-lab.html?view=serving" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
@@ -325,7 +333,7 @@ T_{\rm sync}=m(a+b),\qquad
 T_{\rm async}=a+b+(m-1)\max(a,b).
 $$
 
-$a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。生产者写入批次后，消费者的开始时间是「该批完成时间」和「上一批训练完成时间」的最大值。等式以固定耗时和足够缓冲为前提。如果轨迹生成和训练更新的速度长期不匹配，就要限制队列流入、调整并发或重新分配资源。
+下方时间线默认取 $a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。固定批次数，逐步增加训练耗时，观察队列等待和空闲区间。生产者写入批次后，消费者的开始时间是「该批完成时间」和「上一批训练完成时间」的最大值。等式以固定耗时和足够缓冲为前提。如果轨迹生成和训练更新的速度长期不匹配，就要限制队列流入、调整并发或重新分配资源。
 
 异步还带来 $\Delta v=v_{\rm trainer}-v_{\rm rollout}$。策略版本差需要和轨迹一起记录，旧版本样本能否消费取决于算法和滞后约束。NeMo RL Async GRPO [[14]](#ref-14) 将采样与策略训练并行化，Single-Controller 路径仍标为 Beta。其 Ray 控制器经共享 TransferQueue 协调两个独立循环，采样端按提示组提交结果，训练端根据版本和队列状态选取样本。工程上还要区分已采样但尚未评分、已评分未入队以及已入队未被消费的轨迹。流水线时间缩短只表明固定批次数更早完成。如果版本滞后降低样本价值，达到同等质量可能需要更多更新，因此还须在相同质量目标下比较总耗时。
 
@@ -335,17 +343,13 @@ $a=8$ 秒、$b=4$ 秒、$m=5$ 时同步 60 秒，理想异步 44 秒。生产者
 
 ### 万卡 RL 集群与权重同步
 
-按照上面 Single-Controller 的生产者、消费者与队列关系，可以把各工作负载分配到不同资源池。在 10,240 卡教学布局中，取 Rollout 5,120 卡、训练 4,096 卡、评分与验证 1,024 卡，CPU 环境和存储另配。评分池的 1,024 卡来自本例设定，规则验证或环境反馈占主导时，可以更多使用 CPU 或环境服务。Rollout 可以采用 PD、AF 和 Wide-EP。训练用 DP、TP、PP、EP 和参数分片分别适配反向、优化器与通信。模型相同也可能需要在两套不同的 Rank 布局之间重新分片。评分与 Rollout 产生的结果通过轨迹缓冲进入训练，更新后的权重走反向通路回到生成池。
+@fig-execution-rl-cluster 把 10,240 张卡分给生成、训练和评分三个池。轨迹从生成端经评分进入训练队列，更新后的权重则反向流回生成端。两端采用不同并行布局时，传输前还要重排分片。
 
 ![万卡 RL 的生成、训练、评分资源池与轨迹和权重路径](images/execution-rl-cluster.png){#fig-execution-rl-cluster fig-alt="万卡 RL 的生成、训练、评分资源池与轨迹和权重路径"}
 
-以近似 500B Backbone 为例，逻辑 BF16 参数载荷约 $500\times10^9\times2=1$ TB，FP8 理想载荷约 500 GB。同步 N-gram 表时应按实际范围和精度额外计量。对 100 GB/s 的单路径，1 TB 一次传输的理想时间为 10 秒。若四个完整副本都从同一上游瓶颈拉取，且没有共享传输或本地复用，瓶颈承载的物理载荷将达到 4 TB。即使用 200 GB/s 的有效聚合带宽，也至少需 20 秒。真实部署须按链路统计重分片、复制和格式转换，再找共享链路的最长传输时间。发布策略需要明确定义何时认定新版本可用，以及旧批次如何标记、完成或过期。
+以约 500B 的 Backbone 为例，一版 BF16 参数约 1 TB。即使单路径能持续传输 100 GB/s，也要 10 秒。若多个副本共用上游链路，还要核算重复传输。缩短生成时间可能让训练队列更长，分配设备时需要同时观察两个方向的等待。资源池放置与权重同步见[第 12 章](../../03-Software/12-RLSystems/01-RLFlow/section.qmd)。
 
-若固定评分池后还有 9,216 卡，令 $n$ 为 Rollout 卡数，假设生成与训练耗时理想反比缩放，$a(n)=12(5120/n)$ 秒，$b(n)=8[4096/(9216-n)]+2$ 秒，其中 2 秒为教学设置的同步开销。实验把卡数、资源池与同步和异步时间线放在一起。拖动 Rollout 卡数后，训练池随之调整，评分池固定不动。默认曲线比较的是固定批次数的完工时间。生成卡数从左侧增加时先缩短 Rollout，再因为训练资源被挤占而拉长更新；长流水线的最优区间靠近两个阶段等速的位置。环境响应太慢或评分池成为瓶颈时，继续扩展生成池的收益下降。
-
-<iframe title="万卡 RL 的资源配比与流水线" src="labs/execution-lab.html?view=pools" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[单独打开万卡 RL 的资源配比与流水线仿真](labs/execution-lab.html?view=pools)
+[扩展阅读 · 万卡 RL 的资源配比与流水线仿真](labs/execution-lab.html?view=pools)
 
 ## 任务与基础设施 {#sec-execution-agent}
 
@@ -393,11 +397,17 @@ $$
 T_{\rm task}=n(\tau+o/v)+kw.
 $$
 
-取 $n=8,\tau=0.5$ 秒、$o=600,v=100$ Token/s，模型执行 52 秒。运行 5 次工具，每次 8 秒，再加 40 秒，总计 92 秒。把 Decode 速度翻倍后模型端降至 28 秒，任务缩短到 68 秒，整体约加速 1.35 倍。若五次工具调用彼此独立，且都位于同一个模型前后的汇合点，等待从 $5w$ 降至 $w$，默认参数下总时延由 92 秒降至 60 秒。中间若有观察后才能规划的串行依赖，这些等待仍需相加。设备用量与费用则单独按各分支实际占用量加总。对于长任务，重试、缓存复用和排队通常也要作为独立项记录。
+一次任务调用模型 8 次，每次固定开销 0.5 秒、输出 600 Token，另有 5 次各耗时 8 秒的工具调用。从同一基线分别改变生成速度和工具依赖，得到以下三种结果。
 
-<iframe title="Decode 速度与 Agent 任务时延" src="labs/execution-lab.html?view=task" loading="lazy" style="width:100%;height:565px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+2+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
+| 执行方式 | 模型耗时 | 工具等待 | 任务耗时 |
+| --- | ---: | ---: | ---: |
+| 100 Token/s，工具串行 | 52 s | 40 s | 92 s |
+| 200 Token/s，工具串行 | 28 s | 40 s | 68 s |
+| 100 Token/s，五个工具并行 | 52 s | 8 s | 60 s |
 
-[单独打开Decode 速度与 Agent 任务时延仿真](labs/execution-lab.html?view=task)
+Decode 加速一倍只节省了 24 秒。若五个工具能在同一处发起并汇合，并行反而节省 32 秒。如果必须等到第一次检索返回才能决定第二次查询，两次等待仍在同一条关键路径上。并行还会同时占用更多资源，核算费用时需要逐个分支累加。
+
+[扩展阅读 · Decode 速度与 Agent 任务时延仿真](labs/execution-lab.html?view=task)
 
 ## 总结与思考
 

@@ -965,3 +965,71 @@ NVSwitch 的内部交换架构、集合通信协议、跨节点网络可以留�
 完整的执行要求已经放入 [LLMSys-5.5-Plan.html](https://chatgpt.com/library?file_id=libfile_dbfb23f14f2c81918faea96b88f16a69&account_id=personal)，可以直接交给 Codex 更新 reference.md。
 
 本次九张自绘图均已生成，仿真代码也已运行。当前结果属于解析模型和离散访问仿真，尚未使用真实 GPU 或 BookSim 进行硬件校准。第三方架构图提供了具体来源和建议引用位置，未直接打包转载。
+
+## 5.5 结构修订计划（2026-12-18）
+
+保留已确认的资料与实验依据。按物理部件、软件可见设备和通信域三条线索，从一个输出块追到一次训练更新和一次推理请求。以下编号固定为修订前的正文顺序，发布时按正文自动编号。
+
+### 原图保留清单
+
+| 原序 | 文件 | 修订位置 | 保留与读图要求 |
+|---|---|---|---|
+| 1 | [gh100.png](images/gh100.png) | 1.1 三代芯片 | 完整 GH100 的计算区、L2、显存控制器与外部接口 |
+| 2 | [gpc.png](images/gpc.png) | 1.1 三代芯片 | 从完整 GH100 到一个 SM 的资源展开 |
+| 3 | [ultra.webp](images/ultra.webp) | 1.1 三代芯片 | Blackwell Ultra 的双裸片与外部接口 |
+| 4 | [hbi.png](images/hbi.png) | 1.1 三代芯片 | 原代 Blackwell 裸片边缘的互联 |
+| 5 | [rubin.webp](images/rubin.webp) | 1.1 三代芯片 | Rubin 双计算裸片、HBM 控制器和外部接口 |
+| 6 | [generations.png](images/generations.png) | 1.1 三代芯片 | 从三代平台上的 GPU 模组看单颗 GPU 的裸片、显存与互联 |
+| 7 | [dispatch.png](images/dispatch.png) | 1.2 任务分配 | 同一组 CTA 在独立调度和簇调度下的两种可能放置 |
+| 8 | [workers.png](images/workers.png) | 1.2 任务分配 | 普通 Grid、持久化工作者与两次取消均成功的 CLC 示例 |
+| 9 | [clc.png](images/clc.png) | 1.2 任务分配 | 异步取消与当前计算重叠的控制流 |
+| 10 | [descriptor.webp](images/descriptor.webp) | 1.2 任务分配 | 相同张量布局下的专家描述符共享 |
+| 11 | [grid.jpg](images/grid.jpg) | 2.1 DSM | 普通 Grid 与带有线程块簇的 Grid |
+| 12 | [exchange.jpg](images/exchange.jpg) | 2.1 DSM | 经全局内存交换与簇内直接交换的路径 |
+| 13 | [dsm.png](images/dsm.png) | 2.1 DSM | 四个 CTA 各写本地共享内存 |
+| 14 | [cpc.png](images/cpc.png) | 2.1 DSM | 从 SM 间通信延迟推断的 GPC 内部分组 |
+| 15 | [multicast.png](images/multicast.png) | 2.2 多播 | 同一列带的四个 CTA 各取自己的激活 |
+| 16 | [shapes.png](images/shapes.png) | 2.2 多播 | 四个 CTA 的三种输出排布及单个 K 切片的唯一输入量 |
+| 17 | [mask.png](images/mask.png) | 2.2 多播 | 沿输出行和列分发两种矩阵输入 |
+| 18 | [latency.png](images/latency.png) | 3.1 存储分区 | V100、A100、H100 上的 GPC 与存储分区访问延迟 |
+| 19 | [miss.png](images/miss.png) | 3.1 存储分区 | 同一笔全局读在 L2 命中和缺失时占用的资源 |
+| 20 | [order.png](images/order.png) | 3.2 局部性 | 逐行与两行分组的 Tile 顺序 |
+| 21 | [gain.png](images/gain.png) | 3.2 局部性 | H100 上分组与线性遍历的访存计数器对照 |
+| 22 | [fabric.png](images/fabric.png) | 3.2 局部性 | 两个分区的本地请求与跨区请求 |
+| 23 | [slice.png](images/slice.png) | 3.2 局部性 | 单个 L2 分片在不同请求源下的带宽分布 |
+| 24 | [domains.webp](images/domains.webp) | 4.2 跨裸片 | Blackwell 两个局部性域的存储层次 |
+| 25 | [remote.png](images/remote.png) | 4.2 跨裸片 | 从 Die 0 观察本地服务和跨裸片返回 |
+| 26 | [locality.png](images/locality.png) | 4.2 跨裸片 | B300 的依赖加载、持续读写与跨裸片计数器 |
+| 27 | [power.webp](images/power.webp) | 4.2 跨裸片 | 不同工作规模和功耗上限下的 MIG 局部化收益 |
+| 28 | [host.webp](images/host.webp) | 5.1 基板 | 双路主机、PCIe Switch、网络接口与八卡 HGX 基板 |
+| 29 | [boards.png](images/boards.png) | 5.1 基板 | 两代 HGX 基板上的 PCIe 管理与 NVLink 连接 |
+| 30 | [boardpath.png](images/boardpath.png) | 5.1 基板 | HGX B200 上的一条跨卡写入路径 |
+| 31 | [switch.png](images/switch.png) | 5.1 基板 | 第三代 NVSwitch 的端口、交叉开关与 SHARP 单元 |
+| 32 | [io.png](images/io.png) | 5.1 基板 | 主机到 H100 SXM5 的 DMA 与 SM 访存路径 |
+| 33 | [gbtray.png](images/gbtray.png) | 5.2 整柜 | GB200 计算托盘与九个交换托盘之间的实际连接 |
+| 34 | [rack.png](images/rack.png) | 5.2 整柜 | GB200 NVL72 跨托盘写入。左侧为 NVIDIA 机柜正视图 [[20]](#ref-20) |
+| 35 | [vrtray.webp](images/vrtray.webp) | 5.2 整柜 | Vera Rubin 计算托盘的 CPU、GPU、ConnectX-9 与 BlueField-4 |
+| 36 | [vrpath.png](images/vrpath.png) | 5.2 整柜 | Vera Rubin 的两类通信出口 |
+| 37 | [vrrack.png](images/vrrack.png) | 5.2 整柜 | Vera Rubin 的交换芯片位置与单个 NVLink 域 |
+| 38 | [superpod.png](images/superpod.png) | 6.1 计算网 | DGX H100 SuperPOD 的 InfiniBand 计算网 |
+| 39 | [pxn.png](images/pxn.png) | 6.1 计算网 | 同一对 GPU 直接跨 Rail 与借道 NVLink 的两条路径 |
+| 40 | [planes.webp](images/planes.webp) | 6.2 SU | 三个 Vera Rubin NVL72 的双平面计算网络 |
+| 41 | [dispatch-ep.webp](images/dispatch-ep.webp) | 6.2 SU | Hybrid-EP 的 Dispatch 数据通路 |
+| 42 | [combine-ep.webp](images/combine-ep.webp) | 6.2 SU | Hybrid-EP 的 Combine 分层累加与回传 |
+
+原图图号、出处与版权沿用上方资料和正文的配图说明。保留 GH100、三代平台、DSM、访存、双裸片、HGX、GB200 与 Rubin 的正视底图及透明标注。分区和跨片路径按服务位置讲解，交换机连线按逻辑端点计数，不从照片反推走线。
+
+### 补图与实验位置
+
+| 位置 | 文件 | 绘制依据与要求 |
+|---|---|---|
+| 导读 | atlas | 以 Rubin 官方 Figure 2、Ingrasys 托盘、ServeTheHome 交换托盘及 NVIDIA 机柜为底，标出 SM 到 9 SU 的包含关系 |
+| 4.1 | package | 复用 B200 底图，分开请求和数据返回，标明控制器、PHY 与 HBM 的封装边界 |
+| 5.1 | tp | HGX B200 对照列切分与行切分，分别追踪输出分片和待加和的部分结果 |
+| 6.2 | cluster.webp | NVIDIA [Figure 17 原图](https://docs.nvidia.com/reference-architectures/_fern-files/_img/ec0201befd1f6f50fbdda37cc38a34835902e3137d29f9ef4f27d36eed176ef1.webp)，对照 Figure 16 核算两个平面的上行与下行 |
+| 6.2 | fabrics | 区分 Scale-Up、计算、存储和管理流量，复用机柜正视图 |
+| 7.1 | step | 以 TP 组、DP 组和分桶时间轴对照数据依赖，标明属于示例 |
+| 7.2 | nixl.svg | NVIDIA [How NIXL Works in Dynamo 原图](https://docs.nvidia.com/dynamo/_fern-files/dynamo.docs.buildwithfern.com/6fd35a6342b48e72848ff6db3871a4bcd4b67db2e8b668a367e153b18452e8f8/assets/img/nixl-pull-push.svg)，保留版权和许可，区分控制消息和 KV 方向 |
+| 7.3 | moemap | 追踪共享专家、Top-16、Dispatch 与 Combine，按四个目标机柜标明 SU 归属 |
+
+自绘图用 draw.io 分层保存，底图复用本节已有出处。七组交互依次放在 1.2 矩阵、2.2 簇、3.2 存储和视频、4.2 双裸片与端口、5.1 TP、6.2 专家分发、7 训练与推理。以离散访问或解析模型复算，不作设备实测。发布页验收图号、公式、引用、窄屏控件和依赖。

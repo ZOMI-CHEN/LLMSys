@@ -94,6 +94,8 @@ $$
 
 ### Backbone 规格对照
 
+先按 Backbone 确定矩阵形状与单 Token 激活路径，再把独立的 80B 条件记忆表加回来，得到完整参数量。表中的激活比例只以 Backbone 为分母。
+
 | 属性 | LLMSys-50B | LLMSys-500B-A40 |
 | --- | ---: | ---: |
 | Transformer 层数、宽度 | 64 层，6144 | 48 层，6144 |
@@ -107,6 +109,7 @@ $$
 | 激活比例 | 100% | 7.85% |
 | BF16 Backbone 权重 | 100.833 GB | 1002.770 GB |
 | 独立 N-gram 表 | 80B 参数 | 80B 参数 |
+| 完整参数（含表） | 130.4166B | 581.3850B |
 | BF16 历史缓存每 token 增量 | 64 KiB | 57 KiB |
 | 每序列固定状态 | 196.5 MiB | 无单列固定状态 |
 | FFN 矩阵执行 | Dense GEMM | 按专家分组的矩阵乘，可用 Grouped GEMM |
@@ -219,9 +222,7 @@ $$
 
 如果在视觉编码后把每两帧合并为一帧的特征，Vision Encoder 仍处理 16,384 个 patch。进入 Backbone 的长度却降到 2304。全局因果 Attention 的位置配对数约为合并前的 28%。这个比例只解释语言阶段能省下哪部分计算。
 
-<iframe title="多模态 Prefill 仿真" src="labs/reference-model-lab.html?view=omni" loading="lazy" style="width:100%;height:460px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[打开多模态 Prefill 仿真](labs/reference-model-lab.html?view=omni)
+[扩展阅读 · 多模态 Prefill 仿真](labs/reference-model-lab.html?view=omni)
 
 语音输出先由 Audio Talker 使用 Backbone 的输出特征，自回归生成音频 token。Codec Decoder 再把这些 token 还原为波形。流式部署需要同时维护语言生成和音频输出的进度。W10 中的 token 速率给出的是接口负载。
 
@@ -266,9 +267,7 @@ $$
 
 ![固定 720p、24 fps 和 30 次评估时，DiT 解析计算量随视频时长的变化](images/reference-video-scaling.svg){#fig-ref-video-scaling}
 
-<iframe title="视频 DiT 计算负载仿真" src="labs/reference-model-lab.html?view=video" loading="lazy" style="width:100%;height:490px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[打开视频 DiT 仿真](labs/reference-model-lab.html?view=video)
+[扩展阅读 · 视频 DiT 仿真](labs/reference-model-lab.html?view=video)
 
 ### 世界模型与动作生成
 
@@ -285,11 +284,13 @@ $$
 | 观测与推演 | W12 输入 1024 个观测 token。8 条候选、每条 16 步用于教学推演 | 环境与观测编码单列 |
 | 视频动力学变体 | 用 Video DiT 推演未来帧，作为潜状态预测器的替代方案 | 按视频模块核算 |
 
-W12 的一个动作块含 $16\times32=512$ 个值。若一轮评估 8 条候选，就要处理 128 个候选步，即使实际只提交第一步。闭环耗时还取决于候选能否合批、动作头需要执行几次，以及环境返回新观测的速度。
+W12 的一个动作块含 $16\times32=512$ 个值。若一轮评估 8 条候选，就要处理 128 个候选步，即使实际只提交第一步。闭环耗时还取决于候选能否合批、动作头需要执行几次，以及环境返回新观测的速度。若执行器每 50 ms 需要一次新动作，编码、推演、选择和传输就要共同满足这个截止期。增加候选前，应先测最慢一轮能否及时闭环。
 
 ## 参考工作负载与系统成本
 
 模型规格决定每层做哪些计算，工作负载决定这些计算要做多少次、要为多少序列保留状态。W01–W12 固定了常用的比较条件。视频、语音和动作场景也能按这些条件估算，尚未定型的模块只给出接口，相关开销单列。
+
+全书以 **W05 Prefill 和 W06 Decode** 为核心对照。前者固定 32K 输入、Batch 1，观察建立一份状态的代价。后者把 32 条已有 32K 历史的序列合批，每条只推进一个位置。训练、长任务与多模态工作负载在此基础上分别改变更新方式、任务依赖和输入输出形态。
 
 | ID | 工作负载 | 规模与计数口径 |
 | --- | --- | --- |
@@ -306,11 +307,13 @@ W12 的一个动作块含 $16\times32=512$ 个值。若一轮评估 8 条候选�
 | W11 | 视频生成 | 720p、5 s、24 fps、30 次 DiT 评估、单条件分支 |
 | W12 | 世界模型与动作 | 1024 个观测 token，16 步 × 32 维动作 |
 
-### Prefill 与状态构建
+### Prefill 与状态构建 {#sec-reference-cache}
 
 先把一段含 32K 个 token 的提示词送给模型，Batch 为 1。模型读入提示词、建立推理状态，并用末位置的 logits 生成第一个输出 token。这一阶段称为 Prefill。对于 Dense 的 16 个全局 Attention 层，第一个位置只和自己配对，第二个位置和前两个位置配对，以此类推。长度为 $S$ 的序列在每一层共有 $1+2+\cdots+S=S(S+1)/2$ 个位置对。
 
 MoE 的主 Attention 在第 $t$ 个位置只处理 $\min(t,2048)$ 个位置。Indexer 仍要给所有可见位置打分，才能决定哪些进入主 Attention。因此需要对这两项分别求和。MLA 在 Prefill 默认将参与本次计算的历史位置和新位置的 K、V 各展开一次。设 Attention 头数为 $h$，每头内容键、位置键和值的宽度分别为 $n,p,v$，每个位置对的点积和聚合共需 $2h(n+p+v)$ FLOPs，展开投影另计。Decode 默认在宽度为 $r$ 的压缩特征上计算。键上投影等价地移到查询端，值上投影移到聚合之后。每个位置对的计算变为 $2h(2r+p)$，每个查询还要单独计入两次等价投影 $2hr(n+v)$。这两种算法共用同一个历史缓存口径。
+
+::: {.callout-note collapse="true" title="技术说明：GDN 递归核心与分块执行的 FLOPs 口径"}
 
 GDN 从输入分别投影出 Q、K、V，以及输出门控、写入门控和状态衰减所需的特征。Q、K、V 经过窗口宽度为 4 的逐通道短卷积。从更新后的递归状态读出结果，再做归一化、输出门控和输出投影。
 
@@ -318,9 +321,13 @@ GDN 从输入分别投影出 Q、K、V，以及输出门控、写入门控和状
 
 Prefill 和训练默认按块执行 GDN（chunk-wise GDN）。块内计算和块间状态传递取决于具体实现，当前小计包含投影、短卷积和前向输出端算术。分块核心及其反向、门控非线性和 Q/K 归一化另计。
 
-输入读完时，Dense 的单序列状态由 2 GiB KV 和约 0.192 GiB 固定 GDN 状态组成，MoE 则保存约 1.688 GiB 主 KV 和 0.094 GiB 索引键。@fig-ref-cache-scaling 给出了四种结构。到 128K 时，全 Gated GQA 约需 32 GiB，Dense 混合架构约需 8.192 GiB，MoE DSA 约需 7.125 GiB，V4-style 约需 0.927 GiB。DSA 限制的是主 Attention 读取范围，V4-style 还减少了保存的历史条目数。下文会按执行方式另外计算每步访问量。
+:::
+
+输入读完时，Dense 的单序列状态由 2 GiB KV 和约 0.192 GiB 固定 GDN 状态组成，MoE 则保存约 1.688 GiB 主 KV 和 0.094 GiB 索引键。@fig-ref-cache-scaling 给出了四种结构。到 128K 时，全 Gated GQA 约需 32 GiB，Dense 混合架构约需 8.192 GiB，MoE DSA 约需 7.125 GiB，V4-style 约需 0.927 GiB。DSA 限制的是主 Attention 读取范围，V4-style 还减少了保存的历史条目数。
 
 ![单序列逻辑状态容量。KV 和索引键使用 BF16，Dense 固定状态采用前述精度。横轴按上下文档位等距排列](images/reference-cache-scaling.svg){#fig-ref-cache-scaling}
+
+下方默认选择 W05 的 32K、Batch 1、BF16，假定扣除权重和工作区后有 80 GiB 专供状态使用。以可用预算除以单序列驻留量并向下取整，Dense 最多容纳 36 条，MoE 最多 44 条。把 Batch 调到 32，观察整批驻留和单步历史读取，再切换到 FP8。只有 KV 和索引键随精度变化。并发上限假设各序列等长、独立存储，不含分页碎片和调度限制。
 
 <iframe title="上下文长度与推理状态容量仿真" src="labs/reference-model-lab.html?view=cache" loading="lazy" style="width:100%;height:490px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
@@ -330,13 +337,13 @@ Prefill 和训练默认按块执行 GDN（chunk-wise GDN）。块内计算和块
 
 接下来的 Decode 每次只处理一个新 token。取 W06 中的 32 条请求，都已建立 32K 历史。它们各需一份缓存，但可以把当前 token 合成一批执行。同一张 Dense 权重矩阵可以一次处理多行输入。对 MoE 来说，要先数清这 32 个 token 合起来选中了多少专家。比如两个 token 都选中专家 3，该专家在并集中只算一次。
 
-设每个 token 在 $E$ 个专家中均匀无放回选 $k$ 个，token 间独立。某个专家连续 $T$ 次未被选中的概率为 $(1-k/E)^T$，所以每层专家并集的期望是
+设 Batch 中有 $B$ 个新 Token，每个 Token 独立地在 $E$ 个专家中均匀无放回选 $k$ 个。一个专家整批未被选中的概率为 $(1-k/E)^B$，把每个专家至少出现一次的概率相加，得到每层专家并集的期望
 
 $$
-\bar U(T)=E\left[1-(1-k/E)^T\right].
+\mathbb E[U(B)]=E\left[1-(1-k/E)^B\right].
 $$
 
-取 $E=256$、$k=16$、$T=32$，得 $\bar U(32)\approx223.54$。若以 BF16 计算本步涉及的不同 Backbone 权重，并按最多 32 行输入词表计，Dense 约为 97.78 GB，MoE 约为 876.18 GB。两个结果都包含融合投影，N-gram 的查表数据另计。各档位沿用同一组路由假设。
+取 $E=256$、$k=16$、$B=32$，得 $\mathbb E[U(32)]\approx223.54$。若以 BF16 计算本步涉及的不同 Backbone 权重，并按最多 32 行输入词表计，Dense 约为 97.78 GB，MoE 约为 876.18 GB。两个结果都包含融合投影，N-gram 的查表数据另计。各档位沿用同一组路由假设。
 
 | Batch | 每层路由专家数期望 | 覆盖率 | 每步涉及的 BF16 MoE Backbone 权重 |
 | ---: | ---: | ---: | ---: |
@@ -350,7 +357,9 @@ $$
 
 下面单独算这一轮要读多少历史状态。忽略对齐和重复加载，Dense 的 32 条请求需逻辑读取 64 GiB 历史 KV，另读约 6.14 GiB GDN 状态。MoE 若每层从 2048 个历史位置读取 latent，主 KV 约 3.375 GiB。12 组 Indexer 各扫描整段历史，索引键再读 3 GiB。这里只计历史逻辑读取，当前 token 的追加写入、分块缓存和临时工作区另计。
 
-如果选中的专家位于其他设备，输入特征需要先发给专家，计算结果再送回原位置。设跨设备路由比例为 $\rho$，每个激活元素占 $b_a$ 字节，每层的 Dispatch 和 Combine 各需发送约 $\rho Tkd b_a$ 的有效数据。取 $\rho=87.5\%$ 且用 BF16，每个方向为 5.25 MiB。这是专家并行组的逻辑通信量，链路拓扑、每设备负载和通信重叠会影响实际开销。
+如果选中的专家位于其他设备，输入特征需要先发给专家，计算结果再送回原位置。设跨设备路由比例为 $\rho$，每个激活元素占 $b_a$ 字节，每层的 Dispatch 和 Combine 各需发送约 $\rho Bkd b_a$ 的有效数据。取 $\rho=87.5\%$ 且用 BF16，每个方向为 5.25 MiB。这是专家并行组的逻辑通信量，链路拓扑、每设备负载和通信重叠会影响实际开销。
+
+下方默认沿用 W06 的 Batch 32、32K 历史、256 个专家、Top-16 和 87.5% 远端路由。先增大 Batch，观察唯一权重集合何时趋于饱和。再只调远端比例，专家覆盖不变，两个方向的通信量却随之变化。调整专家数或 Top-k 属于假设对照，保持专家宽度不变。唯一权重按每个参数只计一次，实际 HBM 流量还会受缓存命中和重复加载影响。
 
 <iframe title="Batch 与专家覆盖仿真" src="labs/reference-model-lab.html?view=routing" loading="lazy" style="width:100%;height:470px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
 
@@ -362,23 +371,21 @@ $$
 
 ![固定 256 个路由专家，比较三个 Top-k 值的覆盖期望。横轴按二倍间距采样。](images/architecture-coverage.svg){#fig-architecture-coverage width=88%}
 
-若 $\rho_{\mathrm{cut}}$ 为分派里跨过指定域边界的比例，沿用逐专家传输、返回形状和精度相同的假设，则 Dispatch 与 Combine 在该边界的有效载荷各为 $\rho_{\mathrm{cut}}Tkd b_a$。两阶段合计 $2\rho_{\mathrm{cut}}Tkd b_a$。取 $T=256$、$k=16$、$d=6144$、BF16 激活，当跨域比例为 12.5% 和 50% 时，两阶段合计分别约为 12.583 MB 和 50.332 MB。跨域比例需要由路由和专家位置共同决定。这个算例按逐专家有效字节汇总，索引、对齐、去重和传输开销需按实现另计。
-
-<iframe src="labs/architecture-lab.html?experiment=traffic" title="参考模型结构变化与跨域流量" style="width:100%;height:600px;border:0;display:block" loading="lazy"></iframe>
+令 $T$ 为跨域算例中的 Token 总数。若 $\rho_{\mathrm{cut}}$ 为分派里跨过指定域边界的比例，沿用逐专家传输、返回形状和精度相同的假设，则 Dispatch 与 Combine 在该边界的有效载荷各为 $\rho_{\mathrm{cut}}Tkd b_a$。两阶段合计 $2\rho_{\mathrm{cut}}Tkd b_a$。取 $T=256$、$k=16$、$d=6144$、BF16 激活，当跨域比例为 12.5% 和 50% 时，两阶段合计分别约为 12.583 MB 和 50.332 MB。跨域比例需要由路由和专家位置共同决定。这个算例按逐专家有效字节汇总，索引、对齐、去重和传输开销需按实现另计。
 
 [打开 Top-k 专家覆盖对照](labs/architecture-lab.html?experiment=coverage) · [打开跨域流量对照](labs/architecture-lab.html?experiment=traffic)
 
 ### 系统资源与性能分析 {#sec-reference-system-resources}
 
-对照同一组请求在 Prefill 和 Decode 阶段的结果，可以看出两种架构在哪些地方节省了计算或数据读取，以及增加了哪些开销。
+把两种结构放回相同的工作负载。W05 看一条 32K 输入需要多少计算、留下多少状态。W06 看 32 条等长历史同时推进一步，要读多少历史、触及多少不同权重，以及跨设备发送多少激活。
 
 | 工作负载与计数项 | Dense | MoE |
 | --- | ---: | ---: |
-| 单请求 32K Prefill，已展开算子小计 | 3.386 PFLOPs | 2.653 PFLOPs |
-| Prefill 完成后的单请求运行状态 | 2.192 GiB | 1.781 GiB |
-| Batch 32 Decode，每步历史状态逻辑读取 | 70.141 GiB | 6.375 GiB |
-| Batch 32 Decode，每步涉及的 BF16 Backbone 权重 | 97.78 GB | 876.18 GB（均匀路由期望） |
-| Batch 32 Decode，每层跨设备发送，Dispatch 与 Combine 各计 | — | 5.25 MiB（远端比例 87.5%） |
+| W05 · 单请求 32K Prefill，已展开算子小计 | 3.386 PFLOPs | 2.653 PFLOPs |
+| W05 · Prefill 完成后的单请求运行状态 | 2.192 GiB | 1.781 GiB |
+| W06 · Batch 32 Decode，每步历史状态逻辑读取 | 70.141 GiB | 6.375 GiB |
+| W06 · Batch 32 Decode，每步涉及的 BF16 Backbone 权重 | 97.78 GB | 876.18 GB（均匀路由期望） |
+| W06 · Batch 32 Decode，每层跨设备发送，Dispatch 与 Combine 各计 | — | 5.25 MiB（远端比例 87.5%） |
 
 Prefill 小计包括矩阵乘、显式 Attention 配对、索引打分、GDN 短卷积与前向输出端基本算术。Dense 的分块 GDN 核心、两者的 softmax 等算子均另计。历史读取列计入主 KV、索引键或 GDN 状态，省略当前 token 写入，并使用前述访问假设。表中 GB 为十进制，GiB 为二进制。
 
@@ -392,9 +399,7 @@ Prefill 小计包括矩阵乘、显式 Attention 配对、索引打分、GDN 短
 | FP8 | 50.417 GB | 501.385 GB | 80 GB | 130.417 / 581.385 GB | 1 / 7 |
 | INT4 理想打包 | 25.208 GB | 250.692 GB | 40 GB | 65.208 / 290.692 GB | 1 / 4 |
 
-<iframe title="Backbone 与条件记忆权重仿真" src="labs/reference-model-lab.html?view=weights" loading="lazy" style="width:100%;height:325px;border:0;display:block" onload="const f=this;if(f.contentDocument){const fit=()=>f.style.height=Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+'px';new ResizeObserver(fit).observe(f.contentDocument.body);fit();}"></iframe>
-
-[打开权重容量仿真](labs/reference-model-lab.html?view=weights)
+[扩展阅读 · 权重容量仿真](labs/reference-model-lab.html?view=weights)
 
 [第 0.1 节](../01-ScalingLaws/section.qmd)以模型规模和训练 token 数描述计算预算。把这两个量代入具体 Backbone 时，先数每个 token 实际执行的矩阵。对 $Y=XW$，前向、输入梯度和权重梯度各有一次同阶矩阵乘，所以用 $6DP_{\rm mat}$ 估计 $D$ 个训练 token 的矩阵计算。$P_{\rm mat}$ 包含执行的 FFN、Attention 投影、Router 与融合投影，并按 logits 实际覆盖位置计 LM Head。按照 W01 的 1T token，假设每个位置计算 logits，Dense 的矩阵计算约为 $2.93\times10^{23}$ FLOPs，MoE 约为 $2.31\times10^{23}$ FLOPs。Attention 的历史配对、GDN 状态更新、激活重计算和优化器更新分别计量。Ultra-Scale Playbook [[8]](#ref-8) 的训练计数方法可用于对照这些口径。
 

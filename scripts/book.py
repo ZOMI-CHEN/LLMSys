@@ -171,17 +171,17 @@ def sidebar_parts(config):
 
 def section_entries(items, group=""):
     for item in items:
-        if "href" in item:
-            yield group, item["aria-label"], item["href"]
-        else:
+        if "contents" in item:
             yield from section_entries(item["contents"], item["section"])
+        else:
+            yield group, item["aria-label"], item["href"]
 
 
 def part_chapters(part):
     contents = part["contents"]
-    if "href" in contents[0]:
-        return [("", contents)]
-    return [(chapter["section"], chapter["contents"]) for chapter in contents]
+    if "contents" not in contents[0]:
+        return [{"contents": contents}]
+    return contents
 
 
 def course_directory(catalog, site, topics):
@@ -193,20 +193,20 @@ def course_directory(catalog, site, topics):
     details = ["## 课程细节"]
     for index, part in enumerate(catalog):
         part_title = part["section"]
-        first = Path(next(section_entries(part["contents"]))[2]).with_suffix(".html")
+        first = Path(part.get("href") or part["contents"][0]["href"]).with_suffix(".html")
         part_number = f"{index:02d}"
         overview.append(f"| {part_number} | 🏁 [{part_title}](#课程细节-{index}) | "
                         f"{topics.get(part_number, '')} | "
                         f"[在线阅读]({site}{quote(first.as_posix())}) |")
         details.extend(["", f'<a id="课程细节-{index}"></a>', "", f"### {part_title}"])
-        for title, contents in part_chapters(part):
-            if title:
-                first = Path(next(section_entries(contents))[2]).with_suffix(".html")
-                details.extend(["", f"#### [{title}]({site}{quote(first.as_posix())})"])
+        for chapter in part_chapters(part):
+            if "section" in chapter:
+                landing = Path(chapter["href"]).with_suffix(".html")
+                details.extend(["", f"#### [{chapter['section']}]({site}{quote(landing.as_posix())})"])
             details.extend(["",
                             "| **大纲** | **Title** | **Details** | **Link** | **State** |",
                             "| --- | --- | --- | --- | --- |"])
-            for group, label, page in section_entries(contents):
+            for group, label, page in section_entries(chapter["contents"]):
                 section = Path(page)
                 reference = ROOT / section.with_name("reference.md")
                 main = reference.with_name("main.md")

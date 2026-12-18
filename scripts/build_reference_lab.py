@@ -26,13 +26,28 @@ def cache_series(dense, moe, w):
         return [cache_components(model, s, 1, dtype) if s <= model['context_length'] else None
                 for s in lengths]
     v4=load_config('llmsys-v4-style-cache')
+    def reads(model, dtype):
+        return [sum(cache_components(model, s, 1, dtype, selected_history=True).values())
+                if s <= model['context_length'] else None for s in lengths]
     return dict(lengths=lengths, v4_structure=v4, precisions={dtype: {
+        'dense_reads':reads(dense,dtype), 'moe_reads':reads(moe,dtype),
         'dense':rows(dense,dtype), 'moe':rows(moe,dtype), 'gqa':rows(gqa,dtype),
         'v4':[compressed_cache_components(v4,s,1,dtype) if s<=v4['context_target'] else None for s in lengths]}
         for dtype in ('bf16','fp8')})
 
 
 def routing_series(moe, w):
+    base = routing_samples(moe, w)
+    pool = base['expert_pool']
+    base['variants'] = {}
+    for size in (pool // 2, pool * 2):
+        variant = deepcopy(moe)
+        variant['ffn']['routed_experts'] = size
+        base['variants'][size] = routing_samples(variant, w)['curves']
+    return base
+
+
+def routing_samples(moe, w):
     batches = sorted(set(w['W06']['batch_sizes'] + w['W07']['batch_sizes'] + [8,16,64]))
     contexts = w['W06']['context_lengths']
     standard = moe['ffn']['top_k']
