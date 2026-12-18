@@ -20,15 +20,19 @@ function tensor(m,p,bw,op){
 function training(tp,p,precision,mb,bw,overlap,save){
   const g=50000*precision/tp, ratio=2*(p-1)/p, n=Math.ceil(g/mb)
   const base=120+240+25+save
+  const windows=[]
   let first=0,end=0
   if(p>1)for(let i=0;i<n;i++){
     const size=Math.min(mb,g-i*mb)
     const ready=360-240*overlap/100*(1-(i*mb+size)/g)
     if(!i)first=ready
-    end=Math.max(end,ready)+.02+ratio*size/bw
+    const start=Math.max(end,ready)
+    end=start+.02+ratio*size/bw
+    if(windows.length && windows.at(-1)[1]===start)windows.at(-1)[1]=end
+    else windows.push([start,end,2])
   }
   const tail=Math.max(0,end-360)
-  return {gb:g*ratio/1000,n,first,end,tail,ms:base+tail,eff:base/(base+tail)}
+  return {gb:g*ratio/1000,n,first,end,windows,tail,ms:base+tail,eff:base/(base+tail)}
 }
 function inference(batch,len,precision,hit,bw){
   const kv=batch*len*32*2*8*128*precision

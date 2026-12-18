@@ -176,11 +176,11 @@ const extraCases={
    const run=(n,v=bw,q=o)=>training(t,n,b,cap,v,q,save)
    const a=run(p),slow=run(p,bw/2),serial=run(p,bw,0),lim=Math.max(serial.ms,slow.ms)
    matrix('通信暴露时间（ms），从左到右为串行、当前分桶、带宽减半。',3,[serial,a,slow].map(x=>[x.tail/lim,x.tail.toFixed(2)]))
-   note('共用时间轴 0–'+lim.toFixed(1)+' ms。前向 120 ms，反向 240 ms，示意的 TP 通信已含在内。蓝色为第一桶启动至末桶完成的窗口，含桶间空闲。每桶启动 20 μs。')
+   note('共用时间轴 0–'+lim.toFixed(1)+' ms。前向 120 ms，反向 240 ms，示意的 TP 通信已含在内。蓝色为各桶通信，间隙为等待梯度。每桶启动 20 μs。')
    lane('前向 / 反向',lim,[[0,120,0],[120,360,4]])
    lane('NVLink',lim,range(6).map(i=>[55+i*60,60+i*60,1]))
    for(const [label,s] of [['串行 RDMA',serial],['分桶 RDMA',a],['拥塞 RDMA',slow]]){
-     lane(label,lim,[[s.first,s.end,2],[360+s.tail,385+s.tail,3],[385+s.tail,s.ms,0]])
+     lane(label,lim,[...s.windows,[360+s.tail,385+s.tail,3],[385+s.tail,s.ms,0]])
    }
    note('各行末尾依次为更新（紫，25 ms）和可选的同步保存（绿）。计算预算固定，改变 TP 仅调整梯度分片。')
    plot('DP → 弱扩展效率（%）',[1,2,4,8,16,32,64],p,{'串行':x=>100*run(x,bw,0).eff,'拥塞':x=>100*run(x,bw/2).eff,'分桶':x=>100*run(x).eff},'分桶',100)
