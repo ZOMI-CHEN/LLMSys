@@ -37,3 +37,28 @@ function bandwidth(q,latency,size){
   return {demand,peak,limit:Math.min(demand,peak),knee:Math.ceil(peak*latency/size)}
 }
 if(typeof module!=='undefined') module.exports={bandwidth,cache,expert,video,ports,dies}
+
+// Four contiguous frames per GPU. Each receiver caches each imported frame once.
+function placement(mode,width,d){
+  const w=mode==='全局'?16:width
+  const shift=mode==='错位窗口'?Math.floor(w/2):0
+  const group=i=>Math.floor(((i+shift)%16)/w)
+  const imports=Array.from({length:4},()=>new Set())
+  const cells=Array.from({length:256},(_,k)=>{
+    const i=k>>4,j=k%16
+    if(group(i)!==group(j))return 0
+    if((i>>2)===(j>>2))return 1
+    imports[i>>2].add(j)
+    return 2
+  })
+  const a=video(w,d)
+  const remote=imports.map(s=>s.size*a.size/16)
+  return {...a,cells,remote,received:remote.reduce((a,b)=>a+b)}
+}
+// One branch per GPU, one consumer as relay per remote domain.
+function dispatch(domains,tokens){
+  const bytes=12*tokens
+  return {fanout:Array.from({length:domains},(_,i)=>Math.floor(12/domains)+Number(i<12%domains)),
+    direct:12*bytes,network:domains*bytes,local:(12-domains)*bytes}
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{placement,dispatch})

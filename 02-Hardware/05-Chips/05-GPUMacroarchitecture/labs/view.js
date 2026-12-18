@@ -5,7 +5,8 @@ const cases={
  memory:['在途数据与接口带宽',['在途请求（笔）',range(257).map(i=>125*i),9375],['延迟（ns）',range(15,2).map(i=>50*i),400],['每笔返回（B）',[64,128,256],128]],
  moe:['专家边界与行填充',['转移行数',range(129),32],['行块大小',[32,64,128],128]],
  lru:['分组遍历与缺失读入量',['容量（块）',range(48,1),8],['分组行数',groups,4]],
- video:['时间窗口与 K/V 读取',['窗口（帧）',groups,4],['Head dimension',[64,128,256],128]],
+ video:['四颗 GPU 的 K/V 交换',['窗口（帧）',groups,4],['Head dimension',[64,128,256],128],['连接方式',['对齐窗口','错位窗口','全局'],'对齐窗口']],
+ ep:['一个 Token 的跨域分发',['远端域数',range(12,1),3],['同路由 Token 数',[1,8,64,512,4096],1]],
  port:['出口热点与吞吐上界',['热点比例（%）',range(101),50],['端口数',[2,4,8,16],8]],
  die:['本地带宽与跨域流量',['跨域返回（%）',range(101),50],['忙侧读取（%）',range(51,50),50],['跨域能力（%）',range(20,1).map(i=>5*i),40]]
 }
@@ -15,6 +16,12 @@ $('h3').textContent=title
 fields.forEach(([name,xs,v])=>{
   const label=document.createElement('label')
   label.innerHTML=name+'<span class="reading"></span><input type="range" min="0" max="'+(xs.length-1)+'" value="'+xs.indexOf(v)+'">'
+  if(typeof v==='string'){
+    const select=document.createElement('select')
+    xs.forEach((t,i)=>select.add(new Option(t,i,false,t===v)))
+    label.lastChild.replaceWith(select)
+    label.querySelector('span').hidden=true
+  }
   $('#controls').append(label)
   label.lastChild.oninput=render
 })
@@ -94,10 +101,28 @@ function render(){
       return scans.get(k)
     }),'G = '+y,16,true)
   }else if(id==='video'){
-    const a=video(x,y)
-    msg=a.links+' 个连接块 · 单头 K/V '+a.size+' MiB · 每块可见 '+a.visible+' MiB · 合计 '+a.total+' MiB'
-    matrix('行是 Q 帧，列是 K/V 帧，深色为可见',16,range(256).map(i=>[+(Math.floor(i/16/x)===Math.floor(i%16/x))]))
-    plot('窗口（帧） → 逻辑读取（MiB）',groups,x,family([64,128,256],'d = ',(d,w)=>video(w,d).total),'d = '+y,128)
+    const a=placement(z,x,y)
+    const win=$('#controls').firstChild
+    win.lastChild.disabled=z==='全局'
+    if(win.lastChild.disabled){
+      win.lastChild.setAttribute('aria-valuetext','16')
+      win.querySelector('span').textContent='16'
+    }
+    win.lastChild.hidden=win.lastChild.disabled
+    msg=a.links+' 帧对 · 完整 K/V '+a.size+' MiB · 每个 Q 块可见 '+a.visible+' MiB · 逻辑读取 '+a.total+' MiB · 每卡接收 '+a.remote[0]+' MiB · 四卡合计 '+a.received+' MiB'
+    matrix('行 Q、列 K/V，每四帧一张 GPU（0 至 3）。绿色本地，橙色跨卡，灰色不可见。',16,a.cells.map((v,i)=>[0,'','GPU '+(i>>6)+' ← GPU '+((i%16)>>2)]))
+    Array.from($('#matrix').children).forEach((s,i)=>{
+      s.style.background=['#edf1f2','#198379','#db792e'][a.cells[i]]
+      if(i%4===3)s.style.borderRight='2px solid #253746'
+      if((i>>4)%4===3)s.style.borderBottom='2px solid #253746'
+    })
+    const modes=['对齐窗口','错位窗口','全局']
+    plot('窗口（帧） → 四卡接收量（MiB），全局为固定基线',groups,z==='全局'?16:x,Object.fromEntries(modes.map(m=>[m,w=>placement(m,w,y).received])),z,3*a.size)
+  }else if(id==='ep'){
+    const a=dispatch(x,y)
+    msg='逐分支 '+a.direct+' KiB · 去重后跨域 '+a.network+' KiB · 域内转发 '+a.local+' KiB · 跨域节省 '+percent(1-x/12)
+    matrix('每行一个远端域。深色 GPU 接收跨域副本，浅色 GPU 通过 NVLink 取数。数字为消费者序号。',12,a.fanout.flatMap((n,i)=>range(12).map(j=>[j===0?1:j<n ? .36 : 0,j<n?String(j+1):'','域 '+(i+1)])))
+    plot('远端域数 → Dispatch 有效负载（KiB）',range(12,1),x,{'逐分支':()=>a.direct,'域内转发':n=>dispatch(n,y).local,'跨域去重':n=>dispatch(n,y).network},'跨域去重',a.direct)
   }else if(id==='port'){
     const a=ports(y,x/100)
     msg='最热端口 '+percent(a.peak)+' · 吞吐上界 '+percent(a.eta)+' · 保持半速要求热点比例 ≤ '+percent(1/(y-1))

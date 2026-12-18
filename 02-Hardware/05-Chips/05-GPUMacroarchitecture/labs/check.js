@@ -46,4 +46,17 @@ const {bandwidth}=require('./model')
 assert.equal(bandwidth(9375,400,128).limit,3000)
 assert.equal(bandwidth(9375,400,128).knee,10400)
 assert.equal(bandwidth(32000,400,64).limit,3328)
+const {dispatch,placement}=require('./model')
+for(let n=1;n<=12;n++){
+  const a=dispatch(n,1)
+  assert.equal(a.network+a.local,144)
+  assert.equal(a.fanout.reduce((x,y)=>x+y),12)
+  assert.equal(a.local,a.fanout.reduce((total,g)=>total+12*(g-1),0))
+}
+assert.equal(dispatch(3,1).network,36)
+for(const [m,total] of [['全局',6],['对齐窗口',0],['错位窗口',2]]){
+  const a=placement(m,4,128)
+  assert.equal(a.received,total)
+  assert.equal(a.cells.filter(Boolean).length,a.links)
+}
 console.log('All checks passed')
