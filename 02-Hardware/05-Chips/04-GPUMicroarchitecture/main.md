@@ -18,19 +18,17 @@ __global__ void vector_fma(const float* A, const float* B,
 
 ## SM 与指令执行微架构
 
-先把线程编号、指令和执行硬件分开。编号决定谁负责哪一个元素，程序计数器决定下一步做什么，流式多处理器（Streaming Multiprocessor，SM）里的调度器则决定哪组线程能在这一拍开始下一步。
+[5.3 节](../03-ParallelDataflow/section.qmd)讨论了 SIMT 中哪些线程能共同执行一条指令。现在把开篇的乘加放到流式多处理器（SM）上，跟踪一个 Warp 从等待操作数到发射指令的过程。
 
 ### SM Partition 与执行单元
 
-@fig-gpu-index 将向量乘加分给三个 Thread Block，也称协作线程数组（CTA）。每块 256 个线程，块内编号从零开始。中间一块的线程 0 和最左一块的线程 0 执行相同的程序，前者处理 `D[256]`，后者处理 `D[0]`。把编号连续的 32 个线程编成一个 Warp，每块恰有八个 Warp。一个线程在 Warp 内的位置称为 lane。
+@fig-gpu-index 把工作分给三个线程块（CTA），每块 256 个线程，组成八个 Warp。中间块的线程 0 写入 `D[256]`，左侧块的线程 0 写入 `D[0]`。线程在 Warp 内的位置称为 lane。
 
 ![线程块内的局部编号和跨块的输出地址，改绘自 AISystem [[1]](#ref-1)](images/threads.png){#fig-gpu-index}
 
-CTA 获得足够的寄存器、共享内存和 Warp 槽位后，可以在一个 SM 上驻留。@fig-gpu-chip 中央蓝色 L2 上下密排着计算簇，完整 GH100 设计有 144 个 SM，H100 SXM5 [[2]](#ref-2) 启用 132 个。如果只启动向量例子中的三个 CTA，即便每个块都满负荷工作，能同时分到工作的 SM 也至多三个。下面把视野缩到其中一个。
+寄存器、共享内存和 Warp 槽位足够时，CTA 才能在 SM 上驻留。即使 [GH100 全芯片](../05-GPUMacroarchitecture/section.qmd#fig-gh100)有上百个 SM，三个 CTA 也至多用到三个。下面用 NVIDIA 的公开框图 [[2]](#ref-2) 定位 SM 内部资源，具体端口与周期行为另用微基准和教学模型分析。
 
-![完整 GH100 的计算簇、L2 和显存接口，NVIDIA Figure 3 [[2]](#ref-2)](images/gh100.png){#fig-gpu-chip}
-
-放大 @fig-gpu-sm，顶部是共享的 L1 指令缓存，中间四个相似区域各有 L0 指令缓存、Warp Scheduler、Dispatch Unit 和 Register File。AISystem [[3]](#ref-3) 将这样的 SM Partition 称为 Sub-Core。沿着橙色调度器向下读，FP32 和 INT32 通路处理普通算术，Tensor Core 承接矩阵乘加，LD/ST 处理加载与存储，特殊函数单元（SFU）支持部分倒数、指数等近似运算。一个高级数学函数还可能需要多条普通算术指令。
+@fig-gpu-sm 顶部是共享的 L1 指令缓存，四个分区各有 L0 指令缓存、Warp Scheduler、Dispatch Unit 和 Register File。AISystem [[3]](#ref-3) 把分区称为 Sub-Core。FP32 和 INT32 通路处理普通算术，Tensor Core 执行矩阵乘加，LD/ST 访存，SFU 支持部分近似函数。
 
 ![Hopper SM 的四个执行分区与共享资源，NVIDIA Figure 4 [[2]](#ref-2)](images/sm.png){#fig-gpu-sm width=80%}
 
@@ -50,9 +48,9 @@ FFMA   R5, R2, R3, R4
 STG.E  [R14], R5
 ```
 
-前三条都有独立的源地址，LD/ST 单元可以在第一笔数据返回之前继续接收后面的请求。`R2` 对应 32 个线程各自的值，一次访问可能分解成多个内存请求。第四条必须等三个源都能用。第五条虽然已经知道写到哪里，却还缺 `R5`。这里的依赖有两种典型情形，加载可能命中不同层级的缓存，返回时间不定；普通算术的结果可用时间通常更容易由编译器调度。
+前三条加载地址独立，可先后发出而不必等数据返回。为 32 个线程装入 `R2` 的一条指令可能拆成多笔请求。FFMA 必须等三个源都就绪，最后一条写回则在等 `R5`。缓存命中位置会改变加载延迟。
 
-@fig-gpu-front 上半部画出一个 SM 的四个分区，下半部沿虚线放大 Sub-Core 1。先看浅黄色的 Warp Scheduler。指令缓冲区（I-buffer）保存候选指令，记分牌（Scoreboard）跟踪尚未解除的依赖。例如，等待 `R2` 的 FFMA 即使已经取到也不能发射。寄存器和同步条件满足后，还要有可接收指令的目标通路。下方的蓝色条带是寄存器文件，珊瑚色的 Operand Collector 负责收齐源操作数，再交给绿色的计算单元。右侧的访存指令经 MIO Queue 送往 LD/ST。图中把依赖检查、寄存器仲裁和结果转发画成逻辑模块，具体实现还可利用指令编码中的等待与停顿信息。
+沿 @fig-gpu-front 下半部看 Sub-Core 1。指令缓冲区保存候选指令，记分牌跟踪依赖。FFMA 等到源寄存器就绪、同步条件满足且执行通路可用，才能发射。橙色 Operand Collector 从蓝色寄存器文件收齐操作数，交给绿色计算单元。右侧访存指令经过 MIO Queue 进入 LD/ST。这里画的是逻辑分工，等待信息也可能来自指令编码。
 
 ![从经典 SIMT 前端放大到单个分区的发射与供数，依据 AISystem [[1]](#ref-1) [[3]](#ref-3) 和 Hopper 框图 [[2]](#ref-2) 改绘。Bank 数和端口为示意](images/partition.png){#fig-gpu-front}
 
@@ -117,11 +115,7 @@ $$
 \mathrm{IPC}\le\min(1/J,\ p/L).
 $$
 
-下面先把独立链数从 4 改到 1。设 $L=4,J=1$，单链在第 0、4、8 拍发射。四链可以占满第 0 至 3 拍，轮回到第一条链时结果刚好可用。再把发射间隔调至 2，达到该通路的上限只需两条链。
-
-<iframe src="labs/lab.html?ilp" title="FFMA 依赖链与寄存器预算" width="100%" height="860" style="border:0"></iframe>
-
-默认四链的第 64 条指令在第 63 拍发出，第 67 拍完成，因此含排空的平均值是 $64/67$ 条每拍。再增加链数并不会突破每拍一条的限制。底图却会出现一次跳变，基础开销 60 个寄存器加上四个累加器正好是 64，再多一条链就可能少放一块。这个跳变来自整数分配，实际还要核对编译器分配和硬件粒度。
+[FFMA 依赖链实验](labs/lab.html?ilp)取 $L=4,J=1$，单链在第 0、4、8 拍发射，四条链轮流发射则每拍都有就绪指令。第 64 条在第 63 拍发出，第 67 拍完成，含排空的吞吐为 $64/67$ 条每拍。基础开销为 60 个寄存器时，四个累加器正好用满每线程 64 个寄存器，再多一条链就可能少驻留一个块。
 
 ### Register File 与 Operand Collector
 
@@ -223,7 +217,6 @@ $$
 ![独立点积的重叠执行，参考 AISystem [[11]](#ref-11) 的并行流水示例。六个逻辑阶段各取一拍，仅用于对照](images/reduce.png){#fig-gpu-reduce}
 
 由此可以区分三个问题。MMA 规定更新哪些元素；输入可以广播、经寄存器交换网络分发，也可以在相邻计算单元间逐拍传递；乘法器还可以在多个周期中重复使用。只有知道数据在何处寄存、如何按拍传递，才能判断某个实现是否采用脉动阵列。仅凭 $16\times8\times16=2048$ 次乘法，既推不出芯片中有 2048 个物理乘法器，也推不出它们怎样连接。
-
 
 ## Tensor Core 指令与线程映射
 
@@ -344,9 +337,9 @@ B 可以把两块逻辑 $8\times8$ 子矩阵按列连续存储，按上述分配
 
 ![标量共享布局中的 Bank 编号。左为普通布局，中为 Padding，右为 XOR Swizzle，截取左上角](images/layout.png){#fig-gpu-layout}
 
-全局内存的合并规则不同。以 32 B 对齐的基址为起点，一个扇区容纳八个 FP32 字，扇区编号为 $\lfloor(o+is)/8\rfloor$。将下方的步长从 32 改到 33，冲突度从 32 落到 1，全局访问却仍覆盖 32 个扇区。将步长改为 1，再把起点右移一个字，覆盖扇区就由 4 增至 5。
+全局内存的合并规则不同。以 32 B 对齐的基址为起点，一个扇区容纳八个 FP32 字，扇区编号为 $\lfloor(o+is)/8\rfloor$。在 @fig-gpu-stride 中将步长从 32 改到 33，冲突度从 32 落到 1，全局访问却仍覆盖 32 个扇区。将步长改为 1，再把起点右移一个字，覆盖扇区就由 4 增至 5。
 
-<iframe src="labs/lab.html?stride" title="全局扇区与共享内存 Bank 映射" width="100%" height="650" style="border:0"></iframe>
+![步长以 FP32 字为单位。蓝线为全局访问覆盖的扇区数，橙线为共享内存 Bank 冲突度，基址对齐到 32 B。可在[地址映射实验](labs/lab.html?stride)中改变偏移](images/stride-result.png){#fig-gpu-stride .lightbox}
 
 NVIDIA 的转置示例 [[15]](#ref-15) 用 `float tile[32][33]` 多付出 128 B 的容量消除列访问冲突。直接照搬到 BF16 面板却可能破坏 16 B 行首对齐。对 `ldmatrix`，可将 16 B 连续段作为置换单位，保持段内半字顺序，再按具体装载分组检查 Bank。标量公式不适用于把一次 `x4` 的全部字当成一笔请求，也不描述同地址广播。
 
@@ -425,7 +418,6 @@ tcgen05.dealloc   → release columns after all users finish
 `tcgen05.mma` 采用单线程发起语义 [[18]](#ref-18)，一个选定线程就能启动整次矩阵操作。`cta_group::1` 使用当前 CTA 的相应资源，`cta_group::2` 允许集群内按规则配对的两个 CTA 协作。发起时对端必须仍活跃，双方要协调输入、TMEM 分配与退出。把 Warp 集体执行的习惯照搬到这里，让每个线程各自发起一次，会重复执行。分配和释放则仍需按各自规定由相应 Warp 协作。
 
 还要区分两次完成。`tcgen05.commit` 关联的屏障可以通知矩阵操作完成，后处理从 TMEM 读到寄存器还要等待读操作完成。实现时必须按 PTX 插入相应的跨线程同步和 `tcgen05.fence` 顺序约束，管理分配许可。若要让下一块 MMA 和上一块的后处理重叠，还要给两份在途输出留下空间。**TMA 改变输入由谁搬，TMEM 改变跨轮结果存在哪里。** Hopper 已经有前者，Blackwell 可以让二者共同工作。
-
 
 ## 异步执行与微架构性能
 
@@ -537,9 +529,7 @@ R_{\rm SM}^{\rm MMA}\le
 \sum_{s=0}^{3}\min\left(\frac{1}{J},\frac{w_s p}{L}\right).
 $$
 
-下面假定 $L=24,J=8$，每个分区有三条独立链就能填满理想通路。默认四个 Warp 均分到四区，每 Warp 两条链，上限利用率约 66.7%。调到四个 Warp、三条链或八个 Warp、两条链，模型都会给出 100%。对照论文，上图这两点实际上还有差距。模型没有包含指令发射空档、同步和寄存器供给冲突。
-
-<iframe src="labs/lab.html?mma" title="矩阵指令的独立累加组、Warp 饱和与寄存器预算" width="100%" height="1330" style="border:0"></iframe>
+[矩阵指令实验](labs/lab.html?mma)假定 $L=24,J=8$。四个 Warp 均分到四区，每个 Warp 两条独立链，理论利用率为 66.7%。改为四个 Warp 各三条链，或八个 Warp 各两条链，模型都给出 100%。论文实测仍有差距，模型省略了发射空档、同步和寄存器供给冲突。
 
 曲线按一个 SM 上只有一个参与测试的 CTA 计算，Warp 尽量平均分派到四区。设时钟频率为 $f$ Hz，将上式乘 $f$ 得到每秒的 Warp 级 MMA 数，再乘 4096 得到 FLOP/s。热力图把每个分区的最高接收率作为分母。提高频率会改变每秒吞吐，不会改变按拍计算的利用率。寄存器曲线把每组新增四个 FP32 累加器计入预算，若连一个 CTA 都放不下，该点就没有可执行的吞吐值。
 
@@ -575,11 +565,10 @@ $$
 
 线程与 SIMT 前端改绘自 ZOMI 团队 AISystem [[1]](#ref-1) 的 02SIMT_SIMD09、06，分别改用向量乘加和分区内部的控制、供数路径。分区资源和异步搬运参考《Tensor Core 架构演进》[[3]](#ref-3) 的 02HistoryTC03–09。四阶矩阵、乘加和并行时序参考《Tensor Core 基本原理》[[10]](#ref-10) 的 01BasicTC06、08 与《Tensor Core 深度剖析》[[11]](#ref-11) 的 03DeepTC01、02、05–08，重新标注精度、时序假设和操作数归属。AISystem 版权归 ZOMI 团队，见 [Apache License 2.0](images/AISystem-LICENSE.txt)。
 
-GH100 和 SM 原图来自 NVIDIA [[2]](#ref-2) Figure 3、4。A、B 和 C/D 布局为 NVIDIA [[14]](#ref-14) Figure 78、80、82。TMA Load 格式来自 Colfax Research [[20]](#ref-20)，Pingpong 时序来自 Tri Dao [[23]](#ref-23) 的调度示例。A100 曲线截自 Sun 等 [[12]](#ref-12) 第 6 页 Figure 6，保留坐标、图例与数据表。原图权利归相应作者和机构。
+Hopper SM 原图取自 NVIDIA [[2]](#ref-2) Figure 4，Figure 3 的完整 GH100 见 [5.5 节](../05-GPUMacroarchitecture/section.qmd#fig-gh100)。A、B 和 C/D 布局为 NVIDIA [[14]](#ref-14) Figure 78、80、82。TMA Load 格式来自 Colfax Research [[20]](#ref-20)，Pingpong 时序来自 Tri Dao [[23]](#ref-23) 的调度示例。A100 曲线截自 Sun 等 [[12]](#ref-12) 第 6 页 Figure 6，保留坐标、图例与数据表。原图权利归相应作者和机构。
 :::
 
 ## 参考与引用
-
 
 1. []{#ref-1}**课程** ZOMI 团队，[SIMD & SIMT 与芯片架构](https://github.com/Infrasys-AI/AISystem/blob/0eb42d19cf69f6870588d561e33b1588a632517d/02Hardware/07Thought/02SIMTSIMD.md)，AISystem，版本 0eb42d1
 2. []{#ref-2}**技术文章** Andersch 等，[NVIDIA Hopper Architecture In-Depth](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)，2022

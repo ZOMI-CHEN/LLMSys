@@ -148,7 +148,9 @@ $$
 
 第一拍，低位 $[1,0]$ 与两组权重相与，计数为 1 和 0，累加器从 0 更新到 1。第二拍换成 $[1,1]$，计数为 2 和 1，局部和为 $2+2\times1=4$。恢复输入高位的位权后，寄存器更新为 $1+(4\ll1)=9$。
 
-补码的最高位权为负。以下代码把这个差别放在移位累加时处理，按低位开始取位。同一组比特按两位补码解释，输入变为 $[-1,-2]$，权重变为 $[1,-1]$，结果随之变成 1。
+同一组比特按两位补码解释，最高位的位权改为负，点积就从 9 变为 $(-1)\times1+(-2)\times(-1)=1$。符号扩展和位切片的硬件处理见 [5.8 节](../08-DigitalCIM/section.qmd)。
+
+::: {.callout-note collapse="true" title="用同一组比特复算两种点积"}
 
 ~~~python
 def bit_dot(x, w, bits, signed=False):
@@ -166,6 +168,7 @@ def bit_dot(x, w, bits, signed=False):
 assert bit_dot([3, 2], [1, 3], 2) == 9
 assert bit_dot([3, 2], [1, 3], 2, signed=True) == 1
 ~~~
+:::
 
 寄存器要有多宽，可以从最坏输入直接推出来。$K$ 项全取最大值时，无符号点积最大为 $K(2^{b_x}-1)(2^{b_w}-1)$；连同零一起编码，所需位数和输入处理拍数分别为
 
@@ -180,21 +183,7 @@ $$
 
 实验一用固定生成的整数向量重复同一个点积。先只改变每拍输入位数，对照网格里同色的行与寄存器记录，检查最后一拍是否得到同一个整数。再把权重从八位降为四位，这次网格少了一半列，最大积以及所需寄存器位宽都下降。两种操作都减少了一部分电路工作，前者改变的是同时处理多少个位平面，后者改变的是允许表示哪些数。真实电路从启动到交付首个结果还包括字线访问、加法树填充和锁存延迟。
 
-![AccelCIM 的数字存算宏模板，Xue 等，Fig. 4 [[5]](#ref-5)](images/acc-macro.png){.lightbox #fig-nm-acc-macro width=76%}
-
-在北京大学等单位合作的 AccelCIM 模板中，沿 @fig-nm-acc-macro 右边的输入缓冲向左读。先把一个 8 bit 权重切成四片，每片 2 bit，分放在不同 SRAM 子阵列。① 输入缓冲每拍广播两个输入位平面。② 字线驱动器在各子阵列各选一行，取出对应分片。③ 子阵列边缘的小乘法器同时得到局部乘积。这里一条物理字线能选出一整排数据，图中的逻辑点积长度不等于同时拉高的字线数。
-
-④ 每片先由通道加法树（Channel-wise Adder Tree）将同一位权、不同输入通道的乘积相加。⑤ Bank 内的权重加法树（Weight-wise Adder Tree）按分片的位置对齐、合并这些和。若把无符号的第 $t$ 对输入位记为 $u_{it}$，第 $s$ 片权重记为 $v_{is}$，固定一个输出列，等价的寄存器更新是
-
-$$
-\begin{aligned}
-P_{ts}&=\sum_i u_{it}v_{is},\\
-H_t&=\sum_{s=0}^3 4^sP_{ts},\\
-R_{t+1}&=R_t+4^t H_t,\quad R_0=0 .
-\end{aligned}
-$$
-
-例如第二片权重乘出的 3 按 12 加入 $H_t$。若来自第二对输入位，它最终贡献 48。8 位输入分四拍送完，首个结果还要等加法树的流水级。
+从单元扩展到整个宏时，同一位权的乘积先沿通道相加，不同位权的结果再移位合并。下一节用 [AccelCIM 的数字宏](../08-DigitalCIM/section.qmd#fig-nm-acc-macro) [[5]](#ref-5) 追踪这两级归约。
 
 ## 模拟存算计算原理
 
@@ -338,6 +327,8 @@ Guo 等的原型来自东南大学、香港城市大学、北京大学与后摩�
 
 ### ASQC 模拟存储量化器
 
+Guo 等 [[4]](#ref-4) 的 ASQC 把跨周期的模拟部分和暂存在电容上，再分粗、细两步读出。双电容交替积分和下面的位宽分配是这款量化器的具体选择，其他数模混合阵列也可以每拍读出部分积，在数字域累加。
+
 ![交替积分的电容、比较器与粗计数通路，Guo 等，Fig. 10 [[4]](#ref-4)](images/hy-adc.png){.lightbox #fig-nm-asqc}
 
 沿 @fig-nm-asqc 找到偶、奇两只积分电容。当正在接收电荷的一只达到比较阈值，控制电路记录一次粗事件，另一只接着积分。切换开关需要有限时间，在间隙中到达的电荷也属于本次点积，辅助电容为它提供暂存位置。粗计数说明已经通过多少整份，电容电压说明尾端还剩多少，两者必须在同一组输入结束时配对读取。只看计数器会丢掉尾数，只读最后的电压则不知道已经换过几次电容。
@@ -380,7 +371,7 @@ $$
 
 ::: {.callout-note collapse="true" title="配图来源与许可"}
 
-AccelCIM 和 HERMES 的所引原图取自 CC BY 4.0 版本。其余原图的作者与出处见各图注，Guo 等的图号依香港城市大学保存的作者接收稿。首图左侧采用 [AMD EPYC 9006](https://newsroom.amd.com/press-kits/6th-gen-epyc-venice/)、[NVIDIA Rubin](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/) 和 [Apple M6](https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/) 的官方产品图，右侧采用 [后摩漫界 M50](https://www.houmoai.com/60/ProductType.html)、[d-Matrix Pavehawk](https://www.d-matrix.ai/wp-content/uploads/2026/09/chips.webp) 与 [SK hynix GDDR6-AiM](https://news.skhynix.com/en/sk-hynix-develops-pim-next-generation-ai-accelerator/) 的厂商素材。图中芯片经裁边和等比缩放，展示尺寸仅供辨识。厂商与论文素材的再利用依各来源许可。
+HERMES 的所引原图取自 CC BY 4.0 版本。其余原图的作者与出处见各图注，Guo 等的图号依香港城市大学保存的作者接收稿。首图左侧采用 [AMD EPYC 9006](https://newsroom.amd.com/press-kits/6th-gen-epyc-venice/)、[NVIDIA Rubin](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/) 和 [Apple M6](https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/) 的官方产品图，右侧采用 [后摩漫界 M50](https://www.houmoai.com/60/ProductType.html)、[d-Matrix Pavehawk](https://www.d-matrix.ai/wp-content/uploads/2026/09/chips.webp) 与 [SK hynix GDDR6-AiM](https://news.skhynix.com/en/sk-hynix-develops-pim-next-generation-ai-accelerator/) 的厂商素材。图中芯片经裁边和等比缩放，展示尺寸仅供辨识。厂商与论文素材的再利用依各来源许可。
 :::
 
 ## 参考与引用

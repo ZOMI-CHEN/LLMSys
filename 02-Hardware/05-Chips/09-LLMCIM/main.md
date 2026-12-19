@@ -22,27 +22,19 @@ By ZOMI
 
 ![同一设备边界内的两条矩阵计算路径。橙色虚线表示换块时写入，紫色为结果。左侧依据 Hopper 架构 [[1]](#ref-1)，右侧为教学结构](images/compare.png){.lightbox #fig-nm-projection}
 
-GPU 也能在多个层级复用权重。@fig-gh-full 展示了 NVIDIA 的完整 GH100 设计 [[1]](#ref-1)，全芯片共有 144 个流式多处理器（Streaming Multiprocessor，SM），其中 H100 SXM5 启用 132 个。多个计算簇共享 L2 Cache，两个 SM 先后访问同一片权重时，后一个请求可能在 L2 命中，无需再次读取 HBM。
-
-![从完整 GH100 到单个 Hopper SM。左图橙框标出一个 SM，虚线连接右侧放大图。原图来自 NVIDIA，Fig. 3、4 [[1]](#ref-1)](images/hopper-zoom.png){.lightbox #fig-gh-full}
-
-单个 SM 的四个执行分区各有寄存器文件和 Tensor Core，共用 L1 与共享内存。执行分块 GEMM 时，Tensor Memory Accelerator（TMA）可以在当前分块计算期间将下一块数据异步搬入共享内存。多条矩阵指令可以复用共享内存中的操作数，部分和则可跨指令保留在寄存器中。
+[GH100 的多个 SM](../05-GPUMacroarchitecture/section.qmd#fig-gh100) 能共享 L2 中的权重。[SM 内部](../04-GPUMicroarchitecture/section.qmd#fig-gpu-sm)还能复用共享内存里的操作数，但每次执行矩阵指令，仍要把操作数送到 Tensor Core。SRAM-CIM 则可把下一行激活直接送到已保存权重的阵列。
 
 以[本章参考负载](../01-ChipWorkloads/section.qmd)的上投影为例，若两种芯片启动时都没有片上权重副本，INT8 权重未经压缩且每块只读取一次，两者都要从设备内存读取 180 MiB。比较第二行的外存流量时，应分别统计各自片上还能命中多少权重。CIM 还需区分普通 SRAM 命中与阵列命中。
 
 ### CIM Macro、Core 与计算引擎
 
-一个宏可以保存多行权重，每拍只选通其中一部分。增加存储深度，可以减少权重被覆盖的频率。增加同拍参与运算的行数，才会扩大当拍的点积规模，也会增加归约树和局部布线的负担。存储容量与计算并行度可以分别设计。
-
-在 @fig-soc-path 的教学结构中，直接内存访问引擎（DMA）按地址和长度发起搬运，片上网络（Network-on-Chip，NoC）将权重分发到目标 Core。每个 Core 的输入缓冲通过广播网络向多个宏提供相同的激活。归约器按输出通道合并部分和，独立通道的结果则分别写入输出缓冲。
+沿 @fig-soc-path 追踪一次投影。直接内存访问引擎（DMA）把权重从 DDR 搬到片上 SRAM，经片上网络（NoC）装入各个 Core 的 CIM 阵列。输入缓冲向多个宏广播激活，归约器（Reduction）合并同一输出通道的部分和，向量单元（Vector）再处理完整结果。这里画的是功能分工，具体芯片可以让多个阶段共用缓冲和端口。
 
 ![从权重入口到两个 CIM Core。绿色为阵列，蓝色为缓冲与分发，紫色为部分和路径。框数仅表示连接关系](images/hierarchy.png){.lightbox #fig-soc-path}
 
 跨核归约还需要明确结果的归属。一种做法是为每个输出块指定接收核，用块号和轮次匹配来自不同 Core 的部分和。接收核维护累加器与到达计数，只有全部贡献到达后才通知向量单元。如果累加器尚未释放，接收核就必须暂停接收，压力会经 NoC 传回发送端。
 
-Xue 等人的 AccelCIM [[2]](#ref-2) 给出了这种分层控制的实例。@fig-acc-hier 中，每个 Core 包含宏阵列、Core Buffer、SIMD 和控制器，路由器 R 将多个 Core 连接成 CIM Engine。顶层控制器向各核分派任务，局部控制器根据地址、循环计数和完成事件驱动宏阵列。
-
-![CIM Core 内部的宏阵列与多核 CIM Engine 的片上网络，Xue 等，AccelCIM Fig. 1 [[2]](#ref-2)](images/acc-hierarchy.png){.lightbox #fig-acc-hier}
+在 [AccelCIM 的层级图](../08-DigitalCIM/section.qmd#fig-dc-hierarchy) [[2]](#ref-2) 中，路由器 R 连接各个 Core。只有同一输出的贡献分散在多个 Core 上时，归约才需要跨过这一级网络。
 
 **模块名称只在具体架构内有明确的层级含义。** 按从小到大的顺序，AccelCIM 的层级是 Macro → Core → CIM Engine，后摩 M50 是 Tensor Engine → Tile → IPU Core → SoC，d-Matrix Corsair 则是 Core → Slice → Quad → Chiplet。比较两种架构时，应先确认指令由谁分派、哪些缓冲区能够共享，以及结果跨过哪一级互联。
 
@@ -116,11 +108,7 @@ Corsair [[9]](#ref-9) 采用分层指令分派。@fig-cor12 中，一颗 Chiplet
 
 ![Corsair 从 Chiplet 到 Quad、Slice 和 Core 的控制层级，Bhoja，Hot Chips 2025，第 12 页 [[9]](#ref-9)](images/corsair-12.png){.lightbox #fig-cor12}
 
-同一 Slice 的两个 Core 可以共享输入激活，并分别读取自己的权重。例如两个 Core 分别计算 Gate 和 Up 时，Global Memory（GM）可以把同一行激活多播到两个 64 KB Input Buffer。@fig-cor15 中，权重从各核的 Stash 经解压器进入数字存算（DIMC）单元，在此与激活汇合。
-
-![Corsair Core 的输入缓冲、八组 DIMC、部分积归约与反馈，Bhoja，Hot Chips 2025，第 15 页 [[9]](#ref-9)](images/corsair-15.png){.lightbox #fig-cor15}
-
-八组 DIMC 的部分积经过浮点对齐和局部归约，累加结果写入 128 KB Output Buffer。反馈通路允许后续乘加继续使用已有的部分和，减少未完成结果在 NoC 上的传输。四槽超长指令字（VLIW）向量 SIMD 单元承担阵列外运算，在线量化和格式转换可以推迟到高精度累加结束之后。
+同一 Slice 的两个 Core 分别计算 Gate 和 Up 时，Global Memory（GM）可把同一行激活多播到两侧，各自从本地 Stash 取权重。[Core 内的归约与反馈](../08-DigitalCIM/section.qmd#fig-dc-core)让未完成的部分和留在本地。两路结果都就绪后，才具备执行门控乘法的条件。
 
 报告第 14 页 [[9]](#ref-9) 区分了存储格式和计算格式。若每字节压缩数据可还原 $c$ 字节权重，Stash 实际读速率为 $B_r$，解压器输出上限为 $B_d$，则阵列入口最多得到 $\min(cB_r,B_d)$ 字节每秒。压缩率要把位置、尺度和填充一起算进去。如果解压器已满负荷，稀疏编码即使省下更多容量，也不会让阵列更快得到下一块。
 
@@ -377,7 +365,7 @@ DRAM 的存储密度高于 SRAM。在 DRAM 芯片内集成处理单元，能让�
 
 ![后摩智能公开的 SRAM CIM 与 3D CIM 技术路线 [[16]](#ref-16)](images/houmo.png){.lightbox #fig-nm-houmo width=72%}
 
-混合键合（Hybrid Bonding）通过介质键合与铜对铜连接，把分别制造的存储裸片和逻辑裸片连在一起。@fig-vertical 中，实线示意本次选通的垂直路径，虚线表示未选通的路径。若逻辑层含 SRAM-CIM，权重跨过键合面写入阵列后，下一行输入可直接复用这块权重。若逻辑层是相对独立的处理单元（PE），权重从上层 Bank 经控制器进入 PE，能否省去下一次垂直传输取决于 PE 的本地缓冲。
+沿 @fig-vertical 的实线看，若逻辑层含 SRAM-CIM，权重穿过键合面装入阵列后可供多行输入复用。若乘加发生在独立的处理单元（PE）中，下一行能否免去垂直传输取决于 PE 的本地缓冲。[5.10 节](../10-Chiplets/section.qmd)讨论混合键合怎样实现这些连接。
 
 ![两种垂直互联剖面。Memory Die 与 SRAM-CIM Logic Die 组合是 3D-CIM 的一种可选结构。另一种结构参照 H²-LLM 的混合键合近存计算 [[17]](#ref-17)](images/vertical.png){.lightbox #fig-vertical}
 
@@ -456,21 +444,11 @@ Bank 分布不均时，最慢的 Bank 决定读取时间。将总字节数除以
 
 芯片面积需要在宏阵列、普通 SRAM、归约器和 NoC 之间分配。若每个 Core 每隔 $\tau$ 秒要换入 $d$ 字节权重，$c$ 个 Core 就需要 $cd/\tau$ 字节每秒的持续带宽。超过外存上限后，增加 Core 只能分摊现有带宽。若为此缩小激活缓冲，反复读取输入还可能降低吞吐。
 
-**固定计算规模下的宏尺寸。** [5.8 节的单宏频率分布](../08-DigitalCIM/section.qmd#fig-dc-frequency)说明，增加单宏位乘法器数量可能延长关键路径。AccelCIM [[2]](#ref-2) 进一步固定整组阵列共有 512K 个位乘法器，改变每个宏承担的份额，比较权重驻留和输出驻留分别搭配广播或脉动传输的四种设计。
+[5.8 节的宏尺寸分析](../08-DigitalCIM/section.qmd#fig-dc-size)表明，能效和单位面积吞吐可能在不同规模达到峰值。@fig-acc-penalty 中，支持计算与写入重叠也会增加选通和驱动电路的开销。只有装填确实挡住了下一轮计算，额外写口才有机会缩短整层用时。
 
-![固定阵列总计算规模，改变每个宏的位乘法器数量。能效按 TOPS/W 计，面积效率按单位面积吞吐计，AccelCIM Fig. 11 [[2]](#ref-2)](images/acc-size.png){.lightbox #fig-acc-size}
+![计算与 I/O 重叠对单个宏能效和面积效率的影响，负值表示下降。AccelCIM Fig. 3 [[2]](#ref-2)](images/acc-penalty.png){.lightbox #fig-acc-penalty width=88%}
 
-@fig-acc-size 中，大宏的能效较高，单位面积吞吐却在中等规模附近达到峰值。小宏需要重复配置更多宏间接口和外围逻辑。扩大单宏能分摊这些开销，但同一个输入要驱动更多内部计算单元，广播布线与驱动器也占用面积。两种成本随规模反向变化，能效最高的设计未必能在给定面积内提供最高吞吐。
-
-**增加写端口的代价。** @fig-acc-penalty 比较单个宏启用计算与 I/O 重叠前后的相对效率。零点表示不变，负值表示下降。为了在计算期间更新另一组权重，宏内需要额外的选通和驱动电路。这些电路占用面积，切换时也消耗动态能量。
-
-![计算与 I/O 重叠对单个宏能效和面积效率的影响，AccelCIM Fig. 3 [[2]](#ref-2)](images/acc-penalty.png){.lightbox #fig-acc-penalty width=88%}
-
-**Bank 数量与更新时间。** 在单个 Bank 深度和位宽固定时，增加 Bank 可以保留更多权重。若多组 Bank 共用一个 I/O 端口，全部更新所需时间至少随总字节数成比例增长。@fig-acc-array 是 AccelCIM 的 28 nm 设计评估，以 4 TOPS 宏为基准构建 $2\times4$ 宏阵列，改变每宏 Bank 数量。OL 与 NOL 分别表示支持和不支持重叠。
-
-![改变宏内 Bank 数量后的阵列能效和面积效率，AccelCIM Fig. 12 [[2]](#ref-2)](images/acc-overlap.png){.lightbox #fig-acc-array}
-
-对同一数据流和 Bank 数量，启用重叠通常使能效下降约 25% 至 35%。Bank 较多时，部分设计的单位面积吞吐反而上升。共享写口引起的更新等待越长，在更新期间继续乘加的收益就越大，足以抵消部分新增面积。同样的端口在实验一默认带宽下几乎没有延迟收益。实际设计要先测量能够被隐藏的等待时间，再决定是否增加电路。
+回到实验一，若双缓冲的一半只能容纳 16 块权重，即使有 32 个并行槽位，每波也只能装入 16 块。扩大 SRAM 后还要分别检查 DDR 的持续供数、NoC 的广播与返回流量，以及归约器能同时保留多少组部分和。任何一处来不及接收，阵列都要停下来等。
 
 估算一次投影的能量，可以把有效 MAC 次数乘以每次能量，加上各级实际字节数乘以相应每字节能量，最后计入等待期间仍在消耗的静态功率，写成
 

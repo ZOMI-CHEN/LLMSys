@@ -1,31 +1,46 @@
 # 5.10 配图来源与使用范围
 
-文件名的主干对应正文图号锚点 `fig-主干`。编号对应本节文末文献。五张教学图保留同名 draw.io 源文件，均为独立绘制，尺寸不按比例。网页原图保持原始内容，PDF 图截取图面，未改动数据。原图著作权归各权利人。
+表格依正文顺序排列。编号对应 [main.md](../main.md) 文末来源。组合图的原图已嵌入同名 draw.io 文件。interface.jpg 与 cdna4.png 另存为未标注原件。原厂图、论文图与教学标注在各行分别说明。
 
-Tingbo He © 2026 的 [21] Figures 2、3 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 引用，裁去页面正文和图注。其他第三方图用于本地书稿中针对原图的技术讲解与核对，未取得统一的对外转载授权，公开分发前需逐项确认使用依据。
+Tingbo He © 2026 的 [37] Figures 2、3 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 引用，裁去页面正文和图注。其他第三方图用于本地书稿中针对原图的技术讲解与核对，未取得统一的对外转载授权，公开分发前需逐项确认使用依据。
+
+ISSCC 原图保留原始页码和署名。链接同时给出 IEEE 论文和展示对应讲义的报道页，讲义图号按投影片页脚读取。第三方图片不因在本节组图中出现而改变原授权。
 
 |文件|原始资料|正文用途及定位|
 |---|---|---|
-|[hopper.png](hopper.png)|2 [Michael Andersch 等](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/) NVIDIA，2022|单片上限，GH100 完整配置，Figure 3|
-|[cross-sections.png](cross-sections.png) · [源稿](cross-sections.drawio)|6 [TSMC](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm) |横向布线，S、R、L 产品结构说明|
-|[emib.png](emib.png)|7 [Intel Foundry](https://www.intel.com/content/www/us/en/foundry/packaging.htm) |局部桥，EMIB 2.5D 栏 EMIB-T，裁去透明边距|
-|[bonding.png](bonding.png) · [源稿](bonding.drawio)|8 [TSMC](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/SoIC.htm) |装配粒度与朝向，SoIC-X CoW、WoW 及 [10]，通用剖面|
-|[foveros.png](foveros.png)|9 [Intel Foundry](https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-11/foveros-direct-3d-tech-brief.pdf) 2025|有源基底，第 2 页 Figure 2|
-|[interface.jpg](interface.jpg)|10 [imec](https://www.imec-int.com/en/expertise/cmos-advanced/connect/3d-integration) |键合界面，Die-to-wafer 栏 2 µm 测试结构 TEM|
-|[tsv.png](tsv.png)|11 [Uksong Kang](https://news.skhynix.com/en/creating-new-values-in-dram-using-through-silicon-via-technology-for-continued-scaling-in-memory-system-performance-and-capacity/) SK hynix，2019|堆栈内部，3D-TSV DRAM and HBM|
-|[hbm.png](hbm.png)|11 [Uksong Kang](https://news.skhynix.com/en/creating-new-values-in-dram-using-through-silicon-via-technology-for-continued-scaling-in-memory-system-performance-and-capacity/) SK hynix，2019|堆栈外部，SoC-HBM System-in-Package|
-|[partition.png](partition.png) · [源稿](partition.drawio)|4 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf) 2026，PID#2258402-D|划分粒度，结合 [2][3] 归纳三种组织|
-|[read-path.png](read-path.png) · [源稿](read-path.drawio)|13 [Debendra Das Sharma](https://www.uciexpress.org/_files/ugd/0c1418_c5970a68ab214ffc97fab16d11581449.pdf) UCIe Consortium，2022|远端读事务，依据第 4 页分层原理，缓存和流向为教学假设|
-|[ucie.png](ucie.png)|13 [Debendra Das Sharma](https://www.uciexpress.org/_files/ugd/0c1418_c5970a68ab214ffc97fab16d11581449.pdf) UCIe Consortium，2022|协议与介质，第 4 页 Figure 4 (a)(b)|
-|[blackwell.webp](blackwell.webp)|3 [Kyle Aubrey、Nick Stam](https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era) NVIDIA，2025|双裸片，Figure 1|
-|[rubin.webp](rubin.webp)|17 [Eduardo Alvarez、Vishal Mehta、Farshad Ghodsian](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai) NVIDIA，2026|互联与控制器，Figure 2|
-|[cdna3.png](cdna3.png)|18 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf) 2025，PID#2258402-B|MI300 系列，第 3 页 Figure 1，包含 CCD|
-|[xcd.png](xcd.png)|18 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf) 2025，PID#2258402-B|计算与存储层次，第 9 页 Figure 6，红线按端点和第 11 页解读|
-|[cdna4.png](cdna4.png)|4 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf) 2026，PID#2258402-D|MI350 系列，第 10 页 Figure 5|
-|[ponte.png](ponte.png)|19 [Ravi Mahajan、Sandeep Sane](https://hc33.hotchips.org/assets/program/tutorials/Tutorial_Mahajan_Sane_HotChips_2021_Talk_final_Formatted_1.pdf) Hot Chips 33，2021|横纵互联，保留完整第 37 页|
-|[critical.png](critical.png) · [源稿](critical.drawio)|21 [Tingbo He](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf) Science China Information Sciences，2026，69(8)，183401|寄存器路径，依据第 4 节独立构造单次跨层例子|
-|[logicfolding.png](logicfolding.png)|21 [Tingbo He](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf) Science China Information Sciences，2026，69(8)，183401|跨层组合逻辑，第 4 页 Figure 2|
-|[kirin.png](kirin.png)|21 [Tingbo He](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf) Science China Information Sciences，2026，69(8)，183401|堆叠与界面，第 5 页 Figure 3 (a)(b)|
-|[soc.jpg](soc.jpg)|24 [imec](https://www.imec-int.com/en/articles/imec-highlights-benefits-3d-soc-design-and-backside-interconnects-future-high-performance) 2021|逻辑与存储，Figure 1，未来架构概念|
-|[power.png](power.png)|22 [Tingbo He](https://arxiv.org/pdf/2609.04287) arXiv:2609.04287v1，2026|工作点，第 4 页 Figure 1，四组完整坐标|
-|[stco.jpg](stco.jpg)|25 [imec](https://www.imec-int.com/en/press/imec-mitigates-thermal-bottleneck-3d-hbm-gpu-architectures-using-system-technology-co) IEDM 2025|热约束，Figure 2，累积优化步骤|
+|[packages.png](packages.png) · [源稿](packages.drawio)|[3](https://wccftech.com/nvidia-hopper-h100-gpu-pictured-worlds-first-4nm-hbm3-chip-for-datacenters/)、[4](https://www.hardwarezone.com.sg/pc/components/feature-nvidia-blackwell-b200-gpu-will-tackle-xl-sized-generative-ai-models-secure-accelerated-computing/)|(a) CNET 的 H100 样片照片，经 Wccftech 刊载。(b) HardwareZone 所载 NVIDIA “New Class of AI Superchip” 发布图，B200。两图未统一物理比例。|
+|[cross-sections.png](cross-sections.png) · [源稿](cross-sections.drawio)|[6](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm)、[7](https://www.imec-int.com/en/articles/wafer-wafer-hybrid-bonding-pushing-boundaries-400nm-interconnect-pitch)、[10](https://www.intel.com/content/www/us/en/foundry/packaging.htm)|参照作者给出的第 1 幅示意和工艺资料。红线从 BEOL 出发，比较整片中介层、嵌入式硅桥与 F2F。RDL、TSV、C4 各有指示。|
+|[cowos.png](cowos.png) · [源稿](cowos.drawio)|[8](https://hc33.hotchips.org/assets/program/tutorials/2021%20HotChips%20TSMC%20Packaging%20Technologies%20for%20Chiplets%20and%203D_0819%20publish_public.pdf)、[9](https://semiengineering.com/screening-for-known-good-interposers/)、[6](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm)|(a)(c) Douglas Yu，Hot Chips 33，第 21、27 页剖面局部。(b) Bruker，经 Semiconductor Engineering Fig. 2 转载。产品定义按台积电核对。|
+|[emib.png](emib.png)|10 [Intel Foundry](https://www.intel.com/content/www/us/en/foundry/packaging.htm) |局部桥，EMIB 2.5D 栏 EMIB-T，裁去透明边距|
+|[bonding.png](bonding.png) · [源稿](bonding.drawio)|11 [TSMC](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/SoIC.htm) |装配粒度与朝向，SoIC-X CoW、WoW 及 [14]，通用剖面|
+|[soic.png](soic.png)|[8](https://hc33.hotchips.org/assets/program/tutorials/2021%20HotChips%20TSMC%20Packaging%20Technologies%20for%20Chiplets%20and%203D_0819%20publish_public.pdf)|TSMC，Hot Chips 33，第 28 页 “3D Chip Stacking – SoIC” 图区，保留上下两排。|
+|[foveros.png](foveros.png)|12 [Intel Foundry](https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2025-11/foveros-direct-3d-tech-brief.pdf) 2025|有源基底，第 2 页 Figure 2|
+|[contacts.png](contacts.png) · [源稿](contacts.drawio)|[13](https://www.viksnewsletter.com/p/why-is-hbm-so-hard-to-manufacture)、[14](https://www.imec-int.com/en/expertise/cmos-advanced/connect/3d-integration)|(a) Vikram Sekar 文中 TechInsights 的 DRAM 互联显微图，保留水印。(b) 右图取自下列 imec 原件。正文锚点 fig-interface。|
+|[interface.jpg](interface.jpg)|14 [imec](https://www.imec-int.com/en/expertise/cmos-advanced/connect/3d-integration) |键合界面，Die-to-wafer 栏 2 µm 测试结构 TEM|
+|[hbm4.png](hbm4.png) · [源稿](hbm4.drawio)|[15](https://news.skhynix.com/en/creating-new-values-in-dram-using-through-silicon-via-technology-for-continued-scaling-in-memory-system-performance-and-capacity/)、[16](https://www.rambus.com/blogs/hbm3-everything-you-need-to-know/)|左侧依照作者第 3 幅示意重新绘制，从选中的 DRAM 存储体追踪读返回。右侧沿用 Rambus 的 HBM4 接口原图。|
+|[partition.png](partition.png) · [源稿](partition.drawio)|5 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf) 2026，PID#2258402-D|划分粒度，结合 [2][29] 归纳三种组织|
+|[read-path.png](read-path.png) · [源稿](read-path.drawio)|[19](https://www.uciexpress.org/_files/ugd/0c1418_c5970a68ab214ffc97fab16d11581449.pdf)、[20](https://doi.org/10.1109/ISSCC49661.2025.10904767)|参照作者第 2 幅示意，区分正向数据、随路时钟、边带和反向响应。模块归属用于说明职责。|
+|[channel.jpg](channel.jpg)|[20](https://doi.org/10.1109/ISSCC49661.2025.10904767)、[21](https://weekly.ascii.jp/elem/000/004/260/4260098/2/)|Lin 等，ISSCC 2025 报告 36.1，第 20 页。经週刊アスキー转载，保留 IEEE 页脚。Die-to-Die Routing Style & Signal Integrity，16 GHz 处的插损和串扰。|
+|[receiver.jpg](receiver.jpg)|[20](https://doi.org/10.1109/ISSCC49661.2025.10904767)、[21](https://weekly.ascii.jp/elem/000/004/260/4260098/2/)|Lin 等，ISSCC 2025 报告 36.1，第 14 页。经週刊アスキー转载，保留 IEEE 页脚。Receiver Circuit Architecture，采样与延迟跟踪。另见同一报道第 15 页校准、第 19 页供电纹波。|
+|[bump-map.jpg](bump-map.jpg)|[20](https://doi.org/10.1109/ISSCC49661.2025.10904767)、[22](https://weekly.ascii.jp/elem/000/004/260/4260098/)|Lin 等，ISSCC 2025 报告 36.1，第 5 页。经週刊アスキー转载，保留 IEEE 页脚。Design Scope Overview，凸点与桥。正文锚点 fig-shoreline。|
+|[phy-power.jpg](phy-power.jpg)|[20](https://doi.org/10.1109/ISSCC49661.2025.10904767)、[23](https://weekly.ascii.jp/elem/000/004/260/4260098/3/)|Lin 等，ISSCC 2025 报告 36.1，第 25 页。经週刊アスキー转载，保留 IEEE 页脚。Die Photograph & Power Breakdown，显微照片和功耗分解。模块宽度和工作点取同页报道的第 26 张 Comparison。|
+|[ucie.png](ucie.png)|19 [Debendra Das Sharma](https://www.uciexpress.org/_files/ugd/0c1418_c5970a68ab214ffc97fab16d11581449.pdf) UCIe Consortium，2022|协议与介质，第 4 页 Figure 4 (a)(b)|
+|[memory-link.png](memory-link.png)|[26](https://www.uciexpress.org/_files/ugd/0c1418_55e50874214047c3b5474016aa5a4784.pdf)|UCIe Consortium，UCIe 4.0 技术文章第 2 页 Figure 1，裁出完整图区，端点为存储逻辑裸片。|
+|[cdna3.png](cdna3.png)|30 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf) 2025，PID#2258402-B|MI300 系列，第 3 页 Figure 1，包含 CCD|
+|[xcd.png](xcd.png)|30 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf) 2025，PID#2258402-B|计算与存储层次，第 9 页 Figure 6，红线按端点和第 11 页解读|
+|[iods.png](iods.png) · [源稿](iods.drawio)|[30](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf)、[5](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf)、[31](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html)|归纳 CDNA 3 Figure 6、CDNA 4 Figure 5 和 ROCm 说明。红色表示资源组间联系，不按布线拓扑绘制。|
+|[amd-paths.png](amd-paths.png) · [源稿](amd-paths.drawio)|[5](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf)、[31](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html)|CDNA 4 第 10 页 Figure 5。作者第 4 幅示意用于核对分组，新增 A/B/C 箭头只标逻辑去向，原图未给出物理路径。正文锚点 fig-cdna4。|
+|[cdna4.png](cdna4.png)|5 [AMD](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf) 2026，PID#2258402-D|MI350 系列，第 10 页 Figure 5|
+|[ponte.png](ponte.png)|33 [Ravi Mahajan、Sandeep Sane](https://hc33.hotchips.org/assets/program/tutorials/Tutorial_Mahajan_Sane_HotChips_2021_Talk_final_Formatted_1.pdf) Hot Chips 33，2021|横纵互联，保留完整第 37 页|
+|[tiles.jpg](tiles.jpg)|[34](https://www.hardwareluxx.de/index.php/news/hardware/grafikkarten/58176-isscc-2022-wie-intel-fuer-ponte-vecchio-63-tiles-in-ein-package-bringt.html)|Intel，ISSCC 2022 Figure 2.1.7，Hardwareluxx 转载。照片及原表同时保留，以区分功能与散热 Tile。|
+|[logicfolding.png](logicfolding.png)|37 [Tingbo He](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf) Science China Information Sciences，2026，69(8)，183401|跨层组合逻辑，第 4 页 Figure 2|
+|[critical.png](critical.png) · [源稿](critical.drawio)|37 [Tingbo He](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf) Science China Information Sciences，2026，69(8)，183401|寄存器路径，依据第 4 节独立构造单次跨层例子|
+|[kirin.png](kirin.png)|37 [Tingbo He](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf) Science China Information Sciences，2026，69(8)，183401|堆叠与界面，第 5 页 Figure 3 (a)(b)|
+|[pitches.png](pitches.png) · [源稿](pitches.drawio)|[37](https://link.springer.com/content/pdf/10.1007/s11432-026-5028-5.pdf)|正文方形点阵公式，30 µm 见方，9、100、400 个几何位置。|
+|[ceiling.png](ceiling.png) · [源稿](ceiling.drawio)|本节绘制|原式的静态图。HBM 为 4 TB/s，单向链路为 1 TB/s。跨片比例从 0 到 25% 为常数，随后为反比例曲线。|
+|[pdn.png](pdn.png) · [源稿](pdn.drawio)|[40](https://www.imec-int.com/en/articles/backside-power-delivery-options-dtco-study)、[41](https://www.imec-int.com/en/press/imec-mitigates-thermal-bottleneck-3d-hbm-gpu-architectures-using-system-technology-co)、[21](https://weekly.ascii.jp/elem/000/004/260/4260098/2/)|按作者第 6 幅示意绘制。比较并排与双层逻辑的供电、回流和散热，非特定产品。|
+|[power.png](power.png)|38 [Tingbo He](https://arxiv.org/pdf/2609.04287) arXiv:2609.04287v1，2026|工作点，第 4 页 Figure 1，四组完整坐标|
+|[stco.jpg](stco.jpg)|41 [imec](https://www.imec-int.com/en/press/imec-mitigates-thermal-bottleneck-3d-hbm-gpu-architectures-using-system-technology-co) IEDM 2025|热约束，Figure 2，累积优化步骤|
+|[screening.png](screening.png) · [源稿](screening.drawio)|[42](https://www.latitudeds.com/post/heterogeneous-integration-technology-tutorial)、[43](https://www.imec-int.com/en/imec-magazine/imec-magazine-june-2017/new-solution-for-testing-chips-prior-to-3d-stacking)、[44](https://www.imec-int.com/en/imec-magazine/imec-magazine-march-2020/a-design-for-test-standard-for-test-access-in-3d-integrated-circuits)|(a) Latitude Design Systems 转载的 “tsmc CoWoS Die-Middle Process”，保留工艺次序。(b) 依据 imec 预键合测试与 IEEE 1838 说明绘制通用测试流程。|
+
+台积电产品页的三幅结构原图可单独核查 [CoWoS-S](https://3dfabric.tsmc.com/site_img/dedicatedFoundry/technology/cowos/CoWoS-s_01.png)、[CoWoS-R](https://3dfabric.tsmc.com/site_img/dedicatedFoundry/technology/cowos/CoWoS-R_05.png)、[CoWoS-L](https://3dfabric.tsmc.com/site_img/dedicatedFoundry/technology/cowos/CoWoS-L_01.png)。本地组图的具体出处见表。

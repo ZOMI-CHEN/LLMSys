@@ -18,12 +18,43 @@ for(const mode of ['accuracy','layout']){
     ctx.params=[key,t,n,k];run('accuracy(...params)');check()
    }
  }else{
+  for(const [L,expected] of [[4,[40,28,28]],[8,[56,38,38]]]){
+   expected.forEach((time,i)=>{
+    const {tiles,last}=run('schedule(4,'+(i+1)+','+L+',6)')
+    assert.equal(last,time)
+    tiles.forEach((tile,j)=>{
+     assert.ok(tile.start>=tile.load+L)
+     if(j>i)assert.ok(tile.load>=tiles[j-i-1].end)
+    })
+   })
+  }
+  // Expected byte pitches, payload sizes and address of [0,1,3,37,33].
+  for(const [fmt,interleaved,planar] of [
+   ['BF16',[160,163840,149346,0],[256,163840,69450,0]],
+   ['FP8', [80,81920,74673,0],[128,81920,34725,0]],
+   ['FP6', [64,65536,59736,6],[96,61440,26043,6]],
+   ['FP4', [48,49152,44800,4],[64,40960,17362,4]]
+  ]){
+   for(const [layout,[pitch,size,byte,bit]] of [['NTHWC',interleaved],['NCTHW',planar]]){
+    for(const mx of fmt==='BF16'?[false]:[false,true]){
+     ctx.args=['Video DiT',layout,(mx?'MX':'')+fmt,7]
+     const a=run('physicalLayout(...args)')
+     const [addr,scale]=a.loc(37,33)
+     assert.equal(a.pitch,pitch)
+     assert.equal(a.payload,size)
+     assert.equal(addr,byte*8+bit)
+     assert.equal(a.ns,mx?(layout==='NCTHW'?2560:3072):0)
+     assert.equal(scale,mx?size+(layout==='NCTHW'?1085:2800):null)
+     if(mx)assert.equal(a.loc(127,79)[1],size+a.ns-1)
+    }
+   }
+  }
   for(const [scene,layouts] of Object.entries(run('layouts')))for(const l of layouts)
-   for(const t of run("['BF16','FP4',...types]")){
+   for(const t of run("['BF16','FP6','FP4',...types]")){
     let last=Infinity
     for(const n of [1,2,3,4]){
      ctx.params=[scene,l,t,n,7];run('storage(...params)')
-     const slot=({BF16:32,FP4:8,FP8:16,NVFP4:9})[t]||2*Number(t.slice(-1))+0.5
+     const slot=({BF16:32,FP4:8,FP6:12,FP8:16,NVFP4:9})[t]||2*Number(t.slice(-1))+0.5
      assert.ok(dom.main.innerHTML.includes('SRAM · '+slot*n+' KiB'))
      const wait=Number(dom.main.innerHTML.match(/灰色等待 (\d+)/)[1])
      assert.ok(wait<=last);last=wait
