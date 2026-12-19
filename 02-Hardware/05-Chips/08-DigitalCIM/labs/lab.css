@@ -1,0 +1,34 @@
+body{margin:0;font:15px system-ui,sans-serif}
+main{padding:clamp(12px,3vw,26px);font-variant-numeric:tabular-nums}
+#view{container-type:inline-size}
+h4{margin:22px 0 9px}
+small,.hint{display:block;color:#506674;font-size:13px}
+.grid,.readings,.banks,.strip{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr));margin:14px 0}
+.banks,.strip{grid-template-columns:repeat(3,1fr);gap:6px;margin:0}
+.banks>div,.input,.scale,.acc{background:#e0f2eb;color:#116452;border:1px solid #78af9a;text-align:center;border-radius:6px;padding:8px 2px;font-size:14px}
+.input{background:#e2eefb;color:#235788;border-color:#8eb5dc}
+.acc{background:#eee9f8;color:#62438d;border-color:#a593c5}
+.scale{background:#fff0d9;color:#825118;border-color:#dda65b}
+.cells{display:flex;gap:3px;padding:5px 6%;justify-content:center}
+.cells i{background:#4c9f87;height:19px;flex:1;border-radius:2px}
+.arrows{display:flex;justify-content:space-around;color:#4579a6;font-weight:700}
+.readings>div{border-left:3px solid #bfdcd4;padding:4px 9px;background:#f7faf9;overflow-wrap:anywhere}
+strong{font-size:18px}
+.strip{grid-template-columns:repeat(8,1fr);gap:3px}
+.strip span{background:#dfedf9;font-size:13px;text-align:center;padding:4px 0}
+.strip span:last-child{background:#e8dff7}
+.row{display:grid;grid-template-columns:50px 1fr;align-items:center;margin:6px auto;font-size:13px}
+.chart{margin:16px 0 22px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12px system-ui;fill:#506674}
+svg circle,svg rect{cursor:crosshair}
+svg circle:focus,svg circle:hover,svg rect:hover,svg rect:focus{stroke:#24333e;stroke-width:2}
+.legend span{display:inline-block;margin-right:14px;font-size:13px}
+.hint{background:#f3f7fa;padding:5px 9px;border-radius:5px}
+table{width:100%;font-size:13px;text-align:right;border-collapse:collapse}
+th,td{padding:5px 3px;border-bottom:1px solid #dae5e4;overflow-wrap:anywhere}
+td:first-child,th:first-child{text-align:left}
+tr.active{background:#e0f2eb}
+code{font-size:clamp(10px,2.6cqw,15px);letter-spacing:.04em;color:#285778}
+code b{color:#a65b0e;background:#ffedce}
+@container(max-width:410px){.banks>div,table{font-size:12px}.row{grid-template-columns:36px 1fr}.strip span{font-size:11px}.readings{grid-template-columns:1fr 1fr}.strip{gap:1px}strong{font-size:15px}.cells{gap:1px}}
