@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>存算电路实验</title><link rel="stylesheet" href="../../../../assets/simulation.css"><style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui;color:#19394a}main{padding:14px;max-width:840px;margin:auto}h3,h4{margin:.6em 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}select,button{font:inherit;padding:6px;border:1px solid #bfd1d6;border-radius:6px;background:white}select{display:block;width:100%}.bits{display:grid;grid-template-columns:5em repeat(4,1fr);gap:6px;align-items:center;margin:9px 0;text-align:center}.bits button[aria-pressed=true],.on{background:#d3eee4;color:#105943}.grid{display:grid;gap:2px;margin:7px 0}.grid span,.chip{padding:3px;background:#e1edf6;text-align:center}.chip{display:inline-block;margin:2px;background:#ddede8}.track{display:flex;align-items:center;gap:4px}.track b{min-width:5em}.track i{height:16px;background:#398379;display:inline-block}.plot{width:100%;max-height:170px}output{display:block;margin:12px 0;font-weight:600}.bits button{min-height:44px}small{color:#456071}
+
+.network{display:grid;grid-template-columns:4em repeat(4,minmax(0,1fr));margin:18px 0 0}
+.rowlabels,.lane{display:grid;grid-template-rows:repeat(3,48px);row-gap:16px;align-items:center;text-align:center}
+.lane{position:relative;justify-items:center;padding-bottom:16px;background:linear-gradient(#859598,#859598) center/2px 100% no-repeat}
+.lane:after{position:absolute;content:"";left:0;right:0;bottom:0;height:2px;background:#778989}
+.lane:nth-child(2):after{left:50%}.lane:last-child:after{right:50%}
+.lane button,.product{width:min(84%,64px);height:44px;border-radius:8px;line-height:1;font-weight:600;z-index:1}
+.lane button:first-child{color:#245278;background:#ebf4fb;border-color:#739abe}.lane button:nth-child(2){color:#205647;background:#e7f4ee;border-color:#78a38f}
+.product{display:grid;place-items:center;background:#e5e9eb}.product[data-active="1"]{background:#b4decd;color:#154b3b}
+.sum,.equation{text-align:center}.sum{width:max-content;margin:0 auto;border-top:15px solid transparent;color:#155c4b;font-size:22px}
+#reset{width:100%;min-height:44px}.track,.chip{font-variant-numeric:tabular-nums}
+</style><main><h3></h3><section></section><article></article></main><script src="circuit.js"></script></html>

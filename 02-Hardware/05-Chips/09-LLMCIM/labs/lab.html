@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>存算一体计算原理</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+body {margin:0;font:15px system-ui;color:#163746}
+main{padding:clamp(12px,2vw,22px)}
+h3,h4,p{margin:0} h4{font-size:15px}
+#view{display:grid;gap:18px}
+#view>*{min-width:0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:16px}
+.path{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.path span{background:#e3f4ee;text-align:center;border-radius:5px;padding:8px;flex:1 0 92px}
+.path i{font-style:normal}
+@media(max-width:430px){
+.path{flex-direction:column;gap:2px}
+.path i{transform:rotate(90deg)}
+.path span{flex:auto;box-sizing:border-box;width:100%;padding:5px}
+.path br{display:none}
+.path br+strong{padding-left:8px}
+}
+.path span:nth-child(3){background:#e4effd}.path span:nth-child(5){background:#eee8fc}
+b{color:#09655f} small{display:block;font-size:13px;color:#415d67}
+svg{display:block;width:100%;overflow:visible;font:12px system-ui;fill:#324b5c}
+.plot{border-top:1px solid #d5e2df;padding-top:12px}
+.key{display:flex;gap:5px 16px;flex-wrap:wrap;font-size:14px}
+.key span{border-left:4px solid;padding-left:5px}
+.bar{display:flex;height:17px;background:#f1f5f6;margin:5px 0}
+button{cursor:pointer;background:#176e66;color:white;border:none;border-radius:7px}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+</style>
+<main>
+<div class="experiment-heading"><h3></h3><button id="reset">恢复默认</button></div>
+<div id="controls"></div>
+<div id="view"></div>
+<footer><button id="save">保存曲线 SVG</button><small>滑动或用方向键改变工作点，悬停曲线可读数。</small></footer>
+</main>
+<script src="sweep.js"></script><script src="model.js"></script><script src="view.js"></script>
+</html>

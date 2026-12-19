@@ -2,6 +2,10 @@
 
 # 5.7 存算一体计算原理
 
+## 本轮定稿范围
+
+5.7 追踪 Bitcell 到 MAC，使用四行点积比较数字、电流、电荷与脉宽编码。数字宏与 PPA 材料见 [5.8](../08-DigitalCIM/reference.md)，原系统案例和驻留实验已转入 [5.9](../09-LLMCIM/reference.md)。下列历次规划供溯源。
+
 ## 三审教材结构与图源
 
 以同一点积的两条路径开篇，采用五部分、十六小节和二十二幅编号图。广播与归约分别从处理单元切分、跨阵列流量两层解释。图 1 采用原生 Draw.io 组合架构与厂商素材。后摩两款芯片分别见 [M30](https://www.houmoai.com/55/ProductType.html)、[M50](https://houmoai.com/60/ProductType.html)，[Corsair 产品说明](https://www.d-matrix.ai/wp-content/uploads/2024/11/d-Matrix-Corsair-Product-Brief-FINAL.pdf) 第 3 页提供卡面。以下保留此前资料记录。
@@ -863,7 +867,7 @@ X(W+\Delta W)+n
 
 
 
-[本节可复现实验](labs/lab.html?adc)
+[原系统实验](../09-LLMCIM/labs/lab.html?adc)
 
 实验设置如下。
 
@@ -985,7 +989,7 @@ S=\frac{T_{\mathrm{base}}}{T_{\mathrm{PIM}}}
 
 
 
-[本节可复现实验](labs/lab.html?placement)
+[原系统实验](../09-LLMCIM/labs/lab.html?placement)
 
 仿真参数如下。
 
@@ -1018,7 +1022,7 @@ S=\frac{T_{\mathrm{base}}}{T_{\mathrm{PIM}}}
 
 两个实验的代码已经实际运行验证，可以直接交给 Codex 继续改造成书内交互实验。
 
-[本节可复现实验](labs/readout.py)
+[原系统实验](../09-LLMCIM/labs/readout.py)
 
 ### 6.2 Dense、MoE 与多模态计算
 

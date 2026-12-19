@@ -125,7 +125,9 @@ Amdahl 定律 [[4]](#ref-6) 给出固定负载下优化某个串行时间分量�
 
 这里把一次 optimizer 更新算作一个训练 step。若一次更新处理 $D_{\mathrm{step}}$ 个训练 token，耗时 $T_{\mathrm{step}}$，全局吞吐为 $D_{\mathrm{step}}/T_{\mathrm{step}}$。需要交代有效输入 token、填充 token 和有监督的 token 各自的口径。把吞吐除以设备数可以得到每设备归一化吞吐，单个 Rank 的工作份额还受并行方式影响。
 
-**模型 FLOPs 利用率（MFU，Model FLOPs Utilization）**衡量设备理论算力中有多少转化为模型训练所需的运算。**硬件 FLOPs 利用率（HFU，Hardware FLOPs Utilization）**把重计算等额外执行的运算也记入分子。两者使用同一计时和峰值口径。PaLM 的效率分析采用了这一区分。[[6]](#ref-8)设每步模型口径的有效计算量为 $F_{\mathrm{model}}$，含重计算和其他额外操作的执行 FLOPs 为 $F_{\mathrm{executed}}$，设备匹配精度的合计理论峰值为 $P_{\mathrm{fleet}}$，则在统一计数口径下，
+**模型 FLOPs 利用率（MFU，Model FLOPs Utilization）**衡量设备理论算力中有多少转化为模型训练所需的运算。**硬件 FLOPs 利用率（HFU，Hardware FLOPs Utilization）**把重计算等额外执行的运算也记入分子。两者使用同一计时和峰值口径。PaLM 的效率分析采用了这一区分。[[6]](#ref-8)
+
+设每步模型口径的有效计算量为 $F_{\mathrm{model}}$，含重计算和其他额外操作的执行 FLOPs 为 $F_{\mathrm{executed}}$，设备匹配精度的合计理论峰值为 $P_{\mathrm{fleet}}$，则在统一计数口径下，
 
 $$
 {\mathrm{MFU}}=\frac{F_{\mathrm{model}}}{T_{\mathrm{step}}P_{\mathrm{fleet}}},\qquad
@@ -150,6 +152,8 @@ Megatron-LM 论文表 8 提供了一组实测对照。同一 1.2B 模型固定 B
 
 长作业还需定义观测窗口。稳态训练步的活跃时间可以占作业墙钟时间的一部分，余下时间来自输入等待、保存、评估或故障恢复。把回滚后重做的 step 从净进度中扣除，可用最终持久化的有效 token 数除以作业墙钟时间，得到集群有效吞吐。比较集群时同时列出稳态吞吐、墙钟吞吐与回滚损失，能区分算子慢和有效训练时间少这两类问题。
 
+定位训练长尾时，同时报告稳态有效 token/s、P50/P95 步时和作业期净 token/s。全局 token 数按不同数据副本实际处理的有效位置计数，同一位置在 TP 或 PP 内的重复观测只算一次。对慢步按 Rank 记录处理的序列长度、有效 token、专家接收量和各阶段完成时刻。若部分 Rank 先结束计算、随后在集合通信中等待，先查数据分片、专家偏斜或慢设备。若所有 Rank 在相近时刻一起等待，再检查输入流水线、链路、Checkpoint 或同步。流水线空泡可按所测阶段因依赖而空闲的时间占比报告，并用执行轨迹确认空档是否在关键路径上。
+
 ### Time-to-Quality 与后训练效率
 
 MLPerf Training [[7]](#ref-9) 将达到规定质量门槛用作训练计时的停止条件。设验证指标第一次满足预定阈值时已处理 $D_q$ 个 token，平均有效吞吐为 $R$。在把训练阶段之外的固定开销另计的近似下，$T_q\simeq D_q/R+T_{\mathrm{fixed}}$。真实实验应固定数据、评估频率、停止规则和模型质量指标，报告门槛是否达到，必要时对多个随机种子估计方差。
@@ -168,6 +172,8 @@ $$
 ![后训练的轨迹生成、环境、奖励、策略更新与权重同步。端到端训练用 Time-to-Quality 衡量](images/performance-rl-pipeline.png){#fig-performance-rl}
 
 **有效轨迹吞吐。** 生成数、有效数与实际进入更新的轨迹数需要独立统计。若有效筛选发生在奖励模型前，有效候选到达率为 $R_g p_{\mathrm{valid}}$，令奖励、更新的容量为 $R_r,R_t$，长期实际消费率不会高于 $\min(R_g p_{\mathrm{valid}},R_r,R_t)$，还可能受版本过滤和上游空转影响。以原算例的速率为例，每秒生成 1000 条轨迹，预筛后剩 800 条，训练端每秒消费 600 条，扩大 Rollout 无法增加该配置的训练消费量。沿同一轨迹 ID 记录生成和消费时的策略版本，可以定位积压是否伴随策略滞后。
+
+Agentic RL 还应按池记录在途任务、最老待消费轨迹的年龄、生成到消费的策略版本差分布和按原因丢弃的比例。Rollout 已交出轨迹但工具或环境迟迟未返回时，看环境调用尾延迟和占用的 worker 时间。生成端产出增加、训练消费持平时，看奖励、过滤和更新各阶段的队列是否增长。用同一质量门槛下的达标时间和总资源消耗判断整条流水线是否提速。
 
 ## 推理与生成性能指标 {#sec-performance-serving}
 
@@ -189,6 +195,8 @@ $$
 
 Prefill 通常能并行处理多个输入位置，但长上下文会让 Attention 计算更多位置对，也要读写更多数据。小 Batch Decode 则常把大量时间花在权重和历史状态读取上。假定每轮向 $B$ 个活跃序列各发一个 token，轮时为 $\Delta$，则该轮服务吞吐是 $B/\Delta$，每个持续生成的请求输出速率为 $1/\Delta$。Batch 增加后，前者可以上升且后者下降。新请求提前加入共享 Prefill 时，现有请求的 ITL 还会因调度干扰进一步拉长。 输出吞吐按同一窗口内的输出 token 数除以墙钟时长计算。
 
+压测报告应拆开三种速率。**逻辑输入吞吐**按窗口内纳入统计的输入 token 数除以墙钟时间，**Prefill 新算吞吐**只数这段时间实际执行 Prefill 的新位置，**Decode 输出吞吐**按 Decode 阶段确认产出的 token 数计。报告端到端输出吞吐时，再计入 Prefill 产出的首 token（若实现如此），并注明是用户收到的 token 还是服务端已提交的 token。速率应区分每用户、每卡和服务总量。Prefill 与 Decode 同池时，这些速率可能覆盖重叠的执行时间。判断瓶颈应联合观察各阶段排队、设备活动、HBM 流量及 TTFT、TPOT。比较 Batch 策略时，固定请求到达和长度分布，记录每轮新算 token、活跃序列数、轮时与被抢占的请求，再检查增加的吞吐是否伴随尾延迟或 Goodput 退化。推理引擎暴露的输入、生成、缓存与等待数据可作为采集起点。[[13]](#ref-21)
+
 ### Goodput 与服务容量 {#sec-performance-goodput}
 
 服务等级目标（SLO，Service Level Objective）给出可接受的时限或达标率。DistServe [[9]](#ref-14) 将 TTFT 和 TPOT 的约束共同用于评估部署。Goodput 是单位时间内完成且满足这些约束的有效请求数。在本节的有限请求队列中，逐个判断请求是否满足 $\tau_{\mathrm{first}}$ 和 $\tau_{\mathrm{token}}$。请求 Goodput 定义为
@@ -202,6 +210,12 @@ $$
 对包含单 token 请求的工作负载，需约定其 TPOT 条件是否豁免。另一个容量指标是保持规定达成率（例如 99%）时的最大可承受请求到达率，适合做资源配置。这与某个具体负载点的达标请求/s可以并列。实际测试还要固定长度混合和随机种子，注明是开放到达、固定并发还是离线吞吐。MLPerf Inference [[10]](#ref-15) 的 Server 和 Offline 场景就采用不同的负载发生方式。
 
 达成率以测试请求总数作分母，失败、拒绝和超时按未达标统计。活跃槽位填满后，新到的请求先在入口等待。负载越接近服务容量，突发到达越容易造成积压和高尾延迟。
+
+**缓存命中与数据并行负载。** 前缀 KV 命中应写清统计单位。按输入 token 统计时，复用率为复用前缀 token 数除以纳入统计的输入 token 数，并区分本卡、主机和远端命中。用同一请求轨迹比较会话粘性、缓存感知路由与淘汰策略，同时记录新算 Prefill token、淘汰或抢占次数、KV 搬运时间及 P99 TTFT。一个远端命中只有在取回 KV 的开销低于省下的计算且排队可接受时才有端到端收益。数据并行负载均衡（DPLB，Data Parallel Load Balancing）决定新请求交给哪一个 DP Rank。即便两边请求数相等，长且未命中的 Prompt 与短且已命中的 Prompt 也会产生不同负载。应按 Rank 记录排队请求、剩余 Prefill 工作量、在途 Decode 序列和 KV 占用。[[13]](#ref-21)
+
+**专家负载与迁移收益。** 专家并行负载均衡（EPLB，Expert Parallel Load Balancing）调整专家到 Rank 的放置或为热点专家增加副本。按同一层、同一步记录每专家接收的 token、每 EP Rank 的有效计算、Dispatch/Combine 字节和汇合等待。对同类负载可报告最忙 Rank 与平均 Rank 的比值，并观察该比值的时间分布，避免短时热点淹没在长窗平均值里。对照重排前后同一轨迹，检查最慢 Rank 的耗时和 Goodput，再计入迁移字节、暂停时间以及冗余专家挤占的 KV 空间。[[14]](#ref-22)
+
+**还可以接多少请求。** 对固定的输入、输出长度和缓存冷热分布，逐档增加到达率，直到某个资源池的队列持续增长，或达成率低于服务目标。以满足目标的最高实测到达率减去当前到达率，给出该负载下的接入余量。分池部署时，分别观察 Prefill 池的未算 token、Decode 池的活跃序列与 KV 压力，以及跨池传输等待。以各池换算为同一请求分布后的持续服务能力做初筛，再用端到端 P99 和达成率确认哪个池先耗尽余量。
 
 仿真使用固定种子的 240 个开放到达请求。请求间隔来自指数分布，提示长度在 256、512、1024、2048 中均匀取样，输出长度从 8、16、24、32 中取样。单设备有有限活跃槽位，按到达顺序在轮次边界接入。一轮中先处理新请求的 Prefill 并发出首 token，再推进在场的老请求各一个 token。新请求合计输入 $s$ 个 token 时，Prefill 时间为 $3+s/125$ ms。若有 $b$ 条老序列继续生成，Decode 时间为 $6+0.75b$ ms。两项在本轮串行，各自为空时跳过。结果用从零时刻至排空队列的墙钟时间计算，包含初始空闲和尾部排空。这是校验调度因果的教学服务模型，阶段时延系数独立于参考模型的硬件部署。
 
@@ -248,6 +262,8 @@ G_{\mathrm{task}}=\frac{\sum_i\mathbf{1}[S_i\land L_i\le\tau]}{T_{\mathrm{win}}}
 $$
 
 任务观测还应记录 Tokens/Task、Tool Calls/Task、Agent Steps、重试率和工具失败率。遇到任务变慢或成本上升时，可以把这些计数对回执行图，找出是哪次调用、哪个工具或哪一轮重试增加了开销。
+
+Agent 的到达负载以任务/s 表示，下游负载还取决于每任务的平均模型调用、工具调用和重试次数。用模型调用总数除以任务数得到调用放大倍数，乘以任务到达率可估计模型服务的平均请求率。容量测试还要保留任务类别、轮数与扇出分布，因为并行工具调用会产生瞬时峰值。测量 P95/P99 任务时延时，从同一个任务 ID 还原模型、工具、沙箱和上下文恢复的时间线，把并发分支按依赖归入关键路径，把所有尝试按任务归集成本。在相同成功规则和时限下逐档提高任务到达率，观察 Task Goodput、按时成功率和每成功任务成本，再以排队和资源占用定位先饱和的服务。
 
 教学算例将两种方案分别标记为 50B Dense 和 500B-A40 MoE。假设 Dense 的平均完整任务成本为 \$0.10、成功率 40%，MoE 为 \$0.20、成功率 90%。它们每成功任务成本分别为 \$0.250 与 \$0.222，后者低约 11.1%。此处每次提交的成本已经包含内部重试，成功率只是实验输入。
 
@@ -309,3 +325,5 @@ $$
 1. []{#ref-15}**官方规范** MLCommons，[**MLPerf Inference Rules**](https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc)
 1. []{#ref-19}**原始论文** Mohammad Shoeybi 等，[**Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism**](https://arxiv.org/abs/1909.08053)，2019，表 8。
 1. []{#ref-20}**官方教程** AWS Palace，[**GPU Profiling with NVIDIA Nsight Systems and NVTX**](https://awslabs.github.io/palace/v0.16.0/developer/tutorial_gpu_profiling/)。
+1. []{#ref-21}**官方文档** vLLM，[**Production Metrics**](https://docs.vllm.ai/en/stable/usage/metrics/)。
+1. []{#ref-22}**官方文档** vLLM，[**Expert Parallel Deployment**](https://docs.vllm.ai/en/stable/serving/expert_parallel_deployment/)。

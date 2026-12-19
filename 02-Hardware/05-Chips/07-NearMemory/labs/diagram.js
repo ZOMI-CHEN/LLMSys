@@ -1,4 +1,4 @@
-// Teaching views only. The two numerical experiments are in lab.html.
+// Circuit illustrations. Numerical experiments use circuit.html.
 const mode=location.search.slice(1);
 const $=s=>document.querySelector(s);
 const labels={
@@ -33,10 +33,6 @@ function show(i){
     const counts=[0,1].map(j=>[1,3].reduce((sum,w,r)=>sum+x[r]*((w>>j)&1),0));
     const value=(counts[0]+2*counts[1])<<i;
     message="输入 ["+x.join(", ")+"]，两个计数为 "+counts.join(" 和 ")+"。恢复位权后加 "+value+"，累加器从 "+i+" 更新到 "+(i+value)+"。";
-  }else{
-    const input=sweep.dense.k*2/1024,wide=sweep.dense.n*2/1024;
-    const returns=[wide,2*wide,input][i];
-    message="橙线标出跨接口的激活。输入只发送一次，"+["返回 Up","分别返回 Gate 和 Up","仅返回 Down"][i]+"。共 "+input+" + "+returns+" = "+(input+returns)+" KiB。";
   }
   $("#body").innerHTML='<img src="../images/'+mode+i+'.png" alt="'+labels[i]+'">';
   $("output").textContent=message;
