@@ -115,26 +115,24 @@
 |  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArchitecture/section.html) | ✅ |
 |  | 5.7 存算一体计算原理 | 从存储单元到多位乘加，比较数字、模拟与数模混合存算 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ✅ |
 |  | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ✅ |
-|  | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ⭕ |
-|  | 5.10 先进封装与 Chiplet | 用封装和 Chiplet 连接计算与 HBM，权衡带宽、功耗和散热 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/10-Chiplets/section.html) | ⭕ |
+|  | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ✅ |
+|  | 5.10 先进封装与 Chiplet | 用封装和 Chiplet 连接计算与 HBM，权衡带宽、功耗和散热 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/10-Chiplets/section.html) | ✅ |
 
-#### [第06章 AI 互联与网络](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/main.html)
+#### [第06章 大模型互联网络](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-| 公共互联基础 | 6.1 大模型通信负载 | 根据并行策略计算通信量，将流量映射到各层互联 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ⭕ |
-| 公共互联基础 | 6.2 互联物理层 | 从 SerDes 到物理链路，理解距离、速率和误码的取舍 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ⭕ |
-| Scale-Up 互联 | 6.3 Scale-Up 架构与语义 | 让 NPU 跨设备访问内存，处理地址映射与流控 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-ScaleUpSemantics/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-ScaleUpSemantics/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-ScaleUpSemantics/section.html#本节视频) | ⭕ |
-| Scale-Up 互联 | 6.4 PCIe 与 CXL | 用 PCIe 连接设备，用 CXL 扩展或池化内存 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-PCIeCXL/section.html) | ⭕ |
-| Scale-Up 互联 | 6.5 NVLink 与 NVSwitch | 用 NVLink 和 NVSwitch 组织域内点对点访问与交换 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/05-NVLink/section.html) | ⭕ |
-| Scale-Up 互联 | 6.6 Scale-Up 互联演进 | 比较不同 Scale-Up 互联的内存语义、交换和扩展方式 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/06-OpenScaleUp/section.html) | ⭕ |
-| Scale-Out 网络 | 6.7 Scale-Out 网络架构 | 按流量与超额订阅约束选择跨节点拓扑 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/07-ScaleOut/section.html) | ⭕ |
-| Scale-Out 网络 | 6.8 RDMA 与 GPUDirect | 沿 RDMA 请求追踪队列、内存注册和设备直连传输 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/08-RDMA/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/08-RDMA/section.html#section-slide-downloads) | ⭕ |
-| Scale-Out 网络 | 6.9 NIC 与 DPU 架构 | 把数据传输、网络协议和基础设施任务卸载到网卡 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-NICDPU/section.html) | ⭕ |
-| Scale-Out 网络 | 6.10 网络交换芯片架构 | 从入口缓冲到交换矩阵和出口调度，解释转发瓶颈 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/10-SwitchASIC/section.html) | ⭕ |
-| Scale-Out 网络 | 6.11 网络传输与拥塞控制 | 用拥塞反馈、流控和多路径缓解热点与尾时延 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-Congestion/section.html) | ⭕ |
-| 互联演进与性能分析 | 6.12 光互联与交换 | 比较光电集成和光交换的距离、带宽密度与重构代价 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/12-Optics/section.html) | ⭕ |
-| 互联演进与性能分析 | 6.13 网络性能分析 | 用链路计数器和带宽测试定位分布式通信瓶颈 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/13-NetworkPerformance/section.html) | ⭕ |
+| 互联基础 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ⭕ |
+| 互联基础 | 6.2 互联物理层与链路 | 从 SerDes 到物理介质理解高速链路的数据传输 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ⭕ |
+| Scale-Up 互联 | 6.3 PCIe 与 CXL 互联架构 | 建立主机、加速器和内存之间的设备访问通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ⭕ |
+| Scale-Up 互联 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArchitecture/section.html) | ⭕ |
+| Scale-Up 互联 | 6.5 NVLink 与 NVSwitch | 从 GPU 直连到交换式互联，理解 NVIDIA 互联架构演进 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/05-NVLink/section.html) | ⭕ |
+| Scale-Up 互联 | 6.6 新型 Scale-Up 互联架构 | 比较 SUE、UALink、UB、OISA 的协议、硬件与互联机制 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/06-OpenScaleUp/section.html) | ⭕ |
+| Scale-Out 网络 | 6.7 Scale-Out 网络架构 | 通过网络拓扑实现跨节点、跨超节点的大规模扩展 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/07-ScaleOut/section.html) | ⭕ |
+| Scale-Out 网络 | 6.8 InfiniBand 与 AI Ethernet | 通过高性能网络协议与端网协同满足 AI 通信需求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/08-IBEthernet/section.html) | ⭕ |
+| Scale-Out 网络 | 6.9 RDMA 与网卡架构 | 沿 RDMA 请求追踪加速器内存之间的硬件数据通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html#section-slide-downloads) | ⭕ |
+| Scale-Out 网络 | 6.10 网络交换与拥塞控制 | 通过交换矩阵、缓冲、路由和流控解决网络竞争 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/10-SwitchCongestion/section.html) | ⭕ |
+| 新型互联技术 | 6.11 光互联与光交换 | 通过光电集成与光交换提升互联带宽密度和扩展能力 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-OpticalInterconnect/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-OpticalInterconnect/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-OpticalInterconnect/section.html#本节视频) | ⭕ |
 
 #### [第07章 AI 存储系统](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/main.html)
 

@@ -171,27 +171,25 @@ website:
             {"href": "02-Hardware/05-Chips/09-LLMCIM/section.qmd", "aria-label": "5.9 大模型存算芯片架构"},
             {"href": "02-Hardware/05-Chips/10-Chiplets/section.qmd", "aria-label": "5.10 先进封装与 Chiplet"}
           ]},
-          {"section": "第06章 AI 互联与网络", "href": "02-Hardware/06-Networks/main.md", "contents": [
-            {"section": "公共互联基础", "contents": [
+          {"section": "第06章 大模型互联网络", "href": "02-Hardware/06-Networks/main.md", "contents": [
+            {"section": "互联基础", "contents": [
               {"href": "02-Hardware/06-Networks/01-NetworkModel/section.qmd", "aria-label": "6.1 大模型通信负载"},
-              {"href": "02-Hardware/06-Networks/02-PhysicalLayer/section.qmd", "aria-label": "6.2 互联物理层"}
+              {"href": "02-Hardware/06-Networks/02-PhysicalLayer/section.qmd", "aria-label": "6.2 互联物理层与链路"}
             ]},
             {"section": "Scale-Up 互联", "contents": [
-              {"href": "02-Hardware/06-Networks/03-ScaleUpSemantics/section.qmd", "aria-label": "6.3 Scale-Up 架构与语义"},
-              {"href": "02-Hardware/06-Networks/04-PCIeCXL/section.qmd", "aria-label": "6.4 PCIe 与 CXL"},
+              {"href": "02-Hardware/06-Networks/03-PCIeCXL/section.qmd", "aria-label": "6.3 PCIe 与 CXL 互联架构"},
+              {"href": "02-Hardware/06-Networks/04-ScaleUpArchitecture/section.qmd", "aria-label": "6.4 Scale-Up 互联原理"},
               {"href": "02-Hardware/06-Networks/05-NVLink/section.qmd", "aria-label": "6.5 NVLink 与 NVSwitch"},
-              {"href": "02-Hardware/06-Networks/06-OpenScaleUp/section.qmd", "aria-label": "6.6 Scale-Up 互联演进"}
+              {"href": "02-Hardware/06-Networks/06-OpenScaleUp/section.qmd", "aria-label": "6.6 新型 Scale-Up 互联架构"}
             ]},
             {"section": "Scale-Out 网络", "contents": [
               {"href": "02-Hardware/06-Networks/07-ScaleOut/section.qmd", "aria-label": "6.7 Scale-Out 网络架构"},
-              {"href": "02-Hardware/06-Networks/08-RDMA/section.qmd", "aria-label": "6.8 RDMA 与 GPUDirect"},
-              {"href": "02-Hardware/06-Networks/09-NICDPU/section.qmd", "aria-label": "6.9 NIC 与 DPU 架构"},
-              {"href": "02-Hardware/06-Networks/10-SwitchASIC/section.qmd", "aria-label": "6.10 网络交换芯片架构"},
-              {"href": "02-Hardware/06-Networks/11-Congestion/section.qmd", "aria-label": "6.11 网络传输与拥塞控制"}
+              {"href": "02-Hardware/06-Networks/08-IBEthernet/section.qmd", "aria-label": "6.8 InfiniBand 与 AI Ethernet"},
+              {"href": "02-Hardware/06-Networks/09-RDMANIC/section.qmd", "aria-label": "6.9 RDMA 与网卡架构"},
+              {"href": "02-Hardware/06-Networks/10-SwitchCongestion/section.qmd", "aria-label": "6.10 网络交换与拥塞控制"}
             ]},
-            {"section": "互联演进与性能分析", "contents": [
-              {"href": "02-Hardware/06-Networks/12-Optics/section.qmd", "aria-label": "6.12 光互联与交换"},
-              {"href": "02-Hardware/06-Networks/13-NetworkPerformance/section.qmd", "aria-label": "6.13 网络性能分析"}
+            {"section": "新型互联技术", "contents": [
+              {"href": "02-Hardware/06-Networks/11-OpticalInterconnect/section.qmd", "aria-label": "6.11 光互联与光交换"}
             ]}
           ]},
           {"section": "第07章 AI 存储系统", "href": "02-Hardware/07-Storage/main.md", "contents": [

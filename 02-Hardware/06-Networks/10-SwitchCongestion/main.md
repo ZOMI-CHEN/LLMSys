@@ -1,14 +1,10 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 6.11 网络传输与拥塞控制
+# 6.10 网络交换与拥塞控制
 
 ::: {.source-credit}
-By ZOMI
+By 焦方正, ZOMI
 :::
-
-
-
-> Author by: 焦方正
 
 大模型参数从万亿级向十万亿级迈进，算力集群从“万卡”扩展至“十万卡”规模，传统网络带宽瓶颈与丢包问题成为制约算力效率的关键因素。无损网络通过实现零丢包、低时延、高吞吐的数据传输，确保大规模分布式训练任务效率，是释放万亿参数模型潜力的关键底座。
 
@@ -77,7 +73,7 @@ PFC 是 IEEE 802.1Qbb 标准定义的链路级流量控制协议，核心目标�
 
 ## 参考与引用
 
-# 协议 / 标准
+### 协议 / 标准
 - [IEEE 802.1Qbb — Priority-based Flow Control (PFC)](https://standards.ieee.org/ieee/802.1Qbb/4361/)
 - [Congestion Control for Large-Scale RDMA Deployments (SIGCOMM 2015，论文页)](https://dl.acm.org/doi/10.1145/2785956.2787484)
 - [如何为 RDMA 构建无损网络（PFC/ECN/DCQCN 关系）](https://www.ruijie.com.cn/jszl/82183)

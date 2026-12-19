@@ -223,12 +223,10 @@ summary:focus-visible {
 #quarto-sidebar a.sidebar-item-text.active::before {
   content: "";
   position: absolute;
-  inset-block-start: .85em;
+  inset-block: 0;
   inset-inline-start: -.6rem;
-  inline-size: .45rem;
-  block-size: .45rem;
+  inline-size: .2rem;
   background-color: currentColor;
-  transform: translateY(-50%);
 }
 
 #quarto-sidebar a.sidebar-item-text.active :is(.llmsys-heading-number, .llmsys-chapter-number) {

@@ -620,7 +620,7 @@ Vera Rubin 保留了每托盘四颗 GPU 的组织。沿 @fig-vrtray 上面的横
 
 ![DGX H100 SuperPOD 的 InfiniBand 计算网，NVIDIA [[26]](#ref-26)](images/superpod.png){#fig-superpod}
 
-做 [GPUDirect RDMA 写](../../06-Networks/08-RDMA/section.qmd)时，源端 ConnectX [[27]](#ref-27) 经 PCIe 读取就绪的 GPU 缓冲区。对端网卡把有效载荷直接写入已注册的目标显存，接收方确认完成与可见性后才能启动专家计算。两端省下了主机内存中转，仍有注册、同步与 PCIe 开销。
+做 [GPUDirect RDMA 写](../../06-Networks/09-RDMANIC/section.qmd)时，源端 ConnectX [[27]](#ref-27) 经 PCIe 读取就绪的 GPU 缓冲区。对端网卡把有效载荷直接写入已注册的目标显存，接收方确认完成与可见性后才能启动专家计算。两端省下了主机内存中转，仍有注册、同步与 PCIe 开销。
 
 @fig-pxn 中，DGX-A 的 GPU 0 若直接从 NIC 0 发给 DGX-B 的 GPU 3，可能要跨 Leaf。NCCL PXN [[28]](#ref-28) 先经本机 NVLink 转给 GPU 3，再从 NIC 3 注入，两端 NIC 3 同属一台 Leaf 时即可就地转发。
 

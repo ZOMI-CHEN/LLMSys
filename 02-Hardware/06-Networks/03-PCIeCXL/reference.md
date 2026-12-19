@@ -1,6 +1,8 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 6.4 PCIe 与 CXL
+# 6.3 PCIe 与 CXL 互联架构
+
+**规划与性能分析**　沿 CPU、加速器、NIC 到外部内存的路径，区分 Endpoint、事务层、数据链路层和物理层。追踪 BAR、MMIO、IOMMU 与 DMA，比较历代 PCIe 的 P2P 带宽和时延。对照 CXL Type 1/2/3 的访问权限及内存扩展、池化与共享代价，界定通用设备互联与专用计算域的边界。
 
 **大纲范围**　PCIe 5.0/6.0/7.0、Root Complex、Switch、TLP、FLIT Mode、P2P、地址映射；CXL.io、CXL.cache、CXL.mem、Memory Expansion、Memory Pooling；设备互联与内存一致性
 
@@ -17,7 +19,6 @@
 
 ### P2P、DMA 与 GPU-NIC Affinity
 
-- **技术博客** [NVIDIA: Network I/O in the Modern Data Center](<https://developer.nvidia.com/blog/accelerating-io-in-the-modern-data-center-network-io/>) — 按 host、NIC、DPU 和设备数据路径解释吞吐受限的位置及卸载。
 - **代码教程** [PyTorch: Using non_blocking and pin_memory](<https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html>) — 通过 profiler 对照 pageable/pinned 缓冲、异步 H2D 和 CUDA stream。
 - **官方资料** [NVIDIA GPUDirect RDMA User Manual](<https://networking-docs.nvidia.com/gpudirectrdma>) — 官方文档。核对 peer memory、拓扑、注册与 CUDA 同步。
 - **技术报告** [NCCL Deep Dive: Cross Data Center Communication and Network Topology Awareness](<https://developer.nvidia.com/blog/nccl-deep-dive-cross-data-center-communication-and-network-topology-awareness/>) — 厂商工程报告。读多级网络、rail 和跨域拓扑映射。
@@ -35,7 +36,4 @@
 
 ### Type 3、Memory Pooling 与 Cache Coherence
 
-- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及主机可见性。
-- **技术博客** [CXL Consortium: Making Memories at Hyperscale](<https://computeexpresslink.org/blog/making-memories-at-hyperscale-with-cxl-webinar-qa-recap-3236/>) — 看联盟技术答疑如何区分容量扩展、池化及实际部署边界。
-- **标准规范** [Compute Express Link specifications](<https://computeexpresslink.org/cxl-specification/>) — 联盟规范。读 CXL.io/cache/mem、Type 3、池化及一致性模型。
 - **官方资料** [Linux NUMA Memory Policy](<https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html>) — 内核文档。理解进程、VMA 与 NUMA 节点的内存策略。
