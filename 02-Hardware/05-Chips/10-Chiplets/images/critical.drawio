@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="critical" id="critical">
+    <mxGraphModel math="1" background="#FFFFFF" grid="1" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="(a) Planar path" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=18;fontColor=#202020;fontStyle=1;">
+          <mxGeometry as="geometry" x="0" y="0" width="770" height="28" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="FF 1" style="html=1;whiteSpace=wrap;fillColor=#B7DDF5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="12" y="49" width="78" height="44" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Logic" style="html=1;whiteSpace=wrap;fillColor=#CDEEB5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="132" y="49" width="83" height="44" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Logic" style="html=1;whiteSpace=wrap;fillColor=#CDEEB5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="548" y="49" width="83" height="44" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="FF 2" style="html=1;whiteSpace=wrap;fillColor=#B7DDF5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="675" y="49" width="78" height="44" />
+        </mxCell>
+        <mxCell id="7" edge="1" parent="1" source="3" target="4" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="8" edge="1" parent="1" source="4" target="5" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="9" edge="1" parent="1" source="5" target="6" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="\(L\)" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=18;fontColor=#202020;">
+          <mxGeometry as="geometry" x="243" y="35" width="276" height="31" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="(b) Folded path" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=18;fontColor=#202020;fontStyle=1;">
+          <mxGeometry as="geometry" x="0" y="130" width="770" height="28" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=#F5F8FA;strokeColor=#B8B8B8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="0" y="175" width="766" height="82" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="Tier 2" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;fontStyle=1;">
+          <mxGeometry as="geometry" x="12" y="197" width="118" height="40" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=#F5F8FA;strokeColor=#B8B8B8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="0" y="289" width="766" height="82" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="Tier 1" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;fontStyle=1;">
+          <mxGeometry as="geometry" x="629" y="311" width="118" height="40" />
+        </mxCell>
+        <mxCell id="16" parent="1" vertex="1" value="FF 1" style="html=1;whiteSpace=wrap;fillColor=#B7DDF5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="12" y="308" width="78" height="44" />
+        </mxCell>
+        <mxCell id="17" parent="1" vertex="1" value="Logic" style="html=1;whiteSpace=wrap;fillColor=#CDEEB5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="132" y="308" width="83" height="44" />
+        </mxCell>
+        <mxCell id="18" parent="1" vertex="1" value="Cu" style="html=1;whiteSpace=wrap;fillColor=#FBC59E;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="335" y="309" width="44" height="42" />
+        </mxCell>
+        <mxCell id="19" parent="1" vertex="1" value="Cu" style="html=1;whiteSpace=wrap;fillColor=#FBC59E;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="335" y="196" width="44" height="42" />
+        </mxCell>
+        <mxCell id="20" parent="1" vertex="1" value="Logic" style="html=1;whiteSpace=wrap;fillColor=#CDEEB5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="498" y="195" width="83" height="44" />
+        </mxCell>
+        <mxCell id="21" parent="1" vertex="1" value="FF 2" style="html=1;whiteSpace=wrap;fillColor=#B7DDF5;strokeColor=#555555;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="625" y="195" width="78" height="44" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" source="16" target="17" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="23" edge="1" parent="1" source="17" target="18" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="24" edge="1" parent="1" source="18" target="19" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" source="19" target="20" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="26" edge="1" parent="1" source="20" target="21" style="html=1;edgeStyle=none;strokeColor=#C62828;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="27" parent="1" vertex="1" value="\(L_1\)" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="216" y="294" width="115" height="30" />
+        </mxCell>
+        <mxCell id="28" parent="1" vertex="1" value="\(L_2\)" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="380" y="180" width="115" height="30" />
+        </mxCell>
+        <mxCell id="29" parent="1" vertex="1" value="Bond \(t_{\mathrm{via}}\)" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;">
+          <mxGeometry as="geometry" x="367" y="257" width="163" height="32" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

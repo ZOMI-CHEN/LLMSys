@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>格式与布局实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173848;font:14px/1.5 system-ui;background:#f3f7f9;padding:10px}
+form,main{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+form{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+label,small{color:#416071}select,button{display:block;width:100%;background:white;color:#124858;border:1px solid #adc6ce;border-radius:6px;padding:5px;font:inherit}
+button{align-self:end;background:#15695e;color:white}section{background:white;padding:9px;border-radius:8px;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:185px}output{display:block;padding:8px;color:#095955;font-weight:600}small{display:block;margin-top:6px;font-size:13px}
+@media(max-width:535px){main{grid-template-columns:1fr}}
+</style><form></form><output></output><main></main><small></small>
+<script src="numeric.js"></script><script src="tensors.js"></script><script src="explore.js"></script></html>

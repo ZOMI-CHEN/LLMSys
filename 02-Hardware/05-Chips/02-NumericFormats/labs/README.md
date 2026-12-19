@@ -16,7 +16,13 @@ python3 scripts/book.py render 02-Hardware/05-Chips/02-NumericFormats/section.qm
 python3 -m http.server 8080 --bind 127.0.0.1 --directory _book
 ```
 
-访问 [本节](http://127.0.0.1:8080/02-Hardware/05-Chips/02-NumericFormats/section.html)。同目录的 labs/lab.html?A 到 ?E 对应五组实验，?rank 与 ?router 为可展开的旁路和路由算例。页签共享已选参数，恢复默认会清除这一组的所有修改。
+访问 [本节](http://127.0.0.1:8080/02-Hardware/05-Chips/02-NumericFormats/section.html)。正文实验一[数据格式与精度选择](explore.html?accuracy)复用 numeric.js 和实测 tensors.js。MXFP6 采用 E3M2。MX 按每组最大绝对值向上选二次幂尺度，NVFP4 使用张量尺度与 E4M3 块尺度，均为教学策略。峰值倍率为 1 时保留原样本。尾组分配完整尺度，元素不补齐。
+
+实验二[张量布局与数据预取](explore.html?layout)以 128×64 和 64×128 两块输入计算。每次访问对位地址除以 256 向下取整，去重得到 32 B 扇区数。双缓冲 NVFP4 为 18 KiB，BF16 为 64 KiB。流水把搬运和计算各建模为串行资源，发起第 i 次搬运须等上次搬运和同槽的上次计算都结束。装填等待纳入利用率。张量为合成尺寸，FP4 与 FP8 为裸码。执行 `node verify_explore.js` 复算。
+
+### 扩展实验
+
+保留原版[编码](lab.html?A)、[张量](lab.html?B)、[归约](lab.html?C)、[块格式](lab.html?D)、[Roofline](lab.html?E)、[旁路](lab.html?rank)和[路由](lab.html?router)的独立入口。下表仅对应扩展实验。
 
 | 入口 | 数据和默认复核值 |
 |---|---|
