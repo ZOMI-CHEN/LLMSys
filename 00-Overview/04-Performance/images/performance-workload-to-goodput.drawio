@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="第 1 页">
+    <mxGraphModel page="1" pageWidth="940" pageHeight="592" background="#ffffff" math="1" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#ffffff;strokeColor=#ffffff;" vertex="1" value="">
+          <mxGeometry x="0" y="0" width="940" height="592" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCEBFC;strokeColor=#5075DB;" vertex="1" value="">
+          <mxGeometry x="42" y="25" width="856" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="Workload · 工作负载建模">
+          <mxGeometry x="42" y="37" width="856" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="FLOPs · Memory Footprint · Data Movement">
+          <mxGeometry x="42" y="72" width="856" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="115.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="154.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#EDE7FD;strokeColor=#805AD5;" vertex="1" value="">
+          <mxGeometry x="42" y="154" width="856" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="Model · 性能上界与实际耗时">
+          <mxGeometry x="42" y="166" width="856" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="Roofline · α–β · Critical Path · Queue">
+          <mxGeometry x="42" y="201" width="856" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="244.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="275.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="173.00" y="275.00" as="sourcePoint" />
+            <mxPoint x="767.00" y="275.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="173.00" y="275.00" as="sourcePoint" />
+            <mxPoint x="173.00" y="307.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCF9E8;strokeColor=#398F85;" vertex="1" value="">
+          <mxGeometry x="42" y="307" width="262" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="Training">
+          <mxGeometry x="42" y="319" width="262" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="模型算力利用率 / 达标时间">
+          <mxGeometry x="42" y="354" width="262" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="173.00" y="405.00" as="sourcePoint" />
+            <mxPoint x="173.00" y="438.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="17" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="275.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="307.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCEBFC;strokeColor=#5075DB;" vertex="1" value="">
+          <mxGeometry x="339" y="307" width="262" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="Inference">
+          <mxGeometry x="339" y="319" width="262" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="首 token 时延 / 达标请求吞吐">
+          <mxGeometry x="339" y="354" width="262" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="405.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="438.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="767.00" y="275.00" as="sourcePoint" />
+            <mxPoint x="767.00" y="307.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#FFF0D6;strokeColor=#CE7D30;" vertex="1" value="">
+          <mxGeometry x="636" y="307" width="262" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="Agent">
+          <mxGeometry x="636" y="319" width="262" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="任务成功率 / 任务时延">
+          <mxGeometry x="636" y="354" width="262" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="767.00" y="405.00" as="sourcePoint" />
+            <mxPoint x="767.00" y="438.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="173.00" y="438.00" as="sourcePoint" />
+            <mxPoint x="767.00" y="438.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="438.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="471.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#D9F7F1;strokeColor=#398F85;" vertex="1" value="">
+          <mxGeometry x="42" y="471" width="856" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="有效产出、能效与成本">
+          <mxGeometry x="42" y="483" width="856" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="质量 · 服务目标 · 能耗 · 总拥有成本">
+          <mxGeometry x="42" y="518" width="856" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

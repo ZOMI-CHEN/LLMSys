@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="第 1 页">
+    <mxGraphModel page="1" pageWidth="940" pageHeight="482" background="#ffffff" math="1" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#ffffff;strokeColor=#ffffff;" vertex="1" value="">
+          <mxGeometry x="0" y="0" width="940" height="482" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCEBFC;strokeColor=#5075DB;" vertex="1" value="">
+          <mxGeometry x="35" y="25" width="264" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="芯片层">
+          <mxGeometry x="35" y="37" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="FLOPs">
+          <mxGeometry x="35" y="72" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="FLOPs/J">
+          <mxGeometry x="35" y="96" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="167.00" y="148.00" as="sourcePoint" />
+            <mxPoint x="167.00" y="194.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCF9E8;strokeColor=#398F85;" vertex="1" value="">
+          <mxGeometry x="338" y="25" width="264" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="模型服务层">
+          <mxGeometry x="338" y="37" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="Token / Sample">
+          <mxGeometry x="338" y="72" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="Tokens/J">
+          <mxGeometry x="338" y="96" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="148.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="194.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#FFF0D6;strokeColor=#CE7D30;" vertex="1" value="">
+          <mxGeometry x="641" y="25" width="264" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="业务任务层">
+          <mxGeometry x="641" y="37" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="Successful Task">
+          <mxGeometry x="641" y="72" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="Tasks/kWh">
+          <mxGeometry x="641" y="96" width="264" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="773.00" y="148.00" as="sourcePoint" />
+            <mxPoint x="773.00" y="194.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E5EBF3;strokeColor=#6B7B91;" vertex="1" value="">
+          <mxGeometry x="35" y="194" width="870" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="统一能耗与资源成本边界">
+          <mxGeometry x="35" y="206" width="870" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="芯片 · 主机 · 网络 · 存储 · 电力 · 运维">
+          <mxGeometry x="35" y="241" width="870" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="470.00" y="284.00" as="sourcePoint" />
+            <mxPoint x="470.00" y="327.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="22" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#D9F7F1;strokeColor=#398F85;" vertex="1" value="">
+          <mxGeometry x="190" y="327" width="560" height="97" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="单位有效产出成本">
+          <mxGeometry x="190" y="339" width="560" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="Cost / Token · Cost / Successful Task">
+          <mxGeometry x="190" y="374" width="560" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

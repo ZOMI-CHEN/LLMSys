@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the data for the four fixed HTML experiments in LLMSys 0.4."""
+"""Generate the data for the HTML experiments in LLMSys 0.4."""
 
 import argparse
 import json
 
-from llmsys_common import ROOT, backbone
+from llmsys_common import ROOT, backbone, language_params
 from performance_model import (
     BATCHES, RATES, cache_sweep, engineering_cases, gemm_roofline,
     resources, serve, time_to_quality,
@@ -37,6 +37,8 @@ def roofline_workloads(models):
                 rows.append(dict(batch=batch, flops=result['tflop_per_step']*1e12,
                                  bytes=(result['weight_read_gb']+result['state_traffic_gb'])*1e9))
             profiles[name][dtype] = rows
+    profiles['backbone_params'] = {name: language_params(model)['total_params']
+                                   for name, model in models.items()}
     return profiles
 
 

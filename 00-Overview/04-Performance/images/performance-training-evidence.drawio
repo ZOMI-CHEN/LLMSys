@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="第 1 页">
+    <mxGraphModel page="1" pageWidth="920" pageHeight="395" background="#ffffff" math="1" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#ffffff;strokeColor=#ffffff;" vertex="1" value="">
+          <mxGeometry x="0" y="0" width="920" height="395" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="MFU、HFU 与训练性能">
+          <mxGeometry x="37" y="19" width="846" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=15;" vertex="1" value="固定有效 token 数。开启重计算后多执行约 20% FLOPs，步时由 8.93 s 增至 9.80 s。">
+          <mxGeometry x="37" y="54" width="846" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#213248;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125.00" y="290.00" as="sourcePoint" />
+            <mxPoint x="840.00" y="290.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#213248;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125.00" y="290.00" as="sourcePoint" />
+            <mxPoint x="125.00" y="109.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=right;verticalAlign=middle;fontSize=13;" vertex="1" value="0%">
+          <mxGeometry x="65" y="278.0" width="53" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#D9E3EF;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125.00" y="290.00" as="sourcePoint" />
+            <mxPoint x="840.00" y="290.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=right;verticalAlign=middle;fontSize=13;" vertex="1" value="20%">
+          <mxGeometry x="65" y="225.0" width="53" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#D9E3EF;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125.00" y="237.00" as="sourcePoint" />
+            <mxPoint x="840.00" y="237.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=right;verticalAlign=middle;fontSize=13;" vertex="1" value="40%">
+          <mxGeometry x="65" y="172.0" width="53" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#D9E3EF;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125.00" y="184.00" as="sourcePoint" />
+            <mxPoint x="840.00" y="184.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="13" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=right;verticalAlign=middle;fontSize=13;" vertex="1" value="60%">
+          <mxGeometry x="65" y="119.0" width="53" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#D9E3EF;rounded=0;startArrow=none;endArrow=none;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125.00" y="131.00" as="sourcePoint" />
+            <mxPoint x="840.00" y="131.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="15" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCEBFC;strokeColor=#5075DB;" vertex="1" value="有效计算 · MFU 55.0%">
+          <mxGeometry x="230" y="144.25" width="207" height="145.75" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" value="HFU 55.0%">
+          <mxGeometry x="220" y="117.25" width="227" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="无重计算">
+          <mxGeometry x="225" y="307" width="217" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#DCEBFC;strokeColor=#5075DB;" vertex="1" value="有效计算 · MFU 50.1%">
+          <mxGeometry x="560" y="157.235" width="207" height="132.765" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#FFF0D6;strokeColor=#CE7D30;" vertex="1" value="重计算">
+          <mxGeometry x="560" y="130.735" width="207" height="26.5" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" value="HFU 60.1%">
+          <mxGeometry x="550" y="103.73500000000001" width="227" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="开启重计算">
+          <mxGeometry x="555" y="307" width="217" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=16;" vertex="1" value="两根柱以各自步时归一化。开启重计算后，训练吞吐下降约 8.9%。">
+          <mxGeometry x="45" y="352" width="830" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

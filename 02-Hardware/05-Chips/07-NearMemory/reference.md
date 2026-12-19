@@ -2,6 +2,10 @@
 
 # 5.7 存算一体计算原理
 
+## 三审教材结构与图源
+
+以同一点积的两条路径开篇，采用五部分、十六小节和二十二幅编号图。广播与归约分别从处理单元切分、跨阵列流量两层解释。图 1 采用原生 Draw.io 组合架构与厂商素材。后摩两款芯片分别见 [M30](https://www.houmoai.com/55/ProductType.html)、[M50](https://houmoai.com/60/ProductType.html)，[Corsair 产品说明](https://www.d-matrix.ai/wp-content/uploads/2024/11/d-Matrix-Corsair-Product-Brief-FINAL.pdf) 第 3 页提供卡面。以下保留此前资料记录。
+
 ## 二审定稿依据与图源索引
 
 本轮沿一次乘加依次追踪操作数位置、局部乘积、列累加、跨块归约和最终输出。下列定位优先于初稿笔记。第三部分补全权重分片、模拟读出和混合部分积。两个性能实验共用原投影形状，新增的逐拍、位权与算子边界视图只演示计算过程。

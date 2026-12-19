@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="第 1 页">
+    <mxGraphModel page="1" pageWidth="930" pageHeight="268" background="#ffffff" math="1" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#ffffff;strokeColor=#ffffff;" vertex="1" value="">
+          <mxGeometry x="0" y="0" width="930" height="268" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" value="Dense FFN">
+          <mxGeometry x="22" y="51" width="135" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E8EFFD;strokeColor=#5075DB;" vertex="1" value="输入 token">
+          <mxGeometry x="155" y="42" width="203" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#5075DB;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="358.00" y="65.00" as="sourcePoint" />
+            <mxPoint x="400.00" y="65.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E8EFFD;strokeColor=#5075DB;" vertex="1" value="同一套 FFN 权重">
+          <mxGeometry x="400" y="42" width="203" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#5075DB;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="603.00" y="65.00" as="sourcePoint" />
+            <mxPoint x="645.00" y="65.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E8EFFD;strokeColor=#5075DB;" vertex="1" value="输出">
+          <mxGeometry x="645" y="42" width="203" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" value="MoE FFN">
+          <mxGeometry x="22" y="114" width="135" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E4F4EF;strokeColor=#398F85;" vertex="1" value="输入 token">
+          <mxGeometry x="155" y="105" width="203" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#398F85;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="358.00" y="128.00" as="sourcePoint" />
+            <mxPoint x="400.00" y="128.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E4F4EF;strokeColor=#398F85;" vertex="1" value="路由选中 k 个专家">
+          <mxGeometry x="400" y="105" width="203" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#398F85;rounded=0;startArrow=none;endArrow=classic;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="603.00" y="128.00" as="sourcePoint" />
+            <mxPoint x="645.00" y="128.00" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E4F4EF;strokeColor=#398F85;" vertex="1" value="合并输出">
+          <mxGeometry x="645" y="105" width="203" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#F2F6FA;strokeColor=#D9E3EF;" vertex="1" value="固定形状由 Batch 和序列长度决定　　条件路由改变专家的 GEMM 形状　　动态生成改变执行轮数">
+          <mxGeometry x="22" y="180" width="872" height="54" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

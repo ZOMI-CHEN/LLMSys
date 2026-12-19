@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="第 1 页">
+    <mxGraphModel page="1" pageWidth="930" pageHeight="445" background="#ffffff" math="1" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#ffffff;strokeColor=#ffffff;" vertex="1" value="">
+          <mxGeometry x="0" y="0" width="930" height="445" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=21;fontStyle=1;" vertex="1" value="连续批处理教学仿真 · 16 个活跃槽位">
+          <mxGeometry x="35" y="17" width="860" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E5EBF3;strokeColor=#6B7B91;" vertex="1" value="">
+          <mxGeometry x="35" y="60" width="405" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="目标到达率（请求/s）">
+          <mxGeometry x="35" y="72" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="24 → 32">
+          <mxGeometry x="35" y="107" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E5EBF3;strokeColor=#6B7B91;" vertex="1" value="">
+          <mxGeometry x="470" y="60" width="405" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="输出吞吐（token/s）">
+          <mxGeometry x="470" y="72" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="482.2 → 587.4（+21.8%）">
+          <mxGeometry x="470" y="107" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E5EBF3;strokeColor=#6B7B91;" vertex="1" value="">
+          <mxGeometry x="35" y="144" width="405" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="Goodput（请求/s）">
+          <mxGeometry x="35" y="156" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="23.99 → 14.25（−40.6%）">
+          <mxGeometry x="35" y="191" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#E5EBF3;strokeColor=#6B7B91;" vertex="1" value="">
+          <mxGeometry x="470" y="144" width="405" height="77" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="P99 TTFT（ms）">
+          <mxGeometry x="470" y="156" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="125 → 775（约 6.2 倍）">
+          <mxGeometry x="470" y="191" width="405" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=17;" vertex="1" value="24 请求/s">
+          <mxGeometry x="37" y="265" width="130" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#FECACA;strokeColor=#FECACA;" vertex="1" value="">
+          <mxGeometry x="173" y="257" width="650" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#B7EAC9;strokeColor=#44A575;" vertex="1" value="">
+          <mxGeometry x="173" y="257" width="650.0" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=16;" vertex="1" value="100% 达标">
+          <mxGeometry x="173" y="266" width="650.0" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=17;" vertex="1" value="32 请求/s">
+          <mxGeometry x="37" y="326" width="130" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#FECACA;strokeColor=#FECACA;" vertex="1" value="">
+          <mxGeometry x="173" y="318" width="650" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=15;" vertex="1" value="51.25% 未达标">
+          <mxGeometry x="489.875" y="327" width="333.125" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;rounded=1;arcSize=10;whiteSpace=wrap;fontSize=16;fillColor=#B7EAC9;strokeColor=#44A575;" vertex="1" value="">
+          <mxGeometry x="173" y="318" width="316.875" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=16;" vertex="1" value="48.75% 达标">
+          <mxGeometry x="173" y="327" width="316.875" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=left;verticalAlign=middle;fontSize=15;" vertex="1" value="请求在 TTFT ≤ 250 ms 且 TPOT ≤ 70 ms 时计入 Goodput。">
+          <mxGeometry x="35" y="389" width="860" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
