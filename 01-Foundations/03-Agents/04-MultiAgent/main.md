@@ -242,7 +242,7 @@ return aggregate(answers)
 
 本章可复现示例以 **MCP 2025-06-18** [[16]](#ref-16) 为固定协议基线。Host 是管理模型、用户会话和权限的应用，对每个连接建立 Client；Client 管理协议会话并与 Server 交换消息；Server 将本地或远端能力开放为协议对象。Tools 是可调用动作，Resources 是可按 URI 读取的上下文，Prompts 是可选择的交互模板。工具发现与模型 Function Calling 可串成一条链：初始化协商后 Client 用 tools/list [[17]](#ref-17) 拿到工具及输入 Schema，Host 将允许的工具映射到模型能看到的函数定义。模型提出调用后，Host 校验参数、身份和权限，再由 Client 发 tools/call。
 
-会话先发送 initialize [[18]](#ref-18)，商定协议版本和 capabilities，收到响应再发 `notifications/initialized`。stdio 由本地 Host 启动子进程，授权依赖进程与文件权限；Streamable HTTP [[19]](#ref-19) 可以跨主机，使用规范定义的授权机制 [[20]](#ref-20) 时应按资源和访问范围校验令牌。工具成功响应可带 content 和 structuredContent，业务调用失败可返回 isError，未知方法等协议错误使用 JSON-RPC error。HTTP 成功和工具执行成功分别检查。
+会话先发送 initialize [[18]](#ref-18)，商定协议版本和 capabilities，收到响应再发 `notifications/initialized`。stdio 由本地 Host 启动子进程，授权依赖进程与文件权限；Streamable HTTP [[19]](#ref-19) 可以跨Host，使用规范定义的授权机制 [[20]](#ref-20) 时应按资源和访问范围校验令牌。工具成功响应可带 content 和 structuredContent，业务调用失败可返回 isError，未知方法等协议错误使用 JSON-RPC error。HTTP 成功和工具执行成功分别检查。
 
 工具定义、请求与完整响应可用本地契约示例生成。以下是初始化后的调用和结构化结果，数据来自固定报告夹具。
 

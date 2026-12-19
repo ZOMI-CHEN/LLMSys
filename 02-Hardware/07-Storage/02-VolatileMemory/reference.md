@@ -10,7 +10,7 @@
 
 ### HBM、HBF、DRAM 与容量
 
-- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及主机可见性。
+- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及Host可见性。
 - **技术博客** [SK hynix: First HBF Standard Specifications](<https://news.skhynix.com/en/hbf-at-fms-2026/>) — 由厂商图示了解传统 NAND 与高带宽 Flash 设计目标和规范状态。
 - **标准规范** [JESD270-4: High Bandwidth Memory DRAM (HBM4)](<https://www.jedec.org/standards-documents/docs/jesd270-4>) — 标准。查 HBM4 接口、通道、时序和速率定义。
 - **官方资料** [Sandisk and SK hynix: HBF OCP Technical Specification release](<https://www.sandisk.com/company/newsroom/press-releases/2026/2026-08-03-Sandisk-and-sk-hynix-advance-global-standardization-of-hbf>) — 官方公告。循标准链接查控制器、3D NAND 堆叠、容量和访问规格。

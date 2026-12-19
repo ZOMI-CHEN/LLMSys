@@ -124,7 +124,7 @@
 | --- | --- | --- | --- | --- |
 | 互联基础 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ⭕ |
 | 互联基础 | 6.2 互联物理层与链路 | 从 SerDes 到物理介质理解高速链路的数据传输 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ⭕ |
-| Scale-Up 互联 | 6.3 PCIe 与 CXL 互联架构 | 建立主机、加速器和内存之间的设备访问通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ⭕ |
+| Scale-Up 互联 | 6.3 PCIe 与 CXL 互联架构 | 建立Host、加速器和内存之间的设备访问通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ⭕ |
 | Scale-Up 互联 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArchitecture/section.html) | ⭕ |
 | Scale-Up 互联 | 6.5 NVLink 与 NVSwitch | 从 GPU 直连到交换式互联，理解 NVIDIA 互联架构演进 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/05-NVLink/section.html) | ⭕ |
 | Scale-Up 互联 | 6.6 新型 Scale-Up 互联架构 | 比较 SUE、UALink、UB、OISA 的协议、硬件与互联机制 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/06-OpenScaleUp/section.html) | ⭕ |

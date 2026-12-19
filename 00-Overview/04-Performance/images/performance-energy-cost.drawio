@@ -68,7 +68,7 @@
         <mxCell id="19" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" value="统一能耗与资源成本边界">
           <mxGeometry x="35" y="206" width="870" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="20" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="芯片 · 主机 · 网络 · 存储 · 电力 · 运维">
+        <mxCell id="20" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;text;align=center;verticalAlign=middle;fontSize=17;" vertex="1" value="芯片 · Host · 网络 · 存储 · 电力 · 运维">
           <mxGeometry x="35" y="241" width="870" height="24" as="geometry" />
         </mxCell>
         <mxCell id="21" parent="1" style="html=1;strokeWidth=1.6;fontFamily=Helvetica;fontColor=#213248;strokeColor=#6B7B91;rounded=0;startArrow=none;endArrow=classic;" edge="1">

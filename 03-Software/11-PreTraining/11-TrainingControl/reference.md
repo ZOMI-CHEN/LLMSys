@@ -37,7 +37,7 @@
 ### NaN/Loss Spike、Async Checkpoint 与 Elastic Training
 
 - **代码教程** [PyTorch: Getting Started with Distributed Checkpoint](<https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html>) — 用实际代码展示分片 save/load、跨并行规模重新分片以及状态管理。
-- **代码教程** [PyTorch: Asynchronous Saving with Distributed Checkpoint](<https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html>) — 跟读 staging、异步写盘与 future 等待，核对保存吞吐和主机内存开销。
+- **代码教程** [PyTorch: Asynchronous Saving with Distributed Checkpoint](<https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html>) — 跟读 staging、异步写盘与 future 等待，核对保存吞吐和Host内存开销。
 - **论文** [Kimi K2: Open Agentic Intelligence](<https://arxiv.org/abs/2507.20534>) — 技术报告。查 MuonClip、QK-Clip、梯度和训练稳定性讨论。
 - **官方资料** [PyTorch Distributed Checkpoint](<https://docs.pytorch.org/docs/stable/distributed.checkpoint.html>) — 官方文档。查并行读写、resharding、异步保存和恢复接口。
 - **官方资料** [PyTorch Elastic Run](<https://docs.pytorch.org/docs/stable/elastic/run.html>) — 官方文档。查看重启、节点成员变化和 rank 约束。

@@ -48,7 +48,7 @@ By ZOMI
 
 | 驻留位置 | 下次调用可省去 | 仍需完成 | 典型失效原因 |
 |:---|:---|:---|:---|
-| 设备 DDR | 从主机或模型库重新装入 | 读取 DDR、片上分发、阵列装填 | 切换模型或换出专家 |
+| 设备 DDR | 从Host或模型库重新装入 | 读取 DDR、片上分发、阵列装填 | 切换模型或换出专家 |
 | 普通 SRAM | 访问片外权重源 | 片上分发、格式转换、阵列装填 | 其他层或激活占用缓冲 |
 | CIM Macro | 再次取数与重写当前权重块 | 输入驱动、乘加、归约、输出 | 下一块权重覆盖当前位置 |
 
@@ -71,7 +71,7 @@ $$
 
 后摩漫界 M30 [[3]](#ref-3) 的标称 INT8 算力为 100 TOPS，内存带宽为 128 GB/s。根据 M30 Profiler 手册 [[4]](#ref-4)，一颗 SoC 最多有四个 IPU 核，每核包含四个 Tile，每个 Tile 内有 RISC-V 处理器。M50 沿用了 SoC、IPU 核和 Tile 这三级组织。比较两代芯片时，除了核数，还要看每个 Tile 如何取数、执行矩阵运算并交付结果。
 
-**从 SoC 到 IPU。** M50 芯片简介 [[5]](#ref-5) 区分了三类接口。PCIe 4.0 ×4 连接主机，LPDDR5 控制器服务本地内存访问，HM-Link 支持芯片间通信。主机提交任务后，设备可以直接从本地内存连续读取权重块。
+**从 SoC 到 IPU。** M50 芯片简介 [[5]](#ref-5) 区分了三类接口。PCIe 4.0 ×4 连接Host，LPDDR5 控制器服务本地内存访问，HM-Link 支持芯片间通信。Host提交任务后，设备可以直接从本地内存连续读取权重块。
 
 ![M50 的 SoC、IPU Core 与 Tile。上方按芯片简介图 1.1 和 PostMo-Runtime 图 12 重绘，SFU 与 DMA 据文档补入。下方为逻辑数据依赖示例，未表示物理总线拓扑 [[5]](#ref-5) [[6]](#ref-6)](images/m50-map.png){.lightbox #fig-m50-soc}
 
@@ -343,9 +343,9 @@ $$
 
 ### DRAM-PIM 与 HBM-PIM
 
-DRAM 的存储密度高于 SRAM。在 DRAM 芯片内集成处理单元，能让部分数据留在本地完成计算。UPMEM [[12]](#ref-12) 为每个可编程 DPU 配置 64 MB 主存储体（MRAM）、64 KB 工作存储器（WRAM）和 24 KB 指令存储器（IRAM）。@fig-nm-upmem 中，DPU 通过 DMA 把数据从 MRAM 调入 WRAM 处理，跨 DPU 交换则需要主机协调。
+DRAM 的存储密度高于 SRAM。在 DRAM 芯片内集成处理单元，能让部分数据留在本地完成计算。UPMEM [[12]](#ref-12) 为每个可编程 DPU 配置 64 MB 主存储体（MRAM）、64 KB 工作存储器（WRAM）和 24 KB 指令存储器（IRAM）。@fig-nm-upmem 中，DPU 通过 DMA 把数据从 MRAM 调入 WRAM 处理，跨 DPU 交换则需要Host协调。
 
-![UPMEM 的主机、内存模组与单芯片内部结构，Gómez-Luna 等，Fig. 1 [[12]](#ref-12)](images/upmem.png){.lightbox #fig-nm-upmem}
+![UPMEM 的Host、内存模组与单芯片内部结构，Gómez-Luna 等，Fig. 1 [[12]](#ref-12)](images/upmem.png){.lightbox #fig-nm-upmem}
 
 **Samsung HBM-PIM 的一次乘加。** DRAM 激活一行后，感测放大器恢复位线上的微小电压差，整行数据保留在行缓冲。普通读命令从中选择一段，经共享接口传出。Samsung [[13]](#ref-13) 在 Bank 附近加入可编程计算单元（PCU），使多个 Bank 能同时向各自的计算通路提供权重。其 HBM2 原型 [[14]](#ref-14) 采用 16 路 SIMD 执行半精度运算。
 

@@ -15,7 +15,7 @@
 
 ## 堆叠 DRAM、容量密度与访问差异
 
-- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及主机可见性。
+- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及Host可见性。
 - **技术博客** [SK hynix: First HBF Standard Specifications](<https://news.skhynix.com/en/hbf-at-fms-2026/>) — 由厂商图示了解传统 NAND 与高带宽 Flash 设计目标和规范状态。
 - **标准规范** [JESD270-4: High Bandwidth Memory DRAM (HBM4)](<https://www.jedec.org/standards-documents/docs/jesd270-4>) — 标准。查 HBM4 接口、通道、时序和速率定义。
 - **官方资料** [Micron HBM3E](<https://www.micron.com/products/memory/hbm/hbm3e>) — 厂商规格。区分堆叠容量、带宽和平台可用规格。

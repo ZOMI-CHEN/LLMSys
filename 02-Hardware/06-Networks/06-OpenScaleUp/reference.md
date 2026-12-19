@@ -15,7 +15,7 @@
 
 ## 灵衢 UB 与超节点拓扑
 
-- **工程教程** [Huawei Cloud: Atlas 950 SuperPoD Overview](<https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0002.html>) — 对照逻辑计算单元、交换互联和主机节点，厘清 scale-up 的系统层级。
+- **工程教程** [Huawei Cloud: Atlas 950 SuperPoD Overview](<https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0002.html>) — 对照逻辑计算单元、交换互联和Host节点，厘清 scale-up 的系统层级。
 - **官方资料** [Huawei SuperPoD interconnect overview](<https://www.huawei.com/en/news/2025/9/hc-xu-keynote-speech>) — 厂商发布。提取灵衢 UB 的互联设计动机、公开语义和系统范围。
 - **官方资料** [Huawei Atlas 950 SuperPoD topology](<https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0003.html>) — 官方中文文档。查超节点内组网、计算节点和交换边界。
 

@@ -16,7 +16,7 @@
         <mxCell id="n5" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E7EFFA;" value="&lt;b&gt;HBM&lt;/b&gt;&lt;br&gt;设备内存" vertex="1">
           <mxGeometry height="77" width="414" x="264" y="230" as="geometry" />
         </mxCell>
-        <mxCell id="n6" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E4F2E9;" value="&lt;b&gt;DDR / LPDDR&lt;/b&gt;&lt;br&gt;主机内存" vertex="1">
+        <mxCell id="n6" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#E4F2E9;" value="&lt;b&gt;DDR / LPDDR&lt;/b&gt;&lt;br&gt;Host内存" vertex="1">
           <mxGeometry height="77" width="514" x="214" y="322.5" as="geometry" />
         </mxCell>
         <mxCell id="n7" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontStyle=0;fontColor=#263345;align=center;verticalAlign=middle;rounded=1;roundedPerimeter=1;absoluteArcSize=1;arcSize=12;strokeWidth=1.5;strokeColor=#8997A9;fillColor=#F7EEDB;" value="&lt;b&gt;Local NVMe&lt;/b&gt;&lt;br&gt;服务器存储" vertex="1">

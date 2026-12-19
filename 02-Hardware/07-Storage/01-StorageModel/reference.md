@@ -30,7 +30,7 @@
 ### HBM、HBF、DRAM、SSD 与 Hot/Warm/Cold
 
 - **技术博客** [SK hynix: First HBF Standard Specifications](<https://news.skhynix.com/en/hbf-at-fms-2026/>) — 由厂商图示了解传统 NAND 与高带宽 Flash 设计目标和规范状态。
-- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及主机可见性。
+- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及Host可见性。
 - **标准规范** [JESD270-4: High Bandwidth Memory DRAM (HBM4)](<https://www.jedec.org/standards-documents/docs/jesd270-4>) — 标准。查 HBM4 接口、通道、时序和速率定义。
 - **官方资料** [Sandisk and SK hynix: HBF OCP Technical Specification release](<https://www.sandisk.com/company/newsroom/press-releases/2026/2026-08-03-Sandisk-and-sk-hynix-advance-global-standardization-of-hbf>) — 官方公告。循标准链接查控制器、3D NAND 堆叠、容量和访问规格。
 - **标准规范** [NVM Express specifications](<https://nvmexpress.org/specifications/>) — 标准入口。查队列、命令、namespace 和控制器接口。
@@ -57,7 +57,7 @@
 ### Cache Consistency、Metadata 与成本
 
 - **课程讲义** [MIT 6.824: Google File System Notes](<https://pdos.csail.mit.edu/6.824/notes/l-gfs.txt>) — 用具体故障场景讨论大文件、元数据与 chunk 副本，以及写入一致性。
-- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及主机可见性。
+- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及Host可见性。
 - **论文** [Object Storage on CRAQ: High-Throughput Chain Replication for Read-Mostly Workloads](<https://www.usenix.org/legacy/event/usenix09/tech/full_papers/terrace/terrace.pdf>) — 原始论文。读 clean/dirty 版本、chain tail 与一致性。
 - **官方资料** [Ceph Architecture](<https://docs.ceph.com/en/latest/architecture/>) — 官方文档。看 RADOS、CRUSH、复制、纠删码与 CephFS 元数据。
 - **标准规范** [Compute Express Link specifications](<https://computeexpresslink.org/cxl-specification/>) — 联盟规范。读 CXL.io/cache/mem、Type 3、池化及一致性模型。

@@ -41,7 +41,7 @@ DeepSeek 3FS 具有以下特点：
 
 1. Cluster Manager 是整个集群的中控，承担节点管理的职责：
 
-- 采用多节点热备份的方式解决自身的高可用问题，选主机制复用 Meta Service 依赖的 FoundationDB 实现；
+- 采用多节点热备份的方式解决自身的高可用问题，选Host制复用 Meta Service 依赖的 FoundationDB 实现；
 - Meta Service 和 Storage Service 的所有节点，均通过周期性心跳机制维持在线状态，一旦这些节点状态有变化，由 Cluster Manager 负责通知到整个集群；
 
 2. Client 同样通过心跳向 Cluster Manager 汇报在线状态，如果失联，由 Cluster Manager 帮助回收该 Client 上的文件写打开状态。Client 可以通过两种方式接入 3FS：
@@ -72,7 +72,7 @@ DeepSeek 3FS 具有以下特点：
 
 ### 节点管理
 
-每个节点启动后，需要向主 mgmtd 上报必要的信息建立租约。mgmtd 将收到的节点信息持久化到 FoundationDB 中，以保证切主后这些信息不会丢失。节点信息包括节点 ID、主机名、服务地址、节点类别、节点状态、最后心跳的时间戳、配置信息、标签、软件版本等。
+每个节点启动后，需要向主 mgmtd 上报必要的信息建立租约。mgmtd 将收到的节点信息持久化到 FoundationDB 中，以保证切主后这些信息不会丢失。节点信息包括节点 ID、Host名、服务地址、节点类别、节点状态、最后心跳的时间戳、配置信息、标签、软件版本等。
 
 租约建立之后，节点需要向主 mgmtd 周期发送心跳对租约进行续租。租约双方根据以下规则判断租约是否有效：
 
@@ -93,11 +93,11 @@ DeepSeek 3FS 具有以下特点：
 
 元数据和存储节点（包括其上的 Target）的信息，以及下文会描述的 CRAQ 复制链表信息，共同组成了集群的路由信息（RoutingInfo）。路由信息由主 mgmtd 广播到所有的节点，每个节点在需要的时候通过它找到其它节点。
 
-### 选主机制
+### 选Host制
 
-mgmtd 的选主机制基于租约和 FoundationDB 读写事务实现。租约信息 LeaseInfo 记录在 FoundationDB 中，包括节点 ID、租约失效时间、软件版本信息。如果租约有效，节点 ID 记录的节点即是当前的主。每个 mgmtd 每 10s 执行一次 FoundationDB 读写事务进行租约检查，具体流程如下图所示。
+mgmtd 的选Host制基于租约和 FoundationDB 读写事务实现。租约信息 LeaseInfo 记录在 FoundationDB 中，包括节点 ID、租约失效时间、软件版本信息。如果租约有效，节点 ID 记录的节点即是当前的主。每个 mgmtd 每 10s 执行一次 FoundationDB 读写事务进行租约检查，具体流程如下图所示。
 
-![选主机制](images/08Deepseek3FS04.png)
+![选Host制](images/08Deepseek3FS04.png)
 
 - 通过周期性续租，读取 LeaseInfo 中的租约信息，判断当前是否有主节点；
 - 如果有主节点，检查主节点的租约是否有效；
@@ -106,7 +106,7 @@ mgmtd 的选主机制基于租约和 FoundationDB 读写事务实现。租约信
 - 如果替换成功，当前节点成为主节点，返回；
 - 如果替换失败，当前节点继续等待。
 
-选主机制的正确性
+选Host制的正确性
 
 - LeaseInfo 的读取和写入在同一个 FoundationDB 读写事务里完成，FoundationDB 读写事务确保了即使多个 mgmtd 并发进行租约检查，执行过程也是串行一个一个的，避免了多个 mgmtd 交织处理分别认为自己成为主的情况。
 - 发生切主之后新主会静默 120s 才提供服务，远大于租约有效时长 60s，这个时间差可以保证老主上的在运行任务有充足的时间处理完，避免出现新主、老主并发处理的情况。

@@ -2,7 +2,7 @@
 
 # 6.9 RDMA 与网卡架构
 
-**规划与性能分析**　沿 CPU、GPU/NPU、PCIe、NIC 追踪请求从 Work Queue 到 Completion Queue 的执行，核对注册、地址转换和保护。对照 DMA、Transport、Packet Engine 的缓存与队列，比较 NIC、SmartNIC、SuperNIC、DPU 的计算、协议与搬运卸载。用 RDMA Benchmark 对照 GPUDirect 与主机中转的时延、带宽和 CPU 开销，Verbs 仅作路径索引。
+**规划与性能分析**　沿 CPU、GPU/NPU、PCIe、NIC 追踪请求从 Work Queue 到 Completion Queue 的执行，核对注册、地址转换和保护。对照 DMA、Transport、Packet Engine 的缓存与队列，比较 NIC、SmartNIC、SuperNIC、DPU 的计算、协议与搬运卸载。用 RDMA Benchmark 对照 GPUDirect 与Host中转的时延、带宽和 CPU 开销，Verbs 仅作路径索引。
 
 **大纲范围**　Verbs、Queue Pair、Completion Queue、Memory Registration；Send/Recv、RDMA Read/Write、RoCEv2、GPUDirect RDMA；Zero-copy、地址映射与同步机制
 

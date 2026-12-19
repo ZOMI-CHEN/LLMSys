@@ -29,7 +29,7 @@
 
 ### CXL.io、CXL.cache 与 CXL.mem
 
-- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及主机可见性。
+- **原理教程** [Linux Kernel: CXL Devices and Protocols](<https://docs.kernel.org/driver-api/cxl/devices/device-types.html>) — 用 Type 1/2/3 设备说明 CXL.io/cache/mem 的组合及Host可见性。
 - **技术博客** [CXL Consortium: Making Memories at Hyperscale](<https://computeexpresslink.org/blog/making-memories-at-hyperscale-with-cxl-webinar-qa-recap-3236/>) — 看联盟技术答疑如何区分容量扩展、池化及实际部署边界。
 - **标准规范** [UCIe specifications](<https://www.uciexpress.org/specifications>) — 官方规范。看 die-to-die PHY、协议与封装选项。
 - **标准规范** [Compute Express Link specifications](<https://computeexpresslink.org/cxl-specification/>) — 联盟规范。读 CXL.io/cache/mem、Type 3、池化及一致性模型。

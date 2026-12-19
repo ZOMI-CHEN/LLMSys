@@ -21,7 +21,7 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 当一颗芯片放不下全部专家时，可以用高速互联把多颗加速器组成一个计算域。要把激活送到域内另一颗芯片，发送端怎样找到目标缓冲区，接收端又怎样知道数据已经到齐？
 
-**[6.3 PCIe 与 CXL 互联架构](03-PCIeCXL/section.qmd)**　沿 CPU、加速器、网卡和内存之间的访问路径，观察设备如何通过 PCIe 发起 DMA 传输，再看 CXL 如何让处理器访问扩展内存，以及多个主机如何共享内存。
+**[6.3 PCIe 与 CXL 互联架构](03-PCIeCXL/section.qmd)**　沿 CPU、加速器、网卡和内存之间的访问路径，观察设备如何通过 PCIe 发起 DMA 传输，再看 CXL 如何让处理器访问扩展内存，以及多个Host如何共享内存。
 
 **[6.4 Scale-Up 互联原理](04-ScaleUpArchitecture/section.qmd)**　从一次远程写入出发，看地址如何映射到目标芯片，写请求如何逐层封装、经交换网络转发。互联协议对写入顺序和数据可见性的约定，决定了接收端何时能安全地读取激活。
 
@@ -37,7 +37,7 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 **[6.8 InfiniBand 与 AI Ethernet](08-IBEthernet/section.qmd)**　对照 InfiniBand 和以太网上的 RoCE，考察两者如何实现可靠传输、选择路径和控制流量，再看哪些集合通信操作可以交给交换网络完成。
 
-**[6.9 RDMA 与网卡架构](09-RDMANIC/section.qmd)**　跟踪一次从本地 GPU 显存到远端 GPU 显存的传输，看网卡如何通过 GPUDirect RDMA 直接读写显存，以及 DPU 能从主机接手哪些数据处理工作。
+**[6.9 RDMA 与网卡架构](09-RDMANIC/section.qmd)**　跟踪一次从本地 GPU 显存到远端 GPU 显存的传输，看网卡如何通过 GPUDirect RDMA 直接读写显存，以及 DPU 能从Host接手哪些数据处理工作。
 
 **[6.10 网络交换与拥塞控制](10-SwitchCongestion/section.qmd)**　沿数据包进入交换芯片、穿过交换矩阵、排入出口队列的过程，找出多路流量开始竞争的位置。分析缓冲、流控和多路径转发分别能缓解哪些拥塞。
 
