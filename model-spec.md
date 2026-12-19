@@ -2,7 +2,7 @@
 
 版本：V1.2（已锁定）
 
-`configs/` 提供本规范的可执行配置，`scripts/verify_model_params.py` 复算冻结参数，`scripts/run_reference_workload.py` 运行 W01–W12。W02、W03 与 W09–W12 中未在本规范冻结的扩展输入由 `configs/reference-workloads.yaml` 提供教学设置。章节交互的数据由 `scripts/build_reference_lab.py` 从同一组估算器导出。
+`configs/` 提供本规范的可执行配置，`scripts/verify_model_params.py` 复算冻结参数，`scripts/run_reference_workload.py` 运行 12 种参考负载。长上下文训练、监督微调、多模态理解、实时语音、视频生成和动作预测中未在本规范冻结的扩展输入由 `configs/reference-workloads.yaml` 提供教学设置。章节交互的数据由 `scripts/build_reference_lab.py` 从同一组估算器导出。
 
 ## 1. 使用原则
 
@@ -71,7 +71,7 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 | 端边 Decode | Batch 1/4；缓存长度 2048/8192；若模型不能驻留则分析分层或卸载，不假定可部署 |
 | Agent | 示例任务含10次模型调用、每次输入8192、输出512 token；冷缓存按累计输入计 Prefill，复用示例从第 2 次调用起命中 4096 个前缀 token；工具执行与环境等待分别计时 |
 
-Omni 的位置接口为 $[B,S,3]$，文本三轴同进，视觉采用合并后的时空网格，音频按编码后的时间坐标并在三轴复用。W09 整条混合序列关闭 N-gram 及其融合投影。W11 由 Backbone 提供 256 个语义位置，条件投影按分支执行一次，条件与视频 token 在每轮 DiT 评估中拼接。Backbone 编码、Video VAE 及音频 Codec  Decode由各自的执行阶段单独核算。
+Omni 的位置接口为 $[B,S,3]$，文本三轴同进，视觉采用合并后的时空网格，音频按编码后的时间坐标并在三轴复用。多模态理解时，整条混合序列关闭 N-gram 及其融合投影。生成视频时，Backbone 提供 256 个语义位置，条件投影按分支执行一次，条件与视频 token 在每轮 DiT 评估中拼接。Backbone 编码、Video VAE 及音频 Codec  Decode由各自的执行阶段单独核算。
 
 硬件不预设2028年虚构规格。使用具名硬件的已核查规格，注明每设备算力、HBM容量/带宽、互联单向带宽、功耗和软件版本；或使用明确标记的抽象参数。并行配置是分析变量，按模型、硬件、工作负载验证容量、整除、rank 映射与通信域，不强行固定统一卡数。不复制 KV heads 的基础 TP 可优先考察 Dense 的 2/4，MoE 的 2/4/8（latent cache 可能复制，须单列）；EP 考察 8/16/32，需校验专家与设备映射；PP、DP、CP、SP 按需组合，禁止默认将所有并行度简单相乘。
 

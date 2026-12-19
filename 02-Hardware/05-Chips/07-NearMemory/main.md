@@ -18,19 +18,29 @@ By ZOMI
 
 @fig-nm-architecture 左侧是经典的冯·诺依曼计算机。输入设备把数据送入主存，主存同时保存程序和数据。执行一条乘加指令时，CPU 的控制器先从主存取指并译码，再安排读取操作数。沿蓝绿色箭头，输入 $X$ 和权重 $W$ 进入 CPU，由运算器相乘并累加。结果 $Y$ 沿紫色箭头写回主存，供后续指令或输出设备读取。
 
-右侧把相同的乘法放进存储阵列。每个小格保存一个权重 $w_{ij}$，第 $i$ 行的驱动器把同一个输入 $x_i$ 送到这一行的各列。权重状态决定本格贡献多少，沿第 $j$ 列合并各行贡献，就得到 $y_j$。整个过程中，改变的是输入和列端的累加值，权重可以留在原来的小格里，等下一组输入。
+右侧把相同的乘法放进存储阵列。每个小格保存一个权重 $w_{ij}$，蓝绿色横箭头表示第 $i$ 行的驱动器把同一个输入 $x_i$ 广播给各列。橙色竖箭头表示各行乘积沿列汇合，第 $j$ 列的读出电路累加后得到 $y_j$。整个过程中，改变的是输入和列端的累加值，权重可以留在原来的小格里，等下一组输入。
 
-左下六种产品的执行模型各异，共同点是把权重送入独立的乘加单元。右上展示阵列级 CIM，右下的产品还包括 Bank 级 PIM。权重经过长连线时，带宽限制单位时间能送多少数，访问延迟决定要等多久，反复驱动总线还会消耗能量。
+左下三款芯片都要把权重送到独立的计算单元。右下的后摩漫界 M50 和 d-Matrix Pavehawk 采用存内计算，SK hynix GDDR6-AiM 则把计算单元放在 DRAM 的 Bank 侧。权重经过长连线时，带宽限制单位时间能送多少数，访问延迟决定要等多久，反复驱动总线还会消耗能量。
 
 ### 近存计算与存内计算
 
-在 @fig-nm-positions 中沿权重箭头走到第一个乘法器，就能定位计算。UPMEM [[1]](#ref-1) 在 DRAM 旁配置 DPU，由 DMA 将权重从主存储体搬到工作存储器，再由执行流水线取数。
+假设一组权重已经放进片上 SRAM，接下来要连续算两个点积。第二次计算时，即使外部接口上一字节的权重都看不到，乘法也可能发生在独立的运算器里。要判断是哪一种架构，得再往芯片内部看一步，找到权重和输入第一次相遇的地方。
 
-![权重从何处读出、在哪里相乘。虚线表示外部接口](images/positions.png){.lightbox #fig-nm-positions}
+![从左到右，乘加单元逐步靠近存储阵列。虚线表示存储器的外部接口，橙色箭头表示送往计算单元的操作数](images/positions.png){.lightbox #fig-nm-positions}
 
-DRAM 激活一行时，电容与位线共享电荷，感测放大器辨认电压差并恢复数据，整行内容暂存在行缓冲中。
+@fig-nm-positions 最左侧画的是处理器从外部存储器取权重的情形。把常用权重留在处理器片上，可以省去反复跨越虚线的开销。按本节的分类，**Graphcore IPU 和 Groq LPU 都属于处理器侧的存算分离架构**。两者都由片上 SRAM 供数，区别在于怎样把权重送到运算器。
 
-Samsung HBM-PIM [[2]](#ref-2) 把这条路缩到 Bank 一侧，权重从行缓冲送入可编程计算单元，与局部寄存器中的输入相乘。累加结果可保留在寄存器中供下一条指令使用。阵列级 CIM 再往前一步，让权重状态直接控制计算支路。
+![Graphcore Bow IPU 与 Groq LPU 的芯片封装及权重读取路径。左图来自 Graphcore [[12]](#ref-12)，右图来自 3DNews [[13]](#ref-13)](images/ipu-lpu.png){.lightbox #fig-nm-ipu-lpu}
+
+@fig-nm-ipu-lpu 左侧的 Graphcore IPU [[9]](#ref-9) 把 SRAM 分给各个 Tile。每个 Tile 的加载和存储指令只能访问自己的本地存储器。假设一个 Tile 负责一列输出，它可以从本地 SRAM 读取这列权重，交给矩阵乘加单元（AMP）计算。若输入在另一个 Tile 上，要先通过片上交换网络把它送过来。把相关数据分到同一个 Tile，省下的是 Tile 之间的交换。
+
+右侧的 Groq LPU [[10]](#ref-10) 则由编译器安排数据何时到达各个功能单元。以 Groq 公开的张量流处理器（TSP）[[11]](#ref-11) 为例，存储切片（MEM）从 SRAM 读出权重，经流寄存器送入矩阵乘法切片（MXM）。权重装好后，连续送入两组输入，MXM 就能复用这批权重。这里要分清两块阵列，一块是保存权重的 SRAM，另一块是接收权重、执行乘加的乘法器阵列。
+
+再看图中间两栏。**近存计算**把运算器放到存储器一侧。UPMEM [[1]](#ref-1) 在 DRAM 芯片上集成处理器 DPU。主机启动任务后，DPU 通过 DMA 将一段权重从本地 DRAM 存储体搬到工作存储器，再由执行流水线取数。这样，原本要跨外部接口送往主机的权重，只需在存储芯片内部搬运。
+
+Samsung HBM-PIM [[2]](#ref-2) 把计算进一步安排到 Bank 旁。激活一行时，DRAM 单元电容与位线共享电荷，感测放大器辨认并恢复原来的位值，整行权重留在行缓冲中。附近的计算单元取出一段权重，与局部寄存器中的输入相乘。多个 Bank 可以同时使用各自的行缓冲供数。按乘法发生的位置看，**Bank 级 PIM 属于近存计算**，图中把它单列出来，是为了突出这条更短、可并行的读出路径。
+
+最右侧的**阵列级存内计算**改变了读出信号本身。假设单元里存着 $w=1$，先后送入 $x=0$ 和 $x=1$。普通读端口两次取出的权重都是 1，乘法器随后才算出 0 和 1。如果让输入和存储状态共同控制一条放电支路，第一拍支路截止，第二拍才导通。此时读出电路已经能分辨两个不同的乘积。再让多行共用一条列线，就有机会在读出之前把乘积加起来。
 
 ### 存储介质与计算能力
 
@@ -278,7 +288,9 @@ $$
 
 实验二让每个输入位与权重位独立地以二分之一概率取 1，各行相互独立。于是乘积为 1 的概率是四分之一，$L$ 行的计数服从二项分布，均值为 $L/4$，方差为 $3L/16$。每个有效乘积贡献一微安。图中对每个可能的计数枚举其概率，按概率加权求均方根误差，重复打开页面会得到同样的曲线。这个误差的单位是微安；上式的相对误差则没有单位。零向量适合检查零点，而分母为零时不能用相对误差评分。
 
-先选十六行、四位转换，令满量程为四微安。电流分布的中心就在上限附近，直方分布右半侧的许多不同计数会挤到同一输出码。把量程增至八微安，高计数重新可分；再扩到很宽，曲线的主体反而只跨少量台阶。实验中输入本来就是离散的，量化台阶与整数微安恰好对齐时会出现局部低点。最后固定量程、增加行数，观察分布中心右移以及溢出概率怎样变化。换一种位分布或让行间相关，量程要依据新的统计重新标定。
+先看上排两图。选十六行、四位转换，令满量程为四微安。电流分布的中心就在上限附近，直方分布右半侧的许多不同计数会挤到同一输出码。把量程增至八微安，高计数重新可分；再扩到很宽，曲线的主体反而只跨少量台阶。
+
+左下图的橙点标出当前量程下的误差，虚线给出另一种 ADC 位宽的结果。输入电流取离散值，量化台阶与整数微安恰好对齐时会出现局部低点。最后固定量程、增加行数，观察分布中心右移以及越量程概率怎样变化。右下图给出了区分所有计数所需的最小位宽。即使位宽足够，量程过小仍会丢失峰值。换一种位分布或让行间相关，量程要依据新的统计重新标定。
 
 ## 数模混合计算原理
 
@@ -368,7 +380,7 @@ $$
 
 ::: {.callout-note collapse="true" title="配图来源与许可"}
 
-AccelCIM 和 HERMES 的所引原图取自 CC BY 4.0 版本。其余原图的作者与出处见各图注，Guo 等的图号依香港城市大学保存的作者接收稿。首图左侧产品图取自 [AMD EPYC 9004](https://www.amd.com/en/products/processors/server/epyc/4th-generation-9004-and-8004-series.html)、[NVIDIA H100](https://www.nvidia.com/en-us/data-center/h100/)、Google TPU v1 论文 [[9]](#ref-9)、华为 Hot Chips 报告第 33 页 [[10]](#ref-10)、[Snapdragon 8 Gen 3 产品简介](https://docs.qualcomm.com/doc/87-71408-1/87-71408-1_REV_B_Snapdragon_8_gen_3_Mobile_Platform_Product_Brief.pdf) 和 Apple M1 新闻稿 [[11]](#ref-11)，右侧采用后摩 [M30](https://www.houmoai.com/55/ProductType.html)、[M50](https://houmoai.com/60/ProductType.html) 官方产品图、[Corsair 产品说明第 3 页](https://www.d-matrix.ai/wp-content/uploads/2024/11/d-Matrix-Corsair-Product-Brief-FINAL.pdf)及 [Samsung 的 HBM-PIM 产品照](https://news.samsung.com/global/samsung-develops-industrys-first-high-bandwidth-memory-with-ai-processing-power)。缩放与裁边用于对照阅读。厂商与论文素材的再利用依各来源许可。
+AccelCIM 和 HERMES 的所引原图取自 CC BY 4.0 版本。其余原图的作者与出处见各图注，Guo 等的图号依香港城市大学保存的作者接收稿。首图左侧采用 [AMD EPYC 9006](https://newsroom.amd.com/press-kits/6th-gen-epyc-venice/)、[NVIDIA Rubin](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/) 和 [Apple M6](https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/) 的官方产品图，右侧采用 [后摩漫界 M50](https://www.houmoai.com/60/ProductType.html)、[d-Matrix Pavehawk](https://www.d-matrix.ai/wp-content/uploads/2026/09/chips.webp) 与 [SK hynix GDDR6-AiM](https://news.skhynix.com/en/sk-hynix-develops-pim-next-generation-ai-accelerator/) 的厂商素材。图中芯片经裁边和等比缩放，展示尺寸仅供辨识。厂商与论文素材的再利用依各来源许可。
 :::
 
 ## 参考与引用
@@ -381,6 +393,8 @@ AccelCIM 和 HERMES 的所引原图取自 CC BY 4.0 版本。其余原图的作�
 6. []{#ref-6}**论文** Pouya Houshmand 等，[Benchmarking and modeling of analog and digital SRAM in-memory computing architectures](https://arxiv.org/abs/2305.18335v1)，2023，arXiv:2305.18335v1
 7. []{#ref-7}**论文** Manuel Le Gallo 等，[A 64-core mixed-signal in-memory compute chip based on phase-change memory for deep neural network inference](https://arxiv.org/abs/2212.02872v1)，2022，arXiv:2212.02872v1
 8. []{#ref-8}**论文** Xiaomeng Wang 等，[A 137.5 TOPS/W SRAM Compute-in-Memory Macro with 9-b Memory Cell-Embedded ADCs and Signal Margin Enhancement Techniques for AI Edge Applications](https://arxiv.org/abs/2307.05944v3)，2023，arXiv:2307.05944v3
-9. []{#ref-9}**会议论文** Norman P. Jouppi 等，[In-Datacenter Performance Analysis of a Tensor Processing Unit](https://arxiv.org/abs/1704.04760)，ISCA 2017
-10. []{#ref-10}**会议报告** Heng Liao，[DaVinci: A Scalable Architecture for Neural Network Computing](https://old.hotchips.org/hc31/HC31_1.11_Huawei.Davinci.HengLiao_v4.0.pdf#page=9)，Hot Chips 31，2019
-11. []{#ref-11}**厂商资料** Apple，[Apple unleashes M1](https://www.apple.com/newsroom/2020/11/apple-unleashes-m1/)，2020
+9. []{#ref-9}**技术文档** Graphcore，[IPU Programmer’s Guide — 2. IPU hardware overview](https://docs.graphcore.ai/projects/ipu-programmers-guide/en/latest/about_ipu.html)
+10. []{#ref-10}**技术文章** Groq，[What is a Language Processing Unit?](https://groq.com/blog/the-groq-lpu-explained)，2025
+11. []{#ref-11}**会议论文** Dennis Abts 等，[Think Fast: A Tensor Streaming Processor (TSP) for Accelerating Deep Learning Workloads](https://groq.humain.ai/wp-content/uploads/2020/06/ISCA-TSP.pdf)，ISCA 2020
+12. []{#ref-12}**厂商资料** Graphcore，[Graphcore、世界初の3D Wafer-on-Wafer プロセッサ「Bow IPU」を発表](https://www.dreamnews.jp/press/0000255306)，2022
+13. []{#ref-13}**产品图片** 3DNews，[Groq LPU 芯片封装](https://cdn.3dnews.ru/assets/external/illustrations/2025/09/18/1129448/Groq.jpg)，2025

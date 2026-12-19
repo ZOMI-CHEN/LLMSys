@@ -92,7 +92,7 @@ const modes = {
           ["矩阵参数", m.matrix / 1e9], ["N-gram 表", m.table / 1e9]],
         facts: [["理想 BF16 权重容量", fixed(2 * m.complete / 1e9) + " GB"],
           ["训练矩阵乘近似 FLOPs", exp(6 * m.matrix * tokens * 1e12)],
-          ["W01（固定 1T）算子小计", exp(m.trainW01)]],
+          ["预训练算子小计（1T token）", exp(m.trainW01)]],
         note: "Dense 深色为 Gated GQA，MoE 深色为产生索引的 DSA 层。两模型均在第 2 层入口融合 N-gram。"
       };
     },

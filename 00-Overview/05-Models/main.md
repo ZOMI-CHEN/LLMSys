@@ -202,20 +202,20 @@ $$
 | 模块 | Omni 教学配置 | 参数小计 |
 | --- | --- | ---: |
 | Vision Encoder | 32 层，宽 2048，16 头，14×14 patch | 2.149B |
-| 视频时序模块 | 复用逐帧 Vision Encoder，另用 16 层、宽 2048、16 头处理时间信息。W09 采样 32 帧，默认不再做时间合并，采样帧率由任务决定 | 1.074B |
+| 视频时序模块 | 复用逐帧 Vision Encoder，另用 16 层、宽 2048、16 头处理时间信息。视频理解示例采样 32 帧，默认不再做时间合并，采样帧率由任务决定 | 1.074B |
 | Vision Projector | 拼接 2×2 个位置后做 $8192\to4096\to6144$ 投影 | 58.72M |
 | Audio Encoder 与投影 | 80 维 Mel 频谱，每两帧拼接。24 层、宽 1536、12 头，映射到 6144。输入帧率由前端决定 | 编码器 906.29M，投影 9.44M |
-| Audio Talker 与条件投影 | 自回归音频模型，28 层、宽 3072、24 个 Query 头、8 个 KV 头，音频词表 8192。W10 接口预算为 50 token/s | Talker 2.844B，条件投影 18.87M |
+| Audio Talker 与条件投影 | 自回归音频模型，28 层、宽 3072、24 个 Query 头、8 个 KV 头，音频词表 8192。实时语音输出按每秒 50 个音频 token 估算 | Talker 2.844B，条件投影 18.87M |
 | Codec Decoder、独立图像生成器 | 仅定义输出接口，结构与参数未定 | — |
 | 已定义 Omni 模块合计 | Backbone、独立视频生成器和未定模块另计 | 7.060B |
 
-以 W09 为例，$224\times448$ 的一帧切成 $14\times14$ 的图块，有 $16\times32$ 个位置。32 帧合计 16,384 个视觉 patch。每四个空间位置合并成一个后，4096 个视觉 token 与 256 个文本 token 合并为 4352 个 Prefill token。@fig-ref-omni-count 标出了文本加入的位置。
+以 32 帧视频理解任务为例，$224\times448$ 的一帧切成 $14\times14$ 的图块，有 $16\times32$ 个位置。32 帧合计 16,384 个视觉 patch。每四个空间位置合并成一个后，4096 个视觉 token 与 256 个文本 token 合并为 4352 个 Prefill token。@fig-ref-omni-count 标出了文本加入的位置。
 
 ![32 帧的视觉序列和 256 个文本 token 如何组成 4352 个 Prefill token](images/reference-prefill.png){#fig-ref-omni-count}
 
 这里省略特殊 token。合并后的视觉位置仍有时间、高度和宽度坐标。Omni 为整个交错序列传入形状为 $[B,S,3]$ 的位置坐标。文本位置的三个坐标同步递增，图像和视频使用合并后的空间网格及帧坐标，音频使用编码后的时间位置并在三轴复用。旋转频段如何分给各轴，以及音频和视频时间如何对齐，由具体实现决定。
 
-连续视觉或音频特征没有离散文本 ID。W09 对整条混合序列关闭 N-gram，文本位置也跳过查表及融合投影。纯文本按标准 Backbone 规格启用 N-gram。
+连续视觉或音频特征没有离散文本 ID。在这个视频理解示例中，整条混合序列都关闭 N-gram，文本位置也跳过查表及融合投影。纯文本按标准 Backbone 规格启用 N-gram。
 
 如果在视觉编码后把每两帧合并为一帧的特征，Vision Encoder 仍处理 16,384 个 patch。进入 Backbone 的长度却降到 2304。全局因果 Attention 的位置配对数约为合并前的 28%。这个比例只解释语言阶段能省下哪部分计算。
 
@@ -223,7 +223,7 @@ $$
 
 [打开多模态 Prefill 仿真](labs/reference-model-lab.html?view=omni)
 
-语音输出先由 Audio Talker 使用 Backbone 的输出特征，自回归生成音频 token。Codec Decoder 再把这些 token 还原为波形。流式部署需要同时维护语言生成和音频输出的进度。W10 中的 token 速率给出的是接口负载。
+语音输出先由 Audio Talker 使用 Backbone 的输出特征，自回归生成音频 token。Codec Decoder 再把这些 token 还原为波形。流式部署需要同时维护语言生成和音频输出的进度。按每秒 50 个音频 token 连续输出 10 秒，接口需传输 500 个音频 token。
 
 ### 视频生成模型
 
@@ -231,7 +231,7 @@ $$
 
 视频本身在压缩后的时空网格上生成，网格中的连续特征称为视频 latent。DiT 多轮更新这个网格，最后由 Video VAE 的 Decoder 还原成视频帧。DiT [[6]](#ref-6) 提供了在 latent 上使用 Transformer 的计算框架。看 @fig-ref-video 右侧的反馈箭头，同一个网格会参与每一轮评估。生成目标和求解方法见[第 1.8 节](../../01-Foundations/01-Models/08-Diffusion/section.qmd)。
 
-| 组成 | W11 教学配置 |
+| 组成 | 视频生成模型配置 |
 | --- | --- |
 | Video DiT | 40 层，宽 6144，48 个 Attention 头，SwiGLU 中间宽度 18,432 |
 | 条件融合 | 256 个语义 token 和视频 token 拼为联合序列，使用全局时空 Attention。时间步特征由两层线性层生成 |
@@ -251,9 +251,9 @@ $$
 
 720p、5 秒、24 fps 给出 120 帧。经过压缩和 patch 切分，视频序列长 $N_v=30\times45\times80=108\,000$。加上 $C=256$ 个条件位置，每轮联合处理 $N=N_v+C=108\,256$ 个位置。设 $L_v=40$、$d_v=6144$、$f_v=18\,432$，则核心矩阵有 $P_v=L_v(4d_v^2+3d_vf_v)$ 个权重。矩阵投影随 $N$ 线性增长，Attention 在每对位置之间计算分数并汇总特征，因而包含 $N^2$。
 
-下表来自 W11 统一估算器。$R=30$ 为评估次数，$p=16\times1\times2\times2=64$ 为 latent patch 宽度，$d_b=6144$ 为条件 Backbone 宽度。
+下表估算生成这段 5 秒视频所需的 DiT 计算量。$R=30$ 为评估次数，$p=16\times1\times2\times2=64$ 为 latent patch 宽度，$d_b=6144$ 为条件 Backbone 宽度。
 
-| 计算项 | W11 计数 | FLOPs |
+| 计算项 | 计算公式 | FLOPs |
 | --- | --- | ---: |
 | 逐位置投影与 FFN | $2RNP_v$ | $1.2749965\times10^{17}$ |
 | 全局时空 Attention 配对 | $4RL_vd_vN^2$ | $3.4561803\times10^{17}$ |
@@ -282,29 +282,29 @@ $$
 | --- | --- | ---: |
 | World Dynamics | 16 层、宽 2048、16 头，状态 1024 维，独立的未来状态预测 Step 尚未固定 | 约 1.091B，含状态和条件投影 |
 | Action Head | 12 层、宽 1024、8 头，动作 32 维，每次输出 16 步，评估次数未定 | 约 209.8M，含动作、条件及时间步投影 |
-| 观测与推演 | W12 输入 1024 个观测 token。8 条候选、每条 16 步用于教学推演 | 环境与观测编码单列 |
+| 观测与推演 | 输入 1024 个观测 token，推演 8 条候选轨迹，每条 16 步 | 环境与观测编码单列 |
 | 视频动力学变体 | 用 Video DiT 推演未来帧，作为潜状态预测器的替代方案 | 按视频模块核算 |
 
-W12 的一个动作块含 $16\times32=512$ 个值。若一轮评估 8 条候选，就要处理 128 个候选步，即使实际只提交第一步。闭环耗时还取决于候选能否合批、动作头需要执行几次，以及环境返回新观测的速度。
+在动作预测示例中，一个动作块含 $16\times32=512$ 个值。若一轮评估 8 条候选，就要处理 128 个候选步，即使实际只提交第一步。闭环耗时还取决于候选能否合批、动作头需要执行几次，以及环境返回新观测的速度。
 
 ## 参考工作负载与系统成本
 
-模型规格决定每层做哪些计算，工作负载决定这些计算要做多少次、要为多少序列保留状态。W01–W12 固定了常用的比较条件。视频、语音和动作场景也能按这些条件估算，尚未定型的模块只给出接口，相关开销单列。
+模型规格决定每层做哪些计算，工作负载决定这些计算要做多少次、要为多少序列保留状态。下表列出 12 种常用场景的输入规模和计算口径。视频、语音和动作场景也能按这些条件估算，尚未定型的模块只给出接口，相关开销单列。
 
-| ID | 工作负载 | 规模与计数口径 |
-| --- | --- | --- |
-| W01 | 预训练 | 8K 序列，全局 batch 4,194,304 token，以 1T 训练 token 归一化 |
-| W02 | 长上下文训练 | 128K 序列，示例 microbatch 为 1 |
-| W03 | SFT | 8K 序列，解析例计算全序列 logits。实际任务记录 packing 与 loss mask |
-| W04 | RL 后训练 | 2K prompt，每组 8 条 rollout，生成上限 8K |
-| W05 | Prefill | 8K、32K、128K 及各模型上下文目标，Batch 1 或 8 |
-| W06 | 云端 Decode | 历史 8K 或 32K，活跃序列 32、128 或 256，每序列每步 1 个 token |
-| W07 | 边缘端 Decode | 历史 2K 或 8K，Batch 1 或 4，每序列每步 1 个 token |
-| W08 | Agent 长任务 | 10 次模型调用，每次输入 8192、输出 512 token，工具与环境耗时另计 |
-| W09 | 多模态理解 | 32 帧、256 文本 token，空间合并后共 4352 个 Backbone 输入 token |
-| W10 | 实时语音 | 50 个音频 token/s、10 s 的流式接口预算 |
-| W11 | 视频生成 | 720p、5 s、24 fps、30 次 DiT 评估、单条件分支 |
-| W12 | 世界模型与动作 | 1024 个观测 token，16 步 × 32 维动作 |
+| 工作负载 | 规模与计数口径 |
+| --- | --- |
+| 预训练 | 8K 序列，全局 batch 4,194,304 token，以 1T 训练 token 归一化 |
+| 长上下文训练 | 128K 序列，示例 microbatch 为 1 |
+| 监督微调（SFT） | 8K 序列，解析例计算全序列 logits。实际任务记录 packing 与 loss mask |
+| 强化学习后训练 | 每条提示 2K token，采样 8 条回答，每条最多生成 8K token |
+| Prefill | 8K、32K、128K 及各模型上下文目标，Batch 1 或 8 |
+| 云端 Decode | 历史 8K 或 32K，活跃序列 32、128 或 256，每序列每步 1 个 token |
+| 边缘端 Decode | 历史 2K 或 8K，Batch 1 或 4，每序列每步 1 个 token |
+| Agent 长任务 | 10 次模型调用，每次输入 8192、输出 512 token，工具与环境耗时另计 |
+| 多模态理解 | 32 帧、256 文本 token，空间合并后共 4352 个 Backbone 输入 token |
+| 实时语音 | 50 个音频 token/s、10 s 的流式接口预算 |
+| 视频生成 | 720p、5 s、24 fps、30 次 DiT 评估、单条件分支 |
+| 世界模型与动作 | 1024 个观测 token，16 步 × 32 维动作 |
 
 ### Prefill 与状态构建
 
@@ -328,7 +328,7 @@ Prefill 和训练默认按块执行 GDN（chunk-wise GDN）。块内计算和块
 
 ### Decode 与 Batch 执行
 
-接下来的 Decode 每次只处理一个新 token。取 W06 中的 32 条请求，都已建立 32K 历史。它们各需一份缓存，但可以把当前 token 合成一批执行。同一张 Dense 权重矩阵可以一次处理多行输入。对 MoE 来说，要先数清这 32 个 token 合起来选中了多少专家。比如两个 token 都选中专家 3，该专家在并集中只算一次。
+接下来的 Decode 每次只处理一个新 token。假设云端有 32 条活跃请求，每条请求已有 32K 个历史 token。它们各需一份缓存，但可以把当前 token 合成一批执行。同一张 Dense 权重矩阵可以一次处理多行输入。对 MoE 来说，要先数清这 32 个 token 合起来选中了多少专家。比如两个 token 都选中专家 3，该专家在并集中只算一次。
 
 设每个 token 在 $E$ 个专家中均匀无放回选 $k$ 个，token 间独立。某个专家连续 $T$ 次未被选中的概率为 $(1-k/E)^T$，所以每层专家并集的期望是
 
@@ -390,34 +390,17 @@ Prefill 小计包括矩阵乘、显式 Attention 配对、索引打分、GDN 短
 
 [打开权重容量仿真](labs/reference-model-lab.html?view=weights)
 
-[第 0.1 节](../01-ScalingLaws/section.qmd)以模型规模和训练 token 数描述计算预算。把这两个量代入具体 Backbone 时，先数每个 token 实际执行的矩阵。对 $Y=XW$，前向、输入梯度和权重梯度各有一次同阶矩阵乘，所以用 $6DP_{\rm mat}$ 估计 $D$ 个训练 token 的矩阵计算。$P_{\rm mat}$ 包含执行的 FFN、Attention 投影、Router 与融合投影，并按 logits 实际覆盖位置计 LM Head。按照 W01 的 1T token，假设每个位置计算 logits，Dense 的矩阵计算约为 $2.93\times10^{23}$ FLOPs，MoE 约为 $2.31\times10^{23}$ FLOPs。Attention 的历史配对、GDN 状态更新、激活重计算和优化器更新分别计量。Ultra-Scale Playbook [[8]](#ref-8) 的训练计数方法可用于对照这些口径。
+[第 0.1 节](../01-ScalingLaws/section.qmd)以模型规模和训练 token 数描述计算预算。把这两个量代入具体 Backbone 时，先数每个 token 实际执行的矩阵。对 $Y=XW$，前向、输入梯度和权重梯度各有一次同阶矩阵乘，所以用 $6DP_{\rm mat}$ 估计 $D$ 个训练 token 的矩阵计算。$P_{\rm mat}$ 包含执行的 FFN、Attention 投影、Router 与融合投影，并按 logits 实际覆盖位置计 LM Head。预训练 1T 个 token 时，假设每个位置都计算 logits，Dense 的矩阵计算约为 $2.93\times10^{23}$ FLOPs，MoE 约为 $2.31\times10^{23}$ FLOPs。Attention 的历史配对、GDN 状态更新、激活重计算和优化器更新分别计量。Ultra-Scale Playbook [[8]](#ref-8) 的训练计数方法可用于对照这些口径。
 
 权重用 FP8 存储，只说明存储时每个元素按 1 字节估算。训练还需要分别指定矩阵计算的数据类型与累加精度、保存的权重、梯度和优化器状态。例如按 BF16 AdamW 估算，若同时保存 BF16 权重与梯度、FP32 主权重和两组 FP32 矩，每个参数合计占 16 字节，激活另计。推理状态也要单列。本节基准用 BF16 保存 KV、索引键和短卷积状态，用 FP32 保存递归状态。切换 KV 存储精度时，递归状态的精度不会随之改变。
 
-按上述精度和存储方式，W01 的 Dense Backbone 权重和梯度各约 100.83 GB，FP32 主权重约 201.67 GB，两组 FP32 矩合计约 403.33 GB。MoE 对应为各约 1002.77 GB、2005.54 GB 和 4011.08 GB。训练激活随 microbatch、序列长度和重计算策略变化。例如 W01 中单条 8K 序列的一份 BF16 隐藏状态 $[1,8192,6144]$ 就占 96 MiB。保留多少份中间结果，需要结合实际反向传播和重计算方案。
+按上述精度和存储方式，预训练时 Dense Backbone 的权重和梯度各约 100.83 GB，FP32 主权重约 201.67 GB，两组 FP32 矩合计约 403.33 GB。MoE 对应为各约 1002.77 GB、2005.54 GB 和 4011.08 GB。训练激活随 microbatch、序列长度和重计算策略变化。例如，单条 8K 序列的一份 BF16 隐藏状态 $[1,8192,6144]$ 就占 96 MiB。保留多少份中间结果，需要结合实际反向传播和重计算方案。
 
-[第 0.3 节](../03-Execution/section.qmd)里的后训练与任务执行涉及多次模型调用。W04 的一次 RL Rollout 为同一个 2K 提示采样 8 条响应。按每条独立 Prefill，合计读入 16,384 个输入 token，最多生成 65,536 个输出 token。奖励模型若逐条读取完整序列来打分，最多再处理 81,920 个位置。策略学习还要对这些轨迹执行前向与反向。统一脚本单列一次学习遍历，奖励模型结构及后续更新次数由训练方案决定。扩大采样数量会先增加生成负载，再增加需要评分和学习的数据量。
+[第 0.3 节](../03-Execution/section.qmd)里的后训练与任务执行涉及多次模型调用。在强化学习后训练的采样阶段（Rollout），模型为同一个 2K 提示生成 8 条回答，每条最多 8K token。按每条独立 Prefill，合计读入 16,384 个输入 token，最多生成 65,536 个输出 token。奖励模型若逐条读取完整序列来打分，最多再处理 81,920 个位置。策略学习还要对这些轨迹执行前向与反向。统一脚本单列一次学习遍历，奖励模型结构及后续更新次数由训练方案决定。扩大采样数量会先增加生成负载，再增加需要评分和学习的数据量。
 
-W08 把计算扩展到有工具反馈的长任务。10 轮累计提交 81,920 个输入 token 并生成 5120 个输出 token。冷缓存需要对全部输入做 Prefill。若第 2–10 轮均能复用前 4096 个 token 的对应状态，新 Prefill 总量降为 $8192+9\times4096=45\,056$ 个 token。前缀之外的新位置仍要访问历史，所以新增 token 数和计算量的降幅可能不同。工具实际执行和等待环境返回分别计时。这样既能分析模型的执行开销，也能解释用户看到的端到端时间。
+再看一个带工具反馈的 Agent 长任务。模型每轮读入 8192 个 token、生成 512 个 token，10 轮累计读入 81,920 个 token，生成 5120 个 token。冷缓存需要对全部输入做 Prefill。若第 2–10 轮均能复用前 4096 个 token 的对应状态，新 Prefill 总量降为 $8192+9\times4096=45\,056$ 个 token。前缀之外的新位置仍要访问历史，所以新增 token 数和计算量的降幅可能不同。工具实际执行和等待环境返回分别计时。这样既能分析模型的执行开销，也能解释用户看到的端到端时间。
 
 同样的 FLOPs 与逻辑字节数可以对应不同的运行结果。HBM 实际读写取决于缓存命中、数据布局与分片，互联流量还取决于拓扑和路由。首 token 时延、每 token 时间和请求吞吐需要用具体设备及软件版本验证。
-
-### 工程复现
-
-[Model Spec](../../model-spec.md) 给出完整参数账本，其中包括 GDN 的 $A$、MoE 的非专家参数 $P$ 和状态容量公式。[configs 配置目录](https://github.com/ZOMI-CHEN/LLMSys/tree/main/configs)保存机器可读规格与 W01–W12 输入，[scripts 计算目录](https://github.com/ZOMI-CHEN/LLMSys/tree/main/scripts)提供估算入口，运行说明见[工程配置页](../../config.md)。
-
-从仓库根目录执行下列命令，可以分别核对 Backbone 和扩展模块参数、Dense Prefill、MoE Decode 以及 Video DiT 的 FLOPs 明细。脚本输出 JSON。
-
-~~~bash
-python3 scripts/verify_model_params.py
-python3 scripts/run_reference_workload.py --model dense --id W05
-python3 scripts/run_reference_workload.py --model moe --id W06
-python3 scripts/estimate_model_flops.py --model dense --mode decode --seq 32768 --gdn-mode recurrent
-python3 scripts/estimate_model_flops.py --model moe --mode decode --seq 32768 --mla-mode latent
-python3 scripts/estimate_video_workload.py --model dense
-python3 scripts/build_reference_lab.py --check
-python3 00-Overview/05-Models/labs/architecture_lab.py
-~~~
 
 ## 从参考模型到大模型系统
 

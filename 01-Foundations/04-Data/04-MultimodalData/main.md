@@ -103,9 +103,9 @@ $$
 
 [独立打开图像预算实验](labs/sampling-lab.html?mode=image)
 
-把这个算法代入全书冻结的 W09 工作负载 [[3]](#ref-2)，两种理解主干得到相同的前端预算。每帧 $448\times224$、$p=14,m=2$，对应 $32\times16$ 个 Patch 和 $16\times8$ 个合并位置。32 帧、无时间合并，共有 16,384 个原始 Patch 和 4,096 个视觉位置。加上 256 个文本位置后，单样本主干长度为 4,352，位置接口形状为 $[1,4352,3]$。LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的隐藏宽度均为 6,144，单份 BF16 输入激活均为 $4352\times6144\times2=51$ MiB。前者有 64 层，后者有 48 层并含专家路由，后续层计算与通信由各自架构决定。这个 51 MiB 只计一份输入张量。W09 整条混合序列关闭 N-gram 分支。
+把这个算法用于全书的 32 帧视频理解示例 [[3]](#ref-2)，两种理解主干得到相同的前端预算。每帧 $448\times224$、$p=14,m=2$，对应 $32\times16$ 个 Patch 和 $16\times8$ 个合并位置。32 帧、无时间合并，共有 16,384 个原始 Patch 和 4,096 个视觉位置。加上 256 个文本位置后，单样本主干长度为 4,352，位置接口形状为 $[1,4352,3]$。LLMSys-50B Dense 和 LLMSys-500B-A40 MoE 的隐藏宽度均为 6,144，单份 BF16 输入激活均为 $4352\times6144\times2=51$ MiB。前者有 64 层，后者有 48 层并含专家路由，后续层计算与通信由各自架构决定。这个 51 MiB 只计一份输入张量。该示例对整条混合序列关闭 N-gram 分支。
 
-把文本固定为 $T=1024$ 个位置，再加入 $n$ 张各占 $V$ 个位置的图像，忽略边界标记。长度变为 $L=T+nV$，同一隐藏宽度下，全注意力中位置两两交互的计算量相对纯文本变为 $(L/T)^2$。两张图各占 1,024 个位置时，长度为 3,072，二次项变成 9 倍。若每张图缩到 256 个位置，二次项降到 2.25 倍。这个比较只改变输入，独立于上面的 W09 配置。视觉编码、前馈层、专家路由和通信都没有按这个倍率一起变化。
+把文本固定为 $T=1024$ 个位置，再加入 $n$ 张各占 $V$ 个位置的图像，忽略边界标记。长度变为 $L=T+nV$，同一隐藏宽度下，全注意力中位置两两交互的计算量相对纯文本变为 $(L/T)^2$。两张图各占 1,024 个位置时，长度为 3,072，二次项变成 9 倍。若每张图缩到 256 个位置，二次项降到 2.25 倍。这个比较只改变输入，与前面的 32 帧视频示例分开计算。视觉编码、前馈层、专家路由和通信都没有按这个倍率一起变化。
 
 <iframe title="多图输入与全注意力计算量实验" src="labs/quality-lab.html?mode=load" style="width:100%;height:675px;border:0"></iframe>
 
@@ -190,7 +190,7 @@ $$
 
 对恒定帧率、整秒且整帧的片段，时长 $D$、原始帧率 $f_0$ 和训练帧率 $f_s\le f_0$ 给出 $F_0=Df_0$、$F_s=Df_s$。逐帧解码的 RGB8 总量为 $3HWF_0$ 字节，采样后为 $3HWF_s$，保留比为 $f_s/f_0$。对于可变帧率媒体，要用帧的呈现时间戳选取窗口。对采样帧重新从零连续编号会丢掉相邻帧间隔。Qwen2.5-VL 的动态 FPS 训练把时间位置与实际经过时间关联起来，因而同一动作在不同采样率下仍可表达速度。
 
-默认实验取 10 秒、24 FPS、$1280\times720$，以 2 FPS 取 20 帧。240 帧解码量为 663.6 MB，采样后为 55.3 MB，保留 8.33%。使用 $p=16,m=2$ 时，每帧需要 $\lceil720/32\rceil\times40=920$ 个位置，总计 18,400 个。相同的帧经两帧一组的时间合并后只有 9,200 个位置。两条路径读取相同数量的采样像素，节省发生在后端序列上。实验中的时间合并是教学变量，可与逐帧输入的 W09 比较。
+默认实验取 10 秒、24 FPS、$1280\times720$，以 2 FPS 取 20 帧。240 帧解码量为 663.6 MB，采样后为 55.3 MB，保留 8.33%。使用 $p=16,m=2$ 时，每帧需要 $\lceil720/32\rceil\times40=920$ 个位置，总计 18,400 个。相同的帧经两帧一组的时间合并后只有 9,200 个位置。两条路径读取相同数量的采样像素，节省发生在后端序列上。实验中的时间合并是教学变量，可与前面逐帧输入的 32 帧视频示例比较。
 
 <iframe title="视频抽帧和时间合并实验" src="labs/sampling-lab.html?mode=video" style="width:100%;height:500px;border:0"></iframe>
 
@@ -569,7 +569,7 @@ Cosmos-Transfer2.5 的官方演示 [[34]](#ref-21) 给出了可直接对照的�
 
 1. []{#ref-1}**技术报告** Bai 等，[Qwen2.5-VL Technical Report](https://arxiv.org/html/2502.13923)，2025
 2. []{#ref-27}**官方训练说明与原图** LLaVA-VL，[LLaVA-OneVision 训练阶段](https://github.com/LLaVA-VL/LLaVA-NeXT/blob/main/docs/LLaVA_OneVision.md)，[LLaVA-OneVision: Easy Visual Task Transfer](https://arxiv.org/html/2408.03326v3#S4.F5)
-3. []{#ref-2}**模型规格** LLMSys，[统一模型规格与工作负载](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，W09
+3. []{#ref-2}**模型规格** LLMSys，[统一模型规格与工作负载](https://github.com/ZOMI-CHEN/LLMSys/blob/main/model-spec.md)，多模态理解配置
 4. []{#ref-3}**原始论文** Laurençon 等，[OBELICS: An Open Web-Scale Filtered Dataset of Interleaved Image-Text Documents](https://arxiv.org/abs/2306.16527)，NeurIPS 2023
 5. []{#ref-4}**数据集** MINT-1T 团队，[MINT-1T](https://github.com/mlfoundations/MINT-1T)，2024
 6. []{#ref-28}**数据记录** Hugging Face M4，[OBELICS 默认训练集首个分片](https://huggingface.co/datasets/HuggingFaceM4/OBELICS/blob/08b7dca61ec09bacd68234ba6c388209b126d31c/data/train-00000-of-01432-7868eeeadb5c6c6d.parquet)，[Green Car Reports 原始报道](https://www.greencarreports.com/news/1070275_toyota-gives-hybrids-testosterone-plans-hybrid-tundra-pickup)

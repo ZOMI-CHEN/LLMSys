@@ -36,20 +36,86 @@ function digital(){
  }
  view.innerHTML='<output>精确累加器 '+width(k)+' bit　·　输入处理 '+Math.ceil(bx/r)+' 拍</output><h4>位平面配对</h4><div class="grid" style="grid-template-columns:repeat('+bw+',1fr)">'+Array.from({length:bx*bw},(_,i)=>'<span title="输入位 '+Math.floor(i/bw)+'，权重位 '+i%bw+'" style="background:'+(['#d5eee6','#e3ecf7'][Math.floor(i/bw/r)%2])+'">2<sup>'+(Math.floor(i/bw)+i%bw)+'</sup></span>').join('')+'</div><small>行是输入位，列是权重位。每组同色行在同一拍处理。</small><h4>寄存器逐拍更新</h4>'+steps.join('')+bars('每拍并行度与输入处理拍数',[1,2,4].map(v=>[v+' bit/拍',Math.ceil(bx/v)]))+bars('点积长度与累加器位宽（bit）',[4,16,64,256,1024].map(n=>['K='+n,width(n)]))+'<small>第 i 项取 X=(3i+1) mod 2ᵇˣ、W=(5i+3) mod 2ᵇʷ，i 从 0 开始。权重位平面并行。</small>';
 }
-function lineplot(title,points,xlabel,ylabel){
- const xx=points.at(-1)[0]||1,yy=Math.max(...points.map(p=>p[1]),1);
- const pts=points.map(([x,y])=>[45+250*x/xx,120-y/yy*98].join(',')).join(' ');
- return '<h4>'+title+'</h4><svg class="plot" viewBox="0 0 320 150" role="img" aria-label="'+title+'"><path d="M45 15V120H298" stroke="#536971" fill="none"/><polyline points="'+pts+'" stroke="#167661" stroke-width="2" fill="none"/><g font-size="10"><text x="4" y="18">'+yy.toPrecision(3)+'</text><text x="48" y="13">'+ylabel+'</text><text x="34" y="133">0</text><text x="280" y="133">'+xx+'</text><text x="112" y="145">'+xlabel+'</text></g></svg>';
+const teal = '#137b73', blue = '#3569b3', orange = '#ce6325';
+const ticks = max => [0, max/4, max/2, 3*max/4, max];
+const fmt = n => Number(n.toPrecision(3));
+function chart(title, unit, axis, xTicks, ymax, caption, draw, labels = xTicks) {
+  const x = v => 56 + 243 * v / xTicks.at(-1);
+  const y = v => 152 - 124 * v / ymax;
+  const line = (points, color, dash = '') =>
+    `<polyline points="${points.map(([a,b]) => x(a)+','+y(b)).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
+  const mark = (a,b,color) => `<circle cx="${x(a)}" cy="${y(b)}" r="4" stroke="white" stroke-width="1.5" fill="${color}"/>`;
+  return `<figure><h4>${title}</h4><svg viewBox="0 0 328 194" role="img" aria-label="${title}，${axis}与${unit}">
+    <text x="43" y="15">${unit}</text>
+    ${(ymax===10 ? [0,2,4,6,8,10] : ticks(ymax)).map(v=>`<path d="M43 ${y(v)}H312" stroke="#dee7eb"/><text x="37" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')}
+    ${xTicks.map((v,i)=>`<text x="${x(v)}" y="169" text-anchor="middle">${labels[i]}</text>`).join('')}
+    <text x="176" y="189" text-anchor="middle">${axis}</text>
+    ${draw({x,y,line,mark})}</svg><figcaption>${caption}</figcaption></figure>`;
 }
-function adc(){
- const [l,b,a]=values,levels=2**b-1;
- // With independent Bernoulli(1/2) inputs and weights the count is Binomial(L,1/4).
- const prob=[.75**l];for(let j=0;j<l;j++)prob.push(prob[j]*(l-j)/(j+1)/3);
- const q=(i,A)=>Math.min(levels,Math.round(i/A*levels))*A/levels;
- const rms=A=>Math.sqrt(prob.reduce((sum,p,j)=>sum+p*(q(j,A)-j)**2,0));
- const maxI=Math.max(l,a)*1.2,step=[];
- for(let c=0;c<=levels;c++){const low=c===0?0:(c-.5)*a/levels;step.push([low,c*a/levels],[c===levels?maxI:(c+.5)*a/levels,c*a/levels])}
- view.innerHTML='<output>步长 '+(a/levels).toFixed(3)+' μA　·　均方根误差 '+rms(a).toFixed(3)+' μA　·　越量程概率 '+(100*prob.slice(a+1).reduce((s,v)=>s+v,0)).toPrecision(3)+'%</output>'+lineplot('列电流分布',prob.map((p,j)=>[j,100*p]),'列电流（μA）','概率（%）')+lineplot('ADC 量化阶梯',step,'输入电流（μA）','重建电流（μA）')+lineplot('满量程与误差',Array.from({length:l+1},(_,i)=>[i+1,rms(i+1)]),'满量程上限（μA）','RMSE（μA）')+bars('准确区分所有计数所需位宽（bit）',[4,16,64,256].map(n=>[n+' 行',Math.ceil(Math.log2(n+1))]))+'<small>每个有效乘积贡献 1 μA。单极性量程为 0 到 A，超过 A 记作饱和。一次并行读 '+l+' 行，每列转换 1 次；若固定计算 256 项，则分 '+Math.ceil(256/l)+' 次转换后归约。</small>';
+function adc() {
+  main.className = 'adc';
+  const [rows,bits,range] = values;
+  const levels = 2**bits-1;
+  // Binomial probabilities for independent input and weight bits.
+  const prob = [0.75**rows];
+  for (let j=0; j<rows; j++) prob.push(prob[j]*(rows-j)/(j+1)/3);
+  function rmse(limit, codes) {
+    const step = limit/codes;
+    return Math.sqrt(prob.reduce((sum,p,j) => {
+      const code = Math.min(codes,Math.round(j/step));
+      return sum+p*(code*step-j)**2;
+    },0));
+  }
+  const overflow = 100*prob.slice(range+1).reduce((sum,p)=>sum+p,0);
+  const metrics = [
+    ['量化步长',(range/levels).toFixed(3)+' μA'],
+    ['均方根误差',rmse(range,levels).toFixed(3)+' μA'],
+    ['越量程概率',overflow>0 && overflow<0.01 ? '<0.01%' : fmt(overflow)+'%'],
+    ['每列 256 项',256/rows+' 次转换']
+  ];
+  const mean = rows/4;
+  const end = Math.min(rows, 4*Math.ceil((mean+4*Math.sqrt(3*rows/16))/4));
+  const distribution = chart('列电流分布','概率 (%)','列电流 (μA)',ticks(end),
+    4*Math.ceil(Math.max(...prob)*25),`均值 ${mean} μA · 橙色表示超过 ${range} μA 的电流`,
+    ({x,y}) => {
+      const width = Math.min(20,205/end);
+      return prob.slice(0,end+1).map((p,i) =>
+        `<rect x="${x(i)-width/2}" y="${y(100*p)}" width="${width}" height="${152-y(100*p)}" fill="${i>range?orange:teal}"><title>${i} μA · ${fmt(p*100)}%</title></rect>`).join('');
+    });
+  const transfer = chart('ADC 量化阶梯','重建电流 (μA)','输入电流 (μA)',
+    [0,range/4,range/2,range*0.75,range,range*1.25],range,
+    `虚线为理想响应 · 橙色区超过满量程，输出保持最大码 ${levels}`,
+    ({x,line}) => {
+      const steps = [[0,0]];
+      for(let c=1;c<=levels;c++) {
+        const edge = (c-0.5)*range/levels;
+        steps.push([edge,(c-1)*range/levels],[edge,c*range/levels]);
+      }
+      steps.push([range,range]);
+      return `<rect x="${x(range)}" y="28" width="48.6" height="124" fill="#fce6cf" opacity=".7"/>`+
+        line([[0,0],[range,range]],'#849bac','4 4')+line(steps,blue)+
+        line([[range,range],[range*1.25,range]],orange);
+    });
+  const alternate = bits===8 ? 6 : bits===3 ? 4 : bits+2;
+  const limits = specs.adc[2][1];
+  const series = b => limits.map((a,i)=>[i,rmse(a,2**b-1)]);
+  const current = series(bits), comparison = series(alternate);
+  const index = limits.indexOf(range);
+  const error = chart('满量程与误差','RMSE (μA)','满量程 (μA，逐档翻倍)',
+    limits.map((_,i)=>i),Math.max(...current.concat(comparison).map(p=>p[1]))*1.05,
+    `<i style="background:${teal}"></i>${bits} bit　<i style="background:${blue}"></i>${alternate} bit　橙点为当前设置`,
+    ({line,mark}) => line(comparison,blue,'5 3')+line(current,teal)+
+      current.map(([i,v])=>mark(i,v,i===index?orange:teal)).join(''),limits);
+  const lengths = specs.adc[0][1];
+  const width = chart('完整计数所需位宽','位宽 (bit)','同时激活行数',
+    lengths.map((_,i)=>i),10,`${rows} 行有 ${rows+1} 种计数，至少需要 ${Math.ceil(Math.log2(rows+1))} bit。虚线为当前 ADC 位宽。`,
+    ({x,y,line})=>lengths.map((n,i)=>{
+      const b=Math.ceil(Math.log2(n+1));
+      return `<rect x="${x(i)-10}" y="${y(b)}" width="20" height="${152-y(b)}" rx="2" fill="${n===rows?'#f1a56d':'#93b8d9'}"/><text x="${x(i)}" y="${y(b)+14}" text-anchor="middle" fill="#183746">${b}</text>`;
+    }).join('')+line([[0,bits],[6,bits]],teal,'4 4'),lengths);
+  view.innerHTML = '<output>'+metrics.map(([label,value])=>`<span>${label}<strong>${value}</strong></span>`).join('')+
+    '</output><div class="charts">'+distribution+transfer+error+width+
+    '</div><small>每个有效乘积贡献 1 μA。每组每列转换一次，再将各组读数相加。误差和越量程概率按单组完整分布计算。</small>';
 }
 function render(){({bits,digital,adc})[mode]()}
 render();new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=(main.offsetHeight+8)+'px'}).observe(main);

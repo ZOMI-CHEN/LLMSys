@@ -176,7 +176,7 @@ def static_assets(data):
         return [rows[i][key]/1e15 for i in indices]
     dit=svg_chart(xs,xs,[('计算总量',pflops('total')),('全局注意力配对',pflops('attention')),
                          ('逐位置投影与 FFN',pflops('linear'))],
-        range(0,2001,500),'PFLOPs','时长（秒）','W11 默认分辨率、帧率和评估次数的 DiT 解析计算量')
+        range(0,2001,500),'PFLOPs','时长（秒）','720p、24 fps、30 次评估下的视频 DiT 计算量')
     return {IMAGE_DIR / 'reference-cache-scaling.svg':capacity,
             IMAGE_DIR / 'reference-video-scaling.svg':dit}
 

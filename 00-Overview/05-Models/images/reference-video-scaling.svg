@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330">
-<title>W11 默认分辨率、帧率和评估次数的 DiT 解析计算量</title>
+<title>720p、24 fps、30 次评估下的视频 DiT 计算量</title>
 <rect x="1" y="1" width="858" height="328" rx="14" fill="white" stroke="#dfe4e9"/>
 <g font-family="sans-serif" font-size="15" fill="#334255">
 <text x="76.00" y="22.00" text-anchor="start">PFLOPs</text>

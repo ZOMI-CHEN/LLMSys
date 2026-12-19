@@ -68,7 +68,7 @@ if(mode==='R'){
  }
  input('h','每次发射',[0,.5,1,2,4,8,16],'μs')
 }
-if(mode==='T')$('h3').insertAdjacentHTML('afterend','<p>128 卡 × 8192 行 = 2²⁰ 行/步，为 W01 的四分之一。公共权重和梯度复制，路由专家及优化器状态分片。时间仅计 FFN、所列更新与通信项，显存仅计选定状态和激活。未计 Attention 与词表计算、N-gram 表、运行时工作空间。结果为教学估算。</p>')
+if(mode==='T')$('h3').insertAdjacentHTML('afterend','<p>128 卡 × 8192 行 = 2²⁰ 行/步，为预训练全局批量的四分之一。公共权重和梯度复制，路由专家及优化器状态分片。时间仅计 FFN、所列更新与通信项，显存仅计选定状态和激活。未计 Attention 与词表计算、N-gram 表、运行时工作空间。结果为教学估算。</p>')
 if(mode==='A'){
  const presets=document.createElement('div')
  $('#controls').before(presets)

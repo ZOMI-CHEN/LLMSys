@@ -128,7 +128,7 @@ def kv_bytes(tokens: int, heads: int, width: int, bytes_per_value: int) -> int:
 ```bash
 python3 scripts/verify_model_params.py
 python3 -m unittest discover -s tests -v
-python3 scripts/run_reference_workload.py --model moe --id W05
+python3 scripts/run_reference_workload.py --model moe
 python3 scripts/build_reference_lab.py --check
 ```
 
@@ -145,7 +145,7 @@ python3 scripts/build_reference_lab.py --check
 | llmsys-omni.yaml | Vision / Temporal / Audio Encoder、Projector、Audio Talker 教学配置 |
 | llmsys-video.yaml | 40 层 DiT、联合序列全局注意力、VAE 压缩接口 |
 | llmsys-world.yaml | 潜状态预测器、动作 Flow Head，可选 Video Dynamics |
-| reference-workloads.yaml | W01–W12 参考负载 |
+| reference-workloads.yaml | 预训练、推理、生成等 12 种参考负载 |
 
 两个 Backbone 默认均配独立的 80B N-gram 表。Backbone 参数计入融合投影，表独立核算。`--no-ngram` 同时移除表与融合投影。
 
@@ -182,8 +182,8 @@ python3 scripts/estimate_multimodal_workload.py --width 448 --height 224 --frame
 # 720p、5 秒、24fps、30 次 DiT forward；CFG 两分支可显式指定
 python3 scripts/estimate_video_workload.py --model dense --width 1280 --height 720 --fps 24 --duration 5 --steps 30 --cfg-branches 1
 
-# 使用参考工作负载配置
-python3 scripts/run_reference_workload.py --model moe --id W11
+# 使用默认视频生成配置估算 MoE 模型的负载
+python3 scripts/estimate_video_workload.py --model moe
 ```
 
 ### 计数口径
@@ -192,4 +192,4 @@ python3 scripts/run_reference_workload.py --model moe --id W11
 - 一次乘加计 2 FLOPs。Attention 按因果可见位置计数。DSA 的主 Attention 用选中的原始位置，Indexer 单列完整历史打分。GDN 通过 `--gdn-mode` 选择逐 token 递归或分块口径，分块核心及反向另计。MLA 通过 `--mla-mode` 选择展开或潜空间实现。脚本报告各子项以及部分算子小计。`--seq` 在 Decode 模式指已有 context，`--output` 指一次输入一个 token 的 forward 次数。
 - `estimate_memory.py` 的 `language_cache_bytes` 为主 KV、Indexer key、FP32 递归状态与 BF16 短卷积状态之和。`estimate_decode_workload.py` 的读写是逻辑量，不含分片副本、分页、对齐、重复读取和工作区。权重以 GB 计，缓存以 GiB 计。
 - EP Dispatch 与 Combine 分列每层和全模型逻辑有效数据量。DP ring 是独立全模型复制条件下每 rank 的发送或接收量。实际流量需按拓扑、协议与分布重算。
-- W09 整条混合序列关闭 N-gram 和融合投影，位置接口记录时间、高度和宽度。W11 的 256 个 Backbone 条件 token 按分支做一次条件投影，每轮均参与 DiT 联合注意力。Backbone 编码与 Video VAE 分开计量。W10、W12 只给接口规模。扩展参数结果是已定义模块小计。
+- 多模态理解时，整条混合序列关闭 N-gram 和融合投影，位置接口记录时间、高度和宽度。视频生成时，256 个 Backbone 条件 token 按分支做一次条件投影，每轮均参与 DiT 联合注意力。Backbone 编码与 Video VAE 分开计量。实时语音和动作预测只给接口规模。扩展参数结果是已定义模块小计。

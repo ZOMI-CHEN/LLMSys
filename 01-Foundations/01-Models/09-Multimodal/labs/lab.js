@@ -89,7 +89,7 @@ const labs={
  }],
  budget:['音视频前缀、回看与 DSA',[
  ['空间边长 · px',[224,336,448,672,896,1120,1344],2],['采样率 · FPS',range(1,8),1],['时长 · s',range(5,180,5),11],['空间 Merge 边长',[1,2,4],1],['时间组 · 帧',[1,2,4],1],['音频 · Mel 帧/s',[0,50,100],2],
- ['N-gram',['W09 · 关闭','只对文本启用'],0],['追加源图 ROI · 张',range(0,11),11]],
+ ['N-gram',['整段关闭','只对文本启用'],0],['追加源图 ROI · 张',range(0,11),11]],
  (w,f,t,m,p,a,g,r)=>{
  const x=budget(w,f,t,m,p,a,g,r),{S,visual,audio,grid,groups,frames}=x
  return path(frames+' 帧 × '+grid+'²',groups+' 组 × '+Math.ceil(grid/m)+'²',fmt(visual)+' 视觉位置')+

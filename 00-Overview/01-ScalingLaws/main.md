@@ -212,7 +212,7 @@ $$
 
 用一个二元奖励算例比较每题多采样和覆盖更多题目的效果。如果一条轨迹独立正确的概率是 $p$，一组 $G$ 条轨迹里同时有成功和失败的概率是 $1-p^G-(1-p)^G$。当 $p=0.2$、总轨迹数是 64，$G$ 从 4 增到 8，单组出现对照的概率从 58.88% 升到 83.22%，整批预期混合组却从 9.42 降到 6.66。每题更容易出现可以比较的反馈，同一批里得到这种反馈的题目可能更少。算例描述的是独立二元奖励，真实轨迹有相关性，奖励也可能有多个维度。
 
-估算工程开销时还要保留三个独立计数。仓库 W04 每题最多 8 条候选，输入 2048 token、每条最多输出 8192 token。独立前缀下，候选生成合计处理 16,384 个输入 token，最多输出 65,536 个 token。若验证器逐条读完整序列，还要处理最多 81,920 个输入 token。按冻结模型的算子口径，50B Dense 的 rollout prefill、decode、一次策略训练 pass 分别约为 $1.561\times10^{15}$、$6.642\times10^{15}$、$2.469\times10^{16}$ FLOPs，500B-A40 MoE 对应 $1.271\times10^{15}$、$5.987\times10^{15}$、$1.995\times10^{16}$ FLOPs。奖励模型、参考策略、优化器与通信另计。
+估算工程开销时还要保留三个独立计数。以强化学习后训练为例，每道题输入 2048 个 token，模型采样 8 条候选回答，每条最多生成 8192 个 token。独立前缀下，候选生成合计处理 16,384 个输入 token，最多输出 65,536 个 token。若验证器逐条读完整序列，还要处理最多 81,920 个输入 token。按冻结模型的算子口径，50B Dense 的 rollout prefill、decode、一次策略训练 pass 分别约为 $1.561\times10^{15}$、$6.642\times10^{15}$、$2.469\times10^{16}$ FLOPs，500B-A40 MoE 对应 $1.271\times10^{15}$、$5.987\times10^{15}$、$1.995\times10^{16}$ FLOPs。奖励模型、参考策略、优化器与通信另计。
 
 ### 反馈质量与数据复用
 
@@ -295,7 +295,7 @@ Diffusion 也有相同的预算选择。单纯增加去噪步骤，把计算用�
 
 ![Agent 与环境的交互。行动产生新观测，观测进入下一轮决策](images/agent-loop.png){#fig-agent-loop width="100%"}
 
-@fig-agent-loop 上半部是在给定输入内做推理，下半部多了来自环境的观测。若模型、工具和等待顺序执行，任务时延近似为 $\sum_t(T_{{\rm model},t}+T_{{\rm tool},t}+T_{{\rm wait},t})$，存在重叠时按关键路径核算。仓库 W08 的示例里，10 次调用累计有 81,920 个输入 token，命中历史前缀后需要新做 prefill 的是 45,056 个。本例说明复用状态可以降低一部分模型开销，工具运行时间仍要实测。prefill、decode 与 Prefix Cache 的实现见 [推理执行流程](../../03-Software/13-Inference/01-InferenceFlow/section.qmd) 和 [KV Cache 管理](../../03-Software/13-Inference/05-KVCache/section.qmd)。
+@fig-agent-loop 上半部是在给定输入内做推理，下半部多了来自环境的观测。若模型、工具和等待顺序执行，任务时延近似为 $\sum_t(T_{{\rm model},t}+T_{{\rm tool},t}+T_{{\rm wait},t})$，存在重叠时按关键路径核算。假设 Agent 调用模型 10 次，每次输入 8192 个 token，累计输入 81,920 个 token。若从第 2 次调用起，每次都能复用 4096 个前缀 token，就只需对 45,056 个 token 做 prefill。本例说明复用状态可以降低一部分模型开销，工具运行时间仍要实测。prefill、decode 与 Prefix Cache 的实现见 [推理执行流程](../../03-Software/13-Inference/01-InferenceFlow/section.qmd) 和 [KV Cache 管理](../../03-Software/13-Inference/05-KVCache/section.qmd)。
 
 ### Reliability Scaling：验证与重试能挽回多少失败？
 

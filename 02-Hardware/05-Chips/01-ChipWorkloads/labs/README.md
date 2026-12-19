@@ -1,6 +1,6 @@
 # 5.1 计算负载实验
 
-在本目录运行 `python3 reproduce.py`。依赖 Python 3.9+、Node.js 18+ 和本仓库的 configs、scripts。脚本运行 check.cjs，复算 W01 和 W09，检查两组骨干配置，汇总公开微基准并重建 baseline.csv。正文方向导数示例另需 NumPy。
+在本目录运行 `python3 reproduce.py`。依赖 Python 3.9+、Node.js 18+ 和本仓库的 configs、scripts。脚本运行 check.cjs，复算预训练和视频理解的负载，检查两组骨干配置，汇总公开微基准并重建 baseline.csv。正文方向导数示例另需 NumPy。
 
 lab.html 与 Node 校验共用 model.js。构建后使用正文内的滑条。入口参数依次为 P（序列配对）、D（专家）、S（状态）、A（复用）、B（异形矩阵）、G（投影梯度）、C（生成网络）、F（融合）、T（训练）。每个面板可以导出当前配置下的 CSV 和曲线 SVG。图中连接离散点的线仅作引导。
 
