@@ -45,3 +45,63 @@ assert.deepEqual([d.ref,d.result,d.ideal,d.effective],[-17.899824142456055,-25.6
 for(const [fmt,B,bits,expected] of [['MXFP4',32,22,43.57],['MXFP4',8,14,11.10],['E4M3',32,10,.34],['E4M3',32,22,.70]])
   assert.equal(+dot({...f,fmt,B,bits}).rel.toFixed(2),expected);
 console.log('Passed',ni,'integer cases and',nf,'floating-point cases');
+
+// 《FP8 与 MXINT8》中的编码、有效格点和块尺度恢复。
+const {decode,grids,fpCode,e8m0,scaleByte,measure,quantize,compare}=require('./quant.js');
+for (const fmt of ["E4M3","E5M2"]) {
+  for(let byte=0;byte<256;byte++){
+    const x=decode(byte,fmt);
+    if(Number.isNaN(x))assert.ok(Number.isNaN(decode(fpCode(x,fmt),fmt)));
+    else assert.equal(fpCode(x,fmt),byte);
+  }
+  const vals=grids[fmt];
+  for(let i=1;i<vals.length;i++){
+    const mid=(vals[i-1]+vals[i])/2;
+    assert.equal(fpCode(mid,fmt,"rne"),i-(i&1));
+    assert.equal(fpCode(-mid,fmt,"away"),i+128);
+  }
+}
+assert.deepEqual([decode(1,"E4M3"),decode(1,"E5M2"),decode(126,"E4M3"),decode(123,"E5M2")],
+                 [2**-9,2**-16,448,57344]);
+assert.equal(decode(252,'E5M2'),-Infinity);
+assert.ok(Number.isNaN(decode(127,'E4M3')));
+assert.ok(Number.isNaN(decode(125,'E5M2')));
+assert.ok(Number.isNaN(e8m0(255)));
+assert.equal(e8m0(0),2**-127);
+assert.equal(e8m0(254),2**127);
+assert.equal(scaleByte(0,448,'ocp'),0);
+assert.equal(scaleByte(2**-140,448,'cover'),0);
+assert.equal(scaleByte(2**140,1,'cover'),254);
+assert.equal(measure([0],[0]).db,null);
+const preset={B:32,pattern:'act',outlier:18,policy:'ocp',mode:'mixed',mx:'E4M3',source:'raw',round:'rne',bits:20};
+const act=compare(preset);
+assert.deepEqual(act.packs[4].blocks.map(z=>z.step),[.25,1/64,.125,1/64]);
+assert.deepEqual(act.packs.map(z=>+z.db.toFixed(2)),[33.59,27.64,34.06,42.04,34.45]);
+const testPeak=(v,policy)=>quantize([v,-v],"MXINT8",{...preset,policy});
+assert.equal(testPeak(31.75,"ocp").sat,0);
+assert.equal(testPeak(31.9,"ocp").sat,2);
+assert.equal(testPeak(31.9,"cover").sat,0);
+assert.equal(testPeak(31.9,"cover").blocks[0].step,.5);
+const exact=compare({...preset,source:'fp8',pattern:'exact'});
+assert.deepEqual(exact.packs[4].codes.slice(0,4),[96,32,-64,16]);
+assert.deepEqual(exact.weights.codes.slice(0,4),[16,-32,48,64]);
+assert.deepEqual([exact.rows[0].sum,exact.rows[0].e,exact.y,exact.ref],[-1536,-11,-.75,-.75]);
+const tie={...preset,source:'fp8',pattern:'tie'};
+assert.deepEqual([compare(tie).ref,compare(tie).y,compare({...tie,round:'away'}).y],[.125,0,.25]);
+let nq=0;
+for(const pattern of ['normal','act','weight','grad','tie','exact'])
+for(const B of [8,16,32,64,128])for(const mx of ['E4M3','E5M2'])
+for(const policy of ['ocp','cover'])for(const round of ['rne','away'])
+for(const source of ['raw','fp8'])for(const mode of ['mixed','matched']){
+  const d=compare({...preset,pattern,B,mx,policy,round,source,mode});
+  const a=d.packs[4],b=d.weights;
+  assert.equal(d.wide,a.rec.reduce((s,v,i)=>s+v*b.rec[i],0));
+  if(mode==='matched'){
+    assert.deepEqual(d.packs[2].rec,a.rec);
+    assert.deepEqual(d.packs[mx==='E4M3'?0:1].rec,d.packs[3].rec);
+  }
+  if(B<=32)assert.equal(d.y,d.wide);
+  if(policy==='cover')assert.ok(d.packs.every(p=>!p.sat));
+  nq++;
+}
+console.log("Passed FP8 byte and midpoint checks and",nq,"quantization cases");

@@ -1,6 +1,21 @@
 const llmsysSearchIndex = new URL("../search.json", document.currentScript.src);
 
+// Keep caption anchors in the current page, including in local previews.
+for (const link of document.querySelectorAll('figcaption a[href^="#"]')) {
+  link.classList.add("no-external");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  const lightbox = window.lightboxQuarto;
+  const lightboxWrappers = document.querySelectorAll(".quarto-float.lightbox:not(a)");
+  if (lightbox && lightboxWrappers.length) {
+    // Quarto can mark both the figure wrapper and its image link as lightbox triggers.
+    // Unbind the wrapper so clicks on caption links keep their normal navigation.
+    lightbox.destroy();
+    for (const wrapper of lightboxWrappers) wrapper.classList.remove("lightbox");
+    lightbox.reload();
+  }
+
   const tocTitle = document.querySelector("#TOC > #toc-title");
   const outline = document.querySelector("#TOC > ul");
   if (tocTitle && outline?.querySelector(":scope > li > ul .nav-link")) {
