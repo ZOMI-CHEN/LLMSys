@@ -16,12 +16,19 @@ function pipeline(serial) {
 
 // One slot processes one logical block at a time. The staging bank becomes
 // reusable after array programming. All N lanes advance through K together.
-function projection(bw, kib, p, width, buffers, m, trace=false) {
+function projection(bw, kib, p, width, buffers, m, trace=false, overlap=false) {
   const block=depth*width;
   const lanes=Math.min(p,Math.floor(kib*1024/(block*buffers)),N/width);
   if (!lanes) throw RangeError('Insufficient weight SRAM');
   const free=Array(buffers).fill(0), events=[];
-  let dma=0, mac=0, out=0, bytes=0, commands=0, busy=0;
+  // Equal hardware budget for both policies. Each lane has two independent
+  // weight regions. The exclusive policy locks the array through its MAC.
+  const regions=[0,0];
+  const memory={weight:kib*1024, used:buffers*lanes*block, accum:4*m*lanes*width,
+    input:m*K, output:2*m*N, array:2*p*block};
+  memory.buffers=memory.weight+memory.accum+memory.input+memory.output;
+  memory.total=memory.buffers+memory.array;
+  let port=0, dma=0, mac=0, out=0, bytes=0, commands=0, busy=0;
   const compute=m*block/4096000;
   for(let col=0;col<N;col+=width*lanes) {
     const count=Math.min(width*lanes,N-col), size=depth*count;
@@ -29,10 +36,13 @@ function projection(bw, kib, p, width, buffers, m, trace=false) {
       const bank=commands++%buffers;
       const start=Math.max(dma,free[bank]);
       dma=start+0.1+size/(1000*bw);
-      const write=Math.max(mac,dma);
-      const ready=free[bank]=write+size/1024000;
-      mac=ready+compute;
-      const row=[[start,dma],[write,ready],[ready,mac]];
+      const region=(commands-1)%2;
+      const write=Math.max(port,dma,overlap?regions[region]:mac);
+      port=free[bank]=write+size/1024000;
+      // One MAC datapath, one accumulator group. Release after BF16 conversion.
+      const issue=Math.max(port,mac,out);
+      mac=regions[region]=issue+compute;
+      const row=[[start,dma],[write,port],[issue,mac]];
       if(k+depth===K) {
         const convert=Math.max(mac,out);
         out=convert+2*m*count/256000;
@@ -44,11 +54,13 @@ function projection(bw, kib, p, width, buffers, m, trace=false) {
     }
   }
   const ops=m*K*N;
-  // Double buffering can hide DMA under both write and MAC. With one
-  // staging bank DMA must wait for the write to release the bank.
-  const wave=lanes*block, window=compute+(buffers===2?wave/1024000:0);
+  // Infinite stream of equal waves, excluding group-end conversion.
+  // With one staging bank the DMA and programming port run in series.
+  const programming=lanes*block/1024000, wave=lanes*block;
+  const interval=overlap?Math.max(compute,programming):compute+programming;
+  const window=interval-(buffers===1?programming:0);
   const crossover=window>0.1?wave/(1000*(window-0.1)):Infinity;
-  return {crossover,lanes,commands,bytes,time:out,events,busy,
+  return {memory,crossover,lanes,commands,bytes,time:out,events,busy,
     tops:2*ops/(out*1e6), utilization:100*ops/(out*p*4096000)};
 }
 

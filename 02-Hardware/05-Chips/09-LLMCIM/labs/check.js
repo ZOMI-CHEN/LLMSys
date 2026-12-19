@@ -11,8 +11,13 @@ assert.equal(K*128**2,100663296);
 assert.equal(50416609280/2,25208304640);
 close(25208304640/153600000,164.11656666666667);
 assert.equal(256**2/32,2048);
+assert.equal((256**2+256**2/32)*2,132*KiB);
+assert.equal(8*1+8/4,10);
+assert.equal(150*1000/400,375);
+assert.deepEqual([128,16].map(experts=>8*16/experts),[1,8]);
 assert.equal(24*N*4,2.8125*MiB);
 assert.equal(N*4*4,480*KiB);
+assert.equal(N*4,120*KiB);
 assert.equal(N*2,60*KiB);
 assert.equal(K*120,720*KiB);
 assert.deepEqual([1,4,32,196,512,1568].map(m=>m*(K+2*N)/KiB),
@@ -23,10 +28,14 @@ assert.deepEqual(pipeline(false).events.map(row=>row[2][1]),[15,23,31,39]);
 
 // Independently check resource exclusion, bytes, output cadence and idle slots.
 let paths=0, links=0;
-for(const b of [1,2]) for(const n of [64,128,256,512])
+for(const overlap of [false,true]) for(const b of [1,2]) for(const n of [64,128,256,512])
 for(const c of [256,1024,2048,16384]) for(const p of [1,8,16,64])
 for(const m of [1,64,512]) for(const bw of [32,256,2048]) {
-  const t=projection(bw,c,p,n,b,m,true);
+  const t=projection(bw,c,p,n,b,m,true,overlap);
+  const mem=t.memory;
+  assert.equal(mem.used,b*t.lanes*n*256);
+  assert.equal(mem.total,c*KiB+4*m*t.lanes*n+m*(K+2*N)+2*p*n*256);
+  if(overlap)assert.ok(t.time<=projection(bw,c,p,n,b,m).time+1e-7);
   assert.equal(t.bytes,K*N);
   assert.equal(t.commands,24*Math.ceil((N/n)/Math.min(p,Math.floor(c*KiB/(b*256*n)))));
   assert.ok(t.lanes<=p && t.lanes*n*256*b<=c*KiB);
@@ -37,8 +46,9 @@ for(const m of [1,64,512]) for(const bw of [32,256,2048]) {
     const prev=t.events[i-1];
     assert.ok(dma[0]>=(prev?.[0][1]??0));
     assert.ok(dma[0]>=(t.events[i-b]?.[1][1]??0));
-    assert.ok(write[0]>=dma[1] && write[0]>=(prev?.[2][1]??0));
-    assert.equal(write[1],mac[0]);
+    assert.ok(write[0]>=dma[1] && write[0]>=(prev?.[1][1]??0));
+    assert.ok(write[0]>=(t.events[i-(overlap?2:1)]?.[2][1]??0));
+    assert.equal(mac[0],Math.max(write[1],prev?.[2][1]??0,last));
     close(mac[1]-mac[0],m*n/16000);
     writes+=write[1]-write[0];
     reads+=dma[1]-dma[0];
@@ -64,6 +74,20 @@ for(const [b,s,expected] of [[1,2048,942.848],[2,2048,759.04],[2,1024,775.84]]){
   }
   console.log({buffers:b,kib:s,commands:t.commands,us:t.time.toFixed(3)});
 }
+// Same capacity under both port policies. Only the fast DDR case benefits.
+const sample=(bw,overlap)=>projection(bw,2048,16,256,2,64,true,overlap);
+const exclusive=sample(1024,false), concurrent=sample(1024,true);
+close(sample(256,true).time,759.04);
+close(exclusive.time,390.756);
+close(concurrent.time,228.416);
+close(concurrent.crossover,1048576/924);
+assert.deepEqual(concurrent.memory,exclusive.memory);
+assert.deepEqual(concurrent.memory,{
+  weight:2048*KiB,used:2048*KiB,accum:1024*KiB,input:384*KiB,
+  output:3840*KiB,array:2048*KiB,buffers:7296*KiB,total:9344*KiB
+});
+assert.ok(concurrent.events[1][1][0]<concurrent.events[0][2][1]);
+assert.ok(exclusive.events[1][1][0]>=exclusive.events[0][2][1]);
 for(const p of workers) for(const m of [1,4,16,32,64,128,256,512])
 for(const bw of [16,32,64,128,256]) for(const route of ["N","集中","本地","分层"]){
   const t=network(p,bw,m,route);
@@ -75,7 +99,11 @@ for(const bw of [16,32,64,128,256]) for(const route of ["N","集中","本地","�
   const sums=route==="N"?0:route==="集中"?nonlocal:p-1;
   const bytes=route==="N"?m*(K*(p-1)+512*nonlocal):m*(256*nonlocal+4*N*sums);
   assert.equal(t.traffic,bytes);
-  assert.ok(t.critical<=t.traffic);
+  const rounds=route==="分层"?Math.log2(p):sums;
+  assert.equal(t.rounds,rounds);
+  assert.equal(t.critical,bytes-(sums-rounds)*4*N*m);
+  close(t.transfer,t.critical/(1000*bw));
+  close(t.startup,0.1*((p-1)*(route==="N"?2:1)+rounds));
   close(t.speed,baseline/t.time);
   if(p===1) {close(t.speed,1);assert.equal(t.traffic,0)}
   if(Number.isFinite(t.breakeven)) close(network(p,t.breakeven,m,route).time,baseline);
