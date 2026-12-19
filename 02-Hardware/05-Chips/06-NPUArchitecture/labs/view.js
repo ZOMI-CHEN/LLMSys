@@ -80,12 +80,12 @@ function chart(id,xs,labels,series,point,stack=false){
 }
 function showPipe(n,k,a,b,c){
  const p=pipeline(n,a,b,c,k),times=[a,b,c], labels=['输入','矩阵','输出'], ink=[colors[2],colors[0],colors[1]];
- const layout=[1,2].map(d=>'<div class="'+(k===d?'on':'')+'">'+(d===1?'单':'双')+'缓冲 · '+80*d+' KiB<br>'+
+ const layout=[1,2].map(d=>'<div class="'+(k===d?'on':'')+'">'+(d===1?'单':'双')+'缓冲 · '+80*d+' KB<br>'+
    ['输入','输出'].map((s,j)=>seq(d).map(i=>'<span>'+s+' '+(i-1)+' · '+[48,32][j]+'</span>').join('')).join('<br>')+'</div>').join('');
  const lines=['计算 3/5/2','搬运 6/2/2','均衡 3/3/3','当前'];
  $('result').innerHTML=cards([['串行时间',p.serial],['流水时间',p.time],['加速比',p.speed.toFixed(2)+'×']])+
- '<h4>A　输入与输出槽位（KiB）</h4><div class="buffers">'+layout+'</div>'+
- '<p>描边为当前配置。输入保留到计算结束，输出从计算开始占用到写回完成。每侧每槽分别为 48 和 32 KiB。</p>'+
+ '<h4>A　输入与输出槽位（KB）</h4><div class="buffers">'+layout+'</div>'+
+ '<p>描边为当前配置。输入保留到计算结束，输出从计算开始占用到写回完成。每侧每槽分别为 48 和 32 KB。</p>'+
  panel('B　严格串行 · 时间单位','serial',keys(labels,ink))+
  panel('C　独立引擎 · 时间单位','pipe')+
  '<p>同一横轴，数字为块号。当前稳态间隔为 '+(k===1?b+Math.max(a,c):Math.max(a,b,c))+'。若读写共用单端口，每块至少占用 '+(a+c)+' 个搬运时间单位。</p>'+

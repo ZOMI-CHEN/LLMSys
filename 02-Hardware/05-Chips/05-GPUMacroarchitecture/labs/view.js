@@ -138,7 +138,7 @@ const extraCases={
    }[mode]
    const max=Math.max(...Object.values(curves).flatMap(f=>[f(1),f(128)]))
    matrix('本轮 HBM 服务时间（ms），左为权重，右为历史 KV。',2,[50,kv(b)].map(v=>[v/(50+kv(b)),(v/rate).toFixed(2)]))
-   note('每轮每请求生成一个 Token。50 GB 权重读一次，另读 32 层 BF16 GQA 历史，每位置 128 KiB。按峰值计算，忽略容量、缓存、计算、调度与通信。B200 与 B300 的曲线重合。')
+   note('每轮每请求生成一个 Token。50 GB 权重读一次，另读 32 层 BF16 GQA 历史，每位置 128 KB。按峰值计算，忽略容量、缓存、计算、调度与通信。B200 与 B300 的曲线重合。')
    plot('Batch → '+mode,batch,b,curves,mode.startsWith('单轮')?'历史 KV':hw,max)
    return hw+' · 权重 '+(50/b).toFixed(3)+' GB/Token · 历史 KV '+kv(b).toFixed(2)+' GB/批 · TPOT 下界 '+limit.toFixed(2)+' ms · 吞吐上界 '+(1000*b/limit).toFixed(1)+' Token/s'
  },
@@ -147,7 +147,7 @@ const extraCases={
    const a=projection(m,n), rows=Math.ceil(m/128)
    matrix('每行显示前 16 列 CTA。深色表示 128 行填满，浅色为末块不足。',16,range(16*rows).map(i=>[Math.min(1,(m-128*(i>>4))/128)]))
    plot('M → 算术强度（FLOP/B），K 固定为 4096',sizes,m,family([2048,4096,8192],'N = ',(w,x)=>projection(x,w).intensity),'N = '+n,1800)
-   return a.cta+' CTA · 单份权重复用 '+m+' 行 · 读写 '+(a.bytes/2**20).toFixed(2)+' MiB · '+a.intensity.toFixed(2)+' FLOP/B'
+   return a.cta+' CTA · 单份权重复用 '+m+' 行 · 读写 '+(a.bytes/2**20).toFixed(2)+' MB · '+a.intensity.toFixed(2)+' FLOP/B'
  },
  cluster(m,r,c){
    if(r*c>8){
@@ -160,9 +160,9 @@ const extraCases={
      const y=Math.floor(i/c),x=i%c
      return y<a.valid?[.45+.5*(x===0),y+r*x]:[0,'–']
    }))
-   note('绿色深列为 B0 的接收者。源端与目标端均按 16 KiB 整块计，最多 8 个 CTA，超出时列数回到 2。')
-   plot('M → 全网格每个 K 切片的源端 KiB',range(2048,1),Math.min(m,2048),family([1,2,4].filter(i=>i*c<=8),'簇行数 ',(n,x)=>multicast(x,n,c).source),'簇行数 '+r,16384,true)
-   return '首簇源端 '+a.first+' KiB → 接收 '+a.copies+' KiB · 全网格 '+a.source+' → '+a.target+' KiB · 少取 '+percent(1-a.source/a.target)
+   note('绿色深列为 B0 的接收者。源端与目标端均按 16 KB 整块计，最多 8 个 CTA，超出时列数回到 2。')
+   plot('M → 全网格每个 K 切片的源端 KB',range(2048,1),Math.min(m,2048),family([1,2,4].filter(i=>i*c<=8),'簇行数 ',(n,x)=>multicast(x,n,c).source),'簇行数 '+r,16384,true)
+   return '首簇源端 '+a.first+' KB → 接收 '+a.copies+' KB · 全网格 '+a.source+' → '+a.target+' KB · 少取 '+percent(1-a.source/a.target)
  },
  tp(m,p,bw,op){
    const a=tensor(m,p,bw,op)
@@ -170,7 +170,7 @@ const extraCases={
    note('下方时间条分为每轮 2 μs 的启动成本（橙）与单向发送时间（绿）。两种单阶段操作字节数相同。')
    lane('通信',a.us||1,[[0,a.rounds*2,1],[a.rounds*2,a.us,0]])
    plot('TP → 通信时间（μs）',[1,2,4,8,16],p,Object.fromEntries(opts.map(k=>[k,x=>tensor(m,x,bw,k).us])),op,tensor(m,16,bw,'AllReduce').us)
-   return a.rounds+' 轮 · 每卡发送 '+(a.bytes/2**20).toFixed(3)+' MiB · '+a.us.toFixed(2)+' μs'
+   return a.rounds+' 轮 · 每卡发送 '+(a.bytes/2**20).toFixed(3)+' MB · '+a.us.toFixed(2)+' μs'
  },
  train(t,p,b,cap,bw,o,save){
    const run=(n,v=bw,q=o)=>training(t,n,b,cap,v,q,save)
@@ -196,19 +196,19 @@ const extraCases={
    lane('稳态单轮',a.tpot,[[0,12.5,0],[12.5,a.tpot-.5,1],[a.tpot-.5,a.tpot,4]])
    note('第二行独立缩放。4 TB/s 依次读 50 GB 权重（绿）和 KV（橙），另加 0.5 ms 调度。按全批总量计，忽略显存容量与计算竞争。')
    plot('上下文（Ki Token） → 每批数据量（GB）',[1,2,4,8,16,32,64,128],n,{'权重读取':()=>50,'KV 读取':x=>run(x).kv/1e9,'KV 交接':x=>run(x).transfer/1e9},'KV 交接',Math.max(55,run(128).kv/1e9))
-   return 'TTFT '+a.ttft.toFixed(2)+' ms · 交接 '+(a.transfer/2**30).toFixed(2)+' GiB / '+a.handoff.toFixed(2)+' ms · 稳态 TPOT '+a.tpot.toFixed(2)+' ms'
+   return 'TTFT '+a.ttft.toFixed(2)+' ms · 交接 '+(a.transfer/2**30).toFixed(2)+' GB / '+a.handoff.toFixed(2)+' ms · 稳态 TPOT '+a.tpot.toFixed(2)+' ms'
  },
  route(k,l,h,w,mode){
    const a=routing(k,l,h,w,mode)
-   matrix('四柜流量矩阵（KiB）。行发送、列接收，按 0–3 编号。每柜 100 个 Token。',4,a.flow.map(v=>[v/Math.max(...a.flow,1),v]))
+   matrix('四柜流量矩阵（KB）。行发送、列接收，按 0–3 编号。每柜 100 个 Token。',4,a.flow.map(v=>[v/Math.max(...a.flow,1),v]))
    note('64 个候选专家。各柜按编号轮流分给本柜 GPU。E0–E7 对应的柜号/GPU 为 '+a.map.slice(0,8).map(x=>x.join('/')).join('、'))
-   note('每柜一个代理 NIC，发送 / 接收（KiB）依次为 '+a.tx.map((v,i)=>v+' / '+a.rx[i]).join('、'))
+   note('每柜一个代理 NIC，发送 / 接收（KB）依次为 '+a.tx.map((v,i)=>v+' / '+a.rx[i]).join('、'))
    const t=2*a.us+a.expert
    lane('一层',t,[[0,a.us,2],[a.us,a.us+a.expert,0],[a.us+a.expert,t,1]])
    note('100 GB/s 全双工。蓝色 Dispatch 和橙色 Combine 各 '+a.us.toFixed(2)+' μs，绿色按最忙 GPU 每分支 0.1 μs 串行估算，共 '+a.expert.toFixed(1)+' μs。忽略柜内转发，返回格式相同。')
    const curves=Object.fromEntries(['按域聚合','逐分支'].map(m=>[m,x=>routing(k,l,x,w,m).peak]))
-   plot('固定热点比例（%） → 最忙方向（KiB）',pct,h,curves,mode,Math.max(...Object.values(curves).flatMap(f=>pct.map(f)),1))
-   return '最忙 NIC '+[...a.tx,...a.rx].indexOf(a.peak)%4+' · '+a.peak+' KiB · 最忙 GPU '+Math.max(...a.load)+' 条分支 · 串行 '+t.toFixed(2)+' μs'
+   plot('固定热点比例（%） → 最忙方向（KB）',pct,h,curves,mode,Math.max(...Object.values(curves).flatMap(f=>pct.map(f)),1))
+   return '最忙 NIC '+[...a.tx,...a.rx].indexOf(a.peak)%4+' · '+a.peak+' KB · 最忙 GPU '+Math.max(...a.load)+' 条分支 · 串行 '+t.toFixed(2)+' μs'
  }
 }
 
@@ -230,16 +230,16 @@ function render(){
     plot('在途请求（千笔） → 带宽（GB/s）',range(257).map(i=>i/8),x/1000,family([64,128,256],'B = ',(s,q)=>bandwidth(q*1000,y,s).limit),'B = '+z,4000)
   }else if(id==='moe'){
     const a=expert(y,x)
-    msg='512 行 · '+a.cta+' 个 CTA · 填充率 '+percent(a.fill)+' · 每个 K 切片权重请求 '+a.cta*16+' KiB'
+    msg='512 行 · '+a.cta+' 个 CTA · 填充率 '+percent(a.fill)+' · 每个 K 切片权重请求 '+a.cta*16+' KB'
     matrix('每行一个专家，依次为有效行、分配行、行块数',3,a.rows.flatMap((r,i)=>[[r/256,r],[a.padded[i]/256,a.padded[i]],[.3,a.padded[i]/y]]))
     plot('转移行数 → 填充率（%）',range(129),x,family([32,64,128],'M = ',(m,t)=>100*expert(m,t).fill),'M = '+y,100,true)
   }else if(id==='lru'){
     const a=cache(y,x)
-    msg='A 缺失 '+a.miss[0]+' 次 · B 缺失 '+a.miss[1]+' 次 · 共 '+a.mib+' MiB · 容量 '+16*x+' KiB'
+    msg='A 缺失 '+a.miss[0]+' 次 · B 缺失 '+a.miss[1]+' 次 · 共 '+a.MB+' MB · 容量 '+16*x+' KB'
     matrix('输出网格左侧 8 列，数字为全网格访问次序（从 0 起）',8,a.order.filter((_,i)=>i%32<8).map(t=>[1-t/512,t]))
-    plot('缓存容量（块） → 缺失读入（MiB）',range(48,1),x,family(groups,'G = ',(g,t)=>{
+    plot('缓存容量（块） → 缺失读入（MB）',range(48,1),x,family(groups,'G = ',(g,t)=>{
       const k=g*100+t
-      if(!scans.has(k))scans.set(k,cache(g,t).mib)
+      if(!scans.has(k))scans.set(k,cache(g,t).MB)
       return scans.get(k)
     }),'G = '+y,16,true)
   }else if(id==='video'){
@@ -251,7 +251,7 @@ function render(){
       win.querySelector('span').textContent='16'
     }
     win.lastChild.hidden=win.lastChild.disabled
-    msg=a.links+' 帧对 · 完整 K/V '+a.size+' MiB · 每个 Q 块可见 '+a.visible+' MiB · 逻辑读取 '+a.total+' MiB · 每卡接收 '+a.remote[0]+' MiB · 四卡合计 '+a.received+' MiB'
+    msg=a.links+' 帧对 · 完整 K/V '+a.size+' MB · 每个 Q 块可见 '+a.visible+' MB · 逻辑读取 '+a.total+' MB · 每卡接收 '+a.remote[0]+' MB · 四卡合计 '+a.received+' MB'
     matrix('行 Q、列 K/V，每四帧一张 GPU（0 至 3）。绿色本地，橙色跨卡，灰色不可见。',16,a.cells.map((v,i)=>[0,'','GPU '+(i>>6)+' ← GPU '+((i%16)>>2)]))
     Array.from($('#matrix').children).forEach((s,i)=>{
       s.style.background=['#edf1f2','#198379','#db792e'][a.cells[i]]
@@ -259,12 +259,12 @@ function render(){
       if((i>>4)%4===3)s.style.borderBottom='2px solid #253746'
     })
     const modes=['对齐窗口','错位窗口','全局']
-    plot('窗口（帧） → 四卡接收量（MiB），全局为固定基线',groups,z==='全局'?16:x,Object.fromEntries(modes.map(m=>[m,w=>placement(m,w,y).received])),z,3*a.size)
+    plot('窗口（帧） → 四卡接收量（MB），全局为固定基线',groups,z==='全局'?16:x,Object.fromEntries(modes.map(m=>[m,w=>placement(m,w,y).received])),z,3*a.size)
   }else if(id==='ep'){
     const a=dispatch(x,y)
-    msg='逐分支 '+a.direct+' KiB · 去重后跨域 '+a.network+' KiB · 域内转发 '+a.local+' KiB · 跨域节省 '+percent(1-x/12)
+    msg='逐分支 '+a.direct+' KB · 去重后跨域 '+a.network+' KB · 域内转发 '+a.local+' KB · 跨域节省 '+percent(1-x/12)
     matrix('每行一个远端域。深色 GPU 接收跨域副本，浅色 GPU 通过 NVLink 取数。数字为消费者序号。',12,a.fanout.flatMap((n,i)=>range(12).map(j=>[j===0?1:j<n ? .36 : 0,j<n?String(j+1):'','域 '+(i+1)])))
-    plot('远端域数 → Dispatch 有效负载（KiB）',range(12,1),x,{'逐分支':()=>a.direct,'域内转发':n=>dispatch(n,y).local,'跨域去重':n=>dispatch(n,y).network},'跨域去重',a.direct)
+    plot('远端域数 → Dispatch 有效负载（KB）',range(12,1),x,{'逐分支':()=>a.direct,'域内转发':n=>dispatch(n,y).local,'跨域去重':n=>dispatch(n,y).network},'跨域去重',a.direct)
   }else if(id==='port'){
     const a=ports(y,x/100)
     msg='最热端口 '+percent(a.peak)+' · 吞吐上界 '+percent(a.eta)+' · 保持半速要求热点比例 ≤ '+percent(1/(y-1))

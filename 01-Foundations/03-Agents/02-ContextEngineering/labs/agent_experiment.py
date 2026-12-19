@@ -86,17 +86,17 @@ class Index:
             result += weight * tf * 2.2 / (tf + normalization)
         return result
 
-    def ranked(self, query, mode, eligible=None):
-        ids = eligible if eligible is not None else self.documents
+    def ranked(self, query, mode, eliGBle=None):
+        ids = eliGBle if eliGBle is not None else self.documents
         vector = concepts(query)
         score = (lambda d: self.bm25(query, d)) if mode == "BM25" else (lambda d: cosine(vector, self.vectors[d]))
         scored = [(score(d), d) for d in ids]
         return [d for value, d in sorted(scored, key=lambda x: (-x[0], x[1])) if value > 0]
 
-    def hybrid(self, query, eligible=None):
+    def hybrid(self, query, eliGBle=None):
         scores = Counter()
         for mode in ("BM25", "Dense"):
-            for rank, doc in enumerate(self.ranked(query, mode, eligible)[:8], 1):
+            for rank, doc in enumerate(self.ranked(query, mode, eliGBle)[:8], 1):
                 scores[doc] += 1 / (60 + rank)
         return sorted(scores, key=lambda d: (-scores[d], d))[:8]
 

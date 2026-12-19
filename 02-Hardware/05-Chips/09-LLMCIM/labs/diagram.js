@@ -36,7 +36,7 @@ function show(i){
   }else{
     const input=sweep.dense.k*2/1024,wide=sweep.dense.n*2/1024;
     const returns=[wide,2*wide,input][i];
-    message="橙线标出跨接口的激活。输入只发送一次，"+["返回 Up","分别返回 Gate 和 Up","仅返回 Down"][i]+"。共 "+input+" + "+returns+" = "+(input+returns)+" KiB。";
+    message="橙线标出跨接口的激活。输入只发送一次，"+["返回 Up","分别返回 Gate 和 Up","仅返回 Down"][i]+"。共 "+input+" + "+returns+" = "+(input+returns)+" KB。";
   }
   $("#body").innerHTML='<img src="../images/'+mode+i+'.png" alt="'+labels[i]+'">';
   $("output").textContent=message;

@@ -6,7 +6,7 @@
 By 张志达，ZOMI
 :::
 
-同样是 128K Token 的上下文，为什么两种模型的 KV 相关缓存都在 7–8 GiB，单步 Decode 的逻辑读取量却能相差一个数量级？Prefill 要为整段输入计算 Query 和历史位置的配对。Decode 每步只有一个新的 Query，但各层仍可能读取很长的历史。要解释这两个阶段的成本，得分别数清模型存什么、每步读什么，以及找出待读位置花多少工作。
+同样是 128K Token 的上下文，为什么两种模型的 KV 相关缓存都在 7–8 GB，单步 Decode 的逻辑读取量却能相差一个数量级？Prefill 要为整段输入计算 Query 和历史位置的配对。Decode 每步只有一个新的 Query，但各层仍可能读取很长的历史。要解释这两个阶段的成本，得分别数清模型存什么、每步读什么，以及找出待读位置花多少工作。
 
 @fig-attention-roadmap 按这几个问题组织技术路线。先看每条 KV 的宽度、每次访问的范围和历史的存储粒度，再看跨层复用能省掉哪些缓存副本或 Indexer 计算。
 
@@ -239,7 +239,7 @@ DeepSeek-V4.1-Flash 的 CSA2 [[22]](#ref-22) 将主 KV 和 Indexer Key 的共享
 
 先为一个位置计算所有层新增的 K/V 字节，再乘以可见长度和并发序列数。改变 Head 分组时，观察同一个 Query Head 连到哪个 KV Head，以及每组缓存承担多少个查询。
 
-**案例 A · 为什么减少 KV Heads 非常重要？** 用独立教学配置固定 64 层、64 个 Query Heads、Head Dimension 为 128，FP8 按每元素 1 byte 计，默认 Batch 为 1。长度为 128 Ki token 时，MHA 的缓存为 128 GiB，GQA-8 为 16 GiB，MQA 为 2 GiB。GQA-8 每序列每步写入 128 KiB KV，MHA 则写入 1 MiB。容量之比来自同样多的 Query Heads 连接到不同数量的 KV 组。以下交互图同步改变 Head 分组、容量和逻辑写入量。
+**案例 A · 为什么减少 KV Heads 非常重要？** 用独立教学配置固定 64 层、64 个 Query Heads、Head Dimension 为 128，FP8 按每元素 1 byte 计，默认 Batch 为 1。长度为 128 Ki token 时，MHA 的缓存为 128 GB，GQA-8 为 16 GB，MQA 为 2 GB。GQA-8 每序列每步写入 128 KB KV，MHA 则写入 1 MB。容量之比来自同样多的 Query Heads 连接到不同数量的 KV 组。以下交互图同步改变 Head 分组、容量和逻辑写入量。
 
 <iframe class="attention-lab-frame" src="labs/attention-lab.html?view=heads" title="KV Heads 缓存仿真" width="100%" height="765" style="border:0" loading="lazy"></iframe>
 
@@ -254,7 +254,7 @@ DeepSeek-V4.1-Flash 的 CSA2 [[22]](#ref-22) 将主 KV 和 Indexer Key 的共享
 
 令 $A=S(S+1)/2$，$J=\sum_{t=1}^{S}\min(t,2048)$。Dense 的 16 个 GQA 层的主 Attention Prefill 为 $B\times16\times32768A$ FLOPs。MoE 采用展开宽度核算有效 QK+AV（每对 $2\times64\times(128+64+128)=40960$ FLOPs），另计 12 层 Indexer 点积，因此是 $B(48\times40960J+12\times8192A)$。这项 FLOP 口径对应展开的数学运算量，如改用吸收路径则须重算。表中逻辑读取按实际存储的 latent 与位置 Key 的有效负载记账，供单独比较容量和访问规模。
 
-| 模型及可见长度 | Prefill TFLOPs（B=1 / 8） | Decode GFLOPs（B=1 / 32） | 主 KV 与 Indexer Key，GiB（B=1 / 32） | 单步逻辑读 GiB，B=1 / 32 |
+| 模型及可见长度 | Prefill TFLOPs（B=1 / 8） | Decode GFLOPs（B=1 / 32） | 主 KV 与 Indexer Key，GB（B=1 / 32） | 单步逻辑读 GB，B=1 / 32 |
 |---|---:|---:|---:|---:|
 | Dense 8 Ki | 17.59 / 140.75 | 4.29 / 137.44 | 0.50 / 16.00 | 0.50 / 16.00 |
 | Dense 32 Ki | 281.48 / 2,251.87 | 17.18 / 549.76 | 2.00 / 64.00 | 2.00 / 64.00 |
@@ -265,13 +265,13 @@ DeepSeek-V4.1-Flash 的 CSA2 [[22]](#ref-22) 将主 KV 和 Indexer Key 的共享
 | MoE 128 Ki | 1,368.08 / 10,944.61 | 16.91 / 541.17 | 7.12 / 228.00 | 0.48 / 15.38 |
 | MoE 1 Mi | 58,261.25 / 466,090.00 | 107.11 / 3,427.38 | 57.00 / 1,824.00 | 3.11 / 99.38 |
 
-开篇的问题可以直接用 128 Ki、Batch 1 的两行回答。Dense 的 16 个 GQA 层每步都读完整前缀，逻辑读取约 8.00 GiB。MoE 保留完整前缀以供未来选址，主分支每步只读 2,048 条，因此连同 Indexer 一共读约 0.48 GiB。两者的 KV 相关常驻容量分别为 8.00 和 7.125 GiB，容量接近，读取量相差约 17 倍。这个倍率来自逻辑读取字节数。
+开篇的问题可以直接用 128 Ki、Batch 1 的两行回答。Dense 的 16 个 GQA 层每步都读完整前缀，逻辑读取约 8.00 GB。MoE 保留完整前缀以供未来选址，主分支每步只读 2,048 条，因此连同 Indexer 一共读约 0.48 GB。两者的 KV 相关常驻容量分别为 8.00 和 7.125 GB，容量接近，读取量相差约 17 倍。这个倍率来自逻辑读取字节数。
 
-在规范的 MoE 长上下文目标 $S=2^{20}$ 下，单请求常驻缓存为 57 GiB。主分支每步仍读 $48\times2048\times576\times2=108$ MiB，12 层 Indexer 读取 $12\times2^{20}\times128\times2=3$ GiB。与 128 Ki 一行相比，历史增长八倍主要增加了索引扫描。此时若以固定 2,048 条主访问来估计整步带宽，会漏掉最大的读取项。
+在规范的 MoE 长上下文目标 $S=2^{20}$ 下，单请求常驻缓存为 57 GB。主分支每步仍读 $48\times2048\times576\times2=108$ MB，12 层 Indexer 读取 $12\times2^{20}\times128\times2=3$ GB。与 128 Ki 一行相比，历史增长八倍主要增加了索引扫描。此时若以固定 2,048 条主访问来估计整步带宽，会漏掉最大的读取项。
 
-Prefill 的 FLOPs 覆盖主 Attention 的配对矩阵乘和 MoE 的 Indexer 点积。Decode 把 $A,J$ 分别替换为 $S,\min(S,2048)$。MoE 单步逻辑读取为 $B[48\,\min(S,2048)\times576\times2+12S\times128\times2]$ bytes，前一项是主 KV、后一项是 Indexer Key。投影、Softmax、Top-k 以及缓存写入不在表内。Prefill 的累计逻辑访问可把 Decode 读取式逐 Query 求和，物理 HBM 流量还取决于多 Query 分块复用。例如 Dense 32 Ki、Batch 1 的累计逐 Query KV 需求是 $16\times4096A$ bytes，约 32 TiB，同一个 2 GiB 常驻缓存可以反复被 Query 使用。
+Prefill 的 FLOPs 覆盖主 Attention 的配对矩阵乘和 MoE 的 Indexer 点积。Decode 把 $A,J$ 分别替换为 $S,\min(S,2048)$。MoE 单步逻辑读取为 $B[48\,\min(S,2048)\times576\times2+12S\times128\times2]$ bytes，前一项是主 KV、后一项是 Indexer Key。投影、Softmax、Top-k 以及缓存写入不在表内。Prefill 的累计逻辑访问可把 Decode 读取式逐 Query 求和，物理 HBM 流量还取决于多 Query 分块复用。例如 Dense 32 Ki、Batch 1 的累计逐 Query KV 需求是 $16\times4096A$ bytes，约 32 TiB，同一个 2 GB 常驻缓存可以反复被 Query 使用。
 
-MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072$ FLOPs，约 1.07 GFLOPs。12 层合计约 12.88 GFLOPs，已经超过 48 层合计约 4.03 GFLOPs 的主 Attention 配对运算量。在这个区间，只缩小主 Attention 的 Top-k 会逐渐碰到评分和流量瓶颈。若把 0.4805 GiB/序列步的逻辑读取假定为从 HBM 各读一次，32 条活跃序列要求 20 ms 完成一次 Decode 步，仅这一部分就约需 0.83 TB/s 的聚合有效带宽。实际还要把权重和其他状态算入，并结合分片、缓存命中和布局验证。
+MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072$ FLOPs，约 1.07 GFLOPs。12 层合计约 12.88 GFLOPs，已经超过 48 层合计约 4.03 GFLOPs 的主 Attention 配对运算量。在这个区间，只缩小主 Attention 的 Top-k 会逐渐碰到评分和流量瓶颈。若把 0.4805 GB/序列步的逻辑读取假定为从 HBM 各读一次，32 条活跃序列要求 20 ms 完成一次 Decode 步，仅这一部分就约需 0.83 TB/s 的聚合有效带宽。实际还要把权重和其他状态算入，并结合分片、缓存命中和布局验证。
 
 选择模型、长度和 Batch 后，先数执行主 Attention 和 Indexer 的层，再根据各层访问范围累计配对运算和逻辑读取。图中的节点按层类型计数。对 MoE，第二行的 12 个索引执行层属于上方 48 个主 Attention 层。
 
@@ -301,12 +301,12 @@ MoE 在 128 Ki 的每个执行 Indexer 的层为 $2\times32\times128\times131072
 
 | 改变维度 | 固定项与对照 | 128 Ki token、Batch 1 的理论结果 |
 |---|---|---|
-| 特征宽度 | 取 Dense 的 16 个 Attention 层，固定 $H_q=32$、 Head 宽 256、稠密访问。MHA、GQA-4、MQA 分别保留 32、4、1 个 KV Heads；另设稠密 MLA 教学替换，$r=512,d_R=64,d_C=192,d_v=256$ | 主 KV 分别为 64、8、2、2.25 GiB。前三种每层每位置对均为 32,768 FLOPs；吸收 MLA 为 69,632 FLOPs，另计投影 |
+| 特征宽度 | 取 Dense 的 16 个 Attention 层，固定 $H_q=32$、 Head 宽 256、稠密访问。MHA、GQA-4、MQA 分别保留 32、4、1 个 KV Heads；另设稠密 MLA 教学替换，$r=512,d_R=64,d_C=192,d_v=256$ | 主 KV 分别为 64、8、2、2.25 GB。前三种每层每位置对均为 32,768 FLOPs；吸收 MLA 为 69,632 FLOPs，另计投影 |
 | 访问预算 | 单层、同一组主 KV 与执行宽度，对照 Dense、16 个完整的 128-Token 块、2,048 个离散 Token。块路由例用一条块代表 Key，Token 路由用逐位置 Key，固定每候选评分宽度 | Dense 读 131,072 条，后两者主 Attention 均读 2,048 条。块路由评 1,024 个候选并选 16；Token 路由评 131,072 个候选并选 2,048。该块代表方案用于控制变量，MSA 的逐位置打分单独计 |
 | 历史压缩 | 固定 128 的局部窗口及每条摘要宽度，分别用步长 4、16、128 写出摘要 | 全局条目分别为 32,768、8,192、1,024，另加 128 条局部 KV。读全量摘要就按这些条数计；压缩后再选 2,048 条时，先按全部摘要计候选评分 |
-| 网络深度 | 取 MoE 的 48 层，固定 Top-k 与每条主 KV 宽度。先比较每层运行 Indexer 与每四层一次，再考察每四层共享一份主 KV 的教学配置 | Indexer 从 48 份变为 12 份后，主 KV+Indexer 容量从 8.25 降到 7.125 GiB，评分层数减少 75%。再共享主 KV 可降到 2.0625 GiB，48 个消费者的逻辑读取仍需逐层计 |
+| 网络深度 | 取 MoE 的 48 层，固定 Top-k 与每条主 KV 宽度。先比较每层运行 Indexer 与每四层一次，再考察每四层共享一份主 KV 的教学配置 | Indexer 从 48 份变为 12 份后，主 KV+Indexer 容量从 8.25 降到 7.125 GB，评分层数减少 75%。再共享主 KV 可降到 2.0625 GB，48 个消费者的逻辑读取仍需逐层计 |
 
-同一模型内的变化可以复算。以 MoE 的深度对照为例，独立主 KV 每 token 占 $48\times576\times2$ bytes。Indexer 从每层一份降到每组一份，可省 $(48-12)\times128\times2$ bytes/token。把主 KV 的生产层也从 48 减到 12，又会省 $(48-12)\times576\times2$ bytes/token。两项节省来自不同的数据依赖。作为另一个独立替代，全书的 V4-style 配置用 2 SWA、23 CSA、23 HCA 层和 512 维共享 KV。128 Ki 时按规范公式得到 0.92676 GiB 有效 BF16 缓存，其中已经计入 48 个局部窗口及 CSA Indexer Key，压缩器的边界状态另计。这个容量与 DSA 基线对应不同的信息表示和模型参数。
+同一模型内的变化可以复算。以 MoE 的深度对照为例，独立主 KV 每 token 占 $48\times576\times2$ bytes。Indexer 从每层一份降到每组一份，可省 $(48-12)\times128\times2$ bytes/token。把主 KV 的生产层也从 48 减到 12，又会省 $(48-12)\times576\times2$ bytes/token。两项节省来自不同的数据依赖。作为另一个独立替代，全书的 V4-style 配置用 2 SWA、23 CSA、23 HCA 层和 512 维共享 KV。128 Ki 时按规范公式得到 0.92676 GB 有效 BF16 缓存，其中已经计入 48 个局部窗口及 CSA Indexer Key，压缩器的边界状态另计。这个容量与 DSA 基线对应不同的信息表示和模型参数。
 
 ### 四维优化对缓存与读取的影响
 

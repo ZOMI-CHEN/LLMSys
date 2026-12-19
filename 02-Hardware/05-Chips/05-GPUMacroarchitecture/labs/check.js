@@ -15,7 +15,7 @@ for(const [k,g] of [1,2,4,8,16].entries()){
     const a=cache(g,c)
     assert.deepEqual(a.miss,[0,1].map(side=>distances.filter((d,i)=>i%2===side&&d>=c).length))
     assert.equal(new Set(a.order).size,512)
-    if(c===8)assert.equal(a.mib,[8.25,4.25,2.25,9,8.5][k])
+    if(c===8)assert.equal(a.MB,[8.25,4.25,2.25,9,8.5][k])
   }
 }
 for(let t=0;t<=128;t++)for(const m of [32,64,128]){
@@ -80,8 +80,8 @@ for(const m of [1,32,128,129,2048]){
   }
 }
 assert.equal(multicast(2048,2,2).first,64)
-for(const [op,mib] of [['AllReduce',28],['AllGather',14],['ReduceScatter',14]]){
-  assert.equal(tensor(2048,8,100,op).bytes,mib*2**20)
+for(const [op,MB] of [['AllReduce',28],['AllGather',14],['ReduceScatter',14]]){
+  assert.equal(tensor(2048,8,100,op).bytes,MB*2**20)
   assert.equal(tensor(2048,1,100,op).us,0)
 }
 const ar=(bw,o)=>training(8,16,2,3125,bw,o,0)

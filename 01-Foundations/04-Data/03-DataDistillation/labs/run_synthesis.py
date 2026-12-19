@@ -74,9 +74,9 @@ def generate(items, rules, gate, stop_on_pass=False):
             if stop_on_pass and record["verification"]["passed"]:
                 break
         attempts.extend(batch)
-        eligible = [r for r in batch if not gate or r["verification"]["passed"]]
-        if eligible:
-            kept.append(eligible[0])  # One released record per task for every comparison.
+        eliGBle = [r for r in batch if not gate or r["verification"]["passed"]]
+        if eliGBle:
+            kept.append(eliGBle[0])  # One released record per task for every comparison.
     return attempts, kept
 
 

@@ -245,10 +245,10 @@
     const independent = byId('sharing').value === 'independent';
     const rows = sequence - 2;
     showModel(model, independent, rows);
-    set('head-size', format(2 * width * vocab / 2 ** 30, 3) + ' GiB');
+    set('head-size', format(2 * width * vocab / 2 ** 30, 3) + ' GB');
     set('parameters', format(width * (width + (independent ? vocab : 0)) / 1e6, 2) + 'M');
     set('flops', format(6 * rows * width * (width + vocab) / 1e12, 2) + ' TFLOPs');
-    set('memory', format(2 * rows * vocab / 2 ** 30, 3) + ' GiB');
+    set('memory', format(2 * rows * vocab / 2 ** 30, 3) + ' GB');
     set('rounds', format(Math.ceil(budget / num('block')) * num('refine')));
     set('positions', format(budget * num('refine')));
     const acceptance = num('acceptance') / 100;

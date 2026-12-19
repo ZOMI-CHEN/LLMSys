@@ -7,9 +7,9 @@ const titles = {cache:'上下文长度与推理状态容量', routing:'Batch 与
 const byId = id => document.getElementById(id);
 const format = (n, digits = 2) => n.toLocaleString('zh-CN', {maximumFractionDigits:digits});
 const colors = {blue:'#4c91ee', green:'#58af6c', orange:'#e98556', purple:'#805ac1'};
-const gib = n => n / 2 ** 30;
+const GB = n => n / 2 ** 30;
 const gb = n => n / 1e9;
-const mib = n => n / 2 ** 20;
+const MB = n => n / 2 ** 20;
 const contextLabel = s => s >= 2 ** 20 ? format(s/2**20) + 'M' : format(s/1024) + 'K';
 const precision = {bf16:'BF16', fp8:'FP8', int4:'INT4'};
 const dtypes = Object.entries(precision);
@@ -92,17 +92,17 @@ function showCache() {
   const series=data.cache.precisions[s.dtype];
   const index=values.indexOf(s.context);
   const sum=record=>Object.values(record).reduce((a,b)=>a+b,0);
-  const make=(name,color,key)=>({name,color,points:series[key].map(r=>r&&gib(sum(r)*s.batch))});
+  const make=(name,color,key)=>({name,color,points:series[key].map(r=>r&&GB(sum(r)*s.batch))});
   const dense=series.dense[index], moe=series.moe[index], v4=series.v4[index];
   const details = [
-    ['Dense KV',dense ? format(gib(dense.main_kv_bytes*s.batch),3)+' GiB':'—'],
-    ['Dense 递归 + 卷积',dense ? format(gib((dense.recurrent_state_bytes+dense.convolution_state_bytes)*s.batch),3)+' GiB':'—'],
-    ['MoE 主 KV',format(gib(moe.main_kv_bytes*s.batch),3)+' GiB'],
-    ['MoE 索引键',format(gib(moe.index_key_bytes*s.batch),3)+' GiB'],
-    ['V4-style 窗口 + 压缩 KV',format(gib((v4.local_kv_bytes+v4.compressed_kv_bytes)*s.batch),3)+' GiB'],
-    ['V4-style CSA 索引键',format(gib(v4.index_key_bytes*s.batch),3)+' GiB'],
+    ['Dense KV',dense ? format(GB(dense.main_kv_bytes*s.batch),3)+' GB':'—'],
+    ['Dense 递归 + 卷积',dense ? format(GB((dense.recurrent_state_bytes+dense.convolution_state_bytes)*s.batch),3)+' GB':'—'],
+    ['MoE 主 KV',format(GB(moe.main_kv_bytes*s.batch),3)+' GB'],
+    ['MoE 索引键',format(GB(moe.index_key_bytes*s.batch),3)+' GB'],
+    ['V4-style 窗口 + 压缩 KV',format(GB((v4.local_kv_bytes+v4.compressed_kv_bytes)*s.batch),3)+' GB'],
+    ['V4-style CSA 索引键',format(GB(v4.index_key_bytes*s.batch),3)+' GB'],
   ];
-  return plot({labels,values,title:'KV 与 State Cache 逻辑容量',unit:'GiB',digits:3,key:'context',
+  return plot({labels,values,title:'KV 与 State Cache 逻辑容量',unit:'GB',digits:3,key:'context',
     lines:[make('Dense 混合层',colors.green,'dense'),make('MoE DSA',colors.blue,'moe'),
       make('Dense 全 Gated GQA 对照',colors.orange,'gqa'),make('V4-style SWA / CSA / HCA',colors.purple,'v4')]}) + cards(details) +
     '<p class="note">横轴按选定上下文档位等距排列。Dense 曲线止于 256K 的设计上下文。KV 与索引键用所选精度，递归状态维持 FP32，短卷积状态维持 BF16。V4-style 曲线包含各层局部窗口、压缩 KV 和 CSA 索引键，压缩器工作状态另计。</p>';
@@ -120,8 +120,8 @@ function showRouting() {
   }));
   return plot({labels:r.batches,values:r.batches,title:'每层路由专家并集期望',unit:'个',key:'batch',lines})+
     cards([['涉及的 Backbone 权重',format(gb(current.weights))+' GB'],['历史主 KV + 索引键',
-      format(gib(current.main_kv[c]+current.index_keys[c]),3)+' GiB'],
-      ['单层远端 Dispatch / Combine 各',format(mib(current.dispatch)*s.remote/100,3)+' MiB']])+
+      format(GB(current.main_kv[c]+current.index_keys[c]),3)+' GB'],
+      ['单层远端 Dispatch / Combine 各',format(MB(current.dispatch)*s.remote/100,3)+' MB']])+
     '<p class="note">Batch 各档位等距排列。均匀独立路由，各 token 无放回选择专家。按 BF16 和唯一权重集合估算，实际设备数据搬运另计。</p>';
 }
 

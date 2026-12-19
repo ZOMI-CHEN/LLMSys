@@ -170,7 +170,7 @@ function startLab() {
     cache: ([index, batch]) => {
       const xs = data.lengths.map(n => n/1024);
       const capacity = state => Object.values(state).reduce((total, bytes) => total + bytes, 0) * batch / 2**30;
-      return {x:xs, current:xs[index], axis:"上下文档位（Ki Token）",unit:"GiB", discrete:true, log:true,
+      return {x:xs, current:xs[index], axis:"上下文档位（Ki Token）",unit:"GB", discrete:true, log:true,
         plots:data.cacheModels.map(model => series(model.name, model.states.map(capacity))),
         lead:cacheLayout(data.cacheModels, index, batch)};
     },
@@ -288,7 +288,7 @@ function startLab() {
     return "<div class='domains cache-models' aria-label='参考模型的层组与推理状态'>"+models.map((model, i) => {
       const groups = model.layers.map(layer => "<span class='module'>"+layer+"</span>").join("");
       const state = Object.entries(model.states[index]).filter(([, bytes]) => bytes > 0).map(([key, bytes]) =>
-        "<li>"+labels[key]+" <strong>"+number(bytes * batch / 2**20)+" MiB</strong></li>").join("");
+        "<li>"+labels[key]+" <strong>"+number(bytes * batch / 2**20)+" MB</strong></li>").join("");
       return "<section class='domain'><h2><i style='background:"+palette[i]+"'></i>"+model.name+"</h2><div class='cache-layers'>"+groups+"</div><div class='cache-arrow' aria-hidden='true'>↓</div><ul>"+state+"</ul></section>";
     }).join("")+"</div>";
   }

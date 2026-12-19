@@ -108,7 +108,7 @@
       <thead><tr><th scope="col">配置</th><th scope="col">长度相关缓存</th><th scope="col">固定状态</th><th scope="col">逻辑缓存合计</th><th scope="col">GFLOP/Token</th></tr></thead>
       <tbody id="mapping"></tbody>
     </table>
-    <p class="hint">缓存按未分片的单序列计，单位 GiB。计算量计入 FFN 矩阵乘。独立索引和可变 Top-k 用于结构敏感性对照。</p>
+    <p class="hint">缓存按未分片的单序列计，单位 GB。计算量计入 FFN 矩阵乘。独立索引和可变 Top-k 用于结构敏感性对照。</p>
     <h3>逻辑状态访存量与带宽</h3>
     <div class="controls">
       <label>目标扫描频率<select id="sweep-rate"><option>30</option><option selected>60</option><option>120</option><option>500</option></select> 次/秒</label>
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
     byId('outcome').textContent = path.accepted ? '样例通过验收' : '样例未完成验收';
     updateBudgetChart();
   }
-  const gib = bytes => (bytes / 2**30).toFixed(3);
+  const GB = bytes => (bytes / 2**30).toFixed(3);
   const ffn = work => (work / 1e9).toFixed(2);
   function updateModel() {
     const denseView = value('architecture') === 'dense';
@@ -225,9 +225,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const denseCache = data.dense.kvBytes * length;
     const moeCache = (data.moe.kvBytes + indexes * data.moe.indexBytes) * length;
     byId('mapping').replaceChildren(
-      tableRow('Dense', [gib(denseCache), gib(data.dense.fixedBytes),
-        gib(denseCache + data.dense.fixedBytes), ffn(data.dense.ffn)], denseView),
-      tableRow('MoE', [gib(moeCache), gib(0), gib(moeCache),
+      tableRow('Dense', [GB(denseCache), GB(data.dense.fixedBytes),
+        GB(denseCache + data.dense.fixedBytes), ffn(data.dense.ffn)], denseView),
+      tableRow('MoE', [GB(moeCache), GB(0), GB(moeCache),
         ffn(data.moe.expertFfn * (topk + 1))], !denseView)
     );
     const components = denseView
@@ -240,12 +240,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const segment = document.createElement('span');
       segment.className = 'traffic-' + role;
       segment.style.flex = String(size / bytes);
-      segment.title = label + ' ' + gib(size) + ' GiB';
+      segment.title = label + ' ' + GB(size) + ' GB';
       return segment;
     }));
     byId('traffic-legend').textContent = components.map(([label, role, size]) =>
-      ({kv:'蓝色', index:'绿色', state:'棕色'})[role] + ' ' + label + ' ' + gib(size) + ' GiB').join('　');
-    byId('bandwidth-result').textContent = '每轮读 ' + gib(bytes) + ' GiB · 所需 ' + required.toFixed(2) +
+      ({kv:'蓝色', index:'绿色', state:'棕色'})[role] + ' ' + label + ' ' + GB(size) + ' GB').join('　');
+    byId('bandwidth-result').textContent = '每轮读 ' + GB(bytes) + ' GB · 所需 ' + required.toFixed(2) +
       ' GB/s · 单轮理想传输 ' + (bytes / (bandwidth * 1e6)).toFixed(2) + ' ms · ' +
       (required > bandwidth ? '超过带宽预算' : '在带宽预算内');
     updateModelCharts();
@@ -361,18 +361,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const options = id => Array.from(byId(id).options, option => Number(option.value));
     const lens = options('length');
     const ks = options('topk');
-    const toGiB = bytes => bytes / 2**30;
+    const toGB = bytes => bytes / 2**30;
     const indexCount = Number(value('indexes'));
     const moeWork = k => data.moe.expertFfn * (k + 1) / 1e9;
     const cacheSeries = [
-      { label: '50B Dense', color: colors[0], values: lens.map(n => toGiB(data.dense.kvBytes * n * 1024 + data.dense.fixedBytes)) },
+      { label: '50B Dense', color: colors[0], values: lens.map(n => toGB(data.dense.kvBytes * n * 1024 + data.dense.fixedBytes)) },
       ...[12, 48].map((count, i) => ({
         label: (count === 12 ? 'MoE · 四层复用' : 'MoE · 每层独立') + (count === indexCount ? '（当前）' : ''),
         color: colors[i + 1],
-        values: lens.map(n => toGiB((data.moe.kvBytes + count * data.moe.indexBytes) * n * 1024))
+        values: lens.map(n => toGB((data.moe.kvBytes + count * data.moe.indexBytes) * n * 1024))
       }))
     ];
-    chart('cache-chart', 'length', lens, cacheSeries, ' GiB', 20, n => n + 'K');
+    chart('cache-chart', 'length', lens, cacheSeries, ' GB', 20, n => n + 'K');
     chart('ffn-chart', 'topk', ks, [
       { label: '50B Dense', color: colors[0], values: ks.map(() => data.dense.ffn / 1e9) },
       { label: '500B-A40 MoE', color: colors[1], values: ks.map(moeWork) }

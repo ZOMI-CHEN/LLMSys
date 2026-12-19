@@ -339,7 +339,7 @@ Chunk Engine 由 chunk data files、Allocator、LevelDB/RocksDB 组成。其中 
 
 **5.Chunk 相关：**
 
-Chunk 大小范围为 64KiB - 64MiB，按照 2 的幂次递增，共 11 种，Allocator 会选择最接近实际空间大小的物理块进行分配。
+Chunk 大小范围为 64KB - 64MB，按照 2 的幂次递增，共 11 种，Allocator 会选择最接近实际空间大小的物理块进行分配。
 
 对于每种物理块大小，以 256 个物理块组成一个资源池（Resource Pool），通过 Bitmap 标识空间状态，为 0 代表空间可回收状态，分配的时候优先分配空闲可回收的物理块。
 

@@ -1,4 +1,4 @@
-// Decimal TFLOP/s, TB/s and microseconds. Capacities in MiB.
+// Decimal TFLOP/s, TB/s and microseconds. Capacities in MB.
 const Mi=2**20, ceil=Math.ceil, min=Math.min, max=Math.max
 const base={p:1000,b:4,on:60,s:64,u:64,v:128,l:32,h:2,res:0,fmt:0}
 function gemm(m,n,k,c=base){
@@ -89,10 +89,10 @@ function pairs(s,b){
 if(typeof module!=='undefined')module.exports.pairs=pairs
 
 function decode(L,B){
- const s=state(L,B,false), gib=2**30
- const active=256*(1-(15/16)**B), weights=100e9/gib
- return {active, coverage:100*active/256, expertGiB:active*40108032*48*2/gib,
-  avgRows:B*16/active, traffic:[weights,s.read/gib,s.rw/gib,weights+(s.read+s.rw+s.append)/gib]}
+ const s=state(L,B,false), GB=2**30
+ const active=256*(1-(15/16)**B), weights=100e9/GB
+ return {active, coverage:100*active/256, expertGB:active*40108032*48*2/GB,
+  avgRows:B*16/active, traffic:[weights,s.read/GB,s.rw/GB,weights+(s.read+s.rw+s.append)/GB]}
 }
 function tpu(i){return [min(12.6,.006528*i),min(10.1,.008601*i)]}
 function projections(m,c){return phases(m,c).reduce((s,x)=>s+x.t,0)*8192/m/1000}

@@ -7,7 +7,7 @@ const [title,...fields]={
  branch:['分支与活跃通道',['组宽 W',widths,8],['真分支概率 (%)',range(101),50]],
  wave:['逐拍追踪乘加',['行 P',[2,3,4,5,6,7,8],3],['列 Q',[2,3,4,5,6,7,8],3],['归约 K',[1,2,3,4,6,8,16],3],['周期 t',range(30),2]],
  shape:['阵列形状与填排',['行 M',[1,16,32,64,96,127,128,129,192,256,512],129],['列 N',sizes,256],['归约 K',[16,...sizes,2048,6144],128],['阵列行 P',sizes.slice(0,5),128],['边界供数 (元素/拍)',[64,128,192,256,320,384,448,512,544,640],256]],
- traffic:['分块与搬运',['行 M',sizes,256],['列 N',sizes,256],['归约 K',sizes,512],['SRAM (KiB)',caps,64],['机器平衡点 (FLOP/B)',[1,5,10,20,40,50,80,100,150,200,300,500],100],['A 端口 (KiB/拍)',[1,2,4,8,16,32,64],16],['B 端口 (KiB/拍)',[1,2,4,8,16,32,64],8]],
+ traffic:['分块与搬运',['行 M',sizes,256],['列 N',sizes,256],['归约 K',sizes,512],['SRAM (KB)',caps,64],['机器平衡点 (FLOP/B)',[1,5,10,20,40,50,80,100,150,200,300,500],100],['A 端口 (KB/拍)',[1,2,4,8,16,32,64],16],['B 端口 (KB/拍)',[1,2,4,8,16,32,64],8]],
  route:['投影与专家尾块',['Token 数',[1,16,32,64,128,256,512,1024,2048,4096],512],['结构',['Dense','MoE'], 'MoE'],['热点比例 (%)',range(21).map(i=>5*i),0],['行块',[16,32,64,128],64]],
  loops:['循环投影',['驻留',modes,'OS'],['时间步',[0,1,2],1]],
  five:['同一输出块的执行路径',['组织',['CPU 向量','GPU Warp','OS 阵列','分割 K','静态流'],'GPU Warp'],['阶段',[1,2,3],1]]
@@ -89,21 +89,21 @@ function render(){
   cells(7,[[''],...ns.map(x=>[x]),...fields[0][1].flatMap(m=>[[m],...ns.map(n=>{let u=shape(m,n,c,d,q).use;return [(100*u).toFixed(1),'rgba(38,171,141,'+u+')']})])])
  }else if(id==='traffic'){
   const plans=traffic(a,b,c,d),min=Math.min(...plans.map(o=>o.total))
-  out('最低搬运量 '+min+' KiB · '+plans.filter(o=>o.total===min).map(o=>o.mode).join(' / ')+' · '+(2*a*b*c/(min*1024)).toFixed(1)+' FLOP/B')
+  out('最低搬运量 '+min+' KB · '+plans.filter(o=>o.total===min).map(o=>o.mode).join(' / ')+' · '+(2*a*b*c/(min*1024)).toFixed(1)+' FLOP/B')
   const intensity=2*a*b*c/(min*1024)
   note('分界 '+intensity.toFixed(2)+' FLOP/B · 当前 '+params[4]+' FLOP/B · '+(params[4]>intensity?'搬运受限':params[4]<intensity?'计算受限':'两项相等')+'（仅计所选存储边界）')
-  note('输入 A（绿） / 权重 B（橙） / 输出与部分和 C（蓝），单位 KiB')
+  note('输入 A（绿） / 权重 B（橙） / 输出与部分和 C（蓝），单位 KB')
   for(const t of plans){
-   add('<b>'+t.mode+' · '+t.a+'×'+t.b+' 块 · 占用 '+t.size+' KiB · '+t.parts.join(' + ')+' = '+t.total+'</b><div style="display:flex;margin:4px 0 10px">'+t.parts.map((x,i)=>'<span style="height:16px;background:'+colors[i]+';width:'+100*x/Math.max(...plans.map(o=>o.total))+'%"></span>').join('')+'</div>')
+   add('<b>'+t.mode+' · '+t.a+'×'+t.b+' 块 · 占用 '+t.size+' KB · '+t.parts.join(' + ')+' = '+t.total+'</b><div style="display:flex;margin:4px 0 10px">'+t.parts.map((x,i)=>'<span style="height:16px;background:'+colors[i]+';width:'+100*x/Math.max(...plans.map(o=>o.total))+'%"></span>').join('')+'</div>')
   }
   const os=plans[0],alt=traffic(a,b,c,d,true)[0]
   const choices=alt.a===os.a?[os]:[os,alt]
   const groupName=t=>t.a+'×'+t.b
-  note('OS 同总量方案，独立 A、B、C 端口并行，C 固定 64 KiB/拍。列出最小与最大 a 的代表解。')
-  for(const t of choices) add('<div>'+groupName(t)+' · '+t.parts.join(' + ')+' KiB → 至少 '+ports(t,params[5],params[6])+' 拍</div>')
+  note('OS 同总量方案，独立 A、B、C 端口并行，C 固定 64 KB/拍。列出最小与最大 a 的代表解。')
+  for(const t of choices) add('<div>'+groupName(t)+' · '+t.parts.join(' + ')+' KB → 至少 '+ports(t,params[5],params[6])+' 拍</div>')
   const times=choices.map(t=>[groupName(t),x=>ports(t,params[5],x)])
-  graph('B 端口 (KiB/拍) · 传输下界 (拍)',fields[6][1],times,params[6],Math.max(2,...times.map(t=>t[1](1))))
-  graph('容量 (KiB) · 双向搬运 (MiB)',caps,modes.map((m,i)=>[m,s=>traffic(a,b,c,s)[i].total/1024]),d,Math.max(...traffic(a,b,c,8).map(o=>o.total))/1024)
+  graph('B 端口 (KB/拍) · 传输下界 (拍)',fields[6][1],times,params[6],Math.max(2,...times.map(t=>t[1](1))))
+  graph('容量 (KB) · 双向搬运 (MB)',caps,modes.map((m,i)=>[m,s=>traffic(a,b,c,s)[i].total/1024]),d,Math.max(...traffic(a,b,c,8).map(o=>o.total))/1024)
   note('行 M ↓，列 N →。最少搬运策略，等号表示并列。')
   cells(7,[[''],...sizes.map(n=>[n]),...sizes.flatMap(m=>[[m],...sizes.map(n=>{const r=traffic(m,n,c,d),t=r.filter(o=>o.total===Math.min(...r.map(l=>l.total)));return t.length>1?['=']:[t[0].mode,['#a5e5ce','#ffdaae','#bddcff'][modes.indexOf(t[0].mode)]]})])])
  }else if(id==='route'){

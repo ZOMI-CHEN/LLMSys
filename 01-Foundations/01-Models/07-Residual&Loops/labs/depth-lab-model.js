@@ -1,4 +1,4 @@
-const GIB = 2 ** 30;
+const GB = 2 ** 30;
 const WIDTH = 6144;
 const EXPERT = 3 * WIDTH * 2176;
 const DSA_MATRIX = 100010496 - 2048 - 512;
@@ -25,7 +25,7 @@ const MODELS = {
 
 function residual(model, length, streams, blockSize) {
   const positions = 2 * MODELS[model].layers;
-  const tensor = length * WIDTH * 2 / GIB;
+  const tensor = length * WIDTH * 2 / GB;
   const full = Array.from({ length: positions }, (_, i) => i + 1);
   const block = full.map((_, i) => 1 + Math.floor(i / blockSize) + Number(i % blockSize > 0));
   return {
@@ -47,23 +47,23 @@ function loop(model, length, batch, rounds, sameDepth, window) {
   const executedGroups = uniqueGroups * rounds;
   const fixed = m.params - baselineGroups * m.groupParams;
   const groupState = m.state(length);
-  const giBPerGroup = sum(Object.values(groupState)) / GIB;
+  const GBPerGroup = sum(Object.values(groupState)) / GB;
   const headAndNgram = 2 * WIDTH * (m.vocab + 2048);
   const groupOps = 2 * m.groupMatrices + m.groupAttention(length);
   const states = Object.fromEntries(
-    Object.entries(groupState).map(([name, value]) => [name, value * executedGroups / GIB])
+    Object.entries(groupState).map(([name, value]) => [name, value * executedGroups / GB])
   );
   const hybrid = model === "moe" ? {
     full: states.dsa + states.index,
-    shared: uniqueGroups * (4 * 576 * 2 * (length + (rounds - 1) * Math.min(length, window)) + groupState.index) / GIB,
+    shared: uniqueGroups * (4 * 576 * 2 * (length + (rounds - 1) * Math.min(length, window)) + groupState.index) / GB,
     savedIndexOps: uniqueGroups * (rounds - 1) * (2 * INDEX_MATRIX + 2 * 32 * 128 * length),
   } : null;
   return {
     baselineLayers: m.layers, uniqueLayers: uniqueGroups * 4, executedLayers: executedGroups * 4,
     baseParams: m.params, params: fixed + uniqueGroups * m.groupParams, fixedParams: fixed,
     baseOps: headAndNgram + baselineGroups * groupOps, ops: headAndNgram + executedGroups * groupOps,
-    baselineGiB: baselineGroups * giBPerGroup, perSequence: executedGroups * giBPerGroup,
-    batchState: batch * executedGroups * giBPerGroup, states, hybrid,
+    baselineGB: baselineGroups * GBPerGroup, perSequence: executedGroups * GBPerGroup,
+    batchState: batch * executedGroups * GBPerGroup, states, hybrid,
   };
 }
 

@@ -31,6 +31,6 @@ def estimate(c,seq,batch,weight_dtype,kv_dtype,ngram=True,ngram_dtype='bf16',tra
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); model_arg(p); p.add_argument('--seq',type=posint,default=131072); p.add_argument('--batch',type=posint,default=1); p.add_argument('--weight-dtype',choices=DTYPES,default='bf16'); p.add_argument('--kv-dtype',choices=DTYPES,default='bf16'); p.add_argument('--ngram-dtype',choices=DTYPES,default='bf16'); p.add_argument('--no-ngram',action='store_true'); p.add_argument('--training',action='store_true'); p.add_argument('--extension',choices=['omni','video','world']); a=p.parse_args(); r=estimate(backbone(a.model),a.seq,a.batch,a.weight_dtype,a.kv_dtype,not a.no_ngram,a.ngram_dtype,a.training,a.extension)
-    r['inference_known_GB']=r['inference_known_bytes']/1e9; r['inference_known_GiB']=r['inference_known_bytes']/2**30; report(r)
+    r['inference_known_GB']=r['inference_known_bytes']/1e9; r['inference_known_GB']=r['inference_known_bytes']/2**30; report(r)
 
 if __name__=='__main__': run(main)

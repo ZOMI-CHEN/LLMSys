@@ -453,12 +453,12 @@ $$
 
 Prompt 解释约束意图，Schema 检查数据或调用形状，Linter 扫描代码导入和依赖方向，结构测试覆盖执行时才能观察到的组合约束，环境测试运行真实应用检验行为。OpenAI 的案例还让 Agent 启动每个工作副本的应用，用浏览器读取 DOM 和截图，再用日志、指标和 Trace 缩小排查范围。只有当 Workspace 能加载这些信号时，修复才能对应到具体执行结果。
 
-要验证一次界面修改，Agent 需要操作真实应用并检查用户可见的结果。Codex [[14]](#ref-14) 用 Chrome DevTools MCP 操作浏览器、读取 DOM 和对比页面变化，也用 Vector 收集应用的日志、指标和 Trace。界面异常时，可以将操作发生的时间与服务端记录对应，定位失败既发生在哪一步，也涉及哪个组件。@fig-harness-codex-legibility 将这两条观测路径放在一起。
+要验证一次界面修改，Agent 需要操作真实应用并检查用户可见的结果。Codex [[14]](#ref-14) 用 Chrome DevTools MCP 操作浏览器、读取 DOM 和对比页面变化，也用 Vector 收集应用的日志、指标和 Trace。界面异常时，可以将操作发生的时间与服务端记录对应，定位失败既发生在哪一步，也涉及哪个组件。@fig-harness-codex-leGBility 将这两条观测路径放在一起。
 
-::: {#fig-harness-codex-legibility layout-ncol=1}
-![从 Chrome DevTools [[14]](#ref-14) 观察真实应用](images/codex-devtools.png){#fig-harness-codex-legibility-a}
+::: {#fig-harness-codex-leGBility layout-ncol=1}
+![从 Chrome DevTools [[14]](#ref-14) 观察真实应用](images/codex-devtools.png){#fig-harness-codex-leGBility-a}
 
-![本地开发环境的日志、指标和 Trace [[14]](#ref-14)](images/codex-observability.png){#fig-harness-codex-legibility-b}
+![本地开发环境的日志、指标和 Trace [[14]](#ref-14)](images/codex-observability.png){#fig-harness-codex-leGBility-b}
 
 Codex 的浏览器观测与服务端可观测性。OpenAI 官方原图。
 :::

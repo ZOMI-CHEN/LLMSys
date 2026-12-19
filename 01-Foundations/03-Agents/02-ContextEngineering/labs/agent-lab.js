@@ -220,10 +220,10 @@ function models(data) {
       el("results").innerHTML = `<p><strong>${state}</strong></p>` + readouts([
         ["命中 / 新算", fmt(row.cached,0)+" / "+fmt(row.new,0)],
         ["Prefill 算子小计",fmt(row.total/1e12,2)+" TFLOPs"],
-        ["状态驻留",fmt(cache,2)+" MiB"]])
+        ["状态驻留",fmt(cache,2)+" MB"]])
         + `<div class="panel"><div><h2>前缀命中与 Prefill（TFLOPs）</h2>${plot("不同前缀比例", withinRange(totals), opts)}${legend(totals)}</div>
         <div><h2>当前前缀下的算子分解（TFLOPs）</h2>${plot("算子分解", withinRange(flops), opts)}${legend(flops)}</div></div>
-        <h2 style="font-size:1rem">工作集状态（MiB）</h2>${plot("工作集缓存状态容量", withinRange(caches), opts)}${legend(caches)}`
+        <h2 style="font-size:1rem">工作集状态（MB）</h2>${plot("工作集缓存状态容量", withinRange(caches), opts)}${legend(caches)}`
         + (pairs.length ? `<h2 style="font-size:1rem">DSA 每个新 Query 的平均配对数</h2>
         ${plot("DSA 每个新 Query 的平均配对数", withinRange(pairs), opts)}${legend(pairs)}` : "");
     });

@@ -94,7 +94,7 @@ const labs={
  const x=budget(w,f,t,m,p,a,g,r),{S,visual,audio,grid,groups,frames}=x
  return path(frames+' 帧 × '+grid+'²',groups+' 组 × '+Math.ceil(grid/m)+'²',fmt(visual)+' 视觉位置')+
  '蓝 · 视频 '+fmt(visual)+'　绿 · 文本 1,024　橙 · 音频 '+fmt(audio)+bar(visual/S,1024/S,audio/S)+
- stat([['首轮前缀',S],['新增 ROI 位置',x.extra],['回答前位置',x.final],['常驻 · GiB',x.cache],['主 KV · GiB',x.mainGiB],['索引 · GiB',x.indexGiB],['读主 KV · MiB',54*Math.min(x.final,2048)/1024],['读索引 · MiB',3*x.final/1024],['单步读取 · MiB',x.read]])+
+ stat([['首轮前缀',S],['新增 ROI 位置',x.extra],['回答前位置',x.final],['常驻 · GB',x.cache],['主 KV · GB',x.mainGB],['索引 · GB',x.indexGB],['读主 KV · MB',54*Math.min(x.final,2048)/1024],['读索引 · MB',3*x.final/1024],['单步读取 · MB',x.read]])+
  (x.final>1048576?'<b>已超出 1,048,576 位置，只显示外推值。</b>':'')+
  '<b>首轮 · TFLOPs</b>'+stat([['逐帧 ViT',x.vit/1e12],['投影',x.projector/1e12],['音频与投影',x.audioCost/1e12],['主注意力',x.core/1e12],['评分',x.score/1e12],['文本融合',g*1024*25165824/1e12],['主干合计',x.total/1e12]])+
  '<b>追加 · TFLOPs</b>'+stat([['裁剪图 ViT',x.roiVit/1e12],['投影',x.roiProj/1e12],['增量主干',x.incremental/1e12]])+

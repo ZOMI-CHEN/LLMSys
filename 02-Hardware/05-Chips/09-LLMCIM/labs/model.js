@@ -16,15 +16,15 @@ function pipeline(serial) {
 
 // One slot processes one logical block at a time. The staging bank becomes
 // reusable after array programming. All N lanes advance through K together.
-function projection(bw, kib, p, width, buffers, m, trace=false, overlap=false) {
+function projection(bw, KB, p, width, buffers, m, trace=false, overlap=false) {
   const block=depth*width;
-  const lanes=Math.min(p,Math.floor(kib*1024/(block*buffers)),N/width);
+  const lanes=Math.min(p,Math.floor(KB*1024/(block*buffers)),N/width);
   if (!lanes) throw RangeError('Insufficient weight SRAM');
   const free=Array(buffers).fill(0), events=[];
   // Equal hardware budget for both policies. Each lane has two independent
   // weight regions. The exclusive policy locks the array through its MAC.
   const regions=[0,0];
-  const memory={weight:kib*1024, used:buffers*lanes*block, accum:4*m*lanes*width,
+  const memory={weight:KB*1024, used:buffers*lanes*block, accum:4*m*lanes*width,
     input:m*K, output:2*m*N, array:2*p*block};
   memory.buffers=memory.weight+memory.accum+memory.input+memory.output;
   memory.total=memory.buffers+memory.array;

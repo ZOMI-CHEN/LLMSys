@@ -58,7 +58,7 @@ meter{width:100%;accent-color:var(--bar)}
 <label>主干时间预算（秒）<input id="budget" type="number" min=".01" max="120" step="any" value="2"></label>
 <label>可用算力（TFLOP/s）<input id="power" type="number" min="1" max="1000000" value="400"></label>
 <label>可用带宽（GB/s）<input id="bandwidth" type="number" min="1" max="1000000" value="1200"></label>
-<label>可用显存（GiB）<input id="memory" type="number" min="1" max="1024" value="8"></label>
+<label>可用显存（GB）<input id="memory" type="number" min="1" max="1024" value="8"></label>
 </div></fieldset>
 <div class="controls">
 <label>CFG 执行<select id="split"><option>合批</option><option>串行</option></select></label>
@@ -273,7 +273,7 @@ function extra(q,r){
   const firstMs=startup+(lang?firstLang(8192):first.secondsLower*1000)+decode;
   const gap=lang?firstLang(8704-r.n):1000*r.secondsLower+decode;
   const boundary=r.D/1e9*power*1e12/r.F;
-  const gib=x=>format(x/2**30,3);
+  const GB=x=>format(x/2**30,3);
   $('path').textContent=(lang?'提示 KV → '+r.n+' 个位置 → 每次评分 '+r.scores+' 位 → 提交':stream?'历史 KV → 活动块 → 定稿 → 解码':av?(k==='av'?'视频 ⇄ 音频 → 同步解码':'视频 → 冻结特征 → 配音 → 同步解码'):'潜网格 → '+r.n+' 个位置 → 预测 → 解码');
   if(['factor','serial','offline','window'].includes(k)){
     $('path').textContent+= ' ｜ '+({factor:'一次投影 → 空间与时间各半 → 拼接',serial:'全宽空间 → 全宽时间',offline:'全宽时空联合',window:'2 × 8 × 8 窗口'})[k]+' → FFN ｜ 每层折算 '+format(r.pairs,1)+' 对';
@@ -303,7 +303,7 @@ function extra(q,r){
   ctx.beginPath();ctx.arc(X(cur-1),Y(series[cur-1][2]),4,0,Math.PI*2);ctx.fill();
   $('legend').textContent='绿线为计算时间，橙线为 HBM 时间。黑点为当前分阶段下界。按总量折算，带宽达到 '+format(boundary)+' GB/s 时两线相等。';
   const maxNfe=lang?null:Array.from({length:80},(_,i)=>i+1).filter(n=>calculate({...q,nfe:n}).feasible).pop()||0;
-  $('timing').textContent='驻留（GiB）　权重 '+gib(r.W)+' ｜ 历史与新增 KV '+gib(r.C)+' ｜ 工作区 '+gib(r.V-r.W-r.C)+'。'+
+  $('timing').textContent='驻留（GB）　权重 '+GB(r.W)+' ｜ 历史与新增 KV '+GB(r.C)+' ｜ 工作区 '+GB(r.V-r.W-r.C)+'。'+
     (r.capacity>q.memory?'容量超限，以下时间仅为假设全部驻留的估值。':'')+
     (lang?'首个提交单元 ':stream?'首块 ':av?'首个同步输出 ':'首批交付 ')+format(firstMs,2)+' ms。'+
     (lang?'末次提交用时 '+format(gap,2)+' ms，共 '+blocks+' 次提交。':'预算最多容纳 '+maxNfe+' 次去噪评估（扫描至 80）。'+
@@ -320,7 +320,7 @@ function render() {
   $('scope').textContent=result.scope;
   const entries=[['主干工作量',format(result.F/1e12)+' TFLOP'],['HBM 情景读写',format(result.D/1e9)+' GB'],
     ['所需有效算力',format(result.compute)+' TFLOP/s'],['指定流量模型的带宽门槛',format(result.band)+' GB/s'],
-    ['指定工作区的峰值估算',format(result.capacity)+' GiB'],['前向次数',format(result.rounds,0)]];
+    ['指定工作区的峰值估算',format(result.capacity)+' GB'],['前向次数',format(result.rounds,0)]];
   $('stats').replaceChildren(...entries.map(([name,value])=>{
     const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
     dt.textContent=name; dd.textContent=value; div.append(dt,dd); return div;

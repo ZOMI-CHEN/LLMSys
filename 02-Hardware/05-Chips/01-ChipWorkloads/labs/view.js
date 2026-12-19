@@ -22,12 +22,12 @@ if(mode==='R'){
 }else if(mode==='W'){
  input('seq','序列长度',pow(7).map(x=>2048*x),'token')
 }else if(mode==='U'){
- input('copy','在途数据',copyData.map(x=>x[0]),'KiB/SM')
+ input('copy','在途数据',copyData.map(x=>x[0]),'KB/SM')
 }else if(mode==='H'){
  input('M','训练微批',ms.slice(7),'行')
  input('skew','专家最忙卡超均值',[0,25,50,75,100],'%')
  input('peak','B · 矩阵峰值',[1000,1500,2000,2500,3000],'TFLOP/s')
- input('s','C · SRAM',[16,32,64,128,256],'MiB')
+ input('s','C · SRAM',[16,32,64,128,256],'MB')
 }else if(mode==='P'){
  input('L','单序列长度',pow(11).map(i=>i*128),'token')
  input('B','独立序列数',pow(8))
@@ -62,7 +62,7 @@ if(mode==='R'){
  input('u','块高',[16,32,64,128])
  input('v','块宽',[16,32,64,128])
  input('l','并行块数',pow(8))
- input('s','片上缓冲',[16,32,64,128,256,512],'MiB')
+ input('s','片上缓冲',[16,32,64,128,256,512],'MB')
  input('p','矩阵峰值',[100,200,300,600,900,1000,1200,1800],'TFLOP/s')
  input('on','片上带宽',[10,20,30,60,120,240],'TB/s')
  }
@@ -131,7 +131,7 @@ function tile(o){
  return '<section>'+m+' × '+o.n+' 输出 · '+r+' × '+n+' 块'+s+'</svg><small>绿为有效，橙为填充，网格按轴缩放并抽样</small>填充效率 '+num(o.fill*100)+'% · 波次效率 '+num(o.wave*100)+'%</section>'
 }
 function info(o){
- return '<section>'+num(o.F/1e9)+' GFLOP · 外存 '+mb(o.Q)+' MiB · 片上 '+mb(o.S)+' MiB<br>计算 / 外存 / 片上各 '+[o.compute,o.dram,o.local].map(num).join(' / ')+' μs<br>当前下界 '+num(o.lb)+' μs → <strong>仿真 '+num(o.t)+' μs</strong> · '+num(o.rate)+' TFLOP/s</section>'
+ return '<section>'+num(o.F/1e9)+' GFLOP · 外存 '+mb(o.Q)+' MB · 片上 '+mb(o.S)+' MB<br>计算 / 外存 / 片上各 '+[o.compute,o.dram,o.local].map(num).join(' / ')+' μs<br>当前下界 '+num(o.lb)+' μs → <strong>仿真 '+num(o.t)+' μs</strong> · '+num(o.rate)+' TFLOP/s</section>'
 }
 function render(){
  data=[];graphs=[]
@@ -144,12 +144,12 @@ function render(){
  out+=chart('理论上界 · PFLOP/s',['FLOP/B','TPU 8t','TPU 8i'],xs.map(i=>[i,...tpu(i)]),false,[c.intensity,tpu(c.intensity)[0]],[[r1,10.1,'8i · 1174',-15,-42],[cross,10.1,'交叉 1547',42,3],[r2,12.6,'8t · 1930',-8,41]])
  out+='<small>橙点表示当前 8t 工作点。只比较 FP4 峰值与 HBM 带宽，未计内核效率及系统开销。</small>'
  }else if(mode==='H'){
- out='A · 1000 TFLOP/s，4 TB/s，64 MiB。B 只改峰值，C 只改带宽和容量。训练沿用 FFN 估算，其他项只计一次代表投影。'
+ out='A · 1000 TFLOP/s，4 TB/s，64 MB。B 只改峰值，C 只改带宽和容量。训练沿用 FFN 估算，其他项只计一次代表投影。'
  out+=bars('速度比 · A = 1',['Dense 训练','MoE 训练','Prefill','Decode 1','Decode 128','视频 DiT','动作 DiT'],['A 基准','B 算力','C 数据供应'],compare(c),false)
  }else if(mode==='U'){
  const row=copyData.find(x=>x[0]===c.copy)
  out='同组最高带宽 · LDGSTS / TMA = '+row.slice(1).map(num).join(' / ')+' TB/s'
- out+=chart('DRAM 带宽 · TB/s',['KiB/SM','LDGSTS','TMA 2D'],copyData,false,row.slice(0,2))
+ out+=chart('DRAM 带宽 · TB/s',['KB/SM','LDGSTS','TMA 2D'],copyData,false,row.slice(0,2))
  }else if(mode==='W'){
  const names=['FFN','Attention 投影','配对','GDN','Indexer','Router','LM head','N-gram 投影','其他已计向量']
  const lengths=pow(7).map(x=>2*x+'K'),idx=Math.log2(c.seq/2048)
@@ -169,9 +169,9 @@ function render(){
  }else if(mode==='G'){
  const names=['M','Forward','Dgrad','Wgrad']
  const list=ms.map(m=>phases(m,c))
- out='每次更新 8192 行 · 累积 '+8192/c.M+' 次 · 当前输入 '+mb(c.M*12288)+' MiB'
- out+=' · 权重冷读 '+num(720*8192/c.M/1024)+' GiB · 三次乘法累计 '+num(projections(c.M,c))+' ms/更新'
- out+=chart('容量与读取量 · MiB',['M','保存 X','更新累计冷读 W'],ms.map(m=>[m,m*12288/Mi,720*8192/m]),true,[c.M,c.M*12288/Mi])
+ out='每次更新 8192 行 · 累积 '+8192/c.M+' 次 · 当前输入 '+mb(c.M*12288)+' MB'
+ out+=' · 权重冷读 '+num(720*8192/c.M/1024)+' GB · 三次乘法累计 '+num(projections(c.M,c))+' ms/更新'
+ out+=chart('容量与读取量 · MB',['M','保存 X','更新累计冷读 W'],ms.map(m=>[m,m*12288/Mi,720*8192/m]),true,[c.M,c.M*12288/Mi])
  out+=chart('单投影每次更新 · ms',['M','累计前反向'],ms.map(m=>[m,projections(m,c)]),true,[c.M,projections(c.M,c)])
  phases(c.M,c).forEach((o,i)=>out+='<strong>'+names[i+1]+'</strong>'+info(o))
  for(const [key,title] of [['rate','有效 TFLOP/s'],['tiles','输出块数'],['t','单次时间 · μs']]){
@@ -181,7 +181,7 @@ function render(){
  const ds=[512,1024,2048,4096,6144,8192,16384,32768]
  const a=reduceCost(6144,c.M,c),names=['D','分步','融合 Norm','融合残差','融合量化']
  out='D = 6144 · 归约 '+num(a[0].red)+' μs · 每行可驻留，忽略小向量'
- a.forEach((v,i)=>out+='<section>'+names[i+1]+' · '+v.k+' 次发射 · '+mb(v.traffic)+' MiB · '+num(v.t)+' μs<div style="height:12px;background:'+colors[i]+';width:'+100*v.traffic/a[0].traffic+'%"></div></section>')
+ a.forEach((v,i)=>out+='<section>'+names[i+1]+' · '+v.k+' 次发射 · '+mb(v.traffic)+' MB · '+num(v.t)+' μs<div style="height:12px;background:'+colors[i]+';width:'+100*v.traffic/a[0].traffic+'%"></div></section>')
  for(const k of ['t','bw'])out+=chart(k==='t'?'耗时 · μs':'有效 TB/s',names,ds.map(d=>[d,...reduceCost(d,c.M,c).map(v=>v[k])]),true,[6144,a[0][k]])
  }else if(mode==='T'){
  const run=(m,r=c.re/100,config=c)=>update(m,r,config),o=run(c.M)
@@ -203,9 +203,9 @@ function render(){
  }else if(mode==='A'){
  const o=g(c.M),ops=ms.map(m=>g(m)),ridge=c.p/c.b
  const roof=Array.from({length:81},(_,i)=>2**(i/5-2)).concat(ops.map(v=>v.I),ridge).sort((a,b)=>a-b)
- out=tile(o)+info(o)+'<small>权重 '+mb(o.W)+' MiB，其中驻留 '+mb(o.hot)+' MiB。输入 / 输出 '+mb(o.x)+' / '+mb(o.y)+' MiB。每组最多 '+o.group+' 个行块。外存脊点 '+num(ridge)+' FLOP/B，当前 '+num(o.I)+' FLOP/B。</small>'
+ out=tile(o)+info(o)+'<small>权重 '+mb(o.W)+' MB，其中驻留 '+mb(o.hot)+' MB。输入 / 输出 '+mb(o.x)+' / '+mb(o.y)+' MB。每组最多 '+o.group+' 个行块。外存脊点 '+num(ridge)+' FLOP/B，当前 '+num(o.I)+' FLOP/B。</small>'
  out+=chart('外存上界与当前仿真点 · TFLOP/s',['FLOP/B','外存与计算上界'],roof.map(i=>[i,min(c.p,i*c.b)]),true,[o.I,o.rate])
- out+=chart('外存流量 · MiB',['M','分组读写','理想读写'],ops.map(v=>[v.m,v.Q/Mi,v.ideal/Mi]),true,[c.M,o.Q/Mi])
+ out+=chart('外存流量 · MB',['M','分组读写','理想读写'],ops.map(v=>[v.m,v.Q/Mi,v.ideal/Mi]),true,[c.M,o.Q/Mi])
  out+=chart('延迟 · μs',['M','仿真','当前下界','冷读时间'],ops.map(v=>[v.m,v.t,v.lb,v.cold]),true,[c.M,o.t])
  data.push(Object.keys(o),...ops.map(Object.values))
  }else if(mode==='B'){
@@ -224,14 +224,14 @@ function render(){
  const pts=[...cases,one].sort((a,b)=>a.I-b.I)
  out+=chart('代表投影 · TFLOP/s',['FLOP/B','有效算力','计算与外存上界'],pts.map(o=>[o.I,o.rate,min(c.p,c.b*o.I)]),true,[cases[2].I,cases[2].rate])
  out+='<small>橙点为 128 行 Decode，连线仅用于比较离散工作点。</small>'
- out+='<small>按两组代表投影累计，其余时间为外加常数。条件 K 缓存 '+mb(c.cond*1536*2)+' MiB。</small>'
+ out+='<small>按两组代表投影累计，其余时间为外加常数。条件 K 缓存 '+mb(c.cond*1536*2)+' MB。</small>'
  const line=r=>[r,...[cases[3].t+cases[4].t,cases[3].t+cases[4].t/r,cases[5].t].map(t=>c.other+t*r/1000)]
  out+=chart('任务预算 · ms',['评估次数','动作重算 K','动作缓存 K','视频'],Array.from({length:80},(_,i)=>line(i+1)),true,[c.R,line(c.R)[1]])+'当前三项 '+line(c.R).slice(1).map(num).join(' / ')+' ms'
  data.push(Object.keys(cases[0]),...cases.map(Object.values),Object.values(one))
  }else if(mode==='D'){
  const d=grouped(c.M,c.skew,c),bytes=c.M*6144*2,link=bytes*16*7/8/c.net/1000
  out='路由 '+c.M+' × 16 → '+d.counts.filter(Boolean).length+' 个非空专家 ＋ 共享专家 '+c.M+' 行<br>按编号取模分给 8 个 rank，各接收 '+d.ranks.join(' / ')+' 行'
- out+='<small>最忙 rank / 均值 = '+num(max(...d.ranks)*8/(16*c.M))+'，按每行 12 KiB 计算，该 rank 接收输入 '+mb(max(...d.ranks)*12288)+' MiB（含本地）。</small>'
+ out+='<small>最忙 rank / 均值 = '+num(max(...d.ranks)*8/(16*c.M))+'，按每行 12 KB 计算，该 rank 接收输入 '+mb(max(...d.ranks)*12288)+' MB（含本地）。</small>'
  out+='<section>专家矩阵 · 每列一组，每行一个组内编号。颜色越深，输入越多。<div style="display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin-block:10px">'+Array.from({length:256},(_,j)=>{const id=(j%16)*16+Math.floor(j/16),n=d.counts[id];return '<div title="Expert '+id+' · '+n+'" style="height:12px;background:rgba(16,118,103,'+(.06+.94*n/max(...d.counts))+')"></div>'}).join('')+'</div></section>'
  out+=chart('专家输入分布 · 行',['专家编号','路由行数'],d.counts.map((v,i)=>[i,v]))
  out+='Dense '+num(d.dense.rate)+' · Grouped '+num(d.rate)+' TFLOP/s<br>单投影耗时（μs）　Dense '+num(d.dense.t)+' ｜分发 '+num(link)+' ｜分组 '+num(d.cost)+' ｜共享 '+num(d.shared.t)+' ｜回传 '+num(link)
@@ -239,15 +239,15 @@ function render(){
  }else{
  const step=(l,m)=>{const s=state(l,c.B,m);return s.read+s.rw+s.append}
  const d=decode(c.L,c.B), bs=pow(8)
- out='50B · 名义权重 / KV 历史 / GDN 读写 / 合计（含追加） · '+d.traffic.map(num).join(' / ')+' GiB'
+ out='50B · 名义权重 / KV 历史 / GDN 读写 / 合计（含追加） · '+d.traffic.map(num).join(' / ')+' GB'
  out+='<small>历史 KV 与 100 GB 等量时 Batch ≈ '+num(1e11/state(c.L,1,false).read)+'。假设每步权重只读一次，无请求间 KV 共享。</small>'
- out+=chart('每步估算流量 · GiB',['Batch','权重','GQA KV','GDN','合计'],bs.map(b=>[b,...decode(c.L,b).traffic]),true,[c.B,d.traffic[3]])
- out+='500B-A40 · 平均覆盖 '+num(d.active)+' 个专家/层（'+num(d.coverage)+'%），总行数 / 期望覆盖数 = '+num(d.avgRows)+'。48 层路由权重约 '+num(d.expertGiB)+' GiB/步。'
+ out+=chart('每步估算流量 · GB',['Batch','权重','GQA KV','GDN','合计'],bs.map(b=>[b,...decode(c.L,b).traffic]),true,[c.B,d.traffic[3]])
+ out+='500B-A40 · 平均覆盖 '+num(d.active)+' 个专家/层（'+num(d.coverage)+'%），总行数 / 期望覆盖数 = '+num(d.avgRows)+'。48 层路由权重约 '+num(d.expertGB)+' GB/步。'
  out+=chart('期望专家覆盖率 · %',['Batch','Top-16 / 256'],Array.from({length:128},(_,i)=>[i+1,decode(c.L,i+1).coverage]),false,[c.B,d.coverage])
- out+=chart('路由专家权重 · GiB',['Batch','BF16 冷读'],bs.map(b=>[b,decode(c.L,b).expertGiB]),true,[c.B,d.expertGiB])
- out+=[0,1].map(i=>{const s=state(c.L,c.B,i);return '<section><strong>'+(i?'48 DSA · 12 索引':'16 GQA ＋ 48 GDN')+'</strong><br>常驻 '+mb(s.cache)+' MiB · 历史读 / 固定读写 / 追加 '+[s.read,s.rw,s.append].map(mb).join(' / ')+' MiB<br>仅状态传输 '+num(step(c.L,i)/c.b/1e6)+' μs · 与 360 MiB 投影等流量的并发 '+num(360*Mi*c.B/step(c.L,i))+'</section>'}).join('')
+ out+=chart('路由专家权重 · GB',['Batch','BF16 冷读'],bs.map(b=>[b,decode(c.L,b).expertGB]),true,[c.B,d.expertGB])
+ out+=[0,1].map(i=>{const s=state(c.L,c.B,i);return '<section><strong>'+(i?'48 DSA · 12 索引':'16 GQA ＋ 48 GDN')+'</strong><br>常驻 '+mb(s.cache)+' MB · 历史读 / 固定读写 / 追加 '+[s.read,s.rw,s.append].map(mb).join(' / ')+' MB<br>仅状态传输 '+num(step(c.L,i)/c.b/1e6)+' μs · 与 360 MB 投影等流量的并发 '+num(360*Mi*c.B/step(c.L,i))+'</section>'}).join('')
  const ls=pow(13).map(i=>i*64)
- out+=chart('状态容量 · MiB',['历史行数','Dense','MoE'],ls.map(l=>[l,...[0,1].map(i=>state(l,c.B,i).cache/Mi)]),true,[c.L,state(c.L,c.B,0).cache/Mi])+chart('状态流量 · MiB/步',['历史行数','Dense','MoE','单投影权重'],ls.map(l=>[l,step(l,0)/Mi,step(l,1)/Mi,360]),true,[c.L,step(c.L,0)/Mi])
+ out+=chart('状态容量 · MB',['历史行数','Dense','MoE'],ls.map(l=>[l,...[0,1].map(i=>state(l,c.B,i).cache/Mi)]),true,[c.L,state(c.L,c.B,0).cache/Mi])+chart('状态流量 · MB/步',['历史行数','Dense','MoE','单投影权重'],ls.map(l=>[l,step(l,0)/Mi,step(l,1)/Mi,360]),true,[c.L,step(c.L,0)/Mi])
  }
  $('#view').innerHTML=out
 }

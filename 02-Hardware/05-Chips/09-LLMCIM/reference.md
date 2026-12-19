@@ -45,8 +45,8 @@
 | 1.3 | 三级权重驻留表 | SRAM-CIM 承担主矩阵运算，VPU 与 SFU 处理阵列外操作。按本次有效命中量分别计算外存读取与阵列装填 |
 | 2.1 | [M50](images/m50-map.png) · [双端口](images/ports.png) | 公开结构止于功能单元。第 2 行更新、第 3 行计算为教学地址。整芯片 16 个 DMA 通道的描述来自独立 DMA 小节，不向 Tile 复制这一规格 |
 | 2.2 | [层次](images/corsair-12.png) · [Core](images/corsair-15.png) · [存储](images/corsair-17.png) | 先跟踪 GM 输入和 Stash 权重，再跟踪局部反馈。板卡标称内部与外存带宽比为 375，不能以此预测加速比。理想均分含尺度每核 6,082,560 B，公开的 6 MB 尚不足以判定可用空间 |
-| 3.1 | [块坐标](images/weight-grid.png) · [五步通路](images/block-path.png) | 依次找出 DMA 完成、暂存区释放、阵列最后一次使用及累加器释放的时刻。引入 MXINT8 后双缓冲从 128 KiB 提至 132 KiB |
-| 3.2–3.3 | [切分](images/split.png) · [归约](images/tiles.png) · [实验一](labs/lab.html?path) | 同一接口依次传 2880、480、120、60 KiB，归约与位宽收益分开计算。权重暂存与阵列重叠独立控制 |
+| 3.1 | [块坐标](images/weight-grid.png) · [五步通路](images/block-path.png) | 依次找出 DMA 完成、暂存区释放、阵列最后一次使用及累加器释放的时刻。引入 MXINT8 后双缓冲从 128 KB 提至 132 KB |
+| 3.2–3.3 | [切分](images/split.png) · [归约](images/tiles.png) · [实验一](labs/lab.html?path) | 同一接口依次传 2880、480、120、60 KB，归约与位宽收益分开计算。权重暂存与阵列重叠独立控制 |
 | 4.1 | [计算位置](images/positions.png) · [双芯模组](images/duo-path.png) · [四芯封装](images/corsair-20.png) · [板卡范围](images/scopes.png) · [归约拓扑](images/reduce.png) | LQ50 Duo 整板 48 GB，HM-Link 标注板间级联。各 Chiplet 连接本地 LPDDR。Corsair 每对 D2D 的标称值和板卡 150 TB/s 内部带宽分开。独立归约器与根端参与计算时跨组消息数不同 |
 | 4.2 | [UPMEM](images/upmem.png) · [HBM-PIM](images/samsung-mac.png) | 区分 DPU 的 DMA 与 PCU 向 Bank 取操作数的路径，标明 CRF、GRF 和 Bank 写回 |
 | 4.3 | [路线](images/houmo.png) · [剖面](images/vertical.png) · [键合](images/h-bond.png) · [Bank 与 PE](images/hb-chip.png) · [输入汇集](images/h-flow.png) · [NAND](images/nand.png) | 区别 Cu–Cu 键合、3D-CIM、HBF 与 In-NAND。H²-LLM 以共享输入换取各 PE 独立的输出列。图示为 HB-NMP，厂商技术路线不用于反推 M50 的层数 |
@@ -54,8 +54,8 @@
 
 ## 算例与验收
 
-参考 configs/llmsys-50b.yaml 的 6144 × 30720 上投影。INT8 权重 180 MiB，单行输入 6 KiB。256 × 256 逻辑块有 24 × 120 块。每块 64 KiB 权重、256 B 输入、1 KiB INT32 部分和。整列归约后输出 512 B BF16。32 个权重带一字节尺度时每块多 2 KiB。所有教学结构均与实际产品规格分开。
+参考 configs/llmsys-50b.yaml 的 6144 × 30720 上投影。INT8 权重 180 MB，单行输入 6 KB。256 × 256 逻辑块有 24 × 120 块。每块 64 KB 权重、256 B 输入、1 KB INT32 部分和。整列归约后输出 512 B BF16。32 个权重带一字节尺度时每块多 2 KB。所有教学结构均与实际产品规格分开。
 
-- [实验一](labs/lab.html?path) 分别跟踪 DDR 取数、普通 SRAM 缓冲、阵列写入、乘加与输出。以四块 8、5、2 μs 校验串行 60 μs 和理想重叠 39 μs，再检查实际投影的等待和容量阶跃。 默认五类容量合计 9344 KiB。固定双缓冲，比较 256 与 1024 GB/s 下互斥和异址重叠的延迟。
+- [实验一](labs/lab.html?path) 分别跟踪 DDR 取数、普通 SRAM 缓冲、阵列写入、乘加与输出。以四块 8、5、2 μs 校验串行 60 μs 和理想重叠 39 μs，再检查实际投影的等待和容量阶跃。 默认五类容量合计 9344 KB。固定双缓冲，比较 256 与 1024 GB/s 下互斥和异址重叠的延迟。
 - [实验二](labs/lab.html?link) 对比沿 N 和 K 的切分，计算接收端字节、关键链路、并行效率和局部归约的代价。保留加速比、扩展效率、部分和总量和通信时间四张曲线图，延迟构成看当前工作点的堆叠条。检查 1、2、4、8、16 个参与者。 根节点串行收发，同轮树边可并发。按单链路单向带宽计时，不计 BF16 转换耗时。
 - [原图与图源](images/SOURCES.md) 保留出处、裁剪和署名。在本节目录运行 `node labs/check.js` 复算两组实验（Node.js 18 或更高，无第三方包），单节渲染后验收图号、锚点、公式、键盘、窄屏和自适应高度。

@@ -1,4 +1,4 @@
-// All cache keys denote whole 16 KiB tiles in one K slice.
+// All cache keys denote whole 16 KB tiles in one K slice.
 function cache(group,capacity){
   let step=0
   const lru=new Set(), order=[], miss=[0,0]
@@ -12,7 +12,7 @@ function cache(group,capacity){
           if(lru.size>capacity) lru.delete(lru.values().next().value)
         }
       }
-  return {order,miss,mib:(miss[0]+miss[1])/64}
+  return {order,miss,MB:(miss[0]+miss[1])/64}
 }
 function expert(tile,delta){
   const rows=[128+delta,128-delta,128,128]

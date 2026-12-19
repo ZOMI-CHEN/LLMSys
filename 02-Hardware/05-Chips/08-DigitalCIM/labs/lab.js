@@ -86,7 +86,7 @@ function integerView(c){
   return `<div class="input">Input broadcast · ${c.k} × ${c.p} bit/cycle</div>${arrows}
   <div class="banks">${[1,2,c.pc].map(i=>`<div>Bank ${i===c.pc?"… ":""}${i}<div class="cells">${"<i></i>".repeat(a.slices)}</div>${c.l} × ${c.k}<br>${a.slices} × ${c.s} bit</div>`).join("")}</div>
   ${arrows}<div class="acc">${c.pc} × (Adder tree + ${a.signed}-bit accumulator)</div>
-  ${readings({"权重容量":a.kib+" KiB","输入周期":a.cycles+" 拍","MAC/cycle":a.mac,"500 MHz":a.peak+" TOPS","局部乘法器":a.units,"位乘积数/拍":a.gates})}
+  ${readings({"权重容量":a.KB+" KB","输入周期":a.cycles+" 拍","MAC/cycle":a.mac,"500 MHz":a.peak+" TOPS","局部乘法器":a.units,"位乘积数/拍":a.gates})}
   <h4>输入位编号 · 每格一拍</h4>${ps.map(p=>`<div class="row">${p===c.p?'▶ ':''}${p}b<div class="strip">${Array.from({length:c.bx/p},(_,i)=>`<span>${p===1?i:i*p+"–"+(i*p+p-1)}</span>`).join("")}</div></div>`).join("")}
   <small>紫色格含符号位。以下为 Bank 1 首行，直接点积 ${x.reduce((a,v,i)=>a+v*w[i],0)}。</small>
   ${table(["周期","首片通道和","合并值 Q","累加值"],steps.map(({t,sums,q,acc},i)=>[false,i,sums[0],q,acc]))}

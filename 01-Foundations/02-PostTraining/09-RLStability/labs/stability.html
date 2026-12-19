@@ -34,7 +34,7 @@ const [title,desc,params]={
  ratio:['长轨迹概率比','固定一条路径，比较同向、逐步交替和反向偏差。1K = 1,024 个生成 Token。',[
  ['生成长度',lengths,2,'K'],['每步偏差绝对值',range(21).map(i=>(i/1e5).toFixed(5)),10,'']]],
  route:['路由记录容量','16,384 条回答，仅计生成位置的路由专家编号。1K = 1,024 个 Token。',[
- ['模型',['LLMSys-500B-A40','LLMSys-50B Dense','自定义 MoE'],0],['生成长度',lengths,2,'K'],['ID 字节数',[1,2,4],1,' B'],['路由层数',[12,24,36,48,60,64],3,''],['每层 Top-K',[2,4,8,16,32],3,''],['每批传输窗口',[1,2,4,8,16],2,' s'],['有效带宽',[4,8,12,16,24,32,48,64],3,' GiB/s']]]
+ ['模型',['LLMSys-500B-A40','LLMSys-50B Dense','自定义 MoE'],0],['生成长度',lengths,2,'K'],['ID 字节数',[1,2,4],1,' B'],['路由层数',[12,24,36,48,60,64],3,''],['每层 Top-K',[2,4,8,16,32],3,''],['每批传输窗口',[1,2,4,8,16],2,' s'],['有效带宽',[4,8,12,16,24,32,48,64],3,' GB/s']]]
 }[mode]
 $('h3').textContent=title;$('#desc').textContent=desc
 const inputs=params.map(([label,values,i,unit])=>{
@@ -120,8 +120,8 @@ function render(){
  inputs.forEach((e,i)=>e.parentNode.hidden=((i===3||i===4)&&model!==2)||(i===2&&model===1))
  const cost=c=>lengths.map(x=>x*c/64)
  const refBytes=bytes===768?2:1, size=bytes*l/64
- chart(lengths,lengths.indexOf(l),[['当前配置',cost(bytes)],['固定 MoE · '+refBytes+' B',cost(refBytes*768)],['Dense',cost(0)]],n=>+n.toFixed(2),x=>x+'K',Math.max(refBytes*384,bytes/2),'横轴为长度档位，纵轴为整批容量（GiB）')
- results(m?m+' 层 → 每层从 256 个专家选 '+t+' 个 → 每个 ID '+b+' B':'Dense FFN → 无路由专家编号',[['每 Token',bytes+' B'],['每条轨迹',bytes*l/1024+' MiB'],['整批',size+' GiB'],['传输时间',+(size/bw).toFixed(3)+' s'],['所需带宽',size/windowSec+' GiB/s']],(size>bw*windowSec?'超过传输窗口。':'可在窗口内传完。')+'只传一次专家 ID，排除提示、权重和协议开销。共享专家固定执行。自定义结构仅用于敏感性分析。')
+ chart(lengths,lengths.indexOf(l),[['当前配置',cost(bytes)],['固定 MoE · '+refBytes+' B',cost(refBytes*768)],['Dense',cost(0)]],n=>+n.toFixed(2),x=>x+'K',Math.max(refBytes*384,bytes/2),'横轴为长度档位，纵轴为整批容量（GB）')
+ results(m?m+' 层 → 每层从 256 个专家选 '+t+' 个 → 每个 ID '+b+' B':'Dense FFN → 无路由专家编号',[['每 Token',bytes+' B'],['每条轨迹',bytes*l/1024+' MB'],['整批',size+' GB'],['传输时间',+(size/bw).toFixed(3)+' s'],['所需带宽',size/windowSec+' GB/s']],(size>bw*windowSec?'超过传输窗口。':'可在窗口内传完。')+'只传一次专家 ID，排除提示、权重和协议开销。共享专家固定执行。自定义结构仅用于敏感性分析。')
  }}
 new ResizeObserver(()=>{if(frameElement)frameElement.style.height=Math.ceil($('main').getBoundingClientRect().height+3)+'px'}).observe($('main'))
 let previousWidth

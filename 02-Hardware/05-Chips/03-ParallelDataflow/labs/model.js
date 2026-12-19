@@ -1,4 +1,4 @@
-// Dimensions are elements. Traffic is in KiB. Inputs BF16, output FP32.
+// Dimensions are elements. Traffic is in KB. Inputs BF16, output FP32.
 const modes=['OS','WS','IS'], up=Math.ceil
 function branch(w,p){return 1/(2-p**w-(1-p)**w)}
 function shape(m,n,k,p,q){

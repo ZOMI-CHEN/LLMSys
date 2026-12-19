@@ -169,7 +169,7 @@
         <mxCell id="58" parent="modules" vertex="1" value="Warp&lt;br&gt;issue" style="html=1;whiteSpace=nowrap;fillColor=#233F57;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="730" y="49" width="54" height="53" as="geometry" />
         </mxCell>
-        <mxCell id="59" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KiB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
+        <mxCell id="59" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="730" y="104" width="54" height="70" as="geometry" />
         </mxCell>
         <mxCell id="60" parent="modules" vertex="1" value="FP32&lt;br&gt;INT32&lt;br&gt;Tensor&lt;br&gt;Core" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=72;">
@@ -178,7 +178,7 @@
         <mxCell id="61" parent="modules" vertex="1" value="Warp&lt;br&gt;issue" style="html=1;whiteSpace=nowrap;fillColor=#233F57;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="786" y="49" width="54" height="53" as="geometry" />
         </mxCell>
-        <mxCell id="62" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KiB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
+        <mxCell id="62" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="786" y="104" width="54" height="70" as="geometry" />
         </mxCell>
         <mxCell id="63" parent="modules" vertex="1" value="FP32&lt;br&gt;INT32&lt;br&gt;Tensor&lt;br&gt;Core" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=72;">
@@ -187,7 +187,7 @@
         <mxCell id="64" parent="modules" vertex="1" value="Warp&lt;br&gt;issue" style="html=1;whiteSpace=nowrap;fillColor=#233F57;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="842" y="49" width="54" height="53" as="geometry" />
         </mxCell>
-        <mxCell id="65" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KiB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
+        <mxCell id="65" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="842" y="104" width="54" height="70" as="geometry" />
         </mxCell>
         <mxCell id="66" parent="modules" vertex="1" value="FP32&lt;br&gt;INT32&lt;br&gt;Tensor&lt;br&gt;Core" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=72;">
@@ -196,13 +196,13 @@
         <mxCell id="67" parent="modules" vertex="1" value="Warp&lt;br&gt;issue" style="html=1;whiteSpace=nowrap;fillColor=#233F57;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=15;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="898" y="49" width="54" height="53" as="geometry" />
         </mxCell>
-        <mxCell id="68" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KiB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
+        <mxCell id="68" parent="modules" vertex="1" value="Regs&lt;br&gt;64 KB" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="898" y="104" width="54" height="70" as="geometry" />
         </mxCell>
         <mxCell id="69" parent="modules" vertex="1" value="FP32&lt;br&gt;INT32&lt;br&gt;Tensor&lt;br&gt;Core" style="html=1;whiteSpace=nowrap;fillColor=#D53E5F;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=14;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=72;">
           <mxGeometry x="898" y="176" width="54" height="123" as="geometry" />
         </mxCell>
-        <mxCell id="70" parent="modules" vertex="1" value="L1 + Shared Memory&lt;br&gt;256 KiB" style="html=1;whiteSpace=nowrap;fillColor=#233F57;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
+        <mxCell id="70" parent="modules" vertex="1" value="L1 + Shared Memory&lt;br&gt;256 KB" style="html=1;whiteSpace=nowrap;fillColor=#233F57;strokeColor=#FFFFFF;strokeWidth=1.2;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#FFFFFF;spacing=0;fillOpacity=81;">
           <mxGeometry x="730" y="302" width="222" height="63" as="geometry" />
         </mxCell>
         <mxCell id="71" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=#87C737;">

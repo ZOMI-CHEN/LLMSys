@@ -20,8 +20,8 @@ def workload(h=20, g=512, o=1024, e=2, group=16, slots=8):
                 batch_seconds=ceil(group/slots)*h*e,
                 single_pflop=[2*p*h*g/1e6 for p in (50, 40)],
                 group_pflop=[2*p*h*g*group/1e6 for p in (50, 40)],
-                cache_gib=[v/2**30 for v in (dense, moe)],
-                concurrent_gib=[v*min(group, slots)/2**30 for v in (dense, moe)])
+                cache_GB=[v/2**30 for v in (dense, moe)],
+                concurrent_GB=[v*min(group, slots)/2**30 for v in (dense, moe)])
 
 
 def credit(d=2, gamma=.9, weight=1, cost=0):
@@ -66,7 +66,7 @@ if __name__ == '__main__':
     a = workload()
     assert (a['context'], a['full'], a['reuse']) == (32768, 332800, 21504)
     assert a['group_pflop'] == [16.384, 13.1072]
-    assert a['cache_gib'] == [2.19189453125, 1.78125]
+    assert a['cache_GB'] == [2.19189453125, 1.78125]
     assert a['batch_seconds'] == 80 and workload(slots=16)['batch_seconds'] == 40
     assert workload(40)['full'] == 1280000 and workload(40)['reuse'] == 41984
     assert workload(1)['ratio'] == 1 and workload(64, o=0)['reuse'] == 2048

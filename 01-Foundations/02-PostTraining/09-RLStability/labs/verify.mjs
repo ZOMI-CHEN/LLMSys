@@ -20,9 +20,9 @@ for(const [p,tokens] of [[.01,9968500],[.1,54673456],[.5,67106816]])close(Math.r
 close(1-(.5**8+.8**8)/2,.914160795)
 close(512/(128+512),.8)
 for(const [l,k,b,size] of [[48,16,2,96],[48,16,1,48],[64,8,2,64],[0,0,0,0]]){
- const gib=2**26*l*k*b/2**30
- close(gib,size)
- console.log({l,k,b,gib,seconds:gib/16,minGiBps:gib/4})
+ const GB=2**26*l*k*b/2**30
+ close(GB,size)
+ console.log({l,k,b,GB,seconds:GB/16,minGBps:GB/4})
 }
 const ratios = [Math.exp(.0001*32768),...Array(15).fill(1)]
 const sum = xs => xs.reduce((a,b)=>a+b,0)

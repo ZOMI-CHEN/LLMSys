@@ -3,7 +3,7 @@ const labs={
  ilp:['FFMA 依赖链',['独立链数',4,1,8],['依赖延迟（拍）',4,1,16],['发射间隔（拍）',1,1,4],['基础寄存器 / 线程',60,16,128]],
  lane:['MMA · 输出追踪',['输出行 i',9,0,15],['输出列 j',5,0,7],['归约下标 k',12,0,15]],
  mma:['MMA · ILP 与 Warp',['累加组数',2,1,8],['Warp 数',4,[1,2,3,4,6,8,12,16,24,32]],['依赖延迟（拍）',24,4,48],['分区发射间隔（拍）',8,2,16],['基础寄存器 / 线程',48,16,128],['假设频率 (MHz)',1500,500,2500,100]],
- occ:['驻留资源',['寄存器 / 线程',96,32,224,32],['SMEM / CTA (KiB)',64,0,224,32],['线程 / CTA',256,[128,256,512]]],
+ occ:['驻留资源',['寄存器 / 线程',96,32,224,32],['SMEM / CTA (KB)',64,0,224,32],['线程 / CTA',256,[128,256,512]]],
  stride:['Warp 地址与 Bank',['步长 (FP32)',32,1,64],['起点偏移 (字)',0,0,7]],
  pipe:['缓冲槽与执行时间',['缓冲级数',2,1,8],['搬运延迟',3,1,12],['计算时间',4,1,10],['分块数',8,2,16],['归约块宽',64,[32,64,128]],['传输发起间隔',0,['等于搬运延迟','每单位时间一次']]],
 
@@ -195,7 +195,7 @@ function draw(){
   }else if(mode==='occ'){
     const [r,s,t]=args,a=resident(...args)
     show('各上限（CTA / SM） · 硬件 '+a.limits[0]+'，Warp '+a.limits[1]+'，寄存器 '+a.limits[2]+'，SMEM '+a.limits[3]+'。驻留 '+a.blocks+' CTA，Occupancy '+pct(a.occ))
-    add('section','纵轴 KiB / CTA ↓　横轴寄存器 / 线程 →')
+    add('section','纵轴 KB / CTA ↓　横轴寄存器 / 线程 →')
     const rs=seq(7).map(i=>32*i),items=[['%'],...rs.map(v=>[v])]
     for(const y of seq(8).map(i=>32*(i-1))){
       items.push([y])
@@ -205,7 +205,7 @@ function draw(){
       }
     }
     cells(8,items)
-    add('small','橙框为当前配置，× 表示无法驻留。按每块额外保留 1 KiB 估算，忽略资源分配粒度。')
+    add('small','橙框为当前配置，× 表示无法驻留。按每块额外保留 1 KB 估算，忽略资源分配粒度。')
   }else if(mode==='stride'){
     const [s,o]=args,a=access(s,o)
     show(a.sectors+' 个扇区 · '+32*a.sectors+' B 覆盖 · 有效 '+pct(4/a.sectors)+' ｜ '+a.conflict+' 路访问')
@@ -216,7 +216,7 @@ function draw(){
   }else if(mode==='pipe'){
     const [d,l,c,n,k,fast]=args,gap=fast?1:l,at=x=>pipe(x,l,c,n,k,gap),a=at(d)
     const limit=Math.floor(227/(k/2))
-    show('每 CTA '+a.mem+' KiB · '+a.cap.blocks+' CTA / SM ｜ '+(a.cap.blocks?'耗时 '+a.time+'，相对串行 '+(n*(l+c)/a.time).toFixed(2)+' 倍':'不可驻留，以下时序仅作假设')+'。容量上限 '+limit+' 级。')
+    show('每 CTA '+a.mem+' KB · '+a.cap.blocks+' CTA / SM ｜ '+(a.cap.blocks?'耗时 '+a.time+'，相对串行 '+(n*(l+c)/a.time).toFixed(2)+' 倍':'不可驻留，以下时序仅作假设')+'。容量上限 '+limit+' 级。')
     add('section','逐块时序 · 蓝色搬运，橙色计算，灰色等待')
     const [p,w]=canvas(26*n+28),scale=(w-68)/a.time
     a.events.forEach(({start,ready,run,end},i)=>{

@@ -329,9 +329,9 @@ define('structures','参考模型的 Prefill 与状态容量','扩展数学算�
   const series=modelData.prefix[String(percentage)];
   const rows=series.map(r=>[r.length,r.new,r.total,r.main_kv_bytes+r.index_key_bytes+r.recurrent_state_bytes+r.convolution_state_bytes]);
   const display=rows.find(r=>r[0]===2048)??rows[0];
-  show([['模型',modelData.name],['示例工作点',fmt(display[0])+' token'],['状态',fmt(display[3]/2**20,2)+' MiB']],
-    table(['输入 token','新增 token','Prefill / TFLOP','状态 / MiB'],rows.map(r=>[fmt(r[0]),fmt(r[1]),fmt(r[2]/1e12,3),fmt(r[3]/2**20,2)])),
-    table(['输入 token','线性 / TFLOP','Attention / TFLOP','索引 / TFLOP','主 KV / MiB','Index Key / MiB','GDN 等固定状态 / MiB'],series.map(r=>[
+  show([['模型',modelData.name],['示例工作点',fmt(display[0])+' token'],['状态',fmt(display[3]/2**20,2)+' MB']],
+    table(['输入 token','新增 token','Prefill / TFLOP','状态 / MB'],rows.map(r=>[fmt(r[0]),fmt(r[1]),fmt(r[2]/1e12,3),fmt(r[3]/2**20,2)])),
+    table(['输入 token','线性 / TFLOP','Attention / TFLOP','索引 / TFLOP','主 KV / MB','Index Key / MB','GDN 等固定状态 / MB'],series.map(r=>[
       fmt(r.length),fmt(r.linear/1e12,3),fmt(r.attention/1e12,3),fmt(r.index/1e12,3),fmt(r.main_kv_bytes/2**20,2),fmt(r.index_key_bytes/2**20,2),fmt((r.recurrent_state_bytes+r.convolution_state_bytes)/2**20,2)
     ])));
 });

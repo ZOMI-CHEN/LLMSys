@@ -29,11 +29,11 @@ def verify(key, row, spec):
     data = json.dumps(row, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     assert hashlib.sha256(data.encode()).hexdigest() == spec["row_sha256"], key
     if key == "reasoning":
-        eligible = [n for n in range(100,1000) if n % 3 == 0]
+        eliGBle = [n for n in range(100,1000) if n % 3 == 0]
         def increasing(n):
             a,b,c = str(n)
             return a < b < c
-        assert Fraction(sum(not increasing(n) for n in eligible), 900) == Fraction(3, 10)
+        assert Fraction(sum(not increasing(n) for n in eliGBle), 900) == Fraction(3, 10)
         assert r"\boxed{\dfrac{3}{10}}" in row["conversations"][1]["value"]
     elif key == "dapo":
         assert row["reward_model"]["ground_truth"] == "34"

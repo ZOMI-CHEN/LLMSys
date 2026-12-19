@@ -128,7 +128,7 @@ function renderDecode() {
   set("d-token", format(total / (b * 1e9)) + " GFLOPs");
   set("d-reuse", format(b, 0) + "×");
   set("d-ai", format(ffn / weightBytes, 0) + " FLOPs/byte");
-  set("d-kv", format(b * n * 2 * g * a * 2 / 2 ** 30, 3) + " GiB");
+  set("d-kv", format(b * n * 2 * g * a * 2 / 2 ** 30, 3) + " GB");
   set("d-attn", "Attention 核心 " + percent(part));
   set("d-ffn", "SwiGLU FFN " + percent(1 - part));
   byId("bar-attn").style.width = part * 100 + "%";

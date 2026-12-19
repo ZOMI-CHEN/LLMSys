@@ -290,7 +290,7 @@
         <mxCell id="93" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#B9DAF4;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="15" y="432" width="262" height="49" as="geometry" />
         </mxCell>
-        <mxCell id="94" vertex="1" parent="1" value="Register File   ·   64 KiB" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
+        <mxCell id="94" vertex="1" parent="1" value="Register File   ·   64 KB" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="15" y="432" width="262" height="37" as="geometry" />
         </mxCell>
         <mxCell id="95" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#7AB5DE;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
@@ -618,7 +618,7 @@
         <mxCell id="199" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#B9DAF4;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="325" y="432" width="262" height="49" as="geometry" />
         </mxCell>
-        <mxCell id="200" vertex="1" parent="1" value="Register File   ·   64 KiB" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
+        <mxCell id="200" vertex="1" parent="1" value="Register File   ·   64 KB" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="325" y="432" width="262" height="37" as="geometry" />
         </mxCell>
         <mxCell id="201" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#7AB5DE;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
@@ -1075,7 +1075,7 @@
         <mxCell id="348" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#B9DAF4;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="635" y="432" width="262" height="49" as="geometry" />
         </mxCell>
-        <mxCell id="349" vertex="1" parent="1" value="Register File   ·   64 KiB" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
+        <mxCell id="349" vertex="1" parent="1" value="Register File   ·   64 KB" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="635" y="432" width="262" height="37" as="geometry" />
         </mxCell>
         <mxCell id="350" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#7AB5DE;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">

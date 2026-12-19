@@ -55,8 +55,8 @@ LLMSys-50B Dense 与 LLMSys-500B-A40 是面向2028年计算需求的假想参考
 - FLOPs：MAC计2；矩阵乘2mnq；前向加反向矩阵乘约前向3倍，不含优化器/重计算。6ND仅为矩阵权重主导近似；MoE用实际激活矩阵，Embedding 查表不套用全矩阵。LM Head按实际 logits 位置计。GQA每 query-key 对约4ha FLOPs；GDN 分列 Q/K/V、门控与衰减量投影、输出投影、短卷积、递归核心和输出端算术。设键和值的每头宽度为 $d_k,d_v$，逐 token 执行时，每个值头每次更新计 $7d_kd_v+2d_v$ FLOPs。Prefill 和训练默认选择分块实现，块内运算、块间状态传递及反向另计。逐步更新公式只适用于 Recurrent 模式。两种模式都单列 SiLU、Q/K 归一化、门控及衰减非线性和输出 rsqrt 等尚未计入的操作。
 - DSA：主 Attention 可见条目 J=min(t,2048)，t为可见原始 token 数；展开计算的每 query-key 对约2h(n+p+v) FLOPs；Prefill 与训练默认使用该口径，显式 KV 上投影每个位置计一次。Decode 默认在压缩 KV 上执行（Latent Attention），将内容键的上投影移到查询端，将值的上投影移到聚合之后。设压缩宽度为 $r$，每对约 $2h(2r+p)$ FLOPs，每个查询另计 $2hr(n+v)$ 的等价投影。两个模式分别报告，均仍计入 Indexer。每个执行 indexer 的层需对 t 个条目评分，约2×32×128×t FLOPs，另计 top-k、投影与 softmax。Prefill对各 query 求和；稀疏核心 Attention 不等于全部计算恒定，也不意味着缓存只存2048条。
 - 理想权重容量=N×字节（BF16=2，FP8=1，INT4/FP4 理想打包=0.5），Backbone 与表分列。AdamW 教学例16 bytes/param（BF16权重/梯度各2，FP32 master 4，矩8）；稀疏表更新、梯度格式及分片按实现核算。
-- Dense逻辑缓存：16×2×4×256×S 个BF16 KV元素；48×64×128×128 个FP32递归元素；48×12288×4 个BF16卷积元素。单序列32K约2.192 GiB。
-- MoE DSA逻辑缓存：S×[48×(512+64)+12×128] 个元素，默认BF16；每token 57 KiB，32K 1.78125 GiB，128K 7.125 GiB，1M 57 GiB。假设12个独立 indexer key cache，其余层复用位置；不含临时索引、分页、复制、预分配与量化元数据。若实现不支持跨层共享，使用48个indexer缓存重新核算。N-gram 表与缓存独立计量。
+- Dense逻辑缓存：16×2×4×256×S 个BF16 KV元素；48×64×128×128 个FP32递归元素；48×12288×4 个BF16卷积元素。单序列32K约2.192 GB。
+- MoE DSA逻辑缓存：S×[48×(512+64)+12×128] 个元素，默认BF16；每token 57 KB，32K 1.78125 GB，128K 7.125 GB，1M 57 GB。假设12个独立 indexer key cache，其余层复用位置；不含临时索引、分页、复制、预分配与量化元数据。若实现不支持跨层共享，使用48个indexer缓存重新核算。N-gram 表与缓存独立计量。
 - 高压缩扩展：按 configs/llmsys-v4-style-cache.yaml 核算的独立 V4-style 48层（2 SWA+23 CSA+23 HCA），窗口128，共享KV宽512，CSA压缩率4、Top-512、indexer宽128，HCA压缩率128；逻辑缓存元素=48×min(S,128)×512+23×floor(S/4)×(512+128)+23×floor(S/128)×512；另计压缩器状态。此为替代 Attention 的负载案例，不能假定参数量、FLOPs或质量等于DSA基准；使用时重新核算。QSA（压缩 indexer 而不等同压缩主KV）亦为扩展案例。
 - MoE均匀独立路由教学覆盖 E[1-(1-k/E)^T]；实际分布、权重复用、驻留和流量分开。Dispatch/Combine 逻辑有效数据量各约 Tkd b bytes，扣除本地命中并计元数据/拓扑；Ring AllReduce每rank发送2(p-1)/p×有效数据量。
 
@@ -77,7 +77,7 @@ Omni 的位置接口为 $[B,S,3]$，文本三轴同进，视觉采用合并后�
 
 ## 6. 统一术语与性能口径
 
-- FLOP 是运算量，FLOP/s 是速率；GB/TB 为十进制，GiB/TiB 为二进制。Batch 区分序列数、活跃 token 数、global/microbatch。参数 B 与 batch B 按局部公式明确定义。
+- FLOP 是运算量，FLOP/s 是速率；GB/TB 为十进制，GB/TiB 为二进制。Batch 区分序列数、活跃 token 数、global/microbatch。参数 B 与 batch B 按局部公式明确定义。
 - 算术强度=FLOPs/实际数据移动字节；Roofline 上界=min(峰值算力, 带宽×算术强度)。理论峰值须匹配数据精度与稀疏口径。
 - MFU=模型有效 FLOPs/s÷对应设备理论峰值合计；明确是否计重计算及额外运算。HFU 另行定义，不与 MFU 混用。
 - TTFT=请求到首 token 的时延；TPOT=(末 token 时刻−首 token 时刻)/(输出 token 数−1)，仅对输出至少2 token 定义；区分 ITL、端到端时延、P99 与吞吐。Goodput 需明确 SLO 与统计单位。单 token 成本与单位产出能耗应同时注明质量、SLO、负载和计费口径。

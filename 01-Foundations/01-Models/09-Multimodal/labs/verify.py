@@ -99,7 +99,7 @@ for mel in [0,100]:
         inc=language.estimate(model,"prefill",1408,past=x["S"],ngram=False,logits="last")
         assert inc["total_flops"]==x["incremental"]
         assert x["read"]==sum(cache_components(model,x["final"],1,"bf16",selected_history=True).values())/2**20
-        assert x["cache"]==x["mainGiB"]+x["indexGiB"]
+        assert x["cache"]==x["mainGB"]+x["indexGB"]
         assert x["total"]==language.estimate(model,"prefill",x["S"],ngram=False,logits="last")["total_flops"]+toggle*1024*25165824
         assert x["decode15"]==language.estimate(model,"decode",x["final"],ngram=bool(toggle),output=15)["total_flops"]
         assert x["audioCost"]==(6821019648000 if mel else 0)

@@ -64,13 +64,13 @@ function restore(model) {
   label("restore-budget", budget+" ms");
   const snapshot = lab.restoreTransfer(model,tokens,sequences,bandwidth,budget);
   const colors = [ink.blue,ink.green,ink.gold];
-  const gib = bytes => (bytes / 2**30).toFixed(3)+" GiB";
+  const GB = bytes => (bytes / 2**30).toFixed(3)+" GB";
   const overdue = snapshot.milliseconds > budget;
   select("restore-flow").innerHTML = `<span>主机内存 · 前缀快照</span> → <span class="${overdue?"alert":""}">${bandwidth} GB/s · ${overdue?"超出传输窗口":"满足传输窗口"}</span> → <span>GPU · ${lab.architectures[model].name}</span>`;
   select("restore-components").innerHTML = `<div class="component-bar" aria-hidden="true">${snapshot.components.map((c,i) =>
     `<span style="width:${100*c.bytes/snapshot.bytes}%;background:${colors[i]}"></span>`).join("")}</div><div class="component-list">${snapshot.components.map((c,i) =>
-    `<span class="key" style="--ink:${colors[i]}">${c.name} · ${gib(c.bytes)}</span>`).join("")}</div>`;
-  reads("restore-read",[["本批逻辑数据量",gib(snapshot.bytes)],["传输时间下界",lf(snapshot.milliseconds)+" ms"],
+    `<span class="key" style="--ink:${colors[i]}">${c.name} · ${GB(c.bytes)}</span>`).join("")}</div>`;
+  reads("restore-read",[["本批逻辑数据量",GB(snapshot.bytes)],["传输时间下界",lf(snapshot.milliseconds)+" ms"],
     ["限时完成所需带宽",lf(snapshot.requiredGBs)+" GB/s"]]);
   const links = [4,8,12,16,20,24,32,48,64];
   chart("restore-chart","主机到 GPU 带宽（GB/s）与恢复时间（ms）",links,[

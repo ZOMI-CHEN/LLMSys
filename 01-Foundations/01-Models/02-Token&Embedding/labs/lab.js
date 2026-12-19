@@ -6,8 +6,8 @@ const blue = "#225db8";
 const teal = "#007b71";
 const red = "#a63545";
 const amber = "#9b530b";
-const KiB = 1024;
-const GiB = 1024 ** 3;
+const KB = 1024;
+const GB = 1024 ** 3;
 const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format;
 const byId = id => document.getElementById(id);
 
@@ -115,7 +115,7 @@ function bars(target, rows, max, suffix) {
 const models = {
   dense: {name: "50B Dense", vocab: 248320, limit: 262144, base: 1e7, variable: 65536,
     fixed: 48 * (64 * 128 * 128 * 4 + 12288 * 4 * 2), attentionLayers: 16, indexLayers: 0},
-  moe: {name: "500B-A40B", vocab: 131072, limit: 1048576, base: 8e6, variable: 57 * KiB,
+  moe: {name: "500B-A40B", vocab: 131072, limit: 1048576, base: 8e6, variable: 57 * KB,
     fixed: 0, attentionLayers: 48, indexLayers: 12},
 };
 
@@ -124,11 +124,11 @@ function load(model, tokens, batch, vocab, allLogits, bytesPerElement) {
   const pairs = visible * (visible + 1) / 2 + (tokens - visible) * visible;
   return {
     visible, pairs, index: model.indexLayers * tokens * (tokens + 1) / 2,
-    kv: tokens * model.variable * batch / GiB,
-    fixed: model.fixed * batch / GiB,
-    vocabGiB: vocab * 6144 * 4 / GiB,
+    kv: tokens * model.variable * batch / GB,
+    fixed: model.fixed * batch / GB,
+    vocabGB: vocab * 6144 * 4 / GB,
     logits: 2 * vocab * 6144 * (allLogits ? tokens : 1) * batch,
-    ngramMiB: tokens * batch * 2048 * bytesPerElement / KiB ** 2,
+    ngramMB: tokens * batch * 2048 * bytesPerElement / KB ** 2,
     ngramProjection: tokens * batch * 2 * 2048 * 6144,
   };
 }

@@ -49,7 +49,7 @@ fieldset.round-choice{display:flex;gap:.35rem;flex-wrap:wrap;border:none;padding
 </head>
 <body>
 <h1>残差与循环深度仿真</h1>
-<p class="note">LLMSys V1.2 教学算例。上下文长度包含本步可见位置，权重 B 为十亿参数，GiB 为二进制容量。</p>
+<p class="note">LLMSys V1.2 教学算例。上下文长度包含本步可见位置，权重 B 为十亿参数，GB 为二进制容量。</p>
 <div class="controls">
 <label>基准模型<select id="model"><option value="dense">LLMSys-50B Dense</option><option value="moe">LLMSys-500B-A40B</option></select></label>
 <label>上下文<select id="length"><option value="8192">8K</option><option value="32768" selected>32K</option></select></label>
@@ -151,9 +151,9 @@ function roundPlot(model, length, batch, fixedDepth, windowSize, rounds) {
   const series=[
     ["Backbone参数","#245abd",q=>q.params/q.baseParams],
     ["每 token 算量","#966000",q=>q.ops/q.baseOps],
-    ["每序列状态","#087447",q=>q.perSequence/q.baselineGiB],
+    ["每序列状态","#087447",q=>q.perSequence/q.baselineGB],
   ];
-  if(model==="moe") series.push(["混合 KV 状态","#98465e",q=>q.hybrid.shared/q.baselineGiB]);
+  if(model==="moe") series.push(["混合 KV 状态","#98465e",q=>q.hybrid.shared/q.baselineGB]);
   const maximum=Math.max(1,...series.flatMap(([, ,value])=>samples.map(value)));
   const top=Math.ceil(maximum*2)/2;
   const x=i=>54+133*i, y=v=>130-v/top*106;
@@ -190,7 +190,7 @@ function render() {
   const b = loop(model, s, batch, rounds, read("mode")==="fixed-depth", Number(read("window")));
   show("aOut", '<div class="chart"><h3>读取的候选数</h3><div class="legend"><span style="--swatch:#245abd">Full AttnRes</span><span style="--swatch:#087447">Block AttnRes</span></div>'+lineChart(r)+
     '<div class="probe"><label>深度游标<input type="range" id="historySlider" min="1" max="'+r.positions+'" value="'+depthProbe+'"></label><output id="historyValue" for="historySlider"></output></div></div>'+
-    '<div class="plot">'+table(["方法","驻留 GiB","读 GiB"],
+    '<div class="plot">'+table(["方法","驻留 GB","读 GB"],
     ["Standard","HC / mHC","Full AttnRes","Block AttnRes"].map((name,i)=>[name,fmt(r.capacity[i]),fmt(r.reads[i])]))+
     historyMap(r)+'</div><p class="note">Batch 1。多流读量只计朴素 A/M 混合读取，聚合历史按每次查询的候选向量计。</p>');
   const slider=document.getElementById("historySlider");
@@ -209,12 +209,12 @@ function render() {
     ["独立层 / 执行层", b.baselineLayers+" / "+b.baselineLayers,b.uniqueLayers+" / "+b.executedLayers],
     ["Backbone参数 B",fmt(b.baseParams/1e9),fmt(b.params/1e9)],
     ["工作量 TFLOP / token",fmt(b.baseOps/1e12,4),fmt(b.ops/1e12,4)],
-    ["每序列状态 GiB",fmt(b.baselineGiB),fmt(b.perSequence)],
-    ["全 Batch 状态 GiB",fmt(batch*b.baselineGiB),fmt(b.batchState)],
+    ["每序列状态 GB",fmt(b.baselineGB),fmt(b.perSequence)],
+    ["全 Batch 状态 GB",fmt(batch*b.baselineGB),fmt(b.batchState)],
   ];
-  let detail = '<p class="note">状态分项（GiB / 序列） '+Object.entries(b.states).map(([k,value])=>({gqa:"GQA KV",recurrent:"GDN 递归",conv:"GDN 卷积",dsa:"DSA 主 KV",index:"Indexer key"}[k])+" "+fmt(value)).join("，")+'。</p>';
-  if (b.hybrid) detail += '<p class="note">独立 DSA 教学布局。逐轮状态 '+fmt(b.hybrid.full)+' GiB，首轮全历史加本轮窗口 '+fmt(b.hybrid.shared)+' GiB。复用首轮 Indexer 省下 '+fmt(b.hybrid.savedIndexOps/1e9,2)+' GFLOP / token 的估算投影与评分。</p>';
-  show("bOut", '<div class="pills"><p>独立Backbone参数<b>'+fmt(b.params/1e9)+' B</b></p><p>每 token 算量<b>'+fmt(b.ops/1e12,4)+' TFLOP</b></p><p>每序列逻辑状态<b>'+fmt(b.perSequence)+' GiB</b></p></div>'+
+  let detail = '<p class="note">状态分项（GB / 序列） '+Object.entries(b.states).map(([k,value])=>({gqa:"GQA KV",recurrent:"GDN 递归",conv:"GDN 卷积",dsa:"DSA 主 KV",index:"Indexer key"}[k])+" "+fmt(value)).join("，")+'。</p>';
+  if (b.hybrid) detail += '<p class="note">独立 DSA 教学布局。逐轮状态 '+fmt(b.hybrid.full)+' GB，首轮全历史加本轮窗口 '+fmt(b.hybrid.shared)+' GB。复用首轮 Indexer 省下 '+fmt(b.hybrid.savedIndexOps/1e9,2)+' GFLOP / token 的估算投影与评分。</p>';
+  show("bOut", '<div class="pills"><p>独立Backbone参数<b>'+fmt(b.params/1e9)+' B</b></p><p>每 token 算量<b>'+fmt(b.ops/1e12,4)+' TFLOP</b></p><p>每序列逻辑状态<b>'+fmt(b.perSequence)+' GB</b></p></div>'+
     layerSketch(model,b,rounds)+roundPlot(model,s,batch,read("mode")==="fixed-depth",Number(read("window")),rounds)+
     table(["计量项","基准","循环变体"],rows)+detail);
   const chooseRound=(round,keepFocus)=>{

@@ -55,7 +55,7 @@ for(const mode of ['accuracy','layout']){
     for(const n of [1,2,3,4]){
      ctx.params=[scene,l,t,n,7];run('storage(...params)')
      const slot=({BF16:32,FP4:8,FP6:12,FP8:16,NVFP4:9})[t]||2*Number(t.slice(-1))+0.5
-     assert.ok(dom.main.innerHTML.includes('SRAM · '+slot*n+' KiB'))
+     assert.ok(dom.main.innerHTML.includes('SRAM · '+slot*n+' KB'))
      const wait=Number(dom.main.innerHTML.match(/灰色等待 (\d+)/)[1])
      assert.ok(wait<=last);last=wait
      if(l==='Row-major'&&t==='MXFP6'){

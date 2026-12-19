@@ -121,11 +121,11 @@ $$
 
 ### 2.1 中介层、硅桥与 CoWoS
 
-从 BEOL 经微凸点到中介层表面，分清用于横向连接的金属线与贯穿硅体的 TSV，再看 C4 和基板。CoWoS-L 结合模塑中介层、双面 RDL 与 LSI，EMIB 的桥嵌在有机基板内部。
+从 BEOL 经微凸点到中介层表面，分清用于横向连接的金属线与贯穿硅体的 TSV，再看 C4 和基板。CoWoS-L 结合模塑中介层、双面 RDL 与 LSI，EMB 的桥嵌在有机基板内部。
 
-[fig-cross-sections](images/cross-sections.png) · [fig-cowos](images/cowos.png) · [fig-emib](images/emib.png)
+[fig-cross-sections](images/cross-sections.png) · [fig-cowos](images/cowos.png) · [fig-eMB](images/eMB.png)
 
-依次对照三幅通用路径与 CoWoS、EMIB 真实剖面。区分金属线和 RDL 的布线节距、凸点和铜焊盘的接点节距。净宽限制出线数，重叠面积限制接点数，供电、地与时钟占用其中一部分。
+依次对照三幅通用路径与 CoWoS、EMB 真实剖面。区分金属线和 RDL 的布线节距、凸点和铜焊盘的接点节距。净宽限制出线数，重叠面积限制接点数，供电、地与时钟占用其中一部分。
 
 正文应结合剖面图讲解：
 
@@ -136,7 +136,7 @@ $$
 - 硅桥与完整硅中介层的区别。
 - 横向互联和垂直互联的数据通路。
 
-**CoWoS 和 EMIB 结构差异**
+**CoWoS 和 EMB 结构差异**
 
 重点讲清楚台积电三种 CoWoS 方案在物理结构上的不同。
 
@@ -154,13 +154,13 @@ RDL 中介层。
 
 重点说明 CoWoS-L 并不是简单缩小版的 CoWoS-S，而是通过不同区域的互联密度需求重新组织封装结构，使大规模封装面积和局部高密度互联能够兼顾。
 
-随后引入 Intel EMIB 的局部硅桥方案，与 CoWoS 进行技术原理对比。
+随后引入 Intel EMB 的局部硅桥方案，与 CoWoS 进行技术原理对比。
 
 **封装资料**
 
 - [TSMC CoWoS 官方技术页面](https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm)：包含 S、R、L 三种封装的原始结构图。
 - [TSMC HPC 3DFabric 技术平台](https://www.tsmc.com/english/dedicatedFoundry/technology/platform_HPC_tech_WLSI)：解释整体技术体系。
-- [Intel Foundry Advanced Packaging](https://www.intel.com/content/www/us/en/foundry/packaging.htm)：EMIB 与 Foveros 系列技术原图。
+- [Intel Foundry Advanced Packaging](https://www.intel.com/content/www/us/en/foundry/packaging.htm)：EMB 与 Foveros 系列技术原图。
 
 ### 2.2 三维堆叠与混合键合
 
@@ -314,13 +314,13 @@ MI300X 的每片 IOD 直接服务两片 XCD 与两组 HBM，MI350X/MI355X 的每
 
 ### 4.3 Intel Ponte Vecchio
 
-Hot Chips 33 第 37 页与 ISSCC 2022 Figure 2.1.7 对照。基底连接计算和缓存 Tile，EMIB 提供横向通路。47 个功能 Tile 外另有 16 个散热 Tile。
+Hot Chips 33 第 37 页与 ISSCC 2022 Figure 2.1.7 对照。基底连接计算和缓存 Tile，EMB 提供横向通路。47 个功能 Tile 外另有 16 个散热 Tile。
 
 [fig-ponte](images/ponte.png) · [fig-tiles](images/tiles.jpg)
 
 尽管 Ponte Vecchio 并非最新一代产品，但它是讲解复杂多裸片异构封装非常有价值的案例。
 
-该芯片集成了 47 个有源 Tile，并结合 EMIB 与 Foveros 技术。
+该芯片集成了 47 个有源 Tile，并结合 EMB 与 Foveros 技术。
 
 利用原图讲解 Compute Tile、Rambo Cache Tile、Base Tile、Xe Link Tile，以及垂直和横向互联之间的关系。
 

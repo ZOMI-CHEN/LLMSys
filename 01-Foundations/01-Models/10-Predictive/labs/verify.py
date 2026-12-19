@@ -59,7 +59,7 @@ def check_models():
     from estimate_decode_workload import estimate as traffic
     from estimate_model_flops import estimate as compute
     dense, moe = backbone('dense'), backbone('moe')
-    MiB = 2**20
+    MB = 2**20
     T = 131072
     for cfg, params, flops in [(dense, 50416609280, 166855314432),
                                (moe, 501384950784, 103643971584)]:
@@ -71,7 +71,7 @@ def check_models():
             moved = sum(d[k] for k in ('kv_read_bytes','kv_write_bytes',
                                        'state_read_bytes','state_write_bytes'))
             if cfg is dense:
-                assert cap == 65536*n + 196.5*MiB
+                assert cap == 65536*n + 196.5*MB
                 assert moved == 65536*(n+1) + 48*8312*1024
                 assert np.sign(cap-262144*n) == np.sign(1048-n)
                 assert np.sign(moved-262144*(n+1)) == np.sign(2077-n)
@@ -79,7 +79,7 @@ def check_models():
                 assert cap == 57*1024*n
                 assert moved == 1024*(54*min(2048,n)+3*n+57)
             if n == T:
-                print(cfg['name'], params, flops, cap/MiB, moved/MiB)
+                print(cfg['name'], params, flops, cap/MB, moved/MB)
     G = 6144*(3*32*256+2*4*256)+512
     A = 6144*(4096+3*8192+128)+4*12288+256
     assert 50416609280+48*(G-A) == 49772533760

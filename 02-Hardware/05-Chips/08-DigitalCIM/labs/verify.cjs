@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {macro,vectors,trace,dot,formats,encode,even}=require('./engine.js');
 const base={pc:64,k:128,l:16,bx:8,bw:8,p:2,s:2};
 const m=macro(base);
-assert.deepEqual([m.kib,m.mac,m.peak,m.cycles,m.signed,m.unsigned],[128,2048,2.048,4,23,23]);
+assert.deepEqual([m.KB,m.mac,m.peak,m.cycles,m.signed,m.unsigned],[128,2048,2.048,4,23,23]);
 assert.equal(macro({...base,p:4}).limited,2.048);
 let ni=0,nf=0;
 for(const k of [8,16,32,64,128,256])for(const bx of [4,8])for(const bw of [4,8])

@@ -43,7 +43,7 @@
       <tbody id="compute"></tbody>
     </table>
     <table style="margin-top:.75rem">
-      <thead><tr><th scope="col">状态分项</th><th scope="col">GiB</th></tr></thead>
+      <thead><tr><th scope="col">状态分项</th><th scope="col">GB</th></tr></thead>
       <tbody id="memory"></tbody>
     </table>
   </div>
@@ -162,7 +162,7 @@ function render() {
   get("token-label").textContent = decode ? "每输出 token" : "每输入 token";
   get("work").textContent = format(flops / 1e12) + " TFLOPs";
   get("per-token").textContent = format(flops / rows / 1e9) + " GFLOPs";
-  get("state").textContent = format(total(memory) / 2 ** 30) + " GiB";
+  get("state").textContent = format(total(memory) / 2 ** 30) + " GB";
   table(get("compute"), compute, 1e12);
   table(get("memory"), memory, 2 ** 30);
 }

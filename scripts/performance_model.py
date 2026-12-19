@@ -53,7 +53,7 @@ def resources(config, batch, context, dtype):
     return dict(batch=batch, context=context,
                 backbone_gb=(resident['weight_bytes']-resident['ngram_table_bytes'])/1e9,
                 host_table_gb=resident['ngram_table_bytes']/1e9,
-                cache_gib=resident['language_cache_bytes']/2**30,
+                cache_GB=resident['language_cache_bytes']/2**30,
                 weight_read_gb=reads['weight_bytes_expected']/1e9,
                 state_traffic_gb=state_bytes/1e9,
                 host_lookup_mb=reads['ngram_lookup_bytes_upper']/1e6,
@@ -70,11 +70,11 @@ def cache_sweep(dense, moe):
         m = cache_components(moe, context, 1, 'bf16')
         visible = cache_components(moe, context, 1, 'bf16', selected_history=True)
         v = compressed_cache_components(compressed, context, 1, 'bf16')
-        rows.append(dict(context_k=context//1024, full_gqa_gib=4*d['main_kv_bytes']/2**30,
-                         hybrid_gib=sum(d.values())/2**30, dsa_gib=sum(m.values())/2**30,
-                         compressed_gib=sum(v.values())/2**30,
-                         dsa_main_read_mib=visible['main_kv_bytes']/2**20,
-                         dsa_index_read_mib=visible['index_key_bytes']/2**20))
+        rows.append(dict(context_k=context//1024, full_gqa_GB=4*d['main_kv_bytes']/2**30,
+                         hybrid_GB=sum(d.values())/2**30, dsa_GB=sum(m.values())/2**30,
+                         compressed_GB=sum(v.values())/2**30,
+                         dsa_main_read_MB=visible['main_kv_bytes']/2**20,
+                         dsa_index_read_MB=visible['index_key_bytes']/2**20))
     return rows
 
 
@@ -88,9 +88,9 @@ def expert_coverage(batch, hot_share, expert_count, top_k):
                 hottest_group_multiple=hot_share/(hot_count/expert_count))
 
 
-def message_latency(payload_kib, alpha_us, bandwidth_gb_s):
-    transfer = payload_kib*1024/(bandwidth_gb_s*1000)
-    return dict(payload_kib=payload_kib, startup_us=alpha_us,
+def message_latency(payload_KB, alpha_us, bandwidth_gb_s):
+    transfer = payload_KB*1024/(bandwidth_gb_s*1000)
+    return dict(payload_KB=payload_KB, startup_us=alpha_us,
                 transfer_us=transfer, message_us=alpha_us+transfer)
 
 
@@ -184,7 +184,7 @@ def serve(rate, slots, ttft_slo_ms=250, tpot_slo_ms=70, *, cache_budget_tokens=N
                 attainment_pct=100*good/len(requests),
                 goodput_tok_s=sum(r.output for r in qualified)/now,
                 peak_history_tokens=peak_history_tokens,
-                peak_gqa_gib=peak_history_tokens*DENSE_GQA_BYTES_PER_TOKEN/2**30)
+                peak_gqa_GB=peak_history_tokens*DENSE_GQA_BYTES_PER_TOKEN/2**30)
 
 
 def task_cost(success_pct, deadline_pct):
@@ -238,9 +238,9 @@ def moe_rank_budget(config, batch, hot_share, ranks, peak_tflops, hbm_tb_s,
         local_time = max(arithmetic/(peak_tflops*1e12), weight_bytes/(hbm_tb_s*1e12))
         rows[label] = dict(assignments=assignments, expert_count=distinct, weight_gb=weight_bytes/1e9,
                            intensity=arithmetic/weight_bytes if weight_bytes else 0,
-                           expert_ms=1000*local_time, remote_kib=remote/1024)
+                           expert_ms=1000*local_time, remote_KB=remote/1024)
     # Token sources are uniform; busiest ingress (or its reverse on return) sets the bound here.
-    phase = alpha_beta(max(row['remote_kib'] for row in rows.values())*1024, startup_us, link_gb_s)
+    phase = alpha_beta(max(row['remote_KB'] for row in rows.values())*1024, startup_us, link_gb_s)
     return dict(**rows, resident_expert_gb=2*matrix_weights*per_rank*config['layers']/1e9,
                 phase_ms=phase*1000, layer_ms=1000*phase*2+max(r['expert_ms'] for r in rows.values()))
 

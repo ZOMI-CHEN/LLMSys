@@ -115,7 +115,7 @@
         <mxCell id="40" parent="text" vertex="1" value="\(\begin{matrix}1S_A + 4S_B\end{matrix}\)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontStyle=1;fontColor=#233F57;spacing=0;fillOpacity=96;">
           <mxGeometry x="44" y="328" width="230" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="41" parent="text" vertex="1" value="80 KiB" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#233F57;spacing=0;">
+        <mxCell id="41" parent="text" vertex="1" value="80 KB" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#233F57;spacing=0;">
           <mxGeometry x="0" y="372" width="318" height="33" as="geometry" />
         </mxCell>
         <mxCell id="42" parent="text" vertex="1" value="\(\begin{matrix}2\times 2\end{matrix}\)" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#233F57;spacing=0;">
@@ -223,7 +223,7 @@
         <mxCell id="76" parent="text" vertex="1" value="\(\begin{matrix}2S_A + 2S_B\end{matrix}\)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontStyle=1;fontColor=#233F57;spacing=0;fillOpacity=96;">
           <mxGeometry x="376" y="328" width="230" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="77" parent="text" vertex="1" value="64 KiB" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#233F57;spacing=0;">
+        <mxCell id="77" parent="text" vertex="1" value="64 KB" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#233F57;spacing=0;">
           <mxGeometry x="332" y="372" width="318" height="33" as="geometry" />
         </mxCell>
         <mxCell id="78" parent="text" vertex="1" value="\(\begin{matrix}4\times 1\end{matrix}\)" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#233F57;spacing=0;">
@@ -334,7 +334,7 @@
         <mxCell id="113" parent="text" vertex="1" value="\(\begin{matrix}4S_A + 1S_B\end{matrix}\)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontStyle=1;fontColor=#233F57;spacing=0;fillOpacity=96;">
           <mxGeometry x="708" y="328" width="230" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="114" parent="text" vertex="1" value="80 KiB" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#233F57;spacing=0;">
+        <mxCell id="114" parent="text" vertex="1" value="80 KB" style="html=1;whiteSpace=nowrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#233F57;spacing=0;">
           <mxGeometry x="664" y="372" width="318" height="33" as="geometry" />
         </mxCell>
       </root>

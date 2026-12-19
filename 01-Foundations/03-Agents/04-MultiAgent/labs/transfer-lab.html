@@ -93,13 +93,13 @@ function renderLayout(parts, bytes) {
     const segment = document.createElement("span");
     segment.style.width = 100*size/bytes+"%";
     segment.style.background = partColors[index];
-    segment.title = name+" · "+fmt(size/2**20)+" MiB";
+    segment.title = name+" · "+fmt(size/2**20)+" MB";
     return segment;
   }));
   get("parts").replaceChildren(...parts.map(([name, size], index) => {
     const li = document.createElement("li");
     li.style.borderLeft = "4px solid "+partColors[index];
-    li.textContent = name+" · "+fmt(size/2**20)+" MiB";
+    li.textContent = name+" · "+fmt(size/2**20)+" MB";
     return li;
   }));
 }
@@ -156,7 +156,7 @@ function update() {
   get("local-bar").style.width = 100*prefill/extent+"%";
   get("wire-time").textContent = fmt(transfer)+" ms";
   get("local-time").textContent = fmt(prefill)+" ms";
-  get("result").textContent = "总载荷 "+fmt(bytes/2**20)+" MiB。与给定 Prefill 持平需 "+
+  get("result").textContent = "总载荷 "+fmt(bytes/2**20)+" MB。与给定 Prefill 持平需 "+
     fmt(threshold)+" GB/s。当前"+(transfer < prefill ? "传输更快。" : transfer > prefill ? "本地重算更快。" : "两条路径耗时相同。");
 }
 document.querySelectorAll("select,input").forEach(control => control.addEventListener("input",update));

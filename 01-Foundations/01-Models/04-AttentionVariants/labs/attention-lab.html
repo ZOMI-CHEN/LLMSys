@@ -227,13 +227,13 @@ function updateHeads() {
   const writePerToken = 64 * 2 * heads * 128;
   const selected = batch * sequence * writePerToken / 2 ** 30;
   const base = selected * sharing;
-  const gib = size => size.toFixed(2) + ' GiB';
+  const GB = size => size.toFixed(2) + ' GB';
   metrics('heads-metrics', [
-    ['MHA 缓存', gib(base)], ['所选架构缓存', gib(selected)],
-    ['每序列每步写入', number.format(writePerToken / 1024) + ' KiB'],
+    ['MHA 缓存', GB(base)], ['所选架构缓存', GB(selected)],
+    ['每序列每步写入', number.format(writePerToken / 1024) + ' KB'],
     ['比 MHA 节省', ((1 - 1 / sharing) * 100).toFixed(2) + '%'],
   ]);
-  bars('heads-chart', [['MHA', base], ['所选架构', selected, 'sparse']], base, gib);
+  bars('heads-chart', [['MHA', base], ['所选架构', selected, 'sparse']], base, GB);
   byId('head-groups-label').textContent = '上排为 64 个 Query Heads，下排为 ' + heads +
     ' 个 KV Heads。每 ' + sharing + ' 条查询路径汇入同一缓存组。';
   const svg = byId('head-groups');
@@ -378,8 +378,8 @@ function updateLoad() {
   metrics('load-metrics', [
     ['Prefill 配对运算', (prefill / 1e12).toFixed(2) + ' TFLOPs'],
     ['Decode 单步配对运算', (decode / 1e9).toFixed(2) + ' GFLOPs'],
-    [moe ? '主 KV 与 Indexer Key 容量' : 'GQA 主 KV 容量', (cache / 2**30).toFixed(2) + ' GiB'],
-    [moe ? '单步主 KV 与 Indexer Key 逻辑读取' : '单步 GQA 主 KV 逻辑读取', (read / 2**30).toFixed(2) + ' GiB']
+    [moe ? '主 KV 与 Indexer Key 容量' : 'GQA 主 KV 容量', (cache / 2**30).toFixed(2) + ' GB'],
+    [moe ? '单步主 KV 与 Indexer Key 逻辑读取' : '单步 GQA 主 KV 逻辑读取', (read / 2**30).toFixed(2) + ' GB']
   ]);
 
   const svg = byId('load-stack');

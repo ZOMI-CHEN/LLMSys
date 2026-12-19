@@ -100,7 +100,7 @@ function storage(scene,layout,t,stages,pos,mode='按扇区'){
   return txt(4,15+19*j,'q'+j)+txt(35,15+19*j,Math.floor(bit/8)+' B + '+bit%8+' b')+rect(154+bit%8*7,5+19*j,b*7,10,bit%8+b>8&&bit%8?colors[2]:colors[1])+txt(275,15+19*j,g?'S '+s+' B':'—')
  }), '行距 '+pitch+' B，裸码区 '+payload+' B'+(g?'，尺度基址 +'+payload+' B':'')+'。A 共 '+total+' B，填充 '+(payload-arraySize)+' B，尺度占 '+pct(ns/total)+'。选区触及 '+tx.size+' 个 32 B 扇区，有效载荷 '+pct(bytes/(32*tx.size))+'。')
  const sizes=[bytes,bytes,scale,scale]
- panel('SRAM · '+slot*stages/1024+' KiB',list(stages,i=>list(4,j=>rect(6+365*sum(sizes.slice(0,j))/slot,8+29*i,365*sizes[j]/slot,23,colors[j])))+txt(6,144,'A        B        Scale A       Scale B    /    '+slot+' B 每级'),sizes.join(' + ')+' B。按 K 重新分组后的输入，未计输出。')
+ panel('SRAM · '+slot*stages/1024+' KB',list(stages,i=>list(4,j=>rect(6+365*sum(sizes.slice(0,j))/slot,8+29*i,365*sizes[j]/slot,23,colors[j])))+txt(6,144,'A        B        Scale A       Scale B    /    '+slot+' B 每级'),sizes.join(' + ')+' B。按 K 重新分组后的输入，未计输出。')
  const fixed=mode!=='按扇区',loadA=tx.size,loadB=Math.ceil((bytes+scale)/32),u=b<8?80:0,c=g?32:0
  const L=fixed?Number(mode[2]):loadA+loadB,C=fixed?6:u+c+420
  const {tiles,last,idle}=schedule(fixed?4:6,stages,L,C)

@@ -1,7 +1,7 @@
 'use strict';
 const [rows,changes,example]=document.querySelectorAll('input');
 const mode=document.querySelector('select'), results=document.querySelector('#results');
-const cols=['模型','输入 Token','现值','旧值+行号','判断','峰值 MiB','预填 ms','单步 ms','正确任务/s'];
+const cols=['模型','输入 Token','现值','旧值+行号','判断','峰值 MB','预填 ms','单步 ms','正确任务/s'];
 const total=arr=>arr.reduce((a,b)=>a+b,0);
 function label(el,v){
  el.previousSibling.value=v;

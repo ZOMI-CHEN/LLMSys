@@ -162,11 +162,11 @@ def static_assets(data):
     cache=data['cache']
     caps=cache['precisions']['bf16']
     keep=[i for i,r in enumerate(caps['dense']) if r is not None]
-    def gib(key):
+    def GB(key):
         return [sum(caps[key][i].values())/2**30 for i in keep]
     capacity=svg_chart(list(range(len(keep))),[f"{cache['lengths'][i]//1024}K" for i in keep],
-        [('MoE DSA',gib('moe')),('Dense 混合架构',gib('dense')),('Dense 全 Gated GQA',gib('gqa')),('V4-style',gib('v4'))],
-        range(0,81,20),'GiB','上下文长度（离散档位）','单序列推理状态容量')
+        [('MoE DSA',GB('moe')),('Dense 混合架构',GB('dense')),('Dense 全 Gated GQA',GB('gqa')),('V4-style',GB('v4'))],
+        range(0,81,20),'GB','上下文长度（离散档位）','单序列推理状态容量')
     video=data['video']
     dt=video['default']
     rows=video['curves']['720p'][dt['fps']][dt['steps']]

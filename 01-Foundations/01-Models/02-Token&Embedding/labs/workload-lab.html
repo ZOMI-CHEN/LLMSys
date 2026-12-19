@@ -28,7 +28,7 @@
 <figure><h2>同一原文占用的序列位置</h2><div id="tokens"></div>
 <div class="legend"><span style="--series:var(--blue)">最后一个 query 的直接可见条目</span><span style="--series:var(--red)">其余历史 token</span></div>
 <figcaption id="sequenceNote"></figcaption></figure>
-<figure><h2>全模型逻辑缓存 · GiB</h2><div id="capacity"></div>
+<figure><h2>全模型逻辑缓存 · GB</h2><div id="capacity"></div>
 <div class="legend"><span style="--series:var(--blue)">随序列增长的缓存</span><span style="--series:var(--teal)">GDN 固定状态</span></div>
 <figcaption>按模型规范的精度和每序列容量。KV 分页、硬件副本、Host 表及其热点缓存另计。</figcaption></figure>
 </div>
@@ -92,7 +92,7 @@ function setLengths(initial = false) {
   const previous = +length.value;
   const model = models[modelSelect.value];
   const values = [1024, 2048, 8192, 32768, 131072, model.limit];
-  length.replaceChildren(...values.map(s => new Option((s / KiB) + "K token", s)));
+  length.replaceChildren(...values.map(s => new Option((s / KB) + "K token", s)));
   length.value = initial ? 32768 : values.includes(previous) ? previous : model.limit;
 }
 
@@ -123,16 +123,16 @@ function render() {
   byId("sequenceNote").textContent = model.indexLayers
     ? "DSA 选中的条目可分布在整个历史。蓝色仅代表数量，红色历史仍参与索引评分与缓存驻留。"
     : "Dense 的 GQA 在可见前缀上打分。GDN 使用递归和卷积状态，容量见右侧。";
-  bars(byId("capacity"), [row("基线", [a.kv, blue], [a.fixed, teal]), row("压缩后", [b.kv, blue], [b.fixed, teal])], a.kv + a.fixed, "GiB");
+  bars(byId("capacity"), [row("基线", [a.kv, blue], [a.fixed, teal]), row("压缩后", [b.kv, blue], [b.fixed, teal])], a.kv + a.fixed, "GB");
   bars(byId("headCost"), [row("LM Head · 基线", [a.logits / 1e9, blue]),
     row("LM Head · 对照", [b.logits / 1e9, red])], Math.max(a.logits, b.logits) / 1e9, "GFLOP");
-  bars(byId("vocabCost"), [row("输入表 + LM Head · 基线", [a.vocabGiB, blue]),
-    row("输入表 + LM Head · 对照", [b.vocabGiB, red])], Math.max(a.vocabGiB, b.vocabGiB), "GiB");
-  byId("hostBytes").textContent = fmt((1 - hit) * b.ngramMiB) + " MiB";
-  byId("hotBytes").textContent = fmt(hit * b.ngramMiB) + " MiB";
+  bars(byId("vocabCost"), [row("输入表 + LM Head · 基线", [a.vocabGB, blue]),
+    row("输入表 + LM Head · 对照", [b.vocabGB, red])], Math.max(a.vocabGB, b.vocabGB), "GB");
+  byId("hostBytes").textContent = fmt((1 - hit) * b.ngramMB) + " MB";
+  byId("hotBytes").textContent = fmt(hit * b.ngramMB) + " MB";
   byId("projection").textContent = fmt(b.ngramProjection / 1e9) + " GFLOP";
-  bars(byId("traffic"), [row("基线有效查表", [a.ngramMiB, blue]), row("对照有效查表", [b.ngramMiB * (1 - hit), red],
-    [b.ngramMiB * hit, teal])], a.ngramMiB, "MiB");
+  bars(byId("traffic"), [row("基线有效查表", [a.ngramMB, blue]), row("对照有效查表", [b.ngramMB * (1 - hit), red],
+    [b.ngramMB * hit, teal])], a.ngramMB, "MB");
   const descriptors = [
     ["主注意力可见对数", blue, "", v => v.pairs],
     ["随序列增长的缓存", teal, "7 4", v => v.kv],
@@ -147,7 +147,7 @@ function render() {
   chart(byId("growth"), series, {
     xDomain: [0, S], yDomain: [0, 1], yTicks: [0, .25, .5, .75, 1],
     xTicks: [0, .25, .5, .75, 1].map(x => x * S),
-    xFormat: v => fmt(v / KiB) + "K", yFormat: v => fmt(v * 100) + "%",
+    xFormat: v => fmt(v / KB) + "K", yFormat: v => fmt(v * 100) + "%",
     xTitle: "输入长度 S（token）", yTitle: "各系列相对原始长度的工作量或容量",
     marker: model.indexLayers && S > 2048 ? {x: 2048, label: "Top-k 饱和"} : null,
     cursor: {x: compressed, values: descriptors.map(([, color, , f]) => ({color, y: f(b) / f(a)}))},

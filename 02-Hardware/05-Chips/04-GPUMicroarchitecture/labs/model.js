@@ -31,7 +31,7 @@ function fragment(i,j,k){
     d:{lane:4*(i%8)+(j>>1),reg:2*(i>>3)+j%2}
   }
 }
-// s is user SMEM in KiB. Include the 1 KiB CTA reservation, ignore allocation rounding.
+// s is user SMEM in KB. Include the 1 KB CTA reservation, ignore allocation rounding.
 function resident(r,s,t=256){
   const limits=[32,2048/t,Math.floor(65536/(t*r)),Math.floor(228/(s+1))]
   const blocks=Math.min(...limits)

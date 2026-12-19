@@ -29,7 +29,7 @@ function macro({pc,k,l,bx,bw,p,s}) {
   const signed=1+Math.ceil(Math.log2(k*2**(bx+bw-2)+1));
   const unsigned=Math.ceil(Math.log2(k*(2**bx-1)*(2**bw-1)+1));
   return {cycles,slices,active,signed,unsigned,mac:pc*k/cycles,peak:rate(pc),
-    limited:rate(active),gates:pc*lanes,units:pc*k*slices,kib:pc*k*l*bw/8192};
+    limited:rate(active),gates:pc*lanes,units:pc*k*slices,KB:pc*k*l*bw/8192};
 }
 function vectors(n,bx,bw) {
   let state=58;

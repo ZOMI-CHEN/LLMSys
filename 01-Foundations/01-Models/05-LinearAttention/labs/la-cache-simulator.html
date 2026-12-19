@@ -91,7 +91,7 @@
   <noscript>交互计算需要 JavaScript。可用正文中的公式与对照表复算。</noscript>
 </main>
 <script>
-  const gib = 2 ** 30;
+  const GB = 2 ** 30;
   const recurrentBytes = 48 * 64 * 128 ** 2 * 4;
   const convolutionBytes = 48 * 12288 * 4 * 2;
   const kvBytesPerLayerToken = 2 * 4 * 256 * 2;
@@ -127,7 +127,7 @@
   function draw() {
     plot.replaceChildren();
     domain = zoom ? 2048 : Math.max(131072, 2 ** Math.ceil(Math.log2(length)));
-    const ceiling = capacities(domain).full / gib;
+    const ceiling = capacities(domain).full / GB;
     const x = (n) => box.left + n / domain * box.width;
     const y = (value) => box.top + (1 - value / ceiling) * box.height;
     for (let i = 0; i <= 4; i++) {
@@ -138,12 +138,12 @@
       svgNode('text', { x: x(tick), y: y(0) + 22, 'text-anchor': 'middle', 'font-size': 15 },
         tick >= 1024 && tick % 1024 === 0 ? tick / 1024 + 'K' : tick.toLocaleString('en-US'));
     }
-    svgNode('text', { x: 6, y: 13, 'font-size': 14 }, 'GiB');
+    svgNode('text', { x: 6, y: 13, 'font-size': 14 }, 'GB');
     svgNode('text', { x: 656, y: 222, 'text-anchor': 'end', 'font-size': 14 }, 'token');
     const start = capacities(0);
     const finish = capacities(domain);
     const series = [['full', 'var(--kv)'], ['hybrid', 'var(--hybrid)'], ['fixed', 'var(--state)']];
-    const pointValue = (values, key) => key === 'fixed' ? fixedBytes / gib : values[key] / gib;
+    const pointValue = (values, key) => key === 'fixed' ? fixedBytes / GB : values[key] / GB;
     for (const [key, color] of series) {
       svgNode('line', { x1: x(0), x2: x(domain), y1: y(pointValue(start, key)), y2: y(pointValue(finish, key)), stroke: color, 'stroke-width': 2.5 });
     }
@@ -170,7 +170,7 @@
     const values = capacities(tokens);
     for (const [key, bytes] of Object.entries(values)) {
       const decimals = key === 'full' || key === 'hybrid' ? 3 : 4;
-      $(key).textContent = (bytes / gib).toFixed(decimals) + ' GiB';
+      $(key).textContent = (bytes / GB).toFixed(decimals) + ' GB';
     }
     const change = 100 * (1 - values.hybrid / values.full);
     $('delta').textContent = Math.abs(change) < 0.05 ? '相同' : (change > 0 ? '少 ' : '多 ') + Math.abs(change).toFixed(1) + '%';

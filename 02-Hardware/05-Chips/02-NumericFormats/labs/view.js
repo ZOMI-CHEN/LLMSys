@@ -219,7 +219,7 @@ function draw(){
   const get=(m=t,batch=b,len=l,bits=kv)=>roof(model,phase,batch,len,m,extra,m===t?peak:peakByFormat[m],bits,policy,ng)
   const r=get(),base=get('BF16'),speed=base.time/r.time
   const note=model==='DiT'?'仅视频单层投影，每样本固定 75600 行，不计缓存。':model==='MoE'?'时间为单个活跃专家，容量计全部主干。':'时间为单次前向投影，容量计全部主干。'
-  const report='M '+r.m+' ｜ '+fmt(r.bytes/2**20)+' MiB ｜ '+fmt(r.ai)+' FLOP/B'
+  const report='M '+r.m+' ｜ '+fmt(r.bytes/2**20)+' MB ｜ '+fmt(r.ai)+' FLOP/B'
   if(id===14||!peak){
    const modes=[...new Set(['BF16','FP8','MXFP8','NVFP4',t])]
    const [ctx,w,h,s]=panel('常驻容量 · GB（图例为当前配置）',modes.length*25)
@@ -243,12 +243,12 @@ function draw(){
     if(v)s.insertAdjacentHTML('beforeend','<b style="color:'+colors[i]+'">'+['工作权重','副本','尺度','主权重','梯度','双矩','KV 与固定状态','N-gram'][i]+' '+fmt(v/1e9)+'　</b>')
    })
    if(model!=='DiT'&&phase!=='Training'){
-    line('序列长度（对数） → 缓存 GiB',['4 位','8 位','16 位'],powers(4,17).map(i=>[i,...[4,8,16].map(v=>get(t,b,i,v).states.kvCache/2**30)]),true,[l,r.states.kvCache/2**30])
+    line('序列长度（对数） → 缓存 GB',['4 位','8 位','16 位'],powers(4,17).map(i=>[i,...[4,8,16].map(v=>get(t,b,i,v).states.kvCache/2**30)]),true,[l,r.states.kvCache/2**30])
    }else{
     const [g,W]=panel('BF16 与当前配置 · GB',90)
     ;[base,r].forEach((v,i)=>{const cap=sum(Object.values(v.states));g.fillStyle=colors[i];g.fillText((i?t:'BF16')+' '+fmt(cap),0,22+i*36);g.fillRect(112,10+i*36,(W-115)*cap/Math.max(total,sum(Object.values(base.states))),16)})
    }
-   result((peak?'':'仅软件模拟，无原生峰值假设。')+'总量 '+fmt(total/1e9)+' GB ｜ 缓存 '+fmt(r.states.kvCache/2**30)+' GiB ｜ BF16 总量 '+fmt(sum(Object.values(base.states))/1e9)+' GB',note+'按需转换不计临时工作区。')
+   result((peak?'':'仅软件模拟，无原生峰值假设。')+'总量 '+fmt(total/1e9)+' GB ｜ 缓存 '+fmt(r.states.kvCache/2**30)+' GB ｜ BF16 总量 '+fmt(sum(Object.values(base.states))/1e9)+' GB',note+'按需转换不计临时工作区。')
   }else{
    const speeds=powers(0,10).map(i=>[i,get('BF16',i).rate/1e6,get(t,i).rate/1e6])
    const balance=base.time-r.time+extra

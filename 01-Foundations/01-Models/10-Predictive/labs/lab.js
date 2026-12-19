@@ -40,7 +40,7 @@ function capacityChart(t,g,bits,step){
  const w=Math.max(230,plot.clientWidth),right=w-12,left=43;
  const colors=[blue,green,orange],values=budget(t,g,bits,step);
  const title=step?'单步逻辑读写':'常驻状态';
- const unit=step?'MiB / 步':'MiB';
+ const unit=step?'MB / 步':'MB';
  const scale=step?810:800;
  const X=x=>left+x*(right-left)/3072,Y=y=>188-y*136/scale;
  let html='<b>'+title+' · 短历史放大</b><svg viewBox="0 0 '+w+' 225"><text x="0" y="17">'+unit+'</text>';
@@ -54,7 +54,7 @@ function capacityChart(t,g,bits,step){
   if(t<=3072) html+='<circle cx="'+X(t)+'" cy="'+Y(values[i])+'" r="4" fill="'+col+'"/>';
  });
  if(g<64) html+='<path d="M'+X(point)+' 42V188" stroke="#384b65" stroke-dasharray="4 3"/><circle cx="'+X(point)+'" cy="'+Y(budget(point,g,bits,step)[0])+'" r="5" fill="white" stroke="#354951" stroke-width="2"/><text x="'+X(point)+'" y="35" text-anchor="middle">交点 '+point+'</text>';
- return html+'</svg>'+values.map((v,i)=>'<div style="color:'+colors[i]+'">'+['全 GQA', (64-g)+' GDN + '+g+' GQA','纯矩阵下界'][i]+'　'+fmt(v/1024)+(step?' GiB/步':' GiB')+'</div>').join('')+'<p></p>';
+ return html+'</svg>'+values.map((v,i)=>'<div style="color:'+colors[i]+'">'+['全 GQA', (64-g)+' GDN + '+g+' GQA','纯矩阵下界'][i]+'　'+fmt(v/1024)+(step?' GB/步':' GB')+'</div>').join('')+'<p></p>';
 }
 
 function render(){
@@ -101,12 +101,12 @@ function render(){
  }else if(mode==='capacity'){
   const R=(64-b)*c/8,C=(64-b)*.09375,K=a*b/256;
   plot.innerHTML=capacityChart(a,b,c,false)+capacityChart(a,b,c,true);
-  note='当前 '+a+' Token · 混合模型 KV '+fmt(K)+' MiB，矩阵 '+R+' MiB，卷积 '+C+' MiB。<p>单步 '+fmt(budget(a,b,c,true)[1])+' MiB。</p>'+(b===64?'两条 GQA 曲线重合。':'容量交点 '+(c*32+24)+'，流量交点 '+(c*64+29)+' 个历史 Token。');
+  note='当前 '+a+' Token · 混合模型 KV '+fmt(K)+' MB，矩阵 '+R+' MB，卷积 '+C+' MB。<p>单步 '+fmt(budget(a,b,c,true)[1])+' MB。</p>'+(b===64?'两条 GQA 曲线重合。':'容量交点 '+(c*32+24)+'，流量交点 '+(c*64+29)+' 个历史 Token。');
   hint='横轴只放大 0–3072 个历史 Token，彩点标出区间内的选择。图下读数覆盖全部档位。BF16 KV 读历史、追加一项，矩阵读写各一次，BF16 卷积读四槽写一槽。橙线只含矩阵。';
  }else{
   const xs=seq(65),I=a/4;
   chart(xs,[['性能上界',blue,xs.map(x=>Math.min(c,b*x/4))]],c,'TFLOP/s',a,true);
-  note='状态读写 128 KiB，外积累加 '+32768*a+' FLOPs，强度 <b>'+I+' FLOP/B</b>。转折点 '+fmt(c/b)+' FLOP/B，达到它需要秩 ≥ '+Math.ceil(4*c/b)+'。';
+  note='状态读写 128 KB，外积累加 '+32768*a+' FLOPs，强度 <b>'+I+' FLOP/B</b>。转折点 '+fmt(c/b)+' FLOP/B，达到它需要秩 ≥ '+Math.ceil(4*c/b)+'。';
   hint='横轴为写入秩，0 是坐标原点。只计一块 128 × 128 FP32 状态的一次读写，忽略输入、输出和衰减。';
  }
  $('#note').innerHTML=note;$('small').textContent=hint;

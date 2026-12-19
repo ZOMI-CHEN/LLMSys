@@ -80,11 +80,11 @@ function render(){
  }else if(mode==='route'){
    const [n,k,b]=a,mem=t=>n*48*t*b/2**20,active=t=>39.340422144+(t-16)*48*.040108032
    out='48 层，每层 1 个共享专家 + 256 选 '+k+'。绿色表示选中数量，格子按编号顺序示意。<div style="display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin:16px 0">'+Array.from({length:256},(_,i)=>'<i style="height:8px;background:'+(i<k?colors[1]:'#dbe4ec')+'"></i>').join('')+'</div>激活骨干约 '+fmt(active(k))+'B，总骨干 501.385B。'
-   out+=plot('编号存储（MiB）','Top-k',1,32,k,[['路由记录',mem]])+plot('激活骨干（B）','Top-k',1,32,k,[['含输入嵌入',active]])
+   out+=plot('编号存储（MB）','Top-k',1,32,k,[['路由记录',mem]])+plot('激活骨干（B）','Top-k',1,32,k,[['含输入嵌入',active]])
  }else{
    const [b,g,s,d,m]=a,unit=b*g*16*d*d*2/2**20
    out='BF16 · 16 × '+d+' × '+d+'　每批 '+b*g+' 张图。<p>共 <b>'+b*g*s*m+'</b> 次单样本模型求值，保留每一步的端点，不存内部求解阶段。'
-   out+=plot('潜变量存储（MiB）','采样步数',1,64,s,[['全部端点',x=>(x+1)*unit],['仅成图潜变量',()=>unit]])
+   out+=plot('潜变量存储（MB）','采样步数',1,64,s,[['全部端点',x=>(x+1)*unit],['仅成图潜变量',()=>unit]])
  }
  $('#result').innerHTML=out
 }

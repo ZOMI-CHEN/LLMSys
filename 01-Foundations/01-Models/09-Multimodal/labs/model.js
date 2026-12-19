@@ -21,8 +21,8 @@ function budget(side=448,fps=2,seconds=60,merge=2,temporal=2,mel=100,ngram=0,roi
   // Latent decode moves KV expansion to the query and output sides, with the same matrix count.
   const decode15=Array.from({length:15},(_,i)=>final+i+1).reduce((sum,n)=>
     sum+75432984576+ngram*25165824+head+48*2*64*1088*Math.min(n,2048)+12*8192*n,0)
-  return {audioCost,toAnswer,decode15,extra,final,incremental,roiVit,roiProj,read,mainGiB:54*final/1048576,
-    indexGiB:3*final/1048576,frames,grid,groups,visual,audio,S,selected,pairs,core,score,body,vit,projector,
+  return {audioCost,toAnswer,decode15,extra,final,incremental,roiVit,roiProj,read,mainGB:54*final/1048576,
+    indexGB:3*final/1048576,frames,grid,groups,visual,audio,S,selected,pairs,core,score,body,vit,projector,
     total:body+core+score+head,kv:visual*54/1048576,index:visual*3/1048576,cache:final*57/1048576}
 }
 function dit(w=1280,frames=120,steps=30,branches=1) {
