@@ -34,7 +34,7 @@
         <mxCell id="11" parent="1" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#C4E8D3;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;" value="" vertex="1">
           <mxGeometry height="51.5" width="51.5" x="160.5" y="168.5" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="1" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=27;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;" value="…" vertex="1">
+        <mxCell id="12" parent="1" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=24;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;" value="…" vertex="1">
           <mxGeometry height="46" width="42" x="213" y="192" as="geometry" />
         </mxCell>
         <mxCell id="13" parent="1" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;" value="CTA" vertex="1">

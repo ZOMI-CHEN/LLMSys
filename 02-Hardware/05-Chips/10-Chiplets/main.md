@@ -70,7 +70,7 @@ $$
 
 Intel 的嵌入式多裸片互联桥（Embedded Multi-die Interconnect Bridge，EMB）[[10]](#ref-10) 也把硅用在高密度连接处。沿 @fig-eMB 两片 Die 之间的缝隙向下看，蓝色小桥嵌在绿色有机基板内，裸片其余区域的凸点可以直接接到基板。与 CoWoS-L 相比，应看桥嵌在什么结构里，以及离开桥以后的供电和信号怎样走。
 
-![Intel EMB-T 的局部桥及放大剖面。放大区标出电容和 TSV [[10]](#ref-10)](images/eMB.png){#fig-eMB width=90%}
+![Intel EMB-T 的局部桥及放大剖面。放大区标出电容和 TSV [[10]](#ref-10)](images/emib.png){#fig-eMB width=90%}
 
 以图中的 EMB-T 为例，若信号从左侧裸片发往右侧，沿桥顶面的细线横穿接缝即可。放大图中的竖直 TSV 则让电源等连接可以穿桥而过，旁边的电容就近补充电荷。这两条路径的位置相邻，承担的任务不同。也有不含 TSV 的桥，不能只凭“硅桥”二字推断供电方式。
 

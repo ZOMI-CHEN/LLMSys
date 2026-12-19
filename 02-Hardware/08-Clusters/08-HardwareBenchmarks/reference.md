@@ -12,7 +12,7 @@
 
 ## 关联章节
 
-- [5.1 大模型计算负载](../../05-Chips/01-ChipWorkloads/reference.md)
+- [5.1 大模型计算负载](../../05-Chips/01-ChipWorkloads/section.qmd)
 - [6.13 网络性能分析](../../06-Networks/13-NetworkPerformance/reference.md)
 - [7.10 存储容量与性能分析](../../07-Storage/10-StoragePerformance/reference.md)
 - [8.9 大模型压测与集群评估](../09-ModelBenchmarks/reference.md)

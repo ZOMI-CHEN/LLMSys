@@ -202,7 +202,7 @@
         <mxCell id="67" parent="paths" vertex="1" value="" style="shape=ellipse;strokeColor=none;fillColor=none;">
           <mxGeometry x="736.9" y="391.9" width="0.2" height="0.2" as="geometry" />
         </mxCell>
-        <mxCell id="68" parent="paths" edge="1" source="66" target="67" style="html=1;edgeStyle=none;rounded=0;strokeColor=#00776E;strokeWidth=3.8;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
+        <mxCell id="68" parent="paths" edge="1" source="66" target="67" style="html=1;edgeStyle=none;rounded=0;strokeColor=#00776E;strokeWidth=1.6;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;startArrow=none;endArrow=block;endSize=7;endFill=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="306" y="71" />

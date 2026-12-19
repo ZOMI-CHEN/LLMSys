@@ -7,7 +7,7 @@
         <mxCell id="2" vertex="1" parent="1" value="" style="html=1;whiteSpace=wrap;rounded=1;absoluteArcSize=1;arcSize=36;strokeWidth=1.8;strokeColor=#849095;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="0" y="0" width="880" height="248" as="geometry" />
         </mxCell>
-        <mxCell id="3" vertex="1" parent="1" value="SM" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=25;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
+        <mxCell id="3" vertex="1" parent="1" value="SM" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=24;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">
           <mxGeometry x="8" y="12" width="78" height="33" as="geometry" />
         </mxCell>
         <mxCell id="4" vertex="1" parent="1" value="L1 Instruction Cache" style="html=1;whiteSpace=wrap;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=1.8;strokeColor=none;fillColor=#B9DAF4;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#141B20;spacing=0;verticalAlign=middle;align=center;">

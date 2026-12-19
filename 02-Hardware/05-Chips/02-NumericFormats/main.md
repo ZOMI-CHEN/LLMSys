@@ -60,9 +60,11 @@ FP8 [[1]](#ref-1) 把取舍推得更远。常见的 E4M3FN 最大有限值为 44
 
 OCP MX 1.1 [[7]](#ref-7) 规定每 32 个元素共用一个 8 位 UE8M0 尺度 $S$，对应 1.0 中的 E8M0。MXFP8 保留 E4M3 或 E5M2 的逐元素指数，MXINT8 则以补码整数 $q$ 表示 $Sq/64$。两者紧排均为 33 B/块。下文的 MXINT6、MXINT4 是同样按 32 项分组的研究配置 [[8]](#ref-8)，未列入该版标准。
 
-本节实验为非零 MX 块选择能覆盖绝对峰值的最小二次幂尺度，元素就近舍入，中点取偶数（RNE）。在 [5.8 节](../08-DigitalCIM/section.qmd)复现这一规则时，块长取 32，将“MX 尺度”切换到“向上覆盖”。两节使用的样本不同，误差数值不能直接比较。
+@fig-nf-formats 的最后三列给出 OCP MX 1.0 的块参数。尺度字节 $c=0,\ldots,254$ 表示 $S=2^{c-127}$，255 表示 NaN。元素码 96 在 $S=1$ 时表示 1.5，在 $S=2$ 时表示 3。对 MXFP8，同样的尺度变化会把整组浮点格点放大一倍，元素自身仍保留指数。
 
-@fig-nf-grids 中，红色为符号，蓝色为指数，绿色为小数，橙色为整数剩余位。观察右侧单位区间内的刻线。尺度固定为 1 时，MXINT8 的步长为 $1/64$，能准确表示 $1.046875=67/64$。MXFP8 的 E4M3 只能将它舍入到 1。换成同块里的 $2^{-8}$，MXINT8 会舍到零，E4M3 却能准确保留。即使两者同样占 33 B，适合的分布也会不同。组内幅度集中时，MXINT 可以用整数点积换掉逐元素浮点乘法。若一组内同时有尖峰和大量小值，固定间距会抹掉细节。能否替换，还要结合重建误差和硬件对齐开销判断。
+![OCP MX 1.0 Table 1 的元素编码、块长与尺度格式 [[19]](#ref-19)](images/mx-formats.png){.lightbox #fig-nf-formats width=85%}
+
+@fig-nf-grids 中，红色为符号，蓝色为指数，绿色为小数，橙色为整数剩余位。观察右侧单位区间内的刻线。尺度固定为 1 时，MXINT8 的步长为 $1/64$，能准确表示 $1.046875=67/64$。MXFP8 的 E4M3 只能将它舍入到 1。换成同块里的 $2^{-8}$，MXINT8 会舍到零，E4M3 却能准确保留。即使两者同样占 33 B，适合的分布也会不同。在 $[1,2)$ 内，E4M3 和 E5M2 的格点间距分别为 $1/8$ 和 $1/4$。向零靠近，浮点间距随指数减小，直到次正规数区才固定。
 
 ![六种格式的元素位域、尺度、32 个值所占字节、单位区间码点及乘法类型。容量包含块尺度，略去张量尺度](images/grids.png){#fig-nf-grids}
 
@@ -70,7 +72,35 @@ OCP MX 1.1 [[7]](#ref-7) 规定每 32 个元素共用一个 8 位 UE8M0 尺度 $
 
 另一个判断依据是实际用了多少个码点。后摩智能的 TORQ [[9]](#ref-9) 通过两级正交旋转调整块间能量与块内分布，减少少数大值挤占 MXFP4 表示范围的现象。码点用得多并不保证误差小。若新增的码点只服务于极少数大值，大量普通值仍可能被舍到零。
 
-下面的实验用本地训练的四头 microGPT [[10]](#ref-10) 采集查询权重、激活和梯度。归一化均方误差 NMSE 是重建误差平方和除以原值平方和。放大一个峰值时，热图能看出影响局限于一组还是扩散到整张矩阵。曲线出现跳变，往往对应共享尺度跨过二的幂次边界。前沿上的点表示在这组样本中，没有另一种表示同时做到容量和误差都不增加且至少一项更小。
+尺度怎样从峰值算出？设非零块的最大绝对值为 $a$，未乘尺度时元素的正上限为 $L$，例如 MXINT8 取 $127/64$，MXFP8 E4M3 取 448。OCP MX 1.0 第 6.3 节要求支持的转换规则用两者最高有效位的位置之差选指数。另一种做法向上取覆盖峰值的最小二次幂。两种规则分别是
+
+$$
+\begin{aligned}
+e_{\mathrm{OCP}}&=\lfloor\log_2 a\rfloor-\lfloor\log_2 L\rfloor,\\
+e_{\mathrm{cover}}&=\lceil\log_2(a/L)\rceil,\qquad S=2^e.
+\end{aligned}
+$$
+
+实验的“格点与量化误差”视图把指数限制在 $[-127,127]$，全零块在这里取尺度字节 0。在含两处异常值的合成激活中，把 $X[20]$ 调到 31.9，第一种规则给出 $S=16$，最大只能还原到 31.75。切到向上覆盖，$S$ 变成 32，峰值可以落在范围内，其他 31 个数的间距却都翻了一倍。热力图里一个格子变浅，周围一片格子可能变深。
+
+固定块长 32、相同尺度策略及最近偶数舍入（RNE），再比较元素格式。实验默认激活中的两个峰值只影响各自所在的块。数值 $0.05$ 在步长 $1/4$ 的块中舍到零，换到步长 $1/64$ 的块中则保留为 $3/64$。切换到标准正态、小幅权重和梯度样本，可以在误差热图中观察均匀格点和浮点格点各自保住了哪些值。
+
+怎样描述一个大数对同组小数的影响？峰值因子（Crest Factor）$\kappa_g$ 比较块内峰值与均方根，量化信噪比（Quantization Signal-to-Noise Ratio，QSNR）比较整段信号与误差的能量。对含 $B$ 项的非零块和重建值 $\hat x_i$，
+
+$$
+\begin{aligned}
+\kappa_g&=\frac{\max_{i\in g}|x_i|}{\sqrt{\frac1B\sum_{i\in g}x_i^2}},\\
+\mathrm{QSNR}&=10\log_{10}\frac{\sum_i x_i^2}{\sum_i(x_i-\hat x_i)^2}\ \mathrm{dB}.
+\end{aligned}
+$$
+
+![峰值因子与不同块格式的理论 QSNR，Chen 等，Fig. 3，裁自 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 预印本 [[20]](#ref-20)](images/chen-crest.png){.lightbox #fig-nf-crest width=88%}
+
+@fig-nf-crest 中蓝色实线是 MXINT8，蓝色虚线是 MXFP8。Chen 等 [[20]](#ref-20) 在高斯模型下用总体标准差表示均方根，按向上覆盖策略估计尺度开销，取开销因子 $\rho=1.5$，两条曲线在 $\kappa\approx7.55$、31.86 dB 附近相交。红色四位曲线在约 2.04 就已相交。读图时要留意分母，交互里用的是同一块样本的均方根，32 项时比值至多为 $\sqrt{32}$。不能拿 7.55 当作每个块切换格式的硬件门限。
+
+某组张量上的 QSNR 接近，只说明整体重建误差相近。两种格式保留的元素值可以不同，逐层误差与训练损失还取决于分布、尺度策略及后续计算。
+
+实验一的“模型张量”视图用本地训练的四头 microGPT [[10]](#ref-10) 采集查询权重、激活和梯度。归一化均方误差 NMSE 是重建误差平方和除以原值平方和。放大一个峰值时，热图能看出影响局限于一组还是扩散到整张矩阵。曲线出现跳变，往往对应共享尺度跨过二的幂次边界。该视图的 MX 尺度按向上覆盖选择。“格点与量化误差”视图沿用随稿教学实验的合成样本，可切换 OCP 与向上覆盖规则，用“同块长、同用 E8M0”隔离元素格式的影响。两个视图的样本不同，请在同一视图内比较误差。前沿上的点表示在这组样本中，没有另一种表示同时做到容量和误差都不增加且至少一项更小。
 
 <iframe src="labs/explore.html?accuracy" title="实验一　数据格式与精度选择" width="100%" height="700" style="border:0"></iframe>
 
@@ -346,3 +376,5 @@ $$
 16. []{#ref-16}**论文** Lin 等，[QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving](https://arxiv.org/pdf/2405.04532)，MLSys，2025
 17. []{#ref-17}**技术文档** NVIDIA，[Asynchronous Data Copies](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/async-copies.html)，CUDA Programming Guide
 18. []{#ref-18}**技术文档** vLLM，[vLLM Paged Attention](https://docs.vllm.ai/en/v0.8.5/design/kernel/paged_attention.html)，v0.8.5
+19. []{#ref-19}**标准** Bita Darvish Rouhani 等，[OCP Microscaling Formats (MX) Specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)，Open Compute Project，v1.0，2023
+20. []{#ref-20}**预印本** Mengzhao Chen 等，[INT v.s. FP: A Comprehensive Study of Fine-Grained Low-bit Quantization Formats](https://arxiv.org/abs/2510.25602v1)，2025，arXiv:2510.25602v1

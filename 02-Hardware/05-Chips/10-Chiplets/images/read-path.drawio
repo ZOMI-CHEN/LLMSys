@@ -22,7 +22,7 @@
         <mxCell id="7" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="148.95" y="122.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="8" edge="1" parent="1" source="6" target="7" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="8" edge="1" parent="1" source="6" target="7" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="9" parent="1" vertex="1" value="Lane mapping / SER" style="html=1;whiteSpace=wrap;fillColor=#FFEFBE;strokeColor=#536778;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
@@ -34,7 +34,7 @@
         <mxCell id="11" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="148.95" y="196.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="12" edge="1" parent="1" source="10" target="11" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="12" edge="1" parent="1" source="10" target="11" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="13" parent="1" vertex="1" value="TX driver" style="html=1;whiteSpace=wrap;fillColor=#FBC59E;strokeColor=#536778;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
@@ -46,7 +46,7 @@
         <mxCell id="15" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="148.95" y="270.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="16" edge="1" parent="1" source="14" target="15" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="16" edge="1" parent="1" source="14" target="15" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="17" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=#F4F8FC;strokeColor=#7694AE;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
@@ -67,7 +67,7 @@
         <mxCell id="22" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="728.95" y="94.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="23" edge="1" parent="1" source="21" target="22" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="23" edge="1" parent="1" source="21" target="22" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="24" parent="1" vertex="1" value="Deskew / DESER" style="html=1;whiteSpace=wrap;fillColor=#FFEFBE;strokeColor=#536778;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
@@ -79,7 +79,7 @@
         <mxCell id="26" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="728.95" y="168.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="27" edge="1" parent="1" source="25" target="26" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="27" edge="1" parent="1" source="25" target="26" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="28" parent="1" vertex="1" value="RX sampler" style="html=1;whiteSpace=wrap;fillColor=#FBC59E;strokeColor=#536778;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
@@ -91,7 +91,7 @@
         <mxCell id="30" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="728.95" y="242.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="31" edge="1" parent="1" source="29" target="30" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="31" edge="1" parent="1" source="29" target="30" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="32" parent="1" vertex="1" value="Return via reverse PHY" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#087860;fontStyle=1;">
@@ -103,7 +103,7 @@
         <mxCell id="34" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="278.95" y="64.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="35" edge="1" parent="1" source="33" target="34" style="html=1;edgeStyle=none;strokeColor=#087860;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="35" edge="1" parent="1" source="33" target="34" style="html=1;edgeStyle=none;strokeColor=#087860;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="36" parent="1" vertex="1" value="Sideband" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;fontColor=#536778;fontStyle=1;">
@@ -115,7 +115,7 @@
         <mxCell id="38" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="278.95" y="134.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="39" edge="1" parent="1" source="37" target="38" style="html=1;edgeStyle=none;strokeColor=#536778;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;startArrow=block;startFill=1;startSize=7;dashed=1;dashPattern=5 4;">
+        <mxCell id="39" edge="1" parent="1" source="37" target="38" style="html=1;edgeStyle=none;strokeColor=#536778;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;startArrow=block;startFill=1;startSize=7;dashed=1;dashPattern=5 4;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="40" parent="1" vertex="1" value="Forwarded clock" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=16;fontColor=#202020;fontColor=#1665A0;fontStyle=1;">
@@ -127,7 +127,7 @@
         <mxCell id="42" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="598.95" y="278.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="43" edge="1" parent="1" source="41" target="42" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;dashed=1;dashPattern=5 4;">
+        <mxCell id="43" edge="1" parent="1" source="41" target="42" style="html=1;edgeStyle=none;strokeColor=#1665A0;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;dashed=1;dashPattern=5 4;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="44" parent="1" vertex="1" value="Request · data lanes" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#BE3E23;fontStyle=1;">
@@ -139,7 +139,7 @@
         <mxCell id="46" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">
           <mxGeometry as="geometry" x="598.95" y="302.95" width="0.1" height="0.1" />
         </mxCell>
-        <mxCell id="47" edge="1" parent="1" source="45" target="46" style="html=1;edgeStyle=none;strokeColor=#BE3E23;strokeWidth=2.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
+        <mxCell id="47" edge="1" parent="1" source="45" target="46" style="html=1;edgeStyle=none;strokeColor=#BE3E23;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;strokeWidth=1.6;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="48" parent="1" vertex="1" value="Package channel" style="html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.6;fontFamily=Helvetica;fontSize=17;fontColor=#202020;fontColor=#203446;">

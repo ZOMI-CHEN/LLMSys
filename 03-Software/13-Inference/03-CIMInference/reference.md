@@ -22,6 +22,6 @@
 
 ## 关联章节
 
-- [5.9 大模型存算芯片架构](../../../02-Hardware/05-Chips/09-LLMCIM/reference.md)
+- [5.9 大模型存算芯片架构](../../../02-Hardware/05-Chips/09-LLMCIM/section.qmd)
 - [9.7 静态推理图编译](../../09-Compilers/07-StaticInference/reference.md)
 - [9.9 静态图映射](../../09-Compilers/09-StaticMapping/reference.md)
