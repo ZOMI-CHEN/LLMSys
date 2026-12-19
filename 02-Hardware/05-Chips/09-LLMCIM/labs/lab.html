@@ -29,12 +29,21 @@ svg{display:block;width:100%;overflow:visible;font:12px system-ui;fill:#324b5c}
 .bar{display:flex;height:17px;background:#f1f5f6;margin:5px 0}
 button{cursor:pointer;background:#176e66;color:white;border:none;border-radius:7px}
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+nav a{display:inline-block;padding:10px 0;color:#166ea8}
+.track{position:relative;background:#edf2f4;height:22px;margin:4px 0 12px}
+.track span{position:absolute;height:100%;box-shadow:inset 0 0 0 .3px white}
+.experts{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin-top:8px}
+.experts span{height:12px}
+main{overflow-wrap:anywhere}
+main .experiment-heading{flex-wrap:wrap}
+summary{cursor:pointer;min-height:44px}
+.step{display:flex;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #e6edf1;padding-block:5px}
 </style>
 <main>
 <div class="experiment-heading"><h3></h3><button id="reset">恢复默认</button></div>
-<div id="controls"></div>
+<nav></nav><div id="controls"></div>
 <div id="view"></div>
 <footer><button id="save">保存曲线 SVG</button><small>滑动或用方向键改变工作点，悬停曲线可读数。</small></footer>
 </main>
-<script src="sweep.js"></script><script src="model.js"></script><script src="view.js"></script>
+<script src="sweep.js"></script><script src="model.js"></script><script src="system.js"></script><script src="view.js"></script>
 </html>

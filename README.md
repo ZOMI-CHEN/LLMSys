@@ -72,7 +72,7 @@
 | 微调 | 2.2 监督微调与指令学习 | 如何学习给定的指令与行为 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/02-InstructionTuning/section.html) | ✅ |
 | 微调 | 2.3 参数高效微调 | 低成本更新大模型的参数 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/03-PEFT/section.html#section-slide-downloads) | ✅ |
 | 微调 | 2.4 知识蒸馏与能力迁移 | 偷知识，蒸馏来实现知识与能力迁移 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/04-Distillation/section.html) | ✅ |
-| 微调 | 2.5 持续学习与能力演进 | 每天都保鲜，保持已有能力并持续获得新能力 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-ContinualLearning/section.html) | ✅ |
+| 微调 | 2.5 持续学习与能力演进 | 保持已有能力并持续获得新能力 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/05-ContinualLearning/section.html) | ✅ |
 | RL 后训练 | 2.6 奖励与人类偏好 | 学习人类偏好，让模型更像人 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/06-PreferenceOpt/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/06-PreferenceOpt/section.html#section-slide-downloads) | ✅ |
 | RL 后训练 | 2.7 强化学习基础 | 从给定的奖励反馈中学习 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/07-RLFoundations/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/07-RLFoundations/section.html#section-slide-downloads) | ✅ |
 | RL 后训练 | 2.8 大模型 RL 算法 | 优化大型策略与推理能力 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/02-PostTraining/08-LLMRL/section.html) | ✅ |
@@ -113,8 +113,8 @@
 |  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroarchitecture/section.html) | ✅ |
 |  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroarchitecture/section.html) | ✅ |
 |  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArchitecture/section.html) | ✅ |
-|  | 5.7 存算一体计算原理 | 把计算移向存储，衡量节省的搬运量与付出的硬件成本 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ⭕ |
-|  | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ⭕ |
+|  | 5.7 存算一体计算原理 | 从存储单元到多位乘加，比较数字、模拟与数模混合存算 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ✅ |
+|  | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ✅ |
 |  | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ⭕ |
 |  | 5.10 先进封装与 Chiplet | 用封装和 Chiplet 连接计算与 HBM，权衡带宽、功耗和散热 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/10-Chiplets/section.html) | ⭕ |
 

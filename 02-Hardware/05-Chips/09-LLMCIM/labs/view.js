@@ -5,7 +5,7 @@ const range = (n,start=0)=>Array.from({length:n},(_,i)=>i+start);
 const palette = ["#166ea8","#00806b","#9956b5","#cb540a"];
 const speedLabel = x=>x.toFixed(Math.abs(x-1)<0.01?5:2);
 const fmt = x=>x.toFixed(2);
-const settings = adc ? [
+const settings = memoryMode?memorySettings:blockMode?blockSettings:adc ? [
   ["ADC 位宽",[4,6,8],6,"bit"],["半量程 A / 16",sweep.scales,3.3,""],["阵列行数",[64,128,256,512],256,"行"]
 ] : [
   ["单个上投影",["50B Dense","500B-A40 单专家"],"50B Dense"],
@@ -14,7 +14,7 @@ const settings = adc ? [
   ["额外归约延迟",[...range(41).map(i=>i/20),...range(38,3)],0,"μs"],
   ["常规侧已缓存权重",range(101),0,"%"]
 ];
-get("h3").textContent=document.title=adc?"分块读出与量化误差":"驻留、装载与单次投影时间";
+get("h3").textContent=document.title=memoryMode?"模型容量与权重路径":blockMode?"算子映射与异构执行":adc?"分块读出与量化误差":"驻留、装载与单次投影时间";
 get("#controls").innerHTML=settings.map(([name,values,v,unit],i)=>
   '<label>'+name+(unit===undefined?'<select>'+values.map((s,j)=>'<option value="'+j+'">'+s+'</option>').join("")+'</select>':
   '<output class="reading"></output><input type="range" min="0" max="'+(values.length-1)+'" step="1">')+'</label>').join("");
@@ -24,7 +24,15 @@ function reset(){
   render();
 }
 get("#reset").onclick=reset;
-get("#controls").oninput=render;
+get("#controls").oninput=e=>{
+  if(memoryMode && e.target===inputs[6]){
+    presets[+inputs[6].value].forEach((v,j)=>inputs[j+7].value=settings[j+7][1].indexOf(v));
+  }
+  render();
+};
+if(!adc&&!blockMode){
+  get("nav").innerHTML='<a href="?memory">模型容量与带宽</a>　<a href="?placement">单投影驻留与复用</a>';
+}
 const path = (...steps)=>'<div class="path">'+steps.map(s=>'<span>'+s.replace('<br>','<br><strong>')+'</strong></span>').join('<i>→</i>')+'</div>';
 let plots;
 function plot(title,xs,ys,names,at,options={}){
@@ -34,7 +42,7 @@ function plot(title,xs,ys,names,at,options={}){
 }
 function draw({title,xs,ys,names,at,options:o},id){
   const el=get("#p"+id), w=Math.max(205,el.clientWidth), h=id?158:215;
-  const left=43,right=w-22, top=15, bottom=h-26;
+  const left=54,right=w-30, top=15, bottom=h-26;
   const lo=o.lo??0, hi=o.hi??Math.max(...ys.flat())*1.05;
   const x=v=>left+(right-left)*(v-xs[0])/(xs.at(-1)-xs[0]);
   const y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
@@ -43,10 +51,13 @@ function draw({title,xs,ys,names,at,options:o},id){
   let body="";
   for(let j=0;j<=4;j++){
     const v=lo+(hi-lo)*j/4;
-    body+=line(left,y(v),right,y(v))+label(left-5,y(v)+4,+v.toFixed(2),"end");
+    body+=line(left,y(v),right,y(v))+label(left-5,y(v)+4,v>=10000?(v/1000).toFixed(0)+"k":+v.toPrecision(3),"end");
   }
-  const ticks=o.ticks||range(5).map(j=>xs[Math.round(j*(xs.length-1)/4)]);
-  for(const t of ticks)body+=label(x(t),h-5,t);
+  const ticks=o.ticks||[...new Set(range(w<440?3:5).map(j=>{
+    const target=xs[0]+j*(xs.at(-1)-xs[0])/(w<440?2:4);
+    return xs.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
+  }))];
+  for(const t of ticks)body+=label(x(t),h-5,+t.toPrecision(5));
   if(o.limit && hi>=1)body+=line(left,y(1),right,y(1),"#b1353c","5 3");
   if(o.cross){
     const cx=x(o.cross);
@@ -67,10 +78,17 @@ function draw({title,xs,ys,names,at,options:o},id){
   const legend=i=>names.map((n,j)=>'<span style="border-color:'+palette[j]+'">'+n+' '+(o.limit?speedLabel:fmt)(ys[j][i])+'</span>').join("");
   el.innerHTML='<svg width="'+w+'" height="'+h+'" role="img" aria-label="'+title+'">'+body+'</svg><div class="key"></div>';
   const key=el.lastElementChild, chart=el.firstElementChild;
-  function read(i){key.innerHTML='x = '+xs[i]+' '+legend(i)}
+  let cursor;
+  function read(i){cursor=i;key.innerHTML='x = '+(+xs[i].toPrecision(5))+' '+legend(i)}
+  chart.setAttribute('tabindex','0');
+  chart.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();read(Math.min(xs.length-1,Math.max(0,cursor+(e.key==='ArrowLeft'?-1:1))));
+    }
+  };
   chart.onpointermove=e=>{
     const pos=e.clientX-chart.getBoundingClientRect().left;
-    read(Math.min(xs.length-1,Math.max(0,Math.round((pos-left)/(right-left)*(xs.length-1)))));
+    read(xs.reduce((a,v,i)=>Math.abs(x(v)-pos)<Math.abs(x(xs[a])-pos)?i:a,0));
   };
   chart.onpointerleave=()=>read(at??Math.floor(xs.length/2));
   chart.onpointerleave();
@@ -136,7 +154,7 @@ function render(){
     }
     return v;
   });
-  view.innerHTML=(adc?readout:placement)(...values);
+  view.innerHTML=(memoryMode?storage:blockMode?blocks:adc?readout:placement)(...values);
   plots.forEach(draw);
 }
 get("#save").onclick=()=>{
@@ -152,7 +170,7 @@ get("#save").onclick=()=>{
   svg.innerHTML+=context.map((value,i)=>'<text x="6" y="'+(240+names.length*20+i*18)+'">'+value+'</text>').join("");
   const link=document.createElement("a");
   link.href=URL.createObjectURL(new Blob([svg.outerHTML],{type:"image/svg+xml"}));
-  link.download=adc?"readout.svg":"placement.svg";link.click();
+  link.download=blockMode?"block.svg":memoryMode?"memory.svg":adc?"readout.svg":"placement.svg";link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 reset();

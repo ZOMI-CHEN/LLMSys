@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 5.7 存算一体计算原理
+# 5.7 存算一体计算原理 (DONE)
 
 ::: {.source-credit}
 By ZOMI

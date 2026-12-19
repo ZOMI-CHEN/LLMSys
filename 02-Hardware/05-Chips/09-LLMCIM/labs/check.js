@@ -74,3 +74,66 @@ for (const [bits,scale,value] of [[4,2.5,"11.39"],[6,3.3,"3.27"],[8,4,"0.94"]]) 
   assert.equal(best.toFixed(2),value);
   assert.equal(sweep.scales[ys.indexOf(best)],scale);
 }
+
+const {schedule,experts,memory}=vm.runInNewContext(fs.readFileSync('model.js','utf8')+';({schedule,experts,memory})');
+const sample={moe:false,hot:false,batch:8,len:4096,chips:1,engine:2,split:false,hit:0,fuse:true,link:64,depth:16};
+const evalBlock=(changes={},pre=false)=>schedule({...sample,...changes},pre);
+for(const hot of [false,true])for(const batch of [1,8,64,128,4096]){
+  const a=experts(batch,hot);
+  assert.equal(a.reduce((x,y)=>x+y),16*batch);
+  assert.ok(Math.max(...a)<=batch);
+  const l=Math.floor(batch/2),b=experts(l,hot),c=experts(batch-l,hot,l);
+  assert.ok(a.every((v,i)=>v===b[i]+c[i]));
+}
+for(const moe of [false,true])for(const pre of [true,false])for(const chips of [1,2,4])
+for(const split of [true,false])for(const engine of [0,1,2]){
+  const x={moe,split,chips,engine},a=evalBlock(x,pre),end={},chains={};
+  for(const e of a.events){
+    assert.ok(e.start>=(end[e.unit]||0)&&e.start>=(chains[e.s]||0));
+    end[e.unit]=chains[e.s]=e.start+e.dt;
+  }
+  assert.equal(Math.max(...Object.values(end)),a.us);
+  const rows=8*(pre?4096:1);
+  assert.equal(a.totals.kv,4096*(8*4096+rows)*16);
+  assert.equal(a.totals.wire,2*16*2*(chips-1)/chips*rows*6144*2);
+  assert.equal(evalBlock({...x,fuse:false},pre).totals.act-a.totals.act,
+    12*rows*16*(moe?17*2176:30720));
+  if(moe)assert.ok(evalBlock({...x,hit:100},pre).totals.weight<a.totals.weight);
+}
+for(const moe of [false,true]){
+  const m=memory(moe,4,false,1,32768,48,512,8000,1,200);
+  assert.equal(m.active,moe?16:0);
+  assert.equal(m.state*1e9,moe?(48*576+12*128)*65536:16*4096*32768+48*(64*128*128*4+12288*4*2));
+  near(memory(moe,4,false,1,32768,48,m.knee,8000,1,200).off,Math.max(m.on,m.math));
+  console.log(m);
+}
+for(const changes of [{},{split:true},{chips:4},{chips:4,link:4},{engine:1},{moe:true},{moe:true,hot:true,hit:75}]){
+  const t=evalBlock(changes);
+  console.log(changes,evalBlock(changes,true).us/1000,t.us/1000,t.tps,t.joule,t.totals);
+}
+for(const batch of [1,2,8,128]){
+  const m=memory(true,4,false,batch,4096,512,512,8000,1,200);
+  near(m.math,2*batch*(39340422144-131072*6144)/1e9/200);
+  if(batch>1)assert.ok(m.active>16 && m.scan<batch*19.267558);
+}
+near(evalBlock().us,12987.510784);
+near(evalBlock({chips:4}).us,3560.605696);
+assert.ok(evalBlock({split:true},true).us<evalBlock({},true).us);
+assert.ok(evalBlock({split:true}).us>evalBlock().us);
+console.log('Verified capacity, routing, timing, TP traffic and overlap.');
+
+// Independent capacity and traffic identities for the examples in main.md.
+near(6*32/8*6.4,153.6);
+assert.equal((25/153.6*1000).toFixed(1),'162.8');
+assert.equal(3*6144*2176*256/2**30,9.5625);
+assert.equal(2*0.75*128*16*6144*2/2**20,36);
+assert.equal(1568*30720*2/2**20,91.875);
+assert.equal(3*2*30720*2/1024,360);
+assert.equal(8+5+2+11*8,103);
+assert.equal((256*(1-(15/16)**128)).toFixed(2),'255.93');
+const work=memory(false,4,false,1,32768,48,512,8000,1,200);
+assert.equal(work.ms.toFixed(2),'45.85');
+assert.equal(work.need.toFixed(2),'23.59');
+near(evalBlock({chips:4,link:4},true).us/1e6,6.172682557276169);
+assert.equal(evalBlock().joule.toFixed(2),'4.40');
+console.log('Verified worked examples.');

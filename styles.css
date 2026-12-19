@@ -208,15 +208,31 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
-#quarto-sidebar .sidebar-item-text:hover,
-#quarto-sidebar .sidebar-item-text.active {
+#quarto-sidebar .sidebar-item-text:hover {
   color: var(--llmsys-accent-hover);
 }
 
 #quarto-sidebar a.sidebar-item-text.active {
+  position: relative;
   border-radius: .28rem;
   background-color: var(--llmsys-active);
+  color: var(--llmsys-accent);
   font-weight: 600;
+}
+
+#quarto-sidebar a.sidebar-item-text.active::before {
+  content: "";
+  position: absolute;
+  inset-block-start: .85em;
+  inset-inline-start: -.6rem;
+  inline-size: .45rem;
+  block-size: .45rem;
+  background-color: currentColor;
+  transform: translateY(-50%);
+}
+
+#quarto-sidebar a.sidebar-item-text.active :is(.llmsys-heading-number, .llmsys-chapter-number) {
+  color: inherit;
 }
 
 #quarto-sidebar .sidebar-menu-container > ul > .sidebar-item-section > .sidebar-item-container > .sidebar-item-text {

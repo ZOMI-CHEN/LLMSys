@@ -134,7 +134,8 @@ function mxDot(a,b,bits){
   }
   return {rows,y,wide};
 }
-function compare(c){
+function compare(options){
+  const c={mode:"mixed",mx:"E4M3",source:"raw",bits:20,...options};
   const {x,w}=signals(c);
   const packs=kinds.map(fmt=>quantize(x,fmt,c));
   const weights=quantize(w,"MXINT8",c);

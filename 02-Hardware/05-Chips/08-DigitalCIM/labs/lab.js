@@ -1,5 +1,6 @@
 "use strict";
 const main=document.querySelector("main"), integer=main.dataset.mode==="integer";
+const dotMode=main.dataset.mode==="dot";
 const el=id=>document.getElementById(id), view=el("view");
 const width=[4,8], lens=[8,16,32,64,128,256], sizes=[8,16,32,64,128];
 const params=integer ? {
@@ -8,15 +9,21 @@ const params=integer ? {
   bw:["权重位宽",width,8,"bit"],s:["权重切片",[1,2,4],2,"bit"],
   p:["每拍输入",[1,2,4,8],2,"bit"]
 } : {
-  pattern:["输入分布",["act","normal","weight","grad","exact","tie"],"act"],
-  source:["源数据",["raw","fp8"],"raw"],
-  mode:["比较条件",["mixed","matched"],"mixed"],
-  mx:["MXFP8 元素",["E4M3","E5M2"],"E4M3"],
+  pattern:dotMode
+    ? ["输入样例",["exact","tie","act","normal","weight","grad"],"exact"]
+    : ["输入分布",["act","normal","weight","grad"],"act"],
+  ...(dotMode ? {} : {
+    mode:["比较条件",["mixed","matched"],"mixed"],
+    mx:["MXFP8 元素",["E4M3","E5M2"],"E4M3"]
+  }),
   policy:["MX 尺度",["ocp","cover"],"ocp"],
   round:["舍入",["rne","away"],"rne"],
   B:["分块长度",sizes,32,"项"],
   outlier:["激活 X[20]",[0,1,2,4,8,16,18,31.9,32,64],18,""],
-  bits:["块和寄存器",[12,14,16,18,19,20,21,22,24],20,"bit"]
+  ...(dotMode ? {
+    source:["源数据",["fp8","raw"],"fp8"],
+    bits:["块和寄存器",[12,14,16,18,19,20,21,22,24],20,"bit"]
+  } : {})
 };
 const names={normal:"标准正态",act:"激活 · 两处异常值",weight:"权重形态",grad:"梯度 · 宽动态范围",
   exact:"例一 · 精确转换",tie:"例二 · 中点舍入",raw:"原值",fp8:"先转 FP8 E4M3",
@@ -24,8 +31,9 @@ const names={normal:"标准正态",act:"激活 · 两处异常值",weight:"权�
   ocp:"OCP §6.3",cover:"向上覆盖",rne:"最近偶数 RNE",away:"最近中点远离零"};
 let picked=20,axis="lin";
 const cfg={};
+let showCodes=false,showAll=false;
 function reset(){
-  picked=20;axis="lin";
+  picked=dotMode?0:20;axis="lin";showCodes=false;showAll=false;
   el("controls").innerHTML=Object.entries(params).map(([id,[title,values,def,unit]])=>{
     cfg[id]=def;
     const control=unit===undefined ?
@@ -99,7 +107,7 @@ function render(){
   if(integer)view.innerHTML=integerView(cfg);
   else{
     el("outlier").closest("label").hidden=cfg.pattern!=="act";
-    bareGrid();
+    if(!dotMode)bareGrid();
     view.innerHTML=floatingView(cfg);
   }
 }
@@ -153,7 +161,7 @@ function byteView(n,fields){
 function heat(c,d){
   const vmax=Math.max(...d.packs.map(p=>p.max))||1;
   const peak=Math.max(...d.x.map(Math.abs))||1;
-  const rows=[["输入 X",d.x],...d.packs.map(p=>[p.fmt,p.error])];
+  const rows=[["输入 X",d.x],...(showAll?d.packs:d.packs.slice(3)).map(p=>[p.fmt,p.error])];
   return rows.map(([name,vals],r)=>`<div class="heatrow"><b>${name}</b><div class="map">${vals.map((v,i)=>{
     const intensity=Math.sqrt(Math.abs(v)/(r?vmax:peak));
     const color=r?"177,65,24":v<0?"50,102,175":"22,124,90";
@@ -166,31 +174,32 @@ function heat(c,d){
 function floatingView(c){
   const d=compare(c),i=picked,a=d.packs[4];
   const labels={act:"激活 X[20] 可调，X[90] 固定为 −12。其余元素由标准差 0.6 的正态分布生成。",normal:"标准正态，固定种子 20261013。",weight:"小幅正态样本，标准差 0.02。",grad:"绝对值在 10⁻⁶ 到 10 之间按对数均匀分布，符号随机。",exact:"X = [1.5, 0.5, −1, 0.25]，W = [0.5, −1, 1.5, 2]，其余补零。",tie:"X = [16, 0.125]，W = [0, 1]。点积只保留第二项，其余补零。"};
+  const note=`<small>${labels[c.pattern]} ${c.B===32?"":"非 32 项为分组对照。"}${c.source==="fp8"?"先将两路转为 E4M3，以下误差均从转换后算起。":""}</small>`;
+  const pick=`<label class="pick">元素位置 <output>${i}</output><input type="range" id="pick" min="0" max="127" value="${i}"></label>`;
+  if(dotMode)return `${note}${pick}<section id="detail">${dotDetail(c,d)}</section>`;
   const metric=v=>view.clientWidth<410?Number(v.toPrecision(3)).toString():f(v);
   const metrics=d.packs.map(p=>[p===a,p.fmt,p.db===Infinity?"∞":p.db===null?"—":p.db.toFixed(2),metric(p.rmse),metric(p.max),p.sat]);
-  return `<small>${labels[c.pattern]} ${c.B===32?"":"非 32 项为分组对照。"}${c.source==="fp8"?"先将两路转为 E4M3，以下误差均从转换后算起。":""}</small>
+  return `${note}
     <h4>同一组 128 个数</h4>
     ${table(["格式","QSNR / dB","RMSE","最大误差","越界数"],metrics)}
     <small>${c.mode==="mixed"?"前三行用整段实数尺度，后两行共用同一种选尺度规则。":"各行按相同块长、E8M0 与舍入方式计算。对应的 FP8 和整数行会与 MX 行重合。"}越界数只计缩放后超出有限范围的值。</small>
-    <h4>输入与绝对误差 · 点击、拖动滑条或用方向键选位置</h4>
-    <small>输入绿正蓝负。下方五组共用色阶，橙色越深误差越大。深框标出同一位置。</small>
-    ${heat(c,d)}
-    <label class="pick">元素位置 <output>${i}</output><input type="range" id="pick" min="0" max="127" value="${i}"></label>
-    <section id="detail">${detailView(c,d)}</section>`;
+    <div class="experiment-heading"><h4>输入与绝对误差</h4><button id="formats" aria-expanded="${showAll}">${showAll?"只看 MX":"显示五种格式"}</button></div>
+    <small>输入绿正蓝负，误差越大橙色越深。点击格子或拖动滑条查看同一位置。</small>
+    ${heat(c,d)}${pick}
+    <section id="detail">${codeDetail(c,d)}</section>`;
 }
-function detailView(c,d){
-  const i=picked, g=Math.floor(i/c.B), a=d.packs[4], b=d.weights;
+const fmtScale=z=>z.byte===null?f(z.scale):`2<sup>${z.byte-127}</sup>`;
+function codeDetail(c,d){
+  const i=picked, g=Math.floor(i/c.B), a=d.packs[4];
   const block=p=>p.blocks[Math.floor(i/p.B)];
   const x=d.x.slice(g*c.B,(g+1)*c.B);
   const crest=measure(x,x).crest;
-  const focus=block(a), row=d.rows[g], overflow=d.rows.filter(r=>r.sum!==r.stored).length;
+  const focus=block(a);
   const fields={E4M3:"seeeemmm",E5M2:"seeeeemm"};
-  const fmtScale=z=>z.byte===null?f(z.scale):`2<sup>${z.byte-127}</sup>`;
   const range=focus.peak?focus.peak*1.08:1;
   const live=d.packs.map((p,j)=>[p.fmt,levels(p.integer?"INT8":p.base,block(p).step),palette[j]]);
-  const chosen=`<h4>X[${i}] = ${f(d.x[i])} · 块 ${g}</h4>
-    ${c.source==="fp8"?`<div class="codes"><div><b>源 E4M3</b>${byteView(fpCode(d.x[i],"E4M3",c.round),fields.E4M3)}<span>无缩放 → ${f(d.x[i])}</span></div></div>`:""}
-    <div class="hint">块内峰值因子 ${crest===null?"未定义":f(crest)}　MXINT8 步长 ${f(focus.step)}</div>
+  return `<div class="hint">X[${i}] = ${f(d.x[i])}　·　块 ${g}　·　峰值因子 ${crest===null?"未定义":f(crest)}　·　MXINT8 步长 ${f(focus.step)}</div>
+    <details ${showCodes?"open":""}><summary>查看五种编码与缩放后的格点</summary>
     <div class="codes">${d.packs.map(p=>{
       const z=block(p);
       return `<div><b>${p.fmt}</b>${byteView(p.codes[i],fields[p.base]||"siiiiiii")}<span>${p.integer&&z.byte!==null?"÷ 64 ":""}× ${fmtScale(z)} → ${f(p.rec[i])}</span></div>`;
@@ -198,22 +207,28 @@ function detailView(c,d){
     <small>深灰为符号，蓝色为指数，橙色为尾数，绿色为补码其余位。分块整数码先除以 64 再乘尺度。</small>
     <div class="scale">E8M0　${byteView(focus.byte,"eeeeeeee")}　${fmtScale(focus)}　·　q = ${a.codes[i]}</div>
     ${lattice(live,range,false,d.x[i])}
-    <small>红线是原值，五行格点都已乘回各自尺度。横轴取当前块的数值窗口。</small>`;
-  return `${chosen}
-    <h4>沿 K 维合并整数部分和</h4>
-    <div class="input">X[${i}] = ${f(d.x[i])}　·　W[${i}] = ${f(d.w[i])}<br>
-    量化码相乘　${a.codes[i]} × ${b.codes[i]} = ${row.products[i%c.B]}</div>
+    <small>红线是原值，五行格点都已乘回各自尺度。横轴取当前块的数值窗口。</small></details>`;
+}
+function dotDetail(c,d){
+  const i=picked,g=Math.floor(i/c.B),a=d.packs[4],b=d.weights;
+  const row=d.rows[g], overflow=d.rows.filter(r=>r.sum!==r.stored).length;
+  const operand=(label,v,p)=>`<div><b>${label}[${i}]</b>
+    ${c.source==="fp8"?byteView(fpCode(v,"E4M3",c.round),"seeeemmm"):""}
+    <span>${f(v)} ÷ ${f(p.blocks[g].step)} → q = ${p.codes[i]}</span></div>`;
+  return `<div class="codes">${operand("X",d.x[i],a)}${operand("W",d.w[i],b)}</div>
+    <div class="input">块 ${g}　·　量化码相乘　${a.codes[i]} × ${b.codes[i]} = ${row.products[i%c.B]}</div>
     <div class="arrows">↓</div>
-    <div class="scale">${c.B} 项归约得到 ${row.sum}　·　指数 ${focus.byte-127} + (${block(b).byte-127}) − 12 = ${row.e}</div>
+    <div class="scale">${c.B} 项归约得到 ${row.sum}　·　指数 ${a.blocks[g].byte-127} + (${b.blocks[g].byte-127}) − 12 = ${row.e}</div>
     ${table(["块","X 尺度","写入值","指数","恢复值","累计"],d.rows.map((r,j)=>[j===g,j,fmtScale(a.blocks[j]),r.stored+(r.sum!==r.stored?"*":""),r.e,f(r.partial),f(r.y)]))}
     ${readings({"FP32 参考":f(d.ref),"精确块和恢复":f(d.wide),"限宽后点积":f(d.y),"溢出块":overflow})}
     <small>块内先精确求和，写入 ${c.bits} 位补码寄存器时限幅（*）。恢复尺度后用双精度相加。权重和激活分别量化。FP32 参考在每次乘、加后分别舍入。</small>`;
 }
 function selectPosition(i,focus=false){
   picked=Math.min(127,Math.max(0,i));
-  el("detail").innerHTML=detailView(cfg,compare(cfg));
+  el("detail").innerHTML=(dotMode?dotDetail:codeDetail)(cfg,compare(cfg));
   el("pick").value=picked;
   view.querySelector(".pick output").value=picked;
+  if(dotMode)return;
   for(const cell of view.querySelectorAll(".px.on")){
     cell.classList.remove("on");cell.tabIndex=-1;
   }
@@ -224,7 +239,16 @@ function selectPosition(i,focus=false){
 }
 if(!integer){
   view.oninput=e=>{if(e.target.id==="pick")selectPosition(+e.target.value)};
-  view.onclick=e=>{if(e.target.matches(".px"))selectPosition(+e.target.dataset.idx,true)};
+  view.addEventListener("toggle",e=>{
+    if(e.target.matches("details")&&e.target.isConnected)showCodes=e.target.open;
+  },true);
+  view.onclick=e=>{
+    if(e.target.id==="formats"){
+      showAll=!showAll;
+      render();
+      el("formats").focus({preventScroll:true});
+    }else if(e.target.matches(".px"))selectPosition(+e.target.dataset.idx,true);
+  };
   view.onkeydown=e=>{
     if(!e.target.matches(".px"))return;
     const step=getComputedStyle(e.target.parentElement).gridTemplateColumns.split(" ").length;
