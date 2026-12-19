@@ -206,7 +206,7 @@ website:
             {"href": "02-Hardware/07-Storage/09-AgentState/section.qmd", "aria-label": "7.9 Agent 存储"},
             {"href": "02-Hardware/07-Storage/10-StoragePerformance/section.qmd", "aria-label": "7.10 存储容量与性能分析"}
           ]},
-          {"section": "第08章 AI 集群与超节点", "href": "02-Hardware/08-Clusters/main.md", "contents": [
+          {"section": "第08章 超节点与 AI 集群", "href": "02-Hardware/08-Clusters/main.md", "contents": [
             {"href": "02-Hardware/08-Clusters/01-AIFactory/section.qmd", "aria-label": "8.1 HPC 到 AI 数据中心"},
             {"href": "02-Hardware/08-Clusters/02-Supernodes/section.qmd", "aria-label": "8.2 超节点架构"},
             {"href": "02-Hardware/08-Clusters/03-ClusterExecution/section.qmd", "aria-label": "8.3 集群执行架构与数据流"},
@@ -219,7 +219,7 @@ website:
           ]}
         ]},
         {"section": "第三篇 大模型系统软件", "contents": [
-          {"section": "第09章 AI 编译器与运行时", "href": "03-Software/09-Compilers/main.md", "contents": [
+          {"section": "第09章 AI 编译器", "href": "03-Software/09-Compilers/main.md", "contents": [
             {"section": "编译基础", "contents": [
               {"href": "03-Software/09-Compilers/01-ExecutionFlow/section.qmd", "aria-label": "9.1 大模型编译与执行"},
               {"href": "03-Software/09-Compilers/02-ComputeMapping/section.qmd", "aria-label": "9.2 计算架构与编译映射"},
@@ -239,7 +239,7 @@ website:
               {"href": "03-Software/09-Compilers/10-DeviceRuntime/section.qmd", "aria-label": "9.10 设备 Runtime"}
             ]}
           ]},
-          {"section": "第10章 集合通信与通算协同", "href": "03-Software/10-Collectives/main.md", "contents": [
+          {"section": "第10章 集合通信 XCCL", "href": "03-Software/10-Collectives/main.md", "contents": [
             {"section": "通信基础", "contents": [
               {"href": "03-Software/10-Collectives/01-CollectiveModel/section.qmd", "aria-label": "10.1 分布式计算与通信"},
               {"href": "03-Software/10-Collectives/02-Primitives/section.qmd", "aria-label": "10.2 集合通信原语与算法"},
@@ -255,7 +255,7 @@ website:
               {"href": "03-Software/10-Collectives/08-CommPerformance/section.qmd", "aria-label": "10.8 通信性能分析"}
             ]}
           ]},
-          {"section": "第11章 预训练", "href": "03-Software/11-PreTraining/main.md", "contents": [
+          {"section": "第11章 大模型预训练", "href": "03-Software/11-PreTraining/main.md", "contents": [
             {"href": "03-Software/11-PreTraining/01-TrainingFlow/section.qmd", "aria-label": "11.1 预训练执行流程"},
             {"section": "分布式并行", "contents": [
               {"href": "03-Software/11-PreTraining/02-DataParallel/section.qmd", "aria-label": "11.2 数据并行与参数分片"},
@@ -275,7 +275,7 @@ website:
               {"href": "03-Software/11-PreTraining/12-TrainingCases/section.qmd", "aria-label": "11.12 大规模预训练实践"}
             ]}
           ]},
-          {"section": "第12章 大模型后训练系统", "href": "03-Software/12-RLSystems/main.md", "contents": [
+          {"section": "第12章 大模型后训练", "href": "03-Software/12-RLSystems/main.md", "contents": [
             {"section": "后训练基础", "contents": [
               {"href": "03-Software/12-RLSystems/01-RLFlow/section.qmd", "aria-label": "12.1 后训练系统架构"}
             ]},
@@ -319,7 +319,7 @@ website:
               {"href": "03-Software/13-Inference/13-ParallelInference/section.qmd", "aria-label": "13.13 并行推理"}
             ]}
           ]},
-          {"section": "第14章 分布式推理与 Agentic Infra", "href": "03-Software/14-DistributedServing/main.md", "contents": [
+          {"section": "第14章 Agentic Infra", "href": "03-Software/14-DistributedServing/main.md", "contents": [
             {"section": "分布式推理", "contents": [
               {"href": "03-Software/14-DistributedServing/01-DistributedModel/section.qmd", "aria-label": "14.1 分布式推理架构"},
               {"href": "03-Software/14-DistributedServing/02-InferenceDisaggregation/section.qmd", "aria-label": "14.2 推理计算解耦"},

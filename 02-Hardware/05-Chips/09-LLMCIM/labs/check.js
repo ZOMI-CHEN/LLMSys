@@ -1,139 +1,91 @@
-// node check.js (Node >=18). Run in labs/ alongside readout.py.
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const vm = require("node:vm");
-const {timing,sweep} = vm.runInNewContext(["sweep.js","model.js"].map(f=>fs.readFileSync(f,"utf8")).join("\n")+"\n;({timing,sweep})");
-const {dense,moe} = sweep;
-for (const s of [dense,moe]) {
-  for (const m of [1,2,6,7,8,23,24,128,256,4096]) {
-    for (const r of [1,4,Infinity]) {
-      const t = timing(s,m,r,16,100,0);
-      const {k,n} = s;
-      const bytes = (k*n+m*(k+n))*2;
-      const a = 2e-6+Math.max(bytes/4e12,m*k*n/5e14);
-      const b = 6e-6+(bytes-2*k*n)/4e12+Math.max(k*n/8e12,m*k*n/5e13)+k*n/2e12/r;
-      assert.ok(Math.abs(a/b-t.speed)<1e-10);
-      assert.equal(t.speed>1,Number.isFinite(t.minReuse) && r>=t.minReuse);
-      if ([1,8,23,24,128].includes(m)) console.log(n,m,r,t.base,t.pim,t.speed,t.minReuse);
+// Run with Node.js >=18: node labs/check.js from the chapter directory.
+// No browser, package installation or external model weights required.
+const assert=require("node:assert/strict");
+const {projection,network,pipeline,workers}=require("./model");
+const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-7, x+" != "+y);
+const K=6144, N=30720, KiB=1024, MiB=KiB**2;
+assert.equal(K*N,180*MiB);
+assert.equal(K*N/256**2,2880);
+assert.equal(K*N/32*33/32,6082560);
+assert.equal(K*128**2,100663296);
+assert.equal(50416609280/2,25208304640);
+close(25208304640/153600000,164.11656666666667);
+assert.equal(256**2/32,2048);
+assert.equal(24*N*4,2.8125*MiB);
+assert.equal(N*4*4,480*KiB);
+assert.equal(N*2,60*KiB);
+assert.equal(K*120,720*KiB);
+assert.deepEqual([1,4,32,196,512,1568].map(m=>m*(K+2*N)/KiB),
+                 [66,264,2112,12936,33792,103488]);
+assert.equal(8*16*(6144+2*2176),1312*KiB);
+assert.equal(pipeline(true).time,60);
+assert.deepEqual(pipeline(false).events.map(row=>row[2][1]),[15,23,31,39]);
+
+// Independently check resource exclusion, bytes, output cadence and idle slots.
+let paths=0, links=0;
+for(const b of [1,2]) for(const n of [64,128,256,512])
+for(const c of [256,1024,2048,16384]) for(const p of [1,8,16,64])
+for(const m of [1,64,512]) for(const bw of [32,256,2048]) {
+  const t=projection(bw,c,p,n,b,m,true);
+  assert.equal(t.bytes,K*N);
+  assert.equal(t.commands,24*Math.ceil((N/n)/Math.min(p,Math.floor(c*KiB/(b*256*n)))));
+  assert.ok(t.lanes<=p && t.lanes*n*256*b<=c*KiB);
+  assert.ok(t.utilization>0 && t.utilization<=100);
+  assert.ok(t.time>=K*N/(bw*1000)+0.1*t.commands-1e-6);
+  let writes=0,reads=0,outputs=0,last=0;
+  for(const [i,[dma,write,mac,out]] of t.events.entries()){
+    const prev=t.events[i-1];
+    assert.ok(dma[0]>=(prev?.[0][1]??0));
+    assert.ok(dma[0]>=(t.events[i-b]?.[1][1]??0));
+    assert.ok(write[0]>=dma[1] && write[0]>=(prev?.[2][1]??0));
+    assert.equal(write[1],mac[0]);
+    close(mac[1]-mac[0],m*n/16000);
+    writes+=write[1]-write[0];
+    reads+=dma[1]-dma[0];
+    assert.equal(Boolean(out),i%24===23);
+    if(out){
+      assert.ok(out[0]>=mac[1] && out[0]>=last);
+      outputs+=out[1]-out[0];last=out[1];
     }
   }
+  close(writes,K*N/1024000);
+  close(reads,K*N/(1000*bw)+0.1*t.commands);
+  close(outputs,m*N*2/256000);
+  close(last,t.time);
+  paths++;
 }
-const t = timing(dense,1,Infinity,16,100,0);
-assert.equal(t.w/(t.x+t.y),5120);
-assert.equal(t.w/2/256**2,2880);
-assert.equal(24*dense.n*4/t.y,48);
-assert.equal(moe.top*128/moe.experts,8);
-assert.equal(t.speed.toFixed(2),"3.26");
-assert.equal(timing(dense,1,1,16,100,0).speed.toFixed(2),"0.78");
-assert.ok(timing(dense,23,Infinity,16,100,0).speed>1);
-assert.ok(timing(dense,24,Infinity,16,100,0).speed<1);
-assert.equal(Math.min(...sweep.adc[256].error[6]).toFixed(2),"3.27");
-
-// Derive the worked examples independently of the view.
-const near = (a,b)=>assert.ok(Math.abs(a-b)<1e-9, a+" vs "+b);
-assert.equal(24*dense.n*4/2**20,2.8125);
-assert.equal(4*dense.n*4/1024,480);
-assert.deepEqual([t.x+t.y,t.x+2*t.y,2*t.x].map(n=>n/1024),[72,132,24]);
-for (const [rows,blocks] of [[64,96],[128,48],[256,24],[512,12]]) {
-  const data=sweep.adc[rows];
-  assert.equal(sweep.outputs,128*256);
-  assert.equal(data.count,blocks*sweep.outputs);
-  for(const bits of [4,6,8]) {
-    for(const series of [data.error[bits],sweep.delayed[bits],data.clip]){
-      assert.equal(series.length,sweep.scales.length);
-      assert.ok(series.every(v=>Number.isFinite(v)&&v>=0));
-    }
+for(const [b,s,expected] of [[1,2048,942.848],[2,2048,759.04],[2,1024,775.84]]){
+  const t=projection(256,s,16,256,b,64);
+  close(t.time,expected);
+  if(b===2 && s===2048) {
+    close(t.crossover,1048576/1948);
+    close(t.time,projection(256,s,32,256,b,64).time);
+    close(t.utilization,24.283305227655884);
   }
+  console.log({buffers:b,kib:s,commands:t.commands,us:t.time.toFixed(3)});
 }
-const defaultIndex=sweep.scales.indexOf(3.3);
-near(sweep.delayed[6][defaultIndex],3.24702);
-near(sweep.adc[256].error[6][defaultIndex],3.267636);
-const expert=(delay,cache=0,r=Infinity)=>timing(moe,8,r,16,100,delay,cache);
-near(expert(0).budget,0.54557696);
-near(expert(0.55).remaining,-0.00442304);
-assert.ok(expert(0.50).speed>1 && expert(0.55).speed<1);
-assert.ok(expert(0,10).speed<1);
-near(expert(0,100).base,2+expert(0).baseCompute);
-near(expert(expert(0).budget).speed,1);
-for(const h of [0,1,8,9,75,100]){
-  for(const delay of [0,0.05,0.5,0.55,1,40]){
-    const v=expert(delay,h);
-    near(v.remaining,v.base-v.pim);
-    near(v.budget,expert(0,h).remaining);
-    if(Number.isFinite(v.minReuse)){
-      assert.ok(expert(delay,h,v.minReuse).speed>1);
-      if(v.minReuse>1)assert.ok(expert(delay,h,v.minReuse-1).speed<=1);
-    }else assert.ok(v.speed<=1);
-  }
+for(const p of workers) for(const m of [1,4,16,32,64,128,256,512])
+for(const bw of [16,32,64,128,256]) for(const route of ["N","集中","本地","分层"]){
+  const t=network(p,bw,m,route);
+  const baseline=m*(2*K*N/32e6+23*N/256000);
+  const chunks=route==="N"?120:24;
+  const loads=Array.from({length:p},(_,i)=>Math.floor((chunks+p-1-i)/p));
+  assert.deepEqual(t.loads,loads);
+  const nonlocal=loads.slice(1).reduce((a,b)=>a+b,0);
+  const sums=route==="N"?0:route==="集中"?nonlocal:p-1;
+  const bytes=route==="N"?m*(K*(p-1)+512*nonlocal):m*(256*nonlocal+4*N*sums);
+  assert.equal(t.traffic,bytes);
+  assert.ok(t.critical<=t.traffic);
+  close(t.speed,baseline/t.time);
+  if(p===1) {close(t.speed,1);assert.equal(t.traffic,0)}
+  if(Number.isFinite(t.breakeven)) close(network(p,t.breakeven,m,route).time,baseline);
+  assert.ok(t.time>=t.mac+t.add && t.efficiency<=100+1e-7);
+  links++;
 }
-console.log("Verified ADC sweeps, traffic, cache, reduction and reuse boundaries.");
-assert.equal(expert(0.5).speed.toFixed(4),"1.0053");
-assert.equal(expert(0.55).speed.toFixed(4),"0.9995");
-for (const [bits,scale,value] of [[4,2.5,"11.39"],[6,3.3,"3.27"],[8,4,"0.94"]]) {
-  const ys=sweep.adc[256].error[bits], best=Math.min(...ys);
-  assert.equal(best.toFixed(2),value);
-  assert.equal(sweep.scales[ys.indexOf(best)],scale);
+for(const [r,time,bytes] of [["N",4.73156,94.5],["集中",47.43856,2525.25],
+                             ["本地",17.47856,845.25],["分层",8.91856,845.25]]){
+  const t=network(8,64,1,r);
+  close(t.time,time);close(t.traffic,bytes*KiB);
+  console.log({route:r,us:t.time,totalKiB:bytes,criticalKiB:t.critical/KiB});
 }
-
-const {schedule,experts,memory}=vm.runInNewContext(fs.readFileSync('model.js','utf8')+';({schedule,experts,memory})');
-const sample={moe:false,hot:false,batch:8,len:4096,chips:1,engine:2,split:false,hit:0,fuse:true,link:64,depth:16};
-const evalBlock=(changes={},pre=false)=>schedule({...sample,...changes},pre);
-for(const hot of [false,true])for(const batch of [1,8,64,128,4096]){
-  const a=experts(batch,hot);
-  assert.equal(a.reduce((x,y)=>x+y),16*batch);
-  assert.ok(Math.max(...a)<=batch);
-  const l=Math.floor(batch/2),b=experts(l,hot),c=experts(batch-l,hot,l);
-  assert.ok(a.every((v,i)=>v===b[i]+c[i]));
-}
-for(const moe of [false,true])for(const pre of [true,false])for(const chips of [1,2,4])
-for(const split of [true,false])for(const engine of [0,1,2]){
-  const x={moe,split,chips,engine},a=evalBlock(x,pre),end={},chains={};
-  for(const e of a.events){
-    assert.ok(e.start>=(end[e.unit]||0)&&e.start>=(chains[e.s]||0));
-    end[e.unit]=chains[e.s]=e.start+e.dt;
-  }
-  assert.equal(Math.max(...Object.values(end)),a.us);
-  const rows=8*(pre?4096:1);
-  assert.equal(a.totals.kv,4096*(8*4096+rows)*16);
-  assert.equal(a.totals.wire,2*16*2*(chips-1)/chips*rows*6144*2);
-  assert.equal(evalBlock({...x,fuse:false},pre).totals.act-a.totals.act,
-    12*rows*16*(moe?17*2176:30720));
-  if(moe)assert.ok(evalBlock({...x,hit:100},pre).totals.weight<a.totals.weight);
-}
-for(const moe of [false,true]){
-  const m=memory(moe,4,false,1,32768,48,512,8000,1,200);
-  assert.equal(m.active,moe?16:0);
-  assert.equal(m.state*1e9,moe?(48*576+12*128)*65536:16*4096*32768+48*(64*128*128*4+12288*4*2));
-  near(memory(moe,4,false,1,32768,48,m.knee,8000,1,200).off,Math.max(m.on,m.math));
-  console.log(m);
-}
-for(const changes of [{},{split:true},{chips:4},{chips:4,link:4},{engine:1},{moe:true},{moe:true,hot:true,hit:75}]){
-  const t=evalBlock(changes);
-  console.log(changes,evalBlock(changes,true).us/1000,t.us/1000,t.tps,t.joule,t.totals);
-}
-for(const batch of [1,2,8,128]){
-  const m=memory(true,4,false,batch,4096,512,512,8000,1,200);
-  near(m.math,2*batch*(39340422144-131072*6144)/1e9/200);
-  if(batch>1)assert.ok(m.active>16 && m.scan<batch*19.267558);
-}
-near(evalBlock().us,12987.510784);
-near(evalBlock({chips:4}).us,3560.605696);
-assert.ok(evalBlock({split:true},true).us<evalBlock({},true).us);
-assert.ok(evalBlock({split:true}).us>evalBlock().us);
-console.log('Verified capacity, routing, timing, TP traffic and overlap.');
-
-// Independent capacity and traffic identities for the examples in main.md.
-near(6*32/8*6.4,153.6);
-assert.equal((25/153.6*1000).toFixed(1),'162.8');
-assert.equal(3*6144*2176*256/2**30,9.5625);
-assert.equal(2*0.75*128*16*6144*2/2**20,36);
-assert.equal(1568*30720*2/2**20,91.875);
-assert.equal(3*2*30720*2/1024,360);
-assert.equal(8+5+2+11*8,103);
-assert.equal((256*(1-(15/16)**128)).toFixed(2),'255.93');
-const work=memory(false,4,false,1,32768,48,512,8000,1,200);
-assert.equal(work.ms.toFixed(2),'45.85');
-assert.equal(work.need.toFixed(2),'23.59');
-near(evalBlock({chips:4,link:4},true).us/1e6,6.172682557276169);
-assert.equal(evalBlock().joule.toFixed(2),'4.40');
-console.log('Verified worked examples.');
+console.log("PASS",paths,"projection and",links,"interconnect configurations");

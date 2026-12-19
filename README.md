@@ -151,7 +151,7 @@
 |  | 7.9 Agent 存储 | 持久化会话、长期记忆和任务状态，支持恢复和共享 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/09-AgentState/section.html) | ⭕ |
 |  | 7.10 存储容量与性能分析 | 估算权重、检查点及运行状态容量，并核对搬运带宽 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/10-StoragePerformance/section.html) | ⭕ |
 
-#### [第08章 AI 集群与超节点](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/main.html)
+#### [第08章 超节点与 AI 集群](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
@@ -169,7 +169,7 @@
 
 ### 第三篇 大模型系统软件
 
-#### [第09章 AI 编译器与运行时](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/main.html)
+#### [第09章 AI 编译器](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
@@ -184,7 +184,7 @@
 | 推理编译 | 9.9 静态图映射 | 做分块、驻留和 Buffer 复用，让静态图适配设备 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/09-StaticMapping/section.html) | ⭕ |
 | 设备执行 | 9.10 设备 Runtime | 用流、事件、内存池与队列协调设备异步执行 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/10-DeviceRuntime/section.html) | ⭕ |
 
-#### [第10章 集合通信与通算协同](https://zomi-chen.github.io/LLMSys/03-Software/10-Collectives/main.html)
+#### [第10章 集合通信 XCCL](https://zomi-chen.github.io/LLMSys/03-Software/10-Collectives/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
@@ -197,7 +197,7 @@
 | 通算协同 | 10.7 通算融合与通信优化 | 在计算、搬运和通信间安排流水重叠与融合 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/10-Collectives/07-ComputeOverlap/section.html) | ⭕ |
 | 通算协同 | 10.8 通信性能分析 | 用通信时间、有效带宽和 Trace 找出扩展性瓶颈 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/10-Collectives/08-CommPerformance/section.html) | ⭕ |
 
-#### [第11章 预训练](https://zomi-chen.github.io/LLMSys/03-Software/11-PreTraining/main.html)
+#### [第11章 大模型预训练](https://zomi-chen.github.io/LLMSys/03-Software/11-PreTraining/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
@@ -214,7 +214,7 @@
 | 训练系统 | 11.11 分布式训练控制与执行 | 组织任务控制、检查点、故障恢复与分布式执行 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/11-PreTraining/11-TrainingControl/section.html) | ⭕ |
 | 训练系统 | 11.12 大规模预训练实践 | 从算力与网络预算反推并行配置，核对实际训练吞吐 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/11-PreTraining/12-TrainingCases/section.html) | ⭕ |
 
-#### [第12章 大模型后训练系统](https://zomi-chen.github.io/LLMSys/03-Software/12-RLSystems/main.html)
+#### [第12章 大模型后训练](https://zomi-chen.github.io/LLMSys/03-Software/12-RLSystems/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
@@ -246,7 +246,7 @@
 | 多模态与新型模型推理 | 13.12 迭代生成与动作推理 | 调度扩散迭代和动作生成，平衡 Step 、延迟与实时性 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/13-Inference/12-IterativeInference/section.html) | ⭕ |
 | 并行推理 | 13.13 并行推理 | 按请求、阶段和模型维度组织推理并行，核算同步开销 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/13-Inference/13-ParallelInference/section.html) | ⭕ |
 
-#### [第14章 分布式推理与 Agentic Infra](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/main.html)
+#### [第14章 Agentic Infra](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |

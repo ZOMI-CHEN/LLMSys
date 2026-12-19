@@ -1,5 +1,5 @@
 ---
-title: "第14章 分布式推理与 Agentic Infra"
+title: "第14章 Agentic Infra"
 ---
 
 ## 分布式推理与调度
