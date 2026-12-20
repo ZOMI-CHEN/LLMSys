@@ -1,5 +1,14 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>通信负载实验</title><link rel="stylesheet" href="../../../../assets/simulation.css"><link rel="stylesheet" href="view.css">
-<main data-page="train"><div class="experiment-heading"><h3>通信负载实验</h3><button id="reset">恢复默认</button></div>
-<div id="controls"></div><section id="result" aria-live="polite"></section></main>
-<script src="model.js"></script><script src="view.js"></script></html>
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通信矩阵与物理拓扑</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css"><link rel="stylesheet" href="view.css">
+<main data-page="train">
+<header class="experiment-heading"><h3>通信矩阵与物理拓扑</h3><button id="reset">重置</button></header>
+<div id="tabs"></div>
+<div id="plot"></div>
+<div id="controls"></div>
+<details><summary id="more"></summary><div id="inputs"></div></details>
+<section id="result" aria-live="polite"></section>
+<footer>解析示例 · 无重叠 · 非实测 · <a href="video.py" download>视频复算 Python</a></footer>
+</main>
+<script src="spec.js"></script><script src="model.js"></script><script src="view.js"></script></html>

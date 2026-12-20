@@ -1,118 +1,184 @@
-const $=s=>document.querySelector(s),train=$('main').dataset.page==='train'
-const fmt=x=>Number(x.toPrecision(4)).toString()
-function bytes(v){
-  let u=0
-  while(v>=1024&&u<3){v/=1024;u++}
-  return fmt(v)+' '+['B','KB','MB','GB'][u]
+const $=id=>document.getElementById(id)
+const isDense=document.querySelector('main').dataset.page==='generate'
+const initial=()=>({clip:+new URLSearchParams(location.search).has('video'),variant:0,
+  batch:1,n:cfg.N,p:cfg.p,b:2,bw:cfg.bw,alpha:isDense?cfg.alpha:0,
+  pre:cfg.preBudget,dec:cfg.decBudget,replica:0,up:100,out:200,stripe:0})
+let state=initial()
+const MB=2**20,GB=2**30
+const fmt=(x,d=2)=>+x.toFixed(d)
+const size=x=>x>=GB?fmt(x/GB)+' GB':x>=MB?fmt(x/MB)+' MB':fmt(x/1024)+' KB'
+const stat=(title,value,cls='')=>'<div class="stat">'+title+'<b class="'+cls+'">'+value+'</b></div>'
+function options(key,titles){
+  return '<div class="pair">'+titles.map((t,i)=>'<button data-key="'+key+'" data-i="'+i+'" aria-pressed="'+(state[key]===i)+'">'+t+'</button>').join('')+'</div>'
 }
-const tags=a=>'<div class="row">'+a.map((t,i)=>'<span class="'+(i%2?'other':'')+'">'+t+'</span>').join('')+'</div>'
-const bar=(a,b)=>'<div class="bar"><i style="flex:'+a+'"></i><i style="flex:'+b+'"></i></div>'
-// Each branch shows the contribution of the first source token.
-function branches(o,a){
-  return '<h4>R0 首个 Token · Router → Dispatch → Expert → Combine</h4>'+
-    ranks(o.p).map(i=>{
-      const experts=a.token.filter(e=>Math.floor(e*o.p/256)===i)
-      if(!experts.length)return ''
-      const remote=o.split||a.domain(i)!==a.domain(0)
-      return '<div class="branch '+(remote?'far':'')+'"><b>R0 ⇄ R'+i+'</b><span>'+experts.map(e=>'E'+e).join(' ')+
-        '</span><b>'+(i===0&&!o.split?'本地':bytes(experts.length*o.b*6144)+' / 向')+'</b></div>'
-    }).join('')+'<small>绿色为同域，橙色为跨域。分池时同编号 Rank 位于不同设备，域内候选仅按专家池编号筛选。</small>'
-}
-function heat(m){
-  const p=m.length,max=Math.max(1,...m.flat()),idx=ranks(p)
-  const unit=max>=2**30?2**30:max>=2**20?2**20:1024
-  return '<h4>发送 ↓　接收 →　每格 '+bytes(unit).split(' ')[1]+'</h4><div class="grid" style="grid-template-columns:repeat('+(p+1)+',1fr)"><b></b>'+idx.map(i=>'<b>R'+i+'</b>').join('')+m.map((row,i)=>'<b>R'+i+'</b>'+row.map(v=>'<b title="'+v+' B" style="background:rgba(20,153,133,'+(.04+.53*v/max)+')">'+(v?fmt(v/unit):'·')+'</b>').join('')).join('')+'</div>'
-}
-let state={}
-function build(){
-  const pane=$('#controls')
-  pane.innerHTML=''
-  function add(id,title,values,init=0){
-    const cat=typeof values[0]==='string',label=document.createElement('label')
-    state[id]??=init
-    label.innerHTML=title+(cat?'<select>'+values.map(t=>'<option>'+t+'</option>').join('')+'</select>':'<span class="reading"></span><input type="range" min="0" max="'+(values.length-1)+'">')
-    pane.append(label)
-    const el=label.lastElementChild
-    if(cat)el.selectedIndex=state[id]
-    else el.value=state[id]
-    el.oninput=()=>{
-      state[id]=cat?el.selectedIndex:+el.value
-      if(id==='scene')build()
-      else render()
-    }
-    label.read=()=>{
-      if(!cat)label.querySelector('span').textContent=values[state[id]]
-      return [id,cat?state[id]:values[state[id]]]
-    }
+function range(key,title,values,unit=''){
+  const i=values.indexOf(state[key])
+  const label=document.createElement('label')
+  label.innerHTML='<span>'+title+'</span><span class="reading"></span><input type="range" id="'+key+'" min="0" max="'+(values.length-1)+'" value="'+i+'">'
+  const input=label.lastChild
+  function update(){
+    const x=values[+input.value]
+    state[key]=x
+    label.querySelector('.reading').textContent=x+' '+unit
+    input.setAttribute('aria-valuetext',x+' '+unit)
   }
-  add('scene','模型与切分',train?['500B-A40 · EP','50B · TP','50B · DP','50B · PP','50B · CP']:['50B · P/D','500B-A40 · A/F','Video · DiT'])
-  const mode=(train?['EP','TP','DP','PP','CP']:['PD','EP','Video'])[state.scene]
-  if(mode==='Video'){
-    add('frames','视频帧',[16,32,64,120],3);add('width','宽度 px · 16∶9',[512,768,1024,1280],3)
-    add('patch','空间 Patch',[1,2,4],1);add('steps','去噪步数',[1,10,20,30,50],3)
-    add('axis','四卡切分轴',['时间','高度','宽度']);add('mask','Attention',['全局','相邻平面 ±1','平面内'])
+  update()
+  input.oninput=()=>{update();render()}
+  return label
+}
+function select(key,title,items){
+  const label=document.createElement('label')
+  label.innerHTML=title+'<select id="'+key+'">'+items.map(([v,t])=>'<option value="'+v+'" '+(state[key]===v?'selected':'')+'>'+t+'</option>').join('')+'</select>'
+  label.lastChild.onchange=e=>{state[key]=+e.target.value;render()}
+  return label
+}
+function controls(){
+  const {variant,clip}=state
+  const alpha=range('alpha',isDense?'单次归约固定开销 α':'整轮固定开销 α',ranks(21),'μs')
+  if(isDense){
+    $('tabs').innerHTML=options('variant',['Prefill','Decode'])+'<span>LLMSys-50B · Ring</span>'
+    $('controls').replaceChildren(range('bw','有效带宽 <math><msub><mi>B</mi><mi>eff</mi></msub></math>',ranks(40).map(i=>10*(i+1)),'GB/s'),alpha)
+    $('more').textContent='batch size、序列长度、分片与预算'
+    $('inputs').replaceChildren(range('batch','batch size',[1,2,4,8,16,32,64,128]),
+      ...(variant?[]:[range('n','序列长度',[128,512,1024,2048,4096,8192,16384,32768])]),
+      range('p','TP size',[2,4]),select('b','传输格式',[[2,'BF16'],[1,'FP8']]),
+      select('replica','GDN',[[0,'按 head 切分'],[1,'完整复制']]),
+      variant?range('dec','每步示例预算',[0.5,1,1.5,2,3,5,10],'ms'):range('pre','示例预算',[5,10,20,40,80,160,320],'ms'))
   }else{
-    add('p',mode==='PD'?'TP 规模':mode+' 规模',[2,4,8],1)
-    if(mode!=='DP')add('batch',mode==='EP'?'每源 Batch':'Batch',[1,2,4,8,16,32])
-    if(train&&mode!=='DP'||mode==='PD')add('n','序列长度',[16,64,256,1024,4096,32768],mode==='PD'?4:1)
-    add('dtype',mode==='PD'?'GQA KV 格式':'通信格式',['BF16','FP8'])
-    if(mode==='PD'){
-      add('step','已处理 Decode 步',[0,1,2,4,8,16,32,64],1);add('split','阶段部署',['同置','P/D 分离'],1)
-    }else{
-      if(mode==='EP'){
-        add('k','Top-k',[1,2,4,8,16],4);add('route','路由',['均衡轮转','热点专家','同域编号限定'])
-        if(!train){add('split','模块部署',['同置','A/F 分离'],1);add('layers','执行层数',[1,2,4,8,16,24,48],6)}
-      }
-      add('group','域容量 · 卡',[1,2,4,8],1);add('stripe','Rank 放置',['连续','交错'])
-    }
-  }
-  add('bw','域间 GB/s',[25,50,100,200,400],2)
-  add('alpha','启动 μs',[1,2,5,10,20],2)
-  add('window','独立计算 μs',[0,5,20,50,100,500,1000],2)
-  function render(){
-    const o=Object.fromEntries([...pane.children].map(l=>l.read()))
-    o.mode=mode;o.b=2-o.dtype
-    let html='',v=0,local=0,repeat=1
-    if(mode==='Video'){
-      const a=video(o)
-      html='<h4>VAE → Patch → T × H × W</h4>'+a.shape.join(' × ')+' = <strong>'+a.n+' Token</strong>'+tags(ranks(4).map(i=>'R'+i+' · '+a.owners.filter(x=>x===i).length+' 个平面'))+'<div class="planes">'+a.owners.map((i,j)=>'<i title="平面 '+j+' · R'+i+'" class="r'+i+'"></i>').join('')+'</div><small>沿切分轴从左到右排列，每格一个平面，颜色区分 R0 至 R3。</small>'+heat(a.m)+'<p>单层 '+bytes(a.layer)+' × 40 层 × '+o.steps+' 步 = <strong>'+bytes(a.total)+'</strong></p><small>只计视频 K、V。四个独立域，每个源平面向每个依赖它的远端发一次。</small>'
-      v=Math.max(...a.m.map(sum),...ranks(4).map(i=>sum(a.m.map(r=>r[i]))));repeat=o.steps*40
-    }else if(mode==='PD'){
-      const a=dense(o)
-      html=tags(['Prefill × '+o.n,o.split?'→ KV + GDN →':'原地保留','Decode × '+o.step])+
-        '<div class="planes"><i class="r0" style="flex:4"></i>'+ranks(o.step).map(i=>'<i class="r2" title="Decode '+(i+1)+'"></i>').join('')+'</div><small>左端整段 Prefill，右侧每格新增一个 Token，宽度不代表耗时。</small>'+
-        'TP 逻辑消息　'+bytes(a.pre)+' → '+bytes(a.dec)+'<br>每卡累计 Ring 发送 '+bytes(a.send)+
-        '<h4>交接时的状态</h4>'+bar(a.kv,a.fixed)+'绿色 KV '+bytes(a.kv)+'　橙色 GDN '+bytes(a.fixed)+
-        '<p>当前缓存 '+bytes(a.live)+'　跨域迁移 <strong>'+bytes(o.split?a.kv+a.fixed:0)+'</strong></p><small>每层两次 TP 归约。下方只计一次请求批交接，共享一个出口。</small>'
-      v=o.split?a.kv+a.fixed:0
-    }else{
-      o.n=(o.n||1)*(o.batch||1)
-      const a=traffic(o),p=o.p
-      const label=i=>({TP:'FFN '+30720/p,DP:'副本 '+i,PP:'层 '+i*64/p+'–'+((i+1)*64/p-1),CP:'Q × '+o.n/p,EP:'E'+i*256/p+'–'+((i+1)*256/p-1)})[mode]
-      html='<h4>'+(o.split?'Attention 池 → Expert 池':'Rank 与分片')+'</h4>'+tags(ranks(p).map(i=>'D'+a.domain(i)+' · R'+i+' '+label(i)))+
-        (mode==='EP'?branches(o,a):'')+
-        heat(a.m)+'<small>'+({EP:'Dispatch 含对角线。同置时扣除本地副本，分池时所有副本均跨域。',PP:'一次微批前向，各相邻边各发一次。',CP:'一层 GQA 全环交换，不跳过因果遮挡块。',TP:'一次输出归约，环上各轮累加。',DP:'一次完整 Backbone 梯度归约，环上各轮累加。'})[mode]+'</small>'+
-        tags(ranks(p).map(i=>'R'+i+' → '+a.m[i].map((x,j)=>x?(o.split||a.domain(i)!==a.domain(j)?'↗':'')+j:'').filter(Boolean).join(' / ')))+
-        '<small>↗ 跨域，D 为域编号。下方绿色为域内发送，橙色为跨域发送。</small>'+bar(a.wire-a.cross,a.cross)+
-        '发送 '+bytes(a.wire)+'　跨域 '+bytes(a.cross)+' ('+fmt(100*a.cross/(a.wire||1))+'%)　接收峰均比 '+fmt(a.skew)+'×'
-      if(mode==='PP')html+='<small>矩阵累计一个微批经过的边。下方按持续流水估算各边同时传输的负载，单微批端到端还需逐段累加。</small>'
-      if(!train){repeat=2*o.layers;html+='<p>Attention → Dispatch → Expert → Combine　× '+o.layers+' 层，共 '+bytes(a.wire*repeat)+'</p>'}
-      v=a.cut;local=a.peak
-    }
-    const transfer=Math.max(v/o.bw,local/400)/1000,start=transfer?o.alpha:0,time=start+transfer
-    html+='<h4>单次交换时间线 · μs</h4>启动 '+start+'　传输 '+fmt(transfer)+bar(start,transfer)+
-      '独立计算 '+o.window+'　暴露等待 <strong>'+fmt(Math.max(0,time-o.window))+'</strong>'+bar(o.window,Math.max(0,time-o.window))+
-      '<small>绿段和橙段按各行总时长归一。域间最忙方向 '+bytes(v)+'，启动与传输等时的域间字节数 '+bytes(o.alpha*o.bw*1000)+'。'+
-      (local?'另取每卡 400 GB/s 收发上限，取较慢者。':'')+'一次交换合并为一次启动，收发全双工，计算同时开始。'+(repeat>1?'重复 '+repeat+' 次的串行通信估计 '+fmt(time*repeat/1000)+' ms。':'')+'不计排队和协议开销。</small>'
-    if(v){
-      const speeds=[25,50,100,200,400],duration=bw=>o.alpha+Math.max(v/bw,local/400)/1000
-      html+='<h4>带宽变化下的单次通信时间</h4><small>每行左侧为 GB/s，条长为 μs，橙色为当前工作点。</small>'+
-        speeds.map(bw=>'<div class="sample"><b>'+bw+'</b><div><i class="'+(bw===o.bw?'r2':'r0')+'" style="width:'+100*duration(bw)/duration(25)+'%"></i></div><span>'+fmt(duration(bw))+'</span></div>').join('')
-    }
-    $('#result').innerHTML=html
+    $('tabs').innerHTML=options('clip',['MoE','视频 DiT'])+options('variant',clip?['全局','局部窗口']:['均匀路由','专家热点'])
+    $('controls').replaceChildren(range('up','端点带宽',[25,50,100,150,200,250,400,800],'GB/s'),
+      range('out','域间单向带宽',[25,50,100,150,200,250,400,800],'GB/s'))
+    $('more').textContent=clip?'设备放置与固定开销':'分发格式、设备放置与固定开销'
+    $('inputs').replaceChildren(
+      ...(clip?[]:[select('b','分发格式',[[2,'BF16'],[1,'FP8（仅载荷）']])]),
+      select('stripe','域 A / 域 B',[[0,'01 / 23'],[1,'02 / 13']]),alpha)
   }
   render()
 }
-$('#reset').onclick=()=>{state={};build()}
-build()
-new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=Math.ceil($('main').getBoundingClientRect().height+6)+'px'}).observe($('main'))
+$('tabs').onclick=e=>{
+  const {key,i}=e.target.dataset
+  if(!key)return
+  if(key==='clip'&&state.clip!==+i)state.variant=0
+  state[key]=+i
+  controls()
+  $('tabs').querySelector('[data-key="'+key+'"][data-i="'+i+'"]').focus({preventScroll:true})
+}
+$('reset').onclick=()=>{state=initial();controls()}
+const blue='#779ed1',orange='#d39a45',green='#61a189',ink='#254465'
+// Draw.io and both SVGs share the same stroke and type scale, in diagram units.
+const style=cfg.style
+const {title,label,note}=style
+const svg=(w,h,desc,s,top=0)=>'<svg role="img" aria-label="'+desc+'" viewBox="0 '+top+' '+w+' '+(h-top)+'">'+s+'</svg>'
+const txt=(x,y,t,f=label,c=ink,b=500)=>'<text x="'+x+'" y="'+y+'" font-size="'+f+'" fill="'+c+'" text-anchor="middle" font-weight="'+b+'">'+t+'</text>'
+const rect=(x,y,w,h,c,stroke='none',r=5,sw=style.box)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+stroke+'" rx="'+r+'" stroke-width="'+sw+'"/>'
+const path=(d,c,w=style.line,fill='none')=>'<path d="'+d+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+// Only the translucent band encodes volume. Keep line weights and arrowheads fixed.
+function arrow(x,y,X,Y,band,c){
+  const a=Math.atan2(Y-y,X-x)*180/Math.PI,l=Math.hypot(X-x,Y-y),t=style.tip
+  const shaft='M0 0H'+(l-t)
+  return '<g transform="translate('+x+' '+y+') rotate('+a+')">'+
+    '<g opacity=".26">'+path(shaft,c,style.line+band)+'</g>'+path(shaft,c)+
+    path('M'+l+' 0l-'+t+' '+t*.65+'v-'+t*1.3+'Z','none',0,c)+'</g>'
+}
+// Native MathML keeps the live shape legible at the surrounding text size.
+const dims=(...axes)=>axes.map(n=>'<mn>'+n+'</mn>').join('<mo>×</mo>')
+function showDense(){
+  const {variant,p,b,alpha}=state,budget=variant?state.dec:state.pre
+  const z=reduction({...state,decode:variant,budget})
+  const fixed=100*alpha/z.us,w=560/p,band=Math.min(style.tip,Math.log2(1+z.volume/16384)*.52)
+  const shape='<div class="shape"><math><msub><mi>Y</mi><mi>i</mi></msub><mo>:</mo>'+dims(z.rows,cfg.H)+'</math>'+
+    '<span>'+(b===2?'BF16':'FP8')+' · 每卡 '+cfg.M/p+' 个 FFN 通道</span></div>'
+  let s=''
+  for(let i=0;i<p;i++){
+    const x=i*w+5,c=x+w/2
+    s+=rect(x+5,31,w-10,85,'#eff5fc',blue,8)+txt(c,52,'GPU '+i,title,ink,600)
+    const bars=Math.min(7,1+Math.ceil(Math.log2(z.rows)/2))
+    for(let k=0;k<bars;k++)s+=rect(x+20,104-k*7,w-40,5,blue,'none',1)
+    s+=arrow(c,116,c,144,band,orange)+arrow(c,187,c,211,band,green)
+    s+=rect(x+5,211,w-10,32,'#e2f2eb',green)+txt(c,233,'归约结果',label,'#24674c')
+  }
+  s+=rect(10,144,550,43,'#fceccc',orange,8)+txt(285,171,'Scale-Up · AllReduce · 每卡发、收各 '+size(z.volume),title,'#90581c',650)
+  // Show dependency order; the measured proportions below refer only to communication.
+  for(let i=0;i<3;i++){
+    const x=10+i*185
+    s+=rect(x,257,87,25,'#dce9f8')+txt(x+43,275,'计算',label)+rect(x+89,257,91,25,'#feebcc')+txt(x+134,275,'归约',label,'#945b12')
+  }
+  $('plot').innerHTML=shape+svg(570,288,'FFN 分片与输出归约，时间轴不按比例',s,26)
+  $('result').innerHTML='<div class="stats">'+stat('逻辑张量',size(z.size))+stat('单次归约',z.us.toFixed(2)+' μs')+
+    stat(z.count+' 次串行',z.stage.toFixed(3)+' ms')+stat('示例预算 '+budget+' ms',z.stage<=budget?'预算内':'超出预算',z.stage<=budget?'good':'bad')+'</div>'+
+    '<div class="bar"><i style="width:'+fixed+'%"></i></div><div class="row"><span><i class="dot fixed"></i> 固定 '+fmt(fixed,1)+'%</span><span><i class="dot"></i> 传输 '+fmt(100-fixed,1)+'%</span><span>'+
+    (Number.isFinite(z.required)?'至少 '+fmt(z.required,2)+' GB/s':'固定开销已用尽预算')+'</span></div>'
+}
+function planes(z){
+  const colors=['#79a6e2','#74b995','#ad92d9','#e2ab5c']
+  const [t,h,w]=cfg.shape
+  const shape='<div class="shape"><math><msub><mi>N</mi><mi>v</mi></msub><mo>=</mo>'+dims(t,h,w)+
+    '<mo>=</mo><mn>'+z.vid.n.toLocaleString('en-US')+'</mn></math> 个视频 token</div>'
+  let s=''
+  for(let i=0;i<4;i++){
+    const n=z.vid.owners.filter(a=>a===i).length,c=colors[i],x=150*i+10
+    for(let j=n-1;j>=0;j--){
+      const a=x+5*j,y=65-5*j
+      s+=rect(a,y,92,52,'white',c,0,style.detail)+rect(a,y,92,52,c+'44','none',0)
+    }
+    for(let j=1;j<=3;j++)s+=path('M'+(x+23*j)+' 65v52M'+x+' '+(65+13*j)+'h92',c,style.grid)
+    s+=txt(x+46,138,'G'+i+' · '+n+' 片',label)
+    for(let k=i+1;k<4;k++)if(z.m[i][k]) {
+      const X=x+46,Y=X+150*(k-i),b=148+37*(k-i)
+      s+=path('M'+X+' 148 Q'+(X+Y)/2+' '+b+' '+Y+' 148',orange)
+    }
+  }
+  return shape+svg(600,state.variant?178:212,'时间维切分与双向 KV 依赖',s,22)
+}
+function heat(z){
+  const mb=x=>fmt(x/MB,1),max=Math.max(...z.m.flat())
+  let s=txt(148,16,'接收端 · MB',label)+txt(267,38,'发送',note)+txt(23,38,'源',note)
+  z.m.forEach((row,i)=>{
+    const y=49+46*i
+    s+=txt(24,y+25,'G'+i)+txt(67+54*i,38,'G'+i)
+    row.forEach((v,j)=>{
+      const ratio=v/max
+      const c=!v?'#edf0f3':ratio>.8&&state.variant&&!state.clip?'#b64e40':ratio>.5?'#f4c47d':'#dfedfb'
+      s+=rect(42+54*j,y,50,42,c)+txt(67+54*j,y+27,mb(v),label,c==='#b64e40'?'white':ink,650)
+    })
+    s+=txt(277,y+27,mb(z.tx[i]),label)
+    s+=txt(67+54*i,252,mb(z.rx[i]),label,z.rx[i]===Math.max(...z.rx)?'#aa432e':ink,700)
+  })
+  return svg(308,265,'行是发送卡，列是接收卡。单位 MB。',s+txt(21,252,'收',label))
+}
+function network(z){
+  const band=v=>style.tip*Math.sqrt(v/(state.clip?z.vid.n*2*cfg.videoH*4:24*MB))
+  let s=''
+  for(let i=0;i<2;i++){
+    const y=5+161*i,[a,b]=z.groups[i]
+    s+=rect(2,y,300,94,'#f3f7fc',blue,9,style.group)+txt(152,y+19,'Scale-Up '+(i?'B':'A'),label)
+    for(let j=0;j<2;j++){
+      const x=14+j*201,g=z.groups[i][j],busy=Math.max(z.tx[g],z.rx[g])===z.peak
+      s+=rect(x,y+28,75,52,busy?'#fff1da':'#deebfa',busy?orange:blue)+txt(x+37,y+49,'G'+g,label,ink,650)
+      s+=txt(x+37,y+68,'收 '+fmt(z.rx[g]/MB,1),note)
+    }
+    if(z.m[a][b])s+=arrow(90,y+41,214,y+41,band(z.m[a][b]),green)
+    if(z.m[b][a])s+=arrow(214,y+65,90,y+65,band(z.m[b][a]),green)
+    if(z.cuts[i])s+=arrow(74+156*i,i?166:99,74+156*i,i?99:166,band(z.cuts[i]),orange)
+    s+=txt(i?269:35,138,fmt(z.cuts[i]/MB,1),label,'#995c15',650)
+  }
+  return svg(305,265,'物理放置与域间双向流量，橙色数字为单向 MB',s+txt(152,128,'Scale-Out',label,'#90581c')+txt(152,147,'MB',note))
+}
+function showMatrix(){
+  const {clip,variant}=state,z=distribution(state)
+  const budget=clip?10000:150
+  const duration=x=>clip?fmt(x/1000)+' ms':fmt(x)+' μs'
+  const desc=clip?planes(z):'<div class="row">Top-'+cfg.k+' · 每卡 64 个 token · '+(state.b===2?'BF16':'FP8')+' 分发 · '+size(cfg.H*state.b)+'/份</div>'
+  $('plot').innerHTML=desc+'<div class="plots">'+heat(z)+network(z)+'</div>'
+  const bound=z.endpoint===z.out?'端点与域间':z.endpoint>z.out?'端点':'域间'
+  $('result').innerHTML='<div class="stats">'+stat(clip?'每层全组发送':'全组发送',size(z.total))+
+    stat(clip?'最忙端点单向':'最忙接收端',size(clip?z.peak:Math.max(...z.rx)))+
+    (clip?stat(cfg.depth+' 层 × '+cfg.steps+' 步',fmt(z.vid.total/GB,1)+' GB'):'')+
+    stat('耗时下界 · '+bound,duration(z.time),z.time>budget?'bad':'good')+'</div>'+
+    '<div class="row"><span>端点 '+duration(z.endpoint)+' · 域间 '+duration(z.out)+'</span><span>示例预算 '+duration(budget)+' · '+(z.time>budget?'必超时':'下界未超时')+'</span></div>'
+}
+function render(){if(isDense)showDense();else showMatrix()}
+controls()
+new ResizeObserver(()=>{
+  if(window.frameElement)window.frameElement.style.height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+3)+'px'
+}).observe(document.querySelector('main'))

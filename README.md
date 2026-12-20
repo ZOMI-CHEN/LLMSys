@@ -26,7 +26,7 @@
 | 00 | 🏁 [概述：大模型系统](#课程细节-0) | 从 Scaling Law、系统架构与计算范式出发，用参考模型建立统一的性能分析口径。 | [在线阅读](https://zomi-chen.github.io/LLMSys/00-Overview/main.html) |
 | 01 | 🏁 [第一篇 大模型基础](#课程细节-1) | 从模型架构、后训练和 Agent 了解模型如何学习、生成与行动，并结合数据与评估度量这些过程的效果和成本。 | [在线阅读](https://zomi-chen.github.io/LLMSys/01-Foundations/01-Models/main.html) |
 | 02 | 🏁 [第二篇 大模型计算硬件](#课程细节-2) | 从 AI 芯片、互联网络、存储到集群，理解带宽、容量和拓扑如何影响可用算力。 | [在线阅读](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/main.html) |
-| 03 | 🏁 [第三篇 大模型系统软件](#课程细节-3) | 从算子编译、集合通信到训练、推理和 Agentic Infra，理解软件如何调度算力、提高吞吐、缩短时延并支撑任务执行。 | [在线阅读](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/main.html) |
+| 03 | 🏁 [第三篇 大模型基础软件](#课程细节-3) | 从算子编译、集合通信到训练、推理和 Agentic Infra，理解软件如何调度算力、提高吞吐、缩短时延并支撑任务执行。 | [在线阅读](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/main.html) |
 
 ✅ 正文已完成　⭕ 参考资料或课程可阅读
 
@@ -122,7 +122,7 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-| 互联基础 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ⭕ |
+| 互联基础 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ✅ |
 | 互联基础 | 6.2 互联物理层与链路 | 从 SerDes 到物理介质理解高速链路的数据传输 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ⭕ |
 | Scale-Up 互联 | 6.3 PCIe 与 CXL 互联架构 | 建立Host、加速器和内存之间的设备访问通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ⭕ |
 | Scale-Up 互联 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArchitecture/section.html) | ⭕ |
@@ -165,7 +165,7 @@
 
 <a id="课程细节-3"></a>
 
-### 第三篇 大模型系统软件
+### 第三篇 大模型基础软件
 
 #### [第09章 AI 编译器](https://zomi-chen.github.io/LLMSys/03-Software/09-Compilers/main.html)
 

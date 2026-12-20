@@ -216,7 +216,7 @@ website:
             {"href": "02-Hardware/08-Clusters/09-ModelBenchmarks/section.qmd", "aria-label": "8.9 大模型压测与集群评估"}
           ]}
         ]},
-        {"section": "第三篇 大模型系统软件", "contents": [
+        {"section": "第三篇 大模型基础软件", "contents": [
           {"section": "第09章 AI 编译器", "href": "03-Software/09-Compilers/main.md", "contents": [
             {"section": "编译基础", "contents": [
               {"href": "03-Software/09-Compilers/01-ExecutionFlow/section.qmd", "aria-label": "9.1 大模型编译与执行"},

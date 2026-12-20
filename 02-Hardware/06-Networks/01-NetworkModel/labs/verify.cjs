@@ -1,6 +1,6 @@
 // From this directory: node verify.cjs (no packages or network required).
 const assert=require('node:assert/strict')
-const {traffic,dense,video}=require('./model.js')
+const {traffic,dense,video,link,handoff}=require('./model.js')
 const read=name=>JSON.parse(require('node:fs').readFileSync(__dirname+'/../../../../configs/llmsys-'+name+'.yaml'))
 const d=read('50b'),e=read('500b-a40'),v=read('video')
 assert.deepEqual([d.hidden_size,d.layers,d.ffn.intermediate_size,d.attention.gated_gqa.kv_heads,d.attention.gated_gqa.head_dim],[6144,64,30720,4,256])
@@ -39,4 +39,94 @@ for(const axis of [0,1,2])for(const mask of [0,1,2]){
   }
   assert.deepEqual(video({...clip,width:128,frames:16,axis,mask}).m,ref)
 }
-console.log('PASS: V1.2, 360 routing cases, 4 Dense partitions, P/D, DiT masks and chapter examples')
+
+// Independent counts from the frozen layer pattern, with replicated residuals.
+const pattern=d.attention.pattern
+const counts=pattern.map(kind=>d.layers/pattern.length)
+const gdn=counts.reduce((acc,n,i)=>acc+(pattern[i]==='gdn'?n:0),0)
+const gqa=d.layers-gdn
+assert.deepEqual([gdn,gqa],[48,16])
+for(const p of [2,4,8]){
+  const {key_heads,value_heads}=d.attention.gdn
+  assert.equal(key_heads%p+value_heads%p+d.attention.gated_gqa.query_heads%p,0)
+  for(const replica of [0,1]){
+    const r=dense({...job,p,replica})
+    assert.equal(r.reductions,d.layers+gqa+(replica?0:gdn))
+    assert.equal(r.send,r.reductions*2*(p-1)/p*4097*d.hidden_size*2)
+  }
+}
+const tokens=4096*d.hidden_size
+assert.equal(tokens/32,0.75*MB)
+for(const b of [2,1,.5]){
+  const r=traffic({...base,mode:'TP',n:4096,b})
+  assert.deepEqual([r.peak,r.wire,r.cut],[36*b,144*b,36*b].map(x=>x*MB))
+}
+assert.equal(traffic({...base,n:1,split:true}).wire*2*e.layers/base.p,18*MB)
+assert.equal(traffic({...base,n:1}).wire/base.p,144*1024)
+for(const route of [0,1,2]){
+  const one=traffic({...base,route,n:256})
+  const tail=traffic({...base,route,n:1})
+  const large=traffic({...base,route,n:1048577})
+  large.m.forEach((row,i)=>row.forEach((cell,j)=>assert.equal(cell,4096*one.m[i][j]+tail.m[i][j])))
+}
+assert.deepEqual([hot.cuts[0][1],hot.cuts[1][0],hot.rx[0]],[4423680,15495168,19783680])
+const fixed=(v,digits=2)=>Number(v.toFixed(digits))
+assert.equal(fixed(link(hot.cut,hot.peak,100,400,5).transfer),154.95)
+assert.equal(fixed(link(hot.cut,hot.peak,100,100,5).transfer),197.84)
+assert.equal(link(0,0,100,400,5).time,0)
+assert.equal(link(65536,0,100,400,5).time,5.65536)
+const payload=z.kv+z.fixed
+assert.equal(fixed(payload/5e6),94.9)
+for(const [rate,ms] of [[400,11.16],[800,5.58],[1600,2.79]]){
+  const h=handoff(payload,rate,85,5)
+  assert.equal(fixed(h.ms),ms)
+  assert.equal(fixed(h.required,1),893.1)
+  assert.equal(fixed(link(payload,payload/4,h.bw,400,0,80).time/1000),Math.max(ms,5.93))
+}
+const {distribution,reduction}=require('./model.js'),spec=require('./spec.js')
+assert.deepEqual([spec.H,spec.M,spec.k,spec.experts,spec.gqa,spec.gdn,spec.layers,spec.shape],[d.hidden_size,d.ffn.intermediate_size,e.ffn.top_k,e.ffn.routed_experts,16,48,64,[30,45,80]])
+const sample={batch:1,n:spec.N,p:spec.p,b:2,bw:spec.bw,alpha:spec.alpha}
+const pre=reduction({...sample,budget:40}),dec=reduction({...sample,budget:1,decode:true})
+assert.deepEqual([pre.size,pre.volume,pre.count,pre.us.toFixed(2),pre.stage.toFixed(3)],[48*MB,72*MB,128,'310.99','39.807'])
+assert.deepEqual([dec.size,dec.volume,dec.window,dec.required,dec.stage.toFixed(3)],[12288,18432,7.8125,Infinity,'1.161'])
+assert.equal(reduction({...sample,decode:true,budget:1,alpha:5}).required,6.5536)
+assert.equal(reduction({...sample,budget:40,replica:true}).count,80)
+for(const clip of [0,1])for(const variant of [0,1])for(const stripe of [0,1]){
+  const x=distribution({clip,variant,stripe,up:100,out:200,alpha:0})
+  assert.equal(x.total,x.rx.reduce((a,b)=>a+b))
+  assert.equal(x.total,clip?(variant?6:90)*3600*24576:36*MB)
+  assert.equal(x.peak,clip?(variant?2:24)*3600*24576:variant?1963*12288:9*MB)
+  assert(x.m.every((row,i)=>!row[i]))
+  if(!clip)assert(x.tx.every(x=>x%12288===0&&x<=64*16*12288))
+  assert(x.time>=x.peak/1e5 && x.time>=x.cut/2e5)
+}
+// Independent checks for the printed examples, including asymmetric MoE transfers.
+const gibibyte=2**30
+assert.equal(spec.params,50416609280)
+const shard=spec.params*2/4
+assert.equal(fixed(shard/gibibyte),23.48)
+assert.equal(fixed(shard/.5/1e9),50.42)
+assert.equal(traffic({...base,mode:'DP',p:2,n:1,b:2}).peak/4,shard)
+const g=d.attention.gdn
+assert.deepEqual([g.conv_kernel,g.conv_cache_slots,g.state_dtype,g.conv_cache_dtype],[4,4,'fp32','bf16'])
+for(const [n,mb] of [[1024,260.5],[4096,452.5],[16384,1220.5]]){
+  const state=dense({...job,n,step:0})
+  assert.equal(state.fixed/MB,196.5)
+  assert.equal(state.live/MB,mb)
+}
+const msg=e.ffn.top_k*e.hidden_size*2
+assert.equal(fixed(2*msg/(1000/e.layers-2*5)/1000,1),36.3)
+assert.equal(fixed(16*1024*2*50/1e6),1.64)
+assert.equal(traffic({...base,n:1,b:1}).wire/4,72*1024)
+for(const [variant,out,endpoint,cut] of [[0,200,94.37,62.91],[1,200,241.21,83.87],[0,50,94.37,251.66]]){
+  const params={clip:0,variant,stripe:0,up:100,out,alpha:0}
+  const full=distribution(params),half=distribution({...params,b:1})
+  assert.equal(fixed(full.endpoint),endpoint)
+  assert.equal(fixed(full.out),cut)
+  assert.equal(half.total,18*MB)
+  assert.equal(half.time,full.time/2)
+  assert.deepEqual(half.m,full.m.map(row=>row.map(x=>x/2)))
+  assert.equal(distribution({...params,b:1,alpha:5}).time,half.time+5)
+  assert.equal(distribution({...params,clip:1,b:1}).total,distribution({...params,clip:1}).total)
+}
+console.log('PASS: configuration, 360 routing cases, TP, deadlines, P/D, A/F, DiT, endpoint and cut bounds')
