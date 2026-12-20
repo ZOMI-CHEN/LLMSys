@@ -1,0 +1,81 @@
+body { margin:0; font:14px system-ui,sans-serif }
+main { padding:16px }
+h4 { margin:0; font-size:15px; line-height:1.5 }
+section { margin-top:19px }
+p { margin:6px 0; color:#435963 }
+footer { margin-top:18px; border-top:1px solid #dae4e8; padding-top:10px; color:#475966; font-size:13px }
+a { color:#14665e }
+
+/* Use the book's experiment shell and control styles for each set of inputs. */
+main #controls, main .parameters {
+  margin:12px 0 14px; padding:12px; gap:10px 20px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))
+}
+main .parameters {
+  display:grid; border:1px solid #dce7e4; border-radius:10px; background:#f5f8f7
+}
+main .parameters label {
+  display:flex; align-content:start; flex-wrap:wrap; justify-content:space-between;
+  min-width:0; gap:4px 10px
+}
+main[data-mode="signal"] #controls, main[data-mode="rate"] #controls {
+  grid-template-columns:repeat(4,minmax(0,1fr))
+}
+select, button { cursor:pointer; color:inherit; border:1px solid #b7cbc5; background:white; border-radius:6px }
+select { padding-inline:7px }
+strong { color:#14665e; font-variant-numeric:tabular-nums }
+.heading, .flow, .actions, .key, #legend {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px
+}
+.heading { justify-content:space-between; margin-bottom:8px }
+.heading p { margin:0; font-size:13px }
+.flow { gap:6px; margin:10px 0 }
+.flow span { background:#e6f1fc; border-radius:5px; padding:4px 8px; color:#224d7c }
+.metrics { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 }
+.metrics div { flex:1 1 114px; text-align:center; background:#f3f7fa; border-radius:6px; padding:7px 4px }
+.metrics strong { display:block; font-size:18px; margin-top:2px; font-weight:600 }
+.metrics span { color:#435963; font-size:13px }
+
+#eyes,.bits { display:grid; text-align:center; gap:16px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+#eyes canvas { margin-top:7px; border-radius:5px }
+.bits { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.grid { display:grid; gap:2px; margin-top:5px; grid-template-columns:repeat(16,1fr); font:13px/1.4 ui-monospace,monospace }
+.grid span { padding:3px 0; background:#edf3f7; border-radius:2px }
+.grid .error { background:#ffcec7; color:#831e19; font-weight:600 }
+canvas { display:block; width:100% }
+#legend b { font-weight:500 }
+#legend b:before,.key span:before { content:""; display:inline-block; vertical-align:middle; width:18px; height:3px; margin-right:6px; background:currentColor }
+output { display:block; background:#e4f5f1; color:#104f49; border-radius:6px; padding:9px 12px; font-size:13px }
+
+#heat { overflow:auto }
+table { width:100%; border-spacing:2px; text-align:center; font:13px/1.4 system-ui; font-variant-numeric:tabular-nums }
+td,th { padding:3px 5px; border-radius:3px; white-space:nowrap }
+th { color:#365565; font-weight:550 }
+tfoot th,tbody th:last-child { background:#edf4f7 }
+th.peak { color:#074d45; background:#bce9e0 }
+#heat th:first-child { position:sticky; left:0; background:white }
+.actions { gap:8px }
+#play { background:#176e66; color:white }
+#lanes { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px 10px; margin:10px 0; font-size:13px }
+.strip { display:grid; grid-template-columns:repeat(16,minmax(0,1fr)); gap:2px; text-align:center }
+.strip span { background:#edf1f4; color:#71818d; border-radius:3px; padding:4px 0 }
+.strip .on { background:#d5e9ff; color:#234b7b; box-shadow:inset 0 -3px #287ccd }
+#route span { background:#e5f5ed; color:#14665e; font-variant-numeric:tabular-nums; font-size:clamp(10px,1.45vw,13px) }
+#route span:empty { background:transparent }
+.bar { display:flex; overflow:hidden; border-radius:5px; margin:10px 0 }
+.bar i { background:#287ccd; height:19px }
+.bar i:nth-child(2) { background:#eea342 }
+.key { justify-content:space-between; font-variant-numeric:tabular-nums }
+.key span:before { background:#287ccd; width:10px; height:10px; border-radius:2px }
+.key span:nth-child(2):before { background:#eea342 }
+@media (min-width:840px) {
+  main[data-mode="traffic"] #controls { grid-template-columns:repeat(auto-fit,minmax(135px,1fr)) }
+}
+@media (max-width:680px) {
+  main[data-mode] #controls { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #lanes { grid-template-columns:1fr }
+}
+@media (max-width:540px) {
+  #eyes,.bits { grid-template-columns:1fr }
+  .strip { grid-template-columns:repeat(8,minmax(0,1fr)) }
+}
