@@ -1,0 +1,52 @@
+<mxfile host="Electron">
+  <diagram name="概述 · 大模型系统" id="roadmap">
+    <mxGraphModel pageWidth="1260" pageHeight="856" background="#ffffff" grid="0" math="1" page="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="大模型系统技术主线" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=28;fillColor=none;fontColor=#142C49;fontStyle=1;" vertex="1">
+          <mxGeometry x="20" y="4" width="1220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="1" value="&lt;b&gt;0.1  Scaling Law&lt;/b&gt;&lt;div style=&quot;font-size:22px;margin-top:10px;color:#384E65&quot;&gt;增加计算预算，投给训练、推理还是 Agent 执行？&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=27;fillColor=#E9F3FF;fontColor=#205599;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="82" width="1220" height="121" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="1" value="&lt;b&gt;0.2  大模型系统架构&lt;/b&gt;&lt;div style=&quot;font-size:22px;margin-top:10px;color:#384E65&quot;&gt;芯片、存储、互联与系统软件怎样分工？&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=26;fillColor=#E6F6F1;fontColor=#107465;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="271" width="596" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="1" value="&lt;b&gt;0.3  大模型计算范式&lt;/b&gt;&lt;div style=&quot;font-size:22px;margin-top:10px;color:#384E65&quot;&gt;训练、推理、训推融合与 Agent 分别在等什么？&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=26;fillColor=#E6F6F1;fontColor=#107465;fontStyle=0;" vertex="1">
+          <mxGeometry x="644" y="271" width="596" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" parent="1" value="&lt;b&gt;0.4  大模型性能建模&lt;/b&gt;&lt;div style=&quot;font-size:22px;margin-top:10px;color:#384E65&quot;&gt;从计算、访存、通信与排队时间，估算时延、吞吐量和成本&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=26;fillColor=#FFF2E3;fontColor=#96480C;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="472" width="1220" height="121" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" parent="1" value="" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=23;fillColor=#F2EDFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="661" width="1220" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="s5" value="0.5  参考大模型" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=26;fillColor=none;fontColor=#6441A4;fontStyle=1;" vertex="1">
+          <mxGeometry x="0" y="4" width="1220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dense" parent="s5" value="&lt;b&gt;LLMSys-50B&lt;/b&gt;&lt;div style=&quot;font-size:22px;margin-top:10px;color:#384E65&quot;&gt;Dense · 稠密计算与缓存&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="65" width="576" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="moe" parent="s5" value="&lt;b&gt;LLMSys-500B-A40&lt;/b&gt;&lt;div style=&quot;font-size:22px;margin-top:10px;color:#384E65&quot;&gt;MoE · 稀疏激活与专家通信&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=32;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="622" y="65" width="576" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s1s2" parent="1" edge="1" source="s1" target="s2" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.2442622950819672;exitY=1;entryX=0.5;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s2s4" parent="1" edge="1" source="s2" target="s4" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.2442622950819672;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s1s3" parent="1" edge="1" source="s1" target="s3" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.7557377049180328;exitY=1;entryX=0.5;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s3s4" parent="1" edge="1" source="s3" target="s4" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.7557377049180328;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s4s5" parent="1" edge="1" source="s4" target="s5" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

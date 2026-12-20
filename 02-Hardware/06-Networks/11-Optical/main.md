@@ -7,6 +7,8 @@
 By ZOMI
 :::
 
+## 万卡集群工程案例 {#facility}
+
 ### 一、万卡集群整体建设方案
 
 （1）规划设计：明确业务需求，设计网络、计算、存储架构，并制定LO/L1基建部署方案
@@ -525,7 +527,6 @@ H14级空气过滤系统可以有效去除空气中的各种污染物，包括�
     <https://www.corning.com/data-center/cn/zh/home/knowledge-center/fiber-cleanliness-in-the-data-center.html>
 
 [^47]: https://www.c114.com.cn/4app/3543/a1297122.html
-::::
 
 ## 本节视频
 

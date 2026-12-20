@@ -1,0 +1,61 @@
+<mxfile host="Electron">
+  <diagram name="第二章技术主线" id="roadmap">
+    <mxGraphModel pageWidth="1260" pageHeight="898" background="#ffffff" grid="0" math="1" page="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="第二章技术主线" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=28;fillColor=none;fontColor=#142C49;fontStyle=1;" vertex="1">
+          <mxGeometry x="20" y="4" width="1220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="overview" parent="1" value="&lt;b&gt;2.1  后训练与学习范式&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;模型要学会什么行为？哪些反馈能指导参数更新？&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=42;fontSize=28;fillColor=#E9F3FF;fontColor=#205599;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="82" width="1220" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="ft" parent="1" value="" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=42;fontSize=23;fillColor=#E6F6F1;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="279" width="596" height="596" as="geometry" />
+        </mxCell>
+        <mxCell id="fttitle" parent="ft" value="微调" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=26;fillColor=none;fontColor=#107465;fontStyle=1;" vertex="1">
+          <mxGeometry x="0" y="6" width="596" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="ft" value="&lt;b&gt;2.2  监督微调与指令学习&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;从示范中学习回答与工具调用&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="64.0" width="552" height="118.5" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="ft" value="&lt;b&gt;2.3  参数高效微调&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;冻结主干权重，训练低秩适配器&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="194.5" width="552" height="118.5" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" parent="ft" value="&lt;b&gt;2.4  知识蒸馏与能力迁移&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;从教师的输出与纠错过程学习&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="325.0" width="552" height="118.5" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" parent="ft" value="&lt;b&gt;2.5  持续学习与能力演进&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;学习新任务，保留已有能力&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="455.5" width="552" height="118.5" as="geometry" />
+        </mxCell>
+        <mxCell id="toft" parent="1" edge="1" source="overview" target="ft" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#107465;startArrow=none;endArrow=block;endSize=7;exitX=0.2442622950819672;exitY=1;entryX=0.5;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rl" parent="1" value="" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=42;fontSize=23;fillColor=#F2EDFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="644" y="279" width="596" height="596" as="geometry" />
+        </mxCell>
+        <mxCell id="rltitle" parent="rl" value="RL 后训练" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=26;fillColor=none;fontColor=#6441A4;fontStyle=1;" vertex="1">
+          <mxGeometry x="0" y="6" width="596" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" parent="rl" value="&lt;b&gt;2.6  奖励与人类偏好&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;偏好比较与可验证奖励&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="64.0" width="552" height="92.4" as="geometry" />
+        </mxCell>
+        <mxCell id="s7" parent="rl" value="&lt;b&gt;2.7  强化学习基础&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;策略梯度、信用分配与优势估计&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="168.4" width="552" height="92.4" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" parent="rl" value="&lt;b&gt;2.8  大模型 RL 算法&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;PPO 与 GRPO 的策略更新&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="272.8" width="552" height="92.4" as="geometry" />
+        </mxCell>
+        <mxCell id="s9" parent="rl" value="&lt;b&gt;2.9  RL 稳定性与探索&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;奖励差异、策略熵与采样多样性&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="377.20000000000005" width="552" height="92.4" as="geometry" />
+        </mxCell>
+        <mxCell id="s10" parent="rl" value="&lt;b&gt;2.10  Agentic RL 与长轨迹学习&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:7px;color:#445569&quot;&gt;工具反馈与多轮决策&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22" y="481.6" width="552" height="92.4" as="geometry" />
+        </mxCell>
+        <mxCell id="torl" parent="1" edge="1" source="overview" target="rl" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#6441A4;startArrow=none;endArrow=block;endSize=7;exitX=0.7557377049180328;exitY=1;entryX=0.5;entryY=0;exitDy=13;entryDy=-13;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,70 @@
+<mxfile host="Electron">
+  <diagram name="第一章技术主线" id="roadmap">
+    <mxGraphModel pageWidth="1260" pageHeight="860" background="#ffffff" grid="0" math="1" page="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" value="第一章技术主线" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=28;fillColor=none;fontColor=#142C49;fontStyle=1;" vertex="1">
+          <mxGeometry x="20" y="4" width="1220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="row0" parent="1" value="" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=42;fontSize=23;fillColor=#E9F3FF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="84" width="1220" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="row0title" parent="row0" value="&lt;b&gt;LLM 基础&lt;/b&gt;　模型怎样读入序列、生成回答？" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=25;fillColor=none;fontColor=#205599;fontStyle=0;" vertex="1">
+          <mxGeometry x="0" y="6" width="1220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="row0" value="&lt;b&gt;1.1 Transformer&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;注意力与前馈网络&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22.0" y="76" width="381.3333333333333" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="row0" value="&lt;b&gt;1.2 分词与位置编码&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;Token、Embedding 与 RoPE&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="419.3333333333333" y="76" width="381.3333333333333" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="row0" value="&lt;b&gt;1.3 生成范式&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;自回归与去噪预测&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="816.6666666666666" y="76" width="381.3333333333333" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="row1" parent="1" value="" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=42;fontSize=23;fillColor=#E6F6F1;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="358" width="1220" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="row1title" parent="row1" value="&lt;b&gt;Transformer 演进&lt;/b&gt;　怎样利用历史、分配参数与计算？" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=25;fillColor=none;fontColor=#107465;fontStyle=0;" vertex="1">
+          <mxGeometry x="0" y="6" width="1220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" parent="row1" value="&lt;b&gt;1.4 Attention 演进&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;缓存与访问范围&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" parent="row1" value="&lt;b&gt;1.5 线性注意力&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;递推状态与混合架构&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="320.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" parent="row1" value="&lt;b&gt;1.6 MoE 专家&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;路由与稀疏激活&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="618.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s7" parent="row1" value="&lt;b&gt;1.7 残差与循环&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;跨层信息与计算深度&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="916.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="torow1" parent="1" edge="1" source="row0" target="row1" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDy=14;entryDy=-14;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="row2" parent="1" value="" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=42;fontSize=23;fillColor=#F2EDFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="20" y="632" width="1220" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="row2title" parent="row2" value="&lt;b&gt;新模型架构&lt;/b&gt;　模型还能生成什么、预测什么？" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=25;fillColor=none;fontColor=#6441A4;fontStyle=0;" vertex="1">
+          <mxGeometry x="0" y="6" width="1220" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" parent="row2" value="&lt;b&gt;1.8 扩散模型&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;去噪与流匹配&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="22.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s9" parent="row2" value="&lt;b&gt;1.9 多模态大模型&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;视听与文本对齐&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="320.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s10" parent="row2" value="&lt;b&gt;1.10 替代序列架构&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;状态更新与表征预测&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="618.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="s11" parent="row2" value="&lt;b&gt;1.11 世界模型&lt;/b&gt;&lt;div style=&quot;font-size:21px;margin-top:10px;color:#445569&quot;&gt;环境预测与具身行动&lt;/div&gt;" style="html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;strokeColor=none;rounded=1;absoluteArcSize=1;arcSize=28;fontSize=24;fillColor=#FFFFFF;fontColor=#142C49;fontStyle=0;" vertex="1">
+          <mxGeometry x="916.0" y="76" width="282.0" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="torow2" parent="1" edge="1" source="row1" target="row2" style="html=1;rounded=0;strokeWidth=2.4;strokeColor=#54677E;startArrow=none;endArrow=block;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDy=14;entryDy=-14;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

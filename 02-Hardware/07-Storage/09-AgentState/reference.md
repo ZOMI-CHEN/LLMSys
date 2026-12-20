@@ -22,5 +22,5 @@
 
 ## 关联章节
 
-- [3.2 Agent 知识与记忆](../../../01-Foundations/03-Agents/02-ContextEngineering/section.qmd)
-- [14.6 Agent 计算环境](../../../03-Software/14-DistributedServing/06-AgentEnvironment/reference.md)
+- [3.2 Agent 知识与记忆](../../../01-Foundations/03-Agents/02-Context/section.qmd)
+- [14.6 Agent 计算环境](../../../03-Software/14-AgenticInfra/06-AgentEnvironment/reference.md)

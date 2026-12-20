@@ -17,4 +17,4 @@
 
 [6.3 PCIe 与 CXL 互联架构](../03-PCIeCXL/section.qmd) 说明 PCIe/CXL 设备访问。专用协议见 [6.5 NVLink 与 NVSwitch](../05-NVLink/section.qmd) 和 [6.6 新型 Scale-Up 互联架构](../06-OpenScaleUp/section.qmd)。
 
-[万卡集群案例](../11-OpticalInterconnect/section.qmd#facility) · []{#section-slide-downloads}[课件](../11-OpticalInterconnect/section.qmd#section-slide-downloads) · []{#本节视频}[视频](../11-OpticalInterconnect/section.qmd#本节视频)
+[万卡集群案例](../11-Optical/section.qmd#facility) · []{#section-slide-downloads}[课件](../11-Optical/section.qmd#section-slide-downloads) · []{#本节视频}[视频](../11-Optical/section.qmd#本节视频)

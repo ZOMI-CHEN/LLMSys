@@ -24,8 +24,8 @@
 
 ## 关联章节
 
-- [6.4 Scale-Up 互联原理](../04-ScaleUpArchitecture/section.qmd)
-- [6.7 Scale-Out 网络架构](../07-ScaleOut/reference.md)
+- [6.4 Scale-Up 互联原理](../04-ScaleUpArch/section.qmd)
+- [6.7 Scale-Out 网络架构](../07-ScaleOutArch/reference.md)
 - [10.7 通算融合与通信优化](../../../03-Software/10-Collectives/07-ComputeOverlap/reference.md)
 
 **贯穿模型写作切入点**　把 collective 的慢 rank 与其 NIC、端口计数器和拥塞拓扑对应，交叉验证瓶颈。

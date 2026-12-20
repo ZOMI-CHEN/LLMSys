@@ -25,4 +25,4 @@
 ## 关联章节
 
 - [13.5 KV Cache 管理](../../../03-Software/13-Inference/05-KVCache/reference.md)
-- [14.2 推理计算解耦](../../../03-Software/14-DistributedServing/02-InferenceDisaggregation/reference.md)
+- [14.2 推理计算解耦](../../../03-Software/14-AgenticInfra/02-InferenceDisaggregation/reference.md)

@@ -20,12 +20,24 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parent.parent
 SECTION_PATH = r"(?:00-Overview|0[1-3]-[^/\n]+/[^/\n]+)/[^/\n]+/section\.qmd"
 POST_TRAINING_PREVIOUS_NUMBERS = {4: 9, 5: 10, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8}
+RENAMED_DIRECTORIES = {
+    "01-Foundations/03-Agents/02-Context": "01-Foundations/03-Agents/02-ContextEngineering",
+    "01-Foundations/03-Agents/03-AgentApp": "01-Foundations/03-Agents/03-AgentApplications",
+    "02-Hardware/05-Chips/04-GPUMicroArch": "02-Hardware/05-Chips/04-GPUMicroarchitecture",
+    "02-Hardware/05-Chips/05-GPUMacroArch": "02-Hardware/05-Chips/05-GPUMacroarchitecture",
+    "02-Hardware/05-Chips/06-NPUArch": "02-Hardware/05-Chips/06-NPUArchitecture",
+    "02-Hardware/06-Networks/04-ScaleUpArch": "02-Hardware/06-Networks/04-ScaleUpArchitecture",
+    "02-Hardware/06-Networks/07-ScaleOutArch": "02-Hardware/06-Networks/07-ScaleOut",
+    "02-Hardware/06-Networks/11-Optical": "02-Hardware/06-Networks/11-OpticalInterconnect",
+    "02-Hardware/07-Storage/03-NonVolatileMem": "02-Hardware/07-Storage/03-NonVolatileMemory",
+    "03-Software/14-AgenticInfra": "03-Software/14-DistributedServing",
+}
 NETWORK_PREVIOUS_DIRECTORIES = {
     "03-PCIeCXL": ["04-PCIeCXL"],
-    "04-ScaleUpArchitecture": ["03-ScaleUpSemantics"],
+    "04-ScaleUpArch": ["03-ScaleUpSemantics"],
     "09-RDMANIC": ["08-RDMA", "09-NICDPU"],
     "10-SwitchCongestion": ["10-SwitchASIC", "11-Congestion"],
-    "11-OpticalInterconnect": ["12-Optics"],
+    "11-Optical": ["12-Optics"],
 }
 NAVIGATION_STATE = ROOT / ".quarto" / "llmsys-navigation.sha256"
 BUILD_LOCK = ROOT / ".quarto" / "llmsys-build.lock"
@@ -271,6 +283,24 @@ def normalize_article(path):
     return content
 
 
+def previous_section_urls(page):
+    directory = Path(page).parent
+    urls = []
+    for current, previous in RENAMED_DIRECTORIES.items():
+        if directory.is_relative_to(current):
+            old_directory = Path(previous) / directory.relative_to(current)
+            urls.append(f"/{old_directory}/section.html")
+    if page.startswith("01-Foundations/02-PostTraining/"):
+        number, name = directory.name.split("-", 1)
+        old_number = POST_TRAINING_PREVIOUS_NUMBERS.get(int(number))
+        if old_number is not None:
+            urls.append(f"/{directory.parent}/{old_number:02d}-{name}/section.html")
+    if page.startswith("02-Hardware/06-Networks/"):
+        for old_name in NETWORK_PREVIOUS_DIRECTORIES.get(directory.name, []):
+            urls.append(f"/{directory.parent}/{old_name}/section.html")
+    return urls
+
+
 def prepare():
     config = (ROOT / "_quarto.yml").read_text(encoding="utf-8")
     parts = sidebar_parts(config)
@@ -316,18 +346,8 @@ def prepare():
         display_title = f"[{number}]{{{number_classes}}} {label}"
         sidebar_titles.append(display_title)
         decks = decks_for(source.parent)
-        aliases = ""
-        if page.startswith("01-Foundations/02-PostTraining/"):
-            section_number, section_name = target.parent.name.split("-", 1)
-            previous_number = POST_TRAINING_PREVIOUS_NUMBERS.get(int(section_number))
-            if previous_number is not None:
-                old_url = f"/01-Foundations/02-PostTraining/{previous_number:02d}-{section_name}/section.html"
-                aliases = f"aliases: {json.dumps([old_url])}\n"
-        if page.startswith("02-Hardware/06-Networks/"):
-            previous = NETWORK_PREVIOUS_DIRECTORIES.get(target.parent.name, [])
-            if previous:
-                urls = [f"/02-Hardware/06-Networks/{name}/section.html" for name in previous]
-                aliases = f"aliases: {json.dumps(urls)}\n"
+        urls = previous_section_urls(page)
+        aliases = f"aliases: {json.dumps(urls)}\n" if urls else ""
         metadata = (
             f"---\ntitle: {json.dumps(display_title, ensure_ascii=False)}\n"
             f"llmsys-section: {json.dumps(number)}\n{GENERATED}\n"
@@ -349,6 +369,21 @@ def navigation_is_current(signature):
     )
 
 
+def sync_renamed_media():
+    # Preserve direct downloads and relative dependencies of embedded labs.
+    output = ROOT / "_book"
+    for current, previous in RENAMED_DIRECTORIES.items():
+        directory = output / current
+        for section in directory.rglob("section.html"):
+            destination = output / previous / section.parent.relative_to(directory)
+            for asset in section.parent.iterdir():
+                if asset.name in {"images", "labs", "media", "slides"} and asset.is_dir():
+                    shutil.copytree(asset, destination / asset.name, dirs_exist_ok=True)
+                elif asset.suffix.lower() in {".ppt", ".pptx"}:
+                    destination.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(asset, destination / asset.name)
+
+
 def sync_network_legacy_media():
     # Quarto aliases redirect HTML pages only. Preserve published download URLs too.
     chapter = Path("02-Hardware/06-Networks")
@@ -356,7 +391,7 @@ def sync_network_legacy_media():
         "08-IBEthernet": "08-RDMA",
         "09-RDMANIC": "08-RDMA",
         "10-SwitchCongestion": "11-Congestion",
-        "11-OpticalInterconnect": "03-ScaleUpSemantics",
+        "11-Optical": "03-ScaleUpSemantics",
     }
     for current, old in previous.items():
         directory = ROOT / chapter / current
@@ -373,6 +408,7 @@ def render_site(signature, options=()):
     result = subprocess.call(["quarto", "render", *options], cwd=ROOT)
     if result == 0:
         if not any(arg.split("=", 1)[0] == "--output-dir" for arg in options):
+            sync_renamed_media()
             sync_network_legacy_media()
         NAVIGATION_STATE.parent.mkdir(exist_ok=True)
         NAVIGATION_STATE.write_text(signature, encoding="utf-8")

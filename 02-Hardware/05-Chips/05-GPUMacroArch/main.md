@@ -139,7 +139,7 @@ Grid 的依赖满足后，硬件调度器 [[1]](#ref-1) [[2]](#ref-2) 可将 CTA
 
 ![同一组 CTA 在独立调度和簇调度下的两种可能放置，GH100 底图见 [[31]](#ref-31)](images/dispatch.png){#fig-dispatch}
 
-每个 CTA 要同时取得寄存器、共享内存、Warp 和线程块名额。CTA 驻留后，指令发射交给 [SM 内的调度器](../04-GPUMicroarchitecture/section.qmd)。
+每个 CTA 要同时取得寄存器、共享内存、Warp 和线程块名额。CTA 驻留后，指令发射交给 [SM 内的调度器](../04-GPUMicroArch/section.qmd)。
 
 假设各 CTA 等时，每个 SM 可同时驻留 $B_{\rm resident}$ 个同类 CTA，暂时忽略簇约束。把一次填满所有名额称为一波，则波数和名额填充率为
 

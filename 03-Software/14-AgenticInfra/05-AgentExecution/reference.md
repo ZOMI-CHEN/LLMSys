@@ -70,5 +70,5 @@
 ## 关联章节
 
 - [3.1 Agent 循环与决策](../../../01-Foundations/03-Agents/01-AgentWorkload/section.qmd)
-- [3.2 Agent 知识与记忆](../../../01-Foundations/03-Agents/02-ContextEngineering/section.qmd)
+- [3.2 Agent 知识与记忆](../../../01-Foundations/03-Agents/02-Context/section.qmd)
 - [14.6 Agent 计算环境](../06-AgentEnvironment/reference.md)

@@ -11,4 +11,4 @@
 - [10.3 集合通信库架构](../03-CollectiveLibraries/reference.md)
 - [10.6 MoE 通信与负载均衡](../06-MoECollectives/reference.md)
 - [13.2 NVIDIA GPU 推理架构](../../13-Inference/02-GPUInference/reference.md)
-- [14.2 推理计算解耦](../../14-DistributedServing/02-InferenceDisaggregation/reference.md)
+- [14.2 推理计算解耦](../../14-AgenticInfra/02-InferenceDisaggregation/reference.md)

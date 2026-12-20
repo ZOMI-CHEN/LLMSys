@@ -26,7 +26,7 @@ __global__ void vector_fma(const float* A, const float* B,
 
 ![线程块内的局部编号和跨块的输出地址，改绘自 AISystem [[1]](#ref-1)](images/threads.png){#fig-gpu-index}
 
-寄存器、共享内存和 Warp 槽位足够时，CTA 才能在 SM 上驻留。即使 [GH100 全芯片](../05-GPUMacroarchitecture/section.qmd#fig-gh100)有上百个 SM，三个 CTA 也至多用到三个。下面用 NVIDIA 的公开框图 [[2]](#ref-2) 定位 SM 内部资源，具体端口与周期行为另用微基准和教学模型分析。
+寄存器、共享内存和 Warp 槽位足够时，CTA 才能在 SM 上驻留。即使 [GH100 全芯片](../05-GPUMacroArch/section.qmd#fig-gh100)有上百个 SM，三个 CTA 也至多用到三个。下面用 NVIDIA 的公开框图 [[2]](#ref-2) 定位 SM 内部资源，具体端口与周期行为另用微基准和教学模型分析。
 
 @fig-gpu-sm 顶部是共享的 L1 指令缓存，四个分区各有 L0 指令缓存、Warp Scheduler、Dispatch Unit 和 Register File。AISystem [[3]](#ref-3) 把分区称为 Sub-Core。FP32 和 INT32 通路处理普通算术，Tensor Core 执行矩阵乘加，LD/ST 访存，SFU 支持部分近似函数。
 
@@ -565,7 +565,7 @@ $$
 
 线程与 SIMT 前端改绘自 ZOMI 团队 AISystem [[1]](#ref-1) 的 02SIMT_SIMD09、06，分别改用向量乘加和分区内部的控制、供数路径。分区资源和异步搬运参考《Tensor Core 架构演进》[[3]](#ref-3) 的 02HistoryTC03–09。四阶矩阵、乘加和并行时序参考《Tensor Core 基本原理》[[10]](#ref-10) 的 01BasicTC06、08 与《Tensor Core 深度剖析》[[11]](#ref-11) 的 03DeepTC01、02、05–08，重新标注精度、时序假设和操作数归属。AISystem 版权归 ZOMI 团队，见 [Apache License 2.0](images/AISystem-LICENSE.txt)。
 
-Hopper SM 原图取自 NVIDIA [[2]](#ref-2) Figure 4，Figure 3 的完整 GH100 见 [5.5 节](../05-GPUMacroarchitecture/section.qmd#fig-gh100)。A、B 和 C/D 布局为 NVIDIA [[14]](#ref-14) Figure 78、80、82。TMA Load 格式来自 Colfax Research [[20]](#ref-20)，Pingpong 时序来自 Tri Dao [[23]](#ref-23) 的调度示例。A100 曲线截自 Sun 等 [[12]](#ref-12) 第 6 页 Figure 6，保留坐标、图例与数据表。原图权利归相应作者和机构。
+Hopper SM 原图取自 NVIDIA [[2]](#ref-2) Figure 4，Figure 3 的完整 GH100 见 [5.5 节](../05-GPUMacroArch/section.qmd#fig-gh100)。A、B 和 C/D 布局为 NVIDIA [[14]](#ref-14) Figure 78、80、82。TMA Load 格式来自 Colfax Research [[20]](#ref-20)，Pingpong 时序来自 Tri Dao [[23]](#ref-23) 的调度示例。A100 曲线截自 Sun 等 [[12]](#ref-12) 第 6 页 Figure 6，保留坐标、图例与数据表。原图权利归相应作者和机构。
 :::
 
 ## 参考与引用

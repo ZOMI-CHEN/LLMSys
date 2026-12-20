@@ -1,4 +1,5 @@
 ---
+aliases: ["/03-Software/14-DistributedServing/main.html"]
 title: "第14章 Agentic Infra"
 ---
 

@@ -19,7 +19,7 @@ project:
     - 03-Software/11-PreTraining/main.md
     - 03-Software/12-RLSystems/main.md
     - 03-Software/13-Inference/main.md
-    - 03-Software/14-DistributedServing/main.md
+    - 03-Software/14-AgenticInfra/main.md
     - "00-Overview/*/section.qmd"
     - "0[1-3]-*/*/*/section.qmd"
   output-dir: _book
@@ -145,8 +145,8 @@ website:
           ]},
           {"section": "第03章 大模型应用与 Agent", "href": "01-Foundations/03-Agents/main.md", "contents": [
             {"href": "01-Foundations/03-Agents/01-AgentWorkload/section.qmd", "aria-label": "3.1 Agent 循环与决策"},
-            {"href": "01-Foundations/03-Agents/02-ContextEngineering/section.qmd", "aria-label": "3.2 Agent 知识与记忆"},
-            {"href": "01-Foundations/03-Agents/03-AgentApplications/section.qmd", "aria-label": "3.3 Agent Harness"},
+            {"href": "01-Foundations/03-Agents/02-Context/section.qmd", "aria-label": "3.2 Agent 知识与记忆"},
+            {"href": "01-Foundations/03-Agents/03-AgentApp/section.qmd", "aria-label": "3.3 Agent Harness"},
             {"href": "01-Foundations/03-Agents/04-MultiAgent/section.qmd", "aria-label": "3.4 多 Agent 协作"},
             {"href": "01-Foundations/03-Agents/05-RSI/section.qmd", "aria-label": "3.5 RSI 递归自改进"}
           ]},
@@ -163,9 +163,9 @@ website:
             {"href": "02-Hardware/05-Chips/01-ChipWorkloads/section.qmd", "aria-label": "5.1 大模型计算负载"},
             {"href": "02-Hardware/05-Chips/02-NumericFormats/section.qmd", "aria-label": "5.2 计算精度与数据格式"},
             {"href": "02-Hardware/05-Chips/03-ParallelDataflow/section.qmd", "aria-label": "5.3 并行计算与数据流"},
-            {"href": "02-Hardware/05-Chips/04-GPUMicroarchitecture/section.qmd", "aria-label": "5.4 GPU 微架构"},
-            {"href": "02-Hardware/05-Chips/05-GPUMacroarchitecture/section.qmd", "aria-label": "5.5 GPU 宏架构"},
-            {"href": "02-Hardware/05-Chips/06-NPUArchitecture/section.qmd", "aria-label": "5.6 NPU 架构"},
+            {"href": "02-Hardware/05-Chips/04-GPUMicroArch/section.qmd", "aria-label": "5.4 GPU 微架构"},
+            {"href": "02-Hardware/05-Chips/05-GPUMacroArch/section.qmd", "aria-label": "5.5 GPU 宏架构"},
+            {"href": "02-Hardware/05-Chips/06-NPUArch/section.qmd", "aria-label": "5.6 NPU 架构"},
             {"href": "02-Hardware/05-Chips/07-NearMemory/section.qmd", "aria-label": "5.7 存算一体计算原理"},
             {"href": "02-Hardware/05-Chips/08-DigitalCIM/section.qmd", "aria-label": "5.8 数字存算计算架构"},
             {"href": "02-Hardware/05-Chips/09-LLMCIM/section.qmd", "aria-label": "5.9 大模型存算芯片架构"},
@@ -178,24 +178,24 @@ website:
             ]},
             {"section": "Scale-Up 互联", "contents": [
               {"href": "02-Hardware/06-Networks/03-PCIeCXL/section.qmd", "aria-label": "6.3 PCIe 与 CXL 互联架构"},
-              {"href": "02-Hardware/06-Networks/04-ScaleUpArchitecture/section.qmd", "aria-label": "6.4 Scale-Up 互联原理"},
+              {"href": "02-Hardware/06-Networks/04-ScaleUpArch/section.qmd", "aria-label": "6.4 Scale-Up 互联原理"},
               {"href": "02-Hardware/06-Networks/05-NVLink/section.qmd", "aria-label": "6.5 NVLink 与 NVSwitch"},
               {"href": "02-Hardware/06-Networks/06-OpenScaleUp/section.qmd", "aria-label": "6.6 新型 Scale-Up 互联架构"}
             ]},
             {"section": "Scale-Out 网络", "contents": [
-              {"href": "02-Hardware/06-Networks/07-ScaleOut/section.qmd", "aria-label": "6.7 Scale-Out 网络架构"},
+              {"href": "02-Hardware/06-Networks/07-ScaleOutArch/section.qmd", "aria-label": "6.7 Scale-Out 网络架构"},
               {"href": "02-Hardware/06-Networks/08-IBEthernet/section.qmd", "aria-label": "6.8 InfiniBand 与 AI Ethernet"},
               {"href": "02-Hardware/06-Networks/09-RDMANIC/section.qmd", "aria-label": "6.9 RDMA 与网卡架构"},
               {"href": "02-Hardware/06-Networks/10-SwitchCongestion/section.qmd", "aria-label": "6.10 网络交换与拥塞控制"}
             ]},
             {"section": "新型互联技术", "contents": [
-              {"href": "02-Hardware/06-Networks/11-OpticalInterconnect/section.qmd", "aria-label": "6.11 光互联与光交换"}
+              {"href": "02-Hardware/06-Networks/11-Optical/section.qmd", "aria-label": "6.11 光互联与光交换"}
             ]}
           ]},
           {"section": "第07章 AI 存储系统", "href": "02-Hardware/07-Storage/main.md", "contents": [
             {"href": "02-Hardware/07-Storage/01-StorageModel/section.qmd", "aria-label": "7.1 存储墙与分层架构"},
             {"href": "02-Hardware/07-Storage/02-VolatileMemory/section.qmd", "aria-label": "7.2 易失性存储"},
-            {"href": "02-Hardware/07-Storage/03-NonVolatileMemory/section.qmd", "aria-label": "7.3 非易失性存储"},
+            {"href": "02-Hardware/07-Storage/03-NonVolatileMem/section.qmd", "aria-label": "7.3 非易失性存储"},
             {"href": "02-Hardware/07-Storage/04-DistributedIO/section.qmd", "aria-label": "7.4 分布式存储与 IO"},
             {"href": "02-Hardware/07-Storage/05-DataLoading/section.qmd", "aria-label": "7.5 训练数据加载"},
             {"href": "02-Hardware/07-Storage/06-Checkpoints/section.qmd", "aria-label": "7.6 Checkpoint 存储与加载"},
@@ -317,20 +317,20 @@ website:
               {"href": "03-Software/13-Inference/13-ParallelInference/section.qmd", "aria-label": "13.13 并行推理"}
             ]}
           ]},
-          {"section": "第14章 Agentic Infra", "href": "03-Software/14-DistributedServing/main.md", "contents": [
+          {"section": "第14章 Agentic Infra", "href": "03-Software/14-AgenticInfra/main.md", "contents": [
             {"section": "分布式推理", "contents": [
-              {"href": "03-Software/14-DistributedServing/01-DistributedModel/section.qmd", "aria-label": "14.1 分布式推理架构"},
-              {"href": "03-Software/14-DistributedServing/02-InferenceDisaggregation/section.qmd", "aria-label": "14.2 推理计算解耦"},
-              {"href": "03-Software/14-DistributedServing/03-HeterogeneousScheduling/section.qmd", "aria-label": "14.3 异构推理与调度"}
+              {"href": "03-Software/14-AgenticInfra/01-DistributedModel/section.qmd", "aria-label": "14.1 分布式推理架构"},
+              {"href": "03-Software/14-AgenticInfra/02-InferenceDisaggregation/section.qmd", "aria-label": "14.2 推理计算解耦"},
+              {"href": "03-Software/14-AgenticInfra/03-HeterogeneousScheduling/section.qmd", "aria-label": "14.3 异构推理与调度"}
             ]},
             {"section": "个人智能计算", "contents": [
-              {"href": "03-Software/14-DistributedServing/04-CloudPersonalCompute/section.qmd", "aria-label": "14.4 云端与个人计算架构"}
+              {"href": "03-Software/14-AgenticInfra/04-CloudPersonalCompute/section.qmd", "aria-label": "14.4 云端与个人计算架构"}
             ]},
             {"section": "Agentic Infra", "contents": [
-              {"href": "03-Software/14-DistributedServing/05-AgentExecution/section.qmd", "aria-label": "14.5 Agent 执行架构"},
-              {"href": "03-Software/14-DistributedServing/06-AgentEnvironment/section.qmd", "aria-label": "14.6 Agent 计算环境"},
-              {"href": "03-Software/14-DistributedServing/07-DistributedAgents/section.qmd", "aria-label": "14.7 Agent 分布式计算"},
-              {"href": "03-Software/14-DistributedServing/08-AgenticRLSystems/section.qmd", "aria-label": "14.8 Agentic RL 系统"}
+              {"href": "03-Software/14-AgenticInfra/05-AgentExecution/section.qmd", "aria-label": "14.5 Agent 执行架构"},
+              {"href": "03-Software/14-AgenticInfra/06-AgentEnvironment/section.qmd", "aria-label": "14.6 Agent 计算环境"},
+              {"href": "03-Software/14-AgenticInfra/07-DistributedAgents/section.qmd", "aria-label": "14.7 Agent 分布式计算"},
+              {"href": "03-Software/14-AgenticInfra/08-AgenticRLSystems/section.qmd", "aria-label": "14.8 Agentic RL 系统"}
             ]}
           ]}
         ]}

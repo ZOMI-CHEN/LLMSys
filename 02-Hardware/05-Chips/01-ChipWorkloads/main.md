@@ -116,7 +116,7 @@ $$
 
 ![固定分块下的矩阵乘实测吞吐、用时与块数，NVIDIA Figure 7 [[2]](#ref-2)](images/nvidia-tile.svg){#fig-chip-quant}
 
-@fig-chip-quant 中，输出只多一列就可能增加一整列块。边缘块的空位降低块内填充率 $\eta_t$，最后一轮没有分到块的单元则降低波次利用率 $\eta_w$。两者分别取决于[阵列映射](../03-ParallelDataflow/section.qmd)和[全芯片任务分配](../05-GPUMacroarchitecture/section.qmd#从-grid-到驻留-cta)。
+@fig-chip-quant 中，输出只多一列就可能增加一整列块。边缘块的空位降低块内填充率 $\eta_t$，最后一轮没有分到块的单元则降低波次利用率 $\eta_w$。两者分别取决于[阵列映射](../03-ParallelDataflow/section.qmd)和[全芯片任务分配](../05-GPUMacroArch/section.qmd#从-grid-到驻留-cta)。
 
 下面的教学芯片可并发执行 32 个 $64\times128$ 块，BF16 矩阵峰值为 1 PFLOP/s，外存和片上带宽分别为 4、60 TB/s，片上缓冲 64 MB，每次发射需 2 μs。[分块与尾波实验](labs/lab.html?B)固定 $K=1024$，把输出从 $32\times1024$ 换成 $1024\times32$。前者有 8 块、填充率 50%，后者有 16 块、填充率 25%，两者的 $\eta_t\eta_w$ 都是 12.5%。
 
@@ -669,13 +669,13 @@ Dense 的微批从默认的 128 行增加到 512 行，估算吞吐从每卡约 
 
 默认微批 512 行，B 的 Prefill 与视频上投影都接近两倍提速，单请求 Decode 几乎不变。C 在单请求与 128 行 Decode 上都接近 1.96 倍，但短动作投影只提高到约 1.14 倍，因为发射时间占比大。对同一架构 B，Dense 与 MoE 的 FFN 训练算例只提高到约 1.18 和 1.11 倍。计算窗口缩短后，更新和暴露的通信占比上升。
 
-额定带宽也未必能被用足。SemiAnalysis uBenchX 的 Blackwell 微基准 [[17]](#ref-17) 中，两种复制路径的带宽排序随在途数据量改变。@fig-chip-copy 中每档取同组最高实测值，不能把折线交点当作切换阈值。具体复制机制见 [5.4 节](../04-GPUMicroarchitecture/section.qmd)。
+额定带宽也未必能被用足。SemiAnalysis uBenchX 的 Blackwell 微基准 [[17]](#ref-17) 中，两种复制路径的带宽排序随在途数据量改变。@fig-chip-copy 中每档取同组最高实测值，不能把折线交点当作切换阈值。具体复制机制见 [5.4 节](../04-GPUMicroArch/section.qmd)。
 
 ![横轴为每个 SM 的在途数据量（KB），纵轴为 DRAM 带宽（TB/s）。绿色为 LDGSTS，橙色为二维 TMA。取自[原始数据对照实验](labs/lab.html?U) [[17]](#ref-17)](images/copy-bandwidth.png){#fig-chip-copy .lightbox width=75%}
 
 ### Google TPU 8t 与 TPU 8i
 
-第八代 TPU [[18]](#ref-18) 提供了同代对照。Google [[19]](#ref-19) 为大规模预训练设计的 8t 侧重持续矩阵吞吐，面向采样、服务和部分后训练的 8i 则增加了 HBM 带宽和片上容量。两者的[计算与互联路径](../06-NPUArchitecture/section.qmd#fig-npu-eightt)将在 5.6 节展开。
+第八代 TPU [[18]](#ref-18) 提供了同代对照。Google [[19]](#ref-19) 为大规模预训练设计的 8t 侧重持续矩阵吞吐，面向采样、服务和部分后训练的 8i 则增加了 HBM 带宽和片上容量。两者的[计算与互联路径](../06-NPUArch/section.qmd#fig-npu-eightt)将在 5.6 节展开。
 
 | 单芯片规格与系统设计 [[19]](#ref-19) | TPU 8t | TPU 8i | 8i 相对 8t |
 |---|---:|---:|---:|

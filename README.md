@@ -84,8 +84,8 @@
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
 |  | 3.1 Agent 循环与决策 | Agent 整体流程，下一步动作与决策机制 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/01-AgentWorkload/section.html) | ✅ |
-|  | 3.2 Agent 知识与记忆 | 让 Agent 当前知道什么、保留什么 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/02-ContextEngineering/section.html) | ✅ |
-|  | 3.3 Agent Harness | 动作怎样执行、恢复、验证与交付，以及 Agent 产品 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/03-AgentApplications/section.html) | ✅ |
+|  | 3.2 Agent 知识与记忆 | 让 Agent 当前知道什么、保留什么 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/02-Context/section.html) | ✅ |
+|  | 3.3 Agent Harness | 动作怎样执行、恢复、验证与交付，以及 Agent 产品 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/03-AgentApp/section.html) | ✅ |
 |  | 3.4 多 Agent 协作 | 多个 Agent 如何分工、通信与协作 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/04-MultiAgent/section.html) | ✅ |
 |  | 3.5 RSI 递归自改进 | Agent 系统的持续改进与能力演进 | [正文](https://zomi-chen.github.io/LLMSys/01-Foundations/03-Agents/05-RSI/section.html) | ✅ |
 
@@ -110,9 +110,9 @@
 |  | 5.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/01-ChipWorkloads/section.html) | ✅ |
 |  | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ✅ |
 |  | 5.3 并行计算与数据流 | 将并行运算映射到计算阵列，通过分块提高数据复用 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/03-ParallelDataflow/section.html) | ✅ |
-|  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroarchitecture/section.html) | ✅ |
-|  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroarchitecture/section.html) | ✅ |
-|  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArchitecture/section.html) | ✅ |
+|  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroArch/section.html) | ✅ |
+|  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroArch/section.html) | ✅ |
+|  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArch/section.html) | ✅ |
 |  | 5.7 存算一体计算原理 | 从存储单元到多位乘加，比较数字、模拟与数模混合存算 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ✅ |
 |  | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ✅ |
 |  | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ✅ |
@@ -125,14 +125,14 @@
 | 互联基础 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ✅ |
 | 互联基础 | 6.2 互联物理层与链路 | 从 SerDes 到物理介质理解高速链路的数据传输 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ⭕ |
 | Scale-Up 互联 | 6.3 PCIe 与 CXL 互联架构 | 建立Host、加速器和内存之间的设备访问通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ⭕ |
-| Scale-Up 互联 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArchitecture/section.html) | ⭕ |
+| Scale-Up 互联 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArch/section.html) | ⭕ |
 | Scale-Up 互联 | 6.5 NVLink 与 NVSwitch | 从 GPU 直连到交换式互联，理解 NVIDIA 互联架构演进 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/05-NVLink/section.html) | ⭕ |
 | Scale-Up 互联 | 6.6 新型 Scale-Up 互联架构 | 比较 SUE、UALink、UB、OISA 的协议、硬件与互联机制 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/06-OpenScaleUp/section.html) | ⭕ |
-| Scale-Out 网络 | 6.7 Scale-Out 网络架构 | 通过网络拓扑实现跨节点、跨超节点的大规模扩展 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/07-ScaleOut/section.html) | ⭕ |
+| Scale-Out 网络 | 6.7 Scale-Out 网络架构 | 通过网络拓扑实现跨节点、跨超节点的大规模扩展 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/07-ScaleOutArch/section.html) | ⭕ |
 | Scale-Out 网络 | 6.8 InfiniBand 与 AI Ethernet | 通过高性能网络协议与端网协同满足 AI 通信需求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/08-IBEthernet/section.html) | ⭕ |
 | Scale-Out 网络 | 6.9 RDMA 与网卡架构 | 沿 RDMA 请求追踪加速器内存之间的硬件数据通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html#section-slide-downloads) | ⭕ |
 | Scale-Out 网络 | 6.10 网络交换与拥塞控制 | 通过交换矩阵、缓冲、路由和流控解决网络竞争 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/10-SwitchCongestion/section.html) | ⭕ |
-| 新型互联技术 | 6.11 光互联与光交换 | 通过光电集成与光交换提升互联带宽密度和扩展能力 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-OpticalInterconnect/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-OpticalInterconnect/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-OpticalInterconnect/section.html#本节视频) | ⭕ |
+| 新型互联技术 | 6.11 光互联与光交换 | 通过光电集成与光交换提升互联带宽密度和扩展能力 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-Optical/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-Optical/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/11-Optical/section.html#本节视频) | ⭕ |
 
 #### [第07章 AI 存储系统](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/main.html)
 
@@ -140,7 +140,7 @@
 | --- | --- | --- | --- | --- |
 |  | 7.1 存储墙与分层架构 | 按状态的访问频率、容量和带宽需求组织存储层 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/01-StorageModel/section.html) | ⭕ |
 |  | 7.2 易失性存储 | 从存储单元到通道控制，解释 DRAM 与 HBM 的读写效率 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/02-VolatileMemory/section.html) | ⭕ |
-|  | 7.3 非易失性存储 | 从闪存页块到 SSD 控制器，理解写入放大与介质寿命 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/03-NonVolatileMemory/section.html) | ⭕ |
+|  | 7.3 非易失性存储 | 从闪存页块到 SSD 控制器，理解写入放大与介质寿命 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/03-NonVolatileMem/section.html) | ⭕ |
 |  | 7.4 分布式存储与 IO | 沿计算节点到存储集群的数据路径解释吞吐与故障容忍 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/04-DistributedIO/section.html) | ⭕ |
 |  | 7.5 训练数据加载 | 用分片、缓存与预取让数据加载跟上训练速度 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/05-DataLoading/section.html) | ⭕ |
 |  | 7.6 Checkpoint 存储与加载 | 用分片和异步保存缩短检查点写入与故障恢复时间 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/06-Checkpoints/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/06-Checkpoints/section.html#section-slide-downloads) | ⭕ |
@@ -244,18 +244,18 @@
 | 多模态与新型模型推理 | 13.12 迭代生成与动作推理 | 调度扩散迭代和动作生成，平衡 Step 、延迟与实时性 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/13-Inference/12-IterativeInference/section.html) | ⭕ |
 | 并行推理 | 13.13 并行推理 | 按请求、阶段和模型维度组织推理并行，核算同步开销 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/13-Inference/13-ParallelInference/section.html) | ⭕ |
 
-#### [第14章 Agentic Infra](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/main.html)
+#### [第14章 Agentic Infra](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-| 分布式推理 | 14.1 分布式推理架构 | 从单引擎到资源池，分配请求并控制端到端时延 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/01-DistributedModel/section.html) | ⭕ |
-| 分布式推理 | 14.2 推理计算解耦 | 拆分 Prefill、Decode 或编码模块，权衡状态搬运与扩展能力 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/02-InferenceDisaggregation/section.html) | ⭕ |
-| 分布式推理 | 14.3 异构推理与调度 | 根据设备能力、拓扑和缓存命中率做异构路由 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/03-HeterogeneousScheduling/section.html) | ⭕ |
-| 个人智能计算 | 14.4 云端与个人计算架构 | 在云端吞吐与端侧时延、能耗和数据驻留之间取舍 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/04-CloudPersonalCompute/section.html) | ⭕ |
-| Agentic Infra | 14.5 Agent 执行架构 | 用状态机编排模型调用和工具执行，使任务可暂停和恢复 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/05-AgentExecution/section.html) | ⭕ |
-| Agentic Infra | 14.6 Agent 计算环境 | 用隔离环境组织工具、算力和持久状态，管理生命周期 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/06-AgentEnvironment/section.html) | ⭕ |
-| Agentic Infra | 14.7 Agent 分布式计算 | 分解任务依赖、调度共享资源并控制关键路径 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/07-DistributedAgents/section.html) | ⭕ |
-| Agentic Infra | 14.8 Agentic RL 系统 | 扩展环境和采样并行度，把验证结果回流到策略训练 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-DistributedServing/08-AgenticRLSystems/section.html) | ⭕ |
+| 分布式推理 | 14.1 分布式推理架构 | 从单引擎到资源池，分配请求并控制端到端时延 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/01-DistributedModel/section.html) | ⭕ |
+| 分布式推理 | 14.2 推理计算解耦 | 拆分 Prefill、Decode 或编码模块，权衡状态搬运与扩展能力 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/02-InferenceDisaggregation/section.html) | ⭕ |
+| 分布式推理 | 14.3 异构推理与调度 | 根据设备能力、拓扑和缓存命中率做异构路由 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/03-HeterogeneousScheduling/section.html) | ⭕ |
+| 个人智能计算 | 14.4 云端与个人计算架构 | 在云端吞吐与端侧时延、能耗和数据驻留之间取舍 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/04-CloudPersonalCompute/section.html) | ⭕ |
+| Agentic Infra | 14.5 Agent 执行架构 | 用状态机编排模型调用和工具执行，使任务可暂停和恢复 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/05-AgentExecution/section.html) | ⭕ |
+| Agentic Infra | 14.6 Agent 计算环境 | 用隔离环境组织工具、算力和持久状态，管理生命周期 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/06-AgentEnvironment/section.html) | ⭕ |
+| Agentic Infra | 14.7 Agent 分布式计算 | 分解任务依赖、调度共享资源并控制关键路径 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/07-DistributedAgents/section.html) | ⭕ |
+| Agentic Infra | 14.8 Agentic RL 系统 | 扩展环境和采样并行度，把验证结果回流到策略训练 | [参考](https://zomi-chen.github.io/LLMSys/03-Software/14-AgenticInfra/08-AgenticRLSystems/section.html) | ⭕ |
 <!-- course-directory:end -->
 
 ## Install

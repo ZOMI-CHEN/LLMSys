@@ -23,7 +23,7 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 **[6.3 PCIe 与 CXL 互联架构](03-PCIeCXL/section.qmd)**　沿 CPU、加速器、网卡和内存之间的访问路径，观察设备如何通过 PCIe 发起 DMA 传输，再看 CXL 如何让处理器访问扩展内存，以及多个Host如何共享内存。
 
-**[6.4 Scale-Up 互联原理](04-ScaleUpArchitecture/section.qmd)**　从一次远程写入出发，看地址如何映射到目标芯片，写请求如何逐层封装、经交换网络转发。互联协议对写入顺序和数据可见性的约定，决定了接收端何时能安全地读取激活。
+**[6.4 Scale-Up 互联原理](04-ScaleUpArch/section.qmd)**　从一次远程写入出发，看地址如何映射到目标芯片，写请求如何逐层封装、经交换网络转发。互联协议对写入顺序和数据可见性的约定，决定了接收端何时能安全地读取激活。
 
 **[6.5 NVLink 与 NVSwitch](05-NVLink/section.qmd)**　两颗 GPU 之间可以用 NVLink 直连。增加 GPU 数量后，比较直连和经 NVSwitch 转发时每颗 GPU 能到达哪些对端，理解交换式互联怎样把计算域从服务器内部扩展到整个机柜。
 
@@ -33,7 +33,7 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 专家分布到多个计算域后，激活还要经过网卡和集群交换网络。即使每个发送节点都能全速发送，多个节点同时发往同一颗芯片时，数据包仍可能在通往它的最后一个出口排队。
 
-**[6.7 Scale-Out 网络架构](07-ScaleOut/section.qmd)**　从单节点扩展到千卡、万卡集群，沿 Clos 和 Fat-Tree 拓扑寻找节点间的可用路径，再看多轨网络如何分担流量。把集群分成两半时，两侧之间有多少带宽可供专家交换数据？
+**[6.7 Scale-Out 网络架构](07-ScaleOutArch/section.qmd)**　从单节点扩展到千卡、万卡集群，沿 Clos 和 Fat-Tree 拓扑寻找节点间的可用路径，再看多轨网络如何分担流量。把集群分成两半时，两侧之间有多少带宽可供专家交换数据？
 
 **[6.8 InfiniBand 与 AI Ethernet](08-IBEthernet/section.qmd)**　对照 InfiniBand 和以太网上的 RoCE，考察两者如何实现可靠传输、选择路径和控制流量，再看哪些集合通信操作可以交给交换网络完成。
 
@@ -45,7 +45,7 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 当专家从同一机柜分散到不同机柜，高速电信号要走更长的距离，传输损耗也随之增加。把光电转换的位置移近计算芯片或交换芯片，可以缩短其中的高速电连接。
 
-**[6.11 光互联与光交换](11-OpticalInterconnect/section.qmd)**　从硅光器件如何完成光电转换出发，比较可插拔光模块、共封装光学（CPO）和 Optical I/O 把转换放在哪里，再看光路交换（OCS）如何重配节点间的连接，改变 Scale-Up 和 Scale-Out 网络中的可用路径。
+**[6.11 光互联与光交换](11-Optical/section.qmd)**　从硅光器件如何完成光电转换出发，比较可插拔光模块、共封装光学（CPO）和 Optical I/O 把转换放在哪里，再看光路交换（OCS）如何重配节点间的连接，改变 Scale-Up 和 Scale-Out 网络中的可用路径。
 
 ## 总结与思考
 

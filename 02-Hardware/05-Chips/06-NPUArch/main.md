@@ -6,7 +6,7 @@
 
 如果这块数据是投影矩阵乘的部分和，下一轮乘加正好要接着累加，最好让它留在原处。如果它是 Attention 的分数，下一次矩阵乘要用的却是概率。硬件得先把分数送去求行最大值、算指数、求和、做归一化，再把概率送回矩阵单元。两种情形产生了同样大小的结果，阵列接下来等的东西完全不同。
 
-[5.3 节](../03-ParallelDataflow/section.qmd)讨论了乘累加单元怎样组成阵列，[5.4 节](../04-GPUMicroarchitecture/section.qmd)和 [5.5 节](../05-GPUMacroarchitecture/section.qmd)沿着 GPU 的线程、存储和互联追踪了数据。现在把观察点放在神经网络处理器（Neural Processing Unit，NPU）的矩阵输出端。看一块结果由谁保存、下一个单元从哪里读、什么时候能覆盖原来的位置，就能把昇腾 Da Vinci 和 Google TPU 的计算、存储、搬运与控制连起来。
+[5.3 节](../03-ParallelDataflow/section.qmd)讨论了乘累加单元怎样组成阵列，[5.4 节](../04-GPUMicroArch/section.qmd)和 [5.5 节](../05-GPUMacroArch/section.qmd)沿着 GPU 的线程、存储和互联追踪了数据。现在把观察点放在神经网络处理器（Neural Processing Unit，NPU）的矩阵输出端。看一块结果由谁保存、下一个单元从哪里读、什么时候能覆盖原来的位置，就能把昇腾 Da Vinci 和 Google TPU 的计算、存储、搬运与控制连起来。
 
 ## NPU 的基本硬件组成
 
@@ -548,7 +548,7 @@ $$
 | 昇腾 950PR/950DT，满足直传条件 | L0C 经 Fixpipe 直达目标 UB | 沿行切可独立归约，沿列切需合并统计量 | UB 送 L1，再装入 L0A |
 | TPU，单个 TensorCore 内 | MXU 结果进入向量侧数据通路 | VPU 处理行内元素，按布局交换并归约 | 重排后的概率经矩阵操作数通路送回 MXU |
 
-沿 [GPU 的片段映射](../04-GPUMicroarchitecture/section.qmd)、@fig-npu-split 和 @fig-npu-tc 分别检查一次交接。GPU 要核对一行分散在哪些线程，昇腾要核对两个 UB 如何分行，TPU 要核对向量布局和寄存器余量。GPU 表中只取寄存器片段方案，使用专用 Tensor Memory 的指令另有读出路径。
+沿 [GPU 的片段映射](../04-GPUMicroArch/section.qmd)、@fig-npu-split 和 @fig-npu-tc 分别检查一次交接。GPU 要核对一行分散在哪些线程，昇腾要核对两个 UB 如何分行，TPU 要核对向量布局和寄存器余量。GPU 表中只取寄存器片段方案，使用专用 Tensor Memory 的指令另有读出路径。
 
 只看第一次交接，两种昇腾架构都要在 L0C 中保存 32 KB 的 FP32 分数。直传给两个 AIV 时，每个 UB 各要容纳 16 KB。换到 TPU7x，整个分数块按容量相当于 8 份 4 KB 的 VREG。前者要检查两个目标是否都能及时接收，后者要检查向量侧留给后续操作的寄存器还有多少。
 

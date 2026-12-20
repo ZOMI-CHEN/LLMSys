@@ -8,7 +8,7 @@ By ZOMI
 
 GPU 的一组计算核心正在等下一块权重。数据就在同一个封装的高带宽存储器（HBM）里，可它连着另一片硅上的存储控制器。若把 HBM 的带宽翻一倍，计算核心等这块权重的时间就能减半吗？
 
-在[第 5.5 节](../05-GPUMacroarchitecture/section.qmd)的 GPU 框图上，计算簇、共享缓存和存储控制器可以直接用线连接。若把框图从中切开，分别做成两块硅，信号就得引出第一块硅，穿过封装布线，再由第二块硅上的电路接收。**切在哪里，决定了哪些数据要过界。怎样封装，决定了这条边界能通过多少信号。**
+在[第 5.5 节](../05-GPUMacroArch/section.qmd)的 GPU 框图上，计算簇、共享缓存和存储控制器可以直接用线连接。若把框图从中切开，分别做成两块硅，信号就得引出第一块硅，穿过封装布线，再由第二块硅上的电路接收。**切在哪里，决定了哪些数据要过界。怎样封装，决定了这条边界能通过多少信号。**
 
 ## 大模型芯片与先进封装
 
@@ -239,7 +239,7 @@ BoW（Bunch of Wires）则可以从一组并行线理解。公开的 PHY 规范�
 
 回看 @fig-packages，Blackwell 中部的接缝连接同一颗 GPU 内的两片计算裸片，HBM 则在它们的外围。若本侧缓存未命中且数据由另一侧的 HBM 提供，返回数据要先走 HBM 接口，再经过中部的 NV-HBI。若目标在另一颗 GPU 上，还要使用设备间互联。不能从封装照片上某个计算簇离哪组 HBM 较近，推断地址交织或缓存路由。
 
-[第 5.5 节的 Blackwell Ultra 架构图](../05-GPUMacroarchitecture/section.qmd#fig-ultra)和 [Rubin 架构图](../05-GPUMacroarchitecture/section.qmd#fig-rubin)给出了这些端口的位置。NVIDIA 为 Blackwell Ultra [[29]](#ref-29) 列出的 10 TB/s NV-HBI 与 8 TB/s HBM3E 峰值分别属于上述两段路径。对一笔要经过两段的读取，两者不能相加。即使比较大小，也得先确认内部接口有多少带宽能用于目标方向的返回数据。
+[第 5.5 节的 Blackwell Ultra 架构图](../05-GPUMacroArch/section.qmd#fig-ultra)和 [Rubin 架构图](../05-GPUMacroArch/section.qmd#fig-rubin)给出了这些端口的位置。NVIDIA 为 Blackwell Ultra [[29]](#ref-29) 列出的 10 TB/s NV-HBI 与 8 TB/s HBM3E 峰值分别属于上述两段路径。对一笔要经过两段的读取，两者不能相加。即使比较大小，也得先确认内部接口有多少带宽能用于目标方向的返回数据。
 
 ### AMD MI300X 与 MI350X 的三条读路径
 

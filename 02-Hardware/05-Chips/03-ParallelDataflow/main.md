@@ -133,7 +133,7 @@ Fung 与 Aamodt [[8]](#ref-8) 的经典 SIMT Stack 按 Warp 保存汇合状态�
 ![调度先选择 Warp，掩码再限定指令的参与者。RF 表示相应线程的寄存器状态，图中仅展开 W1 的四个位置](images/simt-select.png){#fig-dispatch}
 
 ::: {.callout-note collapse="true" title="沿 Volta GV100 的一个 SM 分区追踪指令"}
-沿 @fig-sm 左上分区看 NVIDIA 的 Volta 设计 [[9]](#ref-9)，调度、发射和寄存器资源分布在各分区，底部 L1 和共享内存由四个分区共用。[5.4 节](../04-GPUMicroarchitecture/section.qmd#fig-gpu-sm)用 Hopper 展开指令通路。
+沿 @fig-sm 左上分区看 NVIDIA 的 Volta 设计 [[9]](#ref-9)，调度、发射和寄存器资源分布在各分区，底部 L1 和共享内存由四个分区共用。[5.4 节](../04-GPUMicroArch/section.qmd#fig-gpu-sm)用 Hopper 展开指令通路。
 
 ![Volta GV100 的四个 SM 内部分区。依据 NVIDIA（2017）图 5 简化 [[9]](#ref-9)，省略专用管线及单元数量](images/sm.png){#fig-sm}
 :::
@@ -341,7 +341,7 @@ $$
 | 部分和 | 在本地寄存器累加 | 沿归约方向逐级传递 |
 | 输出完成位置 | 对应输出的 PE | 归约末端，必要时跨块累加 |
 
-TPUv2 和 TPUv3 的 MXU [[14]](#ref-14) 也让右操作数驻留，采用 $128\times128$ 阵列、BF16 乘法和 FP32 累加。与 GPU 线程组协作不同，脉动阵列把矩阵下标映射到 PE 位置和传播时间。[5.6 节](../06-NPUArchitecture/section.qmd#fig-npu-tc)再沿真实 TPU [[15]](#ref-15) 查看控制、向量与矩阵通路如何交接。
+TPUv2 和 TPUv3 的 MXU [[14]](#ref-14) 也让右操作数驻留，采用 $128\times128$ 阵列、BF16 乘法和 FP32 累加。与 GPU 线程组协作不同，脉动阵列把矩阵下标映射到 PE 位置和传播时间。[5.6 节](../06-NPUArch/section.qmd#fig-npu-tc)再沿真实 TPU [[15]](#ref-15) 查看控制、向量与矩阵通路如何交接。
 
 ## 数据流与多级复用
 
@@ -464,7 +464,7 @@ $$
 
 ![同一条依赖链，灰格空闲，绿色是其他 Warp 发出的独立指令。简化为单发射模型 [[1]](#ref-1)](images/warp.png){#fig-warp}
 
-驻留 Warp 数占硬件上限的比例称为 Occupancy。若所有 Warp 都在等同一份输入，即使满驻留也无工作可发射。把更多部分和留在寄存器中能减少搬运，却可能降低并发块数，详见 [5.4 节](../04-GPUMicroarchitecture/section.qmd)。
+驻留 Warp 数占硬件上限的比例称为 Occupancy。若所有 Warp 都在等同一份输入，即使满驻留也无工作可发射。把更多部分和留在寄存器中能减少搬运，却可能降低并发块数，详见 [5.4 节](../04-GPUMicroArch/section.qmd)。
 
 静态调度走另一条路。已知一条流从生产者到消费者要走 $h$ 跳，每跳一拍，生产者本身需要 $L$ 拍，那么第 $t$ 拍启动的操作可以和第 $t+L+h$ 拍的消费者对齐。两路输入路程不同，可以让近的一路晚出发，也可以给它增加缓冲。
 
@@ -612,7 +612,7 @@ Q_{\rm token}&=48\times24\ \mathrm{KB}\\
 \end{aligned}
 $$
 
-每层每方向发一次，启动耗时 $\tau$，单向有效带宽为 $B$，合发 $b$ 个请求的串行时间为 $96\tau+bQ_{\rm token}/B$。合批摊薄启动开销，单个请求仍要等整批传完。只有独立微批 [[27]](#ref-27) 能在等待期间推进。多轮会话 [[28]](#ref-28) 还要考虑跨轮驻留。具体链路见 [5.5 节](../05-GPUMacroarchitecture/section.qmd#moe-dispatchcombine-与数据局部性)。
+每层每方向发一次，启动耗时 $\tau$，单向有效带宽为 $B$，合发 $b$ 个请求的串行时间为 $96\tau+bQ_{\rm token}/B$。合批摊薄启动开销，单个请求仍要等整批传完。只有独立微批 [[27]](#ref-27) 能在等待期间推进。多轮会话 [[28]](#ref-28) 还要考虑跨轮驻留。具体链路见 [5.5 节](../05-GPUMacroArch/section.qmd#moe-dispatchcombine-与数据局部性)。
 
 ## 总结与思考
 

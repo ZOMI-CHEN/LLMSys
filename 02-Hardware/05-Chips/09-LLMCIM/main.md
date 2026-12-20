@@ -22,7 +22,7 @@ By ZOMI
 
 ![同一设备边界内的两条矩阵计算路径。橙色虚线表示换块时写入，紫色为结果。左侧依据 Hopper 架构 [[1]](#ref-1)，右侧为教学结构](images/compare.png){.lightbox #fig-nm-projection}
 
-[GH100 的多个 SM](../05-GPUMacroarchitecture/section.qmd#fig-gh100) 能共享 L2 中的权重。[SM 内部](../04-GPUMicroarchitecture/section.qmd#fig-gpu-sm)还能复用共享内存里的操作数，但每次执行矩阵指令，仍要把操作数送到 Tensor Core。SRAM-CIM 则可把下一行激活直接送到已保存权重的阵列。
+[GH100 的多个 SM](../05-GPUMacroArch/section.qmd#fig-gh100) 能共享 L2 中的权重。[SM 内部](../04-GPUMicroArch/section.qmd#fig-gpu-sm)还能复用共享内存里的操作数，但每次执行矩阵指令，仍要把操作数送到 Tensor Core。SRAM-CIM 则可把下一行激活直接送到已保存权重的阵列。
 
 以[本章参考负载](../01-ChipWorkloads/section.qmd)的上投影为例，若两种芯片启动时都没有片上权重副本，INT8 权重未经压缩且每块只读取一次，两者都要从设备内存读取 180 MB。比较第二行的外存流量时，应分别统计各自片上还能命中多少权重。CIM 还需区分普通 SRAM 命中与阵列命中。
 
