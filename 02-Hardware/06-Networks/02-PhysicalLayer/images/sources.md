@@ -11,4 +11,7 @@
 - [linkx.png](linkx.png) · NVIDIA，2024-10-07，第 8 页 · [LinkX 400Gb/s Cables & Transceivers Main Deck](https://docs.nvidia.com/linkx-400gbe-ndr-combo-main-portfolio-100g-pam4.pdf)
 - [page62-4.png](page62-4.png) · TI，第 4 页 · [Redriver and Retimer for 10GbE and Beyond](https://www.ti.com/content/dam/videos/external-videos/en-us/8/3816841626001/6260458716001.mp4/subassets/redriver_and_retimer_for_10gbe_and_beyond_1.pdf)
 
-其余 12 张机制图由同名 draw.io 文件导出。eyes.png 和 hot.png 由本节实验生成，参数见 [复算说明](../labs/README.md)。
+- [guo-rx.jpg](guo-rx.jpg) · Guo 等，2025 年论文图 1 · [A 112 Gbps DSP-based PAM4 SerDes receiver with a wide band equalization tuning AFE in 7 nm FinFET](https://www.jos.ac.cn/en/article/doi/10.1088/1674-4926/25030001)
+- [oif-lr.png](oif-lr.png) · OFC 2026 第 14 页 · [OIF EEI Panel](https://www.oiforum.com/wp-content/uploads/OIF_EEI_Panel_OFC26.pdf#page=14)
+
+组合图 phy-pair、flit-lanes、conditioners 分别嵌入 Ethernet Alliance、PCI-SIG 和 TI 的原图，独立原件为 ethernet.png、page62-15.png、page62-4.png。上述组合图及其余机制图由同名 draw.io 文件导出。eyes.png 和 hot.png 由本节实验生成，参数见 [复算说明](../labs/README.md)。
