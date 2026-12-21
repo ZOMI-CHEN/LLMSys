@@ -1,0 +1,170 @@
+const $=s=>document.querySelector(s), seq=n=>Array.from({length:n},(_,i)=>i)
+const lab=location.search.slice(1), C=['#11786b','#2f65b0','#ce6819','#8048a3','#ba3d60','#5e727d']
+const fmt=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d})
+const stats=rows=>'<div class="stats">'+rows.map(([a,b])=>'<span>'+a+'<strong>'+b+'</strong></span>').join('')+'</div>'
+const key=names=>'<div class="key">'+names.map((n,i)=>'<span><i style="background:'+C[i]+'"></i>'+n+'</span>').join('')+'</div>'
+const svg=(w,h,body)=>'<svg viewBox="0 0 '+w+' '+h+'" font-size="13">'+body+'</svg>'
+const txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>'
+const line=(x,y,u,v,c='#d6e2e4',w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+const sizes=seq(15).map(i=>64*2**i)
+const bytes=v=>v<1024?v+' B':v<2**20?v/1024+' KB':'1 MB'
+const trees=['CPU 直连','单级交换','双 CPU','两级交换']
+const loads=['本地 H2D','CPU 0 供数','GPU 0 → 末卡','全互发','所有 GPU → NIC']
+const paths=['HBM only','Host DDR','CXL 中转','假设直读','中转预取']
+const bw=[16,32,64,128], contexts=seq(11).map(i=>2**(10+i)), cards=[2,4,8,16]
+const specs={
+ link:[['事务',['Memory Read','Posted Write'],0],['数据块',sizes,4096,bytes],['固定开销',[0.2,0.5,1,2,4],1,' μs'],['在途请求',seq(129).slice(1),32,''],['MRRS',[128,256,512,1024],512,' B'],['RTT',[0.25,0.5,1,2],0.5,' μs'],['MPS',[128,256,512],256,' B']],
+ topo:[['拓扑',trees,3],['流量',loads,3],['GPU 数量',cards,8,' 张']],
+ kv:[['模型',models.map(m=>m.name),1],['路径',paths,4],['上下文',contexts,131072,v=>v/1024+'K'],['Batch',seq(33).slice(1),8,''],['CXL 带宽',bw,32,' GB/s'],['热点减少的远端读比例',[0,25,50,75,80,90,100],0,'%']]
+}
+const mode=specs[lab]?lab:'link', fields=specs[mode]
+let state,tab
+function reset(){
+  state=fields.map(a=>a[2]); tab=0
+  $('h3').textContent={link:'传输粒度与读窗口',topo:'共享链路与并发流',kv:'解码缓存与关键路径'}[mode]
+  $('#controls').innerHTML=fields.map(([name,list,v,unit],i)=>'<label>'+name+(unit===undefined?
+    '<select>'+list.map((s,j)=>'<option '+(v===j?'selected':'')+'>'+s+'</option>').join('')+'</select>':
+    '<output class="reading"></output><input type="range" min="0" max="'+(list.length-1)+'" value="'+list.indexOf(v)+'">')+'</label>').join('')
+  fields.forEach(([name,list,v,unit],i)=>{
+    const el=control(i)
+    el.oninput=()=>{state[i]=unit===undefined?el.selectedIndex:list[+el.value];render()}
+  })
+  render()
+}
+const control=i=>$('#controls').children[i].lastElementChild
+function render(){
+  if(mode==='kv'){
+    const max=contexts.indexOf(models[state[0]].limit)
+    control(2).max=max
+    state[2]=Math.min(state[2],contexts[max])
+    control(4).disabled=state[1]<2
+    control(5).disabled=!state[0]
+  }
+  if(mode==='link') for(let i=3;i<=5;i++)control(i).disabled=!!state[0]
+  fields.forEach(([n,l,v,u],i)=>{
+    if(u===undefined)return
+    const el=control(i), value=typeof u==='function'?u(state[i]):state[i]+u
+    el.previousElementSibling.textContent=value
+    el.setAttribute('aria-valuetext',value)
+  })
+  $('#out').innerHTML=({link,topo,kv})[mode](...state)
+  document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;render();document.querySelectorAll('nav button')[i].focus({preventScroll:true})})
+}
+function chart(title,labels,series,mark,names=[],log=false) {
+  const vals=series.flat().filter(v=>v!=null), max=Math.max(1,...vals)
+  const ceiling=log?Math.ceil(Math.log10(max+1)):max
+  const x=i=>58+264*i/(labels.length-1)
+  const y=v=>167-148*(log?Math.log10(1+v):v)/ceiling
+  let g=''
+  for(let i=0;i<=4;i++){
+    const v=log?10**(ceiling*i/4)-1:max*i/4
+    g+=line(58,y(v),322,y(v))+txt(51,y(v)+4,fmt(v,v>=100?0:1),'end')
+  }
+  if(mark>=0)g+=line(x(mark),13,x(mark),167,'#9aaab8',2)
+  labels.forEach((s,i)=>{if(labels.length===128 ? s===1||s%32===0 : i%Math.ceil(labels.length/6)===0||i===labels.length-1)g+=txt(x(i),187,s)})
+  series.forEach((row,j)=>row.forEach((v,i)=>{
+    if(v==null)return
+    if(i && row[i-1]!=null)g+=line(x(i-1),y(row[i-1]),x(i),y(v),C[j],2)
+    g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===mark?4:row.length>30?0.9:2.2)+'" fill="'+C[j]+'"><title>'+labels[i]+' · '+fmt(v,3)+'</title></circle>'
+  }))
+  return '<div><h4>'+title+'</h4>'+svg(350,196,g)+key(names)+'</div>'
+}
+const grid=(n,html)=>'<div class="grid" style="grid-template-columns:repeat('+n+',1fr)">'+html+'</div>'
+function cell(label,z=0,hint=''){
+  return '<span title="'+hint+'" style="background:'+(z?'rgba(26,112,166,'+(0.13+0.87*z)+')':'#edf1f5')+';color:'+(z>.55?'white':'#213a50')+'">'+label+'</span>'
+}
+function link(read,s,a,n,q,r,mps){
+  const t=(peak,size=s,d=n)=>transfer(size,peak,a,d,q,r,!read)
+  const [cap,us,app]=t(55), i=sizes.indexOf(s), ns=seq(128).map(i=>i+1)
+  const labels=sizes.map(v=>bytes(v).replace(' ','').replace('KB','K'))
+  const names=['Gen4','Gen5','Gen6']
+  const plot=(name,fn,log)=>chart(name,labels,p.rates.map(b=>sizes.map(v=>fn(t(b,v)))),i,names,log)
+  const packets=v=>{
+    const req=read?v:q, payload=Math.min(req,mps,v), count=Math.ceil(v/payload)
+    return bytes(v)+' · '+(read?'':Math.ceil(v/q)+' MRd → ')+count+(read?' MWr':' CplD')+' × '+payload+' B'+
+      '<div class="bar">'+seq(Math.min(16,count)).map(()=>'<span style="flex:1"></span>').join('')+'</div>'
+  }
+  return stats([['Gen5 稳态',fmt(cap)+' GB/s'],['完成时间',fmt(us,3)+' μs'],['应用吞吐',fmt(app,3)+' GB/s'],['半速块长',fmt(a*cap*1000/1024)+' KB']])+
+    '<p>Gen5 '+(read?'写入不受读窗口限制。':'至少需 <strong>'+Math.ceil(55000*r/q)+'</strong> 个满长读请求才可达到 55 GB/s。')+'</p>'+
+    '<div class="plots">'+plot('数据块 → 吞吐 (GB/s)',v=>v[2])+plot('数据块 → 时间 (μs，平移对数轴)',v=>v[1],true)+
+    plot('数据块 → 稳态利用率 (%)',v=>100*v[2]/v[0])+
+    (read?'':chart('在途请求数 → 读上限 (GB/s)',ns,p.rates.map(b=>ns.map(d=>t(b,s,d)[0])),ns.indexOf(n),names))+'</div>'+
+    '<h4>数据包分段 · 对齐且按上限装满</h4>'+packets(64)+packets(4096)+([64,4096].includes(s)?'':packets(s))+
+    '<small>橙色为包头，绿色为数据。示意最多画前 16 包，宽度不按字节缩放。MPS 只改变分段，三代饱和带宽独立给定。横轴 K 表示 1024 B。</small>'
+}
+function topo(k,w,n){
+  const get=(m=n,t=k,f=w)=>net[m+'/'+t+'/'+f]
+  const v=get(), z=get(n,k,3), scale=Math.max(...z.flows.map(f=>f[2]))
+  const xy=name=>{const [x,y]=v.pos[name];return [17+5.9*x,19+39*y]}
+  let graph='', nodes='', tight=[]
+  for(const [a,b,c,f,r] of v.links){
+    const u=Math.max(f,r)/c
+    graph+=line(...xy(a),...xy(b),u>.999?'#bd4e17':u>.5?'#168376':u?'#80b9ad':'#d3dce2',u?4:2)
+    if(u>.999) tight.push((f>=r?a:b)+(Math.min(f,r)>.999*c?' ↔ ':' → ')+(f>=r?b:a))
+  }
+  for(const name in v.pos){
+    const [x,y]=xy(name)
+    nodes+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="#eef5fb" stroke="#6989a6"/>'+txt(x,y+5,name)
+  }
+  let table='<span>↓</span>'+seq(n).map(i=>'<span>'+i+'</span>').join('')
+  for(let i=0;i<n;i++){
+    table+='<span>'+i+'</span>'
+    for(let j=0;j<n;j++){
+      const f=z.flows.find(([a,b])=>+a===i && +b===j)
+      table+=f?cell(n<=8?fmt(f[2],1):'',f[2]/scale,i+' → '+j+' · '+fmt(f[2],3)+' GB/s'):cell('')
+    }
+  }
+  return stats([['合计',fmt(v.total)+' GB/s'],['并发流',v.flows.length],['每流最低',fmt(Math.min(...v.flows.map(f=>f[2])))+' GB/s']])+
+    '<h4>'+loads[w]+' · 双向取较高负载</h4><div class="scroll">'+svg(624,196,graph+nodes)+'</div>'+
+    '<small>H / J 为 CPU，A / B 为叶交换机，S 为上层交换机，N 为 NIC。灰色空闲，浅绿至深绿表示利用率不超过或超过 50%，橙色满载。</small>'+
+    '<p>满载方向　'+tight.slice(0,4).join('　')+(tight.length>4?' 等 '+tight.length+' 条':'')+'</p>'+
+    '<div class="plots">'+chart('GPU 数量 → 每卡平均发送或接收 (GB/s)',cards,trees.map((_,t)=>cards.map(m=>get(m,t).total/(w===2?1:m))),cards.indexOf(n),trees)+
+    '<div><h4>全互发对照 · 行发列收 (GB/s)</h4>'+grid(n+1,table)+'<small>浅 → 深　'+[...new Set(z.flows.map(f=>f[2]))].sort((a,b)=>a-b).map(x=>fmt(x,3)).join(' / ')+'。灰色为自身。矩阵固定全互发，单对曲线只计发送卡。</small></div></div>'
+}
+function timeline(v,label){
+  if(!v)return '<p>'+label+' · 容量不足</p>'
+  let g=txt(0,14,label+' · '+fmt(v.t)+' ms','start')+txt(0,41,'I/O','start')+txt(0,68,'GPU','start')
+  for(const [i,row] of v.trace.entries())for(let j=0;j<2;j++){
+    const a=row[2*j], b=row[2*j+1]
+    g+='<rect x="'+(41+300*a/v.t)+'" y="'+(25+j*27)+'" width="'+300*(b-a)/v.t+'" height="21" fill="'+C[j?0:2]+'" stroke="white" stroke-width=".6"><title>Group '+i+' · '+fmt(a,3)+'–'+fmt(b,3)+' ms</title></rect>'
+  }
+  return svg(350,99,g+txt(41,94,'0')+txt(191,94,fmt(v.t/2))+txt(341,94,fmt(v.t)+' ms','end'))
+}
+function kv(j,mode,s,b,r,h){
+  const m=models[j], hot=j?h:0, at=(l=s,d=mode,a=r,u=hot)=>decode(j,l,b,d,a,u)
+  const v=at(), bi=bw.indexOf(r), cap=capacity(j,s,mode,r,hot)
+  const ls=contexts.filter(x=>x<=m.limit), label=ls.map(v=>v/1024+'K'), mark=ls.indexOf(s)
+  const mem=l=>b*(m.fixed+l*(m.main+m.index))/2**30
+  const path=['HBM','DDR → PCIe → HBM','CXL → DDR → PCIe → HBM','CXL → Accelerator','CXL → DDR → PCIe → HBM'][mode]
+  const tabs=['容量与时间线','延迟与带宽','服务上限']
+  let out='<p><strong>'+path+'</strong>　'+m.groups+' 组 × '+(j?'4 DSA，共用索引位置':'(3 GDN + 1 GQA)')+'</p>'+
+    stats([['缓存总量',fmt(mem(s))+' GB'],['主 KV 溢出需求',fmt(Math.max(0,mem(s)-32))+' GB'],['每步远端读取',v?fmt(v.cold/2**20)+' MB':'不可行'],['TPOT',v?fmt(v.t)+' ms':'不可行']])+
+    '<p>固定状态与索引占 '+fmt(b*(m.fixed+s*m.index)/2**30)+' GB。'+(v?'每步逻辑读 '+fmt(v.read/2**20)+' MB，'+(v.t<=p.slo?'满足':'超过'):'容量不足，无法运行。目标为')+' 20 ms。当前路径最多 <strong>'+cap.maxBatch+'</strong> 条并发序列达标（搜索至 32）。</p>'+
+    '<nav>'+tabs.map((s,i)=>'<button aria-pressed="'+(tab===i)+'">'+s+'</button>').join('')+'</nav>'
+  if(tab===0)out+='<div class="plots">'+chart('上下文 → 驻留容量 (GB)',label,[ls.map(mem),ls.map(()=>32)],mark,['当前模型','HBM 预算'])+
+    '<div><h4>逐组执行 · 各行独立时间轴 (ms)</h4>'+timeline(v,paths[mode])+timeline(at(s,mode===4?2:4),mode===4?'中转无预取':'中转预取')+'</div></div><small>橙色为远端读取，绿色为本组执行，白色为可见空档。预取最多超前一组，假设已知地址。</small>'
+  if(tab===1){
+    const ratios=seq(11).map(x=>x*10)
+    out+='<div class="plots">'+chart('上下文 → TPOT (ms，平移对数轴)',label,paths.map((_,d)=>ls.map(l=>at(l,d)?.t)),mark,paths,true)+
+      chart('远端主 KV 读取占比 (%) → TPOT (ms)',ratios,bw.map(a=>ratios.map(x=>{
+        const selected=b*m.main*(m.k?Math.min(s,m.k):s)
+        const base=at(s,2,a,0)
+        if(!base)return null
+        const local=base.read+b*(m.fixed+m.main+m.index)+selected*x/100
+        return p.compute+local/(p.local*1e6)+(x?2*p.startup*m.groups+selected*x/100*(1/a+1/p.h2d)/1e6:0)
+      })),-1,bw.map(a=>a+' GB/s'))+'</div><small>曲线中断表示容量不足。占比扫描固定 CXL 中转、关闭预取，独立改变读流量，不受当前放置比例约束。热点只能减少未命中的已选记录。</small>'
+  }
+  if(tab===2){
+    const rates=paths.map((_,d)=>capacity(j,s,d,r,hot).rate), step=Math.max(1,Math.ceil(Math.max(...rates)/4))/2, lambda=seq(13).map(i=>step*i)
+    const first=Math.max(0,Math.min(mark-2,ls.length-5)), cols=ls.slice(first,first+5), values=bw.map(a=>cols.map(l=>capacity(j,l,mode,a,hot).maxBatch))
+    out+='<div class="plots">'+chart('到达率 → Goodput (请求/s)',lambda,rates.map(y=>lambda.map(x=>Math.min(x,y))),-1,paths)+
+      '<div><h4>CXL (GB/s) × 上下文 → 最大达标 Batch</h4>'+grid(6,'<span></span>'+cols.map(v=>'<span>'+v/1024+'K</span>').join('')+values.map((row,i)=>'<span>'+(i===bi?'• ':'')+bw[i]+'</span>'+row.map(x=>cell(x,x/32)).join('')).join(''))+
+      '<small>越深可服务的序列越多。HBM 和 DDR 路径不使用 CXL。上限为 32。</small></div></div><p>每请求 128 步，最佳达标吞吐 '+fmt(cap.rate)+' 请求/s'+(cap.best?'（Batch '+cap.best+'）':'')+'。仅考虑 Decode，允许理想准入，忽略排队和上下文增长。</p>'
+  }
+  return out
+}
+$('#reset').onclick=reset
+reset()
+new ResizeObserver(()=>{
+  if(window.frameElement)window.frameElement.style.height=Math.ceil($('main').getBoundingClientRect().height+4)+'px'
+}).observe($('main'))

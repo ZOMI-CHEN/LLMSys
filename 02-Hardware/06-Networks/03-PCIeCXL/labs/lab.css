@@ -1,0 +1,28 @@
+body {margin:0; font:15px system-ui,sans-serif}
+main {padding:clamp(10px,2.3vw,22px)}
+main h4 {font-size:16px;margin:20px 0 8px}
+main p {margin:10px 0}
+main footer,small {font-size:13px;color:#486170}
+main footer {margin-top:20px}
+a {color:#166961}
+strong,output {color:#12685c}
+.plots,.stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 22px}
+.plots>div {min-width:0}
+.stats {grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.stats span {background:#edf6f4;padding:9px 12px;border-radius:6px;font-size:13px}
+.stats strong {display:block;font-size:17px}
+svg {display:block;width:100%;height:auto;overflow:visible}
+svg text {fill:#354657;font-family:Helvetica,sans-serif}
+.key {font-size:13px;display:flex;gap:4px 12px;flex-wrap:wrap;margin:6px 0}
+.key i {display:inline-block;width:11px;height:11px;margin-right:4px}
+.bar {display:flex;height:15px;gap:1px;margin:5px 0 12px}
+.bar span {background:#368779;box-shadow:inset 5px 0 #e4a941}
+.grid {display:grid;align-items:stretch;text-align:center;gap:1px;font:13px/2 Helvetica}
+.grid span {display:grid;place-items:center}
+nav {display:flex;gap:5px;margin-top:14px;flex-wrap:wrap}
+nav button {border:1px solid #b8cfc9;background:white;color:#265b52;border-radius:6px;flex:1}
+button {cursor:pointer}
+nav [aria-pressed=true] {color:white;background:#156b63}
+.scroll {overflow:auto}
+.scroll svg {min-width:480px}
+@media(max-width:480px){main nav button{flex-basis:100%}.grid{font-size:11px}}
