@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / "scripts"))
 from llmsys_common import backbone, cache_components
 
-PARAM = dict(rates=[28, 55, 112], hbm=32*2**30, remote=[0, 128, 512, 512, 512],
+PARAM = dict(rates=[28, 55, 112], hbm=32*2**30, remote=[0, 128, 512, 512, 512, 512],
              h2d=55, local=3000, startup=0.002, compute=8, slo=20, tokens=128)
 CARDS = [2, 4, 8, 16]
 
@@ -117,7 +117,8 @@ def decode(m, s, batch, mode, bw, hot=0):
     work = (p['compute']+local/(p['local']*1e6))/g
     dma = 0
     if cold:
-        legs = [[ ],[p['h2d']],[bw,p['h2d']],[bw],[bw,p['h2d']]][mode]
+        legs = [[ ],[p['h2d']],[bw,p['h2d']],[bw],[bw,p['h2d']],
+                [min(bw,p['h2d'])]][mode]
         dma = sum(p['startup']+cold/(g*r*1e6) for r in legs)
     t = 0
     for i in range(g):
@@ -150,7 +151,7 @@ def build():
         for s in [1024, 32768, 131072, m['limit']]:
             for b in [1, 4, 8, 32]:
                 c = backbone(('dense','moe')[j])
-                for mode in range(5):
+                for mode in range(6):
                     args = [j,s,b,mode,32,50]
                     v = decode(m,*args[1:])
                     if v:
@@ -163,7 +164,14 @@ def build():
     assert service(models[1], 131072, 4, 32)[:2] == (7, 6)
     assert service(models[1], 131072, 0, 32)[:2] == (4, 4)
     assert math.isclose(decode(models[1], 131072, 8, 4, 32, 50)[-1], 11.20175300525)
-    return dict(param=PARAM,models=models,net=net,cases=cases)
+    # Compare independent JS implementations across the controls.
+    match = [([w,f,k,d,x], min(w*f*k/8,d,x))
+             for w in (128,256,512,1024) for f in (0.5,1,1.5,2)
+             for k in (1,2,4) for d in (32,128) for x in (55,112)]
+    delay = [([s,n,t,q], 0.5+n*(t+q)+s/55000)
+             for s in (64,4096,262144) for n in (1,2,3)
+             for t in (0.05,0.1,0.2) for q in (0,0.5)]
+    return dict(match=match,delay=delay,param=PARAM,models=models,net=net,cases=cases)
 
 
 if __name__ == '__main__':
@@ -175,6 +183,6 @@ if __name__ == '__main__':
     else:
         file.write_text(code)
     for m in data['models']:
-        for mode in range(5):
+        for mode in range(6):
             print(m['name'],mode,decode(m,131072,8,mode,32))
     print('OK',len(data['net']),'networks,',len(data['cases']),'decode cases')

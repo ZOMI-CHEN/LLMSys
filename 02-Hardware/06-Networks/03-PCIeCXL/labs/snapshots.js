@@ -19,10 +19,42 @@ async function exportLabs() {
       })
       assert((await page.locator('#out').innerText()).includes(expected))
       await save('lab-'+mode)
+      // Keep the examples in the text tied to the actual widgets.
+      const output=()=>page.locator('#out').innerText()
+      const select=i=>page.locator('select').nth(i)
+      const slide=async(i,index)=>{
+        await page.locator('input').nth(i).evaluate((el,n)=>{
+          el.value=n
+          el.dispatchEvent(new Event('input'))
+        },index)
+      }
+      if (mode==='link') {
+        await select(0).selectOption({index:1})
+        await slide(8,0) // One AXI channel
+        assert.match(await output(),/AXI 理想上限 64 GB/)
+        await slide(9,1) // UCIe at 32 GB/s
+        assert.match(await output(),/Gen5 路径最多 32 GB/)
+        assert.match(await output(),/CXL.mem 路径最多 32 GB/)
+      }
+      if (mode==='topo') {
+        assert.match(await output(),/3 跳.*0.8745 μs/)
+        await slide(3,2)
+        assert.match(await output(),/3 跳.*2.3745 μs/)
+        await select(0).selectOption({index:1})
+        assert.match(await output(),/10 × x16 = 160 Lane/)
+      }
       if (mode==='kv') {
         await page.locator('nav button').nth(2).click()
         assert.match(await page.locator('#out').innerText(),/Batch 6/)
         await save('lab-service')
+        for(const [index,time] of [[2,'30.3 ms'],[3,'22.37 ms'],[5,'22.65 ms']]){
+          await select(1).selectOption({index})
+          assert((await output()).includes(time))
+        }
+        for(const i of [2,3]){
+          await slide(2,i)
+          assert((await output()).includes('17.17 ms'))
+        }
       }
     }
     assert.deepEqual(errors,[])

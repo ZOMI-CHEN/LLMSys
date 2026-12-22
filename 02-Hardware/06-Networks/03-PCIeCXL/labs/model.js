@@ -1,4 +1,12 @@
 const {param:p,models,net} = DATA
+// Payload rates are decimal GB/s. Latencies here are in microseconds.
+function limits(width, ghz, channels, d2d, external) {
+  const axi=width*ghz*channels/8
+  return {axi,peak:Math.min(axi,d2d,external)}
+}
+function latency(size,hops,forward,queue) {
+  return 0.5+hops*(forward+queue)+size/55000
+}
 function transfer(size, peak, alpha, depth, request, rtt, read) {
   const rate = read ? Math.min(peak,depth*request/(1000*rtt)) : peak
   const us = alpha + size/(1000*rate)
@@ -12,7 +20,7 @@ function decode(j,s,b,mode,bw,hot) {
   const cold=Math.max(selected*spill/main*(1-hot/100),selected-(main-spill))
   const local=pin+selected+b*(m.fixed+m.main+m.index)+(mode===3?-cold:cold)
   const work=(p.compute+local/(p.local*1e6))/g
-  const legs=[[],[p.h2d],[bw,p.h2d],[bw],[bw,p.h2d]][mode]
+  const legs=[[],[p.h2d],[bw,p.h2d],[bw],[bw,p.h2d],[Math.min(bw,p.h2d)]][mode]
   const dma=cold?legs.reduce((t,r)=>t+p.startup+cold/(g*r*1e6),0):0
   const trace=[]
   let t=0

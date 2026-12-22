@@ -4,6 +4,17 @@
 
 | 本地文件 | 来源与原始位置 |
 |---|---|
+| [ucie.png](ucie.png) | [来源](https://www.synopsys.com/content/dam/synopsys/solutions/multi-die/white-papers/multi-die-wp.pdf#page=3) Synopsys 白皮书，2023 年，第 3 页 Figure 3，UCIe Protocol Stack。与 Controller IP 网页的接口支持列表分开引用。 |
+| [flit.png](flit.png) | [来源](https://pcisig.com/sites/default/files/files/PCIe%206.0%20Webinar_Final_.pdf#page=16) PCI-SIG，2020 年 6 月，Replay in FLIT Mode，原讲座第 16 页。用于说明跨包边界，非最终规范位域表。 |
+| [s50256.png](s50256.png) | [来源](https://www.marvell.com/content/dam/marvell/en/public-collateral/switching/marvell-structera-s-50256-PCIe-switch-product-brief.pdf) Marvell，Structera S 50256，XC51256_3，06/26，第 1 页 Block Diagram。图内 XC50256 按原样保留。 |
+| [s4.png](s4.png) | [来源](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/scorpio-topologies/) Astera Labs，Scorpio P-Series 320 Lane，八卡单芯片应用拓扑，[原图](https://www.asteralabs.com/wp-content/uploads/2026/09/Scorpio-Topologies_Diagram4-1920x503.png)。 |
+| [s5.png](s5.png) | [来源](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/scorpio-topologies/) Astera Labs，Scorpio P-Series 160 Lane，八卡双芯片应用拓扑，[原图](https://www.asteralabs.com/wp-content/uploads/2026/09/Scorpio-Topologies_Diagram5-1920x503.png)。 |
+| [ram.png](ram.png) | [来源](https://www.rambus.com/interface-ip/cxl/cxl3-controller/) Rambus 页面正文及图注 CXL 3.1 Controller Block Diagram，[原图](https://www.rambus.com/wp-content/uploads/2021/08/CXL-2-schema.png)。页面标题与资源文件名沿用旧命名，版本按正文与图注。 |
+| [x2504.png](x2504.png) | [来源](https://jp.marvell.com/content/dam/marvell/en/public-collateral/assets/marvell-structera-x-2504-memory-expansion-controller-product-brief.pdf) Marvell，Structera X 2504，07/24，第 1 页 Block Diagram。按产品名引用，首页两处料号不一致。 |
+| [aurora.png](aurora.png) | [来源](https://www.asteralabs.com/product-details/aurora-a-series/) Astera Labs Aurora A-Series A1000-1P4AA [板卡正面产品图](https://www.asteralabs.com/wp-content/uploads/2022/08/leo-aurora-board-front-675x550-1.png)。2023 年 Leo 简报中的 A1000-1254AB 为同系列另一型号。 |
+| [sam.png](sam.png) | [来源](https://semiconductor.samsung.com/cxl-memory/cmm-d/) Samsung CMM-D MD220，[模块产品图](https://image.semiconductor.samsung.com/image/samsung/p6/semiconductor/products/dram/spec-cxl-cmmd-md220.png)。 |
+| [s20256.png](s20256.png) | [来源](https://www.marvell.com/content/dam/marvell/en/public-collateral/switching/marvell-structera-s-20256-cxl-switch-product-brief.pdf) Marvell，Structera S 20256，XC50256_3，05/26，第 1 页 Block Diagram。端口文字与图内标识均按原图。 |
+| [mf.jpg](mf.jpg) | [来源](https://www.marvell.com/blogs/structera-s-scaling-the-ai-memory-wall-with-cxl-switching.html) Marvell，2026-03-17，[双 CPU 与八 GPU 的 16 TB 内存池](https://www.marvell.com/content/dam/marvell/en/blogs/2026/memory-pool-shared-by-eight-gpus-and-two-cpu-server-v2.jpg)。右侧为厂商案例数字，不据此推断交换芯片型号。 |
 | [pex.png](pex.png) | © 2019 Broadcom. All Rights Reserved. [PEX88000 Series Managed PCIe 4.0 Switches](https://docs.broadcom.com/doc/BC-0484EN)，BC-0484EN，第 3 页 Figure 3，全图上下两种多主机结构。 |
 | [scorpio.png](scorpio.png) | Astera Labs，[Scorpio Smart Fabric Switch](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/)，[P-Series 原始 PNG](https://www.asteralabs.com/wp-content/uploads/2026/05/topology-scorpio-p-series.png)，无图号。 |
 | [types.png](types.png) | © 2019-2022 COMPUTE EXPRESS LINK CONSORTIUM, INC. ALL RIGHTS RESERVED. [CXL 3.0 Specification](https://computeexpresslink.org/wp-content/uploads/2024/02/CXL-3.0-Specification.pdf#page=58)，Revision 3.0 Version 1.0，第 58 页 Figure 2-1，原图未改绘，版权声明见第 2 页。 |
@@ -11,6 +22,16 @@
 | [bundle.png](bundle.png) | CXL Consortium，Tony Benavides 与 Mahesh Wagh，[Introducing Compute Express Link® (CXL®) 4.0](https://computeexpresslink.org/wp-content/uploads/2025/11/CXL_4.0-White-Paper_FINAL.pdf#page=2)，第 2 页 Figure 1。 |
 | [flow.png](flow.png)、[rates.png](rates.png) | Xi Wang 等，[Performance Characterization of CXL Memory and Its Use Cases](https://pasalabs.org/papers/2025/IPDPS25_CXL.pdf#page=6)，IPDPS 2025，第 6 页 Figures 10、11。原论文数据，未从柱高反推数值。 |
 
-其余九幅架构图由同名 draw.io 文件导出。按本节提供的教学图组织端口、事务、分层和模型布局。设备分类采用规范原图。全互发矩阵、时序与参数曲线由[交互实验](../labs/README.md)实时计算，数值与配色随工作点改变。
+正文中的教学图由同名 draw.io 文件导出。旧版 fabric 和 scorpio 素材保留备查。按本节提供的教学图组织端口、事务、分层和模型布局。设备分类采用规范原图。全互发矩阵、时序与参数曲线由[交互实验](../labs/README.md)实时计算，数值与配色随工作点改变。
 
 四张 lab- 前缀的 PNG 是实验直接输出的默认工作点，生成方式见 [labs/README.md](../labs/README.md)。
+
+## 原图定位与教学图
+
+以下资料的文档声明要求事先取得书面转载许可。正文链接原页，未把原图复制进书稿。
+
+- [NVIDIA DGX A100 User Guide](https://docs.nvidia.com/dgx/dgxa100-user-guide/dgxa100-user-guide.pdf#page=22)，2026-09-08，印刷页 14，PDF 第 22 页，转载声明见 PDF 第 140 页。[branches.drawio](branches.drawio) 按同一交换芯片下的设备类型统计分组。
+- [AMD Xilinx PG194](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8)，v3.0，2022-11-16，Figure 1，使用声明见第 202 页。[burst.drawio](burst.drawio) 演示对齐的 4 KB 教学算例，未复刻 IP 框图。
+- [Arm CMN S3(AE)](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=79)，r0p1，Issue 03，Figures 2-17、2-26，使用声明见第 1546 页。[gateway.drawio](gateway.drawio) 对照功能接口，不表示特定 IP 接线。
+
+[chiplet](chiplet.drawio)、[partition](partition.drawio)、[burst](burst.drawio)、[gateway](gateway.drawio) 和 [routes](routes.drawio) 按本轮六幅示例组织，两个跨 Die 方案合图。[instance](instance.drawio) 给出解码实验的共享端口与实例级预算。网页图片若没有独立图号，以页面标题和原始资源路径定位。厂商公开资料未见统一开放转载许可，仅随对应技术分析引用，正式出版需单独核权。

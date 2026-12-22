@@ -26,3 +26,16 @@ for(const j of [0,1])for(const b of [1,8,32])for(const bw of [16,32,64,128]){
   }
 }
 console.log('Verified Python / JS cases, capacity bounds, traffic and overlap.')
+const {match,delay}=vm.runInContext('DATA',context)
+for(const [args,y] of match)close(context.limits(...args).peak,y)
+for(const [args,y] of delay)close(context.latency(...args),y)
+for(const bw of [16,32,64,128]){
+  const get=mode=>context.decode(1,131072,8,mode,bw,0)
+  const b=get(5)
+  close(b.cold,400*2**20)
+  close(b.dma,.002+b.cold/12/Math.min(55,bw)/1e6)
+  close(b.work,get(2).work)
+  assert(get(3).t<=b.t && b.t<=get(2).t)
+  console.log(bw,'GB/s · A / B / C / prefetch',...[2,5,3,4].map(m=>get(m).t.toFixed(3)))
+}
+console.log('Verified',match.length,'bandwidth and',delay.length,'latency cases.')
