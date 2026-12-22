@@ -32,18 +32,36 @@ async function exportLabs() {
         await select(0).selectOption({index:1})
         await slide(8,0) // One AXI channel
         assert.match(await output(),/AXI 理想上限 64 GB/)
+        await slide(9,3)
+        assert.match(await output(),/1.049 ms/)
+        await slide(8,1)
+        assert.match(await output(),/瓶颈为 D2D。原始上限 96 GB/)
+        assert.match(await output(),/114.39 μs/)
+        await slide(11,1)
+        assert.match(await output(),/瓶颈为 I\/O Die/)
         await slide(9,1) // UCIe at 32 GB/s
         assert.match(await output(),/Gen5 路径最多 32 GB/)
         assert.match(await output(),/CXL.mem 路径最多 32 GB/)
       }
       if (mode==='topo') {
         assert.match(await output(),/3 跳.*0.8745 μs/)
+        await select(0).selectOption({index:4})
+        await select(1).selectOption({index:2})
+        assert.match(await output(),/0 → A → 7/)
+        await select(0).selectOption({index:5})
+        assert.match(await output(),/0 → A → B → 7/)
+        assert.match(await output(),/64 MB 需 1.22 ms/)
+        await select(1).selectOption({index:6})
+        assert.match(await output(),/64 MB 需 3.66 ms/)
+        assert.match(await output(),/18.33 GB/)
         await slide(3,2)
         assert.match(await output(),/3 跳.*2.3745 μs/)
         await select(0).selectOption({index:1})
         assert.match(await output(),/10 × x16 = 160 Lane/)
       }
       if (mode==='kv') {
+        for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MB'])
+          assert((await output()).includes(label))
         await page.locator('nav button').nth(2).click()
         assert.match(await page.locator('#out').innerText(),/Batch 6/)
         await save('lab-service')

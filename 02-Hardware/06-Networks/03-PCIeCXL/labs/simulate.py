@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / "scripts"))
 from llmsys_common import backbone, cache_components
 
-PARAM = dict(rates=[28, 55, 112], hbm=32*2**30, remote=[0, 128, 512, 512, 512, 512],
+PARAM = dict(rates=[28, 55, 112], raw=[32, 64, 128], tensor=64*2**20, hbm=32*2**30, remote=[0, 128, 512, 512, 512, 512],
              h2d=55, local=3000, startup=0.002, compute=8, slo=20, tokens=128)
 CARDS = [2, 4, 8, 16]
 
@@ -40,6 +40,14 @@ def network(n, kind, workload):
     if kind == 3:
         node('S', 50, 1, 'H')
         parent = [node('A', 25, 2, 'S'), node('B', 75, 2, 'S')]
+    # Reduced Scorpio configurations. Keep only one NIC and two host ports.
+    if kind in (4,5):
+        pos['H'] = [25, 0]
+        node('J', 75, 0)
+        left = node('A', 50 if kind == 4 else 25, 2, 'H')
+        right = left if kind == 4 else node('B', 75, 2, left)
+        edges[right, 'J'] = edges['J', right] = 55
+        parent = [left, right]
     node('N', 0, 2 if kind else 0, parent[0])
     for i in range(n):
         node(str(i), (i+0.5)*100/n, 4, parent[2*i//n])
@@ -56,15 +64,19 @@ def network(n, kind, workload):
 
     gpu = [str(i) for i in range(n)]
     if workload == 0:  # local memory
-        pairs = [('J' if kind == 2 and i >= n//2 else 'H', str(i)) for i in range(n)]
+        pairs = [('J' if kind in (2,4,5) and i >= n//2 else 'H', str(i)) for i in range(n)]
     elif workload == 1:
         pairs = [('H', i) for i in gpu]
     elif workload == 2:
         pairs = [('0', str(n-1))]
     elif workload == 3:
         pairs = [(i, j) for i in gpu for j in gpu if i != j]
-    else:
+    elif workload == 4:
         pairs = [(i, 'N') for i in gpu]
+    elif workload == 5:
+        pairs = [(i, 'H') for i in gpu]
+    else:
+        pairs = [('0', str(n-1)), ('0', 'N'), ('0', 'H')]
     paths = [route(*pair) for pair in pairs]
     load = Counter()
     rate = [0.0]*len(paths)
@@ -84,7 +96,8 @@ def network(n, kind, workload):
     assert all(any(math.isclose(load[e], edges[e]) for e in p) for p in paths)
     links = [[u, v, c, round(load[u,v], 6), round(load[v,u], 6)]
              for (u,v), c in edges.items() if u < v]
-    return dict(pos=pos, links=links, total=sum(rate), flows=[
+    routes = [[u]+[b for _,b in path] for (u,_),path in zip(pairs,paths)]
+    return dict(pos=pos, links=links, total=sum(rate), routes=routes, flows=[
         [u, v, round(r, 6)] for (u,v), r in zip(pairs, rate)])
 
 
@@ -142,10 +155,14 @@ def build():
     models = [config(k) for k in ('dense','moe')]
     assert [m['main'] for m in models] == [65536,55296]
     assert models[0]['fixed'] == 206045184 and models[1]['index'] == 3072
-    net = {f'{n}/{k}/{w}': network(n,k,w) for n in CARDS for k in range(4) for w in range(5)}
+    net = {f'{n}/{k}/{w}': network(n,k,w) for n in CARDS for k in range(6) for w in range(7)}
     assert net['4/1/0']['total'] == 55 and net['8/2/0']['total'] == 110
     assert math.isclose(net['8/3/3']['total'], 440)
     assert transfer(4096,55,1,32,512,0.5)[0] == 32.768
+    assert net['8/4/2']['routes'] == [['0','A','7']]
+    assert net['8/5/2']['routes'] == [['0','A','B','7']]
+    assert net['8/5/3']['flows'][3][-1] == 3.4375
+    assert math.isclose(net['8/4/6']['total'],55)
     cases = []
     for j,m in enumerate(models):
         for s in [1024, 32768, 131072, m['limit']]:
@@ -165,13 +182,21 @@ def build():
     assert service(models[1], 131072, 0, 32)[:2] == (4, 4)
     assert math.isclose(decode(models[1], 131072, 8, 4, 32, 50)[-1], 11.20175300525)
     # Compare independent JS implementations across the controls.
-    match = [([w,f,k,d,x], min(w*f*k/8,d,x))
+    match = [([w,f,k,d,x,io], min(w*f*k/8,d,x,io))
              for w in (128,256,512,1024) for f in (0.5,1,1.5,2)
-             for k in (1,2,4) for d in (32,128) for x in (55,112)]
+             for k in (1,2,4) for d in (32,96,128) for x in (55,112) for io in (48,160)]
     delay = [([s,n,t,q], 0.5+n*(t+q)+s/55000)
              for s in (64,4096,262144) for n in (1,2,3)
              for t in (0.05,0.1,0.2) for q in (0,0.5)]
-    return dict(match=match,delay=delay,param=PARAM,models=models,net=net,cases=cases)
+    # Same byte counts as the examples. Durations exclude setup and queueing.
+    cfg = HERE.parents[3]/'configs'
+    w = json.loads((cfg/'reference-workloads.yaml').read_text())['workloads']
+    model = backbone('moe')
+    video = w['W11']
+    latent = 16*(video['fps']*video['duration_seconds']//4)*(video['height']//8)*(video['width']//8)*2
+    sizes = [4096,32*16*model['hidden_size']*2,latent,PARAM['tensor'],2**30]
+    assert sizes == [4096,6291456,13824000,67108864,1073741824]
+    return dict(sizes=sizes,match=match,delay=delay,param=PARAM,models=models,net=net,cases=cases)
 
 
 if __name__ == '__main__':

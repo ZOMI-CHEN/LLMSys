@@ -39,3 +39,28 @@ for(const bw of [16,32,64,128]){
   console.log(bw,'GB/s · A / B / C / prefetch',...[2,5,3,4].map(m=>get(m).t.toFixed(3)))
 }
 console.log('Verified',match.length,'bandwidth and',delay.length,'latency cases.')
+// Reconstruct both directions of each link from the same routes used for highlighting.
+for(const {links,flows,routes} of Object.values(net)){
+  const totals=new Map()
+  for(const [i,[a,b,r]] of flows.entries()){
+    const path=routes[i]
+    assert.equal(path[0],a)
+    assert.equal(path.at(-1),b)
+    assert.equal(new Set(path).size,path.length)
+    for(let j=1;j<path.length;j++){
+      const key=path[j-1]+'/'+path[j]
+      totals.set(key,(totals.get(key)||0)+r)
+    }
+  }
+  for(const [a,b,,f,r] of links){
+    for(const [key,v] of [[a+'/'+b,f],[b+'/'+a,r]]){
+      assert(Math.abs((totals.get(key)||0)-v)<0.0001)
+      totals.delete(key)
+    }
+  }
+  assert.equal(totals.size,0)
+}
+close(context.limits(512,1,1,96,128,160).peak,64)
+close(context.limits(512,1,2,96,128,160).peak,96)
+close(context.limits(512,1,2,96,128,48).peak,48)
+console.log('Verified all routes and directional loads.')

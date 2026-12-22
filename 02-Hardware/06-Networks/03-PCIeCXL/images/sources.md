@@ -35,3 +35,18 @@
 - [Arm CMN S3(AE)](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=79)，r0p1，Issue 03，Figures 2-17、2-26，使用声明见第 1546 页。[gateway.drawio](gateway.drawio) 对照功能接口，不表示特定 IP 接线。
 
 [chiplet](chiplet.drawio)、[partition](partition.drawio)、[burst](burst.drawio)、[gateway](gateway.drawio) 和 [routes](routes.drawio) 按本轮六幅示例组织，两个跨 Die 方案合图。[instance](instance.drawio) 给出解码实验的共享端口与实例级预算。网页图片若没有独立图号，以页面标题和原始资源路径定位。厂商公开资料未见统一开放转载许可，仅随对应技术分析引用，正式出版需单独核权。
+
+## 从计算芯粒到交换板
+
+[activation.drawio](activation.drawio) 中的编号对应主文的三段跟踪。DMA 与 HBM 控制器都放在源卡 I/O Die 一侧。该教学图取代旧版 chiplet 图，没有把通用 AXI 或 UCIe 接口归到某款商业 GPU 上。[paths.drawio](paths.drawio) 使用相同端点，比较主机暂存与 P2P 的有效数据。
+
+以下四个文件均保留原始像素，许可各自独立。AMD 的三张图来自 [ROCm 文档源码](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/reference/gpu-arch/mi300.md)，© 2023–2026 Advanced Micro Devices, Inc.，见[文档许可范围](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/about/license.md) 与 [MIT 许可全文](ROCm-LICENSE.txt)。
+
+| 文件 | 原版与核对位置 |
+|:--|:--|
+| [mi300-dies.png](mi300-dies.png) | [ROCm image008.png](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/reference/gpu-arch/images/image008.png)，对照 [AMD CDNA 3 白皮书](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf#page=4) 2258402-B，Figure 2。 |
+| [xcd-sys-arch.png](xcd-sys-arch.png) | [ROCm 原图](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/images/shared/xcd-sys-arch.png)，白皮书 Figure 3 与第 10 页给出 XCD 架构和 L2 到 IOD 的接口。 |
+| [mi300-node-level-arch.png](mi300-node-level-arch.png) | [ROCm 原图](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/images/shared/mi300-node-level-arch.png)，八卡 MI300X 节点。白皮书第 15 页说明 I/O 链路配置。 |
+| [pcie-board.png](pcie-board.png) | © 2026 Antmicro，[板卡渲染图](https://github.com/antmicro/job-pcie-switch-expansion/blob/753b86c4d2aa397214f0034f7df3e523d91dfd05/img/job-pcie-switch-expansion-render.png)，[原理图 U4](https://github.com/antmicro/job-pcie-switch-expansion/blob/753b86c4d2aa397214f0034f7df3e523d91dfd05/pcie-switch.kicad_sch)，[Apache 2.0 许可全文](Antmicro-LICENSE.txt)。 |
+
+[PLX PEX8747 实拍](https://commons.wikimedia.org/wiki/File:PEX8747.jpg) 由 Phiarc 拍摄，CC BY-SA 4.0，仅链接。Broadcom PEX89144、HighPoint Rocket 1608A 板卡、Scorpio 产品页及 MGX 演示仅作外链，未收录宣传图片或视频帧。

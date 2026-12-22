@@ -1,8 +1,8 @@
 const {param:p,models,net} = DATA
 // Payload rates are decimal GB/s. Latencies here are in microseconds.
-function limits(width, ghz, channels, d2d, external) {
+function limits(width, ghz, channels, d2d, external, io) {
   const axi=width*ghz*channels/8
-  return {axi,peak:Math.min(axi,d2d,external)}
+  return {axi,peak:Math.min(axi,d2d,io,external)}
 }
 function latency(size,hops,forward,queue) {
   return 0.5+hops*(forward+queue)+size/55000
