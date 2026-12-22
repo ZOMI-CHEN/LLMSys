@@ -18,28 +18,45 @@ async function exportLabs() {
         path:path.resolve(__dirname,'../images',name+'.png')
       })
       assert((await page.locator('#out').innerText()).includes(expected))
+      const checkRows=async width=>{
+        await page.setViewportSize({width,height:960})
+        const issues=await page.evaluate(()=>{
+          const result=[]
+          for(const row of document.querySelectorAll('.plots, .stats, .settings')){
+            const columns=getComputedStyle(row).gridTemplateColumns.split(' ').length
+            if(columns>(innerWidth<=500?1:2))result.push(row.className)
+          }
+          for(const row of document.querySelectorAll('#out section+section, .settings+.settings')){
+            if(getComputedStyle(row).borderTopStyle!=='dashed')result.push('missing divider')
+          }
+          if(document.documentElement.scrollWidth>innerWidth)result.push('horizontal overflow')
+          return result
+        })
+        assert.deepEqual(issues,[],mode+' layout at '+width)
+      }
+      for(const width of [1440,375,840])await checkRows(width)
       await save('lab-'+mode)
       // Keep the examples in the text tied to the actual widgets.
       const output=()=>page.locator('#out').innerText()
       const select=i=>page.locator('select').nth(i)
-      const slide=async(i,index)=>{
-        await page.locator('input').nth(i).evaluate((el,n)=>{
+      const slide=async(field,index)=>{
+        await page.locator('#field-'+field+' input').evaluate((el,n)=>{
           el.value=n
           el.dispatchEvent(new Event('input'))
         },index)
       }
       if (mode==='link') {
         await select(0).selectOption({index:1})
-        await slide(8,0) // One AXI channel
+        await slide(9,0) // One AXI channel
         assert.match(await output(),/AXI 理想上限 64 GB/)
-        await slide(9,3)
+        await slide(10,3)
         assert.match(await output(),/1.049 ms/)
-        await slide(8,1)
+        await slide(9,1)
         assert.match(await output(),/瓶颈为 D2D。原始上限 96 GB/)
         assert.match(await output(),/114.39 μs/)
-        await slide(11,1)
+        await slide(12,1)
         assert.match(await output(),/瓶颈为 I\/O Die/)
-        await slide(9,1) // UCIe at 32 GB/s
+        await slide(10,1) // UCIe at 32 GB/s
         assert.match(await output(),/Gen5 路径最多 32 GB/)
         assert.match(await output(),/CXL.mem 路径最多 32 GB/)
       }
@@ -54,15 +71,23 @@ async function exportLabs() {
         await select(1).selectOption({index:6})
         assert.match(await output(),/64 MB 需 3.66 ms/)
         assert.match(await output(),/18.33 GB/)
-        await slide(3,2)
+        await slide(5,2)
         assert.match(await output(),/3 跳.*2.3745 μs/)
         await select(0).selectOption({index:1})
         assert.match(await output(),/10 × x16 = 160 Lane/)
       }
       if (mode==='kv') {
+        const pair=page.locator('#out .plots').first()
+        assert.deepEqual(await pair.locator('h4').allTextContents(),
+          ['上下文 → 驻留容量 (GB)','上下文 → TPOT (ms，平移对数轴)'])
+        assert.equal(await page.locator('#out .plots').nth(1).locator('svg').count(),2)
         for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MB'])
           assert((await output()).includes(label))
-        await page.locator('nav button').nth(2).click()
+        for (const tab of [1,2]) {
+          await page.locator('nav button').nth(tab).click()
+          if(tab===1)assert.equal(await pair.locator('svg').count(),2)
+          for(const width of [1440,375,840])await checkRows(width)
+        }
         assert.match(await page.locator('#out').innerText(),/Batch 6/)
         await save('lab-service')
         for(const [index,time] of [[2,'30.3 ms'],[3,'22.37 ms'],[5,'22.65 ms']]){
@@ -70,7 +95,7 @@ async function exportLabs() {
           assert((await output()).includes(time))
         }
         for(const i of [2,3]){
-          await slide(2,i)
+          await slide(4,i)
           assert((await output()).includes('17.17 ms'))
         }
       }
