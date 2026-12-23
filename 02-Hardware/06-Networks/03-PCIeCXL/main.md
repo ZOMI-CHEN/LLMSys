@@ -8,7 +8,7 @@ GPU 0 刚算完一层，GPU 7 要拿这层的输出接着算。假设这份激�
 
 ## PCIe 互联架构
 
-[6.1 节](../01-NetworkModel/section.qmd) 从模型得到通信量和时限，[6.2 节](../02-PhysicalLayer/section.qmd) 说明比特怎样通过物理链路。这里沿一份激活值从计算核心走到对端内存，逐段确定谁发请求、谁送数据、哪些资源需要共享。本节容量按 KB、MB、GB 逐级乘 1024 换算，厂商与论文的规格沿用原标称，带宽按十进制 GB/s 计算。
+[6.1 节](../01-NetworkModel/section.qmd) 从模型得到通信量和时限，[6.2 节](../02-PhysicalLayer/section.qmd) 说明比特怎样通过物理链路。这里沿一份激活值从计算核心走到对端内存，逐段确定谁发请求、谁送数据、哪些资源需要共享。本节算例中，1 KB、1 MB、1 GB 分别为 $2^{10}$、$2^{20}$、$2^{30}$ B。厂商与论文的规格沿用原标称，带宽按 $1\,\mathrm{GB/s}=10^9\,\mathrm{B/s}$ 计算。
 
 ### 加速器内部互联与节点拓扑 {#节点内部互联与拓扑}
 
@@ -34,7 +34,11 @@ CPU 负责建立访问关系，P2P 有效载荷可直接在两张卡之间传输
 
 再沿 @fig-dies (b) 从 XCD 走到下方的 I/O Die（IOD）。白皮书第 10 页给出从 L2 往外的接口。每颗 XCD 以 16 条各宽 64 B 的通道连接 IOD，接口合计宽 1024 B。MI300X 有四颗 IOD，每颗上方堆叠两颗 XCD。IOD 集成 Infinity Cache 和 HBM3 接口，访问可以在缓存中得到满足，也可以继续到内存。这里的通道宽度缺少时钟、占用率和访问模式，不能直接换算成 PCIe 带宽。
 
-白皮书第 15 页说明，IOD 上的多用途互联可以配置为 PCIe 5.0 x16。对照 AMD 的[单个 MI300X 模组](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-data-sheet.pdf#page=1)和[八卡平台](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-platform-data-sheet.pdf#page=1) [[3]](#ref-3)，封装装在加速器模组（OAM）上，八个模组再接到底板。回到 @fig-amdnode，任选一个 OAM，沿红线能找到其余七个模组，沿黄线则经过板边的 Retimer、连接器和可选的 PCIe 交换芯片，通向主机或 I/O 设备。
+**封装怎样接到底板？** 从 @fig-boards 左图底部的一排触点看起。PCIe 插卡（AIC）靠金手指插入插槽，开放加速器模组（OAM）通过板对板连接器装到通用底板（UBB）上。两种外形都能承载 PCIe。图中用 Quadro P1000 [[47]](#ref-47) 和 MI325X [[48]](#ref-48) 的实拍辨认外形，再到 OCP 的 UBB 2.0 参考图 [[49]](#ref-49) 上找两排模组位置。
+
+![PCIe 插卡、OAM 模组与八模组底板。前两幅为不同产品实拍，右图为 OCP 参考布局，各自独立缩放。[查看大图](images/accelerator-boards.png)](images/accelerator-boards.png){#fig-boards width=100%}
+
+回到 [MI300X 模组](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html)和[八卡平台](https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html)。AMD 的平台简报 [[3]](#ref-3) 给出八个 OAM 在底板上的布局。它们共用一块 $417\times553$ mm 的 UBB 2.0。白皮书第 15 页说明，IOD 的多用途互联可配置为 PCIe 5.0 x16。在 @fig-amdnode 中任选一个 OAM，红线连接其余七个模组，黄线经 Retimer 和连接器引向主机侧，途中可接 PCIe 交换芯片。
 
 ![AMD MI300X 八卡节点原图。红色为加速器间 Infinity Fabric，黄色为 PCIe Gen5，浅蓝色为 CPU 间互联](images/mi300-node-level-arch.png){#fig-amdnode width=88%}
 
@@ -50,7 +54,7 @@ CPU 负责建立访问关系，P2P 有效载荷可直接在两张卡之间传输
 
 AXI 规定接口两端如何交接，NoC 负责把事务送往相应目标。若多个计算单元还要缓存同一地址的数据，就需要跟踪副本与写权限。AMBA CHI 等一致性协议提供探查与响应机制，单靠 AXI 的握手无法判断其他缓存是否持有更新的副本。
 
-**封装边界在哪里？** 以通用芯粒互联标准 UCIe（Universal Chiplet Interconnect Express）为例。Synopsys 的 UCIe 协议栈 [[4]](#ref-4) 把跨 Die 传输分成三层。@fig-ucie 顶层有三个入口。协议层通过 FDI 连接 Die-to-Die Adapter，适配器再经 RDI 连接 PHY。适配器按协商模式处理复用、链路管理及适用的检错和重试。封装内链路有自己的流控和恢复范围，外部 PCIe 对端不能靠这里的一次成功传输来确认收到数据。
+**跨 Die 要保留什么？** 在 Synopsys 的 UCIe 协议栈 [[4]](#ref-4) 中，@fig-ucie 的三类协议流量都可经 FDI 交给适配器，再经 RDI 交给 PHY。适配器按协商模式处理复用、检错和重试。这段连接只跨封装内的两颗 Die，传输成功也无法证明 GPU 7 已经收到数据。
 
 ![Synopsys 白皮书 Figure 3。Streaming、CXL 和 PCIe 共享 UCIe 适配器与物理层](images/ucie.png){#fig-ucie width=54%}
 
@@ -65,15 +69,17 @@ Synopsys UCIe Controller IP [[5]](#ref-5) 支持通过 Streaming 适配 AXI、CX
 
 ### PCIe 控制器与事务传输 {#pcie-协议栈与事务传输}
 
-回到 @fig-chiplet 的第 ④ 段。GPU 0 写向 GPU 7 的每个包必须带上一个沿途可路由的地址。CPU 在枚举时为设备基址寄存器（BAR）分配地址窗口，驱动与设备共同建立对等访问映射。GPU 0 获得可用于 DMA 的目的地址，GPU 7 再把窗口内的偏移对应到本地存储。CPU 虚拟地址、设备使用的总线地址和 HBM 内部地址可以完全不同。
+**刚上电的 GPU 0 怎么知道往哪里写？** @fig-init 上排先建立通路。链路训练确定速率和宽度，固件或操作系统通过根复合体（RC）枚举桥和端点，分配总线号、设备基址寄存器（BAR）所需的地址空间，并配置沿途的桥窗口。驱动按平台的 P2P 规则 [[23]](#ref-23) 核对两端能力、交换端口重定向策略与地址转换条件，才为 GPU 0 建立可用的对端映射。
+
+![GPU 0 主动写向 GPU 7。上排的映射在有效期内可复用，下排随搬运任务重复执行](images/peer-setup.png){#fig-init width=100%}
+
+在下排，驱动填写源地址、对端地址和长度，通过内存映射 I/O（MMIO）写门铃通知 DMA 引擎。交换芯片按地址选出口，GPU 7 把窗口内的偏移映射到本地缓冲区。最后要等写入对消费方可见并满足同步依赖。遇到“能枚举却不能直传”，先查上排的映射和转发条件。
 
 例如把这份激活值按 4 KB 分成 16,384 块。若对等窗口从 $A$ 开始，偏移从零起算，第 $j$ 块的目的地址为 $A+4096j$。在片内，这可以是 AXI 写地址通道的一次突发，数据在写数据通道上分拍到达。源端的事务层负责把这段写拆成一个个 Memory Write（MWr）事务层包（TLP）。目标设备接收后把地址和字节使能还原成本地写事务。交换芯片无需知道 $j$ 对应矩阵的哪几行。
 
-AMD PG194 描述的是 FPGA 上的 PCIe Gen3 桥，不提供现代 GPU 的性能参数。观察它的 [Figure 1 原图](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8) [[6]](#ref-6)，从左侧 AXI4 总线出发有三条不同的路。AXI4 Memory-Mapped 侧与 PCIe 集成模块之间通过桥和 AXI4-Stream 衔接。上方 AXI4-Lite 接寄存器块，中间 Slave Bridge 接受片内主设备发出的访存请求，下方 Master Bridge 则把收到的 PCIe 请求变成对片内地址的访问。这里的 Master 和 Slave 是从 AXI 侧命名的。按这种分工类比，GPU 0 主动写时走中间的 Slave Bridge，GPU 7 接收这笔写时可沿下方的 Master Bridge 进入片内。这个 IP 展示了桥的分工，下面的位宽和拆包参数单独设定。
+AMD PG194 的 [Figure 1](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8) [[6]](#ref-6) 展示了两个方向。Slave Bridge 接受片内发起的请求，Master Bridge 把入站 PCIe 请求还原为片内访问。二者从 AXI 一侧命名。AXI4-Lite 负责寄存器访问，AXI4-Stream 衔接 PCIe 集成模块。这是 FPGA Gen3 IP 的分工示例，以下参数另行设定。
 
-**同一块数据也可以由接收方来取。** 暂时把请求方换成 GPU 7。它向 GPU 0 暴露的源窗口发读请求，GPU 0 再把数据送回来。为看清这个方向差异，先用一笔更常见的 4 KB 权重读取分解控制器的工作。
-
-假设 GPU 0 的 DMA 引擎要把主机中一段连续的 4 KB 数据读入 HBM。提交操作之前，系统已经分配好源缓冲区，建立 DMA 地址映射，设备拿到自己能使用的地址。启用 IOMMU 时，这个地址可以是 I/O 虚拟地址，由平台完成翻译和权限检查。CPU 还需要一种通知设备开始工作的方式。驱动可以把 BAR 窗口中的寄存器映射到 CPU 地址空间，以内存映射 I/O（MMIO）写入门铃。
+**若让 GPU 7 主动取数，请求就要反向走。** 先沿用上一小节的 4 KB 权重读，观察 GPU 0 如何从主机取数。DMA 使用驱动映射好的地址，启用 IOMMU 时可由平台完成地址翻译和权限检查。
 
 @fig-layers 把发出命令之后的工作分为三层。为看清两端的分工，图中省略了交换芯片。实际经过交换芯片时，每一跳都有自己的物理层和数据链路层，读事务的请求方与完成方仍然是图中两端。
 
@@ -206,18 +212,31 @@ $$
 
 例如把 GPU 0 至 3 和一张 NIC 分给主机 A，其余设备分给 B。分区决定各自能枚举和访问的资源。两个独立的 PCIe 地址域需要通信时，可通过非透明桥（NTB）设置对端窗口及地址转换，限定允许穿越的范围。两边可以各自使用相同的总线号，不能直接把 A 的总线地址交给 B 使用。分区提供可见性边界，内部缓冲、链路和带宽配额还需分别核查。
 
-**在 PCB 上找到交换芯片。** Broadcom PEX89144 [[14]](#ref-14) 把 144 条 Gen5 Lane 集成在 $47.5\times47.5$ mm 的封装内。每个 x16 端口都要在板上为收发两个方向布线，还要为电源、时钟和散热留出位置。@fig-asic (a) 拍到的是较早的 PLX PEX8747 [[15]](#ref-15)，中央能读到型号，四周是封装基板，外侧才是板上走线。两个型号的 Lane 数和封装尺寸不能互用。
+**如何从实物确认连接？** @fig-asic (a) 的 PLX PEX8747 [[15]](#ref-15) 展示了如何从封装丝印认型号。(b) 和 (c) 是另一块板的两面。对照 Antmicro 原理图 [[16]](#ref-16)，右侧方形器件 U4 是 PI7C9X3G606GP。翻面能看到两个 M.2 插座，其中一路 x2 可在第二个 M.2 与 OCuLink 之间切换，不能把两个插座的带宽都加进去。
 
 []{#fig-board}
-[]{#fig-hgx}
 
-![从交换芯片到八卡底板，各图独立缩放。左上和右下实拍分别由 Phiarc、Pokiiri 提供（CC BY-SA 4.0），其余两幅为 Antmicro 同一扩展板的两面渲染图。[查看大图](images/pcie-views.png)](images/pcie-views.png){#fig-asic width=100%}
+![从封装丝印到 PCB 两面。左为 Phiarc 实拍（CC BY-SA 4.0），中、右为 Antmicro 设计渲染图。[查看大图](images/pcie-views.png)](images/pcie-views.png){#fig-asic width=100%}
 
-在 @fig-asic (b) 靠右的位置，方形器件是 Antmicro 开源扩展板原理图 [[16]](#ref-16) 上的 U4。它是一颗 PI7C9X3G606GP 交换芯片，负责终止链路、转发事务。把板翻到 (c) 这一面，就能看到左侧的两个 M.2 插座。
+Microchip 的 [Switchtec PFX Gen5 封装与型号表](https://ww1.microchip.com/downloads/aemDocuments/documents/DCS/ProductDocuments/Brochures/Switchtec-PFX-Gen-5-Sell-Sheet-00003776.pdf) [[50]](#ref-50) 和[评估板](https://ww1.microchip.com/downloads/en/DeviceDoc/00003835.pdf#page=1) [[51]](#ref-51) 展示了两个层次。PM50052 的 52 指 Lane 数。评估板把交换芯片放在 RC 与端点之间，给链路配上连接器、时钟和供电。
 
-这块板有一路 x2 接 M.2，另一路 x2 可以在第二个 M.2 与 OCuLink 间选择。数插座会多算一份带宽。对照 [HighPoint Rocket 1608A 板卡与接口](https://www.highpoint-tech.com/nvme-switch-aic/gen5/rocket-1608a) [[17]](#ref-17)，[产品简报第 1 页](https://download.highpoint-tech.com/www/HighPoint-Download/Document/Datasheet/Rocket/R1600%267600/Rocket%201608A_Datasheet_v1.01_24_04_25.pdf#page=1) [[18]](#ref-18) 列出的 PEX89048 恰好用掉 $16+8\times4=48$ 条 Lane。八块 SSD 各有独立 x4 下行，主机同时读取八块盘时却共享一条 x16 上行。同代链路下，满载需求是出口的两倍。若这条上行能交付 55 GB/s，八盘均分只有每盘 6.875 GB/s。
+[HighPoint Rocket 1608A](https://www.highpoint-tech.com/nvme-switch-aic/gen5/rocket-1608a) [[17]](#ref-17) 采用 PEX89048 [[18]](#ref-18)，用掉 $16+8\times4=48$ 条 Gen5 Lane。八块 NVMe SSD 各接 x4，却共享一条通往主机的 x16。八盘同时读，若上行有效带宽为 55 GB/s，均分后每盘只有 6.875 GB/s。
 
-**从板卡回到八卡服务器。** Astera Labs 的 [Scorpio P-Series 产品页](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/) [[19]](#ref-19) 给出 32 至 320 Lane 的 PCIe 6 系列。该公司与 NVIDIA、Wistron 在 [GTC 2025 的 MGX 服务器演示](https://www.asteralabs.com/videos/optimizing-nvidia-mgx-platforms-with-scorpio/) [[20]](#ref-20) 中把 Scorpio 交换板装入推理平台，运行 Llama 3.3 70B。在同场的[交换板近景](https://www.asteralabs.com/videos/nvidia-gtc-2025-scorpio-switch-board-for-the-mgx-platform/) [[21]](#ref-21) 中，可以沿连接器辨认交换板与模组之间的板级边界。实际端口分配要另查机型。
+**交换板在服务器的哪一层？** 沿 @fig-zion 从左往右看。Facebook Zion [[52]](#ref-52) 可以在 CPU 托盘与加速器托盘之间插入 Clear Creek。它用四颗 Gen4 交换芯片接入网卡和存储。右侧 Emerald Pools 自己还有四颗交换芯片。数服务器里的交换芯片和数一条路径经过的交换芯片，会得到不同的答案。
+
+![Zion 同一系统的主机、I/O 和加速器托盘。OCP 设计渲染图，已移去上盖。[查看大图](images/zion-trays.png)](images/zion-trays.png){#fig-zion width=100%}
+
+Gen5 的 [Grand Teton 交换托盘](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=9) [[53]](#ref-53) 有四颗 Broadcom PEX89144 [[14]](#ref-14)，每颗有 144 条 Lane。对照[板上布局](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=13)与[接线图](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10)，每颗芯片用两条 x16 上联 CPU，下联加速器和 NIC 各两条 x16，另有四条 x4 接 SSD，共 112 条。只有 PEX0 还引出管理用的 x4。**封装的 Lane 总数不能直接当成板上已连接的带宽。**
+
+Astera Labs 的 Scorpio P-Series [[19]](#ref-19) 也能独立做成交换板。NVIDIA、Wistron 与 Astera Labs 在 [MGX 服务器演示](https://www.asteralabs.com/videos/optimizing-nvidia-mgx-platforms-with-scorpio/) [[20]](#ref-20) 中展示了平台集成。[交换板近景](https://www.asteralabs.com/videos/nvidia-gtc-2025-scorpio-switch-board-for-the-mgx-platform/) [[21]](#ref-21) 用来辨认连接器，下面两种接线则是厂商应用方案，不能据此反推演示机的端口分配。
+
+<details>
+<summary>查看硬件演示 · Rocket 1608A 与 Scorpio MGX 交换板</summary>
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin:0.75rem 0">
+<div style="flex:1 1 280px;min-width:0"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/9jGkHCypitc" title="HighPoint · M.2 安装与板卡接口" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=9jGkHCypitc">HighPoint · M.2 安装与板卡接口</a></div>
+<div style="flex:1 1 280px;min-width:0"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/uR1AziVF7ko" title="Astera Labs · MGX 交换板" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=uR1AziVF7ko">Astera Labs · MGX 交换板</a></div>
+</div>
+</details>
 
 **八张卡要用多少端口？** Astera Labs 的八卡服务器拓扑 [[22]](#ref-22) 给出了两种接法。@fig-scorpio 中一颗 320 Lane 的 Scorpio P-Series 连接八张卡。左图的 Scale-Out 网卡和 GPU 都在这颗芯片下，允许 P2P 时只过一颗交换芯片。最上方 Front-End 网卡却直接接 CPU。右图把一部分连接资源留给 SSD。
 
@@ -277,9 +296,9 @@ $$
 
 ### 多加速器拓扑与性能瓶颈 {#多加速器拓扑与带宽瓶颈}
 
-回看 @fig-asic (d) 的 NVIDIA HGX B200 NVL8 八卡底板实拍 [[27]](#ref-27)，可以数出两排各四组散热器，沿前缘还能看到成排连接器。仅凭两颗 GPU 在板上挨得近，能断定它们共用一颗 PCIe Switch 吗？
+[]{#fig-hgx}
 
-判断两张卡之间的 PCIe 路径，要沿端口向上找第一个公共节点，再确认它能否转发对等请求。以下换用一个双路教学拓扑，保留开篇的设备编号，不从照片推断布线。
+只看 [HGX B200 的底板实拍](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg) [[27]](#ref-27)，无法判断相邻 GPU 是否共用 PCIe 交换芯片。NVSwitch 承载的 NVLink 连接也不能代替 PCIe 拓扑。要从两个设备沿 PCIe 端口向上找第一个公共节点，再查它能否转发对等请求。
 
 在 @fig-server 中，两颗 CPU 分别连接本地 DRAM。处理器一侧的 Root Complex（RC，根复合体）把处理器和内存子系统接入 PCI Express（PCIe）层级。一个 RC 可以有多个 Root Port（RP，根端口），每个 RP 向下引出一条独立链路。图中每侧只画出一个 RP，它连接交换芯片朝向主机的上行端口。交换芯片再通过多个下行端口连接终端设备（Endpoint）。GPU、NPU、网络接口卡（NIC）、DPU 和 NVMe SSD 都可以是终端设备。
 
@@ -391,7 +410,7 @@ Compute Express Link（CXL）把设备与主机可以共享的状态扩展到了
 
 ![设备侧三类功能接口的教学示例。双箭头包含请求与响应，左侧接口由芯片设计选择](images/gateway.png){#fig-gateway width=96%}
 
-以 Arm Neoverse CMN S3(AE) [[31]](#ref-31) 为例，在 [Figure 2-26 的原图](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=79) 右上角，CXL Gateway（CCG）一侧连着片内 Mesh 的交叉点 XP，另一侧引出 CXS。左侧的请求节点与网内 Home Node 通过 CHI 交互。CCG 在 CHI 与 CXS Issue B 之间桥接，CXS 是连接控制逻辑的接口，外面仍需要相应的协议控制器和物理链路。手册的 [Figure 2-17](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=61) 展开了网关内的 RA、HA 和 LA，分别对应请求、归属和链路侧的工作。
+在 Arm Neoverse CMN S3(AE) [[31]](#ref-31) 中，CXL Gateway 把片内 CHI Mesh 接到 CXS 接口。网关处理请求及一致性事务，外侧仍需协议控制器和 PHY。手册的 [Figure 2-26](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=79) 给出网关位置，[Figure 2-17](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=61) 展开其内部分工。
 
 回到 Chiplet，网关放在计算侧时，跨 Die 可以承载已经转换的消息。若网关放在 I/O Die，跨 Die 通道就要能传递计算侧需要的一致性信息。两种情况下都要先确定哪个代理跟踪缓存状态、探查如何到达持有者。只把 AXI 地址通道拓宽，无法补上缺失的探查路径。
 
@@ -465,31 +484,45 @@ $$
 
 例如四条 DDR5-3200 通道各按 64 bit 有效数据计算，原始带宽合计 $4\times3.2\times8=102.4$ GB/s。若主机侧协商为 32 GT/s x16，原始单向上限只有 64 GB/s。压缩可能减少介质流量，主机仍要收到展开后的内容。评估压缩收益时，$B_{\mathrm{DDR,eq}}$ 要按实际压缩率折算，$B_{\mathrm{process}}$ 则计入启用的处理引擎。没有启用的阶段可以删去。
 
-**控制器、板卡与模块是三个层次。** Astera Labs 的 Leo 产品简报 [[35]](#ref-35) 把控制器和 Aurora 扩展卡分开列出。@fig-aurora 的 A-Series 产品图 [[36]](#ref-36) 中，中央是控制器，四个长插槽装 DDR5 RDIMM，底部金手指连接主机。板卡占用一个 x16 插槽，主机端口还需支持 CXL 模式。
+**扩容时换什么？** Astera Labs 的 Leo 控制器 [[35]](#ref-35) 可以装在 Aurora A-Series 扩展卡 [[36]](#ref-36) 上。@fig-aurora 的四个插槽可装 DDR5 RDIMM，底部金手指接支持 CXL 的 x16 端口。@fig-sam 的 Samsung CMM-D MD220 [[37]](#ref-37) 把控制器和内存封装进 E3.S 2T 模块，扩容时按整个模块插拔。背板即使能插入同尺寸 NVMe 盘，也要另查 CXL 支持和地址窗口。
 
-![Astera Labs Aurora A-Series 扩展卡正面。图中四个内存插槽尚未安装 DIMM](images/aurora.png){#fig-aurora width=62%}
+::: {layout-ncol=2}
 
-Samsung CMM-D MD220 [[37]](#ref-37) 则把控制器和内存装进 @fig-sam 所示的 EDSFF E3.S 2T 模块。部署时更换的是整个模块，选型还要检查背板端口、散热、固件与可用的 CXL 地址窗口。外形相近的 NVMe 盘提供的是块设备接口，软件访问方式不同。
+![Aurora A-Series · 四个空 DIMM 插槽](images/aurora.png){#fig-aurora width=100%}
 
-![Samsung CMM-D MD220 官方产品图，左侧为模块连接器](images/sam.png){#fig-sam width=49%}
+![CMM-D MD220 · 左侧为模块连接器](images/sam.png){#fig-sam width=100%}
 
-@fig-tiers 给出一种推理服务器的逻辑分层。靠近计算单元的是 SRAM 和缓存，其下是承载高频权重与活跃状态的加速器内存。主机 DRAM 和 CXL 内存可承载更大的工作集，SSD 则可存放持久化的检查点和暂时不用的副本。图中的宽度表示可扩展容量的趋势，各层并不构成一条必须逐级穿越的物理总线。
+:::
 
-![按复用和容量组织的逻辑存储层次。每层的可达路径要由平台拓扑确定](images/tiers.png){#fig-tiers width=82%}
+[]{#fig-tiers}
 
-把一份暂时不再生成的会话前缀放在扩展内存中，下次命中时整段取回，可以用一次传输换掉重复 Prefill。把同样大小、每个 Decode 步都要扫描的活跃 KV 移过去，却可能在每一步多出一轮等待。历史数据的年龄不能单独决定冷热。只要算法仍逐步访问完整历史，最早的一页也可能是热页。
+**哪些数据值得搬出 HBM？** 先看下次使用的时刻，再看要搬回多少字节。对大小为 $D$ 的数据，若回读时间下界 $D/B$ 已超过可用空档 $\Delta t$，扩容再多也赶不上计算。实际预算还要扣除写出、排队和启动时间。
 
-类似地，训练的检查点在保存或恢复时集中读写，优化器状态随参数更新被使用，留待反向传播的激活值还有明确的最晚回迁时刻。若一块大小为 $D$ 的激活从卸载到再次使用之间有 $\Delta t$ 的空档，先扣掉写出、排队和两端的启动时间，剩下的时间才可用来预取。若仅回读就有 $D/B>\Delta t$，再增加扩展容量也无法把这次等待藏起来。
+- **优先考虑低频数据。** 暂停会话、闲置权重和训练检查点可以等需要时再恢复。可复用的 Prefix Cache 若能以一次回读省去更长的 Prefill，也值得保留。
+- **按访问模式判断。** MoE 专家权重取决于路由命中率与预取提前量。Embedding 和 DSA 历史 KV 要看选中页数、读放大与并发度。反向传播所需的激活值则有明确的回迁期限。
+- **高频工作集优先留在本地。** 每步全扫的 KV、反复参与 GEMM 的 Dense 权重和每层同步的 TP、EP 数据都会重复消耗共享带宽。哪怕是最早生成的一页 KV，只要每步都读，它仍然是热页。
 
 同一种 CXL 接口下，控制器、介质、CPU 预取和交换跳数都会改变延迟与带宽。Liu 等人的 Melody 研究 [[38]](#ref-38) 考察了 140 至 410 ns 等不同延迟条件，分析了多种设备和处理器上的负载敏感性与尾延迟。这个范围描述论文的研究条件，不能当作任意平台上的单次 CXL 访问时延。工程上应分别测试依赖链上的随机读、足够并发的顺序读和有背景写流量时的延迟。
 
 ### CXL Switch、Memory Pool 与 Fabric
 
-对照 @fig-fabric 和 @fig-cswitch，Marvell Structera S 20256 [[39]](#ref-39) 同样在两侧布置 16 组 PPL 与 PPU，中间仍有多存储体共享缓冲、调度器、中央服务和管理单元。两份简报都列出 256 Lane、x16 或 x8 端口和 VOQ。两张框图甚至保留了相同的内部标识。判断设备能否接入内存池，需要读产品支持的协议与管理能力。
+对照 @fig-fabric 与 @fig-cswitch，Marvell Structera S 20256 [[39]](#ref-39) 和 S 50256 都有 256 条 Lane、端口处理逻辑、共享缓冲与调度器。S 20256 还支持 CXL 2.0 及 Fabric Manager。主机要读取远端内存，必须先获得逻辑设备的访问权，并把主机物理地址映射到正确的设备范围。交换芯片不会自动把所有主机并入同一缓存一致性域。
 
-![Marvell Structera S 20256 CXL 2.0 交换芯片功能框图。保留原图端口标注](images/s20256.png){#fig-cswitch width=68%}
+![Marvell Structera S 20256 的 CXL 交换结构，保留原图端口标注](images/s20256.png){#fig-cswitch width=68%}
 
-用 S 50256 转发 GPU 写时，要确定 TLP 的目标窗口归哪个端口。换成 S 20256 转发主机读，除了端口带宽，还要确认这台主机被分配了哪个逻辑设备、这段 HPA 经过哪些解码器、响应应该回到哪个层级。该产品简报列有 CXL.io、CXL.mem、CXL.cache、Type 2/3 设备及 Fabric Manager 支持。缓存行权限仍由参与协议的主机和设备代理协调，交换芯片不会自动把各主机变成一个一致性域。
+**交换板和内存池机箱各管什么？** @fig-poolhw (a) 的交换板负责把主机请求送到获分配的端口。SNIA CMSS 2023 [第 21 页](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) [[54]](#ref-54) 并列展示了 XConn XC50256 封装、参考系统实拍与机械渲染图，记录了早期 CXL 2.0 参考设计。
+
+![交换板、可插拔内存模块和池化机箱的功能示意。插槽布局不对应特定产品，三者也不表示同一套设备。[查看大图](images/pool-devices.png)](images/pool-devices.png){#fig-poolhw width=100%}
+
+另一套系统可看 Marvell、Samsung 与 Liqid 的 [EX5410C 演示机和模块实拍](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html)。图中 Structera A 板卡 [[55]](#ref-55) 装入可插拔模块，对应 (b)。一台 4U 机箱最多容纳十个模块，对应 (c)。厂商给出的扩展上限为 20 TB，照片中的板卡装了 128 GB DDR5。即使插满十块这样的板，也只有标称 1,280 GB。核算可分配容量要查实际装配，估算读取时间还要查共享端口。
+
+<details>
+<summary>查看硬件演示 · XConn 池化与 Marvell 内存加速模块</summary>
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin:0.75rem 0">
+<div style="flex:1 1 280px;min-width:0"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/klDJt0ofsHk" title="XConn · 通过交换机分配内存" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=klDJt0ofsHk">XConn · 通过交换机分配内存</a></div>
+<div style="flex:1 1 280px;min-width:0"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/fReDVXgfs7g" title="Marvell · Samsung 与 Liqid 联合演示" style="width:100%;aspect-ratio:16/9;min-height:200px;border:0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=fReDVXgfs7g">Marvell · Samsung 与 Liqid 联合演示</a></div>
+</div>
+</details>
 
 先看内存归谁使用。@fig-regions 左边的两台主机各自连接一块扩展内存。中间的两台主机从同一资源池分别获得 Region 0 和 Region 1。右边两条绿色路径终止在同一区域，两台主机能在受支持的共享模式下同时访问它。
 
@@ -515,9 +548,9 @@ Samsung CMM-D MD220 [[37]](#ref-37) 则把控制器和内存装进 @fig-sam 所�
 
 ![Marvell 八卡双 CPU 内存池应用拓扑与厂商报告的推理结果。图中未指定每颗交换芯片的型号](images/mf.jpg){#fig-mf width=100%}
 
-同文在 2026 年 3 月 17 日公布 Structera S 30260，列出 PCIe 6.0、CXL 3.x、260 Lane 和最高 4 TB/s 累计带宽，并说明 OFC 2026 演示及第三季度送样计划。累计值覆盖多个端口。公告中的演示和送样计划无法确认某台服务器已量产部署该芯片，也不能据此给上图指定型号。实机选型还要核对订货型号、固件版本和主机实际启用的协议。
+Marvell 同文公布的 S 30260 支持 PCIe 6.0、CXL 3.x，标称 260 Lane、最高 4 TB/s 累计带宽。该数值覆盖多个端口，不能用于估算一次主机读取。
 
-CXL 4.0 [[42]](#ref-42) 把速率提升到 128 GT/s，并引入 Bundled Ports，增强内存可靠性、可用性和可维护性（RAS）。@fig-bundle 中，主机侧三个 RP 分别连接设备侧三个端口，虚线框把这些端口组织成一个逻辑连接。以图中的三个 x16 为例，单向原始带宽合计为 $3\times256=768$ GB/s。要兑现这部分带宽，还得有并行的控制器通路、足够的内存通道和能够分散到各条链路的请求。
+CXL 4.0 还允许把多条物理链路聚合成一个逻辑连接。@fig-bundle [[42]](#ref-42) 给出一个 Bundle 的例子。
 
 ![CXL 4.0 白皮书 Figure 1 的单个 Bundle。三条物理链路连接同一个 Type 1 或 Type 2 设备](images/bundle.png){#fig-bundle width=54%}
 
@@ -742,3 +775,12 @@ Beluga [[44]](#ref-44) 探索改变共享池的访问路径，CXL-NDP [[45]](#re
 44. []{#ref-44}**预印本** Xinjun Yang 等，[Beluga: A CXL-Based Memory Architecture for Scalable and Efficient LLM KVCache Management](https://arxiv.org/abs/2511.20172v2)，arXiv:2511.20172v2，2025
 45. []{#ref-45}**预印本** Rui Xie 等，[Amplifying Effective CXL Memory Bandwidth for LLM Inference via Transparent Near-Data Processing](https://arxiv.org/abs/2509.03377v1)，arXiv:2509.03377v1，2025
 46. []{#ref-46}**技术手册** Arm，[Introduction to AMBA AXI4](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/102202_0100_01_Introduction_to_AMBA_AXI.pdf?revision=369ad681-f926-47b0-81be-42813d39e132#page=17)，102202_0100_01
+47. []{#ref-47}**实拍** Robbie Klinkenberg，[PNY Nvidia Quadro P1000.jpg](https://commons.wikimedia.org/wiki/File:PNY_Nvidia_Quadro_P1000.jpg)，Wikimedia Commons，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+48. []{#ref-48}**展台实拍** 极客湾 Geekerwan，[超级核显来袭！AMD新品现场体验](https://commons.wikimedia.org/wiki/File:%E8%B6%85%E7%BA%A7%E6%A0%B8%E6%98%BE%E6%9D%A5%E8%A2%AD%EF%BC%81AMD%E6%96%B0%E5%93%81%E7%8E%B0%E5%9C%BA%E4%BD%93%E9%AA%8C_%282160p_60fps_VP9-128kbit_AAC%29-00.06.51.561.png)，CES 2025，06:51.561，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+49. []{#ref-49}**设计规范** OCP OAI Workstreams，[Open Accelerator Infrastructure (OAI) – Universal Baseboard (UBB) Base Specification](https://www.opencompute.org/documents/oai-ubb-base-specification-r2-0-v1-0-20230919-pdf/#page=12)，r2.0 v1.0，Figure 5
+50. []{#ref-50}**产品简报** Microchip，[Switchtec™ PFX/PSX Gen 5 Fanout PCIe® Switch Family](https://ww1.microchip.com/downloads/aemDocuments/documents/DCS/ProductDocuments/Brochures/Switchtec-PFX-Gen-5-Sell-Sheet-00003776.pdf)，DS00003776E，2024
+51. []{#ref-51}**参考设计** Microchip，[Switchtec™ Gen 5 PCIe® Switch Evaluation Board Reference Design](https://ww1.microchip.com/downloads/en/DeviceDoc/00003835.pdf)，DS00003835C，2022
+52. []{#ref-52}**系统规范** Hao Shen 等，[Facebook Zion System Specification](https://www.opencompute.org/documents/facebook-zion-system-spec-1-0-pdf/#page=10)，1.0，2021，Figures 2–4
+53. []{#ref-53}**系统规范** Meta，[Grand Teton Switch Tray Specification](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10)，1.0，2023，第 9–10、13 页
+54. []{#ref-54}**会议资料** Kurtis Bowman 等，[Explore the Compute Express Link™ (CXL™) Device Ecosystem and Usage Models](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21)，SNIA CMSS 2023，第 21 页
+55. []{#ref-55}**厂商演示** Khurram Malik，[5 Times More Queries per Second: What CXL Compute Accelerators Can Do for AI](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html)，Marvell，2025

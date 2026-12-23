@@ -82,7 +82,18 @@ for (const [j,m] of models.entries()) {
         }
         assert(v && [v.size,v.spill,v.read,v.cold,v.dma,v.work,v.t].every(x=>Number.isFinite(x)&&x>=0))
         assert(v.cold<=Math.min(v.spill,v.read) && v.t>=param.compute-1e-8)
-        if(!v.cold)close(v.dma,0)
+        // Each staged byte incurs one HBM write and one consumer read.
+        const g=m.groups
+        const resident=v.read-v.cold+b*(m.fixed+m.main+m.index)
+        const hbm=resident+(d===3?0:2*v.cold)
+        close(g*v.work,param.compute+hbm/(param.local*1e6))
+        const rates=[[],[param.h2d],[bw,param.h2d],[bw],[bw,param.h2d],[Math.min(bw,param.h2d)]][d]
+        const copies=v.cold?rates.length:0
+        const dataTime=rates.reduce((ms,r)=>ms+v.cold/(r*1e6),0)
+        close(g*v.dma,dataTime+g*copies*param.startup)
+        const serial=g*(v.dma+v.work)
+        const overlap=d===4?(g-1)*Math.min(v.dma,v.work):0
+        close(v.t,serial-overlap)
         for(const [start,ready,compute,end] of v.trace)
           assert(start>=0 && start<=ready && ready<=compute && compute<=end)
         close(v.t,v.trace.at(-1)[3])
