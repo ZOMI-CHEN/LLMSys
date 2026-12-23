@@ -64,3 +64,28 @@ close(context.limits(512,1,1,96,128,160).peak,64)
 close(context.limits(512,1,2,96,128,160).peak,96)
 close(context.limits(512,1,2,96,128,48).peak,48)
 console.log('Verified all routes and directional loads.')
+
+// Sweep every selectable decode state, including infeasible capacity and no remote reads.
+const {models,param}=vm.runInContext('DATA',context)
+let tested=0, infeasible=0
+for (const [j,m] of models.entries()) {
+  for(let s=1024;s<=m.limit;s*=2) for(let b=1;b<=32;b++)
+    for(let d=0;d<6;d++) for(const bw of [16,32,64,128])
+      for(const h of j?[0,25,50,75,80,90,100]:[0]){
+        tested++
+        const v=context.decode(j,s,b,d,bw,h)
+        const pin=b*(m.fixed+s*m.index), spill=Math.max(0,pin+b*s*m.main-param.hbm)
+        if(pin>param.hbm || spill>param.remote[d]*2**30){
+          assert.equal(v,null)
+          infeasible++
+          continue
+        }
+        assert(v && [v.size,v.spill,v.read,v.cold,v.dma,v.work,v.t].every(x=>Number.isFinite(x)&&x>=0))
+        assert(v.cold<=Math.min(v.spill,v.read) && v.t>=param.compute-1e-8)
+        if(!v.cold)close(v.dma,0)
+        for(const [start,ready,compute,end] of v.trace)
+          assert(start>=0 && start<=ready && ready<=compute && compute<=end)
+        close(v.t,v.trace.at(-1)[3])
+      }
+}
+console.log('Checked',tested,'decode states, including',infeasible,'over capacity.')

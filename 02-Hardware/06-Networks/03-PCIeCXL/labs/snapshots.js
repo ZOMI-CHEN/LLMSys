@@ -29,10 +29,15 @@ async function exportLabs() {
           for(const row of document.querySelectorAll('#out section+section, .settings+.settings')){
             if(getComputedStyle(row).borderTopStyle!=='dashed')result.push('missing divider')
           }
+          for(const plot of document.querySelectorAll('.plots svg')){
+            const ticks=Array.from(plot.querySelectorAll('text[y="187"]'),t=>t.getBBox())
+            if(ticks.some((t,i)=>i && ticks[i-1].x+ticks[i-1].width>=t.x))
+              result.push('overlapping axis labels')
+          }
           if(document.documentElement.scrollWidth>innerWidth)result.push('horizontal overflow')
           return result
         })
-        assert.deepEqual(issues,[],mode+' layout at '+width)
+        assert.deepEqual(issues,[],mode+' layout at '+width+' '+issues.join(', '))
       }
       for(const width of [1440,375,840])await checkRows(width)
       await save('lab-'+mode)
@@ -52,7 +57,7 @@ async function exportLabs() {
         await slide(10,3)
         assert.match(await output(),/1.049 ms/)
         await slide(9,1)
-        assert.match(await output(),/瓶颈为 D2D。原始上限 96 GB/)
+        assert.match(await output(),/瓶颈为 D2D。逐段理论上限 96 GB/)
         assert.match(await output(),/114.39 μs/)
         await slide(12,1)
         assert.match(await output(),/瓶颈为 I\/O Die/)
@@ -61,15 +66,22 @@ async function exportLabs() {
         assert.match(await output(),/CXL.mem 路径最多 32 GB/)
       }
       if (mode==='topo') {
+        const matrices=page.locator('.matrix')
+        assert.equal(await matrices.count(),2)
+        for(const [i,labels] of [[0,['7.8571']],[1,['13.75','3.4375']]]){
+          const item=matrices.nth(i)
+          assert.equal(await item.locator('[role="img"]').count(),64)
+          for(const x of labels)assert(await item.locator('[title*="· '+x+' GB/s"]').count()>0)
+        }
         assert.match(await output(),/3 跳.*0.8745 μs/)
         await select(0).selectOption({index:4})
         await select(1).selectOption({index:2})
         assert.match(await output(),/0 → A → 7/)
         await select(0).selectOption({index:5})
         assert.match(await output(),/0 → A → B → 7/)
-        assert.match(await output(),/64 MB 需 1.22 ms/)
+        assert.match(await output(),/64 MiB 需 1.22 ms/)
         await select(1).selectOption({index:6})
-        assert.match(await output(),/64 MB 需 3.66 ms/)
+        assert.match(await output(),/64 MiB 需 3.66 ms/)
         assert.match(await output(),/18.33 GB/)
         await slide(5,2)
         assert.match(await output(),/3 跳.*2.3745 μs/)
@@ -79,9 +91,9 @@ async function exportLabs() {
       if (mode==='kv') {
         const pair=page.locator('#out .plots').first()
         assert.deepEqual(await pair.locator('h4').allTextContents(),
-          ['上下文 → 驻留容量 (GB)','上下文 → TPOT (ms，平移对数轴)'])
+          ['上下文 → 驻留容量 (GiB)','上下文 → TPOT (ms，平移对数轴)'])
         assert.equal(await page.locator('#out .plots').nth(1).locator('svg').count(),2)
-        for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MB'])
+        for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MiB'])
           assert((await output()).includes(label))
         for (const tab of [1,2]) {
           await page.locator('nav button').nth(tab).click()

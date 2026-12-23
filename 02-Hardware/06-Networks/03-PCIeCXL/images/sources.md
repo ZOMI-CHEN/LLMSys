@@ -1,6 +1,6 @@
 # 6.3 配图与出处
 
-以下原图分别在正文对应位置用于分析具体端口、协议模块、共享区域或实验结果。PDF 仅截取所讨论的图面，保留原始内容、图例与比例。版权归原权利人，未获得独立的再许可，不随本书原创内容授权。其他用途或另行出版需核实相应权利。
+下表原图分别在正文对应位置用于分析具体端口、协议模块、共享区域或实验结果。PDF 仅截取所讨论的图面，保留原始内容、图例与比例。版权归原权利人，未获得独立的再许可，不随本书原创内容授权。其他用途或另行出版需核实相应权利。
 
 | 本地文件 | 来源与原始位置 |
 |---|---|
@@ -31,14 +31,14 @@
 以下资料的文档声明要求事先取得书面转载许可。正文链接原页，未把原图复制进书稿。
 
 - [NVIDIA DGX A100 User Guide](https://docs.nvidia.com/dgx/dgxa100-user-guide/dgxa100-user-guide.pdf#page=22)，2026-09-08，印刷页 14，PDF 第 22 页，转载声明见 PDF 第 140 页。[branches.drawio](branches.drawio) 按同一交换芯片下的设备类型统计分组。
-- [AMD Xilinx PG194](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8)，v3.0，2022-11-16，Figure 1，使用声明见第 202 页。[burst.drawio](burst.drawio) 演示对齐的 4 KB 教学算例，未复刻 IP 框图。
+- [AMD Xilinx PG194](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8)，v3.0，2022-11-16，Figure 1，使用声明见第 202 页。[burst.drawio](burst.drawio) 演示对齐的 4 KiB 教学算例，未复刻 IP 框图。
 - [Arm CMN S3(AE)](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=79)，r0p1，Issue 03，Figures 2-17、2-26，使用声明见第 1546 页。[gateway.drawio](gateway.drawio) 对照功能接口，不表示特定 IP 接线。
 
 [chiplet](chiplet.drawio)、[partition](partition.drawio)、[burst](burst.drawio)、[gateway](gateway.drawio) 和 [routes](routes.drawio) 按本轮六幅示例组织，两个跨 Die 方案合图。[instance](instance.drawio) 给出解码实验的共享端口与实例级预算。网页图片若没有独立图号，以页面标题和原始资源路径定位。厂商公开资料未见统一开放转载许可，仅随对应技术分析引用，正式出版需单独核权。
 
 ## 从计算芯粒到交换板
 
-[activation.drawio](activation.drawio) 中的编号对应主文的三段跟踪。DMA 与 HBM 控制器都放在源卡 I/O Die 一侧。该教学图取代旧版 chiplet 图，没有把通用 AXI 或 UCIe 接口归到某款商业 GPU 上。[paths.drawio](paths.drawio) 使用相同端点，比较主机暂存与 P2P 的有效数据。
+[activation.drawio](activation.drawio) 中的编号对应主文的三段跟踪。按作者提供的纵向图重新组织，源端 DMA 可直接访问 HBM，目标计算芯粒在同步后通过 D2D 读取。该教学图取代旧版 chiplet 图，没有把通用 AXI 或 UCIe 接口归到某款商业 GPU 上。[paths.drawio](paths.drawio) 使用相同端点，比较主机暂存与 P2P 的有效数据。
 
 以下四个文件均保留原始像素，许可各自独立。AMD 的三张图来自 [ROCm 文档源码](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/reference/gpu-arch/mi300.md)，© 2023–2026 Advanced Micro Devices, Inc.，见[文档许可范围](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/about/license.md) 与 [MIT 许可全文](ROCm-LICENSE.txt)。
 
@@ -49,4 +49,13 @@
 | [mi300-node-level-arch.png](mi300-node-level-arch.png) | [ROCm 原图](https://github.com/ROCm/legacy-rocm-build/blob/63fd8390bf645ae3c0c715537025137127f892e3/docs/images/shared/mi300-node-level-arch.png)，八卡 MI300X 节点。白皮书第 15 页说明 I/O 链路配置。 |
 | [pcie-board.png](pcie-board.png) | © 2026 Antmicro，[板卡渲染图](https://github.com/antmicro/job-pcie-switch-expansion/blob/753b86c4d2aa397214f0034f7df3e523d91dfd05/img/job-pcie-switch-expansion-render.png)，[原理图 U4](https://github.com/antmicro/job-pcie-switch-expansion/blob/753b86c4d2aa397214f0034f7df3e523d91dfd05/pcie-switch.kicad_sch)，[Apache 2.0 许可全文](Antmicro-LICENSE.txt)。 |
 
-[PLX PEX8747 实拍](https://commons.wikimedia.org/wiki/File:PEX8747.jpg) 由 Phiarc 拍摄，CC BY-SA 4.0，仅链接。Broadcom PEX89144、HighPoint Rocket 1608A 板卡、Scorpio 产品页及 MGX 演示仅作外链，未收录宣传图片或视频帧。
+## 封装和底板实拍
+
+以下两张照片保留全幅，等比缩小并重新编码为 JPEG。原照与缩小版均适用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，不受全书其他材料许可变更的影响。
+
+- [pex8747.jpg](pex8747.jpg) 由 Phiarc 于 2023-02-08 拍摄。[原图与许可](https://commons.wikimedia.org/wiki/File:PEX8747.jpg)，原始尺寸 5015 × 5456。照片中央可见 PLX PEX8747 丝印。
+- [hgx-b200.jpg](hgx-b200.jpg) 由 Pokiiri 于 2025-09-07 拍摄。[原图与许可](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg)，原始尺寸 2977 × 3021。展牌标注 HGX B200 NVL8。此图不代表 Astera MGX 演示或 DGX A100 的内部布线。
+
+[formats.drawio](formats.drawio) 按作者提供的分层示例，选取 AXI 经 D2D 到桥接器的写路径，FLIT 容量对应 PCI-SIG 的 64 GT/s 示例。图中各行只示意局部片段，不做跨行字节对齐。[routes.drawio](routes.drawio) 使用作者给出的三行返回路径。[workloads.drawio](workloads.drawio) 把各业务的源和目的端映射回主机与交换端口。实验二的两幅全互发矩阵按作者的对照图组织，共用同一数值色标，使用实时选择的卡数和预计算流量解。
+
+AMD CDNA 3 Figure 1、MI300X 加速器与平台产品简报、Broadcom PEX89144、HighPoint Rocket 1608A、Scorpio 产品页及 MGX 演示仅外链到出处，未将未获转载许可的原图或视频帧收入仓库。

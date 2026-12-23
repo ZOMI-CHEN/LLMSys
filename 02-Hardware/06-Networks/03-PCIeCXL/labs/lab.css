@@ -53,3 +53,8 @@ nav [aria-pressed=true] {color:white;background:#156b63}
   .meter {grid-template-columns:1fr auto;gap:4px}
   .meter span:nth-child(2) {grid-column:1/-1;grid-row:2}
 }
+.matrix h4,.scale {text-align:center}
+.matrix .grid {aspect-ratio:1;grid-auto-rows:1fr;line-height:1;gap:2px;max-width:390px;margin:auto}
+.matrix [role=img] {border-radius:3px}
+.scale {justify-content:center;gap:6px 18px;margin:14px 0 8px}
+.scale i {border-radius:2px;vertical-align:middle}

@@ -23,11 +23,13 @@ function decode(j,s,b,mode,bw,hot) {
   const legs=[[],[p.h2d],[bw,p.h2d],[bw],[bw,p.h2d],[Math.min(bw,p.h2d)]][mode]
   const dma=cold?legs.reduce((t,r)=>t+p.startup+cold/(g*r*1e6),0):0
   const trace=[]
-  let t=0
+  // Preserve the exact boundary instead of recovering it by subtraction.
+  let t=0, computeStart=0
   for(let i=0;i<g;i++) {
-    const start=i && mode===4?t-work:t, ready=start+dma
-    t=Math.max(ready,t)+work
-    trace.push([start,ready,t-work,t])
+    const start=mode===4?computeStart:t, ready=start+dma
+    computeStart=Math.max(ready,t)
+    t=computeStart+work
+    trace.push([start,ready,computeStart,t])
   }
   return {size,spill,read:pin+selected,cold,work,dma,t,trace}
 }
