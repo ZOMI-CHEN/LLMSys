@@ -7,7 +7,7 @@ const svg=(w,h,body)=>'<svg viewBox="0 0 '+w+' '+h+'" font-size="13">'+body+'</s
 const txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+s+'</text>'
 const line=(x,y,u,v,c='#d6e2e4',w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'
 const sizes=seq(21).map(i=>64*2**i)
-const bytes=v=>v<1024?v+' B':v<2**20?v/1024+' KiB':v/2**20+' MiB'
+const bytes=v=>v<1024?v+' B':v<2**20?v/1024+' KB':v/2**20+' MB'
 const trees=['CPU 直连','单级交换','双 CPU','两级交换','Scorpio · 单片 320 Lane','Scorpio · 双片 160 Lane']
 const loads=['本地 H2D','CPU 0 供数','GPU 0 → 末卡','全互发','所有 GPU → NIC','所有 GPU → 主机 0','GPU 0 同发末卡、NIC、主机 0']
 const paths=['HBM only','Host DDR','A · DDR 中转','C · 原生直访（无 HBM 暂存）','A · 中转预取','B · 映射 DMA']
@@ -106,7 +106,7 @@ function workloads(rate){
   const names=['随机读','MoE Dispatch','视频 Latent','Activation','权重分块']
   return '<h4>单向传输下限 · '+rate+' GB/s</h4>'+bars(DATA.sizes.map((v,i)=>{
     const us=v/(rate*1000)
-    return [names[i]+' · '+(i===2?'13.18 MiB':i===4?'1 GiB':bytes(v)),Math.log2(v),
+    return [names[i]+' · '+(i===2?'13.18 MB':i===4?'1 GB':bytes(v)),Math.log2(v),
       us<1000?fmt(us,3)+' μs':fmt(us/1000,3)+' ms']
   }))+'<small>条长为字节数的以 2 为底的对数。独立带宽对照只计数据量除以带宽，不含启动、往返、排队和同步。</small>'
 }
@@ -126,13 +126,13 @@ function link(read,s,a,n,q,r,mps,width,f,k,d2d,cxl,io,g,rate){
     return bytes(v)+' · '+(read?'':Math.ceil(v/q)+' MRd → ')+count+(read?' MWr':' CplD')+' × '+payload+' B'+
       '<div class="bar">'+seq(Math.min(16,count)).map(()=>'<span style="flex:1"></span>').join('')+'</div>'
   }
-  return '<section><h4>64 MiB Activation · '+names[g]+' x16 逐级上限 (GB/s)</h4>'+
+  return '<section><h4>64 MB Activation · '+names[g]+' x16 逐级上限 (GB/s)</h4>'+
     bars(steps.map(([n,v])=>[n,v,v+' GB/s']),raw)+
     '<p>橙色瓶颈为 <strong>'+rateLabel+'</strong>。逐段理论上限 '+raw+' GB/s，理想下限 <strong>'+fmt(p.tensor/(raw*1e6),3)+' ms</strong>。'+
     '改用 '+p.rates[g]+' GB/s 的端口有效带宽并计入'+(read?'启动':'读窗口和启动')+'，预计 '+fmt(eff[1]/1000,3)+' ms。</p>'+
     '<small>假设数据经过全部四段且目标无限制。</small></section>'+
     '<section><h4>Gen5 · '+bytes(s)+' 数据块</h4>'+
-    stats([['Gen5 稳态',fmt(cap,3)+' GB/s'],['完成时间',fmt(us,3)+' μs'],['应用吞吐',fmt(app,3)+' GB/s'],['半速块长',fmt(a*cap*1000/1024)+' KiB']])+
+    stats([['Gen5 稳态',fmt(cap,3)+' GB/s'],['完成时间',fmt(us,3)+' μs'],['应用吞吐',fmt(app,3)+' GB/s'],['半速块长',fmt(a*cap*1000/1024)+' KB']])+
     '<p>AXI 理想上限 <strong>'+axi+'</strong> GB/s。经过 UCIe 后，Gen5 路径最多 '+peak+' GB/s，'+
     (read?'写入不受读窗口限制。':'达到该值至少需 '+Math.ceil(1000*peak*r/q)+' 个满长读请求。')+'</p>'+
     '<p>独立 CXL.mem 路径最多 <strong>'+bound(cxl).peak+'</strong> GB/s。仅比较 AXI、D2D、I/O Die 和外部持续带宽，未套用 PCIe 读窗口。</p></section>'+
@@ -193,7 +193,7 @@ function topo(k,w,n,size,forward,queue){
   const details=w===6?v.routes.map((p,i)=>p.join(' → ')+'　'+fmt(v.flows[i][2])+' GB/s').join('<br>'):''
   return '<section>'+stats([['合计',fmt(v.total)+' GB/s'],['并发流',v.flows.length],['每流最低',fmt(Math.min(...v.flows.map(f=>f[2])))+' GB/s']])+
     '</section><section>'+selected+'<h4>'+loads[w]+' · 双向取较高负载</h4><div class="scroll">'+svg(624,196,graph+nodes)+'</div>'+
-    '<p>紫色描边　<strong>'+route.join(' → ')+'</strong>　'+fmt(rate,4)+' GB/s。按此稳态份额发送 64 MiB 需 '+fmt(p.tensor/(rate*1e6),3)+' ms。</p>'+
+    '<p>紫色描边　<strong>'+route.join(' → ')+'</strong>　'+fmt(rate,4)+' GB/s。按此稳态份额发送 64 MB 需 '+fmt(p.tensor/(rate*1e6),3)+' ms。</p>'+
     (details?'<p>'+details+'</p>':'')+
     '<small>H / J 为 CPU，A / B 为叶交换机，S 为上层交换机，N 为 NIC。灰色空闲，浅绿至深绿表示利用率不超过或超过 50%，橙色满载。</small>'+
     '<p>'+(ports.length?ports.join('　')+(k>=4?'。仅计图中已用端口。':'。按 x16 端口核算，对照 S 50256，每颗最多 16 个 x16 端口。'):'直连共占 '+16*(n+1)+' 条 CPU Lane，含 NIC。')+'</p>'+
@@ -226,16 +226,16 @@ function kv(j,mode,s,b,r,h){
   const path=['HBM','DDR → PCIe → HBM','CXL → DDR → PCIe → HBM','CXL → XPU','CXL → DDR → PCIe → HBM','CXL → RC → PCIe → HBM'][mode]
   const tabs=['容量与时间线','延迟与带宽','服务上限']
   let out='<section><p><strong>'+path+'</strong>　'+m.groups+' 组 × '+(j?'4 DSA，共用索引位置':'(3 GDN + 1 GQA)')+'</p>'+
-    '<small>八卡合计可用 32 GiB，HBM 合计 3000 GB/s，PCIe 共享 55 GB/s。路径 C 为支持原生直访且无需 HBM 暂存的理想上限。</small>'+
-    stats([['缓存总量',fmt(mem(s))+' GiB'],['主 KV 溢出需求',fmt(Math.max(0,mem(s)-32))+' GiB'],['每步远端读取',v?fmt(v.cold/2**20)+' MiB':'不可行'],['TPOT',v?fmt(v.t)+' ms':'不可行']])+
-    '<p>固定状态与索引占 '+fmt(b*(m.fixed+s*m.index)/2**30)+' GiB。'+(v?'每步逻辑读 '+fmt(v.read/2**20)+' MiB，'+(v.t<=p.slo?'满足':'超过'):'容量不足，无法运行。目标为')+' 20 ms。当前路径最多 <strong>'+cap.maxBatch+'</strong> 条并发序列达标（搜索至 32）。</p>'+
+    '<small>八卡合计可用 32 GB，HBM 合计 3000 GB/s，PCIe 共享 55 GB/s。路径 C 为支持原生直访且无需 HBM 暂存的理想上限。</small>'+
+    stats([['缓存总量',fmt(mem(s))+' GB'],['主 KV 溢出需求',fmt(Math.max(0,mem(s)-32))+' GB'],['每步远端读取',v?fmt(v.cold/2**20)+' MB':'不可行'],['TPOT',v?fmt(v.t)+' ms':'不可行']])+
+    '<p>固定状态与索引占 '+fmt(b*(m.fixed+s*m.index)/2**30)+' GB。'+(v?'每步逻辑读 '+fmt(v.read/2**20)+' MB，'+(v.t<=p.slo?'满足':'超过'):'容量不足，无法运行。目标为')+' 20 ms。当前路径最多 <strong>'+cap.maxBatch+'</strong> 条并发序列达标（搜索至 32）。</p>'+
     '<nav>'+tabs.map((s,i)=>'<button aria-pressed="'+(tab===i)+'">'+s+'</button>').join('')+'</nav></section>'
   const compare=[2,5,3].map(d=>{
     const value=at(s,d)
     return [paths[d],value?fmt(value.t,3)+' ms':'容量不足']
   })
   if(tab===0)out+='<section><div class="plots">'+
-    chart('上下文 → 驻留容量 (GiB)',label,[ls.map(mem),ls.map(()=>32)],mark,['当前模型','HBM 预算'])+
+    chart('上下文 → 驻留容量 (GB)',label,[ls.map(mem),ls.map(()=>32)],mark,['当前模型','HBM 预算'])+
     chart('上下文 → TPOT (ms，平移对数轴)',label,paths.map((_,d)=>ls.map(l=>at(l,d)?.t)),mark,paths,true)+
     '</div><small>两图竖线标出当前上下文长度。曲线中断表示容量不足。</small></section>'+
     '<section><h4>逐组执行 · 各图独立时间轴 (ms)</h4><div class="plots"><div>'+timeline(v,paths[mode])+

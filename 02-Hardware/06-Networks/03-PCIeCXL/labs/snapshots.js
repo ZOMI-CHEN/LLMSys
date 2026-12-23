@@ -79,9 +79,9 @@ async function exportLabs() {
         assert.match(await output(),/0 → A → 7/)
         await select(0).selectOption({index:5})
         assert.match(await output(),/0 → A → B → 7/)
-        assert.match(await output(),/64 MiB 需 1.22 ms/)
+        assert.match(await output(),/64 MB 需 1.22 ms/)
         await select(1).selectOption({index:6})
-        assert.match(await output(),/64 MiB 需 3.66 ms/)
+        assert.match(await output(),/64 MB 需 3.66 ms/)
         assert.match(await output(),/18.33 GB/)
         await slide(5,2)
         assert.match(await output(),/3 跳.*2.3745 μs/)
@@ -91,9 +91,9 @@ async function exportLabs() {
       if (mode==='kv') {
         const pair=page.locator('#out .plots').first()
         assert.deepEqual(await pair.locator('h4').allTextContents(),
-          ['上下文 → 驻留容量 (GiB)','上下文 → TPOT (ms，平移对数轴)'])
+          ['上下文 → 驻留容量 (GB)','上下文 → TPOT (ms，平移对数轴)'])
         assert.equal(await page.locator('#out .plots').nth(1).locator('svg').count(),2)
-        for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MiB'])
+        for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MB'])
           assert((await output()).includes(label))
         for (const tab of [1,2]) {
           await page.locator('nav button').nth(tab).click()

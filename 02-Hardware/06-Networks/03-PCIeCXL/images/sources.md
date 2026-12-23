@@ -31,7 +31,7 @@
 以下资料的文档声明要求事先取得书面转载许可。正文链接原页，未把原图复制进书稿。
 
 - [NVIDIA DGX A100 User Guide](https://docs.nvidia.com/dgx/dgxa100-user-guide/dgxa100-user-guide.pdf#page=22)，2026-09-08，印刷页 14，PDF 第 22 页，转载声明见 PDF 第 140 页。[branches.drawio](branches.drawio) 按同一交换芯片下的设备类型统计分组。
-- [AMD Xilinx PG194](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8)，v3.0，2022-11-16，Figure 1，使用声明见第 202 页。[burst.drawio](burst.drawio) 演示对齐的 4 KiB 教学算例，未复刻 IP 框图。
+- [AMD Xilinx PG194](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8)，v3.0，2022-11-16，Figure 1，使用声明见第 202 页。[burst.drawio](burst.drawio) 演示对齐的 4 KB 教学算例，未复刻 IP 框图。
 - [Arm CMN S3(AE)](https://documentation-service.arm.com/static/67ca2fbcfdbd9d54ee9450f2#page=79)，r0p1，Issue 03，Figures 2-17、2-26，使用声明见第 1546 页。[gateway.drawio](gateway.drawio) 对照功能接口，不表示特定 IP 接线。
 
 [chiplet](chiplet.drawio)、[partition](partition.drawio)、[burst](burst.drawio)、[gateway](gateway.drawio) 和 [routes](routes.drawio) 按本轮六幅示例组织，两个跨 Die 方案合图。[instance](instance.drawio) 给出解码实验的共享端口与实例级预算。网页图片若没有独立图号，以页面标题和原始资源路径定位。厂商公开资料未见统一开放转载许可，仅随对应技术分析引用，正式出版需单独核权。
@@ -59,3 +59,8 @@
 [formats.drawio](formats.drawio) 按作者提供的分层示例，选取 AXI 经 D2D 到桥接器的写路径，FLIT 容量对应 PCI-SIG 的 64 GT/s 示例。图中各行只示意局部片段，不做跨行字节对齐。[routes.drawio](routes.drawio) 使用作者给出的三行返回路径。[workloads.drawio](workloads.drawio) 把各业务的源和目的端映射回主机与交换端口。实验二的两幅全互发矩阵按作者的对照图组织，共用同一数值色标，使用实时选择的卡数和预计算流量解。
 
 AMD CDNA 3 Figure 1、MI300X 加速器与平台产品简报、Broadcom PEX89144、HighPoint Rocket 1608A、Scorpio 产品页及 MGX 演示仅外链到出处，未将未获转载许可的原图或视频帧收入仓库。
+
+## 产品组图
+
+- [MI300 组图源稿](mi300-views.drawio) 的 (a)、(c) 分别内嵌上列 AMD ROCm 的 mi300-dies.png、xcd-sys-arch.png，依照 [MIT 许可](ROCm-LICENSE.txt) 保留原图和声明。(b) 为依据 CDNA 3 白皮书 Figure 2 和第 10 页绘制的局部关系示意，省略其余 IOD 及连接，图形尺寸、堆叠厚度不代表物理比例。八卡平台图单独展示以保留端口图例。
+- [PCIe 组图源稿](pcie-views.drawio) 的 (a)、(d) 依次嵌入 Phiarc 的 PEX8747 与 Pokiiri 的 HGX B200 NVL8 全幅照片，许可与原图链接见上。照片继续采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。(b)、(c) 将上述 Antmicro 渲染图的右半和左半分开，裁去外围透明留白后独立排版，保留 [Apache 2.0 声明](Antmicro-LICENSE.txt)。四幅子图不共用比例尺，不代表同一系统。
