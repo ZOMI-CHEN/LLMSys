@@ -1,0 +1,35 @@
+body{margin:0;font:14px system-ui,sans-serif}
+*{box-sizing:border-box}
+main{padding:clamp(12px,3vw,24px)}
+p,footer{color:#435b65;margin:10px 0;overflow-wrap:anywhere}
+h4{font-size:16px;margin:22px 0 8px}
+a,strong{color:#116c67}
+button,select{border:1px solid #b8d2cc;border-radius:6px;background:white;color:#21485a;cursor:pointer}
+button:disabled{color:#8b9b9f;cursor:auto}
+nav,.key,.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+nav button{flex:1 1 105px!important}
+[aria-pressed=true]{background:#145d60;color:white}
+.path span{background:#e4eefb;border-radius:5px;padding:6px 9px;flex:auto;text-align:center;font-weight:550}
+.path span:nth-child(2n){background:#e2f3ed}
+.stats,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:12px;margin:18px 0}
+.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:center}
+.stats div{border-left:3px solid #78bcae;padding-left:10px;font-size:13px}
+.stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:#19495c}
+svg,canvas{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:#354d60}
+svg circle:focus{stroke:#172b3c;stroke-width:2}
+.key i,.slots i,.shards i{display:inline-block;border-radius:3px;background:#b9dfcc;width:13px;height:13px;vertical-align:middle}
+.slots,.shards{display:flex;gap:3px;margin:12px 0}
+.slots i,.shards i{flex:auto;width:0;height:23px}
+.shards{gap:1px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-variant-numeric:tabular-nums}
+.bar>span{flex:0 0 46px}
+.bar>b{flex:0 0 76px;font-size:13px;text-align:right}
+.bar>div{flex:auto;background:#f0f5f7;display:flex;height:18px}
+output{display:block;font-size:13px;color:#314956;min-height:2em}
+footer{border-top:1px solid #d9e5e8;padding-top:12px;margin-bottom:0}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.bar>b{flex-basis:62px}.stats b{font-size:16px}main #controls{padding:12px}.key{font-size:12px}}
+.path{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:stretch}
+.path span{display:grid;place-items:center;position:relative;padding:7px 8px;font-size:13px}
+.path span:not(:last-child)::after{content:"›";color:#336672;position:absolute;right:-7px;top:calc(50% - 11px)}
+@media(max-width:520px){.path{grid-auto-flow:row;grid-template-columns:1fr}.path span:not(:last-child)::after{content:"⌄";right:calc(50% - 5px);top:calc(100% - 9px)}}

@@ -1,0 +1,69 @@
+{
+  "seed": 6400,
+  "trials": 100,
+  "h": 6144,
+  "q": 2,
+  "denseLayers": 64,
+  "width": 30720,
+  "moeLayers": 48,
+  "experts": 256,
+  "k": 16,
+  "ewidth": 2176,
+  "dit": {
+    "layers": 40,
+    "hidden_size": 6144,
+    "intermediate_size": 18432,
+    "heads": 48,
+    "conditioning": "joint_sequence",
+    "condition_source": "backbone_hidden_features",
+    "condition_projection_schedule": "once_per_branch",
+    "timestep": "sinusoidal_two_linear_additive",
+    "attention": "global_full",
+    "condition_tokens": 256
+  },
+  "video": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "duration_seconds": 5,
+    "steps": 30,
+    "cfg_branches": 1
+  },
+  "tokens": {
+    "prefill": 4096,
+    "decode": 8,
+    "uniform": 1024,
+    "hot": 1024,
+    "image": 3856,
+    "video": 108256
+  },
+  "hw": {
+    "inject": 256,
+    "link": 64,
+    "start": 0.4,
+    "hop": 0.08,
+    "sync": 0.5,
+    "tflops": 300,
+    "hbm": 3000,
+    "capacity": 160,
+    "reserve": 16
+  },
+  "linkDefault": {
+    "raw": 256,
+    "latency": 1,
+    "rtt": 1,
+    "window": 64,
+    "header": 16,
+    "size": 1048576,
+    "count": 256,
+    "slots": 1024,
+    "service": 512,
+    "payload": 256
+  },
+  "hkv": 6144,
+  "denseParams": 50416609280,
+  "denseMatrix": 47349497856,
+  "moeParams": 501384950784,
+  "expertParams": 40108032,
+  "ditParams": 19743873024
+}

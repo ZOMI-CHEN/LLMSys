@@ -107,16 +107,16 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 5.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/01-ChipWorkloads/section.html) | ✅ |
-|  | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ✅ |
-|  | 5.3 并行计算与数据流 | 将并行运算映射到计算阵列，通过分块提高数据复用 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/03-ParallelDataflow/section.html) | ✅ |
-|  | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroArch/section.html) | ✅ |
-|  | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroArch/section.html) | ✅ |
-|  | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArch/section.html) | ✅ |
-|  | 5.7 存算一体计算原理 | 从存储单元到多位乘加，比较数字、模拟与数模混合存算 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ✅ |
-|  | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ✅ |
-|  | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ✅ |
-|  | 5.10 先进封装与 Chiplet | 用封装和 Chiplet 连接计算与 HBM，权衡带宽、功耗和散热 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/10-Chiplets/section.html) | ✅ |
+| 计算基础 | 5.1 大模型计算负载 | 从模型张量形状判断芯片受算力还是访存限制 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/01-ChipWorkloads/section.html) | ✅ |
+| 计算基础 | 5.2 计算精度与数据格式 | 用低精度、块缩放和累加精度平衡范围、带宽与误差 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/02-NumericFormats/section.html) | ✅ |
+| 计算基础 | 5.3 并行计算与数据流 | 将并行运算映射到计算阵列，通过分块提高数据复用 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/03-ParallelDataflow/section.html) | ✅ |
+| GPU 与 NPU 架构 | 5.4 GPU 微架构 | 追踪一条指令在 SM 内的调度、执行和数据搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/04-GPUMicroArch/section.html) | ✅ |
+| GPU 与 NPU 架构 | 5.5 GPU 宏架构 | 从计算簇、L2 和片上网络追踪任务与数据如何分发 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/05-GPUMacroArch/section.html) | ✅ |
+| GPU 与 NPU 架构 | 5.6 NPU 架构 | 比较昇腾和 TPU 如何组织计算阵列、缓存和搬运 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/06-NPUArch/section.html) | ✅ |
+| 存算一体架构 | 5.7 存算一体计算原理 | 从存储单元到多位乘加，比较数字、模拟与数模混合存算 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/07-NearMemory/section.html) | ✅ |
+| 存算一体架构 | 5.8 数字存算计算架构 | 在数字存储阵列中组织位运算、乘加和累加 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/08-DigitalCIM/section.html) | ✅ |
+| 存算一体架构 | 5.9 大模型存算芯片架构 | 将权重、专家和 KV 放到合适的存算层次 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/09-LLMCIM/section.html) | ✅ |
+| 先进封装 | 5.10 先进封装与 Chiplet | 用封装和 Chiplet 连接计算与 HBM，权衡带宽、功耗和散热 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/05-Chips/10-Chiplets/section.html) | ✅ |
 
 #### [第06章 大模型互联网络](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/main.html)
 

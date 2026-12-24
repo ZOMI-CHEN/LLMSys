@@ -160,16 +160,24 @@ website:
         ]},
         {"section": "第二篇 大模型计算硬件", "contents": [
           {"section": "第05章 AI 芯片与计算架构", "href": "02-Hardware/05-Chips/main.md", "contents": [
-            {"href": "02-Hardware/05-Chips/01-ChipWorkloads/section.qmd", "aria-label": "5.1 大模型计算负载"},
-            {"href": "02-Hardware/05-Chips/02-NumericFormats/section.qmd", "aria-label": "5.2 计算精度与数据格式"},
-            {"href": "02-Hardware/05-Chips/03-ParallelDataflow/section.qmd", "aria-label": "5.3 并行计算与数据流"},
-            {"href": "02-Hardware/05-Chips/04-GPUMicroArch/section.qmd", "aria-label": "5.4 GPU 微架构"},
-            {"href": "02-Hardware/05-Chips/05-GPUMacroArch/section.qmd", "aria-label": "5.5 GPU 宏架构"},
-            {"href": "02-Hardware/05-Chips/06-NPUArch/section.qmd", "aria-label": "5.6 NPU 架构"},
-            {"href": "02-Hardware/05-Chips/07-NearMemory/section.qmd", "aria-label": "5.7 存算一体计算原理"},
-            {"href": "02-Hardware/05-Chips/08-DigitalCIM/section.qmd", "aria-label": "5.8 数字存算计算架构"},
-            {"href": "02-Hardware/05-Chips/09-LLMCIM/section.qmd", "aria-label": "5.9 大模型存算芯片架构"},
-            {"href": "02-Hardware/05-Chips/10-Chiplets/section.qmd", "aria-label": "5.10 先进封装与 Chiplet"}
+            {"section": "计算基础", "contents": [
+              {"href": "02-Hardware/05-Chips/01-ChipWorkloads/section.qmd", "aria-label": "5.1 大模型计算负载"},
+              {"href": "02-Hardware/05-Chips/02-NumericFormats/section.qmd", "aria-label": "5.2 计算精度与数据格式"},
+              {"href": "02-Hardware/05-Chips/03-ParallelDataflow/section.qmd", "aria-label": "5.3 并行计算与数据流"}
+            ]},
+            {"section": "GPU 与 NPU 架构", "contents": [
+              {"href": "02-Hardware/05-Chips/04-GPUMicroArch/section.qmd", "aria-label": "5.4 GPU 微架构"},
+              {"href": "02-Hardware/05-Chips/05-GPUMacroArch/section.qmd", "aria-label": "5.5 GPU 宏架构"},
+              {"href": "02-Hardware/05-Chips/06-NPUArch/section.qmd", "aria-label": "5.6 NPU 架构"}
+            ]},
+            {"section": "存算一体架构", "contents": [
+              {"href": "02-Hardware/05-Chips/07-NearMemory/section.qmd", "aria-label": "5.7 存算一体计算原理"},
+              {"href": "02-Hardware/05-Chips/08-DigitalCIM/section.qmd", "aria-label": "5.8 数字存算计算架构"},
+              {"href": "02-Hardware/05-Chips/09-LLMCIM/section.qmd", "aria-label": "5.9 大模型存算芯片架构"}
+            ]},
+            {"section": "先进封装", "contents": [
+              {"href": "02-Hardware/05-Chips/10-Chiplets/section.qmd", "aria-label": "5.10 先进封装与 Chiplet"}
+            ]}
           ]},
           {"section": "第06章 大模型互联网络", "href": "02-Hardware/06-Networks/main.md", "contents": [
             {"section": "互联基础", "contents": [
