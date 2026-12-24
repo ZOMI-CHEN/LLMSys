@@ -2,13 +2,36 @@
 
 # 6.3 PCIe 与 CXL 互联架构 (DONE)
 
-GPU 0 刚算完一层，GPU 7 要拿这层的输出接着算。假设这份激活值是一个连续的 BF16 Tensor，形状为 $[8192,4096]$，大小正好是 $8192\times4096\times2=67{,}108{,}864$ B，即 64 MB。两张卡接在同一颗 PCIe 交换芯片下，已经开通对等访问（Peer-to-Peer，P2P）。这一次选用 PCI Express（PCIe），由 GPU 0 主动写入 GPU 7。
+GPU 0 算完一层，要把激活值交给 GPU 7。如果两张卡装在同一台服务器里，数据会经过 PCIe 交换芯片吗？把接收方换成另一台服务器里的 GPU，答案又会怎样变化？
 
-假设下一层在 1.5 ms 后就要读到全部数据。若能独占一条有效带宽为 55 GB/s 的路径，送完这批数据至少要 1.22 ms。剩下约 0.28 ms，够不够发起搬运、等待交换端口和通知 GPU 7？回答这个问题，需要知道**计时开始时数据在哪里，计时结束时谁已经能看见它**。
+在传统的 PCI Express（PCIe）八卡服务器里，CPU 加载权重、GPU 之间交换激活值、网卡读取梯度，都可能经过同一颗 PCIe 交换芯片。到了 NVIDIA GB200 和 GB300 NVL72，72 颗 GPU 可以通过 NVLink 和 NVSwitch 组成一个计算域。即便 GPU 7 在另一个计算托盘里，域内传输仍可走 NVLink。若 GPU 7 在另一台超节点上，数据通常还要经过两端的网卡和中间的网络。
+
+**为什么要把计算通信与通用 I/O 分开？** 张量并行时，一层计算可能多次等待其他 GPU 的结果。如果这些数据和网卡、存储流量争用同一出口，一次权重加载就可能拖慢整组 GPU。专用计算互联让高频同步流量绕开这个出口，PCIe 仍可能决定网卡多久能取走梯度、SSD 多快能把样本送入显存。
+
+对照 NVIDIA [两代计算托盘](https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html#compute-trays) [[57]](#ref-57) 和 [GB300 逻辑接线图](../05-NVLink/section.qmd#fig-compute) [[58]](#ref-58) 可以看到这种分工。Grace CPU 与本地 GPU 通过 NVLink-C2C 相连。每个托盘另有四个集群网卡端口，DGX GB200 用 ConnectX-7，DGX GB300 用 ConnectX-8。托盘里还有 BlueField-3 DPU 和 NVMe SSD。
+
+| 数据经过哪里 | 典型互联 | PCIe 与 CXL 承担的工作 |
+|:---|:---|:---|
+| 封装内的两颗 Die | 专用 D2D、UCIe | 可跨 Die 承载片内事务或 PCIe、CXL 协议流量 |
+| CPU 与 GPU | PCIe、NVLink-C2C | 主机常通过 PCIe 配置设备和搬运数据，部分平台另有一致性接口 |
+| 节点内的 GPU 之间 | PCIe P2P、Infinity Fabric、NVLink | 没有专用接口或通信量较小时，可用 PCIe 对等传输 |
+| 超节点计算域内 | NVLink、UALink、采用 SUE 的以太网、UB 等 | 专用互联承担密集的层间或层内通信，PCIe 可同时服务外围设备 |
+| GPU 与网卡 | PCIe、平台专用接口 | 网卡通过可访问的显存窗口读写数据 |
+| GPU 与本地 SSD | PCIe 上的 NVMe | 存储控制器通过 DMA 搬运数据，能否直达显存取决于平台 |
+| 主机与扩展内存 | CXL、专用内存互联 | CXL 提供内存访问语义，可用于扩容、分层和池化 |
+| 跨计算域 | InfiniBand、以太网 | PCIe 常负责节点内到网卡的一段，跨节点传输由网络承担 |
+
+表中列的是架构选择，不能只凭卡数判断实际路径。AMD MI355X 八卡平台 [[59]](#ref-59) 用 Infinity Fabric 连接 GPU，每卡另有一条 PCIe 5.0 x16 接主机。Astera Labs 的 Scorpio P-Series 则可以用 PCIe 连接八张卡，@fig-scorpio 展示了具体接线。厂商的应用拓扑 [[22]](#ref-22) 还展示了单颗 320 Lane 交换芯片单跳连接 16 张卡的方案。为四到八卡推理节点或多芯片 NPU 板选型时，可以先算共享端口能否满足通信时限，再权衡专用接口的面积、功耗和成本。
+
+**内存扩容要另看一条路径。** Compute Express Link（CXL）让主机可以访问扩展内存，并按需组织内存池。上面的高端计算域仍以 GPU 本地高带宽内存（HBM）承载活跃数据。评估超节点时，不能默认 GPU 可直接读写共享的 CXL 内存。
 
 ## PCIe 互联架构
 
-[6.1 节](../01-NetworkModel/section.qmd) 从模型得到通信量和时限，[6.2 节](../02-PhysicalLayer/section.qmd) 说明比特怎样通过物理链路。这里沿一份激活值从计算核心走到对端内存，逐段确定谁发请求、谁送数据、哪些资源需要共享。本节算例中，1 KB、1 MB、1 GB 分别为 $2^{10}$、$2^{20}$、$2^{30}$ B。厂商与论文的规格沿用原标称，带宽按 $1\,\mathrm{GB/s}=10^9\,\mathrm{B/s}$ 计算。
+沿用 [6.1 节](../01-NetworkModel/section.qmd) 的通信量与时限、[6.2 节](../02-PhysicalLayer/section.qmd) 的物理链路，下面先看**基础 I/O 互联如何搬运数据**，再看**异构内存互联如何让主机访问设备内存**。本节容量按 1 KB、1 MB、1 GB 分别为 $2^{10}$、$2^{20}$、$2^{30}$ B 换算，厂商与论文规格沿用原标称，带宽按 $1\,\mathrm{GB/s}=10^9\,\mathrm{B/s}$ 计算。
+
+回到 GPU 0 和 GPU 7。为了看清 PCIe 的能力边界，假定两卡接在同一颗 PCIe 交换芯片下，已开通对等访问（Peer-to-Peer，P2P），这次由 GPU 0 通过 PCIe 主动写入 GPU 7。激活值是连续的 BF16 Tensor，形状为 $[8192,4096]$，大小为 $8192\times4096\times2=67{,}108{,}864$ B，即 64 MB。
+
+如果下一层在 1.5 ms 后就要读到全部数据，独占一条有效带宽为 55 GB/s 的路径，光传数据就要 1.22 ms。剩下的 0.28 ms 够不够发起搬运、等待交换端口和通知 GPU 7？回答这个问题，需要知道**计时开始时数据在哪里，计时结束时谁已经能看见它**。
 
 ### 加速器内部互联与节点拓扑 {#节点内部互联与拓扑}
 
@@ -38,11 +61,13 @@ CPU 负责建立访问关系，P2P 有效载荷可直接在两张卡之间传输
 
 ![PCIe 插卡、OAM 模组与八模组底板。前两幅为不同产品实拍，右图为 OCP 参考布局，各自独立缩放。[查看大图](images/accelerator-boards.png)](images/accelerator-boards.png){#fig-boards width=100%}
 
-回到 [MI300X 模组](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html)和[八卡平台](https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html)。AMD 的平台简报 [[3]](#ref-3) 给出八个 OAM 在底板上的布局。它们共用一块 $417\times553$ mm 的 UBB 2.0。白皮书第 15 页说明，IOD 的多用途互联可配置为 PCIe 5.0 x16。在 @fig-amdnode 中任选一个 OAM，红线连接其余七个模组，黄线经 Retimer 和连接器引向主机侧，途中可接 PCIe 交换芯片。
+回到 [MI300X 模组](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html)和[八卡平台](https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html)。AMD 的平台简报 [[3]](#ref-3) 给出八个 OAM 在底板上的布局。它们共用一块 $417\times553$ mm 的 UBB 2.0。白皮书第 15 页说明，IOD 的多用途互联可配置为 PCIe 5.0 x16。对照 [MI300X 节点图](images/mi300-node-level-arch.png) 与 @fig-amdnode 中的 MI355X，可以看到两代平台如何分开连接计算和 I/O 设备。
 
-![AMD MI300X 八卡节点原图。红色为加速器间 Infinity Fabric，黄色为 PCIe Gen5，浅蓝色为 CPU 间互联](images/mi300-node-level-arch.png){#fig-amdnode width=88%}
+![AMD MI350 系列八卡平台原图，适用于 MI350X 与 MI355X。红线连接其他 GPU，黄线通向主机与 I/O 设备，浅蓝线连接两颗 CPU。AMD ROCm [[59]](#ref-59)](images/mi350_platform.png){#fig-amdnode width=88%}
 
-因此，在这种配置上测 GPU 间拷贝，必须先确认流量到底走红线还是黄线。开篇指定的是 PCIe P2P 条件，不能拿任意两张 MI300X 的拷贝结果代入。MI300 系列采用 AMD Infinity Fabric，下面另用开放接口说明一种可选的芯片设计。
+从左侧任取一个 OAM，沿红线能直接数到另外七个模组。再沿黄色 PCIe 链路穿过 Retimer 和板边连接器，才会到达下方可选的交换芯片和网卡、存储分支。**给网卡换一个 PCIe 插槽，可能改变跨节点通信的路径，却不会改变这七条红线。** 测量时要先确认拷贝选中了哪套互联。
+
+以上是 AMD 的实际设计。下面换成一套采用 AXI 和 UCIe 的通用设计，说明片内请求怎样到达片外端口。
 
 ### AXI 片内事务与跨 Die 传输 {#axi-d2d}
 
@@ -290,13 +315,13 @@ $$
 
 设这一批远端专家都在同一交换出口之后，没有本地命中或同卡合并。按 55 GB/s，单向至少要 $6\times2^{20}/(55\times10^9)\approx114.39$ μs。若等全部结果产生后再等量返回（Combine），两次传输合计 228.78 μs。假设每层只留 200 μs 给通信，即使没有其他流量也已经超时。把同卡的多个专家请求合并，或把常用专家移到本地，才有机会改变经过该出口的字节数。
 
-把右端 GPU 换成 NIC，就能追踪 GPUDirect RDMA [[25]](#ref-25) 在节点内的部分。发送时，NIC 可以发出 PCIe 读请求，从已注册的 GPU 缓冲区取得数据。接收时，NIC 可以直接向相应显存窗口写入。此时网卡的读并发度、GPU 对端读能力和二者之间的桥都可能限制带宽。可直达的内存仍需要明确的同步，例如 GPU 消费数据前要确认外部写入已按平台规定可见。P2P 路由本身没有授予双方对同一缓存行的一致性所有权。
+**GPU 把梯度发往另一台机器，谁来读显存？** 对照 @fig-scorpio 左图，先找与 GPU 同挂一颗交换芯片的 Scale-Out 网卡（NIC）。在支持 GPUDirect RDMA [[25]](#ref-25) 的路径上，驱动先注册显存，发送队列等到梯度就绪。NIC 发出 MRd，GPU 返回的 CplD 把梯度送进 NIC。随后网卡经 InfiniBand 或以太网发往对端。接收侧的 NIC 可以用 MWr 写入目标显存，消费任务仍要等到写入可见。网络报文到达、显存写入完成、下一层开始计算，是三个不同的计时点。
 
-例如每个 100 ms 训练步有一个 64 MB 的梯度桶要交给 NIC，平均只有 0.67 GB/s。若最后一个桶在步尾才就绪，只剩 1.5 ms，NIC 作为 Pull 的请求方就必须让 GPU 到网卡的完成包流达到 44.74 GB/s。跨节点网络还需要独立预算。
+设每个 100 ms 训练步有一个 64 MB 梯度桶，平均只需 0.67 GB/s。若这个桶在步尾才就绪，只剩 1.5 ms，单是 GPU 到 NIC 就要求 $64\times2^{20}/0.0015\approx44.74\times10^9$ B/s。400 Gb/s 网口的单向线速折合 50 GB/s。即使取数和发包充分流水，若 PCIe 读窗口把供数限制在前面算出的 32.768 GB/s，网卡拿齐数据也至少要 2.048 ms。此时换更快的网口无法追回延迟。
 
-同样地，GPUDirect Storage [[26]](#ref-26) 在受支持的本地读路径上，可让 NVMe 控制器把数据经交换芯片送入 GPU 缓冲区，减少经过 CPU 暂存区的拷贝。文件系统、存储驱动、对齐方式和拓扑都可能改变最终路径。判断权重加载是否受益，应比较相同文件、相同读粒度下的数据到达 GPU 的时间和主机内存流量。
+**GPU 从 SSD 读权重，谁来写显存？** 对照 @fig-scorpio 右图。在 GPUDirect Storage [[26]](#ref-26) 支持的本地直达路径上，软件提交 NVMe 读命令，SSD 控制器从介质取数，再发出携带权重的 PCIe MWr，经交换芯片写入映射好的 GPU 缓冲区。应用看到的是一次文件读，GPU 端口看到的却是入站写。若文件系统、驱动、对齐或拓扑条件不满足，传输可能经过暂存区。验证时可固定文件和读粒度，同时测量数据到达显存的时间与主机 DRAM 流量。
 
-若每 20 ms 要从存储阵列送入一个 1 GB 的权重分块，单看 55 GB/s 的共享出口就要 19.52 ms。若同时还有样本读取，或者 SSD 阵列持续读速率低于 53.69 GB/s，下一块就可能迟到。此时应提前发出读请求，或把读流量分配到独立端口。
+假设每 20 ms 要读入 1 GB 权重，存储阵列至少要持续提供 53.69 GB/s。若通往 GPU 的交换出口只能提供 55 GB/s，传完权重就要 19.52 ms。此时接收网卡再向**同一张 GPU** 写入 64 MB 梯度，两批数据共需至少 $(1024+64)\times2^{20}/(55\times10^9)\approx20.74$ ms。若改成网卡从 GPU **读取**梯度，大块载荷就走反方向。全双工链路的两个方向要分开算，不能把这两笔流量照样相加。
 
 ### 多加速器拓扑与性能瓶颈 {#多加速器拓扑与带宽瓶颈}
 
@@ -342,7 +367,7 @@ $$
 
 这个下界特别适合检查 MoE 路由矩阵。先按专家放置把 token 计数换成有向字节数，再把同一条边上的字节累加。若多个专家集中到同一张卡，最紧的约束可能从组间链路转移到这张卡的接收端口。
 
-下面的实验考察持续发送的长流，每条 PCIe 链路每方向 55 GB/s，双 CPU 的 Socket 间链路每方向假定为 32 GB/s，主机内存和交换芯片内部没有额外瓶颈。假定所选路径均允许转发，所有 GPU 共用一张 NIC。在“本地 H2D”模式下，一条共享上行供给 $n$ 张卡时每卡分得 $55/n$ GB/s，两条独立上行各供一半时为 $110/n$ GB/s。在双 CPU 拓扑中改用“CPU 0 供数”，另一半卡还要共享 32 GB/s 的处理器间链路。
+**实验二把卡间流量固定在 PCIe 上。** 若实机的集合通信走 NVLink 或 Infinity Fabric，应沿实际路径另算。这里考察持续发送的长流，每条 PCIe 链路每方向 55 GB/s，双 CPU 的 Socket 间链路每方向假定为 32 GB/s，主机内存和交换芯片内部没有额外瓶颈。假定所选路径均允许转发，所有 GPU 共用一张 NIC。在“本地 H2D”模式下，一条共享上行供给 $n$ 张卡时每卡分得 $55/n$ GB/s，两条独立上行各供一半时为 $110/n$ GB/s。在双 CPU 拓扑中改用“CPU 0 供数”，另一半卡还要共享 32 GB/s 的处理器间链路。
 
 程序按最大最小公平原则分配速率，先让所有流等速增长，某条边满载时固定经过它的流，其余流继续增长。核心一步可以写成下面的 Python 代码，`paths[i]` 给出第 $i$ 条流经过的有向边。
 
@@ -392,7 +417,7 @@ nvidia-smi topo -p2p r
 
 ## CXL 内存语义互联
 
-Compute Express Link（CXL）把设备与主机可以共享的状态扩展到了缓存行。沿着 P2P 路径，设备已经能读写另一端的地址。假如加速器还想把主机数据保留在自己的缓存中，下次访问时直接复用，谁来通知它 CPU 已经修改了同一行？反过来，主机想把扩展卡上的 DRAM 当作可缓存的内存使用，谁来把一次普通的 Load 送到那张卡上？Compute Express Link（CXL） [[29]](#ref-29) 为这两种访问分别定义了 CXL.cache [[30]](#ref-30) 和 CXL.mem。
+前面是设备通过 PCIe 写显存。反过来，CPU 能否像读取主机 DRAM 一样，用一条普通的 Load 读取扩展卡上的权重？如果加速器缓存了一行主机数据，CPU 修改它时，又由谁通知加速器？CXL [[29]](#ref-29) 分别用 CXL.mem 和 CXL.cache [[30]](#ref-30) 处理这两种访问。这里关心的是异构内存的可达性和一致性，前面 NVL72 的 GPU 计算域并不依赖 CXL 内存池。
 
 ### 从 PCIe I/O 到内存语义
 
@@ -464,7 +489,7 @@ Type 2 引入了一个额外的问题。若主机和加速器都可能修改设�
 
 ## CXL 内存扩展与池化
 
-地址映射解决了数据能放在哪里。要决定把哪一部分数据移过去，还要看它会被谁访问、多久访问一次，以及有多长时间可以把它取回来。
+CXL 扩展卡可以增加一台主机的可用内存，交换芯片还能把设备容量分配给不同主机。能否让多个推理实例共用一个池，要分别核实硬件、系统软件和负载时限。以 Marvell 的产品为例，2026 年 3 月的公告 [[60]](#ref-60) 将 S 20256 列为量产产品。10 月的公告 [[61]](#ref-61) 则把新一代 CXL 3.2 扩展控制器 X 3406、X 3506 的送样时间列为 2027 年第一季度。这些公告说明了器件的供应进度，无法据此推断已有多少超节点把推理数据放进 CXL 内存池。
 
 ### CXL Memory Controller 与内存扩展 {#cxl-内存扩展与分层}
 
@@ -558,7 +583,7 @@ $$
 
 ### 大模型业务负载与硬件路径 {#训练推理与多模态的数据通路}
 
-沿 @fig-workloads 的每一行找出源端和目的端，再回到上方拓扑，看哪些传输会争用同一端口。例如 GPU 0 发给 GPU 7 的激活值与发给 NIC 的梯度共用源端口，而从扩展层取回的 KV 还要经过主机。
+沿 @fig-workloads 找到每笔传输的起点和终点。图中假定 GPU 0 发往 GPU 7 的激活值与交给网卡的梯度都走 PCIe，因而会争用源端口。若两卡像 @fig-amdnode 那样通过 Infinity Fabric 交换激活值，这笔流量就不再占用 PCIe 端口。网卡取数、SSD 加载和主机回填仍要逐笔核算。
 
 ![大模型业务与节点内的数据路径。下方箭头表示数据流向，独立的 PCIe GPU 通过主机访问 CXL 内存](images/workloads.png){#fig-workloads width=100%}
 
@@ -596,7 +621,7 @@ $T=32$ 时，期望已接近 224 个。批量增大可以提高权重复用，�
 
 ### KV Cache 容量与跨链路读取量 {#kv-cache-的驻留容量与每步读取量}
 
-推理时，先区分等待复用的前缀与当前仍在生成的序列。Agent 下一次调用才用到的 Prefix Cache 可以等待回迁。活跃序列的 KV 是否也有这样的余地，取决于注意力每一步真正读取哪些位置。记 $B$ 为等长序列数，$S$ 为每条序列已有的历史长度，$q$ 为每个元素的字节数。标准 GQA 有 $L$ 层，每层存储 $n_{\mathrm{kv}}$ 个 KV head，每个 head 的维度为 $d_h$。每个位置各存一份 Key 和 Value，故
+评估扩展内存，要分开计算保存一段历史需要的容量和每步必须跨链路读取的字节数。记 $B$ 为等长序列数，$S$ 为每条序列已有的历史长度，$q$ 为每个元素的字节数。标准 GQA 有 $L$ 层，每层存储 $n_{\mathrm{kv}}$ 个 KV head，每个 head 的维度为 $d_h$。每个位置各存一份 Key 和 Value，故
 
 $$
 M_{\mathrm{KV}}=2LBSn_{\mathrm{kv}}d_hq.
@@ -620,11 +645,11 @@ R_{\mathrm{DSA}} &= 2B[48(512+64)\min(S,2048)+12\times128S].
 \end{aligned}
 $$
 
-取 128K 上下文，即每条序列 $S=131{,}072$ 个 token，每条序列占 7.125 GB，其中主 KV 为 6.75 GB，索引为 384 MB。每步只读选中的 108 MB 主 KV，却仍需扫描 384 MB 索引。也就是说，每条序列读 492 MB，其中大部分是索引。若优先让索引留在 HBM，就能让每步的长扫描绕开扩展链路。Top-2048 限制了本步选取的记录数，不能据此删掉其余历史。
+取 128K 上下文，即每条序列 $S=131{,}072$ 个 token，每条序列占 7.125 GB，其中主 KV 为 6.75 GB，索引为 384 MB。每步只读选中的 108 MB 主 KV，却仍需扫描 384 MB 索引。若索引常驻 HBM，492 MB 的逻辑读取中，至多 108 MB 主 KV 需要从扩展层取回。
 
 ### Decode 关键路径与性能边界 {#从容量溢出到-decode-关键路径}
 
-把 128K 的例子放到 @fig-instance 的八卡实例里。权重、工作区和暂存区已经另留空间。每卡给缓存 4 GB，合计 32 GB，只保存一份均匀分片的逻辑缓存。取八卡合计有效 HBM 带宽 3000 GB/s。八张卡同挂一颗 PCIe 交换芯片，共用一条通向主机的 Gen5 x16 链路，合计 55 GB/s。
+**实验三考察一个可选的分层方案。** 把 128K 的例子放到 @fig-instance 的八卡实例里。权重、工作区和暂存区已经另留空间。每卡给缓存 4 GB，合计 32 GB，只保存一份均匀分片的逻辑缓存。取八卡合计有效 HBM 带宽 3000 GB/s。八张卡同挂一颗 PCIe 交换芯片，共用一条通向主机的 Gen5 x16 链路，合计 55 GB/s。
 
 ![Decode 实验的教学拓扑。路径 A 和 B 共用主机的 CXL 端口和 PCIe 上行，图内带宽均按实例合计](images/instance.png){#fig-instance width=100%}
 
@@ -663,11 +688,7 @@ T_{\mathrm{serial}}=G(X+C),\qquad
 T_{\mathrm{prefetch}}=X+(G-1)\max(X,C)+C.
 $$
 
-稳态的转折点在 $X=C$。当 $X>C$，每组都会暴露 $X-C$ 的等待。DSA 的下一组选取结果可能依赖尚未完成的计算，地址未必能提前得到。预取曲线给出地址预测准确且缓冲充足时的乐观情形。实验按稳定重复的 Decode 步估计平均输出 token 间隔（TPOT），不含 Prefill 和排队。
-
-实验固定一个 Decode 步开始时的驻留状态，把远端读取聚合为每组一次传输。**持续生成时，KV 还会增长。** HBM 已满时，追加记录可能引起旧页逐出和远端写回。页搬迁、非连续访问的读放大、背景流量与排队也会改变预算。这里仅将新记录和状态写回计入本地，不模拟这些额外流量。
-
-选择路径 A、B、C 比较串行执行，再选 A 的中转预取。切换“延迟与带宽”观察远端读取比例，切换“服务上限”查看满足时限的并发数。
+$X>C$ 时，稳态每组仍要等 $X-C$。若下一组地址依赖当前计算，预取未必能实现。实验用固定的 Decode 快照估计平均输出 token 间隔（TPOT），计入本地状态更新，忽略历史增长、逐出、远端写回、Prefill 与排队。
 
 <iframe src="labs/lab.html?kv" title="模型缓存、CXL 路径与逐组解码时间线" width="100%" height="1040" style="border:0"></iframe>
 
@@ -686,7 +707,7 @@ $$
 
 []{#并发收益与实测边界}
 
-增加并发可以摊薄固定工作，也可能迫使更多 KV 移出 HBM。为比较二者，设目标是 TPOT 不超过 20 ms，每请求按 128 个等成本生成步折算，忽略上下文增长。对于到达率 $\lambda$，在 $1\le B\le32$ 中枚举容量可行且时延达标的工作点，理想准入下的有效请求吞吐上限为
+在 TPOT 不超过 20 ms、每请求生成 128 个等成本 token 的假设下，枚举 $1\le B\le32$ 的可行批次。到达率为 $\lambda$ 时，有效吞吐上限为
 
 $$
 \mathrm{Goodput}(\lambda)=
@@ -694,9 +715,7 @@ $$
 \frac{1000B}{128T(B)}\right).
 $$
 
-这里 $T(B)$ 以 ms 计。没有可行批次时吞吐记为零。这个上限假设能及时组成批次，未计入排队与首 token 时延。
-
-回到 128K MoE、无热点收益的例子。纯 HBM 最多容纳 4 条，达标吞吐上限约 3.60 请求/s。32 GB/s 的中转预取可以让 7 条序列达标，但最高吞吐出现在 6 条，约 4.76 请求/s。若去掉预取，虽然最多有 6 条达标，吞吐最优点又回到 4 条。**能多放两条序列，未必能多完成一个请求。**
+$T(B)$ 以 ms 计，无可行批次时吞吐为零。默认 MoE 算例中，纯 HBM 最多容纳 4 条序列，达标吞吐上限约 3.60 请求/s。用 32 GB/s 扩展层并预取，最多 7 条达标，峰值却出现在 6 条，约 4.76 请求/s。关闭预取，吞吐最优点退回 4 条。
 
 改变算子位置，还会改变链路上运的内容。Wang 等人 [[43]](#ref-43) 评估的 FlexGen 在 Prefill 时由 GPU 执行 Attention 和 MLP。看 @fig-flex 虚线右侧，Decode 时 Attention 移到了 CPU，可以就近读主机侧 KV，GPU 继续执行 MLP。
 
@@ -712,11 +731,11 @@ Beluga [[44]](#ref-44) 探索改变共享池的访问路径，CXL-NDP [[45]](#re
 
 ## 总结与思考
 
-开篇的 64 MB 激活值，先由计算芯粒写到 HBM，再由 DMA 读出，拆成 262,144 个写包，经交换芯片送入 GPU 7 的地址窗口。独占路径只需约 1.22 ms 的数据传输，三条流共享源端口却至少要 3.66 ms。要守住 1.5 ms 的时限，可以错开梯度发送和主机回写，再测从源数据就绪到对端可见的完整时间。
+开篇问 GPU 0 怎样把 64 MB 激活值交给 GPU 7。沿 PCIe P2P 路径，独占 55 GB/s 端口要 1.22 ms，三条长流均分端口就要 3.66 ms。若两张卡改走专用计算互联，这笔流量可以绕开 PCIe。下一步还要检查网卡取梯度、SSD 送权重时会在哪个端口相遇。
 
-换成 128K 的 MoE 推理，25 GB 的远端主 KV 每步只需读取 400 MB。容量决定能留下多少会话，选中的缓存行和它们经过的端口决定每步要等多久。即使取回的总量相同，地址能否提前知道，也会改变传输与计算能重叠的时间。
+CXL 解决的是另一类问题。默认 MoE 算例把 25 GB 历史主 KV 放到扩展层，每步仍要取回 400 MB。容量够用，预取后的 21.57 ms 却仍超过 20 ms 目标。决定活跃工作集能否移出 HBM 的，是每步实际读取量和可用时间。
 
-权重加载有机会提前进行，设备管理通常只交换少量控制信息。张量并行（TP）和专家并行（EP）却常在每层计算之间等待彼此，通信窗口很短。前面 6 MB 的专家派发与返回就可能超过整层的通信预算。[下一节](../04-ScaleUpArch/section.qmd) 将讨论 NVLink、UALink、UB 等专用 Scale-Up 互联如何组织多加速器计算域。
+再看实验二。八张卡全互发时，两种 PCIe 拓扑的聚合带宽都是 440 GB/s，等长消息的整轮时间下界却从 8.541 ms 变成了 19.523 ms。张量并行和专家并行往往每层都要等慢路径。**要让更多芯片一起算同一层，怎样增加同时可用的路径，减少汇聚到同一出口的流量？** [6.4 节](../04-ScaleUpArch/section.qmd) 从这个问题进入 Scale-Up 互联原理，[6.5 节](../05-NVLink/section.qmd) 和 [6.6 节](../06-OpenScaleUp/section.qmd) 再分别讨论 NVLink 及 UALink、SUE、UB 等技术路线。
 
 1. 保持八卡两级拓扑不变，若把跨组的两条叶交换机上行都加宽一倍，跨组每流会立即翻倍吗？此时哪一个端口先饱和？
 2. 在默认 MoE 实验中，若索引缓存也移到扩展内存，每步需要增加多少远端字节？即使所有选中的主 KV 都能本地命中，能否达到 20 ms 目标？
@@ -779,3 +798,8 @@ Beluga [[44]](#ref-44) 探索改变共享池的访问路径，CXL-NDP [[45]](#re
 54. []{#ref-54}**会议资料** Kurtis Bowman 等，[Explore the Compute Express Link™ (CXL™) Device Ecosystem and Usage Models](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21)，SNIA CMSS 2023，第 21 页
 55. []{#ref-55}**厂商演示** Khurram Malik，[5 Times More Queries per Second: What CXL Compute Accelerators Can Do for AI](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html)，Marvell，2025
 56. []{#ref-56}**产品手册** Liqid，[EX-5410C overview](https://docs.liqid.com/products/cec/overview#specifications)，Key specifications、Ports 与 Connections
+57. []{#ref-57}**硬件指南** NVIDIA，[DGX Grace Blackwell Hardware](https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html#compute-trays)，Compute Trays，DGX GB200 与 DGX GB300
+58. []{#ref-58}**参考架构** NVIDIA，[System Hardware & Components](https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components)，GB300 NVL72，Figures 2–3 及 NVLink Switch Tray
+59. []{#ref-59}**架构文档** AMD，[AMD Instinct MI350 Series microarchitecture](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html#node-level-architecture)，ROCm 10.2.0，Node-level architecture，另见 [MI355X Platform](https://www.amd.com/en/products/accelerators/instinct/mi350/mi355x/platform.html)
+60. []{#ref-60}**产品公告** Marvell，[Structera S 30260 CXL Switch](https://www.marvell.com/company/newsroom/marvell-next-gen-cxl-switch-memory-pooling-breaks-ai-memory-wall.html)，2026-03-17
+61. []{#ref-61}**产品公告** Marvell，[Structera X 3406 and 3506 CXL 3.2 Memory Expanders](https://www.marvell.com/company/newsroom/marvell-structera-x-cxl-3-2-memory-expanders-ai-inference.html)，2026-10-12

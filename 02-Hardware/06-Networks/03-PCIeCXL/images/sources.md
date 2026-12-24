@@ -73,3 +73,7 @@ AMD CDNA 3 Figure 1、MI300X 加速器与平台产品简报、Broadcom PEX89144�
 
 - [Grand Teton 分区图](grand-teton.drawio) 依据 Meta [Grand Teton Switch Tray Specification](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=9) v1.0（2023-09-05）第 9、10 页的交换芯片、端口数与 Synthetic Mode 配置独立绘制。编号用于区分两个逻辑层级。第 5 页列明 Modified OWFa 1.0.2（2023-06-01），本图未使用规范图像。
 - [EX-5410C 接口图](liqid-ports.drawio) 依据 LIQID [产品手册](https://docs.liqid.com/products/cec/overview#specifications) 所列端口和插槽计数绘制，简化控制面板，未按机械尺寸或线路比例绘制。官方[前后视图](https://docs.liqid.com/products/cec/overview#appearance)、[内部视图](https://docs.liqid.com/products/cec/overview#inside)和[端口特写](https://docs.liqid.com/products/cec/overview#ports) 由 LIQID 发布，页面未标注独立版号，未确认图片转载许可，仅链接原页。演示模块容量见 Marvell 资料，未据此推断标准配置。
+
+## 计算互联与 I/O 分工
+
+[mi350_platform.png](mi350_platform.png) 为 AMD ROCm 10.2.0 [MI350 系列节点架构](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html#node-level-architecture) 的[官方原图](https://rocm.docs.amd.com/en/latest/_images/mi350_platform.png)，适用于 MI350X 与 MI355X，未裁剪或修改。© 2023–2026 Advanced Micro Devices, Inc.，见 [ROCm 官方许可](https://rocm.docs.amd.com/en/latest/about/license.html)及随附的 [MIT 声明](ROCm-LICENSE.txt)。MI300X 节点图保留原文件链接。两代 DGX 计算托盘链接 NVIDIA 硬件指南，GB300 逻辑接线引向 6.5 节和 NVIDIA 参考架构 Figure 3，Scorpio 沿用本节既有八卡拓扑。
