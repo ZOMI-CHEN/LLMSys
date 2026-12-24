@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale-Up 互联实验</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213941;font:15px system-ui,sans-serif}
+main{margin:auto;max-width:1060px;padding:clamp(12px,2.5vw,24px)}
+main #controls{padding:15px;gap:12px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr))}
+button,select{background:white;color:inherit;border:1px solid #aec2cc;border-radius:6px;cursor:pointer}
+h3,h4,p{margin:0 0 8px}h4{font-size:16px;margin-top:18px}
+small,summary{display:block;font-size:13px;color:#46636b}summary{display:list-item;padding:10px 0;cursor:pointer;color:#136860}
+.grid,.stats{display:grid;gap:12px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));padding:12px;background:#eff6f6;margin:18px 0;font-size:13px}
+.stats b{display:block;font-size:18px;color:#15516c;font-weight:600}
+.track{display:flex;height:16px;margin:4px 0 9px;background:#edf3f6;border-radius:3px;overflow:hidden}
+.track span{border-right:1px solid white}
+.row,.key{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:13px}
+.key{justify-content:flex-start;margin:16px 0 0}.key b:before{content:"";display:inline-block;width:15px;height:4px;margin-right:4px;background:var(--c);vertical-align:middle}
+svg{display:block;width:100%;font:12px system-ui;fill:#345068}circle:focus,circle:hover{stroke:#102c39;stroke-width:2.5;outline:none;cursor:pointer}
+figure{margin:0;min-width:0}figcaption{font-weight:600;margin:12px 0 4px;font-size:14px}
+img{display:block;max-width:100%;max-height:210px;margin:auto}
+canvas{display:block;width:min(100%,205px);margin:auto;image-rendering:pixelated}
+output{display:block;font-size:13px;min-height:24px;color:#116455}
+.experts{width:100%;display:grid;gap:3px;margin:10px 0}.experts i{height:9px;border-radius:1px}
+details{margin-top:16px}code{overflow-wrap:anywhere}
+</style>
+</head><body>
+<main>
+<div class="experiment-heading"><h3 id="title"></h3><button id="reset">复位</button></div>
+<div id="controls"></div>
+<div id="results"></div>
+<details><summary>复算方法与数据来源</summary>
+<small>在本节 labs 目录执行 <code>node check.js</code>，加 <code>--csv</code> 导出两组扫描。用 <code>python3 sync.py --check</code> 核对书库模型。独立复算可将
+<a download href="engine.js">engine.js</a>、<a download href="model.js">model.js</a>、<a download href="check.js">check.js</a> 保存在同一目录。结果为教学仿真，未使用硬件测量数据。</small>
+</details>
+</main>
+<script src="model.js"></script><script src="engine.js"></script><script src="ui.js"></script>
+</body></html>

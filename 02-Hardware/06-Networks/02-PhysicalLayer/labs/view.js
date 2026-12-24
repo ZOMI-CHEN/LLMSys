@@ -11,7 +11,7 @@ if(mode==='traffic'){
  $('#result').innerHTML=`
    <div id="routing"></div>
    <section>
-     <div class="heading"><h4>物理层 · 瓶颈端口与 Lane</h4><button id="dense">复现开篇四卡 72 MB</button></div>
+     <div class="heading"><h4>物理层 · 瓶颈端口与 Lane</h4><button id="dense">四卡归约 72 MB</button></div>
      <div class="parameters" id="linkParams"></div>
      <div id="distribution"></div>
    </section>

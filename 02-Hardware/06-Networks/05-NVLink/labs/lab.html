@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVLink 与 NVSwitch 实验</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(12px,2vw,24px)}
+h3,h4,p{margin:0 0 .6rem}h4{margin-top:1.4rem;font-size:1.03rem}
+main #controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,202px),1fr));gap:12px 16px;padding:16px}
+select,button{color:inherit;background:white;border:1px solid #bbcfcf;border-radius:6px}
+.duo,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px 22px;align-items:center}
+.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));background:#f3f7fa;border-left:4px solid #39678c;padding:12px;margin:18px 0}
+.stats b{display:block;font:600 20px/1.5 system-ui;color:#18547b}
+small,.note{display:block;color:#4c646c;font-size:13px;line-height:1.6}
+figure{margin:0;text-align:center}img{max-width:100%;max-height:260px;object-fit:contain}svg{display:block;width:100%;overflow:visible;font:13px system-ui;fill:#34505b}
+svg circle{cursor:crosshair}svg circle:focus,svg circle:hover{stroke:#192d38;stroke-width:2.5;outline:none}
+canvas{display:block;width:min(100%,286px);aspect-ratio:1;margin:9px auto;image-rendering:pixelated;cursor:crosshair}
+.key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin:6px 0 10px}.key span::before{content:'';display:inline-block;width:12px;height:4px;vertical-align:middle;margin-right:5px;background:var(--c)}
+.track{display:flex;background:#eef3f6;height:16px;border-radius:3px;overflow:hidden;margin:4px 0 8px}
+.track i{display:block}.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;flex-wrap:wrap}
+.route{padding:12px 0;border-block:1px solid #d5e2df;line-height:1.8;margin:12px 0;overflow-wrap:anywhere}
+.route b{color:#086c63}.heatkey{display:inline-block;background:linear-gradient(90deg,#ecf6f5,#00635e);height:10px;width:76px}
+output{display:block;font-size:13px;color:#1c525e;min-height:22px}
+summary{cursor:pointer;color:#126758;padding:10px 0}details{margin-top:14px}code{overflow-wrap:anywhere}
+ .experts{display:grid;grid-template-columns:repeat(auto-fit,minmax(83px,1fr));gap:6px;margin:.65rem 0}
+.experts div{background:#edf4f8;border-top:3px solid #39678c;padding:5px;text-align:center;font-size:13px;line-height:1.55}
+.experts div.hot{background:#fff3e9;border-color:#c15b20}
+.experts div.local{background:#eef1f3;border-color:#889da6}
+.experts b{display:block;font-size:14px}
+</style>
+<main>
+<div class="experiment-heading"><h3 id="title"></h3><button id="reset">复位</button></div>
+<details><summary>实验操作与对照条件</summary><small id="guide"></small></details>
+<div id="controls"></div>
+<section id="result"></section>
+<details><summary>复算与模型边界</summary>
+<small>实验输出为解析估计，未计协议开销、排队波动与链路故障。矩阵可用方向键选格，曲线可用 Tab 读点。下载同目录的 <a href="engine.js">engine.js</a>、<a href="model.js">model.js</a> 和 <a href="check.js">check.js</a>，运行 <code>node check.js</code>。书库内还可运行 <code>python3 sync.py --check</code> 核对模型配置与通信量。</small>
+</details>
+</main>
+<script src="model.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</html>
