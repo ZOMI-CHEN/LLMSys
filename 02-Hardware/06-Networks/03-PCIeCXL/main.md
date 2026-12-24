@@ -73,22 +73,22 @@ Synopsys UCIe Controller IP [[5]](#ref-5) 支持通过 Streaming 适配 AXI、CX
 
 ![GPU 0 主动写向 GPU 7。上排的映射在有效期内可复用，下排随搬运任务重复执行](images/peer-setup.png){#fig-init width=100%}
 
-在下排，驱动填写源地址、对端地址和长度，通过内存映射 I/O（MMIO）写门铃通知 DMA 引擎。交换芯片按地址选出口，GPU 7 把窗口内的偏移映射到本地缓冲区。最后要等写入对消费方可见并满足同步依赖。遇到“能枚举却不能直传”，先查上排的映射和转发条件。
+上排属于**控制面**。CPU、固件和驱动建立并维护映射与权限，映射有效时可以反复使用。下排从一次任务提交开始。驱动填好源地址、对端地址和长度，通过内存映射 I/O（MMIO）写门铃。接下来由**数据面**搬运激活值，DMA 发包，交换芯片选出口，GPU 7 将窗口内的偏移映射到本地缓冲区。CPU 无须逐包处理数据。
 
 例如把这份激活值按 4 KB 分成 16,384 块。若对等窗口从 $A$ 开始，偏移从零起算，第 $j$ 块的目的地址为 $A+4096j$。在片内，这可以是 AXI 写地址通道的一次突发，数据在写数据通道上分拍到达。源端的事务层负责把这段写拆成一个个 Memory Write（MWr）事务层包（TLP）。目标设备接收后把地址和字节使能还原成本地写事务。交换芯片无需知道 $j$ 对应矩阵的哪几行。
 
 AMD PG194 的 [Figure 1](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8) [[6]](#ref-6) 展示了两个方向。Slave Bridge 接受片内发起的请求，Master Bridge 把入站 PCIe 请求还原为片内访问。二者从 AXI 一侧命名。AXI4-Lite 负责寄存器访问，AXI4-Stream 衔接 PCIe 集成模块。这是 FPGA Gen3 IP 的分工示例，以下参数另行设定。
 
-**若让 GPU 7 主动取数，请求就要反向走。** 先沿用上一小节的 4 KB 权重读，观察 GPU 0 如何从主机取数。DMA 使用驱动映射好的地址，启用 IOMMU 时可由平台完成地址翻译和权限检查。
-
-@fig-layers 把发出命令之后的工作分为三层。为看清两端的分工，图中省略了交换芯片。实际经过交换芯片时，每一跳都有自己的物理层和数据链路层，读事务的请求方与完成方仍然是图中两端。
+**接收方主动读时，先走的是请求。** 沿用 4 KB 权重读，假设 GPU 0 从主机取数。@fig-layers 省略了中间的交换芯片，每跳分别完成链路确认和重放。按 @fig-partition 的方案 A，设 DMA 在 Compute Die，PCIe 桥和 HBM 控制器在 I/O Die。
 
 ![GPU 主动读取主机内存。蓝色请求和绿色数据完成包方向相反，链路确认和重放逐跳进行](images/layers.png){#fig-layers width=95%}
 
-1. DMA 引擎取出描述符，经片上互联（NoC）向 PCIe 控制器提交地址和长度。事务层拆分请求，分配 Tag，把地址、请求方标识和 Tag 等写入 Memory Read 事务层包（TLP）。
-2. 交换芯片按地址转发请求。主机侧检查地址映射和访问权限，通过平台的一致性与内存子系统取得数据。若最新副本在 CPU 缓存中，支持 I/O 一致性的平台可以从缓存取得数据。
-3. 完成方返回一个或多个带数据的完成包（Completion with Data，CplD）。交换芯片按请求方标识把包送回 GPU。控制器根据 Tag 找到在途事务，结合返回的地址低位、剩余字节数等信息把数据送到正确位置。
-4. 接收缓冲区经片上互联向 HBM 控制器写入数据。DMA 引擎在满足完成条件后更新状态。消费这个 Tensor 的计算任务还要遵守设备规定的同步关系。
+1. **发请求。** DMA 取出描述符，通过 NoC 发起 AXI 读突发。UCIe 适配器把请求送到 I/O Die。桥拆分请求，PCIe 控制器分配 Tag。Memory Read（MRd）包携带地址、长度和请求方信息，此时线上还没有权重数据。
+2. **取数据。** 交换芯片按地址将请求转到主机。启用 IOMMU 时，平台按映射翻译地址并检查权限。主机从内存子系统取数，在支持 I/O 一致性的平台上，最新副本也可能来自 CPU 缓存。
+3. **收数据。** 主机把权重放入带数据的完成包（Completion with Data，CplD）。交换芯片按请求方标识送回 GPU 0。桥按 Tag 和偏移重组数据，经 UCIe 将 AXI 读响应送回 DMA。
+4. **让计算接着跑。** 这颗 DMA 再经 NoC 和跨 Die 接口把数据写到 I/O Die 所连的 HBM。待写入可见、消费任务等到相应同步事件，AI Core 才能安全读取。若 DMA 也在 I/O Die，回填 HBM 就可省去这次跨 Die 往返。
+
+若 GPU 7 主动向 GPU 0 请求激活值，GPU 0 的控制器将窗口地址映射到本地 HBM，取数后向 GPU 7 返回 CplD。包的去向由地址或请求方标识决定，交换芯片无需区分激活值和权重。
 
 读请求 [[7]](#ref-7) 需要等待 Completion，属于 Non-Posted 事务。反过来，GPU 也可以把计算结果连同目的地址装进 Memory Write（MWr）发往主机。这种 Posted Write 无须等对端为每次写返回事务层完成包。链路层确认只能说明相邻接收端收到了相应数据，不能据此断言另一颗处理器上的线程已经可以安全消费结果。生产者写数据、发布完成标志和消费者读取之间仍有顺序要求。
 
@@ -226,7 +226,11 @@ Microchip 的 [Switchtec PFX Gen5 封装与型号表](https://ww1.microchip.com/
 
 ![Zion 同一系统的主机、I/O 和加速器托盘。OCP 设计渲染图，已移去上盖。[查看大图](images/zion-trays.png)](images/zion-trays.png){#fig-zion width=100%}
 
-Gen5 的 [Grand Teton 交换托盘](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=9) [[53]](#ref-53) 有四颗 Broadcom PEX89144 [[14]](#ref-14)，每颗有 144 条 Lane。对照[板上布局](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=13)与[接线图](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10)，每颗芯片用两条 x16 上联 CPU，下联加速器和 NIC 各两条 x16，另有四条 x4 接 SSD，共 112 条。只有 PEX0 还引出管理用的 x4。**封装的 Lane 总数不能直接当成板上已连接的带宽。**
+**同一颗交换芯片下，两张卡能直接互写吗？** 对照 Meta Grand Teton 的[托盘结构（第 9 页）](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=9)和[端口接线（第 10 页）](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10)。托盘 [[53]](#ref-53) 上有四颗 PEX89144 [[14]](#ref-14) 交换芯片，每颗支持 144 条 Gen5 Lane。沿 @fig-teton 数其中一颗，CPU、加速器、网卡各占两条 x16，四块 SSD 各占 x4，共 $3\times32+16=112$ 条 Lane。余下 32 条未计入这些数据口，其中仅 PEX0 另用 x4 管理加速器托盘。
+
+![Grand Teton 单颗 PEX89144 的两个虚拟分区。下方按 144 条 Lane 计数，Other 包含未列入数据口的资源。依据 OCP 规范绘制](images/grand-teton.png){#fig-teton width=100%}
+
+在 Synthetic Mode 下，片内管理核（MCPU）建立两个虚拟交换分区（Virtual Switch Partition）。从左侧 Root Port 枚举，只能看到本分区的一张加速卡、一张网卡和两块 SSD。左侧加速卡向同侧网卡发送数据，仍要检查对端映射和 ACS 策略。若改发给右侧加速卡，首先要确认跨分区是否存在可路由、已授权的窗口。同一片硅上的两个端口可以分属不同的 PCIe 层级。规范没有说明这两张卡之间已配置 NTB，不能凭物理接线认定 P2P 可用。
 
 Astera Labs 的 Scorpio P-Series [[19]](#ref-19) 也能独立做成交换板。NVIDIA、Wistron 与 Astera Labs 在 [MGX 服务器演示](https://www.asteralabs.com/videos/optimizing-nvidia-mgx-platforms-with-scorpio/) [[20]](#ref-20) 中展示了平台集成。[交换板近景](https://www.asteralabs.com/videos/nvidia-gtc-2025-scorpio-switch-board-for-the-mgx-platform/) [[21]](#ref-21) 用来辨认连接器，下面两种接线则是厂商应用方案，不能据此反推演示机的端口分配。
 
@@ -372,7 +376,7 @@ $$
 
 八卡分成两组时，每个方向有 $4\times4=16$ 条流穿过同一条 55 GB/s 的组间链路，跨组每流分到 $55/16=3.4375$ GB/s。每张卡有四条这样的流，剩下的 $55-4\times3.4375=41.25$ GB/s 由三条组内流均分，每条 13.75 GB/s。单级无阻塞交换时，每条流为 $55/7\approx7.86$ GB/s。两个拓扑的总发送速率都能达到 440 GB/s，**最慢一条流的速度却差了一倍多**。
 
-若每对只发等长的有限消息，组内流先结束，矩阵不再保持稳态。设每对各发 64 MB，两级拓扑每方向跨组共 1024 MB，单看这一段就至少要 19.52 ms。单级拓扑每卡发 448 MB，端口下界约 8.54 ms。单独测一对 GPU 时两台机器却都可能跑到 55 GB/s。用单对数据预测整轮时间，漏掉的正是 16 条流同时经过同一个出口的事实。
+**整轮要等多久？** 让每对 GPU 在每个方向各发 64 MB。组内流先结束，稳态份额随之改变。实验按前面的链路下界逐方向累加字节数。单级每卡要发 $7\times64=448$ MB，至少 **8.541 ms**。两级每方向跨组要送 $16\times64=1024$ MB，至少 **19.523 ms**。两级拓扑的时间下界是单级的 $16/7\approx2.29$ 倍。MoE 派发若要等最后一批 token 到齐，规划计算起点就得看最忙的出口。实际消息长度不同，还应按每条流的真实字节数重算。
 
 在 Linux 服务器上，可以先用以下只读命令 [[24]](#ref-24) 把实机端口和拓扑图对齐。将示例设备地址替换为实际的域、总线、设备和功能号，并沿父桥向上逐跳检查。最后两条用于安装了相应 NVIDIA 工具的机器。
 
@@ -510,11 +514,13 @@ $$
 
 ![Marvell Structera S 20256 的 CXL 交换结构，保留原图端口标注](images/s20256.png){#fig-cswitch width=68%}
 
-**交换板和内存池机箱各管什么？** @fig-poolhw (a) 的交换板负责把主机请求送到获分配的端口。SNIA CMSS 2023 [第 21 页](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) [[54]](#ref-54) 并列展示了 XConn XC50256 封装、参考系统实拍与机械渲染图，记录了早期 CXL 2.0 参考设计。
+**一台 4U 机箱能给主机多大带宽？** 从 [Liqid EX-5410C 的正背面原图](https://docs.liqid.com/products/cec/overview#appearance) 找到正面的十个双宽内存槽，再看背后的五个 CDFP 口。[端口特写](https://docs.liqid.com/products/cec/overview#ports) 右侧两个网口用于管理。沿[开盖图](https://docs.liqid.com/products/cec/overview#inside) 对照 @fig-poolhw，机内的 XConn XC50256 [[56]](#ref-56) 有 16 个端口、256 条 Lane，五个外接口和十个模块各按 x16 计，合计占用 $15\times16=240$ 条。SNIA 的[早期参考系统](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) [[54]](#ref-54) 可用来辨认芯片封装。
 
-![交换板、可插拔内存模块和池化机箱的功能示意。插槽布局不对应特定产品，三者也不表示同一套设备。[查看大图](images/pool-devices.png)](images/pool-devices.png){#fig-poolhw width=100%}
+![EX-5410C 的接口预算。按 Liqid 规格绘制，左为后面板，右为前面板。下方标出机内交换芯片，省略部分管理接口](images/liqid-ports.png){#fig-poolhw width=100%}
 
-另一套系统可看 Marvell、Samsung 与 Liqid 的 [EX5410C 演示机和模块实拍](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html)。图中 Structera A 板卡 [[55]](#ref-55) 装入可插拔模块，对应 (b)。一台 4U 机箱最多容纳十个模块，对应 (c)。厂商给出的扩展上限为 20 TB，照片中的板卡装了 128 GB DDR5。即使插满十块这样的板，也只有标称 1,280 GB。核算可分配容量要查实际装配，估算读取时间还要查共享端口。
+五个口承载 CXL 2.0，可接主机的 CXL 适配卡或上级交换机。每口按 Gen5 x16 算，单向原始带宽为 $32\times16/8=64$ GB/s。五口同向合计 **320 GB/s**，收发相加才是 640 GB/s。只接一口的主机即使分到全部模块，读流量也要挤过这一口。扣除编码、协议开销和争用后，实际可用带宽还会下降。
+
+每槽最高 2 TB，满配可达 **20 TB**。Marvell 的[机箱与板卡实拍](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html)中，展示的 Structera A 模块 [[55]](#ref-55) 装了 128 GB DDR5。若十槽都装这种模块，标称容量合计 1,280 GB。估算容量先看装了什么，估算时间再看数据从哪个口出来。
 
 <details>
 <summary>查看硬件演示 · XConn 池化与 Marvell 内存加速模块</summary>
@@ -530,31 +536,21 @@ $$
 
 **扩展（Expansion）**改变一台主机的可用容量。**池化（Pooling）**改变分配的灵活性。例如两台主机的额外峰值需求各为 192 GB，另一台在对方峰值期只需 64 GB。静态各配 192 GB 需要 384 GB。若峰值始终错开且资源能及时收回，256 GB 的池即可覆盖这两个时刻。两台同时达到峰值时仍然差 128 GB。
 
-@fig-pool 来自 CXL 3.0 白皮书 [[40]](#ref-40) Figure 3。左侧按单逻辑设备分配，中间允许一个物理设备包含多个逻辑设备（MLD），右侧展示多端口直接连接的安排。观察中间不同颜色的条带，可以看出同一物理封装中的不同容量可以分别归属不同主机。
+[]{#fig-pool}
 
-![CXL 2.0 的设备池化方式。白皮书从左到右给出单逻辑设备、混合逻辑设备与直接连接](images/pool.png){#fig-pool width=100%}
+例如两台主机各取 128 GB。**Fabric Manager 负责配置归属**，它可以把一个多逻辑设备（MLD）的 LD 0、LD 1 分别绑定到两台主机的虚拟交换层级。主机各自设置 HDM 映射，后续由硬件转发 CXL.mem 请求，共享链路用 LD-ID 区分逻辑设备。管理器无须逐条处理读取。重新分配前要先停用旧映射并迁出仍在使用的页。
 
-以两台主机各取 128 GB 为例。Fabric Manager 在交换芯片上为各主机配置虚拟 CXL 交换机（Virtual CXL Switch，VCS），把相应的下行资源绑定到虚拟桥。各主机从自己的根端口看到一棵虚拟层级（Virtual Hierarchy，VH）。单逻辑设备（SLD）可整体分配。若一个多逻辑设备（MLD）划出两个 128 GB 的逻辑设备，则可将 LD 0 绑定到 A、LD 1 绑定到 B，在通往 MLD 的共享链路上用 LD-ID 区分。各自主机再为获分配的范围设置 HDM 映射。两台机器各看见 128 GB，底层端口仍可能是同一个。
-
-把 LD 0 从 A 交给 B 之前，要迁出仍在使用的页，停止旧映射上的访问，完成必要的清理和解绑，再让 B 建立映射并上线。若只需扩展 A 的容量，不能把 B 仍在使用的区域当成空闲页。这样的归属变更与逐次读取处在不同时间尺度。
-
-**共享（Sharing）**进一步允许多台主机同时访问同一物理区域。@fig-share [[40]](#ref-40) 顶部 H1 和 H3 都标有 S1，底部 D4 标出了 S1 所在的区域。H1 和 H2 还共同访问 S2。其余独占分片仍可以按池化方式管理。具备相应硬件一致性支持时，系统能处理缓存副本的失效，但不会替程序解决两个写者的更新冲突、对象生命周期或故障恢复问题。
+**共享（Sharing）**允许多台主机同时访问同一物理区域。对照 CXL 白皮书 [[40]](#ref-40) 中的 @fig-share，H1 和 H3 都能访问 D4 上的 S1。硬件一致性可以处理缓存副本的失效，应用仍需协调并发写入。八台主机各读一遍共享权重，省下的是副本容量，设备端仍要服务八份读取。
 
 ![共享区域与独占分片共存的 CXL Fabric，CXL 3.0 白皮书 Figure 4](images/share.png){#fig-share width=64%}
-
-从代际看，CXL 1.x 建立了基础的 I/O、缓存一致性和设备内存访问协议，2.0 引入交换和池化，3.x 支持多级 Fabric，增强对等访问并扩展内存共享能力。交换层级增多后，到同一设备的流量仍然受路径上最窄的链路限制。八台主机读同一份权重可以节省副本容量，但若同时各读一遍，设备端还得服务八份读取。
 
 在 Marvell 展示的 16 TB 内存池案例 [[41]](#ref-41) 中，@fig-mf 上半部两颗 CPU 分别连接 PCIe 交换芯片，下半部两颗 CXL 交换芯片连接内存盒。沿 GPU 向上追，能找到主机路径，却看不到 GPU 原生直连内存池的证据。右侧的吞吐与首 token 延迟数字是厂商案例结果，不能直接作为单条链路的加速比。
 
 ![Marvell 八卡双 CPU 内存池应用拓扑与厂商报告的推理结果。图中未指定每颗交换芯片的型号](images/mf.jpg){#fig-mf width=100%}
 
-Marvell 同文公布的 S 30260 支持 PCIe 6.0、CXL 3.x，标称 260 Lane、最高 4 TB/s 累计带宽。该数值覆盖多个端口，不能用于估算一次主机读取。
+[]{#fig-bundle}
 
-CXL 4.0 还允许把多条物理链路聚合成一个逻辑连接。@fig-bundle [[42]](#ref-42) 给出一个 Bundle 的例子。
-
-![CXL 4.0 白皮书 Figure 1 的单个 Bundle。三条物理链路连接同一个 Type 1 或 Type 2 设备](images/bundle.png){#fig-bundle width=54%}
-
-聚合扩展了一个逻辑连接可用的物理带宽，池化改变了容量归属。选型时应分别询问主机和设备是否支持目标端口组合、固件是否启用该模式，以及持续负载下的介质带宽。规范允许的组合不能直接代入已部署机器的性能预算。
+还要区分**池化与链路聚合**。前者改变容量归属，后者增加同一逻辑连接的传输资源。CXL 4.0 的 Bundled Ports [[42]](#ref-42) 需要两端支持并启用，不能直接用来估算前面 CXL 2.0 机箱的单机带宽。
 
 ## 大模型系统中的 PCIe 与 CXL
 
@@ -677,7 +673,7 @@ $$
 
 默认 8 条 128K 的 MoE 序列共占 57 GB，其中索引 3 GB，主 KV 54 GB。可用于本地主 KV 的空间还剩 29 GB，溢出 25 GB。均匀选择时，每步共读 $8\times108=864$ MB 主 KV，远端只需提供 $864\times25/54=400$ MB。32 GB/s 的 CXL 加 55 GB/s 的 H2D 给出 $X_A\approx1.732$ ms，而 $C\approx0.793$ ms。串行约 30.30 ms，预取后约 21.57 ms，仍然超过 20 ms 目标。
 
-对照上下文长度相同的容量和 TPOT 两条曲线，再比较两条时间线。下方 A、B、C 三项统一关闭跨组预取。固定上述访问量，逐行提高共享 CXL 带宽。表中 TPOT 以 ms 计，前三条路径均关闭跨组预取。
+沿同一条毫秒刻度看四条时间线。上排只改变 A 是否提前取下一组，下排比较 B 与理想直访 C。深色竖线标出完成时刻。32 GB/s 时，A 预取比 C 串行还早结束约 0.79 ms，收益来自重叠。下表固定每步远端读 400 MB，TPOT 以 ms 计。
 
 | 共享 CXL（GB/s） | A 暂存 | B 映射 DMA | C 直访无暂存 | A 提前一组预取 |
 |--:|--:|--:|--:|--:|
@@ -686,9 +682,7 @@ $$
 | 64 | 23.74 | 17.17 | 15.81 | 15.02 |
 | 128 | 20.47 | 17.17 | 12.54 | 11.74 |
 
-从 64 提到 128 GB/s，B 仍是 17.17 ms。此时 400 MB 已经要在 PCIe 上花掉 $400\times2^{20}/(55\times10^9)\approx7.63$ ms。A 即使有两段搬运，只要下一组地址能提前得到，预取后也可能比没有重叠的 C 更快。
-
-保持容量不变，把热点减少的远端读比例调到 50%，每步需取 200 MB，预取后约 11.20 ms。再切换到 Dense，同样的八条序列要容纳约 65.54 GB。每步必须读取约 33.54 GB 的溢出历史，即使能预取，仍需约 1.78 s。两者所缺的容量处于相近数量级，实际跨链路的字节数却相差近两个数量级。
+从 64 提到 128 GB/s，B 仍是 17.17 ms，因为 400 MB 经过 PCIe 就需要约 7.63 ms。保持容量不变，把热点减少的远端读比例调到 50%，每步只取 200 MB，A 预取后约 11.20 ms。换成 Dense，八条序列占约 65.54 GB，每步要读约 33.54 GB 的溢出历史，预取后仍需约 1.78 s。
 
 []{#并发收益与实测边界}
 
@@ -700,7 +694,7 @@ $$
 \frac{1000B}{128T(B)}\right).
 $$
 
-这里 $T(B)$ 的单位是 ms，可行集合为空时吞吐记为零。该曲线假设负载充足时可以组成目标批次，超额请求不进入服务。真实在线系统还有首 token 时延、到达波动和排队约束，不能用这条曲线代替线上 SLO 测量。
+这里 $T(B)$ 以 ms 计。没有可行批次时吞吐记为零。这个上限假设能及时组成批次，未计入排队与首 token 时延。
 
 回到 128K MoE、无热点收益的例子。纯 HBM 最多容纳 4 条，达标吞吐上限约 3.60 请求/s。32 GB/s 的中转预取可以让 7 条序列达标，但最高吞吐出现在 6 条，约 4.76 请求/s。若去掉预取，虽然最多有 6 条达标，吞吐最优点又回到 4 条。**能多放两条序列，未必能多完成一个请求。**
 
@@ -784,3 +778,4 @@ Beluga [[44]](#ref-44) 探索改变共享池的访问路径，CXL-NDP [[45]](#re
 53. []{#ref-53}**系统规范** Meta，[Grand Teton Switch Tray Specification](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10)，1.0，2023，第 9–10、13 页
 54. []{#ref-54}**会议资料** Kurtis Bowman 等，[Explore the Compute Express Link™ (CXL™) Device Ecosystem and Usage Models](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21)，SNIA CMSS 2023，第 21 页
 55. []{#ref-55}**厂商演示** Khurram Malik，[5 Times More Queries per Second: What CXL Compute Accelerators Can Do for AI](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html)，Marvell，2025
+56. []{#ref-56}**产品手册** Liqid，[EX-5410C overview](https://docs.liqid.com/products/cec/overview#specifications)，Key specifications、Ports 与 Connections

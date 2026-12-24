@@ -60,6 +60,21 @@ for(const {links,flows,routes} of Object.values(net)){
   }
   assert.equal(totals.size,0)
 }
+// Max-min progressive filling starts at the most congested directed edge.
+// For equal-size flows only, this also gives the serialization lower bound.
+for (const v of Object.values(net)) {
+  const r=context.roundMetrics(v,64*2**20)
+  assert(r.count>0 && r.capacity>0 && r.min>0)
+  close(r.ms,64*2**20/(r.min*1e6))
+  close(context.roundMetrics(v,0).ms,0)
+}
+for(const [k,count] of [[1,7],[3,16]]){
+  const r=context.roundMetrics(net['8/'+k+'/3'],64*2**20)
+  close(r.total,440)
+  close(r.min,55/count)
+  close(r.ms,count*64*2**20/55e6)
+  assert.equal(r.count,count)
+}
 close(context.limits(512,1,1,96,128,160).peak,64)
 close(context.limits(512,1,2,96,128,160).peak,96)
 close(context.limits(512,1,2,96,128,48).peak,48)

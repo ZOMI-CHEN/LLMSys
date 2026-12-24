@@ -12,6 +12,26 @@ function transfer(size, peak, alpha, depth, request, rtt, read) {
   const us = alpha + size/(1000*rate)
   return [rate,us,size/(1000*us)]
 }
+// Steady-state shares describe infinite backlog. For one equal-size round,
+// bound completion independently by counting bytes on each directed link.
+function roundMetrics({routes,flows,links,total},bytes) {
+  const counts=new Map()
+  for(const path of routes) for(let i=1;i<path.length;i++){
+    const edge=path[i-1]+'/'+path[i]
+    counts.set(edge,(counts.get(edge)||0)+1)
+  }
+  let ms=0, edge='', count=0, capacity=0
+  for(const [a,b,c] of links) for(const key of [a+'/'+b,b+'/'+a]){
+    const n=counts.get(key)||0, time=n*bytes/(c*1e6)
+    if(time>ms){
+      ms=time
+      edge=key.replace('/',' → ')
+      count=n
+      capacity=c
+    }
+  }
+  return {total,min:Math.min(...flows.map(f=>f[2])),ms,edge,count,capacity}
+}
 function decode(j,s,b,mode,bw,hot) {
   const m=models[j], g=m.groups, pin=b*(m.fixed+m.index*s), main=b*m.main*s
   const size=pin+main, spill=Math.max(0,size-p.hbm)

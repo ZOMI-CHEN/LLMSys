@@ -66,6 +66,13 @@ async function exportLabs() {
         assert.match(await output(),/CXL.mem 路径最多 32 GB/)
       }
       if (mode==='topo') {
+        const round=page.locator('.round')
+        for(const expected of ['8.541 ms','19.523 ms','7.86 GB/s','3.44 GB/s'])
+          assert((await round.innerText()).includes(expected))
+        assert.equal(await round.locator('svg').count(),2)
+        await slide(2,1)
+        assert(!(await round.innerText()).includes('19.523 ms'))
+        await slide(2,2)
         const matrices=page.locator('.matrix')
         assert.equal(await matrices.count(),2)
         for(const [i,labels] of [[0,['7.8571']],[1,['13.75','3.4375']]]){
@@ -93,6 +100,13 @@ async function exportLabs() {
         assert.deepEqual(await pair.locator('h4').allTextContents(),
           ['上下文 → 驻留容量 (GB)','上下文 → TPOT (ms，平移对数轴)'])
         assert.equal(await page.locator('#out .plots').nth(1).locator('svg').count(),2)
+        const ends=await page.locator('.timeline svg').evaluateAll(plots=>plots.map(plot=>
+          [plot.querySelector('line').x1.baseVal.value,plot.lastElementChild.textContent]))
+        assert.equal(ends.length,4)
+        for(const [i,t] of [30.297,21.574,22.647,22.367].entries()){
+          assert.equal(ends[i][1],ends[0][1])
+          assert(Math.abs((ends[i][0]-41)/300-t/30.297)<0.0001)
+        }
         for (const label of ['30.297 ms','22.647 ms','22.367 ms','400 MB'])
           assert((await output()).includes(label))
         for (const tab of [1,2]) {

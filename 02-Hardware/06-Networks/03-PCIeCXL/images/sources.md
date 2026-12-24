@@ -22,7 +22,7 @@
 | [bundle.png](bundle.png) | CXL Consortium，Tony Benavides 与 Mahesh Wagh，[Introducing Compute Express Link® (CXL®) 4.0](https://computeexpresslink.org/wp-content/uploads/2025/11/CXL_4.0-White-Paper_FINAL.pdf#page=2)，第 2 页 Figure 1。 |
 | [flow.png](flow.png)、[rates.png](rates.png) | Xi Wang 等，[Performance Characterization of CXL Memory and Its Use Cases](https://pasalabs.org/papers/2025/IPDPS25_CXL.pdf#page=6)，IPDPS 2025，第 6 页 Figures 10、11。原论文数据，未从柱高反推数值。 |
 
-正文中的教学图由同名 draw.io 文件导出。旧版 fabric 和 scorpio 素材保留备查。按本节提供的教学图组织端口、事务、分层和模型布局。设备分类采用规范原图。全互发矩阵、时序与参数曲线由[交互实验](../labs/README.md)实时计算，数值与配色随工作点改变。
+正文中的教学图由同名 draw.io 文件导出。旧版 fabric、scorpio、pool、bundle 和 pool-devices 素材保留备查。按本节提供的教学图组织端口、事务、分层和模型布局。设备分类采用规范原图。全互发矩阵、时序与参数曲线由[交互实验](../labs/README.md)实时计算，数值与配色随工作点改变。
 
 四张 lab- 前缀的 PNG 是实验直接输出的默认工作点，生成方式见 [labs/README.md](../labs/README.md)。
 
@@ -68,3 +68,8 @@ AMD CDNA 3 Figure 1、MI300X 加速器与平台产品简报、Broadcom PEX89144�
 - [Zion 三种托盘](zion-trays.drawio) 依次取自 Hao Shen 等（Facebook）的 [Facebook Zion System Specification](https://www.opencompute.org/documents/facebook-zion-system-spec-1-0-pdf/#page=10)，1.0，Figures 2–4，第 10–12 页。UBB 规范第 5 页与 Zion 规范第 4 页分别列明 [OWFa 1.0](https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0) 授权。按第 2.1、2.2 条保留图形，图外注明规范、版本和图号。未使用附录。
 - [P2P 初始化与提交](peer-setup.drawio) 以主动写为例。[内存池设备](pool-devices.drawio) 仅示意功能，未复刻产品布局。[SNIA CMSS 2023 第 21 页](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) 的 XConn 参考系统与 [Marvell 的 Liqid EX5410C 演示](https://www.marvell.com/blogs/5x-more-queries-per-second-cxl-compute-accelerators-for-ai.html) 属于不同设备。
 - Microchip DS00003776E、DS00003835C、HighPoint 和上述厂商的照片仅链接至原发布页。网页演示使用 [YouTube 嵌入播放器](https://developers.google.com/youtube/player_parameters)，视频由原发布者提供，未另存封面、截帧或视频。
+
+## 交换分区与机箱接口
+
+- [Grand Teton 分区图](grand-teton.drawio) 依据 Meta [Grand Teton Switch Tray Specification](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=9) v1.0（2023-09-05）第 9、10 页的交换芯片、端口数与 Synthetic Mode 配置独立绘制。编号用于区分两个逻辑层级。第 5 页列明 Modified OWFa 1.0.2（2023-06-01），本图未使用规范图像。
+- [EX-5410C 接口图](liqid-ports.drawio) 依据 LIQID [产品手册](https://docs.liqid.com/products/cec/overview#specifications) 所列端口和插槽计数绘制，简化控制面板，未按机械尺寸或线路比例绘制。官方[前后视图](https://docs.liqid.com/products/cec/overview#appearance)、[内部视图](https://docs.liqid.com/products/cec/overview#inside)和[端口特写](https://docs.liqid.com/products/cec/overview#ports) 由 LIQID 发布，页面未标注独立版号，未确认图片转载许可，仅链接原页。演示模块容量见 Marvell 资料，未据此推断标准配置。

@@ -58,3 +58,7 @@ nav [aria-pressed=true] {color:white;background:#156b63}
 .matrix [role=img] {border-radius:3px}
 .scale {justify-content:center;gap:6px 18px;margin:14px 0 8px}
 .scale i {border-radius:2px;vertical-align:middle}
+#out .round dl div {flex-wrap:wrap;gap:4px 8px;font-size:14px}
+@media(min-width:651px){
+  .plots>.timeline:only-child {grid-column:1}
+}
