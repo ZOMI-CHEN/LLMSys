@@ -3,15 +3,15 @@
 在本目录执行以下命令，使用 Python 3.9+ 和 Node.js 标准库。配置来自仓库根目录的 configs 和 model-spec.md。容量 KB、MB、GB 按 1024 进位，速率 GB/s、Gb/s 按 1000 进位。
 
 ~~~sh
-python3 figures.py
+python3 figures.py --spec-only
 node verify.cjs
 python3 video.py
 ~~~
 
-第一条调用全书 scripts/llmsys_common.py，核对主干参数、四槽卷积状态和三个上下文长度的交接量，重建 spec.js 与九份可编辑图源，组合图从 images/ 读取论文原图。第二条验证模型参数、路由守恒、掩码、时间和端口下界。第三条单独从视频配置遍历所有时间片的目的卡。下载 video.py 后应在仓库的本目录运行。两套实验的 SVG 从 spec.js 读取与 draw.io 共用的字号、边框和线宽，动态公式用 MathML 排版。图源有变动时，在 images/ 下使用 draw.io 桌面版导出。
+第一条调用全书 scripts/llmsys_common.py，核对主干参数、四槽卷积状态和三个上下文长度的交接量，只更新 spec.js，保留已编辑的 draw.io 源稿。第二条验证模型参数、路由守恒、掩码、时间和端口下界。第三条单独从视频配置遍历所有时间片的目的卡。下载 video.py 后应在仓库的本目录运行。两套实验的 SVG 从 spec.js 读取与 draw.io 共用的字号、边框和线宽，动态公式用 MathML 排版。图源有变动时，在 images/ 下使用 draw.io 桌面版导出。
 
 ~~~sh
-draw.io -x -f png -s 3 -b 8 -o . map.drawio split.drawio path.drawio parallel.drawio context.drawio separation.drawio modal.drawio video.drawio state.drawio
+draw.io -x -f png -s 3 -b 8 -o . map.drawio split.drawio path.drawio parallel.drawio context.drawio separation.drawio modal.drawio video.drawio
 ~~~
 
 回到仓库根目录执行以下命令，构建书页后用 HTTP 打开。
@@ -21,9 +21,13 @@ python3 scripts/verify_model_params.py
 python3 scripts/book.py render 02-Hardware/06-Networks/01-NetworkModel/section.qmd
 ~~~
 
-## 实验一
+## 实验一 · 推理通信
 
-[同一模型的 Prefill 与 Decode](generate.html)使用同一组 TP 分片，假设各卡保留完整残差，输出投影沿求和维度切分。切换 GDN 复制可以去掉 48 次输出归约。FP8 对应理想载荷，未计缩放因子、格式转换和数值误差。蓝色条纹表示张量行数，箭头两侧的色带表示传输量，两者均用对数刻度。时间轴只表示先后顺序。固定开销计一次完整归约，固定占比条按时间比例绘制。预算只含归约。默认切换 Decode 后，固定开销由 9 降至 5 μs 即可通过 1 ms 教学预算。
+[归约时间轴](timeline.html)对比同一组 TP 分片的 Prefill 和 Decode。每条时间轴从数据就绪时开始，虚线对应阶段预算除以串行归约次数。两行采用独立的时间刻度，固定开销按一次完整归约计算。默认 128 次归约，复制 GDN 后减少 48 次。按默认配置切到 Decode，将固定开销从 9 μs 降到 5 μs，累计耗时就会低于 1 ms。原入口 [generate.html](generate.html) 保留跳转。
+
+[模型状态交接](state.html)复用 LLMSys-50B 的 GQA 和 GDN 配置。每条蓝色横线代表 1024 个 token，宽度表示 K/V 的位宽。下方容量条满刻度固定为 16K、BF16 的交接量。仅切换 K/V 格式，递归矩阵保持 FP32，卷积缓存保持四槽 BF16。按总字节数和单向有效带宽估算传输时间下界，预算为 5 ms。
+
+两个入口都按理想有效载荷计数，未计量化元数据、格式转换与排队开销。
 
 ## 实验二
 

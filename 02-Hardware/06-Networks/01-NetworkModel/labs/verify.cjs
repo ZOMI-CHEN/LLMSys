@@ -83,7 +83,7 @@ for(const [rate,ms] of [[400,11.16],[800,5.58],[1600,2.79]]){
   assert.equal(fixed(h.required,1),893.1)
   assert.equal(fixed(link(payload,payload/4,h.bw,400,0,80).time/1000),Math.max(ms,5.93))
 }
-const {distribution,reduction}=require('./model.js'),spec=require('./spec.js')
+const {distribution,reduction,stateTransfer}=require('./model.js'),spec=require('./spec.js')
 assert.deepEqual([spec.H,spec.M,spec.k,spec.experts,spec.gqa,spec.gdn,spec.layers,spec.shape],[d.hidden_size,d.ffn.intermediate_size,e.ffn.top_k,e.ffn.routed_experts,16,48,64,[30,45,80]])
 const sample={batch:1,n:spec.N,p:spec.p,b:2,bw:spec.bw,alpha:spec.alpha}
 const pre=reduction({...sample,budget:40}),dec=reduction({...sample,budget:1,decode:true})
@@ -129,4 +129,19 @@ for(const [variant,out,endpoint,cut] of [[0,200,94.37,62.91],[1,200,241.21,83.87
   assert.equal(distribution({...params,b:1,alpha:5}).time,half.time+5)
   assert.equal(distribution({...params,clip:1,b:1}).total,distribution({...params,clip:1}).total)
 }
+assert.equal(pre.window,312.5)
+assert.deepEqual(spec.contexts,[1024,4096,16384])
+assert.deepEqual([spec.recurrent,spec.history,spec.slots],[192*MB,4.5*MB,4])
+assert.equal(spec.recurrent+spec.history,spec.fixed)
+for(const n of spec.contexts)for(const b of [1,2]){
+  const z=stateTransfer({n,b,bw:spec.handoffBW})
+  assert.equal(z.kv,n*32768*b)
+  assert.equal(z.live,z.kv+196.5*MB)
+  assert.equal(z.ms,z.live/1e8)
+  assert.equal(z.required,z.live/5e6)
+}
+const fourK=bw=>stateTransfer({n:4096,b:2,bw})
+assert.equal(fourK(100).ms.toFixed(3),'4.745')
+assert.equal(fourK(100).required.toFixed(2),'94.90')
+assert(fourK(90).ms>spec.handoffBudget)
 console.log('PASS: configuration, 360 routing cases, TP, deadlines, P/D, A/F, DiT, endpoint and cut bounds')

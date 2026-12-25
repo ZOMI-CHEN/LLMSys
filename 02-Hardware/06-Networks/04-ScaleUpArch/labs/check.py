@@ -91,3 +91,40 @@ for key, us in [('uniform8',1066.68), ('hot8',2054.12)]:
     assert round(d['cases'][key]['nets']['Switch']['inj']['p99'],2)==us
 assert points==372
 print('OK:',points,'operating points,',len(d['topology']),'graphs')
+
+# Confirm the graph-based measurements independently, using closed forms.
+from itertools import combinations
+assert set(d['architecture']) == set(sim.TOPO + ['Dual-plane'])
+for name, rows in d['architecture'].items():
+    assert [x['p'] for x in rows] == sim.P_LIST
+    for r in rows:
+        p = r['p']
+        n, m = r['cols'], p//r['cols']
+        deg = 2 + (m>2) + (n>2)
+        mesh_mean = ((m*m-1)/(3*m)+(n*n-1)/(3*n))*p/(p-1)
+        # links, cut, mean, diameter, switches, maximum radix
+        expected = {
+            'Ring': (p, 2, p*p/(4*(p-1)), p//2, 0, 0),
+            'Mesh': (2*p-m-n, m, mesh_mean, m+n-2, 0, 0),
+            'Torus': (deg*p//2, m*(2 if n>2 else 1), (m+n)*p/(4*(p-1)), (m+n)//2, 0, 0),
+            'Switch': (p, p//2, 2, 2, 1, p),
+            'Full Mesh': (p*(p-1)//2, p*p//4, 1, 1, 0, 0),
+            'Leaf-Spine': (2*p, p//2, 4-2/(p-1), 4, p//2+2, max(4,p//2)),
+            'Dual-plane': (2*p, p, 2, 2, 2, p),
+        }[name]
+        for k, value in zip(('links','cut','mean','diameter','switches','radix'), expected):
+            assert math.isclose(r[k],value), (name,p,k,r[k],value)
+        edges = r.get('pairs') or [(i,j) for i,j in d['topology'][name+str(p)]['edges'] if i<j]
+        assert len(edges) == r['links']
+        endpoints = [sum(i in e for e in edges) for i in range(p)]
+        assert (min(endpoints),max(endpoints)) == (r['low'],r['high'])
+        for mode,rate in [('inj',256/min(endpoints)), ('edge',64)]:
+            assert math.isclose(r[mode]['bisect'],r['cut']*rate)
+            assert math.isclose(r[mode]['injection'],256*p if mode=='inj' else sum(endpoints)*rate)
+        if p<=8:
+            def cut(side):
+                return sum((i in side)!=(j in side) for i,j in edges)
+            switches=range(p,p+r['switches'])
+            assert min(cut(set(a+b)) for a in combinations(range(p),p//2)
+                       for k in range(len(switches)+1) for b in combinations(switches,k)) == r['cut']
+print('OK: 42 topology sizes, both budgets and minimum cuts at 4 and 8 GPUs')

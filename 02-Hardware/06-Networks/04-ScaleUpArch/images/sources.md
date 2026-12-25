@@ -5,15 +5,17 @@
 | 正文文件 | 表达内容与依据 |
 |---|---|
 | scale-up | 定稿示意 1。从机柜放大到计算托盘 0、GPU A。计算和内存控制器经 NoC 连接端点控制器，托盘接入机柜级交换结构 |
-| path、operations、publish | 例图 3–5 和定稿示意 2。A 发起、B 读出，本例按链路逐跳返还响应信用，读回程按标识匹配，DMA 本地事件与发布分开。发布条件参见 [NVSHMEM Signaling Operations](https://docs.nvidia.com/nvshmem/api/latest/gen/api/signal.html) |
-| stack、channels | 复审例图 1。跟踪一笔读的 TX/RX、读槽、信用与重放记录，另画发送侧四通道与 FC 字段的关系。流控计量另核对规范第 127 页表 5-26。白皮书[图 7](https://ualinkconsortium.org/wp-content/uploads/2025/04/UALink-1.0-White_Paper_FINAL_UPDATED.pdf#page=7) 和规范[图 5-7](https://ualinkconsortium.org/wp-content/uploads/2025/04/UALink200_Specification_v1.0_Evaluation_Copy.pdf#page=126) 从原文查看，未复制评估版图面。© 2024–2025 ULTRA ACCELERATOR LINK CONSORTIUM, INC. ALL RIGHTS RESERVED. |
-| topologies、hierarchy、cut | 例图 8–10。回绕、端口和单向切面由连接关系计算 |
+| path（operations、publish 留存） | 例图 3–5 和定稿示意 2。A 发起、B 读出，本例按链路逐跳返还响应信用，读回程按标识匹配，DMA 本地事件与发布分开。发布条件参见 [NVSHMEM Signaling Operations](https://docs.nvidia.com/nvshmem/api/latest/gen/api/signal.html) |
+| stack（留存） | 复审例图 1。跟踪一笔读的 TX/RX、读槽、信用与重放记录 |
+| channels（留存） | 发送侧四通道与 FC 字段的关系。6.4 只讲通用控制器，协议层次见 6.6。流控计量另核对规范第 127 页表 5-26。白皮书[图 7](https://ualinkconsortium.org/wp-content/uploads/2025/04/UALink-1.0-White_Paper_FINAL_UPDATED.pdf#page=7) 和规范[图 5-7](https://ualinkconsortium.org/wp-content/uploads/2025/04/UALink200_Specification_v1.0_Evaluation_Copy.pdf#page=126) 从原文查看，未复制评估版图面。© 2024–2025 ULTRA ACCELERATOR LINK CONSORTIUM, INC. ALL RIGHTS RESERVED. |
+| [scale-options](scale-options.drawio) | 四种独立的设计示例。左上四卡六边，右上八卡双平面，左下按 NVIDIA [DGX Grace Blackwell Hardware](https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html) 核对计算与交换托盘数，线束仅示意。右下假设 16 颗 Leaf 各接 8 卡、上联 8 颗 Spine，区别于实验二的 64 颗 Leaf、2 颗 Spine。深蓝表示选取的路径或线束 |
+| topologies、hierarchy、cut | 例图 8–10。橙色虚线为 Torus 回绕。端口和单向切面由连接关系计算，参见 [Bisection (Band)Width of Product Networks with Application to Data Centers](https://arxiv.org/abs/1202.6291) |
 | relay、switch-compare | 复审例图 3、2 及终审例图 2。三种转发机制与 4×4 交换仲裁。依据 [gem5 Garnet 2.0](https://www.gem5.org/documentation/general_docs/ruby/garnet-2/) 的路由、VC 和仲裁逻辑，另设输出队列与反压示例，不对应特定产品电路 |
 | reduction | 终审例图 3。公共上行链路的等宽载荷格对比，四格和一格只计向上归约 |
-| eight-way | 八卡同预算对比。按实验二 graph(8, name) 的有向边枚举平衡切面，环、全互联和单级交换的最小单向跨边数分别为 2、16、4 |
+| eight-way | 八卡同预算对比。按两项实验共用的 graph(8, name) 的有向边枚举平衡切面，环、全互联和单级交换的最小单向跨边数分别为 2、16、4 |
 | schedule、dit | 复审例图 4、5。八卡完全图高亮活跃链路。按 [Ring Attention](https://arxiv.org/abs/2310.01889) 和 LLMSys-Video 配置绘制四卡 Q 驻留、KV 逐站传递 |
 | tp、ep | 例图 11、12。TP 采用全书 50B 配置，EP 图只表示跨 Rank 数据关系 |
-| 实验一和实验二 | 例图 7、13、14。队列状态、模型切分和拓扑为动态数据视图，见 [复算说明](../labs/README.md) |
+| 实验一和实验二 | 拓扑对照使用同一图的端点、交换芯片、双工边与最窄切面。模型切分和链路负载参考例图 13、14。例图 7 的队列演示保留旧入口，见 [复算说明](../labs/README.md) |
 
 ## 产品图与原始图号
 

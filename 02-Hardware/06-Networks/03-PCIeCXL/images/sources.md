@@ -5,7 +5,8 @@
 | 本地文件 | 来源与原始位置 |
 |---|---|
 | [ucie.png](ucie.png) | [来源](https://www.synopsys.com/content/dam/synopsys/solutions/multi-die/white-papers/multi-die-wp.pdf#page=3) Synopsys 白皮书，2023 年，第 3 页 Figure 3，UCIe Protocol Stack。与 Controller IP 网页的接口支持列表分开引用。 |
-| [flit.png](flit.png) | [来源](https://pcisig.com/sites/default/files/files/PCIe%206.0%20Webinar_Final_.pdf#page=16) PCI-SIG，2020 年 6 月，Replay in FLIT Mode，原讲座第 16 页。用于说明跨包边界，非最终规范位域表。 |
+| [flit-lanes.png](flit-lanes.png) | 上部按容量比例绘制，下部截取 [PCI-SIG 第 15 页](https://pcisig.com/sites/default/files/files/PCIe%206.0%20Webinar_Final_.pdf#page=15) 的 [x8 字节布局原图](page62-15.png)，保留[组合源稿](flit-lanes.drawio)。 |
+| [flit.png](flit.png) | [来源](https://pcisig.com/sites/default/files/files/PCIe%206.0%20Webinar_Final_.pdf#page=16) PCI-SIG，2020 年 6 月，Replay in FLIT Mode，原讲座第 16 页设备连接与重放时序图。用于说明跨包边界，非最终规范位域表。 |
 | [s50256.png](s50256.png) | [来源](https://www.marvell.com/content/dam/marvell/en/public-collateral/switching/marvell-structera-s-50256-PCIe-switch-product-brief.pdf) Marvell，Structera S 50256，XC51256_3，06/26，第 1 页 Block Diagram。图内 XC50256 按原样保留。 |
 | [s4.png](s4.png) | [来源](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/scorpio-topologies/) Astera Labs，Scorpio P-Series 320 Lane，八卡单芯片应用拓扑，[原图](https://www.asteralabs.com/wp-content/uploads/2026/09/Scorpio-Topologies_Diagram4-1920x503.png)。 |
 | [s5.png](s5.png) | [来源](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/scorpio-topologies/) Astera Labs，Scorpio P-Series 160 Lane，八卡双芯片应用拓扑，[原图](https://www.asteralabs.com/wp-content/uploads/2026/09/Scorpio-Topologies_Diagram5-1920x503.png)。 |
@@ -14,7 +15,7 @@
 | [aurora.png](aurora.png) | [来源](https://www.asteralabs.com/product-details/aurora-a-series/) Astera Labs Aurora A-Series A1000-1P4AA [板卡正面产品图](https://www.asteralabs.com/wp-content/uploads/2022/08/leo-aurora-board-front-675x550-1.png)。2023 年 Leo 简报中的 A1000-1254AB 为同系列另一型号。 |
 | [sam.png](sam.png) | [来源](https://semiconductor.samsung.com/cxl-memory/cmm-d/) Samsung CMM-D MD220，[模块产品图](https://image.semiconductor.samsung.com/image/samsung/p6/semiconductor/products/dram/spec-cxl-cmmd-md220.png)。 |
 | [s20256.png](s20256.png) | [来源](https://www.marvell.com/content/dam/marvell/en/public-collateral/switching/marvell-structera-s-20256-cxl-switch-product-brief.pdf) Marvell，Structera S 20256，XC50256_3，05/26，第 1 页 Block Diagram。端口文字与图内标识均按原图。 |
-| [mf.jpg](mf.jpg) | [来源](https://www.marvell.com/blogs/structera-s-scaling-the-ai-memory-wall-with-cxl-switching.html) Marvell，2026-03-17，[双 CPU 与八 GPU 的 16 TB 内存池](https://www.marvell.com/content/dam/marvell/en/blogs/2026/memory-pool-shared-by-eight-gpus-and-two-cpu-server-v2.jpg)。右侧为厂商案例数字，不据此推断交换芯片型号。 |
+| [mf.jpg](mf.jpg) | [来源](https://www.marvell.com/blogs/structera-s-scaling-the-ai-memory-wall-with-cxl-switching.html) Marvell，2026-03-17，[双 CPU 与八 GPU 的 16 TB 内存池](https://www.marvell.com/content/dam/marvell/en/blogs/2026/memory-pool-shared-by-eight-gpus-and-two-cpu-server-v2.jpg)。截取拓扑与性能对照区域，右侧为厂商案例数字，不据此推断交换芯片型号。 |
 | [pex.png](pex.png) | © 2019 Broadcom. All Rights Reserved. [PEX88000 Series Managed PCIe 4.0 Switches](https://docs.broadcom.com/doc/BC-0484EN)，BC-0484EN，第 3 页 Figure 3，全图上下两种多主机结构。 |
 | [scorpio.png](scorpio.png) | Astera Labs，[Scorpio Smart Fabric Switch](https://www.asteralabs.com/products/scorpio-smart-fabric-switch/)，[P-Series 原始 PNG](https://www.asteralabs.com/wp-content/uploads/2026/05/topology-scorpio-p-series.png)，无图号。 |
 | [types.png](types.png) | © 2019-2022 COMPUTE EXPRESS LINK CONSORTIUM, INC. ALL RIGHTS RESERVED. [CXL 3.0 Specification](https://computeexpresslink.org/wp-content/uploads/2024/02/CXL-3.0-Specification.pdf#page=58)，Revision 3.0 Version 1.0，第 58 页 Figure 2-1，原图未改绘，版权声明见第 2 页。 |
@@ -77,3 +78,10 @@ AMD CDNA 3 Figure 1、MI300X 加速器与平台产品简报、Broadcom PEX89144�
 ## 计算互联与 I/O 分工
 
 [mi350_platform.png](mi350_platform.png) 为 AMD ROCm 10.2.0 [MI350 系列节点架构](https://rocm.docs.amd.com/en/latest/reference/gpu-arch/mi350.html#node-level-architecture) 的[官方原图](https://rocm.docs.amd.com/en/latest/_images/mi350_platform.png)，适用于 MI350X 与 MI355X，未裁剪或修改。© 2023–2026 Advanced Micro Devices, Inc.，见 [ROCm 官方许可](https://rocm.docs.amd.com/en/latest/about/license.html)及随附的 [MIT 声明](ROCm-LICENSE.txt)。MI300X 节点图保留原文件链接。两代 DGX 计算托盘链接 NVIDIA 硬件指南，GB300 逻辑接线引向 6.5 节和 NVIDIA 参考架构 Figure 3，Scorpio 沿用本节既有八卡拓扑。
+
+## 按节点和端口对照的组合图
+
+- [两代八卡平台](amd-system.drawio) 并排放置上表 MI300X 节点图和 MI350 系列节点图，保留各自的图例。AMD ROCm，见 [MIT 声明](ROCm-LICENSE.txt)。
+- [插卡、模组与底板](accelerator-fit.drawio) 将上文列明的 P1000、MI325X、OCP UBB 2.0 布局和 Pokiiri 的 HGX B200 NVL8 合排，单独缩放并增加图外说明。各原作作者和许可见上文，HGX 照片沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。L40S 的产品外观链接 NVIDIA 原页。
+- [端口速率](io-budget.drawio) 按每代 x16 单向标称比特率换算，网卡按单端口标称线速换算。[数据方向](io-directions.drawio) 仅表示支持对等访问时四种有效载荷的方向。两图均为教学示意。
+- [三类节点的流量分工](node-paths.drawio) 依据 Astera Labs Scorpio 应用图、AMD ROCm MI350 节点图、NVIDIA DGX GB 机柜用户指南图 7–8 和参考架构的主机端连接归纳。只标明本地段，省略中间交换级。NVIDIA 托盘图链接至原手册与 6.5 节，未将手册图像加入本节图源。

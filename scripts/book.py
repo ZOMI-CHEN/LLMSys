@@ -28,16 +28,15 @@ RENAMED_DIRECTORIES = {
     "02-Hardware/05-Chips/06-NPUArch": "02-Hardware/05-Chips/06-NPUArchitecture",
     "02-Hardware/06-Networks/04-ScaleUpArch": "02-Hardware/06-Networks/04-ScaleUpArchitecture",
     "02-Hardware/06-Networks/07-ScaleOutArch": "02-Hardware/06-Networks/07-ScaleOut",
-    "02-Hardware/06-Networks/11-Optical": "02-Hardware/06-Networks/11-OpticalInterconnect",
+    "02-Hardware/06-Networks/10-Optical": "02-Hardware/06-Networks/11-OpticalInterconnect",
     "02-Hardware/07-Storage/03-NonVolatileMem": "02-Hardware/07-Storage/03-NonVolatileMemory",
     "03-Software/14-AgenticInfra": "03-Software/14-DistributedServing",
 }
 NETWORK_PREVIOUS_DIRECTORIES = {
     "03-PCIeCXL": ["04-PCIeCXL"],
     "04-ScaleUpArch": ["03-ScaleUpSemantics"],
-    "09-RDMANIC": ["08-RDMA", "09-NICDPU"],
-    "10-SwitchCongestion": ["10-SwitchASIC", "11-Congestion"],
-    "11-Optical": ["12-Optics"],
+    "09-RDMANIC": ["08-RDMA", "09-NICDPU", "10-SwitchCongestion", "10-SwitchASIC", "11-Congestion"],
+    "10-Optical": ["11-Optical", "12-Optics"],
 }
 NAVIGATION_STATE = ROOT / ".quarto" / "llmsys-navigation.sha256"
 BUILD_LOCK = ROOT / ".quarto" / "llmsys-build.lock"
@@ -387,16 +386,17 @@ def sync_renamed_media():
 def sync_network_legacy_media():
     # Quarto aliases redirect HTML pages only. Preserve published download URLs too.
     chapter = Path("02-Hardware/06-Networks")
-    previous = {
-        "08-IBEthernet": "08-RDMA",
-        "09-RDMANIC": "08-RDMA",
-        "10-SwitchCongestion": "11-Congestion",
-        "11-Optical": "03-ScaleUpSemantics",
-    }
-    for current, old in previous.items():
+    previous = [
+        ("08-IBEthernet", "08-RDMA", ("images/02*", "02*.pptx")),
+        ("09-RDMANIC", "08-RDMA", ("images/02*", "02*.pptx")),
+        ("09-RDMANIC", "11-Congestion", ("images/03_pfc*.png",)),
+        ("09-RDMANIC", "10-SwitchCongestion", ("images/03_pfc*.png",)),
+        ("10-Optical", "03-ScaleUpSemantics", ("images/02*", "02*.pptx")),
+        ("10-Optical", "11-Optical", ("images/02*", "02*.pptx")),
+    ]
+    for current, old, patterns in previous:
         directory = ROOT / chapter / current
-        for source in [*directory.glob("images/02*"), *directory.glob("images/03_pfc*.png"),
-                       *directory.glob("02*.pptx")]:
+        for source in (file for pattern in patterns for file in directory.glob(pattern)):
             if source.is_file():
                 target = ROOT / "_book" / chapter / old / source.relative_to(directory)
                 target.parent.mkdir(parents=True, exist_ok=True)

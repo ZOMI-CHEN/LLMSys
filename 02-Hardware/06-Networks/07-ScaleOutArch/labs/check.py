@@ -9,7 +9,7 @@ from collections import defaultdict, deque
 here = Path(__file__).resolve().parent
 # Test exactly the same model as the page, including infeasible choices.
 query = r"""
-const {sizes,build,simulate,base,mix,service}=require('./model.js');
+const {physical,sizes,build,simulate,base,mix,service}=require('./model.js');
 let topo=[],cases=[];
 for(const k of [32,64,128]) for(const n of sizes) for(const r of [1,2,4])
 for(const rate of [400,800]) for(const t of [0,1,2,3]){
@@ -20,7 +20,18 @@ for(const inj of [25,100]) for(const z of [0,25,50,100]) for(const local of [20,
  const p={...mix,work,fab,r,inj,skew:z,rotate:z,burst:z/25+1,local};
  const q=simulate(p);delete q.D;delete q.edges;cases.push([p,q,service(p,q.time)]);
 }
-console.log(JSON.stringify({topo,cases}));
+let networks=[];
+for(const n of sizes) for(const t of [4,5,6]){
+  const opts=t===6?[4,8,16,32].map(group=>({group})):[2,3].map(dim=>({dim}));
+  for(const opt of opts){ const p={n,t,...opt};networks.push([p,physical(p)]); }
+}
+const cuts=topo.filter(([p])=>p.rate===400).map(([p])=>[p,physical(p)]);
+const pd=[];
+for(const r of [2,4]) for(const rotate of [0,100]) for(const fab of [0,1,2]){
+  const v=simulate({...mix,work:2,burst:2,r,rotate,fab});
+  pd.push([r,rotate,fab,v.time,v.upper,Math.max(0,...v.edges.up.map(e=>e.bytes))]);
+}
+console.log(JSON.stringify({topo,cases,networks,cuts,pd}));
 """
 data = json.loads(subprocess.check_output(['node', '-e', query], cwd=here))
 
@@ -134,7 +145,151 @@ def cabinets():
         assert links == n*8 == l*64 == s*128 == su*512
 
 
+def gb200_routes():
+    """Full 16-SU fabric, no UFM or NVLink. Count switch paths, not parallel cables."""
+    graph = defaultdict(dict)
+
+    def connect(a, b, count=1):
+        assert b not in graph[a]
+        graph[a][b] = graph[b][a] = count
+
+    for su, rail in product(range(16), range(4)):
+        for rack in range(8):
+            leaf = ('leaf', su, rail, rack)
+            for tray in range(18):
+                connect(('nic', su, rail, rack, tray), leaf)
+            for pos in range(6):
+                connect(leaf, ('spine', su, rail, pos), 3)
+        for pos, member in product(range(6), range(24)):
+            connect(('spine', su, rail, pos), ('core', pos, member))
+
+    assert len(graph) == 9216 + 1040
+    assert sum(sum(v.values()) for v in graph.values()) == 2 * 27648
+    for vertex, edges in graph.items():
+        assert sum(edges.values()) == dict(nic=1, leaf=36, spine=48, core=64)[vertex[0]]
+
+    src = ('nic', 0, 0, 0, 0)
+    distance, paths = {src: 0}, {src: 1}
+    queue = deque([src])
+    while queue:
+        u = queue.popleft()
+        for v in graph[u]:
+            if v not in distance:
+                distance[v], paths[v] = distance[u] + 1, 0
+                queue.append(v)
+            if distance[v] == distance[u] + 1:
+                paths[v] += paths[u]
+    assert len(distance) == len(graph)
+    for su, rail, rack, tray in product(range(16), range(4), range(8), range(18)):
+        dst = ('nic', su, rail, rack, tray)
+        if dst == src:
+            continue
+        expected = (5, 144) if su or rail else (3, 6) if rack else (1, 1)
+        assert (distance[dst]-1, paths[dst]) == expected, dst
+
+
+def check_networks():
+    """Construct small graphs independently, checking distances and explicit cuts."""
+    for cfg, v in data['networks']:
+        n, t = cfg['n'], cfg['t']
+        a = cfg.get('group', 0)
+        if t == 6:
+            p = a//2
+            g, tail = divmod(n, a*p)
+            assert v['ok'] == (not tail and not g%2 and 2 <= g <= a*p)
+        else:
+            assert v['ok'] == (t == 4 or n >= 4**cfg['dim'])
+        if not v['ok']:
+            continue
+        edges = defaultdict(set)
+
+        def wire(i, j):
+            edges[i].add(j)
+            edges[j].add(i)
+
+        if t == 6:
+            assert v['cut'] == g*g//4
+            assert v['links'] == n+g*a*(a-1)//2+g*(g-1)//2
+            assert v['ports'] == v['links']*2-n
+            if n > 1024:
+                continue
+            for group in range(g):
+                for i in range(a):
+                    r = group*a+i
+                    for j in range(i):
+                        wire(r, group*a+j)
+                    for j in range(p):
+                        wire(r, g*a+r*p+j)
+                for delta in range(1, g):
+                    other = (group+delta)%g
+                    wire(group*a+(delta-1)%a, other*a+(g-delta-1)%a)
+            endpoints = range(g*a, g*a+n)
+            side = {i for i in edges if i < g*a//2 or g*a <= i < g*a+n//2}
+        else:
+            shape = v['shape']
+            assert math.prod(shape) == n and len(shape) == cfg['dim']
+            assert max(shape) <= 2*min(shape) and all(q%2 == 0 for q in shape)
+            assert v['links'] == sum(n if t == 5 else n-n//q for q in shape)
+            assert v['ports'] == 2*v['links']
+            if n > 512:
+                continue
+            endpoints = list(product(*(range(q) for q in shape)))
+            for u in endpoints:
+                for i, q in enumerate(shape):
+                    if t == 5 or u[i]+1 < q:
+                        wire(u, u[:i]+((u[i]+1)%q,)+u[i+1:])
+            side = {u for u in endpoints if u[0] < shape[0]//2}
+        assert len(side.intersection(endpoints)) == n//2
+        assert v['cut'] == sum(len(edges[u]-side) for u in side)
+        assert math.isclose(v['cutTb'], v['speed']*v['cut']/1000)
+        assert max(map(len, edges.values())) <= v['radix']
+        assert sum(map(len, edges.values())) == 2*v['links']
+        total = diameter = 0
+        for src in endpoints:
+            q, dist = deque([src]), {src: 0}
+            while q:
+                u = q.popleft()
+                for dest in edges[u]:
+                    if dest not in dist:
+                        dist[dest] = dist[u]+1
+                        q.append(dest)
+            total += sum(dist[u] for u in endpoints)
+            diameter = max(diameter, max(dist.values()))
+        assert diameter == v['diameter']
+        assert math.isclose(total/(n*(n-1)), v['avgLinks'])
+
+    # For a non-blocking Clos a balanced permutation saturates the endpoint cut.
+    # Check oversubscribed leaves using an independent per-leaf partition DP.
+    for cfg, v in data['cuts']:
+        n = cfg['n']
+        if not v['ok']:
+            continue
+        if cfg['r'] == 1 or v['tier'] == 1:
+            assert v['cut'] == n//2
+        elif n <= 512:
+            best = {0: 0}
+            for start in range(0,n,v['d']):
+                size = min(v['d'],n-start)
+                new = {}
+                for count, cost in best.items():
+                    for x in range(min(size,n//2-count)+1):
+                        val = cost+min(x, size-x+v['u'])
+                        new[count+x] = min(new.get(count+x,n), val)
+                best = new
+            assert best[n//2] == v['cut']
+
+
 if __name__ == '__main__':
+    check_networks()
+    for r, rotate, fab, time, upper, peak in data['pd']:
+        shard = 2244.5 * 2**20 * 2 / 4
+        sources = [4, 2 if rotate else 0, 0][fab]
+        assert upper == (8*shard if sources else 0)
+        assert peak == sources*shard/(4/r)
+        extra = shard/150e9 if fab == 2 and rotate else 0
+        assert math.isclose(time, max(shard,peak)/45e9+extra)
+    print('12 P/D placement and uplink cases passed.')
+    print(len(data['networks']), 'grid and Dragonfly settings,',len(data['cuts']),'Clos cut settings checked.')
     for case in data['topo']:
         check_topology(*case)
     for case in data['cases']:
@@ -142,5 +297,6 @@ if __name__ == '__main__':
     for k,r in [(4,1),(6,2),(8,1),(10,4)]:
         graph_check(k,r)
     cabinets()
+    gb200_routes()
     print(len(data['topo']), 'topology settings,', len(data['cases']),
-          'traffic settings, 4 BFS graphs and 3 reference architectures passed.')
+          'traffic settings, 4 small BFS graphs, 9215 GB200 destinations and 3 reference architectures passed.')

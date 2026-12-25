@@ -1,0 +1,100 @@
+<mxfile host="Electron">
+  <diagram name="ai-evolution" id="ai-evolution">
+    <mxGraphModel grid="0" pageWidth="804" pageHeight="422" math="1" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" value="CPU proxy" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="8" y="6" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="374.5" y="26.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="422.5" y="26.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" source="n3" target="n4" style="rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" parent="1" value="GPU-initiated I/O" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="435" y="6" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="1" value="谁提交已经就绪的激活块？" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#405267;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;spacingLeft=4;">
+          <mxGeometry x="10" y="51" width="780" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" value="Host DRAM" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="8" y="89" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="374.5" y="109.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="422.5" y="109.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" source="n9" target="n10" style="rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" value="GPU HBM" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="435" y="89" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" parent="1" value="数据从哪里读出，在哪里交付？" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#405267;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;spacingLeft=4;">
+          <mxGeometry x="10" y="134" width="780" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" value="Shared uplink" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="8" y="172" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="374.5" y="192.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="422.5" y="192.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" parent="1" edge="1" source="n15" target="n16" style="rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" parent="1" value="Multi-NIC injection" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="435" y="172" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" parent="1" value="多张 GPU 能否同时发满各自的出口？" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#405267;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;spacingLeft=4;">
+          <mxGeometry x="10" y="217" width="780" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" parent="1" value="Independent requests" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="8" y="255" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="374.5" y="275.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="422.5" y="275.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" parent="1" edge="1" source="n21" target="n22" style="rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" parent="1" value="Synchronized collectives" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="435" y="255" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n25" parent="1" value="最慢的输入块让多少计算单元等待？" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#405267;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;spacingLeft=4;">
+          <mxGeometry x="10" y="300" width="780" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" parent="1" value="Fixed-function RNIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="8" y="338" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n27" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="374.5" y="358.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n28" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="422.5" y="358.5" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" parent="1" edge="1" source="n27" target="n28" style="rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="n30" parent="1" value="Programmable AI NIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="435" y="338" width="355" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="n31" parent="1" value="谁能根据路径反馈改变下一包的去向？" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#405267;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;spacingLeft=4;">
+          <mxGeometry x="10" y="383" width="780" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

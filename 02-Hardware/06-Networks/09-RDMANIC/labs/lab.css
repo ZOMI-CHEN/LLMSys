@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{padding:clamp(12px,3vw,24px)}
+h4{font-size:17px;margin:25px 0 5px}
+p{margin:8px 0} small,.desc{display:block;font-size:13px;color:#50656a}
+b,output{color:#12695f}
+main #controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px 24px;padding:14px}
+select{color:inherit;background:white;border:1px solid #aebfc4;border-radius:6px;padding:5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px;margin:12px 0}
+.tile{background:#eff6f6;padding:10px;border-radius:7px;font-size:13px}
+.tile b{display:block;font-size:18px;font-weight:650}
+img,svg{width:100%;display:block}
+.plot{position:relative;margin:14px 0 6px;touch-action:pan-y}
+.plot svg{overflow:visible}
+.hint{position:absolute;background:#19394bf5;color:white;font-size:12px;border-radius:5px;padding:6px 9px;z-index:2;pointer-events:none;line-height:1.55}
+.legend{display:flex;flex-wrap:wrap;gap:3px 17px;font-size:13px}
+.legend span:before{content:'';display:inline-block;width:15px;height:3px;background:var(--ink);margin:0 5px 3px 0}
+.matrix{display:grid;gap:4px;text-align:center;grid-template-columns:repeat(5,1fr);font-size:13px}
+.matrix div,.matrix span{padding:4px 0;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right}
+td,th{padding:7px 3px;border-bottom:1px solid #dae5e6;font-weight:400}
+th{color:#51696f} td:first-child,th:first-child{text-align:left}
+.chosen{background:#e9f5f2;font-weight:600}
+.bar{display:flex;height:16px;border-radius:3px;overflow:hidden;margin:3px 0 10px;background:#f2f5f7}
+.bar span{height:100%}
+.block{font-size:13px;margin:13px 0 4px}
+.phase{margin:8px 0 16px}
+.timeline{display:grid;grid-template-columns:45px 1fr;gap:3px;font-size:12px}
+.track{background:#f3f6f7;position:relative;height:18px}
+.track i{position:absolute;display:block;height:100%;border-radius:2px}
+#sweep{min-height:236px}
+@media(max-width:460px){main{padding:12px}main #controls{padding:10px}table{font-size:11px}td,th{padding:6px 1px}.tiles{grid-template-columns:1fr 1fr}.tile b{font-size:16px}.matrix{font-size:12px}}
+#zoom{background:#eef5f6;color:#17665c;border:1px solid #b8d1cb;border-radius:7px;cursor:pointer;margin-top:5px}

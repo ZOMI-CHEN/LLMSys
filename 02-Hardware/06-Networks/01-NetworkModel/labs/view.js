@@ -1,7 +1,9 @@
 const $=id=>document.getElementById(id)
-const isDense=document.querySelector('main').dataset.page==='generate'
+const page=document.querySelector('main').dataset.page
+const isDense=page==='timeline'
+const isState=page==='state'
 const initial=()=>({clip:+new URLSearchParams(location.search).has('video'),variant:0,
-  batch:1,n:cfg.N,p:cfg.p,b:2,bw:cfg.bw,alpha:isDense?cfg.alpha:0,
+  batch:1,n:cfg.N,p:cfg.p,b:2,context:cfg.contexts.indexOf(cfg.N),format:0,bw:isState?cfg.handoffBW:cfg.bw,alpha:isDense?cfg.alpha:0,
   pre:cfg.preBudget,dec:cfg.decBudget,replica:0,up:100,out:200,stripe:0})
 let state=initial()
 const MB=2**20,GB=2**30
@@ -34,6 +36,13 @@ function select(key,title,items){
 }
 function controls(){
   const {variant,clip}=state
+  if(isState){
+    $('tabs').innerHTML=options('context',cfg.contexts.map(n=>n/1024+'K'))+
+      options('format',['BF16 KV','FP8 KV'])
+    $('controls').replaceChildren(range('bw','有效带宽',ranks(40).map(i=>10*(i+1)),'GB/s'))
+    render()
+    return
+  }
   const alpha=range('alpha',isDense?'单次归约固定开销 α':'整轮固定开销 α',ranks(21),'μs')
   if(isDense){
     $('tabs').innerHTML=options('variant',['Prefill','Decode'])+'<span>LLMSys-50B · Ring</span>'
@@ -84,7 +93,8 @@ function arrow(x,y,X,Y,band,c){
 const dims=(...axes)=>axes.map(n=>'<mn>'+n+'</mn>').join('<mo>×</mo>')
 function showDense(){
   const {variant,p,b,alpha}=state,budget=variant?state.dec:state.pre
-  const z=reduction({...state,decode:variant,budget})
+  const phases=[state.pre,state.dec].map((budget,decode)=>reduction({...state,decode,budget}))
+  const z=phases[variant]
   const fixed=100*alpha/z.us,w=560/p,band=Math.min(style.tip,Math.log2(1+z.volume/16384)*.52)
   const shape='<div class="shape"><math><msub><mi>Y</mi><mi>i</mi></msub><mo>:</mo>'+dims(z.rows,cfg.H)+'</math>'+
     '<span>'+(b===2?'BF16':'FP8')+' · 每卡 '+cfg.M/p+' 个 FFN 通道</span></div>'
@@ -98,16 +108,55 @@ function showDense(){
     s+=rect(x+5,211,w-10,32,'#e2f2eb',green)+txt(c,233,'归约结果',label,'#24674c')
   }
   s+=rect(10,144,550,43,'#fceccc',orange,8)+txt(285,171,'Scale-Up · AllReduce · 每卡发、收各 '+size(z.volume),title,'#90581c',650)
-  // Show dependency order; the measured proportions below refer only to communication.
-  for(let i=0;i<3;i++){
-    const x=10+i*185
-    s+=rect(x,257,87,25,'#dce9f8')+txt(x+43,275,'计算',label)+rect(x+89,257,91,25,'#feebcc')+txt(x+134,275,'归约',label,'#945b12')
-  }
-  $('plot').innerHTML=shape+svg(570,288,'FFN 分片与输出归约，时间轴不按比例',s,26)
-  $('result').innerHTML='<div class="stats">'+stat('逻辑张量',size(z.size))+stat('单次归约',z.us.toFixed(2)+' μs')+
+  $('plot').innerHTML=shape+svg(570,250,'FFN 分片与输出归约',s,26)+timeline(phases)
+  $('result').innerHTML='<div class="stats">'+stat('逻辑张量',size(z.size))+stat('固定开销占比',fmt(fixed,1)+'%')+
     stat(z.count+' 次串行',z.stage.toFixed(3)+' ms')+stat('示例预算 '+budget+' ms',z.stage<=budget?'预算内':'超出预算',z.stage<=budget?'good':'bad')+'</div>'+
-    '<div class="bar"><i style="width:'+fixed+'%"></i></div><div class="row"><span><i class="dot fixed"></i> 固定 '+fmt(fixed,1)+'%</span><span><i class="dot"></i> 传输 '+fmt(100-fixed,1)+'%</span><span>'+
+    '<div class="row"><span>单次归约 '+fmt(z.us,3)+' μs</span><span>'+
     (Number.isFinite(z.required)?'至少 '+fmt(z.required,2)+' GB/s':'固定开销已用尽预算')+'</span></div>'
+}
+// Each row has its own microsecond scale. The budget line stays at 80%
+// until an overrun needs more space. Neither segment is rounded for layout.
+function timeline(phases){
+  const legend='<div class="row"><span><i class="dot fixed"></i> 固定开销　<i class="dot"></i> 数据传输</span><span>┆ 单次预算</span></div>'
+  return '<div class="timeline">'+legend+phases.map((z,i)=>{
+    const scale=100/Math.max(1.25*z.window,z.us)
+    const phase=i?'Decode':'Prefill'
+    return '<div class="phase'+(state.variant===i?' current':'')+'">'+
+      '<div class="row"><strong>'+phase+'</strong><span class="'+(z.us>z.window?'bad':'')+'">'+
+      fmt(z.us,3)+' / '+fmt(z.window,4)+' μs</span></div>'+
+      '<div class="track" aria-hidden="true"><i class="fixed" style="width:'+scale*state.alpha+'%"></i>'+
+      '<i class="transfer" style="width:'+scale*z.transfer+'%"></i>'+
+      '<i class="deadline" style="left:'+scale*z.window+'%"></i></div></div>'
+  }).join('')+'</div>'
+}
+function showState(){
+  const n=cfg.contexts[state.context], b=state.format?1:2
+  const z=stateTransfer({n,b,bw:state.bw})
+  const mb=x=>x/MB+' MB'
+  // One stripe per 1024 tokens. Compress only the width when changing KV precision.
+  let kv='',gdn=''
+  for(let i=0;i<2;i++){
+    const x=10+74*i
+    kv+=txt(x+32,14,i?'V':'K',note)
+    for(let j=0;j<n/1024;j++)kv+=rect(x,19+j*5,64*b/2,4,blue,'none',1)
+  }
+  for(let i=3;i>=0;i--)gdn+=rect(40-4*i,4+4*i,91,49,'#b3d8c5',green,0,style.detail)
+  for(let i=1;i<7;i++)gdn+=path('M'+(40+13*i)+' 4v49',green,style.grid)
+  for(let i=1;i<4;i++)gdn+=path('M40 '+(4+i*12.25)+'h91',green,style.grid)
+  for(let i=0;i<cfg.slots;i++)gdn+=rect(29+i*27,78,21,16,green,'none',2)
+  const card=(name,desc,graphic,caption,bytes)=>'<div><strong>'+name+'</strong><small>'+desc+'</small>'+
+    svg(158,102,desc,graphic)+'<small>'+caption+'</small><b>'+mb(bytes)+'</b></div>'
+  const capacity=cfg.fixed+Math.max(...cfg.contexts)*cfg.kv
+  $('plot').innerHTML='<div class="memory">'+
+    card(cfg.gqa+' 层 GQA','每 1K 一行',kv,(b===2?'BF16':'FP8')+' · '+size(z.kv/n)+'/token',z.kv)+
+    card(cfg.gdn+' 层 GDN','递归矩阵与卷积缓存',gdn,mb(cfg.recurrent)+' + '+mb(cfg.history),z.fixed)+'</div>'+
+    '<div class="track capacity" aria-label="蓝色为 GQA，绿色为 GDN，满刻度 '+mb(capacity)+'">'+
+    '<i style="background:'+blue+';width:'+100*z.kv/capacity+'%"></i>'+
+    '<i style="background:'+green+';width:'+100*z.fixed/capacity+'%"></i></div>'+
+    '<div class="row"><span>0 MB</span><span>单序列交接量</span><span>'+mb(capacity)+'</span></div>'
+  $('result').innerHTML='<div class="stats">'+stat('总交接量',mb(z.live))+
+    stat('传输耗时下界',z.ms.toFixed(3)+' ms')+stat('最低有效带宽',z.required.toFixed(2)+' GB/s')+
+    stat('示例预算 '+cfg.handoffBudget+' ms',z.ms>cfg.handoffBudget?'必超时':'下界未超时',z.ms>cfg.handoffBudget?'bad':'good')+'</div>'
 }
 function planes(z){
   const colors=['#79a6e2','#74b995','#ad92d9','#e2ab5c']
@@ -177,7 +226,7 @@ function showMatrix(){
     stat('耗时下界 · '+bound,duration(z.time),z.time>budget?'bad':'good')+'</div>'+
     '<div class="row"><span>端点 '+duration(z.endpoint)+' · 域间 '+duration(z.out)+'</span><span>示例预算 '+duration(budget)+' · '+(z.time>budget?'必超时':'下界未超时')+'</span></div>'
 }
-function render(){if(isDense)showDense();else showMatrix()}
+function render(){if(isState)showState();else if(isDense)showDense();else showMatrix()}
 controls()
 new ResizeObserver(()=>{
   if(window.frameElement)window.frameElement.style.height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+3)+'px'

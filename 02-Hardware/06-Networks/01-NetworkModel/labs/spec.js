@@ -20,6 +20,16 @@ const spec = {
   "gdn": 48,
   "kv": 65536,
   "fixed": 206045184,
+  "recurrent": 201326592,
+  "history": 4718592,
+  "slots": 4,
+  "contexts": [
+    1024,
+    4096,
+    16384
+  ],
+  "handoffBudget": 5,
+  "handoffBW": 100,
   "experts": 256,
   "k": 16,
   "moeLayers": 48,

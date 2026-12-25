@@ -234,7 +234,7 @@ GPU 0 可直接读 1、2、3、4，不能沿纸面上的 0 → 4 → 7 让 GPU 4
 
 **48 条跨板链路实际能传多快？** @fig-bisection 记录了 NVIDIA 的跨板测试 [[8]](#ref-8)，其中每个 GPU 都从对侧基板读取数据。横轴为参与的 GPU 数，最右侧 16 颗同时读，双向有效读带宽约 1.98 TB/s。按每条 Link 单向约 25.78 GB/s 的原始线速计算，48 条 Link 的双向总线速约为 2.475 TB/s，读效率约为 80%。若以双向标称带宽 2.4 TB/s 为分母，同一次测试的读效率为 82.5%。
 
-![DGX-2 跨基板并发读，厂商实测。原图柱高为各参与 GPU 的合计读带宽。NVIDIA，Hot Chips 2018 第 24 页 [[8]](#ref-8)](images/bisection.png){#fig-bisection width=100%}
+![DGX-2 跨基板并发读，厂商实测。柱高为各参与 GPU 的合计读带宽。NVIDIA，Hot Chips 2018 第 24 页 [[8]](#ref-8)](images/bisection.png){#fig-bisection width=100%}
 
 **DGX A100 的八颗 GPU 共用一块基板。** @fig-ampere 中的八颗 GPU 各向六个平面接两条 Link。每颗 ASIC 只需连接本板八卡，一次读只过一颗 ASIC。四颗 A100 各发 300 GB/s，单向二分仍为 1.2 TB/s，与 16 卡 DGX-2 相同。
 
@@ -343,7 +343,7 @@ nvbandwidth -t device_to_device_memcpy_read_sm
 nvbandwidth -t device_to_device_memcpy_read_ce
 ```
 
-单对测试能检查某两颗 GPU 间的有效带宽。把矩阵里各自独占路径时的峰值相加，无法重现 @fig-bisection 的并发实验。后者要求所有参与者在同一个测量窗口跨板取数，还要校验各自的接收内容。两项实验的仿真结果也都没有使用图中的 80% 去校准后续产品。
+单对测试能检查某两颗 GPU 间的有效带宽。把矩阵里各自独占路径时的峰值相加，无法重现 @fig-bisection 的并发实验。后者要求所有参与者在同一个测量窗口跨板取数，还要校验各自的接收内容。两项实验的仿真结果也都没有使用上述跨板测试的 80% 读效率 去校准后续产品。
 
 在本节目录运行 `node labs/check.js`，可分别核对六套系统的固定端点与标称配置。
 

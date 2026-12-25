@@ -8,7 +8,7 @@ import random
 import sys
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[3]
+ROOT = HERE.parent.parent.parent.parent
 SEED = 6400
 P_LIST = [4, 8, 16, 32, 64, 128]
 TOPO = ['Ring', 'Mesh', 'Torus', 'Switch', 'Full Mesh', 'Leaf-Spine']
@@ -83,8 +83,8 @@ def graph(p, name):
     """Return directed edges, a balanced endpoint set, and deterministic shortest paths."""
     rows = 2**(int(math.log2(p))//2)
     cols = p//rows
-    assert name in TOPO and p in P_LIST
-    extra = p//2+2 if name == 'Leaf-Spine' else int(name == 'Switch')
+    assert name in TOPO + ['Dual-plane'] and p in P_LIST
+    extra = p//2+2 if name == 'Leaf-Spine' else (2 if name == 'Dual-plane' else int(name == 'Switch'))
     adj = [set() for _ in range(p + extra)]
     left = set(range(p//2))
 
@@ -95,8 +95,9 @@ def graph(p, name):
     for i in range(p):
         if name == 'Ring':
             connect(i, (i+1) % p)
-        elif name == 'Switch':
-            connect(i, p)
+        elif name in ('Switch', 'Dual-plane'):
+            for port in range(extra):
+                connect(i, p+port)
         elif name == 'Leaf-Spine':
             leaf = p+i//2
             connect(i, leaf)
@@ -255,8 +256,37 @@ def evaluate(p, mode, name, a, counts, rounds, detail):
     return out, loads
 
 
+def architecture():
+    """Scan physical resources independently of model fit or traffic.
+
+    All dimensions are even. A 2-wide torus dimension uses one undirected
+    edge per pair. Each balanced cut below is minimum for its graph family.
+    Switches belong to the right half, except the left leaves of a two-tier fabric.
+    """
+    result = {}
+    for name in TOPO + ['Dual-plane']:
+        result[name] = []
+        for p in P_LIST:
+            g = graph(p, name)
+            pairs = [(i,j) for i,j in g['edges'] if i < j]
+            lengths = list(map(len, g['routes'].values()))
+            ports = Counter(k for edge in pairs for k in edge if k >= p)
+            r = dict(p=p, cols=g['cols'], left=sorted(g['left']), links=len(pairs),
+                     low=min(g['degree']), high=max(g['degree']), switches=len(ports),
+                     radix=max(ports.values(),default=0), mean=sum(lengths)/len(lengths),
+                     diameter=max(lengths), cut=g['cut'])
+            # Reuse the routing graph in the viewer. Only the new cases need edges.
+            if name == 'Dual-plane' or (name == 'Full Mesh' and p > 16):
+                r['pairs'] = pairs
+            for budget in ('inj','edge'):
+                rate, limits = capacity(g,budget)
+                r[budget] = dict(rate=rate, bisect=rate*r['cut'], injection=sum(limits))
+            result[name].append(r)
+    return result
+
+
 def sweep():
-    data = dict(config=C, topology={}, cases={})
+    data = dict(config=C, topology={}, cases={}, architecture=architecture())
     for mode in MODES:
         for trial in range(C['trials'] if mode in EP else 1):
             draws = list(expert_draw(mode,trial)) if mode in EP else None

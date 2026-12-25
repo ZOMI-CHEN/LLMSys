@@ -1,5 +1,6 @@
 const $ = s=>document.querySelector(s), seq=n=>Array.from({length:n},(_,i)=>i)
 const cfg=DATA.config, fabric=location.search==='?fabric'||document.querySelector('main').dataset.fabric==='true'
+const scaling=!fabric && !new URLSearchParams(location.search).has('link')
 const colors=['#245ca2','#16816b','#bc5d14','#8053b7','#b23459','#536875']
 const f=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d})
 const pow=(n,k=0)=>seq(n).map(i=>2**(i+k)), size=v=>v<1024?v+' B':v<1048576?v/1024+' KB':f(v/1048576)+' MB'
@@ -15,7 +16,12 @@ const tabs=arr=>'<nav>'+arr.map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'
 function fields(){
   controls.replaceChildren()
   const ep=['uniform','hot'].includes(state.mode)
-  const list=fabric?[
+  const list=scaling?[
+    ['network','方案 A',Object.keys(DATA.architecture),Object.keys(DATA.architecture)],
+    ['compare','方案 B',Object.keys(DATA.architecture),Object.keys(DATA.architecture)],
+    ['budget','带宽预算',['inj','edge'],['每卡单向 256 GB/s','每链路单向 64 GB/s']],
+    ['p','芯片规模',DATA.architecture.Ring.map(x=>x.p),' 卡']
+  ]:fabric?[
     ['mode','模型与负载',modes,names],['network','物理拓扑',topo,topo.map(s=>s==='Switch'?'Switch · 理想单级':s)],
     ['budget','比较条件',['inj','edge'],['端点固定 256 GB/s','单链路固定 64 GB/s']],
     ['p','并行规模',pow(state.network==='Full Mesh'?(ep?2:3):(ep?5:6),ep?3:2),' 卡']
@@ -41,8 +47,16 @@ function fields(){
     }
     update()
     el.oninput=()=>{
+      const previous=state[id]
       update()
-      if(sel){if(id==='mode')tab=0; fields(); $('#'+id).focus()}
+      if(sel){
+        if(id==='mode')tab=0
+        if(scaling && state.network===state.compare){
+          const other=id==='network'?'compare':'network'
+          state[other]=previous
+        }
+        fields(); $('#'+id).focus()
+      }
       render()
     }
   }
@@ -109,6 +123,7 @@ function fabricView(){
   if(ep) metrics.push(['Dispatch (μs)',x=>x.first],['Combine (μs)',x=>x.last],['Batch Completion P99 (μs)',x=>x.p99])
   else if(dit) metrics.push(['30 步估时 (s)',x=>x.t*layers*cfg.video.steps/1e6])
   else if(mode==='decode') metrics.push(['TPOT 分量 (ms)',x=>x.t*layers/1000])
+  metrics.push(['通信总耗时 (μs)',x=>x.first+x.last],['未重叠通信 (μs)',x=>x.first+x.last-x.hidden])
   const [axis,fn]=metrics[tab]
   const series=topo.map(s=>[s,xs.filter(j=>lookup(s,j)).map(j=>fn?fn(lookup(s,j)):eff(s,j))])
   const peak=Math.max(...xs.map(j=>lookup(network,j)?.t||0))
@@ -207,9 +222,10 @@ function maps(){
   })
 }
 function render(){
-  out.innerHTML=fabric?fabricView():controller()
+  if(scaling)scaleView(state, out)
+  else out.innerHTML=fabric?fabricView():controller()
   if(fabric)maps()
-  out.querySelectorAll('[data-point]').forEach(e=>e.onmouseenter=e.onfocus=()=>e.closest('svg').nextElementSibling.textContent=e.getAttribute('aria-label'))
+  out.querySelectorAll('[data-point]').forEach(e=>e.onpointerdown=e.onmouseenter=e.onfocus=()=>e.closest('svg').nextElementSibling.textContent=e.getAttribute('aria-label'))
 }
 out.onclick=e=>{
   const {step,tab:t}=e.target.dataset
@@ -224,11 +240,11 @@ out.onclick=e=>{
 }
 function reset(){
   tab=0;sent=3;freed=returned=0
-  Object.assign(state,fabric?{mode:'uniform',p:8,budget:'inj',network:'Switch'}:cfg.linkDefault)
+  Object.assign(state,scaling?{network:'Ring',compare:'Switch',budget:'inj',p:8}:fabric?{mode:'uniform',p:8,budget:'inj',network:'Switch'}:cfg.linkDefault)
   fields();render()
 }
-$('#title').textContent=fabric?'模型分片与网络扩展':'链路窗口与远端读取'
-$('#note').textContent=fabric?'固定总工作量，按最短路转发。假设中间节点具备硬件转发能力，未计端点显式中转成本，不能据此推断 GPU P2P 性能。':'全双工，物理效率 97%。消息曲线模拟批量写，读曲线模拟稳态响应。'
+$('#title').textContent=scaling?'拓扑与超节点扩展':fabric?'模型分片与网络扩展':'链路窗口与远端读取'
+$('#note').textContent=scaling?'拖动卡数，观察两种布线。橙线跨越最窄均分切面，带宽只计从蓝色端点到绿色端点的方向。':fabric?'固定总工作量，按最短路转发。假设中间节点具备硬件转发能力，未计端点显式中转成本，不能据此推断 GPU P2P 性能。':'全双工，物理效率 97%。消息曲线模拟批量写，读曲线模拟稳态响应。'
 $('#reset').onclick=reset
 reset()
 let width=out.clientWidth

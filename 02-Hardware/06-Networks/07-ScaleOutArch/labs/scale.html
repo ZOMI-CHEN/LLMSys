@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>交换层级与端口预算</title>
+<title>物理拓扑与扩展能力</title>
 <link rel="stylesheet" href="../../../../assets/simulation.css"><link rel="stylesheet" href="lab.css">
-<main><div class="experiment-heading"><h3>交换层级与端口预算</h3><button id="reset">复位</button></div>
-<div id="controls"></div><section id="view"></section></main>
+<main><div class="experiment-heading"><h3>物理拓扑与扩展能力</h3><button id="reset">复位</button></div>
+<div id="controls"></div><section id="view"></section>
+<details><summary>复算与数据导出</summary>
+<p>下载到同一目录后，用 Python 3.9+ 和 Node.js 18+ 运行。两项实验共用同一模型。</p>
+<p><a href="model.js" download>模型 model.js</a> · <a href="check.py" download>校验 check.py</a> · <a href="replay.js" download>扫描 replay.js</a> · <a href="figures.js" download>曲线 figures.js</a> · <a href="README.md" download>参数说明</a></p>
+<code>python3 check.py</code><br><code>node replay.js &gt; results.csv</code>
+</details></main>
 <script src="model.js"></script><script src="ui.js"></script></html>

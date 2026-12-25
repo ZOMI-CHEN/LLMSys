@@ -11,7 +11,7 @@ def package():
             archive.writestr(ZipInfo(name), body, compress_type=ZIP_DEFLATED)
 
         for name in ('check.js', 'check.py', 'link.js', 'link-check.json', 'lab.css',
-                     'parameters.json', 'results.js', 'simulate.py', 'view.js'):
+                     'parameters.json', 'results.js', 'simulate.py', 'view.js', 'scale.js'):
             add(name, (HERE/name).read_bytes())
         add('simulation.css', (HERE.parents[3]/'assets/simulation.css').read_bytes())
         page = (HERE/'lab.html').read_text().replace('../../../../assets/', '')
@@ -20,7 +20,7 @@ def package():
         second = page.replace(download, '<a href="lab.html">实验一</a>')
         add('fabric.html', second.replace('<main>', '<main data-fabric="true">'))
         readme = (HERE/'README.md').read_text().replace('[离线实验包](scale-up.zip)', '离线实验包')
-        add('README.md', readme.replace('lab.html?fabric', 'fabric.html'))
+        add('README.md', readme.replace('lab.html?fabric', 'fabric.html').replace('lab.html?scale','lab.html'))
 
 
 if __name__ == '__main__':

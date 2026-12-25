@@ -59,27 +59,21 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="s7" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.7 网络架构&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;拓扑与集群扩展&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="19" y="64" as="geometry" />
+          <mxGeometry height="103" width="353" x="19" y="64" as="geometry" />
         </mxCell>
         <mxCell id="s8" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.8 IB 与 AI Ethernet&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;路由与流控&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="313" y="64" as="geometry" />
+          <mxGeometry height="103" width="353" x="411" y="64" as="geometry" />
         </mxCell>
         <mxCell id="right8" edge="1" parent="tier2" source="s7" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#B45608;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s8">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s9" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.9 RDMA 与网卡&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;设备直连与数据搬运&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="607" y="64" as="geometry" />
+        <mxCell id="s9" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.9 RDMA 与智能网卡架构&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;显存访问、交换与拥塞控制&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="353" x="803" y="64" as="geometry" />
         </mxCell>
         <mxCell id="right9" edge="1" parent="tier2" source="s8" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#B45608;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s9">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s10" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.10 网络交换&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;缓冲与拥塞控制&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="901" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right10" edge="1" parent="tier2" source="s9" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#B45608;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s11" parent="tier3" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=none;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.11 光互联与光交换&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;硅光 · CPO · Optical I/O · OCS · 可重构网络&lt;/div&gt;" vertex="1">
+        <mxCell id="s10" parent="tier3" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=none;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.10 光互联与光交换&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;硅光 · CPO · Optical I/O · OCS · 可重构网络&lt;/div&gt;" vertex="1">
           <mxGeometry height="103" width="1137" x="6" y="41" as="geometry" />
         </mxCell>
         </root>

@@ -78,7 +78,18 @@ for(const [k,count] of [[1,7],[3,16]]){
 close(context.limits(512,1,1,96,128,160).peak,64)
 close(context.limits(512,1,2,96,128,160).peak,96)
 close(context.limits(512,1,2,96,128,48).peak,48)
-console.log('Verified all routes and directional loads.')
+for(const n of [2,4,8,16])for(let k=0;k<6;k++){
+  const scenario=w=>net[n+'/'+k+'/'+w]
+  const ingress=scenario(8), duplex=scenario(9)
+  close(ingress.total,55)
+  close(duplex.total,k===2?87:110) // Cross-socket inbound traffic shares 32 GB/s.
+  close(scenario(10).total,55)
+  close(scenario(11).total,55)
+  assert.equal(ingress.routes[0][0],'D')
+  assert.equal(duplex.routes[2].at(-1),'N')
+  assert(duplex.routes[0].includes(String(n-1))===false)
+}
+console.log('Verified all routes, mixed flows and directional loads.')
 
 // Sweep every selectable decode state, including infeasible capacity and no remote reads.
 const {models,param}=vm.runInContext('DATA',context)

@@ -1,6 +1,6 @@
 // Run node check.js in this directory. Time in us, net lane rate in Gbit/s.
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i))
-function signal({pam=1,tau=.65,snr=20,jitter=.04,ffe=1,ctle=1,dfe=1,relay=0}={}){
+function signal({pam=1,tau=.65,snr=20,jitter=.04,ffe=1,ctle=1,dfe=1,relay=0,sample=.75}={}){
   let seed=62
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)+.5)/4294967296
   const normal=()=>Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand())
@@ -9,8 +9,9 @@ function signal({pam=1,tau=.65,snr=20,jitter=.04,ffe=1,ctle=1,dfe=1,relay=0}={})
   const src=seq(bits.length/width,i=>pam?code[bits[2*i]*2+bits[2*i+1]]:bits[i])
   const eyes=[[],[],[]], t=tau/(relay+1), u=t/(1+.6*ctle)
   const a=ffe*.12, gain=1/(1+a), sigma=10**(-snr/20)*Math.sqrt(pam?5/9:1)
-  // At phase 0.75 UI, normalize by main cursor and cancel first postcursor.
-  const q=Math.exp(-.75/u), main=gain*(1-q)
+  // Use the same 1/24 UI grid for feedback tuning, decisions and eye margins.
+  const bin=Math.max(1,Math.min(23,Math.round(sample*24))),nominal=bin/24
+  const q=Math.exp(-nominal/u), main=gain*(1-q)
   const post=gain*(q*(1-Math.exp(-1/u))-a*(1-q))
   let miss=null
   function segment(input,show){
@@ -18,7 +19,7 @@ function signal({pam=1,tau=.65,snr=20,jitter=.04,ffe=1,ctle=1,dfe=1,relay=0}={})
     return input.map((s,i)=>{
       const x=level(s),tx=gain*(x-a*last)
       const response=(v,time,rc)=>tx+(v-tx)*Math.exp(-time/rc)
-      const noise=sigma*normal(), phase=Math.min(1,Math.max(0,.75+jitter*normal()))
+      const noise=sigma*normal(), phase=Math.min(1,Math.max(0,nominal+jitter*normal()))
       const y=z=>(response(eq,z,u)+noise*(1+.25*ctle)-dfe*post*decision)/main
       if(show&&i<202){
         for(let k=0;k<24;k++){
@@ -51,16 +52,57 @@ function signal({pam=1,tau=.65,snr=20,jitter=.04,ffe=1,ctle=1,dfe=1,relay=0}={})
       return {height:Math.max(0,high-low),open:low<threshold&&threshold<high}
     })
     // Span between observed phase samples, without extrapolating past the grid.
-    let l=18,r=18
-    if(gaps[18].open){
+    let l=bin,r=bin
+    if(gaps[bin].open){
       while(l>0&&gaps[l-1].open)l--
       while(r<23&&gaps[r+1].open)r++
     }
-    return {height:gaps[18].height,width:(r-l)/24}
+    return {height:gaps[bin].height,width:(r-l)/24}
   })
-  return {openings,miss,bits,rx,eyes,errors,ber:errors/bits.length,symbols:out.filter((x,i)=>x!==src[i]).length}
+  return {nominal,openings,miss,bits,rx,eyes,errors,ber:errors/bits.length,symbols:out.filter((x,i)=>x!==src[i]).length}
 }
-function traffic({kind=0,p=8,n=256,hot=0,layout=0,lanes=8,rate=100,fixed=.5,distance=2,compute=20,path=0,freq=1000}={}){
+// Receive-side design screen. Only the 112G row uses Guo et al.'s area.
+// Pitch, channel slope and the packaging budgets are explicit scenarios.
+const profiles=[
+ {rate:56,pitch:.20,area:.15,loss:6,limit:25},
+ {rate:112,pitch:.25,area:.195,loss:10,limit:29.6},
+ {rate:224,pitch:.32,area:.26,loss:18,limit:31}
+]
+function budget({count=16,grade=1,energy=5,edge=5,area=4,power=10,reach=1,eff=90}={}){
+ const q=profiles[grade],laneW=q.rate*energy/1000
+ const loss=6+reach*q.loss,margin=q.limit-loss
+ const limits=[edge/q.pitch,area/q.area,power/laneW].map(v=>Math.floor(v+1e-9))
+ const max=margin<0?0:Math.min(...limits)
+ const raw=q.rate*count/8,net=raw*eff/100,accepted=Math.min(count,max)*q.rate*eff/800
+ return {q,raw,net,usedArea:count*q.area,length:count*q.pitch,watts:laneW*count,
+   loss,margin,limits,max,density:accepted/edge,accepted}
+}
+
+// One representative source-to-destination path per endpoint, full duplex.
+// Distances and fixed delays are per hop. Energy covers both PHYs per wire bit.
+function route({path=0,lanes=8,rate=100,span=1,fixed=.5,energy=5,weak=0,extra=0}={}){
+ const nic=path===1||path===2
+ const switches=path===0?0:1+(nic?extra:0)
+ const nodes=['GPU A'],segments=[]
+ function hop(name,end,bw,eta,scale=1){
+  nodes.push(end)
+  segments.push({name,bw:bw*scale,eta})
+ }
+ const host=path===1?64*128/130:118,eta=path===1?128/130:236/256
+ if(nic)hop('PCIe '+(path+4)+'.0','NIC A',host,eta)
+ for(let i=0;i<=switches;i++){
+  const dest=i<switches?'SW '+(i+1):nic?'NIC B':'GPU B'
+  hop(['C2C','网络','网络','Scale-Up'][path],dest,lanes*rate/8,16/17,i===0&&weak ? .5 : 1)
+ }
+ if(nic)hop('PCIe '+(path+4)+'.0','GPU B',host,eta)
+ const bw=Math.min(...segments.map(h=>h.bw))
+ const distance=(nic ? .4+10*(1+switches):path===3?4:.2)*span
+ const alpha=segments.length*fixed+distance/200
+ const perBit=segments.reduce((sum,h)=>sum+energy/h.eta,0)
+ return {nodes,segments,bw,distance,alpha,perBit,conversions:nic?2:0}
+}
+
+function traffic({kind=0,p=8,n=256,hot=0,layout=0,compute=20,freq=1000,...link}={}){
   const matrix=seq(p,()=>seq(p,()=>0)), vector=6144*2
   const owner=e=>layout?e%p:Math.floor(e*p/256)
   let tx=[],rx=[],experts=[]
@@ -81,13 +123,12 @@ function traffic({kind=0,p=8,n=256,hot=0,layout=0,lanes=8,rate=100,fixed=.5,dist
   }else if(kind===1){bytes=n*vector/p;rounds=2*(p-1)}
   else if(kind===2)bytes=n*2*(48*576+12*128)
   else bytes=n*1024
-  // Compare the same one-way byte count. The two NIC presets fix the MAC at 800G.
-  const nic=800/8, host=[null,lineRate(16,32,0,128/130),lineRate(16,32,1,236/256)]
-  const paths=host.map(h=>h===null?lanes*rate/8:Math.min(h,nic))
-  const lower=paths.map(b=>bytes*rounds/(b*1000))
-  const bw=paths[path],alpha=fixed+distance/200
-  const serial=lower[path], time=bytes?serial+alpha*rounds:0
-  return {matrix,tx,rx,experts,lower,host,nic,offered:time*freq/1e6,peak,remote,bytes,rounds,bw,serial,time,cross:alpha*bw*1000,total:time+compute}
+  const path=route(link),{bw,alpha,perBit}=path
+  const serial=bytes*rounds/(bw*1000),time=bytes?serial+alpha*rounds:0
+  // Count each directed transfer once at its source, including the return phase.
+  const groupBytes=kind===0?2*tx.reduce((a,b)=>a+b,0):bytes*rounds*(kind===1?p:1)
+  return {matrix,tx,rx,experts,vector,path,groupBytes,mJ:groupBytes*8*perBit/1e9,
+    offered:time*freq/1e6,peak,remote,bytes,rounds,bw,serial,time,cross:alpha*bw*1000,total:time+compute}
 }
 function lineRate(n,r,p,e){return n*r*(p+1)*e/8}
-if(typeof module!=='undefined')module.exports={traffic,signal,lineRate}
+if(typeof module!=='undefined')module.exports={traffic,signal,lineRate,budget,route}

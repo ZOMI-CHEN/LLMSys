@@ -7,7 +7,7 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 沿 @fig-networks-roadmap 从上往下读，先算出模型需要传多少数据，再看 Scale-Up 如何把多颗加速器连成高速计算域，Scale-Out 如何把多个计算域连成集群，最后考察光互联能把高速链路延伸多远。每走一段，都要核对**通信量、可用带宽、传输时延和数据交换效率**。
 
-![从大模型通信需求到多层次互联网络的技术演进](images/roadmap.png){#fig-networks-roadmap .lightbox fig-alt="第六章技术主线从上到下分为四层。6.1–6.2 从通信负载讲到物理链路，6.3–6.6 介绍 Scale-Up 加速器互联，6.7–6.10 介绍 Scale-Out 分布式网络，6.11 讨论光互联与光交换。"}
+![从大模型通信需求到多层次互联网络的技术演进](images/roadmap.png){#fig-networks-roadmap .lightbox fig-alt="第六章技术主线从上到下分为四层。6.1–6.2 从通信负载讲到物理链路，6.3–6.6 介绍 Scale-Up 加速器互联，6.7–6.9 介绍 Scale-Out 分布式网络，6.10 讨论光互联与光交换。"}
 
 ## 6.1–6.2 互联基础
 
@@ -15,38 +15,36 @@ aliases: ["/02-Hardware/06-Networks/13-NetworkPerformance/section.html"]
 
 **[6.1 大模型通信负载](01-NetworkModel/section.qmd)**　对照 Dense、MoE 和多模态模型的训练与推理，分别估算梯度同步、专家派发和 KV Cache 搬运的数据量。结合通信发生的频率和下一步计算需要数据的时刻，判断哪些操作受带宽限制，哪些对时延更敏感。
 
-**[6.2 互联物理层与链路](02-PhysicalLayer/section.qmd)**　跟踪一份激活从芯片内部的并行数据，经 SerDes 转成高速串行信号，再由接收端恢复为数字数据的过程。提高链路速率或延长传输距离时，怎样维持信号完整性，又要为降低误码率付出多少能耗？
+**[6.2 AI 互联物理层与链路](02-PhysicalLayer/section.qmd)**　从每颗加速器需要的带宽出发，看芯片边缘能排下多少条高速通道。把连接从基板延伸到机柜时，铜缆能走多远，什么时候值得为光电转换付出额外功耗？
 
 ## 6.3–6.6 Scale-Up 互联
 
-当一颗芯片放不下全部专家时，可以用高速互联把多颗加速器组成一个计算域。要把激活送到域内另一颗芯片，发送端怎样找到目标缓冲区，接收端又怎样知道数据已经到齐？
+当一颗 GPU 放不下全部专家时，可以把权重分散到多张卡上。分到同一块基板、同一台服务器或整个机柜，会怎样改变每次专家派发的路径和等待时间？
 
-**[6.3 PCIe 与 CXL 互联架构](03-PCIeCXL/section.qmd)**　沿 CPU、加速器、网卡和内存之间的访问路径，观察设备如何通过 PCIe 发起 DMA 传输，再看 CXL 如何让处理器访问扩展内存，以及多个Host如何共享内存。
+**[6.3 PCIe 与 CXL 互联架构](03-PCIeCXL/section.qmd)**　沿异构节点中的 CPU、GPU 和网卡追踪权重与激活的搬运路径。比较经 PCIe 访问设备和经 CXL 扩展内存时，增加的容量能否及时供给计算单元。
 
-**[6.4 Scale-Up 互联原理](04-ScaleUpArch/section.qmd)**　从一次远程写入出发，看地址如何映射到目标芯片，写请求如何逐层封装、经交换网络转发。互联协议对写入顺序和数据可见性的约定，决定了接收端何时能安全地读取激活。
+**[6.4 Scale-Up 互联原理](04-ScaleUpArch/section.qmd)**　从八卡基板走到机柜级超节点，比较直连、多平面和分级交换怎样分配端口与带宽。再用 Dense、MoE 和视频模型检验哪些通信会让计算停下来等待。
 
 **[6.5 NVLink 与 NVSwitch](05-NVLink/section.qmd)**　两颗 GPU 之间可以用 NVLink 直连。增加 GPU 数量后，比较直连和经 NVSwitch 转发时每颗 GPU 能到达哪些对端，理解交换式互联怎样把计算域从服务器内部扩展到整个机柜。
 
-**[6.6 新型 Scale-Up 互联架构](06-OpenScaleUp/section.qmd)**　把同一次远程访问放到 SUE、UALink、华为 UB 和中国移动 OISA 中，比较各自支持的访问操作、协议分层和交换方式，考察扩大计算域时需要增加哪些连接。
+**[6.6 新型 Scale-Up 互联架构](06-OpenScaleUp/section.qmd)**　比较 SUE、UALink、华为 UB 和中国移动 OISA 如何连接加速器、组织交换网络，以及哪些访问可以在同一计算域内完成。
 
-## 6.7–6.10 Scale-Out 网络
+## 6.7–6.9 Scale-Out 网络
 
 专家分布到多个计算域后，激活还要经过网卡和集群交换网络。即使每个发送节点都能全速发送，多个节点同时发往同一颗芯片时，数据包仍可能在通往它的最后一个出口排队。
 
 **[6.7 Scale-Out 网络架构](07-ScaleOutArch/section.qmd)**　从单节点扩展到千卡、万卡集群，沿 Clos 和 Fat-Tree 拓扑寻找节点间的可用路径，再看多轨网络如何分担流量。把集群分成两半时，两侧之间有多少带宽可供专家交换数据？
 
-**[6.8 InfiniBand 与 AI Ethernet](08-IBEthernet/section.qmd)**　对照 InfiniBand 和以太网上的 RoCE，考察两者如何实现可靠传输、选择路径和控制流量，再看哪些集合通信操作可以交给交换网络完成。
+**[6.8 InfiniBand 与 AI Ethernet](08-IBEthernet/section.qmd)**　多组 GPU 同时交换梯度或派发专家输入时，哪些链路最先拥塞？对照 InfiniBand 和 AI Ethernet，观察交换芯片、网卡和多路径转发怎样影响集群吞吐。
 
-**[6.9 RDMA 与网卡架构](09-RDMANIC/section.qmd)**　跟踪一次从本地 GPU 显存到远端 GPU 显存的传输，看网卡如何通过 GPUDirect RDMA 直接读写显存，以及 DPU 能从Host接手哪些数据处理工作。
+**[6.9 RDMA 与智能网卡架构](09-RDMANIC/section.qmd)**　沿 GPUDirect RDMA 的显存读写路径，区分 GPU、DMA 引擎和网卡各自的工作，再看智能网卡与 DPU 能接手哪些任务，以及多路写入时如何控制发送速率。
 
-**[6.10 网络交换与拥塞控制](10-SwitchCongestion/section.qmd)**　沿数据包进入交换芯片、穿过交换矩阵、排入出口队列的过程，找出多路流量开始竞争的位置。分析缓冲、流控和多路径转发分别能缓解哪些拥塞。
-
-## 6.11 新型互联技术
+## 6.10 新型互联技术
 
 当专家从同一机柜分散到不同机柜，高速电信号要走更长的距离，传输损耗也随之增加。把光电转换的位置移近计算芯片或交换芯片，可以缩短其中的高速电连接。
 
-**[6.11 光互联与光交换](11-Optical/section.qmd)**　从硅光器件如何完成光电转换出发，比较可插拔光模块、共封装光学（CPO）和 Optical I/O 把转换放在哪里，再看光路交换（OCS）如何重配节点间的连接，改变 Scale-Up 和 Scale-Out 网络中的可用路径。
+**[6.10 光互联与光交换](10-Optical/section.qmd)**　从硅光器件如何完成光电转换出发，比较可插拔光模块、共封装光学（CPO）和 Optical I/O 把转换放在哪里，再看光路交换（OCS）如何重配节点间的连接，改变 Scale-Up 和 Scale-Out 网络中的可用路径。
 
 ## 总结与思考
 
-回到开篇的 64 MB 跨芯片激活。如果专家计算用时不变，互联带宽翻倍，整个 MoE 层的执行时间能缩短一半吗？如果大量 token 集中到同一个专家，怎样根据[通信负载](01-NetworkModel/section.qmd)和[拥塞控制](10-SwitchCongestion/section.qmd)中的性能指标，区分时间花在了发送链路传输、交换机出口排队，还是专家计算上？
+回到开篇的 64 MB 跨芯片激活。如果专家计算用时不变，互联带宽翻倍，整个 MoE 层的执行时间能缩短一半吗？如果大量 token 集中到同一个专家，怎样根据[通信负载](01-NetworkModel/section.qmd)和[交换与拥塞控制](09-RDMANIC/section.qmd#rdma-congestion)中的性能指标，区分时间花在了发送链路传输、交换机出口排队，还是专家计算上？

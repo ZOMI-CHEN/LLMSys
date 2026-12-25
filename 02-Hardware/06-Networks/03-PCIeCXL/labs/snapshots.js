@@ -93,9 +93,14 @@ async function exportLabs() {
         await slide(5,2)
         assert.match(await output(),/3 跳.*2.3745 μs/)
         await select(0).selectOption({index:1})
-        assert.match(await output(),/10 × x16 = 160 Lane/)
+        assert.match(await output(),/11 × x16 = 176 Lane/)
+        await select(1).selectOption({index:8})
+        assert.match(await output(),/18.33 GB/)
+        await select(1).selectOption({index:9})
+        assert.match(await output(),/27.5 GB/)
       }
       if (mode==='kv') {
+        assert.match(await output(),/只用 HBM 可放 73,584/)
         const pair=page.locator('#out .plots').first()
         assert.deepEqual(await pair.locator('h4').allTextContents(),
           ['上下文 → 驻留容量 (GB)','上下文 → TPOT (ms，平移对数轴)'])

@@ -1,0 +1,85 @@
+<mxfile host="Electron">
+  <diagram name="offload" id="offload">
+    <mxGraphModel grid="0" pageWidth="832" pageHeight="402" math="1" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" value="RDMA NIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="4" y="1" width="266" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FAFCFD;">
+          <mxGeometry x="4" y="43" width="266" height="351" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" value="PCIe / DMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="16" y="57" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="1" value="Queue Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="16" y="104" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" parent="1" value="RDMA Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="16" y="151" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="1" value="Packet Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="16" y="198" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" value="MAC / PHY" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="16" y="339" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" value="AI NIC / SmartNIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="282" y="1" width="266" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FAFCFD;">
+          <mxGeometry x="282" y="43" width="266" height="351" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" parent="1" value="PCIe / DMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="294" y="57" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" value="Queue Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="294" y="104" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" parent="1" value="RDMA Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="294" y="151" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" value="Packet Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="294" y="198" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" value="Programmable pipeline" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="294" y="245" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" value="AI transport offload" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="294" y="292" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" parent="1" value="MAC / PHY" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="294" y="339" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" parent="1" value="DPU / IPU" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="560" y="1" width="266" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FAFCFD;">
+          <mxGeometry x="560" y="43" width="266" height="351" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" parent="1" value="PCIe / DMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="572" y="57" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" parent="1" value="Queue Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="572" y="104" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" parent="1" value="RDMA Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="572" y="151" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" parent="1" value="Packet Engine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="572" y="198" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" parent="1" value="Arm cores / OS" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E3F5F3;">
+          <mxGeometry x="572" y="245" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n25" parent="1" value="Storage / Security" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E3F5F3;">
+          <mxGeometry x="572" y="292" width="242" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" parent="1" value="MAC / PHY" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="572" y="339" width="242" height="38" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

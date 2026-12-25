@@ -88,6 +88,11 @@ function reduction({decode,batch,n,p,b,bw,alpha,budget,replica}){
   return {rows,count,size,volume,transfer,us,stage,window,
     required:window>alpha?volume/(window-alpha)/1000:Infinity}
 }
+// One request, full context, no prefix reuse. Only GQA K/V changes format.
+function stateTransfer({n,b,bw,budget=cfg.handoffBudget}){
+  const {kv,fixed,live}=dense({n,b,batch:1,step:0,p:cfg.p})
+  return {kv,fixed,live,ms:live/(bw*1e6),required:live/(budget*1e6)}
+}
 // Integer expert copies for 64 tokens from each source. Diagonal copies stay local.
 function routes(hot,bytes){
   const copies=hot?[[0,427,86,85],[768,0,85,85],[768,85,0,85],[427,85,86,0]]:
@@ -104,4 +109,4 @@ function distribution({clip,variant,stripe,up,out,alpha,b=2}){
   const cost=link(cut,peak,out,up,alpha)
   return {m,vid,groups,cuts,tx,rx,peak,cut,total:sum(tx),...cost}
 }
-if(typeof module!=='undefined')module.exports={traffic,dense,video,link,handoff,reduction,distribution}
+if(typeof module!=='undefined')module.exports={traffic,dense,video,link,handoff,reduction,distribution,stateTransfer}

@@ -33,3 +33,9 @@ tr.selected{background:#e3f5ed}
 .note{background:#eff6f8;padding:11px;border-radius:5px}
 .warn{color:#a33c14;font-weight:600}
 circle:focus,circle:hover{stroke:#102d46;stroke-width:2;r:5px}
+.stack{display:flex;height:16px;overflow:hidden;border-radius:3px}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;padding:12px 0;min-height:20px;color:#15565d}a{color:#2365a0}
+.compare{table-layout:fixed}
+.compare .chosen{color:#115f58;background:#e4f4ef;font-weight:600}
+.compare th{vertical-align:bottom}
+@media(max-width:440px){.compare :is(th,td){font-size:11px;padding-inline:1px;line-height:1.4}}

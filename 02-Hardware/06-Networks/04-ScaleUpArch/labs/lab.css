@@ -33,3 +33,11 @@ footer{border-top:1px solid #d9e5e8;padding-top:12px;margin-bottom:0}
 .path span{display:grid;place-items:center;position:relative;padding:7px 8px;font-size:13px}
 .path span:not(:last-child)::after{content:"›";color:#336672;position:absolute;right:-7px;top:calc(50% - 11px)}
 @media(max-width:520px){.path{grid-auto-flow:row;grid-template-columns:1fr}.path span:not(:last-child)::after{content:"⌄";right:calc(50% - 5px);top:calc(100% - 9px)}}
+
+.designs{align-items:start}
+.wiring{border:1px solid #cee0e3;border-radius:10px;padding:12px}
+.wiring h4{margin:0 0 8px}
+.wiring p{font-variant-numeric:tabular-nums;font-size:13px;margin:4px 0}
+.capacity{font-size:21px;color:#193a50;font-weight:650;margin-top:8px}
+.capacity small{font-size:14px}
+.verdict{padding:12px 16px;background:#edf7f3;border-left:3px solid #188260}

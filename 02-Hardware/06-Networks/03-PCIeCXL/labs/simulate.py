@@ -21,7 +21,7 @@ def transfer(size, peak, alpha, depth, request, rtt, read=True):
 
 
 def network(n, kind, workload):
-    """Numbered GPUs, host H/J, switches A/B and spine S, single NIC N."""
+    """Numbered GPUs, host H/J, switches A/B and spine S, NIC N and storage array D."""
     edges = {}
     pos = {}
     def node(name, x, y, parent=None, capacity=55):
@@ -49,6 +49,8 @@ def network(n, kind, workload):
         edges[right, 'J'] = edges['J', right] = 55
         parent = [left, right]
     node('N', 0, 2 if kind else 0, parent[0])
+    # One storage uplink, not one x16 SSD. Attach it near the last GPU.
+    node('D', 100, 2 if kind else 0, parent[1])
     for i in range(n):
         node(str(i), (i+0.5)*100/n, 4, parent[2*i//n])
 
@@ -75,8 +77,19 @@ def network(n, kind, workload):
         pairs = [(i, 'N') for i in gpu]
     elif workload == 5:
         pairs = [(i, 'H') for i in gpu]
+    elif workload == 6:
+        pairs = [('0', gpu[-1]), ('0', 'N'), ('0', 'H')]
+    elif workload == 7:
+        pairs = [('D', '0')]
+    elif workload in (8, 9):
+        # Only the gradient changes direction between these two experiments.
+        pairs = [('D', '0'), (gpu[-1], '0'), ('N', '0') if workload == 8 else ('0', 'N')]
+    elif workload == 10:
+        pairs = [('H', '0'), ('D', '0')]
+    elif workload == 11:
+        pairs = [('0', 'D'), ('0', 'N')]
     else:
-        pairs = [('0', str(n-1)), ('0', 'N'), ('0', 'H')]
+        raise ValueError(workload)
     paths = [route(*pair) for pair in pairs]
     load = Counter()
     rate = [0.0]*len(paths)
@@ -155,7 +168,7 @@ def build():
     models = [config(k) for k in ('dense','moe')]
     assert [m['main'] for m in models] == [65536,55296]
     assert models[0]['fixed'] == 206045184 and models[1]['index'] == 3072
-    net = {f'{n}/{k}/{w}': network(n,k,w) for n in CARDS for k in range(6) for w in range(7)}
+    net = {f'{n}/{k}/{w}': network(n,k,w) for n in CARDS for k in range(6) for w in range(12)}
     assert net['4/1/0']['total'] == 55 and net['8/2/0']['total'] == 110
     assert math.isclose(net['8/3/3']['total'], 440)
     assert transfer(4096,55,1,32,512,0.5)[0] == 32.768
