@@ -257,7 +257,7 @@ $$
 
 换成推理服务，Prefill 卡完成一个请求后，若要在 5 ms 内交给另一台机器的 Decode 卡 256 MB KV Cache，单向至少需要 53.69 GB/s。这个目标已经超过单口 400G 的线速。分批传送能否奏效，取决于首批数据能提前多久就绪。这里先算显存与网卡之间的开销，跨机网络与网卡实现见 [6.8 节](../08-IBEthernet/section.qmd)和 [6.9 节](../09-RDMANIC/section.qmd)。
 
-真实机器上，四张卡未必共用一个根端口。对照 NVIDIA DGX A100 的[整机原图](https://docs.nvidia.com/dgx/dgxa100-user-guide/dgxa100-user-guide.pdf#page=22) [[28]](#ref-28)，沿每颗 CPU 向下能找到两条通向 GPU 交换芯片的分支。@fig-branches 按这四个局部连接域重新分组。每组两张 GPU、两张网卡和 NVMe 共用一颗交换芯片。图中只数连接这些分支的根端口，整机还有其他 I/O 连接。
+真实机器上，四张卡未必共用一个根端口。在 NVIDIA DGX A100 的整机拓扑 [[28]](#ref-28) 中，沿每颗 CPU 向下能找到两条通向 GPU 交换芯片的分支。@fig-branches 按这四个局部连接域重新分组。每组两张 GPU、两张网卡和 NVMe 共用一颗交换芯片。图中只数连接这些分支的根端口，整机还有其他 I/O 连接。
 
 ![DGX A100 的四组 PCIe 连接-NVIDIA [[28]](#ref-28)](images/branches.png){#fig-branches width=100%}
 
@@ -388,7 +388,7 @@ $$
 
 ![Structera S 20256 的 CXL 交换结构-Marvell [[39]](#ref-39)](images/s20256.png){#fig-cswitch width=68%}
 
-**一台 4U 机箱能给主机多大带宽？** 从 [Liqid EX-5410C 的正背面原图](https://docs.liqid.com/products/cec/overview#appearance) 找到正面的十个双宽内存槽，再看背后的五个 CDFP 口。[端口特写](https://docs.liqid.com/products/cec/overview#ports) 右侧两个网口用于管理。沿[开盖图](https://docs.liqid.com/products/cec/overview#inside) 对照 @fig-poolhw，机内的 XConn XC50256 [[56]](#ref-56) 有 16 个端口、256 条 Lane，五个外接口和十个模块各按 x16 计，合计占用 $15\times16=240$ 条。SNIA 的[早期参考系统](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) [[54]](#ref-54) 可用来辨认芯片封装。
+**一台 4U 机箱能给主机多大带宽？** Liqid EX-5410C 的后面板有五个 CDFP 口和两个管理网口，前面板有十个双宽内存槽，分别见 @fig-poolhw (a) 和 (b)。机内的 XConn XC50256 [[56]](#ref-56) 有 16 个端口、256 条 Lane，五个外接口和十个模块各按 x16 计，合计占用 $15\times16=240$ 条。SNIA 的早期参考系统 [[54]](#ref-54) 展示了这颗交换芯片的封装。
 
 ![EX-5410C 的端口分配，(a) 后面板的主机连接; (b) 前面板的内存模组插槽-Liqid [[56]](#ref-56)](images/liqid-ports.png){#fig-poolhw width=100%}
 

@@ -28,9 +28,9 @@ By 张万豪, ZOMI
 
 以八卡 HGX H100 平台为例，服务器内部的 GPU 通过 NVLink 和 NVSwitch 互联。具体到 DGX H100，NVIDIA 给出的[计算与管理机柜布局](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/dgx-superpod-architecture.html) [[1]](#ref-1) 中，一个计算机柜可放四台系统。这四台系统仍有各自的高速域。两台服务器即使上下相邻，彼此的 GPU 通信也要考虑出机链路。
 
-再走到一台 DGX H100 背后。对照 NVIDIA 的[后面板原图 4](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/network-fabrics.html#figure-4) [[2]](#ref-2) 看 @fig-so-h100 (a)，中间一排有四个 OSFP 插笼，每个放入一个双端口收发器，合计八路计算连接。两翼各有一组带内管理和存储接口。靠下单独标出的 OOB 接到基板管理控制器（BMC），主机操作系统还没启动时就能访问它。
+@fig-so-h100 (a) 中，DGX H100 后面板中央有四个 OSFP 插笼，每个放入一个双端口收发器，合计八路计算连接。两翼各有一组带内管理和存储接口。靠下单独标出的 OOB 接到基板管理控制器（BMC），主机操作系统还没启动时就能访问它。
 
-把中间八路分别接到八台 Leaf，再给下一台服务器重复这套接线。@fig-so-h100 (b) 省去了中间两个 SU，每个 SU 只画出第一、第二和第八台 Leaf。沿第一台 Leaf 向下看，它汇聚了多台服务器的同一位置。沿它向上看，16 台 Spine 则由四个 SU 共享。这就是[原图 5 的 127 节点计算网络](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/network-fabrics.html#figure-5)中两种连线各自承担的任务。
+把中间八路分别接到八台 Leaf，再给下一台服务器重复这套接线。@fig-so-h100 (b) 省去了中间两个 SU，每个 SU 只画出第一、第二和第八台 Leaf。沿第一台 Leaf 向下看，它汇聚了多台服务器的同一位置。沿它向上看，16 台 Spine 则由四个 SU 共享。
 
 ![DGX H100 的网络接入，(a) 后面板的计算网络端口; (b) 127 个节点的叶脊连接-NVIDIA [[2]](#ref-2)](images/h100-access.png){#fig-so-h100}
 
@@ -40,11 +40,11 @@ By 张万豪, ZOMI
 
 ![DGX GB200 机柜的设备布局 [[4]](#ref-4)](images/gb200-rack.jpg){#fig-so-rack width=33%}
 
-取出其中一个计算托盘，对照原厂[正面图 3](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html#gb200-front-tray)与[背面图 4](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html#gb200-rear-tray)。面向机房的接线一侧可以找到计算、存储和管理接口，朝向柜内的一侧则通过盲插连接器接入 NVLink 线缆组件。再看[硬件框图 5](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html#gb200-tray-block)，就能把这两面接回同一张 GPU。
+GB200 计算托盘的前面板提供计算、存储和管理接口，背面通过盲插连接器接入柜内的 NVLink 线缆组件 [[3]](#ref-3)。
 
-先在 @fig-so-tray 顶部找出前面板左右两翼的插笼。对照[端口类型与设备名](https://docs.nvidia.com/dgx/dgxgb200-user-guide/networking.html)，每侧两个青色标记对应 ConnectX-7 的 OSFP，两个蓝色标记对应同一张 BlueField-3 的两个 QSFP。两侧共四个计算插笼，恰好与 DGX H100 后面板中间那一排一样多。但这里每个插笼只有一个计算口，合计四路，H100 则有八路。
+@fig-so-tray (a) 展示了前面板两侧的插笼。对照[端口类型与设备名](https://docs.nvidia.com/dgx/dgxgb200-user-guide/networking.html)，每侧两个青色标记对应 ConnectX-7 的 OSFP，两个蓝色标记对应同一张 BlueField-3 的两个 QSFP。两侧共四个计算插笼，恰好与 DGX H100 后面板中间那一排一样多。但这里每个插笼只有一个计算口，合计四路，H100 则有八路。
 
-再从左侧的 G0 出发。向下沿九条青色线分别到九个交换托盘，每条线代表两条 NVLink，分别接入托盘里的两颗交换芯片。通过这些芯片，G0 能到达同柜的其他 GPU。向上经 NVLink-C2C 到本地 Grace 一侧，再经 PCIe 到 ConnectX-7，才到达跨柜计算网的入口。托盘的四张 ConnectX-7 各提供一路 NDR，另两张 BlueField-3（BF3）连接存储和带内管理网络。数跨柜计算带宽时，只加前四路。
+从 @fig-so-tray (b) 中的 G0 出发。向下沿九条青色线分别到九个交换托盘，每条线代表两条 NVLink，分别接入托盘里的两颗交换芯片。通过这些芯片，G0 能到达同柜的其他 GPU。向上经 NVLink-C2C 到本地 Grace 一侧，再经 PCIe 到 ConnectX-7，才到达跨柜计算网的入口。托盘的四张 ConnectX-7 各提供一路 NDR，另两张 BlueField-3（BF3）连接存储和带内管理网络。数跨柜计算带宽时，只加前四路。
 
 ![GB200 计算托盘，(a) 前面板端口; (b) GPU 到网卡与交换托盘的连接-NVIDIA [[3]](#ref-3)](images/gb200-tray.png){#fig-so-tray}
 
@@ -52,7 +52,7 @@ By 张万豪, ZOMI
 
 ### 网络平面与硬件数据通路
 
-取独立单 SU 设计，源是第 1 柜某个托盘的 G0，目标是第 8 柜另一托盘的 G0。按 NVIDIA 的 [576 GPU 单 SU 原图 9](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html#compute-fabric-576) [[6]](#ref-6)，两端都选第一路网卡。@fig-so-path 从左上角出发，经过 Leaf-01-01、任选的一台 Spine 和 Leaf-08-01，最后沿右侧向上写入目标 HBM。
+取独立单 SU 设计，源是第 1 柜某个托盘的 G0，目标是第 8 柜另一托盘的 G0。按 NVIDIA 的 576 GPU 单 SU 设计 [[6]](#ref-6)，两端都选第一路网卡。@fig-so-path 从左上角出发，经过 Leaf-01-01、任选的一台 Spine 和 Leaf-08-01，最后沿右侧向上写入目标 HBM。
 
 ![GB200 单个扩展单元内的跨柜路径-NVIDIA [[6]](#ref-6)](images/path.png){#fig-so-path width=88%}
 
@@ -189,13 +189,13 @@ $$
 
 回到 @fig-so-h100 中的接入设计，四个 SU 原本各有 32 个节点位置。为了接入统一网络管理平台 UFM，实际留出一个节点位置。NVIDIA 表 4 [[2]](#ref-2) 列出 127 台 DGX、1,016 张 GPU、32 台 Leaf、16 台 Spine。计算端口和 UFM 共用 $127\times8+4=1\,020$ 条接入连接，Leaf 到 Spine 则有 $32\times16\times2=1\,024$ 条。空出的连接不会让上层网络自动缩小。
 
-原图中一条 Leaf 到 Spine 的连线代表两条 NDR。对每台 Leaf 而言，上行正好是 $16\times2=32$ 路。对每台 Spine 而言，来自四个 SU 的连接是 $32\times2=64$ 路。分别从两端数一次，可以交叉检查有没有把并行链路漏掉。
+@fig-so-h100 (b) 中每条 Leaf 到 Spine 的连线代表两条 NDR。对每台 Leaf 而言，上行正好是 $16\times2=32$ 路。对每台 Spine 而言，来自四个 SU 的连接是 $32\times2=64$ 路。分别从两端数一次，可以交叉检查有没有把并行链路漏掉。
 
-GB200 把接入单位换成了托盘。把 @fig-so-gb 左侧与[独立单 SU 原图 9](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html#compute-fabric-576) 对照，4 个 Rail 各有 8 台 Leaf，每台 Leaf 对应一个机柜里的 18 个同位置网卡。每台 Leaf 向 9 台共享 Spine 各连两条线，恰好补足 18 条上行。于是 $32\times18=576$ 条接入对应 $9\times64=576$ 条上行，计算网络共有 41 台交换机和 1,152 条链路，不计管理接入。
+GB200 把接入单位换成了托盘。在 @fig-so-gb (a) 的独立单 SU 设计中，4 个 Rail 各有 8 台 Leaf，每台 Leaf 对应一个机柜里的 18 个同位置网卡。每台 Leaf 向 9 台共享 Spine 各连两条线，恰好补足 18 条上行。于是 $32\times18=576$ 条接入对应 $9\times64=576$ 条上行，计算网络共有 41 台交换机和 1,152 条链路，不计管理接入。
 
 ![GB200 计算网络的上行分配，(a) 独立扩展单元; (b) 16 个扩展单元互联-NVIDIA [[6]](#ref-6)](images/gb200-scale.png){#fig-so-gb}
 
-右侧的[9,216 GPU 多 SU 原图 10](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html#compute-fabric-scale) [[6]](#ref-6) 将每个 SU 拆成 4 个 Spine-Leaf Group（SLG），每组 8 台 Leaf、6 台 Spine。每对 Leaf、Spine 之间连 3 条线，每台 Spine 从下方收 $8\times3=24$ 条线，再向上接 24 条线。6 个 Spine 位置分别接入 6 个 Core Group。每个 SU 向每个 Core Group 提供 $4\times24=96$ 条连接。
+@fig-so-gb (b) 中的 9,216 GPU 网络 [[6]](#ref-6) 将每个 SU 拆成 4 个 Spine-Leaf Group（SLG），每组 8 台 Leaf、6 台 Spine。每对 Leaf、Spine 之间连 3 条线，每台 Spine 从下方收 $8\times3=24$ 条线，再向上接 24 条线。6 个 Spine 位置分别接入 6 个 Core Group。每个 SU 向每个 Core Group 提供 $4\times24=96$ 条连接。
 
 设有 $s$ 个 SU，每台 Core 用 64 口接入 Spine。按公开的 2、4、8、16 SU 配置，每组需要 $96s/64$ 台 Core，六组合计 $9s$ 台。下表按 Leaf、Spine、Core 的顺序列出交换机台数，可与 NVIDIA 表 3 逐项核对。最后一列按单条 NDR 链路统计接入和各级互连，不含 UFM、存储和柜内 NVLink。独立单 SU 的两段各有 576 条，多 SU 的三段各有 $576s$ 条。
 
@@ -212,11 +212,11 @@ GB200 把接入单位换成了托盘。把 @fig-so-gb 左侧与[独立单 SU 原
 
 从一台 Core 反推还能再检查一次。在 16 SU 设计里，每个 Core Group 有 24 台 Core，下面恰有 $16\times4=64$ 个 SLG。每组同一位置的 Spine 拿出 24 条上行，各接一台 Core。于是每台 Core 接到全部 64 个 SLG，每个 SLG 恰好占它一个端口。跨柜路径能否留在 SLG 内，就取决于两端如何接入这张网。
 
-**为什么另一套 16 SU 设计能省下一层？** 对照 @fig-so-rubin 两边的底部。左边一台 Leaf 只接一个机柜的 18 个同位置网卡，同一个 Rail 覆盖八个机柜要用八台 Leaf。右边的 Rubin NVL8 Spectrum-X 参考架构 [[15]](#ref-15) 把 64 台八卡节点编为一个 SU，共 512 张 GPU。每台节点的八个计算口分给八台 Leaf，任一台 Leaf 都接齐这个 SU 的 64 台节点。这样，同一 Rail 内的另外 63 台节点只隔一台交换机。
+**为什么另一套 16 SU 设计能省下一层？** 在 @fig-so-rubin (a) 中，一台 Leaf 只接一个机柜的 18 个同位置网卡，同一个 Rail 覆盖八个机柜要用八台 Leaf。分图 (b) 中的 Rubin NVL8 Spectrum-X 参考架构 [[15]](#ref-15) 把 64 台八卡节点编为一个 SU，共 512 张 GPU。每台节点的八个计算口分给八台 Leaf，任一台 Leaf 都接齐这个 SU 的 64 台节点。这样，同一 Rail 内的另外 63 台节点只隔一台交换机。
 
 ![两种 16 SU 计算网，(a) GB200 NVL72 的三级网络; (b) Rubin NVL8 的两级网络-NVIDIA [[6]](#ref-6) [[15]](#ref-15) [[16]](#ref-16)](images/rubin-fabric.png){#fig-so-rubin}
 
-往上看 NVIDIA 的[Rubin 计算网原图 7](https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubin-nvl8-spectrumx/latest/network-fabrics.html#rubin-spx-compute-fabric) [[16]](#ref-16)，所有 SU 共享 64 台 Spine。每个 [ConnectX-9](https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubin-nvl8-spectrumx/latest/dgx-superpod-components.html) 计算接口最高 800 Gb/s。[图 8 的 SN6600](https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubin-nvl8-spectrumx/latest/network-fabrics.html#rubin-spx-sn6600) 在这个速率下，64 个数据 OSFP 插笼提供 128 路以太网端口 [[17]](#ref-17)，足够一台 Leaf 分出 64 下、64 上。每台 Spine 从 $16\times8=128$ 台 Leaf 各收一条线，也恰好用完 128 口。
+在 Rubin 计算网中，所有 SU 共享 64 台 Spine [[16]](#ref-16)。每个 [ConnectX-9](https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubin-nvl8-spectrumx/latest/dgx-superpod-components.html) 计算接口最高 800 Gb/s。在这个速率下，SN6600 的 64 个数据 OSFP 插笼提供 128 路以太网端口 [[17]](#ref-17)，足够一台 Leaf 分出 64 下、64 上。每台 Spine 从 $16\times8=128$ 台 Leaf 各收一条线，也恰好用完 128 口。
 
 因此 8,192 张 GPU 只需 128 台 Leaf 和 64 台 Spine，接入与上行各 8,192 条。它正好达到 $128^2/2$ 的两层上限。同 SU 跨 Rail、跨 SU 同 Rail 都走 Leaf、Spine、Leaf。对比 GB200 时，端口速率影响每条链路传得多快，端口密度和接线分组才直接决定两端需要穿过几台交换机。
 
