@@ -12,7 +12,7 @@ HybridFlow 的 3D-HybridEngine 利用训推分片的重合减少通信。沿 @fi
 
 ## 关联章节
 
-- [7.6 Checkpoint 存储与加载](../../../02-Hardware/07-Storage/06-Checkpoints/reference.md)
+- [7.4 训练数据与训练状态存储](../../../02-Hardware/07-Storage/04-TrainingStorage/section.qmd)
 - [12.2 训推共置与训推分离](../02-RolloutPlacement/reference.md)
 - [12.5 同步与异步强化学习](../05-AsyncRL/reference.md)
 - [12.7 RL 训练与长轨迹优化](../07-LongTrajectoryTraining/reference.md)

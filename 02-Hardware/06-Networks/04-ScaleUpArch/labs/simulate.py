@@ -285,8 +285,26 @@ def architecture():
     return result
 
 
+def eight_way():
+    """One unit is a quarter of one sender's payload. Route only left to right."""
+    result = {}
+    for pattern in ('uniform', 'pair', 'hot'):
+        matrix = [[1 if pattern == 'uniform' else 4 * (j == (7-i if pattern == 'pair' else 4))
+                   for j in range(4,8)] for i in range(4)]
+        traffic = {(i,j+4):n for i,row in enumerate(matrix) for j,n in enumerate(row) if n}
+        networks = {}
+        for name in ('Ring', 'Full Mesh', 'Switch'):
+            g = graph(8,name)
+            loads,_ = route(g,traffic)
+            cross = [n for (i,j),n in zip(g['edges'],loads)
+                     if i in g['left'] and j not in g['left']]
+            networks[name] = dict(peak=max(loads), cross=cross)
+        result[pattern] = dict(matrix=matrix, networks=networks)
+    return result
+
+
 def sweep():
-    data = dict(config=C, topology={}, cases={}, architecture=architecture())
+    data = dict(config=C, topology={}, cases={}, architecture=architecture(), eight=eight_way())
     for mode in MODES:
         for trial in range(C['trials'] if mode in EP else 1):
             draws = list(expert_draw(mode,trial)) if mode in EP else None

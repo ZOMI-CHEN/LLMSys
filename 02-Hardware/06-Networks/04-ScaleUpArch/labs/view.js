@@ -1,6 +1,7 @@
 const $ = s=>document.querySelector(s), seq=n=>Array.from({length:n},(_,i)=>i)
 const cfg=DATA.config, fabric=location.search==='?fabric'||document.querySelector('main').dataset.fabric==='true'
 const scaling=!fabric && !new URLSearchParams(location.search).has('link')
+let eight=scaling && !new URLSearchParams(location.search).has('scale')
 const colors=['#245ca2','#16816b','#bc5d14','#8053b7','#b23459','#536875']
 const f=(v,d=2)=>Number(v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d})
 const pow=(n,k=0)=>seq(n).map(i=>2**(i+k)), size=v=>v<1024?v+' B':v<1048576?v/1024+' KB':f(v/1048576)+' MB'
@@ -16,7 +17,10 @@ const tabs=arr=>'<nav>'+arr.map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'
 function fields(){
   controls.replaceChildren()
   const ep=['uniform','hot'].includes(state.mode)
-  const list=scaling?[
+  const list=eight?[
+    ['bw','每卡单向带宽',rates,' GB/s'],
+    ['amount','每张源卡发送量',[3,6,12,24,48].map(n=>n*1048576),size]
+  ]:scaling?[
     ['network','方案 A',Object.keys(DATA.architecture),Object.keys(DATA.architecture)],
     ['compare','方案 B',Object.keys(DATA.architecture),Object.keys(DATA.architecture)],
     ['budget','带宽预算',['inj','edge'],['每卡单向 256 GB/s','每链路单向 64 GB/s']],
@@ -222,7 +226,8 @@ function maps(){
   })
 }
 function render(){
-  if(scaling)scaleView(state, out)
+  if(eight)out.innerHTML=eightView(state,tab)
+  else if(scaling)scaleView(state, out)
   else out.innerHTML=fabric?fabricView():controller()
   if(fabric)maps()
   out.querySelectorAll('[data-point]').forEach(e=>e.onpointerdown=e.onmouseenter=e.onfocus=()=>e.closest('svg').nextElementSibling.textContent=e.getAttribute('aria-label'))
@@ -240,11 +245,20 @@ out.onclick=e=>{
 }
 function reset(){
   tab=0;sent=3;freed=returned=0
-  Object.assign(state,scaling?{network:'Ring',compare:'Switch',budget:'inj',p:8}:fabric?{mode:'uniform',p:8,budget:'inj',network:'Switch'}:cfg.linkDefault)
+  if(scaling){
+    $('#eight').setAttribute('aria-pressed',String(eight))
+    $('#scale').setAttribute('aria-pressed',String(!eight))
+    $('#note').textContent=eight?'GPU 0–3 向 GPU 4–7 发送数据。先保持带宽和发送量不变，切换分发方式，观察哪种网络最先遇到瓶颈。':'拖动卡数，观察两种布线。橙线跨越最窄均分切面，带宽只计从蓝色端点到绿色端点的方向。'
+  }
+  Object.assign(state,eight?{bw:256,amount:12*1048576}:scaling?{network:'Ring',compare:'Switch',budget:'inj',p:8}:fabric?{mode:'uniform',p:8,budget:'inj',network:'Switch'}:cfg.linkDefault)
   fields();render()
 }
 $('#title').textContent=scaling?'拓扑与超节点扩展':fabric?'模型分片与网络扩展':'链路窗口与远端读取'
-$('#note').textContent=scaling?'拖动卡数，观察两种布线。橙线跨越最窄均分切面，带宽只计从蓝色端点到绿色端点的方向。':fabric?'固定总工作量，按最短路转发。假设中间节点具备硬件转发能力，未计端点显式中转成本，不能据此推断 GPU P2P 性能。':'全双工，物理效率 97%。消息曲线模拟批量写，读曲线模拟稳态响应。'
+if(scaling){
+  $('#stages').hidden=false
+  $('#eight').onclick=()=>{if(!eight){eight=true;reset()}}
+  $('#scale').onclick=()=>{if(eight){eight=false;reset()}}
+}else $('#note').textContent=fabric?'固定总工作量，按最短路转发。假设中间节点具备硬件转发能力，未计端点显式中转成本，不能据此推断 GPU P2P 性能。':'全双工，物理效率 97%。消息曲线模拟批量写，读曲线模拟稳态响应。'
 $('#reset').onclick=reset
 reset()
 let width=out.clientWidth

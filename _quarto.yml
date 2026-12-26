@@ -203,16 +203,17 @@ website:
             ]}
           ]},
           {"section": "第07章 AI 存储系统", "href": "02-Hardware/07-Storage/main.md", "contents": [
-            {"href": "02-Hardware/07-Storage/01-StorageModel/section.qmd", "aria-label": "7.1 存储墙与分层架构"},
-            {"href": "02-Hardware/07-Storage/02-VolatileMemory/section.qmd", "aria-label": "7.2 易失性存储"},
-            {"href": "02-Hardware/07-Storage/03-NonVolatileMem/section.qmd", "aria-label": "7.3 非易失性存储"},
-            {"href": "02-Hardware/07-Storage/04-DistributedIO/section.qmd", "aria-label": "7.4 分布式存储与 IO"},
-            {"href": "02-Hardware/07-Storage/05-DataLoading/section.qmd", "aria-label": "7.5 训练数据加载"},
-            {"href": "02-Hardware/07-Storage/06-Checkpoints/section.qmd", "aria-label": "7.6 Checkpoint 存储与加载"},
-            {"href": "02-Hardware/07-Storage/07-ExpertStorage/section.qmd", "aria-label": "7.7 模型权重与专家分层存储"},
-            {"href": "02-Hardware/07-Storage/08-KVStorage/section.qmd", "aria-label": "7.8 KV Cache 存储"},
-            {"href": "02-Hardware/07-Storage/09-AgentState/section.qmd", "aria-label": "7.9 Agent 存储"},
-            {"href": "02-Hardware/07-Storage/10-StoragePerformance/section.qmd", "aria-label": "7.10 存储容量与性能分析"}
+            {"section": "AI 存储硬件架构", "contents": [
+              {"href": "02-Hardware/07-Storage/01-StorageModel/section.qmd", "aria-label": "7.1 存储介质与分层架构"},
+              {"href": "02-Hardware/07-Storage/02-EmergingMemory/section.qmd", "aria-label": "7.2 新型 AI 存储架构"},
+              {"href": "02-Hardware/07-Storage/03-DistributedIO/section.qmd", "aria-label": "7.3 分布式存储与 AI I/O"}
+            ]},
+            {"section": "AI 数据存储架构", "contents": [
+              {"href": "02-Hardware/07-Storage/04-TrainingStorage/section.qmd", "aria-label": "7.4 训练数据与训练状态存储"},
+              {"href": "02-Hardware/07-Storage/05-ExpertStorage/section.qmd", "aria-label": "7.5 模型权重与专家存储"},
+              {"href": "02-Hardware/07-Storage/06-KVStorage/section.qmd", "aria-label": "7.6 KV Cache 与推理状态存储"},
+              {"href": "02-Hardware/07-Storage/07-AgentState/section.qmd", "aria-label": "7.7 Agent 与知识存储"}
+            ]}
           ]},
           {"section": "第08章 超节点与 AI 集群", "href": "02-Hardware/08-Clusters/main.md", "contents": [
             {"href": "02-Hardware/08-Clusters/01-AIFactory/section.qmd", "aria-label": "8.1 HPC 到 AI 数据中心"},

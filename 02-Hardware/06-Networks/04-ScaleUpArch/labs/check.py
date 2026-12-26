@@ -128,3 +128,22 @@ for name, rows in d['architecture'].items():
             assert min(cut(set(a+b)) for a in combinations(range(p),p//2)
                        for k in range(len(switches)+1) for b in combinations(switches,k)) == r['cut']
 print('OK: 42 topology sizes, both budgets and minimum cuts at 4 and 8 GPUs')
+
+for pattern, peaks in [('uniform',(9,1,4)), ('pair',(8,4,4)), ('hot',(16,4,16))]:
+    case = d['eight'][pattern]
+    matrix = case['matrix']
+    assert len(matrix)==4 and all(len(row)==4 and sum(row)==4 for row in matrix)
+    assert list(map(sum,zip(*matrix))) == ([16,0,0,0] if pattern=='hot' else [4]*4)
+    for name,peak in zip(('Ring','Full Mesh','Switch'),peaks):
+        r = case['networks'][name]
+        g = sim.graph(8,name)
+        assert r['peak']==peak and len(r['cross'])==g['cut'] and sum(r['cross'])==16
+        loads,_ = sim.route(g,{(i,j+4):n for i,row in enumerate(matrix) for j,n in enumerate(row)})
+        assert max(loads)==peak
+        delta = [0]*(1+max(max(edge) for edge in g['edges']))
+        for (i,j),load in zip(g['edges'],loads):
+            delta[i] += load
+            delta[j] -= load
+        assert delta[:4]==[4]*4 and delta[4:8]==[-sum(col) for col in zip(*matrix)] and not any(delta[8:])
+assert d['eight']['uniform']['networks']['Ring']['cross']==[9,7]
+print('OK: eight-GPU traffic, directed edge loads and cut conservation')

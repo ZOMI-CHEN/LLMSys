@@ -1,6 +1,6 @@
 # 6.4 Scale-Up 互联实验
 
-下载 [离线实验包](scale-up.zip) 后先解压，用浏览器打开 lab.html 查看实验一，打开 fabric.html 查看实验二。两页无需联网或启动服务器。仓库内的两个入口为 lab.html?scale 和 lab.html?fabric。
+下载 [离线实验包](scale-up.zip) 后先解压，用浏览器打开 lab.html 查看实验一，打开 fabric.html 查看实验二。两页无需联网或启动服务器。实验一可直接打开 [八卡对比](lab.html?eight) 或 [拓扑扩展](lab.html?scale)，实验二为 [模型扩展](lab.html?fabric)。
 
 在本目录使用 Python 3.9 或更新版本和 Node.js 18 或更新版本。计算只用标准库，不分配模型权重。默认设置来自本书 V1.2，均为教学仿真。
 
@@ -10,7 +10,7 @@ python3 check.py
 node check.js
 ```
 
-第一条命令重算参数、跨语言测试点和全部曲线，逐字节比对现有文件。去掉 --check 将重新生成 parameters.json、link-check.json、results.js。固定随机流使用 Python random.Random 和 sample，建议用 Python 3.9 复现归档。第二条检查容量、矩阵行列、节点流量守恒、切面、带宽、重叠范围及关键工作点。第三条将实验一浏览器核与 Python 的四组结果核对。修改假设时同步修改相应断言。
+第一条命令重算参数、跨语言测试点和全部曲线，逐字节比对现有文件。去掉 --check 将重新生成 parameters.json、link-check.json、results.js。固定随机流使用 Python random.Random 和 sample，建议用 Python 3.9 复现归档。第二条检查容量、矩阵行列、节点流量守恒、切面、带宽、重叠范围及关键工作点。第三条检查八卡实验的浏览器读数及旧版链路实验的跨语言计算结果。修改假设时同步修改相应断言。
 
 仓库内从 scripts/llmsys_common.py 读取 configs/ 下的 llmsys-50b、llmsys-500b-a40、llmsys-ngram、llmsys-video，用 scripts/estimate_video_workload.py 得到两组联合序列。脱离仓库时，请把 simulate.py 与 parameters.json 放在同一目录。该快照已经包含复算所需的派生量。仓库内执行 python3 package.py 重新打包，压缩包将公共样式一起带出。要在书页中使用，保持共享 assets/simulation.css 相对位置。从根目录构建并打开生成的 section.html。
 
@@ -19,6 +19,11 @@ python3 scripts/book.py render 02-Hardware/06-Networks/04-ScaleUpArch/section.qm
 ```
 
 ## 实验一的拓扑与带宽口径
+
+第一步固定 8 卡。GPU 0–3 各发 M 字节给 4–7，比较均分给四卡、源卡 i 发给 7−i、全部发给 4 三种分发方式。默认 M 为 12 MB，1 MB = 1,048,576 B。simulate.py 的 eight_way 按 M/4 为一份，在同一张图上逐对走最短路，广度优先搜索按邻居编号升序打破平局。results.js 中的 eight 保存矩阵、最忙有向边的份数及各跨边的份数。
+
+在 eight.js 中，令 B 为每卡单向端口总带宽，b 为均分后的每口带宽，单位均为 GB/s。总共 16 份，最忙接收卡收 R 份，最忙有向边传 L 份。带宽上限取单向二分带宽、4B、16B/R、16b/L 的最小值。时间下界（μs）等于 4M 除以该上限再除以 1000。这里仅计链路占用，假设硬件转发、交换内部无阻塞。默认均匀分发时 Ring、Full Mesh 和 Switch 的时间下界依次为 221.184、86.016 和 49.152 μs。改为一一配对，分别为 196.608、344.064 和 49.152 μs。
+
 
 [拓扑扩展](lab.html?scale) 读取 results.js 的 architecture。simulate.py 的 graph 在 4、8、16、32、64、128 卡上生成七种图。每对反向边算一条双工连接。交换芯片单独计数，端口曲线取 GPU 最大度数，图旁给出最小和最大度数。遍历所有不同的有序 GPU 对，按最短路径的物理边数求均值和直径，不计逐包排队。Switch 是理想单级，Dual-plane 为两套完整的单级交换。全互联扩大到 128 卡只表示理论布线成本。
 
@@ -39,9 +44,9 @@ python3 scripts/book.py render 02-Hardware/06-Networks/04-ScaleUpArch/section.qm
 - Switch 是单级无阻塞的吞吐参考上界。128 个逻辑端口各以 256 GB/s 注入，共需 32.768 TB/s 单向输入。物理 Radix、SerDes、封装与功耗须另行核算。
 - Leaf-Spine 每对相邻端点接一个四口 Leaf，各 Leaf 均连两颗 Spine。Leaf 编号从 P 开始，Spine 编号从 P + P/2 开始。图中 L、S 各自从 0 标号。跨 Leaf 同长路径按源 Rank 对 2 取余选择 Spine，Combine 重新选路。增量开销来自额外跳数和路径竞争，未模拟交换芯片内部排队。切面左侧含前半端点及其 Leaf，两颗 Spine 均在右侧。
 
-## 复算口径与验证点
+## 实验二的复算口径与验证点
 
 - 每轮启动 0.4 μs，每个物理跳 0.08 μs。每个阶段的传输时间取最忙发送端、接收端和有向边三项的最大值，再加轮数乘以单轮启动与最长路径延迟之和。总时间为计算加通信减重叠，额外计 0.5 μs 同步。强扩展效率取首个可行规模的卡数与耗时乘积除以当前卡数与耗时乘积。
 - 每卡有效矩阵算力 300 TFLOPS，HBM 读带宽 3000 GB/s。计算取矩阵计算耗时与读一遍权重耗时的较大值。Dense 用 64 层平均投影和 FFN，理想均分，不模拟 head 整除、注意力核心、递归更新及输出头。MoE 取最忙卡的路由调用加共享专家，DiT 计一个生成块。每卡 160 GB HBM 预留 16 GB，容量筛选只计权重。Dense 与 MoE 的 N-gram 大表放主机，MoE 仅分片路由专家，DiT 复制权重。
 - 均匀 EP 对每个 token 无放回抽取 16 个专家，热点 EP 有一半概率先指定编号 0 至 7 的专家，再从其余补足 16 个，否则仍均匀抽样。模型按路由项传输，忽略去重、填充和元数据。固定端点的八卡理想单级交换首批为 1066.11 与 1898.91 μs。
-- 兼容旧版书签的 lab.html?link 仍可检查窗口与读并发。link-check.json 和 check.js 用于这部分的跨语言回归，未参与两项架构实验。
+- 兼容旧版书签的 lab.html?link 仍可检查窗口与读并发。link-check.json 用于这部分的跨语言回归，未参与两项架构实验。

@@ -1,8 +1,10 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 7.4 分布式存储与 IO
+# 7.3 分布式存储与 AI I/O
 
-以 DeepSeek 3FS 作为分布式存储案例。阅读时依次跟踪请求到数据分片、网络传输和本地 SSD 的路径，并与本节参考资料中的 Lustre、Ceph 和 GPUDirect Storage 对照。
+同一份训练数据，命中节点上的 NVMe SSD 时只需经过本机 I/O 路径。若分片位于远端，数据还要经过存储节点、网络和计算节点的网卡。多张 GPU 同时读取时，一条共用的上行链路就可能限制所有读者。CXL 内存扩展与池化解决的是另一类需求，主机可以把更大的工作集留在可寻址的内存里。
+
+沿着一次读取，可以分开检查两个问题。分布式文件系统或对象存储如何定位数据？定位之后，数据如何进入 GPU？在文件系统与设备拓扑支持 GPUDirect Storage 时，DMA 可以绕过主机内存中的中转缓冲。下面以 DeepSeek 3FS 为例，跟踪客户端、元数据服务与存储节点之间的请求，不预设每次读取都能直达 GPU。
 
 ::: {.source-credit}
 By ZOMI

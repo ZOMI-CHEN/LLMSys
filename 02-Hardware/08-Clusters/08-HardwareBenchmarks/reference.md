@@ -14,5 +14,5 @@
 
 - [5.1 大模型计算负载](../../05-Chips/01-ChipWorkloads/section.qmd)
 - [6.9 RDMA 与智能网卡架构](../../06-Networks/09-RDMANIC/section.qmd#rdma-congestion)
-- [7.10 存储容量与性能分析](../../07-Storage/10-StoragePerformance/reference.md)
+- [7.3 分布式存储与 AI I/O](../../07-Storage/03-DistributedIO/section.qmd)
 - [8.9 大模型压测与集群评估](../09-ModelBenchmarks/reference.md)

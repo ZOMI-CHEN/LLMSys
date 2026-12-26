@@ -29,7 +29,11 @@ RENAMED_DIRECTORIES = {
     "02-Hardware/06-Networks/04-ScaleUpArch": "02-Hardware/06-Networks/04-ScaleUpArchitecture",
     "02-Hardware/06-Networks/07-ScaleOutArch": "02-Hardware/06-Networks/07-ScaleOut",
     "02-Hardware/06-Networks/10-Optical": "02-Hardware/06-Networks/11-OpticalInterconnect",
-    "02-Hardware/07-Storage/03-NonVolatileMem": "02-Hardware/07-Storage/03-NonVolatileMemory",
+    "02-Hardware/07-Storage/03-DistributedIO": "02-Hardware/07-Storage/04-DistributedIO",
+    "02-Hardware/07-Storage/04-TrainingStorage": "02-Hardware/07-Storage/06-Checkpoints",
+    "02-Hardware/07-Storage/05-ExpertStorage": "02-Hardware/07-Storage/07-ExpertStorage",
+    "02-Hardware/07-Storage/06-KVStorage": "02-Hardware/07-Storage/08-KVStorage",
+    "02-Hardware/07-Storage/07-AgentState": "02-Hardware/07-Storage/09-AgentState",
     "03-Software/14-AgenticInfra": "03-Software/14-DistributedServing",
 }
 NETWORK_PREVIOUS_DIRECTORIES = {
@@ -37,6 +41,10 @@ NETWORK_PREVIOUS_DIRECTORIES = {
     "04-ScaleUpArch": ["03-ScaleUpSemantics"],
     "09-RDMANIC": ["08-RDMA", "09-NICDPU", "10-SwitchCongestion", "10-SwitchASIC", "11-Congestion"],
     "10-Optical": ["11-Optical", "12-Optics"],
+}
+STORAGE_MERGED_DIRECTORIES = {
+    "01-StorageModel": ["02-VolatileMemory", "03-NonVolatileMem", "03-NonVolatileMemory"],
+    "04-TrainingStorage": ["05-DataLoading"],
 }
 NAVIGATION_STATE = ROOT / ".quarto" / "llmsys-navigation.sha256"
 BUILD_LOCK = ROOT / ".quarto" / "llmsys-build.lock"
@@ -296,6 +304,9 @@ def previous_section_urls(page):
             urls.append(f"/{directory.parent}/{old_number:02d}-{name}/section.html")
     if page.startswith("02-Hardware/06-Networks/"):
         for old_name in NETWORK_PREVIOUS_DIRECTORIES.get(directory.name, []):
+            urls.append(f"/{directory.parent}/{old_name}/section.html")
+    if page.startswith("02-Hardware/07-Storage/"):
+        for old_name in STORAGE_MERGED_DIRECTORIES.get(directory.name, []):
             urls.append(f"/{directory.parent}/{old_name}/section.html")
     return urls
 

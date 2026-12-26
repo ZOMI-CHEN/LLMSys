@@ -488,7 +488,7 @@ $T(B)$ 以 ms 计，无可行批次时吞吐为零。默认 MoE 算例中，纯 
 
 </details>
 
-Beluga [[44]](#ref-44) 探索改变共享池的访问路径，CXL-NDP [[45]](#ref-45) 则尝试在设备侧减少实际传输的字节。回到本文的时间式，前者改变经过的链路，后者改变分子。专家放置、KV 管理与容量规划分别见 [7.7 节](../../07-Storage/07-ExpertStorage/section.qmd)、[7.8 节](../../07-Storage/08-KVStorage/section.qmd) 和 [7.10 节](../../07-Storage/10-StoragePerformance/section.qmd)。
+Beluga [[44]](#ref-44) 探索改变共享池的访问路径，CXL-NDP [[45]](#ref-45) 则尝试在设备侧减少实际传输的字节。回到本文的时间式，前者改变经过的链路，后者改变分子。存储分层与容量规划见 [7.1 节](../../07-Storage/01-StorageModel/section.qmd)，专家放置和 KV 存储分别见 [7.5 节](../../07-Storage/05-ExpertStorage/section.qmd) 和 [7.6 节](../../07-Storage/06-KVStorage/section.qmd)。
 
 ## 总结与思考
 
