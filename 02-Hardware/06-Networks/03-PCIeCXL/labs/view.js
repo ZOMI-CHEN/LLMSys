@@ -9,10 +9,10 @@ const line=(x,y,u,v,c='#d6e2e4',w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2
 const sizes=seq(21).map(i=>64*2**i)
 const bytes=v=>v<1024?v+' B':v<2**20?v/1024+' KB':v/2**20+' MB'
 const trees=['CPU 直连','单级交换','双 CPU','两级交换','Scorpio · 单片 320 Lane','Scorpio · 双片 160 Lane']
-const loads=['本地 H2D','CPU 0 供数','GPU 0 → 末卡','全互发','所有 GPU → NIC','所有 GPU → 主机 0','GPU 0 同发末卡、NIC、主机 0',
+const loads=['本地 H2D','CPU 0 供数','GPU 0 → 末卡','全互发','所有 GPU → NIC','所有 GPU → host 0','GPU 0 同发末卡、NIC、host 0',
   'SSD 加载权重 → GPU 0','权重、激活与梯度同入 GPU 0','权重与激活入卡、梯度出网',
-  '主机样本与 SSD 权重同入卡','存检查点与梯度同出卡']
-const paths=['HBM only','Host DDR','A · DDR 中转','C · 原生直访（无 HBM 暂存）','A · 中转预取','B · 映射 DMA']
+  'host 样本与 SSD 权重同入卡','存检查点与梯度同出卡']
+const paths=['HBM only','host DDR','A · DDR 中转','C · 原生直访（无 HBM 暂存）','A · 中转预取','B · 映射 DMA']
 const bw=[16,32,64,128], contexts=seq(11).map(i=>2**(10+i)), cards=[2,4,8,16]
 const specs={
  link:[['事务',['Memory Read','Posted Write'],0],['数据块',sizes,4096,bytes],['固定开销',[0.2,0.5,1,2,4],1,' μs'],['在途请求',seq(129).slice(1),32,''],['MRRS',[128,256,512,1024],512,' B'],['RTT',[0.25,0.5,1,2],0.5,' μs'],['MPS',[128,256,512],256,' B'],
@@ -199,11 +199,11 @@ function topo(k,w,n,size,forward,queue){
   const compareMetric=(title,field,unit)=>sweep?
     chart('GPU 数量 → '+title+' ('+unit+')',cards,sweep.map(row=>row.map(x=>x[field])),cards.indexOf(n),names):
     '<div><h4>'+title+' ('+unit+')</h4>'+bars(comparison.map((x,i)=>[i?'双片':'单片',x[field],fmt(x[field],3)]))+'</div>'
-  const selected=k>=4?'<p>参照八卡应用拓扑，设两个主机口、一张 NIC、一组 SSD 和'+(k===4?'一颗交换芯片。':'两颗以 x16 互连的交换芯片。')+'每口按 55 GB/s 建模，省略其他设备。</p>':''
+  const selected=k>=4?'<p>参照八卡应用拓扑，设两个 host 端口、一张 NIC、一组 SSD 和'+(k===4?'一颗交换芯片。':'两颗以 x16 互连的交换芯片。')+'每口按 55 GB/s 建模，省略其他设备。</p>':''
   const details=w>=6?v.routes.map((path,i)=>{
     const [src,dst,speed]=v.flows[i]
     const label=src==='D'?'权重':dst==='D'?'检查点':src==='N'?'梯度接收':dst==='N'?'梯度发送':
-      src==='H'?'样本':dst==='H'?'回传主机':'激活值'
+      src==='H'?'样本':dst==='H'?'回传 host':'激活值'
     return label+'　'+path.join(' → ')+'　'+fmt(speed)+' GB/s'
   }).join('<br>'):''
   // Show both directions on every active link, including the return path.

@@ -7,7 +7,7 @@
         <mxCell parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#19314B;fontSize=25;fontStyle=1;fontFamily=Helvetica;html=1;" id="v2" value="1.1  |  两代 AMD 八卡平台">
           <mxGeometry as="geometry" x="0" y="0" width="960" height="40" />
         </mxCell>
-        <mxCell parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#006E66;fontSize=18;fontStyle=0;fontFamily=Helvetica;html=1;" id="v3" value="AMD ROCm   /   红线为模组间 Infinity Fabric，黄线为通往主机侧的 PCIe。">
+        <mxCell parent="1" vertex="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#006E66;fontSize=18;fontStyle=0;fontFamily=Helvetica;html=1;" id="v3" value="AMD ROCm   /   红线为模组间 Infinity Fabric，黄线为通往 host 侧的 PCIe。">
           <mxGeometry as="geometry" x="0" y="41" width="960" height="30" />
         </mxCell>
         <mxCell parent="1" vertex="1" style="strokeColor=none;fillColor=#C7D7DF;html=1;" id="v4" value="">

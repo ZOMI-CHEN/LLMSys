@@ -296,7 +296,7 @@ function showDistribution(s,z){
  const maxT=Math.max(...bars.map(v=>v.time))
  $('#distribution').innerHTML=`
   <div class="wire"><b>GPU A</b>${flow}</div>
-  <p>单向 GB/s · 橙色为限速段 · ${segments.length} 段 / ${conversions} 次主机与网络接口转换 / 总长 ${fmt(distance)} m · 每轮固定与传播 ${fmt(alpha,4)} μs</p>
+  <p>单向 GB/s · 橙色为限速段 · ${segments.length} 段 / ${conversions} 次 host 与网络接口转换 / 总长 ${fmt(distance)} m · 每轮固定与传播 ${fmt(alpha,4)} μs</p>
   <div class="actions"><strong>${port}</strong><span>首段非 PCIe ${s.weak===1?s.lanes/2:s.lanes} × ${s.weak===2?s.rate/2:s.rate} Gb/s</span>
    <button id="play">播放分发</button><button id="next">下一拍</button><span id="tick"></span>
   </div>

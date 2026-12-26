@@ -28,7 +28,7 @@
         <mxCell id="v5" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;fontFamily=Helvetica;fontSize=23;fontStyle=1;fontColor=#19293B;strokeColor=none;fillColor=none;spacing=0;" value="(a)    Angels Landing" vertex="1">
           <mxGeometry height="30" width="320" y="231" as="geometry" />
         </mxCell>
-        <mxCell id="v6" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#526277;strokeColor=none;fillColor=none;spacing=0;" value="CPU 与主机内存" vertex="1">
+        <mxCell id="v6" parent="1" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=visible;fontFamily=Helvetica;fontSize=19;fontStyle=0;fontColor=#526277;strokeColor=none;fillColor=none;spacing=0;" value="CPU 与 host 内存" vertex="1">
           <mxGeometry height="29" width="320" y="264" as="geometry" />
         </mxCell>
       </root>

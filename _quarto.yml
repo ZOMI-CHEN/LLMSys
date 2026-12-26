@@ -12,7 +12,6 @@ project:
     - 01-Foundations/04-Data/main.md
     - 02-Hardware/05-Chips/main.md
     - 02-Hardware/06-Networks/main.md
-    - 02-Hardware/06-Networks/02-PhysicalLayer/reference.md
     - 02-Hardware/07-Storage/main.md
     - 02-Hardware/08-Clusters/main.md
     - 03-Software/09-Compilers/main.md

@@ -29,7 +29,7 @@
         <mxCell id="v17" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#19314B;fontSize=20;fontStyle=0;fontFamily=Helvetica;html=1;" value="GPU 通过 NVLink 和 NVSwitch 互联。" vertex="1">
           <mxGeometry height="32" width="540" x="331" y="508.5" as="geometry" />
         </mxCell>
-        <mxCell id="v18" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#006E66;fontSize=19;fontStyle=1;fontFamily=Helvetica;html=1;" value="主机 I/O" vertex="1">
+        <mxCell id="v18" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#006E66;fontSize=19;fontStyle=1;fontFamily=Helvetica;html=1;" value="host I/O" vertex="1">
           <mxGeometry height="28" width="530" x="331" y="561.5" as="geometry" />
         </mxCell>
         <mxCell id="v19" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#19314B;fontSize=20;fontStyle=0;fontFamily=Helvetica;html=1;" value="PCIe 端口归属仍需对照整机拓扑。" vertex="1">

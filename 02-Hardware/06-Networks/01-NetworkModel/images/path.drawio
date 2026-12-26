@@ -211,7 +211,7 @@
         <mxCell id="70" parent="1" style="html=1;spacing=0;align=center;verticalAlign=middle;fontColor=#995f19;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#d8a055;fillColor=#fceacc;" value="&lt;b&gt;Scale-Out Fabric&lt;/b&gt;&lt;br&gt;网卡端口 / 交换机 / 网络链路" vertex="1">
           <mxGeometry height="65" width="444" x="90" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="71" parent="1" style="html=1;spacing=0;align=center;verticalAlign=middle;fontColor=#6c4b94;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#b29bd8;fillColor=#eadff7;" value="&lt;b&gt;Host 内存&lt;/b&gt;&lt;br&gt;Embedding / 输入特征" vertex="1">
+        <mxCell id="71" parent="1" style="html=1;spacing=0;align=center;verticalAlign=middle;fontColor=#6c4b94;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;strokeColor=#b29bd8;fillColor=#eadff7;" value="&lt;b&gt;host 内存&lt;/b&gt;&lt;br&gt;Embedding / 输入特征" vertex="1">
           <mxGeometry height="65" width="256" x="14" y="-109" as="geometry" />
         </mxCell>
         <mxCell id="72" parent="1" style="html=1;spacing=0;align=center;verticalAlign=middle;fontColor=#21344d;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;strokeColor=none;fillColor=none;" value="" vertex="1">
@@ -223,7 +223,7 @@
         <mxCell id="74" edge="1" parent="1" source="72" style="edgeStyle=none;rounded=0;strokeColor=#b29bd8;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;startArrow=none;startSize=7;startFill=1;exitX=0;exitY=0;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;dashed=1;dashPattern=6 4;" target="73">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="75" parent="1" style="html=1;spacing=0;align=left;verticalAlign=middle;fontColor=#6c4b94;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;strokeColor=none;fillColor=none;" value="主机接口（如 PCIe）" vertex="1">
+        <mxCell id="75" parent="1" style="html=1;spacing=0;align=left;verticalAlign=middle;fontColor=#6c4b94;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;strokeColor=none;fillColor=none;" value="host 接口（如 PCIe）" vertex="1">
           <mxGeometry height="22.400000000000002" width="220" x="85" y="-34.2" as="geometry" />
         </mxCell>
         <mxCell id="76" parent="1" style="html=1;spacing=0;align=center;verticalAlign=middle;fontColor=#21344d;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;strokeColor=none;fillColor=none;" value="" vertex="1">
@@ -259,7 +259,7 @@
         <mxCell id="86" edge="1" parent="1" source="84" style="edgeStyle=none;rounded=0;strokeColor=#b29bd8;strokeWidth=1.6;endArrow=none;endSize=7;endFill=1;startArrow=none;startSize=7;startFill=1;exitX=0;exitY=0;exitPerimeter=0;entryX=0;entryY=0;entryPerimeter=0;dashed=1;dashPattern=6 4;" target="85">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="87" parent="1" style="html=1;spacing=0;align=left;verticalAlign=middle;fontColor=#6c4b94;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;strokeColor=none;fillColor=none;" value="Host 到 NPU · Embedding 查表结果、编码特征" vertex="1">
+        <mxCell id="87" parent="1" style="html=1;spacing=0;align=left;verticalAlign=middle;fontColor=#6c4b94;fontSize=14;fontFamily=Helvetica;fontStyle=0;rounded=0;absoluteArcSize=1;arcSize=0;strokeWidth=2;strokeColor=none;fillColor=none;" value="host 到 NPU · Embedding 查表结果、编码特征" vertex="1">
           <mxGeometry height="22.4" width="320" x="344" y="-56.6" as="geometry" />
         </mxCell>
       </root>

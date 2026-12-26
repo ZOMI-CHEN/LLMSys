@@ -28,9 +28,9 @@ By 张万豪, ZOMI
 
 同一只 800 Gb/s 接口，接到不同位置，承担的工作也不同。**网卡**连接计算设备与网络，**交换芯片**（Switch ASIC）在多个端口间查表、排队和调度，**交换机整机**再把芯片、端口、线卡、电源及管理软件组合起来。普通以太网交换机已有转发 IP 报文的能力。面向 AI 的设计还要应对多台服务器同时启动的长流和汇聚突发，因而格外关注缓冲如何分配、能否把流量移出繁忙出口、接收网卡能否处理换路引起的乱序。
 
-远程直接内存访问（RDMA）[[5]](#ref-5) 允许网卡在授权范围内访问内存。@fig-ibe-memory 中间一行仍经主机缓冲，最下方的 GPUDirect RDMA [[6]](#ref-6) 让网卡直接访问显存。两条路径都由网卡处理传输状态，交换芯片负责转发。
+远程直接内存访问（RDMA）[[5]](#ref-5) 允许网卡在授权范围内访问内存。@fig-ibe-memory 中间一行仍经 host 缓冲，最下方的 GPUDirect RDMA [[6]](#ref-6) 让网卡直接访问显存。两条路径都由网卡处理传输状态，交换芯片负责转发。
 
-![GPU 向网络发送数据的三条路径，(a) TCP Socket; (b) 经主机内存的 RDMA; (c) GPUDirect RDMA](images/rdma-memory.png){#fig-ibe-memory}
+![GPU 向网络发送数据的三条路径，(a) TCP Socket; (b) 经 host 内存的 RDMA; (c) GPUDirect RDMA](images/rdma-memory.png){#fig-ibe-memory}
 
 在 @fig-ibe-stack 中，一次集合通信可以分解为多次远程操作。左边两列分别用原生 IB 和基于以太网的 RDMA（RoCEv2）承载相近的传输语义。[部署指南的封装图](images/roce-guide.png) [[7]](#ref-7) 用红色标出了两者复用的传输层。右列 Ultra Ethernet Transport（UET）[[8]](#ref-8) 有自己的交付规则，不能直接与 RoCEv2 端点互通。
 
@@ -48,7 +48,7 @@ By 张万豪, ZOMI
 
 ![GB300 计算托盘的网络接口，(a) 计算托盘; (b) 双 ConnectX-8 夹层板; (c) GPU、CPU 与网卡的逻辑连接-NVIDIA [[1]](#ref-1) [[10]](#ref-10)](images/gb-tray.png){#fig-ibe-dgx}
 
-在 SuperPOD 的 IB 配置中，每颗 ConnectX-8 作为主机通道适配器（HCA），提供一个 800 Gb/s 的 XDR 接入端口。每托盘的计算网络端口单向合计 3.2 Tb/s。按 18 个托盘计，一柜有 36 块夹层板、72 颗 HCA，单向标称注入上限为 57.6 Tb/s，即 7,200 GB/s。这个数要求所有端口同时供满数据，未计封装、主机侧瓶颈和接收端限制。
+在 SuperPOD 的 IB 配置中，每颗 ConnectX-8 作为主机通道适配器（HCA），提供一个 800 Gb/s 的 XDR 接入端口。每托盘的计算网络端口单向合计 3.2 Tb/s。按 18 个托盘计，一柜有 36 块夹层板、72 颗 HCA，单向标称注入上限为 57.6 Tb/s，即 7,200 GB/s。这个数要求所有端口同时供满数据，未计封装、host 侧瓶颈和接收端限制。
 
 @fig-ibe-pod 的底部只画了首尾两柜，中间省略六柜。沿橙线看，每条线代表同一柜内 18 个托盘相同位置的 HCA，共 18 条 XDR 链路。同一位置构成一条 rail，四条 rail 各有两台 Leaf。红线向上连接 Spine，灰线通向 UFM 管理系统。一次跨 Leaf 写入只经过选中的出口，沿途依次是源 GPU、源 HCA、Quantum Leaf、Spine、对端 Leaf、对端 HCA 和目标 GPU。
 

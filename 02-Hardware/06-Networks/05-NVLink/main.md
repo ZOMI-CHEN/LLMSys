@@ -115,7 +115,7 @@ B 能从 L2 取到数据时，直接沿绿色路径返回。未命中时，内�
 
 ![Grace Hopper 的 NVLink-C2C 与 GPU 互联网络-NVIDIA [[20]](#ref-20)](images/c2c.png){#fig-c2c width=100%}
 
-**访问语义怎样随代际改变？** Pascal 就支持对等 GPU 原子操作。在搭配 Volta 的 POWER9 系统 [[11]](#ref-11) 上，CPU 可以直接访问 GPU HBM2，并支持原子操作和缓存，GPU 也可通过地址转换服务（ATS）利用 CPU 页表。这些能力依赖主机配合。把同一型号的 GPU 换到另一种 CPU 平台，必须重新核对主机侧支持。
+**访问语义怎样随代际改变？** Pascal 就支持对等 GPU 原子操作。在搭配 Volta 的 POWER9 系统 [[11]](#ref-11) 上，CPU 可以直接访问 GPU HBM2，并支持原子操作和缓存，GPU 也可通过地址转换服务（ATS）利用 CPU 页表。这些能力依赖 host 配合。把同一型号的 GPU 换到另一种 CPU 平台，必须重新核对 host 侧支持。
 
 Ampere 八卡互通仍要逐对检查权限和原子能力。Hopper 的网络地址扩展了可寻址范围，Grace Hopper 的 C2C 则在一个 Superchip 内维护 CPU 与 GPU 的缓存一致性。到 Blackwell 和 Rubin，即使 72 颗 GPU 全部可达，每颗 GPU 仍有自己的 HBM 控制器。共享地址不能保证全柜缓存一致，生产者和消费者也仍需同步。
 
@@ -242,7 +242,7 @@ DGX GH200 白皮书第 9 页 [[26]](#ref-26) 说明每台二级交换设备通�
 - **读远端 HBM3。** 源 GPU 的 MMU 解析映射，读请求经 GPU NVLink、@fig-gh200 中的 NVSwitch 网络和目标 GPU 的 NVLink 端口，进入目标 Hopper 的内存子系统。若 L2 未命中，由 HBM 控制器取数。路径在 Hopper 一侧结束。
 - **读远端 LPDDR5X。** 前半程相同。到达目标 Hopper 后，请求还要经这颗 Superchip 内的 NVLink-C2C 进入 Grace 的片上互联，再由 Grace 的内存控制器访问 LPDDR5X。返回的 4 KB 还要穿过这段 C2C。图左侧的短蓝箭头则只过本地 C2C，无须占用机外交换端口。
 
-两次读的差别在建立映射时就已确定。CUDA 的 EGM 指南 [[27]](#ref-27) 用主机 NUMA 节点标识选择系统内存的位置。它与 GPU 编号不同。分配和映射完成后，程序可以用相似的指针访问两份数据，性能分析却要分别检查目标 HBM，或目标 C2C 与 LPDDR 的可用带宽。
+两次读的差别在建立映射时就已确定。CUDA 的 EGM 指南 [[27]](#ref-27) 用 host NUMA 节点标识选择系统内存的位置。它与 GPU 编号不同。分配和映射完成后，程序可以用相似的指针访问两份数据，性能分析却要分别检查目标 HBM，或目标 C2C 与 LPDDR 的可用带宽。
 
 ### Blackwell 与 Rubin 机柜级互联 {#blackwell-gb200-与-gb300-nvl72}
 
@@ -332,7 +332,7 @@ NVLink Fusion [[31]](#ref-31) 给出了两种接入点。@fig-fusion-endpoints �
 
 ![NVLink Fusion 的异构接入，(a) 定制 CPU 连接 Rubin GPU; (b) Vera CPU 连接定制 XPU-NVIDIA [[31]](#ref-31)](images/fusion-endpoints.png){#fig-fusion-endpoints width=100%}
 
-**定制 CPU。** 左图从 CPU 片上互联经 CHI 接口、C2C Hub 和 NVLink-C2C PHY 到达 Rubin。集成方要让逻辑 IP、I/O、主机内存控制器和一致性机制配合，处理地址范围、原子操作和内存顺序。通往其他 GPU 的机柜网络仍由 Rubin 接入。
+**定制 CPU。** 左图从 CPU 片上互联经 CHI 接口、C2C Hub 和 NVLink-C2C PHY 到达 Rubin。集成方要让逻辑 IP、I/O、host 内存控制器和一致性机制配合，处理地址范围、原子操作和内存顺序。通往其他 GPU 的机柜网络仍由 Rubin 接入。
 
 **定制 XPU。** @fig-fusion-stack (a) 中，计算核心（PE）和 HBM 控制器接入片上网络（NoC）。封装内与 UCIe 兼容的链路层和物理层承载类 CHI 事务。NVLink Chiplet 转换事务表示，经控制器和高速 PHY 接入交换网络。UCIe 只覆盖两个裸片间的连接。
 

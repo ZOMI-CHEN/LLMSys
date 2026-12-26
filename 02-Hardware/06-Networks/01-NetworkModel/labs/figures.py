@@ -227,13 +227,13 @@ for j in range(2):
  box(x+60,370,164,48,'NIC / RDMA',gold,TITLE,1)
  line(x+142,418,x+142,467,gold[1],STYLE['line'])
 box(78,467,444,65,'<b>Scale-Out Fabric</b><br>网卡端口 / 交换机 / 网络链路',gold,LABEL)
-box(14,-109,256,65,'<b>Host 内存</b><br>Embedding / 输入特征',lilac,LABEL)
+box(14,-109,256,65,'<b>host 内存</b><br>Embedding / 输入特征',lilac,LABEL)
 arrow(76,-44,76,50,lilac[1])
 r[-1].set('style',r[-1].get('style')+dash)
-label(85,-23,220,'主机接口（如 PCIe）',LABEL,lilac[2],0,'left')
+label(85,-23,220,'host 接口（如 PCIe）',LABEL,lilac[2],0,'left')
 for i,(c,txt) in enumerate([(mint,'域内 · FFN 部分和、同域专家输入与输出'),
                              (gold,'跨域 · 梯度分片、远端专家输入与输出、P/D 状态'),
-                             (lilac,'主机到加速器 · Embedding 查表结果、编码特征')]):
+                             (lilac,'host 到加速器 · Embedding 查表结果、编码特征')]):
  y=562+28*i
  line(42,y,82,y,c[1],STYLE['line'])
  if i==2:r[-1].set('style',r[-1].get('style')+dash)

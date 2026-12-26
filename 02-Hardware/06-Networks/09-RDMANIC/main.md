@@ -28,11 +28,11 @@ DGX 手册 [[1]](#ref-1) 列出的两个网络模块各集成四张单口 Connec
 
 回看 @fig-rdma-dgx 顶部，两侧蓝色适配器与 NVMe 设备接在另外的 PCIe 分支上。把这些网口也算进梯度归约带宽，会高估训练可用的资源。计算网络在几乎同时开始的通信阶段承受突发，存储网络要持续读取样本、写入检查点。若两者共用出口，后台写盘就可能占掉下一轮归约需要的带宽。即使物理端口分开，也要查它们是否共用 PCIe 上行链路。
 
-@fig-rdma-node 展示另一种部署。左侧四张 GPU 各有一条通往计算网络的路径。右侧的数据处理器（Data Processing Unit，DPU）通过 PCIe 接入主机，承担虚拟网络、存储和安全服务。图中省略了 CPU 到 GPU 的控制连接。这种分工可以让存储流量和专家派发使用不同的队列、处理器与物理端口。
+@fig-rdma-node 展示另一种部署。左侧四张 GPU 各有一条通往计算网络的路径。右侧的数据处理器（Data Processing Unit，DPU）通过 PCIe 接入 host，承担虚拟网络、存储和安全服务。图中省略了 CPU 到 GPU 的控制连接。这种分工可以让存储流量和专家派发使用不同的队列、处理器与物理端口。
 
 ![四卡节点的网络分工](images/ai-node.png){#fig-rdma-node}
 
-管理网络还要考虑故障时能否访问。计算网络拥塞，运维人员仍需读取遥测、登录主机。主机操作系统失去响应时，基板管理控制器（BMC）还要能独立上报硬件状态。把管理流量放到另一条逻辑队列可以减少竞争，独立管理端口和供电则能覆盖更多故障情形。DPU 可以管理网络策略，整机带外管理仍有自己的硬件路径。
+管理网络还要考虑故障时能否访问。计算网络拥塞，运维人员仍需读取遥测、登录主机。host 操作系统失去响应时，基板管理控制器（BMC）还要能独立上报硬件状态。把管理流量放到另一条逻辑队列可以减少竞争，独立管理端口和供电则能覆盖更多故障情形。DPU 可以管理网络策略，整机带外管理仍有自己的硬件路径。
 
 ### GPU-NIC 直连架构演进
 
@@ -48,7 +48,7 @@ DGX H100/H200 上的 GPU 与网卡可以通过外置 PCIe Switch 直接交换数
 
 激活先在 GPU 上产生。网卡从哪里读取它，决定了大块数据要搬几次。谁通知网卡某一块已经就绪，决定了小块数据还要等多久。
 
-### 从主机中转到显存直连 {#rdma-架构原理}
+### 从 host 中转到显存直连 {#rdma-架构原理}
 
 按 [LLMSys-500B-A40 的冻结配置](../../../model-spec.md)，隐藏维度为 6144，BF16 下一个 token 的激活向量占 $6144\times 2=12\,288$ B。路由器从 256 个路由专家中选 16 个。若每个被选专家各取一份，共享专家在本地计算，512 个 token 的逻辑派发量为
 
@@ -64,23 +64,23 @@ $$
 
 []{#什么是-rdma}远程直接内存访问（Remote Direct Memory Access，RDMA）[[5]](#ref-5) 让网卡在事先授权的缓冲区之间传输数据。生产方知道远端槽位时可以直接写入，消费方知道需要的块号时也可以主动读取。若使用 Send，接收端要预先提供接收缓冲区。选哪种操作，取决于谁先知道数据就绪、谁掌握空闲槽位。
 
-@fig-rdma-proxy 画出了 NCCL 的两种跨机传输路径。沿红线走，数据从发送 GPU 经主机内存进入网卡，到达后还要从主机内存搬回 GPU。沿绿色线走，支持 GPUDirect RDMA 的网卡可以直接读写 GPU 高带宽显存（HBM）。此时下方的 CPU 代理线程仍在安排传输。
+@fig-rdma-proxy 画出了 NCCL 的两种跨机传输路径。沿红线走，数据从发送 GPU 经 host 内存进入网卡，到达后还要从 host 内存搬回 GPU。沿绿色线走，支持 GPUDirect RDMA 的网卡可以直接读写 GPU 高带宽显存（HBM）。此时下方的 CPU 代理线程仍在安排传输。
 
-![NCCL 跨节点通信的主机中转与显存直连-Hu 等 [[6]](#ref-6)](images/nccl-proxy.jpg){#fig-rdma-proxy width="68%"}
+![NCCL 跨节点通信的 host 中转与显存直连-Hu 等 [[6]](#ref-6)](images/nccl-proxy.jpg){#fig-rdma-proxy width="68%"}
 
-对于这 64 MB 激活，两端中转各多一次 64 MB 的 GPU 与主机之间的复制。即使网络段已经使用 RDMA，只要 NIC 还在读写主机缓冲区，这两次复制就依然存在。GPUDirect RDMA 让 NIC 通过 PCIe 对等访问直接搬运显存中的载荷。应用仍要维持缓冲区映射的有效期，等网卡用完源数据再复用空间。
+对于这 64 MB 激活，两端中转各多一次 64 MB 的 GPU 与 host 之间的复制。即使网络段已经使用 RDMA，只要 NIC 还在读写 host 缓冲区，这两次复制就依然存在。GPUDirect RDMA 让 NIC 通过 PCIe 对等访问直接搬运显存中的载荷。应用仍要维持缓冲区映射的有效期，等网卡用完源数据再复用空间。
 
 ### GPU 如何把请求交给网卡 {#rdma-工作流程}
 
-对照 @fig-rdma-initiator 的三行。第一行到第二行省去了主机内存中转。第二行和第三行的载荷都经过 PCIe 对等路径，差别在于 GPU 的流式多处理器（SM）能否直接提交请求。对解码时的小批量专家派发，第一块激活早已就绪，等待 CPU 代理线程发现它的时间可能比网卡读取这块数据还长。
+对照 @fig-rdma-initiator 的三行。第一行到第二行省去了 host 内存中转。第二行和第三行的载荷都经过 PCIe 对等路径，差别在于 GPU 的流式多处理器（SM）能否直接提交请求。对解码时的小批量专家派发，第一块激活早已就绪，等待 CPU 代理线程发现它的时间可能比网卡读取这块数据还长。
 
-![载荷搬运与请求提交，(a) 主机暂存; (b) 网卡直接读写显存; (c) GPU 直接提交请求](images/initiator.png){#fig-rdma-initiator width="89%"}
+![载荷搬运与请求提交，(a) host 暂存; (b) 网卡直接读写显存; (c) GPU 直接提交请求](images/initiator.png){#fig-rdma-initiator width="89%"}
 
 []{#rdma-协议实现}沿 @fig-rdma-engines 的上半部看，支持 RDMA 的网卡（RNIC）从队列对（QP）的工作队列里读取工作队列项（WQE）。它描述要做的操作、数据位置和长度。提交者写好描述符后更新门铃记录（DBR），再通过门铃（Doorbell）通知网卡。右侧的直接内存访问（DMA）引擎据此读写显存。下半部负责可靠传输和发送调度，完成状态可由网卡写回完成队列（CQ）。
 
 ![RNIC 处理 GPU 通信请求的数据通路](images/nic-datapath.png){#fig-rdma-engines width="81%"}
 
-看 @fig-rdma-ibgda 中 NVSHMEM 的两条提交路径。在 A 图的步骤 2，GPU 把请求写入主机的 Proxy Buffer，CPU 代理线程取出请求、填写工作队列和 DBR，再于步骤 6 写门铃。深绿色的步骤 8 显示 NIC 已能直读显存，控制路径仍经过 CPU。
+看 @fig-rdma-ibgda 中 NVSHMEM 的两条提交路径。在 A 图的步骤 2，GPU 把请求写入 host 的 Proxy Buffer，CPU 代理线程取出请求、填写工作队列和 DBR，再于步骤 6 写门铃。深绿色的步骤 8 显示 NIC 已能直读显存，控制路径仍经过 CPU。
 
 ![NVSHMEM 的请求发起方式，(a) CPU 代理提交; (b) GPU 通过 IBGDA 提交-Markthub 等 [[7]](#ref-7)](images/ibgda.png){#fig-rdma-ibgda width="83%"}
 
@@ -118,7 +118,7 @@ B_{\rm HBM}, B_{\rm PCIe}, B_{\rm NIC}, R_{\rm req}S
 \bigr).
 $$
 
-**实验一　GPU-NIC 数据通路与通信 Roofline。** 三条曲线分别对应主机中转、CPU 提交的显存直连和 GPU 发起。模型按 PCIe 基准带宽的 85%、网口线速的 94% 估算可用带宽，另计中转复制和在途窗口限制。以下是教学仿真，采用独立于论文实测的参数。
+**实验一　GPU-NIC 数据通路与通信 Roofline。** 三条曲线分别对应 host 中转、CPU 提交的显存直连和 GPU 发起。模型按 PCIe 基准带宽的 85%、网口线速的 94% 估算可用带宽，另计中转复制和在途窗口限制。以下是教学仿真，采用独立于论文实测的参数。
 
 <iframe src="labs/roof.html" title="实验一 GPU 与网卡的通信 Roofline" width="100%" height="1730" style="border:0"></iframe>
 
@@ -211,13 +211,13 @@ PFC 按入口同优先级的积压计数，暂停和恢复阈值为 384 KB 和 1
 
 为上面的 MoE 作业配置网络，先找出等待发生的位置。网卡从 HBM 取数太慢时，要检查接入带宽。交换网络有空闲路径，几个大流却挤在同一条链路上，需要端点更灵活地选路。若派发只在其他租户写检查点时变慢，还得检查资源隔离和存储流量。
 
-@fig-rdma-cards 从左到右给出三个观察角度。ConnectX 系列可以用来考察 GPU 如何接入高速计算网络，Pollara 400 适合讨论可编程传输，BlueField 则能说明哪些服务可以从主机迁到网卡侧。三类产品都有硬件传输能力，实际机型的功能有所交叠。
+@fig-rdma-cards 从左到右给出三个观察角度。ConnectX 系列可以用来考察 GPU 如何接入高速计算网络，Pollara 400 适合讨论可编程传输，BlueField 则能说明哪些服务可以从 host 迁到网卡侧。三类产品都有硬件传输能力，实际机型的功能有所交叠。
 
 ![计算网卡与基础设施处理器，(a) NVIDIA ConnectX; (b) AMD Pensando Pollara 400; (c) NVIDIA BlueField [[15]](#ref-15) [[16]](#ref-16) [[17]](#ref-17)](images/ai-cards.png){#fig-rdma-cards}
 
 ### ConnectX 与多 GPU 网络注入
 
-对大块梯度归约，先把网口线速换成 GPU 需要供给的字节数。@fig-rdma-dgx 所用的 ConnectX-7 [[18]](#ref-18) 有单口 400 Gb/s 配置。按实验一的有效载荷比例，一路需要 47 GB/s，PCIe Gen5 x16 的 53.55 GB/s 预算还有余量。换成最高 800 Gb/s 的 ConnectX-8 SuperNIC [[19]](#ref-19)，需求增加到 94 GB/s。同样的主机接口只能满足约 57%。
+对大块梯度归约，先把网口线速换成 GPU 需要供给的字节数。@fig-rdma-dgx 所用的 ConnectX-7 [[18]](#ref-18) 有单口 400 Gb/s 配置。按实验一的有效载荷比例，一路需要 47 GB/s，PCIe Gen5 x16 的 53.55 GB/s 预算还有余量。换成最高 800 Gb/s 的 ConnectX-8 SuperNIC [[19]](#ref-19)，需求增加到 94 GB/s。同样的 host 接口只能满足约 57%。
 
 再看 @fig-rdma-cx8 (a) 右侧。PCIe Switch 把 GPU 接到网卡，RDMA 引擎负责数据搬运，报文处理器执行网络侧的处理，DPA 可以响应传输事件。CPU、GPU 与网卡上的执行单元各自处理不同频率的工作。大块消息要让供数和发送并行起来，小块消息还要让队列持续有可用请求。这也是为什么给计算网络选 SuperNIC 时，要把 GPU 局部连接、每张 GPU 可用的端口带宽和设备端提交能力放在一起看。
 
@@ -225,7 +225,7 @@ PFC 按入口同优先级的积压计数，暂停和恢复阈值为 384 KB 和 1
 
 ### Pollara 与可编程传输
 
-AMD Pensando Pollara 400 AI NIC [[20]](#ref-20) 把 400 Gb/s 以太网接口与第三代 P4 可编程引擎集成在一起。沿 @fig-rdma-pollara 上下两端读图。主机侧通过 PCIe Gen5 x16 接入片上互联，两个 P4DMA 模块连接片上互联与报文缓冲区（Packet Buffer）。靠近网口的 P4NET 位于缓冲区与以太网 MAC 之间。
+AMD Pensando Pollara 400 AI NIC [[20]](#ref-20) 把 400 Gb/s 以太网接口与第三代 P4 可编程引擎集成在一起。沿 @fig-rdma-pollara 上下两端读图。host 侧通过 PCIe Gen5 x16 接入片上互联，两个 P4DMA 模块连接片上互联与报文缓冲区（Packet Buffer）。靠近网口的 P4NET 位于缓冲区与以太网 MAC 之间。
 
 ![Pollara 400 可编程网卡的芯片架构-AMD [[21]](#ref-21)](images/pollara-architecture.png){#fig-rdma-pollara}
 
@@ -233,17 +233,17 @@ AMD Pensando Pollara 400 AI NIC [[20]](#ref-20) 把 400 Gb/s 以太网接口与�
 
 ### BlueField 与基础设施卸载
 
-在多租户系统中，运营方还需要隔离不同主机、维护虚拟交换规则、执行存储与安全服务。@fig-rdma-bluefield 左侧的 ConnectX 子系统连接网络端口，eSwitch 中的流表决定哪些报文走硬件转发路径。右侧 Arm 子系统 [[22]](#ref-22) 可以运行驱动、协议和虚拟交换软件，通过控制接口维护规则。主机通过 PCIe 接入，常用流量可以直接命中已经安装的硬件规则。
+在多租户系统中，运营方还需要隔离不同主机、维护虚拟交换规则、执行存储与安全服务。@fig-rdma-bluefield 左侧的 ConnectX 子系统连接网络端口，eSwitch 中的流表决定哪些报文走硬件转发路径。右侧 Arm 子系统 [[22]](#ref-22) 可以运行驱动、协议和虚拟交换软件，通过控制接口维护规则。host 通过 PCIe 接入，常用流量可以直接命中已经安装的硬件规则。
 
 ![BlueField 的网卡与 Arm 子系统-NVIDIA [[22]](#ref-22)](images/nvidia-dpu.png){#fig-rdma-bluefield width="88%"}
 
 以 BlueField-3 DPU Controller 的文档配置 [[23]](#ref-23) 为例，芯片集成 16 个 Arm 核、最高 400 Gb/s 的 RDMA 网络适配器和 PCIe 交换功能，板上使用 DDR5。Arm 核运行管理与控制软件，适合维护连接、规则和策略。
 
-哪些处理必须更靠近报文？@fig-rdma-dpa (a) 把主机 CPU、DPU 上的 Arm 核和 NIC 子系统里的数据通路加速器（DPA）分开，分图 (b) 放大了 DPA 核、缓存及收发接口。Arm 核适合运行控制软件。要求及时响应的传输事件可以交给更靠近队列的 DPA，常规载荷仍由专用引擎搬运。
+哪些处理必须更靠近报文？@fig-rdma-dpa (a) 把 host CPU、DPU 上的 Arm 核和 NIC 子系统里的数据通路加速器（DPA）分开，分图 (b) 放大了 DPA 核、缓存及收发接口。Arm 核适合运行控制软件。要求及时响应的传输事件可以交给更靠近队列的 DPA，常规载荷仍由专用引擎搬运。
 
 ![BlueField-3 的数据路径加速，(a) 系统模型; (b) DPA 架构-Zhao 等 [[24]](#ref-24)](images/dpa.png){#fig-rdma-dpa width="86%"}
 
-Zhao 等在 BlueField-3 上实现的 SCR 原型 [[24]](#ref-24) 给出了一个具体例子。沿 @fig-rdma-qp 的红线读，可编程处理器消费事件、计算允许的发送速率，再影响 QP 调度器何时放行下一条请求。两个租户可以各有队列和速率状态，避免所有策略都由主机线程逐条执行。
+Zhao 等在 BlueField-3 上实现的 SCR 原型 [[24]](#ref-24) 给出了一个具体例子。沿 @fig-rdma-qp 的红线读，可编程处理器消费事件、计算允许的发送速率，再影响 QP 调度器何时放行下一条请求。两个租户可以各有队列和速率状态，避免所有策略都由 host 线程逐条执行。
 
 ![RNIC 的队列对调度与出队控制-Zhao 等 [[24]](#ref-24)](images/qp.png){#fig-rdma-qp width="80%"}
 
@@ -251,7 +251,7 @@ Zhao 等在 BlueField-3 上实现的 SCR 原型 [[24]](#ref-24) 给出了一个�
 
 ## 总结与思考
 
-@fig-rdma-evolution 上面两行可以逐项验证。固定显存位置，换掉 CPU 代理，观察小块就绪到网卡开始发送的时间。固定请求发起者，换掉主机中转，观察大块传输的有效带宽。下三行则必须在多 GPU 同时工作时检查，尤其要保留真实的专家路由和各个源的启动时差。
+@fig-rdma-evolution 上面两行可以逐项验证。固定显存位置，换掉 CPU 代理，观察小块就绪到网卡开始发送的时间。固定请求发起者，换掉 host 中转，观察大块传输的有效带宽。下三行则必须在多 GPU 同时工作时检查，尤其要保留真实的专家路由和各个源的启动时差。
 
 ![大模型通信的五项架构变化](images/ai-evolution.png){#fig-rdma-evolution width="89%"}
 

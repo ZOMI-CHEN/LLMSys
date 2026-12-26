@@ -57,7 +57,7 @@ sources 取 2、4、8。skew 从 0 到 8，E0 的份额为 (8 + 3 × skew) / 32�
 
 ## 双机测量路径
 
-以下是复核步骤，尚未在 GPU 集群执行。两端记录 GPU、网卡、固件、驱动、CUDA、通信库和 linux-rdma/perftest 版本，核实端口与 GPU 的物理路径。使用相同版本与参数，在独占或获准的测试网络运行。先用主机内存，再用已支持 CUDA 的 perftest 重复。将设备和对端地址替换为测试环境值。
+以下是复核步骤，尚未在 GPU 集群执行。两端记录 GPU、网卡、固件、驱动、CUDA、通信库和 linux-rdma/perftest 版本，核实端口与 GPU 的物理路径。使用相同版本与参数，在独占或获准的测试网络运行。先用 host 内存，再用已支持 CUDA 的 perftest 重复。将设备和对端地址替换为测试环境值。
 
 ~~~sh
 nvidia-smi topo -m
@@ -70,6 +70,6 @@ ib_write_bw -d mlx5_0 -s 65536 -t 32 -D 10 --report_gbits --use_cuda=0
 ib_write_bw -d mlx5_0 -s 65536 -t 32 -D 10 --report_gbits --use_cuda=0 "$PEER"
 ~~~
 
-主机基线在两端同时去掉 GPU 选项。若使用 DMA-BUF 路径，按本地构建选项同时指定 --use_cuda_dmabuf。带宽结果除以 8 得十进制 GB/s。显存测试仍可由 CPU 提交，不能据此推断 GPU 发起路径。更换消息大小、发送深度、QP 数及 GPU 位置时一次只改一项。另测 D2H 和 H2D、中转分块重叠与 CPU 占用。将 NVSHMEM 的 shmem_put_bw 固定为同一对 GPU 和相同总量，分别核实 IBRC、IBGDA 实际选中的传输后端，再扫描 CTA、QP 和消息大小。单向的 GPU 可读时刻需要显式接收端同步和时间戳，不能用发送完成或半个往返直接替代。
+host 内存基线在两端同时去掉 GPU 选项。若使用 DMA-BUF 路径，按本地构建选项同时指定 --use_cuda_dmabuf。带宽结果除以 8 得十进制 GB/s。显存测试仍可由 CPU 提交，不能据此推断 GPU 发起路径。更换消息大小、发送深度、QP 数及 GPU 位置时一次只改一项。另测 D2H 和 H2D、中转分块重叠与 CPU 占用。将 NVSHMEM 的 shmem_put_bw 固定为同一对 GPU 和相同总量，分别核实 IBRC、IBGDA 实际选中的传输后端，再扫描 CTA、QP 和消息大小。单向的 GPU 可读时刻需要显式接收端同步和时间戳，不能用发送完成或半个往返直接替代。
 
 在多源条件下对齐 NIC 和交换机端口。记录计数器区间差值、单位和设备时钟，区分 CE 标记、CNP 收发、PFC 帧与暂停时长、重传字节及队列峰值。计时应保留每块的完成序列、每轮最大值和多轮分布。训练任务的跨轮 P99 需要独立采样，不能沿用本实验的块 P99。
