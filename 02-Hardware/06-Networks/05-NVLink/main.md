@@ -4,9 +4,9 @@
 
 GPU A 位于机柜最上层，GPU B 位于最下层。A 要从 B 的显存中读取 4 KB 权重，数据一路上要经过几颗交换芯片？
 
-在 GB300 NVL72 中，**只需经过一颗 NVSwitch**。看 @fig-gb300-system 左图，A 和 B 都用 NVLink 连到中间的 18 颗交换芯片。任选其中一颗，就能从 B 直接转发给 A。右图 [[1]](#ref-1) 展示了这种布线的代价。为了让 72 颗 GPU 都能这样互访，连接计算托盘与交换托盘的铜缆几乎占满了机柜背面。
+在 GB300 NVL72 中，**只需经过一颗 NVSwitch**。看 @fig-gb300-system 的分图 (a)，A 和 B 都用 NVLink 连到中间的 18 颗交换芯片。任选其中一颗，就能从 B 直接转发给 A。分图 (b) [[1]](#ref-1) 展示了这种布线的代价。为了让 72 颗 GPU 都能这样互访，连接计算托盘与交换托盘的铜缆几乎占满了机柜背面。
 
-![GB300 NVL72 的逻辑连接与实物。右侧依次展示机柜、背部互联组件、铜缆与交换托盘。NVIDIA，Hot Interconnects 2025 [[1]](#ref-1)](images/gb300-system.png){#fig-gb300-system width=100%}
+![GB300 NVL72 的逻辑连接与实物。左侧为逻辑拓扑，右侧为机柜、背部互联组件、铜缆与交换托盘。NVIDIA，Hot Interconnects 2025 [[1]](#ref-1)](images/gb300-system.png){#fig-gb300-system width=100%}
 
 如果另外 70 颗 GPU 也同时读取 B 上的不同权重，每条路径依然只有一跳，A 却可能等得更久。原因在于，**请求可以从各处发来，数据都得从 B 发出**。即使交换机有空闲端口，B 的发送带宽也要由 71 颗 GPU 共享。
 
@@ -16,7 +16,7 @@ GPU A 位于机柜最上层，GPU B 位于最下层。A 要从 B 的显存中读
 
 @fig-generations 第一排给出了两种接法。DGX-1 用 NVLink 直接连接相邻的 GPU。每颗 P100 只有四条链路，最多直连其余七颗 GPU 中的四颗。DGX-2 把链路接到 NVSwitch，由交换芯片根据请求的目标选择出口。这样，同一条链路就能先后访问不同的 GPU。
 
-![2016—2026 年的 NVLink 系统。第一排为节点内连接，中排为两种 256 GPU 网络，末排为两代 NVL72。NVIDIA 原图组合，取自 Hot Chips 2022 [[2]](#ref-2)、DGX GH200 [[3]](#ref-3)、GB300 [[4]](#ref-4) 和 Rubin [[5]](#ref-5) 的拓扑图。跳数只计沿途的交换芯片](images/evolution.png){#fig-generations width=100%}
+![2016—2026 年的 NVLink 系统。第一排为节点内连接，中排为两种 256 GPU 网络，末排为两代 NVL72。跳数只计沿途的交换芯片。NVIDIA 拓扑图组合，分图独立缩放。DGX 系列及 H100 跨节点网络 [[2]](#ref-2)、DGX GH200 [[3]](#ref-3)、GB300 [[1]](#ref-1) [[4]](#ref-4)、Rubin [[5]](#ref-5)](images/evolution.png){#fig-generations width=100%}
 
 第一排的 DGX-2 跨基板要过两颗交换芯片，A100 和 H100 在同一基板上只过一颗。中排把互联延伸到多个节点，跨组要过三颗。末排的 NVL72 跨越整个机柜，又回到一跳。
 
@@ -87,7 +87,7 @@ GP100 的 PHY 与控制器之间以 1.25 GHz 传递 128 bit Flit，恰好是单�
 
 **从片内互联到物理端口。** @fig-volta 左图的流式多处理器（SM）位于图形处理簇（GPC）内。两颗 V100 各通过交叉开关（XBAR）接入 NVLink，访问对端 HBM2 无须经 CPU 中转。Copy Engine 也能独立发起搬运，即使搬同样的 4 KB，其并发度和发起开销也可能不同。
 
-![左侧为 Volta 的两颗 GPU 与片上通路，右侧为 H100 SXM 及端口接口。NVIDIA，Hot Chips 2018 第 6 页 [[8]](#ref-8)、Hopper 图 1 [[12]](#ref-12) 和 Hot Chips 2022 第 3 页 [[2]](#ref-2)](images/endpoint.png){#fig-volta width=100%}
+![左侧为 Volta 的两颗 GPU 与片上通路，右侧为 H100 SXM 模组及 NVLink 端口。NVIDIA，Hot Chips 2018 第 6 页 [[8]](#ref-8)、Hopper 图 1 [[12]](#ref-12) 和 Hot Chips 2022 第 3 页 [[2]](#ref-2)](images/endpoint.png){#fig-volta width=100%}
 
 []{#fig-interface}右下图把 Hopper 的线程块、SM、L2 与 NVLink 端口连在一起。接口尽量贴近 L2 的访问语义，让大量线程块能并发发出小请求。图中没有规定每次远端读都在请求方 L2 分配缓存行。
 
@@ -152,11 +152,11 @@ Ampere 八卡互通仍要逐对检查权限和原子能力。Hopper 的网络地
 
 第一代 NVSwitch 的芯片布局与逻辑图可以相互核对。@fig-first 上图两侧反复排列的是 PHY 和端口逻辑，中央是 XBAR，下方是管理逻辑。下图把 18 个端口中的首尾两个展开。沿右上角 NVLink 0 的输入箭头向左走，先过 PHY、DL 和 TL，再进入 Port Logic 0。蓝色 PCIe I/O 旁的管理逻辑 [[8]](#ref-8) 负责配置、维护和错误报告。
 
-![第一代 NVSwitch 的芯片布局与 18×18 Crossbar。下图省略中间 16 个端口。NVIDIA，Hot Chips 2018 第 9、10 页 [[8]](#ref-8)](images/first.png){#fig-first width=95%}
+![第一代 NVSwitch 的芯片布局与 18×18 Crossbar。下图省略中间 16 个端口。NVIDIA，Hot Chips 2018 第 9、10 页 [[8]](#ref-8)](images/first.png){#fig-first width=100%}
 
 第二代 NVSwitch 把端口数从 18 提到 36，每端口仍为单向 25 GB/s。GTC 2020 披露的规格 [[21]](#ref-21) 对应每方向 900 GB/s、收发合计 1.8 TB/s。@fig-ampere 上图是 DGX A100 基板上的交换芯片 [[23]](#ref-23)，下图则把八颗 GPU 接到六颗交换芯片。沿任意一颗交换芯片的连线看，每颗 GPU 都接入两条 Link。八颗 GPU 一共只用掉了这颗芯片 36 个端口中的 16 个。
 
-![第二代 NVSwitch 实物与 HGX A100 八卡连接。上图为 DGX A100 白皮书图 9 [[23]](#ref-23)，下图为 GTC 2020 第 34 页 [[21]](#ref-21)](images/ampere.png){#fig-ampere width=92%}
+![第二代 NVSwitch 实物与 HGX A100 八卡连接。上图为 DGX A100 白皮书图 9 [[23]](#ref-23)，下图为 GTC 2020 第 34 页 [[21]](#ref-21)](images/ampere.png){#fig-ampere width=100%}
 
 **第三代开始面向跨节点网络。** @fig-hopper-die 左图上下各有 64 条 PHY Lane，每端口两条，共 64 个端口。按每端口单向 25 GB/s 计算，单向聚合 1.6 TB/s，收发合计 3.2 TB/s。右图把端口逻辑展开，普通转发与网络内归约共用同一套物理接口。
 
@@ -218,17 +218,17 @@ SHARP（Scalable Hierarchical Aggregation and Reduction Protocol）控制器管�
 
 ### GPU 直连与节点内交换 {#gpu-点对点直连拓扑}
 
-[]{#dgx-1dgx-2-与-dgx-a100}[]{#fig-cube}**DGX-1 的邻居由基板布线决定。** 从 @fig-dgx1 左边的分解图找到八颗 P100。右上是单个模组，右下的绿色 NVLink 将八卡连成 Hybrid Cube-Mesh [[24]](#ref-24) 拓扑。GPU 0 至 3 和 GPU 4 至 7 各组成一个四卡全连接子图，每颗 GPU 剩一条 Link 连向另一组。紫色 PCIe 树另接 CPU 和网卡。
+[]{#dgx-1dgx-2-与-dgx-a100}[]{#fig-cube}**DGX-1 的邻居由基板布线决定。** @fig-dgx1 的分图 (a) 展示八颗 P100 在机箱中的位置，分图 (b) 是其中一个模组。在分图 (c) 中，绿色的 NVLink 将八卡连成 Hybrid Cube-Mesh [[24]](#ref-24) 拓扑。GPU 0 至 3 和 GPU 4 至 7 各组成一个四卡全连接子图，每颗 GPU 剩一条 Link 连向另一组。紫色 PCIe 树另接 CPU 和网卡。
 
 ![DGX-1 系统分解、P100 模组与基板连接。NVIDIA，DGX-1 白皮书图 2、3、4 [[24]](#ref-24)](images/dgx1.png){#fig-dgx1 width=100%}
 
 GPU 0 可直接读 1、2、3、4，不能沿纸面上的 0 → 4 → 7 让 GPU 4 自动中继。软件可以显式分两次搬运并同步，或在平台允许时走 PCIe P2P。八卡共 56 个有序对，32 对有直连，实验把其余 24 对留白。两组之间仅有四条 Link，每条单向 20 GB/s，单向二分带宽为 80 GB/s。
 
-[]{#单级与多级交换拓扑}[]{#fig-signal}**DGX-2 用两块基板连通 16 颗 V100。** @fig-boards 左图的上下两层各放 8 颗 GPU 和 6 颗 NVSwitch，共 12 颗交换 ASIC。右上图高亮一对跨板 GPU。沿六条彩线各选一颗本板交换芯片，就能找到对面板上与它配对的另一颗。每对芯片之间有 8 条 Link，六组共 48 条。
+[]{#单级与多级交换拓扑}[]{#fig-signal}**DGX-2 用两块基板连通 16 颗 V100。** @fig-boards 的分图 (a) 中，上下两块基板各装有 8 颗 GPU 和 6 颗 NVSwitch。分图 (b) 高亮了上层基板的 GPU 1 和下层基板的 GPU 8。沿任意一条彩线看，数据先到本板的 NVSwitch，再到另一块基板上与它配对的 NVSwitch，最后到达目标 GPU。两块基板上的 12 颗交换芯片组成六对，每对之间有 8 条 Link，共 48 条。
 
-![DGX-2 的装配、跨板连接与走线。左侧为双基板，右上为交换路径，右下为连接器及 TX、RX 分区。NVIDIA，Hot Chips 2018 第 20、23 页 [[8]](#ref-8) 与技术概览图 1 [[13]](#ref-13)](images/board-path.png){#fig-boards width=100%}
+![DGX-2 的双基板互联。上排对照实物装配与六个交换平面，下排展示基板走线、连接板和收发引脚分区。NVIDIA，Hot Chips 2018 第 20、23 页 [[8]](#ref-8) 与技术概览图 1 [[13]](#ref-13)](images/board-path.png){#fig-boards width=100%}
 
-这 48 条 Link 平分到两块 Plane Card。左图中靠近读者的绿色连接板承载其中 24 条。右下图显示设计者将收发引脚分区以降低串扰，把更多走线长度留给 GPU 到交换芯片的一段，缩短交换芯片到连接板的走线，省去了中继器和重驱动器。
+这 48 条 Link 由两块连接板（Plane Card）各承载 24 条。分图 (a) 前方的绿色电路板就是其中一块。分图 (c) 用亮蓝色标出基板上的 NVLink 走线。设计者缩短了交换芯片到连接板的走线，把更多布线长度留给 GPU 到交换芯片这一段，省去了中继器和重驱动器。分图 (d) 右侧还标出了发送（TX）和接收（RX）引脚各自的区域，分区布置有助于降低串扰。
 
 []{#并行交换平面与全互联拓扑}每块基板各取一颗相互连接的 ASIC，加上它们之间的 8 条 Link，就得到一个覆盖 16 颗 GPU 的交换平面。**同板一跳，跨板两跳，两个方向都能使用六个平面。** 按有序 GPU 对计，112 对同板，128 对跨板。每颗 ASIC 用 8 个端口接 GPU、8 个端口跨板，余下 2 个。板间单向容量为 48×25 = 1,200 GB/s，刚好匹配一侧八颗 V100 的总注入能力。多走一跳增加转发延迟，带宽却可以保持不变。
 
@@ -242,13 +242,13 @@ HGX H100 [[25]](#ref-25) 将每 GPU 的 18 条 Link 分成 5、4、4、5 四组�
 
 ### 多节点 NVLink Switch System {#dgx-h100-与跨节点-nvlink-network}
 
-八颗 H100 的 144 条 Link 都已经接到机内的交换芯片上，怎样再连接另一台服务器？DGX H100 的跨节点方案 [[2]](#ref-2) 用到了机内交换芯片上剩余的端口。看 @fig-hopper 右上图，蓝线通往 ConnectX-7，绿线通向 GPU，下方紫色 OSFP 接口才通往外部 NVLink 交换设备。这里讨论带外部网络的设计，普通八卡主机未必装有这组接口。
+八颗 H100 的 144 条 Link 都已经接到机内的交换芯片上，怎样再连接另一台服务器？DGX H100 的跨节点方案 [[2]](#ref-2) 用到了机内交换芯片上剩余的端口。看 @fig-hopper 的分图 (b)，蓝线通往 ConnectX-7，绿线通向 GPU，下方紫色 OSFP 接口才通往外部 NVLink 交换设备。这里讨论带外部网络的设计，普通八卡主机未必装有这组接口。
 
 ![DGX H100 的跨节点扩展。上排为服务器与端口，下排为机外双 ASIC 交换设备及 32 节点系统。NVIDIA，Hot Chips 2022 第 16–19 页 [[2]](#ref-2)](images/h100-system.png){#fig-hopper width=100%}
 
 []{#fig-pod}[]{#fig-external}**先数机内，再数机外。** 四颗 ASIC 的 GPU 侧分别接 40、32、32、40 条 Link，外侧接 20、16、16、20 条。每四条外连 Link 合用一个 OSFP，合计 18 个接口。每台服务器可注入 3.6 TB/s，出机箱却只有 1.8 TB/s，上行收敛比为 2∶1。八颗 GPU 同时向外发送，均分后每颗只有 225 GB/s。
 
-32 台服务器共有 128 颗一级 ASIC，引出 32×72 = 2,304 条 Link。左下图每台 1U 交换设备装两颗 64 端口 ASIC，18 台刚好接满，共 36 颗二级 ASIC。请求先经过源服务器内的一级交换芯片，再经过机外的二级交换芯片，最后进入目标服务器内的一级交换芯片。这样就能看出，**两级网络中的一次跨节点访问要经过三颗交换芯片**。一侧 16 台服务器的上行合计 28.8 TB/s，双向二分为 57.6 TB/s。
+32 台服务器共有 128 颗一级 ASIC，引出 32×72 = 2,304 条 Link。分图 (c) 中的 1U 交换设备每台装两颗 64 端口 ASIC。分图 (d) 的 32 节点系统需要 18 台这样的设备，合计 36 颗二级 ASIC。请求先经过源服务器内的一级交换芯片，再经过机外的二级交换芯片，最后进入目标服务器内的一级交换芯片。这样就能看出，**两级网络中的一次跨节点访问要经过三颗交换芯片**。一侧 16 台服务器的上行合计 28.8 TB/s，双向二分为 57.6 TB/s。
 
 **DGX GH200 也有 256 颗 GPU，却把上行加宽了一倍。** @fig-gh200 底部每八颗 Grace Hopper Superchip 通过专用线缆接到一级设备，LinkX 线缆再连到顶部的 36 台二级设备。这里的 36 按设备计。NVIDIA [[3]](#ref-3) 将这套网络定义为两级无阻塞胖树。
 
@@ -273,7 +273,7 @@ DGX GH200 白皮书第 9 页 [[26]](#ref-26) 说明每台二级交换设备通�
 
 把一个计算托盘抽出来。@fig-compute 上图 [[28]](#ref-28) 标出 GB300 上的四颗 Blackwell Ultra GPU、两颗 Grace CPU、ConnectX-8 和 BlueField-3。下图的紫色双箭头是 NVLink-C2C，连接 Grace 与两侧 GPU。蓝色和橙色路径通向网卡、存储及其他 I/O。读取本托盘 CPU 内存和读取另一托盘的 GPU 内存，在离开 GPU 时就选择了不同的接口。
 
-![GB300 计算托盘俯视图 [[28]](#ref-28) 与逻辑设计。下图为 NVIDIA 参考架构图 3 [[4]](#ref-4)，重点显示 C2C 和 PCIe 分工](images/compute.png){#fig-compute width=96%}
+![GB300 计算托盘俯视图 [[28]](#ref-28) 与逻辑设计。下图为 NVIDIA 参考架构图 3 [[4]](#ref-4)，重点显示 C2C 和 PCIe 分工](images/compute.png){#fig-compute width=100%}
 
 []{#vera-rubin-nvl72-与异构超节点}[]{#fig-rubin}沿 @fig-gb300-plane 左侧的 GPU 1 向上走，Blackwell 每颗 GPU 用 18 条 Link 接入 18 颗 ASIC。右侧 Rubin 的一颗 GPU 接到 36 颗 ASIC。两图中每颗芯片都独立连通 72 颗 GPU，因而这里每颗 ASIC 恰好构成一个平面。DGX-2 要用两颗 ASIC 才构成一个平面。
 
@@ -353,7 +353,7 @@ nvbandwidth -t device_to_device_memcpy_read_ce
 
 NVLink Fusion [[31]](#ref-31) 给出了两种接入点。@fig-fusion-endpoints 左侧换掉与 Rubin 配套的 CPU，右侧保留 Vera CPU，换成定制加速器（XPU）。两种方案对开篇那次读取的影响不同。
 
-![NVLink Fusion 的两条接入路径。左侧的定制 CPU 对接 Rubin，右侧的定制 XPU 通过 Chiplet 接入交换网络。NVIDIA，依次为图 7、图 6 [[31]](#ref-31)](images/fusion-endpoints.png){#fig-fusion-endpoints width=96%}
+![NVLink Fusion 的两条接入路径。左侧的定制 CPU 对接 Rubin，右侧的定制 XPU 通过 Chiplet 接入交换网络。NVIDIA，依次为图 7、图 6 [[31]](#ref-31)](images/fusion-endpoints.png){#fig-fusion-endpoints width=100%}
 
 **定制 CPU。** 左图从 CPU 片上互联经 CHI 接口、C2C Hub 和 NVLink-C2C PHY 到达 Rubin。集成方要让逻辑 IP、I/O、主机内存控制器和一致性机制配合，处理地址范围、原子操作和内存顺序。通往其他 GPU 的机柜网络仍由 Rubin 接入。
 

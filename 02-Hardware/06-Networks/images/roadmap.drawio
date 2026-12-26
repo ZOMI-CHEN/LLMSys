@@ -1,82 +1,130 @@
 <mxfile host="Electron">
-  <diagram id="roadmap" name="第六章技术主线">
-    <mxGraphModel dx="1461" dy="1095" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1252" pageHeight="1082" background="#ffffff" math="1" shadow="0" adaptiveColors="auto">
+  <diagram name="第六章技术主线" id="network">
+    <mxGraphModel page="1" pageWidth="1200" pageHeight="970" grid="0" math="1" background="#ffffff" adaptiveColors="auto">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="frame" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=52;strokeColor=none;fillColor=none;fontSize=24;verticalAlign=top;spacingTop=26;spacingLeft=24;align=center;fontStyle=1;fontColor=#141414;html=1;fontFamily=Helvetica;" value="第六章技术主线" vertex="1">
-          <mxGeometry height="1061" width="1228" x="16" y="12" as="geometry" />
+        <mxCell id="title" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=27;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="第六章技术主线">
+          <mxGeometry x="0" y="0" width="1200" height="64" as="geometry" />
         </mxCell>
-        <mxCell id="tier0" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F2FF;fontSize=22;fontColor=#1F5BB9;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="互联需求与物理基础" vertex="1">
-          <mxGeometry height="186" width="1175" x="27" y="90" as="geometry" />
+        <mxCell id="load" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#E8F2FF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#1F5BB9;fontSize=25;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.1  大模型通信负载　　谁向谁发送多少数据，何时必须到达？">
+          <mxGeometry x="10" y="73" width="1180" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="tier1" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F5EF;fontSize=22;fontColor=#107C49;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="Scale-Up 加速器互联架构" vertex="1">
-          <mxGeometry height="186" width="1175" x="27" y="356" as="geometry" />
+        <mxCell id="base" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#F0F4F9;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="10" y="193" width="1180" height="170" as="geometry" />
         </mxCell>
-        <mxCell id="down1" edge="1" parent="frame" source="tier0" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#606060;exitX=0.5;exitY=1;exitDy=24;entryX=0.5;entryY=0;entryDy=-34;exitPerimeter=0;entryPerimeter=0;" target="tier1">
+        <mxCell id="base-title" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#435367;fontSize=23;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="物理链路、设备 I/O 与内存互联">
+          <mxGeometry x="20" y="198" width="1160" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="card2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="32" y="249" width="554" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.2  AI 互联物理层与链路">
+          <mxGeometry x="50" y="254" width="518" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="SerDes、带宽密度、功耗与距离">
+          <mxGeometry x="50" y="296" width="518" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="card3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="614" y="249" width="554" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.3  PCIe 与 CXL 互联架构">
+          <mxGeometry x="632" y="254" width="518" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="主机、存储、网卡接入与内存扩展">
+          <mxGeometry x="632" y="296" width="518" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="up" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#E8F5EF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="10" y="410" width="578" height="402" as="geometry" />
+        </mxCell>
+        <mxCell id="up-title" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#107C49;fontSize=25;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="Scale-Up  高速计算域">
+          <mxGeometry x="16" y="414" width="566" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="card4" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="26" y="472" width="546" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title4" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.4  Scale-Up 互联原理">
+          <mxGeometry x="44" y="477" width="510" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc4" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="直连、交换与单向二分带宽">
+          <mxGeometry x="44" y="519" width="510" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="card5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="26" y="585" width="546" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.5  NVLink 与 NVSwitch">
+          <mxGeometry x="44" y="590" width="510" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="GPU 端口、交换芯片与机柜布线">
+          <mxGeometry x="44" y="632" width="510" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="card6" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="26" y="698" width="546" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title6" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.6  新型 Scale-Up 互联架构">
+          <mxGeometry x="44" y="703" width="510" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc6" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="UALink、SUE、UB 与 OISA">
+          <mxGeometry x="44" y="745" width="510" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="out" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFF2E3;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="612" y="410" width="578" height="402" as="geometry" />
+        </mxCell>
+        <mxCell id="out-title" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#BC5307;fontSize=25;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="Scale-Out  分布式计算网络">
+          <mxGeometry x="618" y="414" width="566" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="card7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="628" y="472" width="546" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.7  Scale-Out 网络架构">
+          <mxGeometry x="646" y="477" width="510" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="Clos、Rail 与跨域容量">
+          <mxGeometry x="646" y="519" width="510" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="card8" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="628" y="585" width="546" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title8" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.8  InfiniBand 与 AI Ethernet">
+          <mxGeometry x="646" y="590" width="510" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc8" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="交换结构、缓冲调度与多路径转发">
+          <mxGeometry x="646" y="632" width="510" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="card9" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#FFFFFF;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="628" y="698" width="546" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="title9" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#182636;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.9  RDMA 与智能网卡架构">
+          <mxGeometry x="646" y="703" width="510" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="desc9" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=left;verticalAlign=middle;fontColor=#435367;fontSize=22;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="GPU 提交、网卡注入与拥塞反馈">
+          <mxGeometry x="646" y="745" width="510" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="light" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=#F1EAFD;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#182636;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="">
+          <mxGeometry x="10" y="862" width="1180" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="light-title" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#7646B8;fontSize=25;fontStyle=1;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="6.10  光互联与光交换">
+          <mxGeometry x="10" y="870" width="1180" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="light-desc" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;fillColor=none;strokeWidth=2;strokeColor=none;align=center;verticalAlign=middle;fontColor=#435367;fontSize=23;fontStyle=0;fontFamily=Helvetica;html=1;whiteSpace=wrap;" value="CPO 与 Optical I/O 缩短电通路，光路交换重配域内和域间连接">
+          <mxGeometry x="10" y="914" width="1180" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="down" parent="1" source="load" target="base" edge="1" style="exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;html=1;strokeColor=#1F5BB9;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=0;dashPattern=5 3;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tier2" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#FFF2E3;fontSize=22;fontColor=#B45608;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="Scale-Out 分布式网络架构" vertex="1">
-          <mxGeometry height="186" width="1175" x="27" y="622" as="geometry" />
-        </mxCell>
-        <mxCell id="down2" edge="1" parent="frame" source="tier1" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#606060;exitX=0.5;exitY=1;exitDy=24;entryX=0.5;entryY=0;entryDy=-34;exitPerimeter=0;entryPerimeter=0;" target="tier2">
+        <mxCell id="from-up" parent="1" source="base" target="up" edge="1" style="exitX=0.24491525423728813;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;html=1;strokeColor=#107C49;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=0;dashPattern=5 3;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tier3" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#F1EAFC;fontSize=22;fontColor=#7441BC;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="新型互联技术" vertex="1">
-          <mxGeometry height="147" width="1175" x="27" y="888" as="geometry" />
-        </mxCell>
-        <mxCell id="down3" edge="1" parent="frame" source="tier2" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#606060;exitX=0.5;exitY=1;exitDy=24;entryX=0.5;entryY=0;entryDy=-34;exitPerimeter=0;entryPerimeter=0;" target="tier3">
+        <mxCell id="to-up" parent="1" source="light" target="up" edge="1" style="exitX=0.24491525423728813;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;rounded=1;html=1;strokeColor=#7646B8;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=0;dashPattern=5 3;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-      <mxCell id="s1" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.1 大模型通信负载&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;通信量、带宽与时延&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="543" x="19" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="s2" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.2 互联物理层与链路&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;SerDes、PHY 与传输介质&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="543" x="613" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right2" edge="1" parent="tier0" source="s1" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#1F5BB9;exitX=1;exitY=0.5;exitDx=15;exitDy=0;entryX=0;entryY=0.5;entryDx=-15;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s2">
+        <mxCell id="from-out" parent="1" source="base" target="out" edge="1" style="exitX=0.7550847457627119;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;rounded=1;html=1;strokeColor=#BC5307;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=0;dashPattern=5 3;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s3" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.3 PCIe 与 CXL&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;设备与内存互联&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="19" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="s4" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.4 Scale-Up 原理&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;互联语义与拓扑&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="313" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right4" edge="1" parent="tier1" source="s3" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#107C49;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s4">
+        <mxCell id="to-out" parent="1" source="light" target="out" edge="1" style="exitX=0.7550847457627119;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;rounded=1;html=1;strokeColor=#7646B8;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=0;dashPattern=5 3;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s5" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.5 NVLink&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;直连与 NVSwitch&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="607" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right5" edge="1" parent="tier1" source="s4" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#107C49;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s5">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s6" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.6 新型互联&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:18px;color:#606060&quot;&gt;SUE、UALink、UB、OISA&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="255" x="901" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right6" edge="1" parent="tier1" source="s5" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#107C49;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s6">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s7" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.7 网络架构&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;拓扑与集群扩展&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="353" x="19" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="s8" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.8 IB 与 AI Ethernet&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;路由与流控&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="353" x="411" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right8" edge="1" parent="tier2" source="s7" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#B45608;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s9" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.9 RDMA 与智能网卡架构&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;显存访问、交换与拥塞控制&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="353" x="803" y="64" as="geometry" />
-        </mxCell>
-        <mxCell id="right9" edge="1" parent="tier2" source="s8" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#B45608;exitX=1;exitY=0.5;exitDx=9;exitDy=0;entryX=0;entryY=0.5;entryDx=-9;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s9">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="s10" parent="tier3" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=none;html=1;fontFamily=Helvetica;" value="&lt;b&gt;6.10 光互联与光交换&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:21px;color:#606060&quot;&gt;硅光 · CPO · Optical I/O · OCS · 可重构网络&lt;/div&gt;" vertex="1">
-          <mxGeometry height="103" width="1137" x="6" y="41" as="geometry" />
-        </mxCell>
-        </root>
+      </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

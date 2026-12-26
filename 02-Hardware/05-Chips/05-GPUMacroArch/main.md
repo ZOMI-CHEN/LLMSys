@@ -68,9 +68,9 @@ $$
 
 ::: {.callout-note collapse="true" title="封装细节：相邻裸片之间的 NV-HBI"}
 
-@fig-hbi 右侧把连接位置标在两个裸片相邻的边上。左侧的 single edge 指这条物理边，带宽口径仍包含两个传输方向。
+@fig-hbi 中的引线指向两个裸片相邻的边。报告中的 single edge 指这条物理边，10 TB/s 包含两个方向的带宽。
 
-![原代 Blackwell 裸片边缘的互联，Tirumala 和 Wong [[13]](#ref-13)](images/hbi.png){#fig-hbi}
+![原代 Blackwell 裸片边缘的互联，Tirumala 和 Wong [[13]](#ref-13)](images/hbi.png){#fig-hbi width=48% .lightbox}
 
 :::
 

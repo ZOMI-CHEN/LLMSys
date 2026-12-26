@@ -31,7 +31,7 @@ function plot(labels,lines,unit,xunit,xf=snap,logX=false,logY=false,active=null,
   after.push(()=>{
     const host=$(id), W=host.clientWidth,H=222, L=50,R=W-13,T=25,B=H-33;
     const X=x=>logX?Math.log2(x):x, Y=y=>logY?Math.log10(y):y;
-    let minX=logX?X(lines[0][0][0]):Math.min(0,lines[0][0][0]);
+    let minX=logX || threshold!=null ? X(lines[0][0][0]) : 0;
     if(xunit==='E0 (%)')minX=25;
     const maxX=Math.max(...lines.map(l=>X(l.at(-1)[0])));
     let minY=logY?Math.floor(Math.min(...lines.flat().map(a=>Y(a[1])))):0;
@@ -101,7 +101,13 @@ function roofView(c){
 }
 function dispatchView(c){
   const runs=modes.map((_,mode)=>dispatch({...c,mode})),a=runs[c.mode];
-  const lines=runs.map(r=>[[0,0],...(zoom?r.opening:r.series.map(s=>[s.t,s.q]))]);
+  // Use the same time window for all policies, including the uncontrolled baseline.
+  const first=Math.min(...runs.flatMap(r=>r.marks.map(([t])=>t)));
+  const start=Number.isFinite(first)?Math.max(0,Math.floor(first)-8):0;
+  const lines=runs.map((r,mode)=>{
+    if(!zoom)return [[0,0],...r.series.map(s=>[s.t,s.q])];
+    return start?dispatch({...c,mode},true,start).opening:[[0,0],...r.opening];
+  });
   let html='<small>离散仿真 · 64 MB 固定，4 KB / 包，400 Gb/s / 端口。虚线为 ECN 阈值。曲线可指向读数。</small>';
   html+='<h4>GPU → 专家组 · MB</h4><div class="matrix"><span>源</span>'+[0,1,2,3].map(i=>'<span>E'+i+'</span>').join('');
   a.route.forEach((r,j)=>{
@@ -110,8 +116,8 @@ function dispatchView(c){
   html+='</div>'+tiles([['最忙出口',a.route[0][0]*c.sources/16+' MB'],['端口时间下界',snap(a.lower)+' μs'],['派发有效带宽',snap(a.goodput)+' GB/s'],['层完成时间',snap(a.layer)+' μs']]);
   html+='<h4>同一轮派发的四种控制策略</h4>'+table(['策略','峰值 KB','重传包','P99 μs','末包 μs'],runs.map((r,i)=>[modes[i],r.peak,r.retries,snap(r.p99),snap(r.end)]),c.mode);
   html+='<small>峰值取所有出口服务前的最大队深。P99 为 1024 个块从统一起点至各自到齐的第 1014 个次序统计量。</small>';
-  html+='<h4>E0 积压随时间的变化</h4><button id="zoom" aria-pressed="'+zoom+'">'+(zoom?'查看整轮':'放大前 64 μs')+'</button>'+plot(modes,lines,'KB','时间 · μs',snap,false,false,null,c.mark);
-  html+=zoom?'<small>显示前 64 μs，每拍记录一次服务后的水位。下方的首次事件时间按整轮统计。</small>':'<small>每 64 拍采一次服务后的水位。曲线结束表示全批交付，同值曲线会重叠。</small>';
+  html+='<h4>E0 积压随时间的变化</h4><button id="zoom" aria-pressed="'+zoom+'">'+(zoom?'查看整轮':('放大 '+start+'–'+(start+64)+' μs'))+'</button>'+plot(modes,lines,'KB','时间 · μs',snap,false,false,null,c.mark);
+  html+=zoom?'<small>四条曲线共用 64 μs 窗口，逐拍显示服务后的水位。有事件时，窗口对准四种策略中最早的标记、暂停或补发。</small>':'<small>每 64 拍采一次服务后的水位。曲线结束表示全批交付，同值曲线会重叠。</small>';
   html+='<h4>'+modes[c.mode]+' · 反馈事件</h4>'+tiles([['CE 标记包',a.ce],['Xoff 次数',a.pauses],['已处理 CNP',a.cnps],['超时补发',a.retries]]);
   html+='<small>首次事件（μs）　'+(a.marks.sort((u,v)=>u[0]-v[0]).map(([t,n])=>n+' '+fixed(t)).join(' → ')||'未触发')+'</small>';
   html+='<h4>源端调速与出口吞吐</h4>'+plot(['源 0 → E0 限速','源 0 总发送','E0 转发'],['cap','src','out'].map(k=>a.series.map(s=>[s.t,s[k]])),'Gb/s','时间 · μs');

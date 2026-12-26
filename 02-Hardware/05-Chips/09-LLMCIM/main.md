@@ -112,7 +112,7 @@ Corsair [[9]](#ref-9) 采用分层指令分派。@fig-cor12 中，一颗 Chiplet
 
 报告第 14 页 [[9]](#ref-9) 区分了存储格式和计算格式。若每字节压缩数据可还原 $c$ 字节权重，Stash 实际读速率为 $B_r$，解压器输出上限为 $B_d$，则阵列入口最多得到 $\min(cB_r,B_d)$ 字节每秒。压缩率要把位置、尺度和填充一起算进去。如果解压器已满负荷，稀疏编码即使省下更多容量，也不会让阵列更快得到下一块。
 
-![Slice 内的两份 Stash、共享 GM 和片外 LPDDR，Bhoja，第 17 页 [[9]](#ref-9)](images/corsair-17.png){.lightbox #fig-cor17}
+![Slice 内的两份 Stash、共享 GM 和片外 LPDDR，Bhoja，第 17 页 [[9]](#ref-9)](images/corsair-17.png){.lightbox #fig-cor17 width=68%}
 
 @fig-cor17 中，每个 Core 各有标称 6 MB 的 Stash，两个 Core 共享由四个 Bank 组成的 4 MB GM。按报告标称单位，一颗 Chiplet 合计 192 MB Stash 和 64 MB GM。GM 的空闲容量不能直接增加 Stash 的读端口。两核同时读取同一 GM Bank 的不同地址，还可能发生访问冲突。
 

@@ -22,3 +22,15 @@ svg{display:block;max-width:100%;margin-top:9px;touch-action:pan-y}
 .path{overflow:hidden;aspect-ratio:655 / 110;max-width:700px;margin:auto}
 .path img{transform:translateY(var(--offset))}
 @media(max-width:420px){main{font-size:14px}.matrix{gap:1px}.tiles{gap:8px;grid-template-columns:repeat(2,1fr)}.tile{padding:6px 1px;font-size:13px}.tile b{font-size:16px}}
+
+.experts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+.experts span{border-top:3px solid;background:#f3f7f7;padding:4px 0;text-align:center;font-size:13px}
+@media(max-width:510px){.experts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#probe svg{width:100%;max-width:300px;margin:8px auto;font:13px system-ui;fill:#354c63}
+#probe .charts svg{max-width:442px;font-size:14px}
+#probe .row{align-items:start}
+#nodes{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+#nodes button{padding:4px 8px;min-width:33px}
+#nodes button[aria-pressed=true]{background:#a93d2a;color:white}
+#dispatch{margin-top:28px;border-top:1px solid #afc4c7;padding:12px 0}
+#dispatch summary{font-weight:650;cursor:pointer;margin-bottom:12px}

@@ -123,7 +123,7 @@ MI300X 使用 AMD 自己的 Infinity Fabric。白皮书第 15 页指出，IOD �
 
 []{#fig-board}
 
-![从封装丝印到 PCB 两面。左为 Phiarc 实拍（CC BY-SA 4.0），中、右为 Antmicro 设计渲染图。[查看大图](images/pcie-views.png)](images/pcie-views.png){#fig-asic width=100%}
+![从封装丝印到 PCB 两面。左为 PEX8747 封装，中、右为 Antmicro 板卡的正反面。[查看大图](images/pcie-views.png)](images/pcie-views.png){#fig-asic width=100%}
 
 Microchip 的 [Switchtec PFX Gen5 封装与型号表](https://ww1.microchip.com/downloads/aemDocuments/documents/DCS/ProductDocuments/Brochures/Switchtec-PFX-Gen-5-Sell-Sheet-00003776.pdf) [[50]](#ref-50) 和[评估板](https://ww1.microchip.com/downloads/en/DeviceDoc/00003835.pdf#page=1) [[51]](#ref-51) 展示了两个层次。PM50052 的 52 指 Lane 数。评估板把交换芯片放在 RC 与端点之间，给链路配上连接器、时钟和供电。
 
@@ -338,7 +338,7 @@ $$
 
 把前面的两次访问放回控制器框图，可以看到不同设备省去了哪些电路。@fig-types 是 CXL 3.0 规范 [[29]](#ref-29) 的 Figure 2-1。三列右侧都有 I/O Bridge，区别集中在中间的 Coh Bridge 和左侧通向设备内存控制器（MC）的通路。
 
-![CXL Device Types。© 2019-2022 COMPUTE EXPRESS LINK CONSORTIUM, INC. ALL RIGHTS RESERVED.](images/types.png){#fig-types width=100%}
+![三类 CXL 设备的控制器结构 [[29]](#ref-29)](images/types.png){#fig-types width=100%}
 
 左侧 **Type 1** 支持 CXL.io 和 CXL.cache。设备可以一致地缓存主机数据，图中没有向主机暴露的 HDM。中间 **Type 2** 同时支持三种协议，可以有自己的设备内存，也能参与主机一致性事务。图中的 Optional Coh Cache 表明具体缓存组织仍由设备实现决定。右侧 **Type 3** 支持 CXL.io 和 CXL.mem，典型实现是带内存控制器的扩展设备。主机能缓存从它读出的数据，并不要求它通过 CXL.cache 缓存主机内存。
 
@@ -384,7 +384,7 @@ $$
 
 对照 @fig-fabric 与 @fig-cswitch，Marvell Structera S 20256 [[39]](#ref-39) 和 S 50256 都有 256 条 Lane、端口处理逻辑、共享缓冲与调度器。S 20256 还支持 CXL 2.0 及 Fabric Manager。主机要读取远端内存，必须先获得逻辑设备的访问权，并把主机物理地址映射到正确的设备范围。交换芯片不会自动把所有主机并入同一缓存一致性域。
 
-![Marvell Structera S 20256 的 CXL 交换结构，保留原图端口标注](images/s20256.png){#fig-cswitch width=68%}
+![Marvell Structera S 20256 的 CXL 交换结构](images/s20256.png){#fig-cswitch width=68%}
 
 **一台 4U 机箱能给主机多大带宽？** 从 [Liqid EX-5410C 的正背面原图](https://docs.liqid.com/products/cec/overview#appearance) 找到正面的十个双宽内存槽，再看背后的五个 CDFP 口。[端口特写](https://docs.liqid.com/products/cec/overview#ports) 右侧两个网口用于管理。沿[开盖图](https://docs.liqid.com/products/cec/overview#inside) 对照 @fig-poolhw，机内的 XConn XC50256 [[56]](#ref-56) 有 16 个端口、256 条 Lane，五个外接口和十个模块各按 x16 计，合计占用 $15\times16=240$ 条。SNIA 的[早期参考系统](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) [[54]](#ref-54) 可用来辨认芯片封装。
 
@@ -515,7 +515,7 @@ CXL 解决的是另一类问题。默认 MoE 算例把 25 GB 历史主 KV 放到
 12. []{#ref-12}**产品简报** Broadcom，[PEX88000 Series Managed PCIe 4.0 Switches](https://docs.broadcom.com/doc/BC-0484EN)，BC-0484EN，2019
 13. []{#ref-13}**产品简报** Broadcom，[PEX89000 Series Managed PCI Express 5.0 Switches Ranging from 144 to 24 Lanes](https://docs.broadcom.com/doc/PEX89000-Managed-PCI-Express-5.0-Switches)，PEX89000-PB102，2023
 14. []{#ref-14}**产品规格** Broadcom，[PEX89144](https://www.broadcom.com/products/pcie-switches-retimers/expressfabric/gen5/pex89144)，PCIe Gen5
-15. []{#ref-15}**封装照片** Phiarc，[PEX8747.jpg](https://commons.wikimedia.org/wiki/File:PEX8747.jpg)，Wikimedia Commons，2023，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+15. []{#ref-15}**封装照片** [PEX8747.jpg](https://commons.wikimedia.org/wiki/File:PEX8747.jpg)，Wikimedia Commons，2023
 16. []{#ref-16}**开源硬件** Antmicro，[PCIe Switch Expansion for Antmicro Baseboard for NVIDIA Jetson Orin](https://github.com/antmicro/job-pcie-switch-expansion/tree/753b86c4d2aa397214f0034f7df3e523d91dfd05)，PCB 渲染图及原理图
 17. []{#ref-17}**产品资料** HighPoint，[Rocket 1608A](https://www.highpoint-tech.com/nvme-switch-aic/gen5/rocket-1608a)
 18. []{#ref-18}**产品简报** HighPoint，[Rocket 1608A PCIe 5.0 x16 to 8-M.2x4 NVMe Switch AIC](https://download.highpoint-tech.com/www/HighPoint-Download/Document/Datasheet/Rocket/R1600%267600/Rocket%201608A_Datasheet_v1.01_24_04_25.pdf)，v1.01，2024
@@ -527,7 +527,7 @@ CXL 解决的是另一类问题。默认 MoE 算例把 25 GB 历史主 KV 放到
 24. []{#ref-24}**工程指南** NVIDIA，[GPU troubleshooting](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html)，NCCL 2.32.3
 25. []{#ref-25}**开发指南** NVIDIA，[GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/index.html)
 26. []{#ref-26}**设计指南** NVIDIA，[Design Guide](https://docs.nvidia.com/gpudirect-storage/design-guide/index.html)，GPUDirect Storage
-27. []{#ref-27}**底板照片** Pokiiri，[Nvidia DGX-B200-HGX.jpg](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg)，Wikimedia Commons，2025，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+27. []{#ref-27}**底板照片** [Nvidia DGX-B200-HGX.jpg](https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg)，Wikimedia Commons，2025
 28. []{#ref-28}**用户指南** NVIDIA，[NVIDIA DGX A100 User Guide](https://docs.nvidia.com/dgx/dgxa100-user-guide/dgxa100-user-guide.pdf#page=22)，2026-09-08，第 1.3 节
 29. []{#ref-29}**规范** Compute Express Link Consortium，[Compute Express Link (CXL) Specification](https://computeexpresslink.org/wp-content/uploads/2024/02/CXL-3.0-Specification.pdf#page=58)，Revision 3.0，Version 1.0，2022
 30. []{#ref-30}**论文** Debendra Das Sharma、Robert Blankenship、Daniel S. Berger，[An Introduction to the Compute Express Link (CXL) Interconnect](https://arxiv.org/abs/2306.11227v3)，arXiv:2306.11227v3，2024
@@ -547,8 +547,8 @@ CXL 解决的是另一类问题。默认 MoE 算例把 25 GB 历史主 KV 放到
 44. []{#ref-44}**预印本** Xinjun Yang 等，[Beluga: A CXL-Based Memory Architecture for Scalable and Efficient LLM KVCache Management](https://arxiv.org/abs/2511.20172v2)，arXiv:2511.20172v2，2025
 45. []{#ref-45}**预印本** Rui Xie 等，[Amplifying Effective CXL Memory Bandwidth for LLM Inference via Transparent Near-Data Processing](https://arxiv.org/abs/2509.03377v1)，arXiv:2509.03377v1，2025
 46. []{#ref-46}**技术手册** Arm，[Introduction to AMBA AXI4](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/102202_0100_01_Introduction_to_AMBA_AXI.pdf?revision=369ad681-f926-47b0-81be-42813d39e132#page=17)，102202_0100_01
-47. []{#ref-47}**实拍** Robbie Klinkenberg，[PNY Nvidia Quadro P1000.jpg](https://commons.wikimedia.org/wiki/File:PNY_Nvidia_Quadro_P1000.jpg)，Wikimedia Commons，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-48. []{#ref-48}**展台实拍** 极客湾 Geekerwan，[超级核显来袭！AMD新品现场体验](https://commons.wikimedia.org/wiki/File:%E8%B6%85%E7%BA%A7%E6%A0%B8%E6%98%BE%E6%9D%A5%E8%A2%AD%EF%BC%81AMD%E6%96%B0%E5%93%81%E7%8E%B0%E5%9C%BA%E4%BD%93%E9%AA%8C_%282160p_60fps_VP9-128kbit_AAC%29-00.06.51.561.png)，CES 2025，06:51.561，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+47. []{#ref-47}**实拍** [PNY Nvidia Quadro P1000.jpg](https://commons.wikimedia.org/wiki/File:PNY_Nvidia_Quadro_P1000.jpg)，Wikimedia Commons
+48. []{#ref-48}**展台实拍** [超级核显来袭！AMD新品现场体验](https://commons.wikimedia.org/wiki/File:%E8%B6%85%E7%BA%A7%E6%A0%B8%E6%98%BE%E6%9D%A5%E8%A2%AD%EF%BC%81AMD%E6%96%B0%E5%93%81%E7%8E%B0%E5%9C%BA%E4%BD%93%E9%AA%8C_%282160p_60fps_VP9-128kbit_AAC%29-00.06.51.561.png)，CES 2025，06:51.561
 49. []{#ref-49}**设计规范** OCP OAI Workstreams，[Open Accelerator Infrastructure (OAI) – Universal Baseboard (UBB) Base Specification](https://www.opencompute.org/documents/oai-ubb-base-specification-r2-0-v1-0-20230919-pdf/#page=12)，r2.0 v1.0，Figure 5
 50. []{#ref-50}**产品简报** Microchip，[Switchtec™ PFX/PSX Gen 5 Fanout PCIe® Switch Family](https://ww1.microchip.com/downloads/aemDocuments/documents/DCS/ProductDocuments/Brochures/Switchtec-PFX-Gen-5-Sell-Sheet-00003776.pdf)，DS00003776E，2024
 51. []{#ref-51}**参考设计** Microchip，[Switchtec™ Gen 5 PCIe® Switch Evaluation Board Reference Design](https://ww1.microchip.com/downloads/en/DeviceDoc/00003835.pdf)，DS00003835C，2022

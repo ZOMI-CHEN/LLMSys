@@ -20,7 +20,7 @@ By 张万豪, 焦方正, ZOMI
 
 **一次派发可能先经过 NVSwitch，再经过网卡。** 假设同一节点的四张 GPU 各有一小批 token 要去同一个远端节点。它们可以分头使用就近的 NIC，也可以先在节点内归并，再由指定 GPU 打包发送。前者能并用多个网络出口，后者可以减少跨机请求次数，却多了一次节点内搬运。若远端的四个专家分布在不同 GPU 上，还要决定到达以后从哪里分发。
 
-DGX 的两个网络模块各集成四张单口 ConnectX-7，机箱背面四个 OSFP 接口承接八路计算网络连接 [[1]](#ref-1)。以每路 400 Gb/s 计，单向合计 3.2 Tb/s，即 400 GB/s。这里的**节点注入带宽**指节点每秒能送入外部网络的数据量。要接近这个总数，八路都得有待发数据，GPU 到网卡的路径、对端接收能力和沿途链路也都得跟上。
+DGX 手册 [[1]](#ref-1) 列出的两个网络模块各集成四张单口 ConnectX-7，机箱背面四个 OSFP 接口承接八路计算网络连接。以每路 400 Gb/s 计，单向合计 3.2 Tb/s，即 400 GB/s。这里的**节点注入带宽**指节点每秒能送入外部网络的数据量。要接近这个总数，八路都得有待发数据，GPU 到网卡的路径、对端接收能力和沿途链路也都得跟上。
 
 取[章首算例](../main.md)的 64 MB 激活。忽略启动与协议开销，八个独立出口等分时，每路 8 MB，按 50 GB/s 发送只需约 168 μs。只用一个出口，同一批数据至少需要 1342 μs。即使源端用了八张卡，只要所有数据仍从对端同一个 400 Gb/s 端口进入，接收时间的下限仍是 1342 μs。全节按 1 KB = 1024 B、1 MB = 1024 KB 换算容量，带宽按 1 GB/s = $10^9$ B/s 计算。
 
@@ -32,17 +32,17 @@ DGX 的两个网络模块各集成四张单口 ConnectX-7，机箱背面四个 O
 
 ![四 GPU 节点的一种网络分工。绿色连接节点内计算，蓝色连接跨节点计算，橙色承载基础设施服务。这里的 DPU 为可选配置](images/ai-node.png){#fig-rdma-node}
 
-管理网络还要考虑故障时能否访问。计算网络拥塞，运维人员仍需读取遥测、登录主机。主机操作系统失去响应时，带外管理控制器（BMC）还要能独立上报硬件状态。把管理流量放到另一条逻辑队列可以减少竞争，独立管理端口和供电则能覆盖更多故障情形。DPU 可以管理网络策略，整机带外管理仍有自己的硬件路径。
+管理网络还要考虑故障时能否访问。计算网络拥塞，运维人员仍需读取遥测、登录主机。主机操作系统失去响应时，基板管理控制器（BMC）还要能独立上报硬件状态。把管理流量放到另一条逻辑队列可以减少竞争，独立管理端口和供电则能覆盖更多故障情形。DPU 可以管理网络策略，整机带外管理仍有自己的硬件路径。
 
-### PCIe 交换功能移入网卡
+### GPU-NIC 直连架构演进
 
-在 DGX H100/H200 中，GPU 与 NIC 可以挂在同一颗外置 PCIe Switch 下。到了 @fig-rdma-cx8 的 GB300 平台，ConnectX-8 本身集成了 PCIe 交换功能。上图左半边的粉色线把 Blackwell Ultra GPU、Grace CPU 和 SSD 接到 CX8。这样，GPU 的网络流量有了直接通往网卡的路径，可以减少对 CPU 与 GPU 之间 NVLink-C2C 带宽的占用。
+DGX H100/H200 上的 GPU 与网卡可以通过外置 PCIe Switch 直接交换数据。到了 @fig-rdma-cx8 上图的 GB300，ConnectX-8（CX8）集成了交换功能。沿粉色连线看，Blackwell Ultra GPU 与 CX8 通过 PCIe Gen6 x16 相连，网络载荷可以直接往返于网卡与显存，减少对 Grace CPU 和 GPU 之间 NVLink-C2C 带宽的占用。
 
-![上图为 NVIDIA 的 GB300 与 ConnectX-8 架构图，下图为 DirectNIC 指南中的一组设备地址。两图分别给出平台连接和系统枚举结果 [[2]](#ref-2) [[3]](#ref-3)](images/gb300-cx8.png){#fig-rdma-cx8}
+![GB300 平台与 ConnectX-8 功能分区（上），NVIDIA DirectNIC 指南中的 GPU、Data Direct Interface 和网卡拓扑（下）[[2]](#ref-2) [[3]](#ref-3)](images/gb300-cx8.png){#fig-rdma-cx8}
 
-下图有一个容易误判的地方。GPU 与 Data Direct Interface 位于左侧根端口下，操作系统看到的 CX8 NIC 却与 SSD 同在右侧。图中的三串地址分别标识 GPU、数据直连接口和网卡功能。只比较 GPU 与 NIC 的总线地址，会漏掉真正靠近显存的那条路径。部署时应按平台指南 [[3]](#ref-3) 核对三者的对应关系，再做并发读写测试。
+下图把同一张 CX8 的两项职责分开了。右侧的 CX8 NIC 提供网络收发功能，左侧的 **Data Direct Interface** 与 GPU 位于同一 PCIe 分支。NVIDIA 的平台指南 [[4]](#ref-4) 说明，在 Grace 平台上，CX8 通过这个独立的 DMA 接口读写 GPU 显存。它为载荷提供就近的访问路径，不会增加一个网络出口。
 
-内置交换机也让接口带宽的计算更容易出错。某些板卡的一组 PCIe 通道接主机，另一组接下游设备 [[4]](#ref-4)。两组 x16 分属路径的不同位置，不能相加后作为一张 GPU 的可用带宽。PCIe 事务与链路预算见[6.3](../03-PCIeCXL/section.qmd)。接下来要看的是，即使布线已经允许直连，谁能及时告诉网卡该搬哪些数据。
+[6.3](../03-PCIeCXL/section.qmd) 讨论了 PCIe 的带宽预算。网卡有了直访显存的路径，GPU 刚算完一块激活时，又由谁通知网卡？
 
 ## GPU-NIC 数据通路演进 {#rdma-基本概述}
 
@@ -62,7 +62,7 @@ $$
 
 同一向量若发给远端同一节点的三个专家，可以只跨机传一份，在目的节点分发。实验固定取打包后跨节点字节流中的 64 MB，单独比较传输路径。
 
-[]{#什么是-rdma}远程直接内存访问（Remote Direct Memory Access，RDMA）让网卡在事先授权的缓冲区之间传输数据 [[5]](#ref-5)。生产方知道远端槽位时可以直接写入，消费方知道需要的块号时也可以主动读取。若使用 Send，接收端要预先提供接收缓冲区。选哪种操作，取决于谁先知道数据就绪、谁掌握空闲槽位。
+[]{#什么是-rdma}远程直接内存访问（Remote Direct Memory Access，RDMA）[[5]](#ref-5) 让网卡在事先授权的缓冲区之间传输数据。生产方知道远端槽位时可以直接写入，消费方知道需要的块号时也可以主动读取。若使用 Send，接收端要预先提供接收缓冲区。选哪种操作，取决于谁先知道数据就绪、谁掌握空闲槽位。
 
 @fig-rdma-proxy 画出了 NCCL 的两种跨机传输路径。沿红线走，数据从发送 GPU 经主机内存进入网卡，到达后还要从主机内存搬回 GPU。沿绿色线走，支持 GPUDirect RDMA 的网卡可以直接读写 GPU 高带宽显存（HBM）。此时下方的 CPU 代理线程仍在安排传输。
 
@@ -80,11 +80,11 @@ $$
 
 ![沿一次 GPU 请求划分的 RNIC 功能。提交者决定何时发布请求，网卡决定何时从队列取出并发送](images/nic-datapath.png){#fig-rdma-engines width="81%"}
 
-将这几个动作放回 NVSHMEM 的一次发送。观察 @fig-rdma-ibgda 的 A 图。GPU 用步骤 2 把意图写入主机的 Proxy Buffer，CPU 代理线程取出请求、填写工作队列和 DBR，再于步骤 6 写门铃。步骤 8 的深绿色线已经让 NIC 直接访问 GPU 数据。代理线程处理的是每次传输的控制工作。
+看 @fig-rdma-ibgda 中 NVSHMEM 的两条提交路径。在 A 图的步骤 2，GPU 把请求写入主机的 Proxy Buffer，CPU 代理线程取出请求、填写工作队列和 DBR，再于步骤 6 写门铃。深绿色的步骤 8 显示 NIC 已能直读显存，控制路径仍经过 CPU。
 
 ![NVSHMEM 中的 CPU 代理与 IBGDA。A、B 分别为 Markthub 等原文图 1、图 2，保留原始步骤编号 [[7]](#ref-7)](images/ibgda.png){#fig-rdma-ibgda width="83%"}
 
-B 图给出 NVSHMEM 的 InfiniBand GPUDirect Async（IBGDA）路径。工作队列（WQ）、DBR 和 CQ 移到 GPU 可直接访问的位置。SM 在步骤 2、3 更新描述符和门铃记录，步骤 4 通知 NIC，步骤 8 由网卡回写完成状态。初始化仍可由 CPU 负责。省下的是每次细粒度请求经过代理线程的往返。
+B 图中，GPUDirect Async 让 GPU 可以直接通知网卡。NVSHMEM 的 InfiniBand GPUDirect Async（IBGDA）把工作队列（WQ）、DBR 和 CQ 放在 GPU 可直接访问的位置。SM 在步骤 2、3 更新描述符和门铃记录，步骤 4 通知 NIC，步骤 8 由网卡回写完成状态。初始化仍可由 CPU 负责。省下的是每次细粒度请求经过代理线程的往返。
 
 这项变化允许通信跟着路由结果走。一个线程块完成发往 E0 的打包，就能发布相应请求，其他线程块继续准备发往 E1、E2 的激活。若每个 token 都单独提交，门铃和队列争用又会增加。可行的折中是按目的地聚合，凑满一块立即发送，派发结束时再发剩余部分。块越大，提交次数越少，最先到达的 token 等待凑批的时间也越长。
 
@@ -100,43 +100,31 @@ Markthub 等在两台 DGX A100 之间运行 shmem_put_bw，每个线程块（CTA
 
 ![活跃 QP 数与吞吐、额外 PCIe 带宽和缓存未命中，Wang 等图 2，论文实测 [[9]](#ref-9)](images/scaling.png){#fig-rdma-scaling width="86%"}
 
-实测时可以先固定对端数量，增加提交线程块，再把流量分散到更多对端。若第一轮小消息吞吐上升，第二轮反而下降，就应同时检查活跃 QP、队列争用和额外的 PCIe 流量。
+可先固定对端数量，增加提交线程块，再把流量分散到更多对端，比较这两轮的吞吐和 PCIe 流量。
 
 ### 消息粒度与通信 Roofline {#rdma-优劣势}
 
-先假设网络中间无争用，收发两端取较慢一侧。把可以分配给网络 DMA 的显存带宽、PCIe 有效带宽和 NIC 载荷带宽分别记作 $B_{\mathrm{HBM,avail}}$、$B_{\mathrm{PCIe}}$ 和 $B_{\mathrm{NIC}}$。三段可以流水工作时，直连数据通路的上限为
+同一张网卡，传梯度时能跑满，传解码阶段的专家输入时却可能空闲。@fig-rdma-workloads 把四类负载放在一起。训练时，梯度可以攒成大桶再归约。小批量 MoE Decode 每步都要派发和收回数据，消息短，下一步生成又得等最慢的一组专家。
+
+![四类负载的网卡需求。彩色格标出典型场景下优先检查的指标。实际压力随分块、批量、并行策略和通信库变化](images/workload-demands.png){#fig-rdma-workloads}
+
+Prefill 与 Decode 分离时，长上下文的 KV Cache 交接需要高有效带宽。若接收端能按层消费，先传下一步计算需要的 KV 块，可以让后续搬运与计算重叠。视频生成的扩散模型和世界模型若跨节点切分时空特征，还可能在多个迭代步反复交换大块张量。
+
+设显存可分给通信的带宽为 $B_{\rm HBM}$，PCIe 与网口的有效带宽为 $B_{\rm PCIe}$ 和 $B_{\rm NIC}$。每秒最多处理 $R_{\rm req}$ 条请求，每条平均携带 $S$ 字节，直连路径的有效带宽满足
 
 $$
-B_0=\min(B_{\mathrm{HBM,avail}}, B_{\mathrm{PCIe}}, B_{\mathrm{NIC}}).
+B_{\rm eff}\leq \min\bigl(
+B_{\rm HBM}, B_{\rm PCIe}, B_{\rm NIC}, R_{\rm req}S
+\bigr).
 $$
 
-若每秒最多提交 $R_{\mathrm{req}}$ 条请求，每条搬 $S$ 字节，提交带宽上限为 $R_{\mathrm{req}}S$。设数据通路带宽为 $B$，固定时延为 $L_0$，每条请求至少占用 $L_0+S/B$ 秒。在途窗口容纳 $D$ 条请求，因而有效带宽同时受三个上限约束。
-
-$$
-B_{\mathrm{eff}}(S)\ \leq\
-\min\left(B,\ R_{\mathrm{req}}S,\ \frac{DS}{L_0+S/B}\right).
-$$
-
-直连时 $B=B_0$。若中转的两次复制与网络传输完全串行，复制带宽为 $B_c$，则 $B=(1/B_0+2/B_c)^{-1}$。双缓冲可以让不同块的复制与传输重叠，实际性能可能更高。
-
-当 $D>1$ 时，让后两项都至少达到 $B$，解得饱和所需的最小载荷
-
-$$
-S_{\mathrm{sat}}=\max\left(\frac{B}{R_{\mathrm{req}}},\
-\frac{B L_0}{D-1}\right).
-$$
-
-只留一条在途请求时，下一条必须等上一条完成，只要固定时延大于零，有限消息就无法达到这个带宽上限。
-
-**实验一　GPU-NIC 数据通路与通信 Roofline。** 下面用三个上限的最小值作乐观估计。PCIe Gen4、Gen5、Gen6 x16 的单向基准分别取 31.5、63、120 GB/s，再乘 85% 的可用系数。端口按标称速率的 94% 计载荷，可用 HBM 默认 180 GB/s，复制带宽取 PCIe、HBM 与 42 GB/s 的最小值。三条路径的固定时延依次设为 4.05、2.75、2.00 μs，请求率依次设为每秒 600 万、1200 万、4000 万。它们都是教学参数，单请求时间线也使用这组假设。
+**实验一　GPU-NIC 数据通路与通信 Roofline。** 三条曲线分别对应主机中转、CPU 提交的显存直连和 GPU 发起。模型按 PCIe 基准带宽的 85%、网口线速的 94% 估算可用带宽，另计中转复制和在途窗口限制。以下是教学仿真，采用独立于论文实测的参数。
 
 <iframe src="labs/roof.html" title="实验一 GPU 与网卡的通信 Roofline" width="100%" height="1730" style="border:0"></iframe>
 
-在默认的 800 Gb/s 端口和 Gen5 x16 上，端口可提供 94 GB/s，PCIe 只能提供 $63\times0.85=53.55$ GB/s。把两种直连路径都调到 64 KB，带宽曲线会重合。换成 Gen6 x16 后，PCIe 预算升到 102 GB/s，这时才轮到 94 GB/s 的网络端口限制大消息。若四张 GPU 均分一张网卡的带宽，Gen5 下每张 GPU 发送 64 KB 消息时只能分到约 13.39 GB/s。
+从默认的 4 KB 开始看。CPU 提交的直连路径约为 46 GB/s，GPU 发起可达约 54 GB/s。把在途请求从 32 条加到 64 条，前者升到约 49 GB/s 后就碰到请求率上限。继续加深队列，提交者也来不及补充请求。
 
-保持默认的 32 条在途请求，把消息缩到 4 KB。CPU 提交的直连路径有 $12\times10^6\times4096=49.152$ GB/s 的请求率上限，窗口却只能支撑 46.37 GB/s。按整字节向上取整，GPU 发起路径把饱和点从 4751 B 移到 3455 B，此时已经达到 53.55 GB/s。再把窗口加深到 64，CPU 提交路径会先碰到 49.152 GB/s 的上限。**缩短等待、提高请求率和升级 PCIe 分别改变了曲线的不同部分。**
-
-在实机上用 perftest [[10]](#ref-10) 对比主机缓冲区与显存时，前者不含两次 GPU 复制。要单独验证 GPU 发起的收益，应保持显存位置不变，切换提交路径，并记录代理开销与专家计算时间。
+把消息调到 64 KB，两条直连曲线重合在约 54 GB/s。此时限制来自 PCIe Gen5 x16。换用 Gen6 x16，才轮到 800 Gb/s 端口约 94 GB/s 的载荷带宽限制吞吐。用 perftest [[10]](#ref-10) 做显存测试时仍可能由 CPU 提交，验证 GPU 发起的收益还需固定显存位置并切换提交路径。
 
 ## AI 网络传输与拥塞控制 {#rdma-congestion}
 
@@ -159,21 +147,27 @@ T_{\rm d}\geq\max\left(
 \right).
 $$
 
-看发送端时按行求和，看接收端时按列求和。若每行一样大，某列却特别重，给源节点增配网卡只能降低第一项。此时把热门专家复制到其他节点、重新分配 token，或让同一向量在目标节点内复用，才可能降低第二项。
+矩阵的行和给出各源的发送量，列和给出各目的端的接收量。即使各列一样大，网络内部仍可能有一条链路在排队。
 
 ### 逐包多路径与乱序放置
 
-如果各列总量相近，交换网络内部却有一条链路排长队，问题就变了。[6.8](../08-IBEthernet/section.qmd) 介绍了等价多路径选路。按流哈希能让一条流沿同一路径前进，但几个同步的大流一旦碰到同一条上行链路，旁边的空闲带宽就用不上。逐包分散（Packet Spraying）让同一条流的不同包有机会走不同路径，尤其适合流数少、单流很大的通信阶段。
+**逐包分散（Packet Spraying）能绕开拥塞路径，却不能提高最后一个接收端口的带宽。** [6.8](../08-IBEthernet/section.qmd) 介绍了按流哈希选路。若两个同步大流恰好选中同一条上行链路，旁边的等价路径就会闲置。
+
+![同样的 64 MB 派发，A 的两个目的端各收 32 MB，B 只有一个目的端。每条路径和接收端口均为 400 Gb/s，灰条表示出口交换，底部为理想流水下的传输时间下限](images/path-or-port.png){#fig-rdma-bottlenecks}
+
+@fig-rdma-bottlenecks 的 A 中，红色的 Path 0 独自承载 64 MB。逐包分流后，两条路径各承担 32 MB，时间下限减半。B 中即使两条路径已经均衡，红色的 E0 仍须接收全部 64 MB。此时要增加接收带宽、分散热门专家或减少跨机字节数。
+
+以 Ultra Ethernet 传输协议（UET）为例，规范第 3.6.16.1 节 [[11]](#ref-11) 允许源网卡逐包改变报头中的熵值，交换机用它参与路径哈希。源端可以伪随机选值，也可以依据目的端反馈，少用那些反复遇到拥塞的值。熵值影响选路，无法保证不同的值一定走不同链路。
 
 代价是接收网卡要能处理乱序。把 64 KB 激活块分成 16 个 4 KB 包，编号从 0 到 15。若第 5 包走了慢路径，6 到 15 已经到达，知道目标基址与包偏移的网卡可以先把这十个包直接写到对应的显存位置，记下还缺第 5 包。**放置可以乱序，整个块的就绪通知仍要等缺口补齐。** 若寻址信息尚未到达，接收端还需要暂存数据或按协议恢复。
 
-Ultra Ethernet 传输协议（UET）把这个分工放在端点。规范中的可靠无序交付（RUD）允许包交付子层（PDS）向语义子层（SES）可靠地交付乱序请求包并去重。SES 根据操作和消息边界处理数据放置与完成。规范第 3.5.11.14 节 [[11]](#ref-11) 定义的 64 位选择确认位图可以报告缺口之后已收到哪些包。后续位图中的零不能撤销先前的确认。
+在接收端，UET 的可靠无序交付（RUD）允许包交付子层（PDS）将请求包去重后乱序交给语义子层（SES）。SES 根据操作和消息边界处理数据放置与完成。规范第 3.5.11.14 节 [[11]](#ref-11) 定义的 64 位选择确认位图可以报告缺口之后已收到哪些包。后续位图中的零不能撤销先前的确认。
 
-发送端还要区分迟到和丢失。若第 5 包随后到达，空洞自然消失。若判定它确实丢失，保留了其余包的接收端只需要源端补发 4 KB。采用 Go-Back-N 且丢弃越过缺口报文的实现可能从第 5 包重发到第 15 包，一次补发 44 KB。多路径把原来由网络路径维持的顺序，换成了网卡上的接收记录、去重和重传状态 [[9]](#ref-9)。
+选择性重传 [[9]](#ref-9) 还要区分迟到和丢失。若第 5 包随后到达，空洞自然消失。若判定它确实丢失，保留了其余包的接收端只需要源端补发 4 KB。采用 Go-Back-N 且丢弃乱序包的实现可能从第 5 包重发到第 15 包，一次补发 44 KB。多路径把原来由网络路径维持的顺序，换成了网卡上的接收记录、去重和重传状态。
 
 ### 反馈到达时，队列已经多长 {#pfc-协议原理和特点}
 
-@fig-rdma-feedback 中蓝线是数据，三种反向信号各有用途。橙色箭头每次只跨一跳。InfiniBand 用信用额度限制相邻端口的发送 [[12]](#ref-12)。以太网的优先级流控（PFC）在入口缓冲达到阈值后暂停上游对应优先级 [[13]](#ref-13)。若去往 E0 和 E1 的流共用这一优先级，即使 E1 空闲，发往 E1 的数据也可能一起被挡住。
+@fig-rdma-feedback 中蓝线是数据，三种反向信号各有用途。橙色箭头每次只跨一跳。InfiniBand 用信用额度 [[12]](#ref-12) 限制相邻端口的发送。以太网的优先级流控（PFC）[[13]](#ref-13) 在入口缓冲达到阈值后暂停上游对应优先级。若去往 E0 和 E1 的流共用这一优先级，即使 E1 空闲，发往 E1 的数据也可能一起被挡住。
 
 ![逐跳流控、端到端拥塞反馈和可靠传输确认。箭头表示信号的作用范围，各种网络采用的信号组合不同](images/fabric-feedback.png){#fig-rdma-feedback width="89%"}
 
@@ -189,27 +183,27 @@ Ultra Ethernet 传输协议（UET）把这个分工放在端点。规范中的�
 
 ![四个源到四个专家组的两种极端路由。浅灰虚线代表本轮没有分到激活的出口](images/experts.png){#fig-rdma-experts}
 
-每个源发出等量数据，发往 E0 的比例为 $p$，其余三个出口各取 $(1-p)/3$。源端轮转发送，较轻的队列先发完，后半程就可能只剩 E0。把路由份额调到 62.5%，此时 E0 要接收 40 MB。即使其余三个出口都有余量，这轮派发也至少需要 838.86 μs。
+默认四个源各发 16 MB，其中 62.5% 发往 E0。矩阵每行依次为 10、2、2、2 MB，按列相加得到 40、8、8、8 MB。源端轮转发送，轻载出口约在 168 μs 时收齐，此后四个源才同时集中到 E0。仅接收 40 MB 就需要约 839 μs。
 
 仿真把 64 MB 分成 1024 块，每块含 16 个 4 KB 包。每拍 81.92 ns，每个源最多发一包，各出口分别按先入先出服务一包。出口容量默认 4096 KB，满时丢弃新包，40 μs 后允许选择性补发。无控制基线也执行补发。模型只有一跳，不模拟逐包多路径或完整协议栈。
 
 PFC 按入口同优先级的积压计数，暂停和恢复阈值为 384 KB 和 192 KB，均延迟 2 μs 生效。ECN 在出口达到 128 KB 时标记，出队后默认再过 8 μs 反馈到源端。每流通知至少间隔 8 μs。这里使用简化的降速与恢复模型，参数独立于上面的论文实测。
 
-**统计口径。** 从本轮统一起点算起，记录每个 64 KB 块最后一包到达的时刻，包括源端错峰、等待和补发。将 1024 个时刻升序排列，块完成时间 P99 取第 $\lceil0.99\times1024\rceil=1014$ 个。整轮派发看第 1024 个。这里的 P99 描述一轮内各块的差异，不代表重复运行多轮得到的作业 P99。
+**统计口径。** 从本轮统一起点算起，记录每个 64 KB 块最后一包到达的时刻，包括源端错峰、等待和补发。将 1024 个时刻升序排列，块完成时间 P99 取第 $\lceil0.99\times1024\rceil=1014$ 个。整轮派发看第 1024 个。这是单轮内的块 P99，与多轮作业 P99 口径不同。
 
 <iframe src="labs/dispatch.html" title="实验二 MoE 专家派发、队列水位、反馈速率与尾延迟" width="100%" height="2260" style="border:0"></iframe>
 
-**先看队列，再看吞吐。** 默认四源全部发向 E0 时，无控制基线把队列填到 4096 KB，重复补发累计 42,126 包。仅用 PFC，峰值降至 1836 KB，补发为零。两种方案都在 1342.18 μs 交付最后一包，因为出口一直有有效数据可发。前者在源侧和上行链路上浪费了大量带宽，后者让源端经历 136 次暂停触发。只按有效交付量除以整轮时间，两者都是 50 GB/s。
+**先看最忙出口。** 把 E0 份额从 25% 调到 62.5%，再调到 100%，端口时间下限依次约为 336、839、1342 μs。即使能把中间路径分得完全均匀，也无法把 E0 的 40 MB 接收时间压回 336 μs。
 
-**再沿反馈路径读时间。** 在队列曲线上方切换到前 64 μs。默认同时开启 PFC 和 ECN，首次 CE 标记出现在 0.82 μs，入口在 10.40 μs 触发暂停，第一条 CNP 到 11.47 μs 才让源端调速。相同速率的多个源接连降速，随后输入总量一度低于出口能力。峰值只有 1756 KB，块 P99 却达到 2058.81 μs，整轮用时 2069.46 μs。把出队后的反馈延迟缩到 1 μs，峰值进一步降至 1096 KB，整轮缩到 1908.74 μs。这组参数下，过度降速和恢复等待抵消了部分缓冲收益。
+**复位后放大队列曲线。** 默认窗口覆盖 160 至 224 μs。第一处 CE 标记出现在约 169 μs，入口在约 178 μs 触发暂停，CNP 到约 179 μs 才让源端降速。仅用 PFC 时，整轮约 839 μs。叠加 ECN 调速后，峰值从 1836 KB 降至 1776 KB，多个源同时降速却让总发送速率一度低于出口带宽，整轮延至约 1485 μs。较低的队列峰值并不保证专家更早开工。
 
-**最后回到专家计算。** 若层内必须收齐所有块，再同步、计算并返回结果，设准备、可见性同步、专家计算与 Combine 分别用 20、4、180、90 μs。时间线上各段串行，默认组合策略的层耗时为 $20+2069.46+4+180+90=2363.46$ μs。计算时间固定是为了隔离网络因素，真实的路由偏斜还会改变各专家的工作量。
+**再看计算依赖。** 若整层串行执行，准备、可见性同步、专家计算和 Combine 分别取 20、4、180、90 μs，默认组合策略的层耗时约为 1779 μs。这里固定了计算量，实际专家负载也会随路由变化。
 
 若各专家组可以独立开工，设第 $j$ 组收齐输入的时刻为 $t_j$，可见性同步耗时为 $v_j$，计算资源最早空闲时刻为 $a_j$。从同一派发起点计时，它最早能在 $\max(t_j+v_j,a_j)$ 开工。只有落在最长依赖路径上的等待，才会把整层结束时刻向后推。具体的分块与重叠策略见[第 10 章](../../../03-Software/10-Collectives/07-ComputeOverlap/section.qmd)。
 
 ## AI NIC 与 DPU 架构 {#rdma-硬件厂商}
 
-为上面的 MoE 作业配置网络，先找出等待发生的位置。数据已在 HBM 中排好，网卡取数跟不上时，要检查接入带宽。交换网络有空闲路径，几个大流却挤在同一条链路上，需要端点更灵活地选路。若派发只在其他租户写检查点时变慢，还得检查资源隔离和存储流量。
+为上面的 MoE 作业配置网络，先找出等待发生的位置。网卡从 HBM 取数太慢时，要检查接入带宽。交换网络有空闲路径，几个大流却挤在同一条链路上，需要端点更灵活地选路。若派发只在其他租户写检查点时变慢，还得检查资源隔离和存储流量。
 
 @fig-rdma-cards 从左到右给出三个观察角度。ConnectX 系列可以用来考察 GPU 如何接入高速计算网络，Pollara 400 适合讨论可编程传输，BlueField 则能说明哪些服务可以从主机迁到网卡侧。三类产品都有硬件传输能力，实际机型的功能有所交叠。
 
@@ -217,7 +211,7 @@ PFC 按入口同优先级的积压计数，暂停和恢复阈值为 384 KB 和 1
 
 ### ConnectX 与多 GPU 网络注入
 
-对大块梯度归约，先把网口线速换成 GPU 需要供给的字节数。@fig-rdma-dgx 所用的 ConnectX-7 有单口 400 Gb/s 配置 [[18]](#ref-18)。按实验一的有效载荷比例，一路需要 47 GB/s，PCIe Gen5 x16 的 53.55 GB/s 预算还有余量。换成最高 800 Gb/s 的 ConnectX-8 SuperNIC [[19]](#ref-19)，需求增加到 94 GB/s。同样的主机接口只能满足约 57%。
+对大块梯度归约，先把网口线速换成 GPU 需要供给的字节数。@fig-rdma-dgx 所用的 ConnectX-7 [[18]](#ref-18) 有单口 400 Gb/s 配置。按实验一的有效载荷比例，一路需要 47 GB/s，PCIe Gen5 x16 的 53.55 GB/s 预算还有余量。换成最高 800 Gb/s 的 ConnectX-8 SuperNIC [[19]](#ref-19)，需求增加到 94 GB/s。同样的主机接口只能满足约 57%。
 
 再看 @fig-rdma-cx8 上图右侧。PCIe Switch 把 GPU 接到网卡，RDMA 引擎负责数据搬运，报文处理器执行网络侧的处理，DPA 可以响应传输事件。CPU、GPU 与网卡上的执行单元各自处理不同频率的工作。大块消息要让供数和发送并行起来，小块消息还要让队列持续有可用请求。这也是为什么给计算网络选 SuperNIC 时，要把 GPU 局部连接、每张 GPU 可用的端口带宽和设备端提交能力放在一起看。
 
@@ -225,46 +219,44 @@ PFC 按入口同优先级的积压计数，暂停和恢复阈值为 384 KB 和 1
 
 ### Pollara 与可编程传输
 
-AMD Pensando Pollara 400 AI NIC [[20]](#ref-20) 将 PCIe Gen5 x16、最高 400 Gb/s 的以太网接口、第三代 P4 可编程引擎与硬件加速单元集成在一张卡上。它的产品简报同时列出逐包分散、面向 GPU 的有序交付、选择性重传与路径感知拥塞规避。把四项能力连起来，才能解释一条流如何使用多条路径。
+AMD Pensando Pollara 400 AI NIC [[20]](#ref-20) 把 400 Gb/s 以太网接口与第三代 P4 可编程引擎集成在一起。沿 @fig-rdma-pollara 上下两端读图。主机侧通过 PCIe Gen5 x16 接入片上互联，两个 P4DMA 模块连接片上互联与报文缓冲区（Packet Buffer）。靠近网口的 P4NET 位于缓冲区与以太网 MAC 之间。
 
-回到第 5 包迟到的例子。发送端依据路径状态选择下一包的去向，接收端记录已经到达的范围，恢复逻辑只补确实丢失的数据。网卡可以在网络侧利用乱序，又按约定的顺序向 GPU 交付。若接收端每遇到空洞都退回整段重发，发送端争取来的多路径带宽就会被重复传输消耗掉。
+![AMD 在 Hot Chips 2025 公布的 Pollara 400 芯片框图。原厂报告第 6 页 [[21]](#ref-21)](images/pollara-architecture.png){#fig-rdma-pollara}
 
-P4 可以表达报文解析、查表与动作，传输状态保存在何处、调度器何时采纳更新则取决于硬件实现。评估可编程网卡时，可以先问，**某条路径拥塞后，设备能否在下一批激活发出前改变路径或发送速率？** 产品支持一组传输功能，不能据此认定用户可以改写全部状态机。
-
-固定派发总量做两次测试就能分辨收益。第一次保持各目的端总量均衡，只让网络内部发生路径碰撞。第二次把流量集中到 E0。比较最忙上行的利用率、乱序深度、补发字节与整轮完成时间。第一种情况有机会用到空闲上行，第二种情况仍受 E0 的接收带宽约束。
+左侧的门铃、定时器与调度器处理请求和发送时机。回到第 5 包迟到的例子，源端要根据反馈调整后续选路，接收端要记住已到达的范围，才能只补丢失的数据。产品资料将逐包分散、路径感知和选择性重传列为协同能力。评估这些能力时，应同时测量路径利用率、补发字节和整轮完成时间。
 
 ### BlueField 与基础设施卸载
 
-在多租户系统中，运营方还需要隔离不同主机、维护虚拟交换规则、执行存储与安全服务。@fig-rdma-bluefield 左侧的 ConnectX 子系统连接网络端口，eSwitch 中的流表决定哪些报文走硬件转发路径。右侧 Arm 子系统 [[21]](#ref-21) 可以运行驱动、协议和虚拟交换软件，通过控制接口维护规则。主机通过 PCIe 接入，常用流量可以直接命中已经安装的硬件规则。
+在多租户系统中，运营方还需要隔离不同主机、维护虚拟交换规则、执行存储与安全服务。@fig-rdma-bluefield 左侧的 ConnectX 子系统连接网络端口，eSwitch 中的流表决定哪些报文走硬件转发路径。右侧 Arm 子系统 [[22]](#ref-22) 可以运行驱动、协议和虚拟交换软件，通过控制接口维护规则。主机通过 PCIe 接入，常用流量可以直接命中已经安装的硬件规则。
 
-![BlueField 功能分区，NVIDIA DOCA 2.5.4 原图。右侧内存标注属于该通用示意，具体代际以板卡手册为准 [[21]](#ref-21)](images/nvidia-dpu.png){#fig-rdma-bluefield width="88%"}
+![BlueField 功能分区，NVIDIA DOCA 2.5.4 原图。右侧内存标注属于该通用示意，具体代际以板卡手册为准 [[22]](#ref-22)](images/nvidia-dpu.png){#fig-rdma-bluefield width="88%"}
 
-以 BlueField-3 DPU Controller 的文档配置 [[22]](#ref-22) 为例，芯片集成 16 个 Arm 核、最高 400 Gb/s 的 RDMA 网络适配器和 PCIe 交换功能，板上使用 DDR5。Arm 核运行管理与控制软件，适合维护连接、规则和策略。若每次小包到达都要跨越通用处理器的软件栈，事件处理本身又会变成瓶颈。
+以 BlueField-3 DPU Controller 的文档配置 [[23]](#ref-23) 为例，芯片集成 16 个 Arm 核、最高 400 Gb/s 的 RDMA 网络适配器和 PCIe 交换功能，板上使用 DDR5。Arm 核运行管理与控制软件，适合维护连接、规则和策略。
 
 哪些处理必须更靠近报文？@fig-rdma-dpa 左图把主机 CPU、DPU 上的 Arm 核和 NIC 子系统里的数据通路加速器（DPA）分开，右图放大了 DPA 核、缓存及收发接口。Arm 核适合运行控制软件。要求及时响应的传输事件可以交给更靠近队列的 DPA，常规载荷仍由专用引擎搬运。
 
-![BlueField-3 上的系统模型与 DPA 架构，Zhao 等依据厂商公开资料绘制的图 1 [[23]](#ref-23)](images/dpa.png){#fig-rdma-dpa width="86%"}
+![BlueField-3 上的系统模型与 DPA 架构，Zhao 等依据厂商公开资料绘制的图 1 [[24]](#ref-24)](images/dpa.png){#fig-rdma-dpa width="86%"}
 
-Zhao 等在 BlueField-3 上实现的 SCR 原型 [[23]](#ref-23) 给出了一个具体例子。沿 @fig-rdma-qp 的红线读，可编程处理器消费事件、计算允许的发送速率，再影响 QP 调度器何时放行下一条请求。两个租户可以各有队列和速率状态，避免所有策略都由主机线程逐条执行。
+Zhao 等在 BlueField-3 上实现的 SCR 原型 [[24]](#ref-24) 给出了一个具体例子。沿 @fig-rdma-qp 的红线读，可编程处理器消费事件、计算允许的发送速率，再影响 QP 调度器何时放行下一条请求。两个租户可以各有队列和速率状态，避免所有策略都由主机线程逐条执行。
 
-![RNIC 的 QP 调度模型，Zhao 等图 3。红线标出论文提出的出队控制 [[23]](#ref-23)](images/qp.png){#fig-rdma-qp width="80%"}
+![RNIC 的 QP 调度模型，Zhao 等图 3。红线标出论文提出的出队控制 [[24]](#ref-24)](images/qp.png){#fig-rdma-qp width="80%"}
 
-事件也要占用算力。以 400 Gb/s 的纯载荷预算计算，若每包 4096 B，满速时每秒约有 1221 万包。若每包只有 256 B，这个数字升到约 1.95 亿。实际还要扣除线上开销。合并相邻事件能缓解处理压力，却会推迟下一次控制更新。对照实验二，反馈多等几微秒，就足以改变 PFC 是否触发。这也是评估可编程卸载时必须同时测量事件处理率和反馈时延的原因。
+线速越高、包越小，控制事件越容易积压，因此 AI NIC 适合让专用引擎持续搬运数据、让可编程单元及时调度，DPU 则还能用独立处理器运行存储、安全和管理服务。
 
-### 按模型的等待位置选硬件
+## 总结与思考
 
 @fig-rdma-evolution 上面两行可以逐项验证。固定显存位置，换掉 CPU 代理，观察小块就绪到网卡开始发送的时间。固定请求发起者，换掉主机中转，观察大块传输的有效带宽。下三行则必须在多 GPU 同时工作时检查，尤其要保留真实的专家路由和各个源的启动时差。
 
 ![大模型通信中的五项架构变化。每行下方的问题可以用来选择相应的测量点](images/ai-evolution.png){#fig-rdma-evolution width="89%"}
 
-回到开篇，若 64 MB 激活全部送往同一个 400 Gb/s 端口，单是接收就至少要 1342 μs。只要这个端口一直在接收有效载荷，给八个发送端提速也无法让最后一块提前到达。把专家分散到不同端口以后，才有机会用足多网卡带宽。若数据已经到齐，专家仍未开工，下一步应把接收通知、显存可见时刻和 GPU 计算时间线对齐，找出真正阻塞这一层的依赖。
+若 64 MB 激活全部送往同一个 400 Gb/s 端口，单是接收就至少要 1342 μs。只要这个端口一直在接收有效载荷，给八个发送端提速也无法让最后一块提前到达。把专家分散到不同端口以后，才有机会用足多网卡带宽。若数据已经到齐，专家仍未开工，下一步应把接收通知、显存可见时刻和 GPU 计算时间线对齐，找出真正阻塞这一层的依赖。
 
 ## 参考与引用
 
 1. []{#ref-1}**系统手册** NVIDIA，[Introduction to NVIDIA DGX H100/H200 Systems](https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html)，NVIDIA DGX H100/H200 User Guide
 2. []{#ref-2}**技术报道** Hassan Mujtaba，[NVIDIA's ConnectX-8 Is A SuperNIC Designed For Blackwell Systems With PCIe G6 & 800GbE Speed](https://wccftech.com/nvidia-connectx-8-supernic-designed-for-blackwell-systems-pcie-g6-800gbe-speed/)，Wccftech，2025
 3. []{#ref-3}**平台指南** NVIDIA，[GPUDirect RDMA Testing](https://docs.nvidia.com/multi-node-nvlink-systems/grace-blackwell-cx8-gpudirect-rdma-guide/gpudirect_rdma_testing.html)，DirectNIC
-4. []{#ref-4}**硬件手册** NVIDIA，[PCIe Bifurcation Configuration Options](https://networking-docs.nvidia.com/connectx8hw/pcie-bifurcation-configuration-options)，NVIDIA ConnectX-8 SuperNIC User Manual
+4. []{#ref-4}**平台指南** NVIDIA，[Platform Software and Configuration](https://docs.nvidia.com/multi-node-nvlink-systems/grace-blackwell-cx8-gpudirect-rdma-guide/platform_software_and_configuration.html)，DirectNIC
 5. []{#ref-5}**开发手册** NVIDIA，[RDMA Aware Networks Programming User Manual](https://docs.nvidia.com/rdma-aware-networks-programming-user-manual-1-7.pdf)，v1.7
 6. []{#ref-6}**论文** Zhiyi Hu 等，[Demystifying NCCL: An In-depth Analysis of GPU Communication Protocols and Algorithms](https://arxiv.org/abs/2507.04786)，arXiv:2507.04786，2025
 7. []{#ref-7}**技术文章** Pak Markthub、Jim Dinan、Sreeram Potluri、Seth Howell，[Improving Network Performance of HPC Systems Using NVIDIA Magnum IO NVSHMEM and GPUDirect Async](https://developer.nvidia.com/blog/improving-network-performance-of-hpc-systems-using-nvidia-magnum-io-nvshmem-and-gpudirect-async/)，NVIDIA Technical Blog，2022
@@ -281,6 +273,7 @@ Zhao 等在 BlueField-3 上实现的 SCR 原型 [[23]](#ref-23) 给出了一个�
 18. []{#ref-18}**硬件手册** NVIDIA，[Introduction](https://networking-docs.nvidia.com/connectx7hw/introduction)，NVIDIA ConnectX-7 Adapter Cards User Manual
 19. []{#ref-19}**硬件手册** NVIDIA，[Introduction](https://networking-docs.nvidia.com/connectx8hw/introduction)，NVIDIA ConnectX-8 SuperNIC User Manual
 20. []{#ref-20}**产品简报** AMD，[AMD Pensando™ Pollara 400 AI NIC](https://www.amd.com/content/dam/amd/en/documents/pensando-technical-docs/product-briefs/pollara-product-brief.pdf)
-21. []{#ref-21}**开发文档** NVIDIA，[DPU Functional Diagram](https://networking-docs.nvidia.com/doca/archive/2-5-4/dpu-functional-diagram)，DOCA SDK 2.5.4
-22. []{#ref-22}**硬件手册** NVIDIA，[NVIDIA BlueField-3 DPU Controller User Manual](https://docs.nvidia.com/networking/display/nvidia-bluefield-3-dpu-controller-user-manual.pdf)
-23. []{#ref-23}**论文** Chenxingyu Zhao、Jaehong Min、Ming Liu、Arvind Krishnamurthy，[White-Boxing RDMA with Packet-Granular Software Control](https://www.usenix.org/system/files/nsdi25-zhao-chenxingyu.pdf)，USENIX NSDI，2025
+21. []{#ref-21}**会议报告** Kevin Chu，[AMD Pensando Pollara 400 AI NIC Architecture and Application](https://hc2025.hotchips.org/assets/program/conference/day1/HC%20Pollara%20400%20Final%2020250824.pdf)，Hot Chips，2025
+22. []{#ref-22}**开发文档** NVIDIA，[DPU Functional Diagram](https://networking-docs.nvidia.com/doca/archive/2-5-4/dpu-functional-diagram)，DOCA SDK 2.5.4
+23. []{#ref-23}**硬件手册** NVIDIA，[NVIDIA BlueField-3 DPU Controller User Manual](https://docs.nvidia.com/networking/display/nvidia-bluefield-3-dpu-controller-user-manual.pdf)
+24. []{#ref-24}**论文** Chenxingyu Zhao、Jaehong Min、Ming Liu、Arvind Krishnamurthy，[White-Boxing RDMA with Packet-Granular Software Control](https://www.usenix.org/system/files/nsdi25-zhao-chenxingyu.pdf)，USENIX NSDI，2025

@@ -154,7 +154,7 @@ $w_j$ 在同一子层内共享，$k_i$ 随 token 和输入变化，因此 $\alph
 
 @fig-attnres-paper 左侧只传递累计状态。中间的 Full 把各次子层输出保留为单独的候选，右侧的 Block 把结束的区段汇成块状态。看中间放大的 AttnRes Op，Q 参与计算深度权重，未经归一化的 V 经另一条路径进入加权和。下一张教学图把这个差别缩到 4 个位置，方便逐个核对候选。
 
-![Standard、Full 和 Block Attention Residuals。截图自 Kimi Team 技术报告 Figure 1，保留原分图与图注。](images/attnres-architecture-paper.png){#fig-attnres-paper width="100%"}
+![Standard、Full 和 Block Attention Residuals。截图自 Kimi Team 技术报告 Figure 1，保留三个分图及其标签。](images/attnres-architecture-paper.png){#fig-attnres-paper width="100%"}
 
 @fig-depth-residual 的上、下两行都在计算 $z_4$。Full 保留 $v_1$、$v_2$ 两份张量。若每两个子层为一块，Block AttnRes 用 $v_1+v_2$ 替代这两个独立候选，保留 $v_0$ 和当前块部分和 $v_3$。若比分重新落在 $v_1+v_2$ 上，当前子层能提高这个块的权重，但已经无法单独提高 $v_2$ 的权重。每层的查询仍可改变，摘要则可被多个查询复用。
 

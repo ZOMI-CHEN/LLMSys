@@ -295,7 +295,7 @@ Broadcom 把 Jericho3-AI 与 Ramon3 组织成 Scheduled Fabric。@fig-ibe-jerich
 
 前面的产品大多保留了 RoCEv2 的端点语义。Ultra Ethernet Consortium（UEC）发布的规范 [[57]](#ref-57) 从传输两端重新定义交付行为。@fig-ibe-uet 右侧将应用请求与逐包交付分开。以可靠无序交付为例，发送端可让各包使用不同的选路信息，接收端按偏移放置已到数据、记录缺口，判定丢失后再补传。拥塞控制还要限制在途数据。
 
-![UET 的子层与接口，© 2026 Ultra Ethernet Consortium，规范 1.1 图 3-1，CC BY-ND 4.0 [[8]](#ref-8)](images/uet.png){#fig-ibe-uet width="81%"}
+![UET 的子层与接口，Ultra Ethernet 规范 1.1 图 3-1 [[8]](#ref-8)](images/uet.png){#fig-ibe-uet width="81%"}
 
 规范提供了一种表达顺序与可靠性要求的方式。实际部署要核对网卡、软件和交换设备支持的模式。MetaRoCE [[58]](#ref-58) 也探索独立定位写入数据，具体包格式和互通条件各有约束。
 

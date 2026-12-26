@@ -321,6 +321,7 @@ def prepare():
         styled_done = done and page.startswith((
             "01-Foundations/03-Agents/",
             "02-Hardware/05-Chips/01-ChipWorkloads/",
+            "02-Hardware/06-Networks/",
         ))
         if done and not styled_done:
             title += " (DONE)"

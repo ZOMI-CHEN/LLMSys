@@ -123,13 +123,13 @@ Broadcom 给 Tomahawk Ultra（BCM78920 系列）[[17]](#ref-17) 列出的三种�
 
 @fig-su-tupod 的 (a) 是 Broadcom 在 Hot Chips [[18]](#ref-18) 上展示的芯片与测试台，(b) 是该公司在 MUG [[19]](#ref-19) 上给出的 256 XPU 组网示例。先看 (b) 中间的一颗黄色交换芯片。它把 51.2 Tb/s 分成 256 个 200 Gb/s 端口，每颗 XPU 各接一个。再沿 XPU 0 的不同颜色向右看，每接入一个这样的平面，就需要再拿出一个 200 Gb/s 端口。
 
-![Tomahawk Ultra 的芯片与测试平台 (a)，以及 256 XPU 多平面参考设计 (b)。© 2025 Broadcom，Hot Chips 第 17 页、MUG 第 6 页 [[18]](#ref-18) [[19]](#ref-19)](images/tu-system.png){#fig-su-tupod width=100%}
+![Tomahawk Ultra 的芯片与测试平台 (a)，以及 256 XPU 多平面参考设计 (b)。Hot Chips 第 17 页 [[18]](#ref-18)、MUG 第 6 页 [[19]](#ref-19)](images/tu-system.png){#fig-su-tupod width=100%}
 
 换算到单卡，一个平面最多提供 25 GB/s 的单向注入。若给每卡配置四个这样的端口，四个平面合计 100 GB/s，恰好等于单个 800 Gb/s 端口的线速。差别在于一颗 64 口的 800GbE 交换芯片只能直接接入 64 个这样的端点。把每条路径做窄、把路径数做多，可以在保持单卡注入的同时扩大单跳计算域，代价是更多交换芯片和端点接口。
 
 从 Broadcom 在 Hot Chips 2025 [[18]](#ref-18) 公布的 @fig-su-tu 左上角沿箭头向右走。Ingress MAC 之后的 Parser 分离需要识别的字段，Forwarding Lookup 查出可达出口，Filter Processor 应用规则，AR/DLB 引擎参与路径和负载选择。右侧 Traffic Management/Buffer 负责排队，沿下排向左经过出口解析、头部改写和发送 MAC。中间另列集合运算卸载和遥测模块。
 
-![Tomahawk Ultra 报文转发流水线。上下两排在右侧衔接，图中没有展开内部交换矩阵。© 2025 Broadcom，Hot Chips 2025 第 6 页 [[18]](#ref-18)](images/tu-pipeline.png){#fig-su-tu width=100%}
+![Tomahawk Ultra 报文转发流水线。上下两排在右侧衔接，图中没有展开内部交换矩阵。Hot Chips 2025 第 6 页 [[18]](#ref-18)](images/tu-pipeline.png){#fig-su-tu width=100%}
 
 这张图能确定转发决策与出口调度的位置，无法据此确定内部交换矩阵的级数、缓存分片方式或每个队列有多深。工程上可以从端口反推它至少要承受的压力。以每个 64 B 帧另占 8 B 前导码及起始定界符、12 B 帧间隙的简化口径计算，满速包率约为
 
@@ -270,11 +270,11 @@ UBFM 管理计算、通信和互联资源。以借用 B 的内存为例，管理
 
 中国移动的 OISA 2.0 核心规范 [[5]](#ref-5) 将端点分成事务层（TL）、数据层（DL）和物理层（PL）。沿 @fig-su-oisa 左上角往下看，GPU 核心可以用 Load/Store 指令直接发起访问，也可以交给 OISA 直接内存访问引擎（ODMA）搬运。以开头的 4 KB 为例，前一种方式要跟踪哪些指令在等返回值，后一种方式要跟踪哪次搬运已经完成。两条路都要把片上请求转换成对端能理解的事务。
 
-![OISA 两端的一次访问。上方补充发起和完成访问的功能，下方两端的三层协议栈、收发接口与链路为中国移动 OISA 2.0 第 2.3 节图 2‑3 原图 [[5]](#ref-5)](images/oisa-endpoints.png){#fig-su-oisa width=96%}
+![OISA 端点间的一次远端读。绿色箭头表示读请求，蓝色箭头表示数据响应。依据中国移动 OISA 2.0 第 2.1 至 2.3 节及图 2‑3 绘制 [[5]](#ref-5)](images/oisa-endpoints.png){#fig-su-oisa width=96%}
 
 **从片上命令到链路报文。** 左侧事务层根据操作类型、地址映射和事务上下文构造事务层报文（TLP）。把几个小事务聚合成一个逻辑 TLP 后，B 仍需分解出各自的请求。具体拆成多少条命令取决于上层接口和所选操作，不能直接套用 UALink 的 256 B 边界。
 
-沿左侧向下的箭头，数据层添加 CRC，按缓存或优先级实施流控，并通过数据层重传（DLR）恢复逐跳差错。物理层经 T(X) 发出请求，B 从 R(X) 收到后逐层向上解析，交给本地内存系统。返回数据走图中另一条线，从 B 的 T(X) 回到 A 的 R(X)。A 再根据未完成事务的上下文放置数据。图中省略了途中可能经过的交换芯片。
+沿左侧向下的绿色箭头，数据层添加 CRC，按缓存或优先级实施流控，并通过数据层重传（DLR）恢复逐跳差错。物理层经 T(X) 发出请求，B 从 R(X) 收到后逐层向上解析，交给本地内存系统。返回数据沿蓝色箭头，从 B 的 T(X) 回到 A 的 R(X)。A 再根据未完成事务的上下文放置数据。图中省略了途中可能经过的交换芯片。
 
 中国移动研究院在 2026 年 5 月发布的商用级 OISA IP Core [[29]](#ref-29) 为芯片集成提供了具体选择。图中黄色框概括事务层要做的工作，公开规范没有规定这款 IP 如何划分内部流水级。
 
@@ -415,7 +415,7 @@ $$
 ## 参考与引用
 
 1. []{#ref-1}**技术文章** Ashraf Eassa、Alex Ishii、Ryan Wells，[Upgrading Multi-GPU Interconnectivity with the Third-Generation NVIDIA NVSwitch](https://developer.nvidia.com/blog/upgrading-multi-gpu-interconnectivity-with-the-third-generation-nvidia-nvswitch/)，2022
-2. []{#ref-2}**技术规范** Ultra Accelerator Link Consortium，[UALink_200 Rev 1.0 Specification](https://ualinkconsortium.org/wp-content/uploads/2025/12/UALink200_Specification_v1.0_Evaluation_Copy-v2.pdf)，Evaluation Copy，2025，© 2024-2025 ULTRA ACCELERATOR LINK CONSORTIUM, INC. ALL RIGHTS RESERVED.
+2. []{#ref-2}**技术规范** Ultra Accelerator Link Consortium，[UALink_200 Rev 1.0 Specification](https://ualinkconsortium.org/wp-content/uploads/2025/12/UALink200_Specification_v1.0_Evaluation_Copy-v2.pdf)，Evaluation Copy，2025
 3. []{#ref-3}**技术规范** Broadcom Corporation，[Scale Up Ethernet (SUE)](https://www.opencompute.org/documents/ocp-sue-spec-final-pdf-1)，OCP，Version 1.0.0，2025
 4. []{#ref-4}**技术规范** 灵衢社区，[架构 - 概述](https://www.unifiedbus.com/zh/docs/UB-Base-Specification-2.1.0/architecture/overview.html)，灵衢®基础规范 2.1.0
 5. []{#ref-5}**技术规范** 中国移动，[OISA 全向智感互联 Technology Specification](https://www.oisa.org.cn/wp-content/uploads/2025/09/%E5%85%A8%E5%90%91%E6%99%BA%E6%84%9FOISA%E6%A0%B8%E5%BF%83%E8%A7%84%E8%8C%83Version-2.0.pdf)，Version 2.0，2025

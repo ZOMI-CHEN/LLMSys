@@ -7,6 +7,7 @@ node check.js
 node replay.js roof > /tmp/roof.jsonl
 node replay.js roof '{"gen":6,"nic":800,"bytes":4096}'
 node replay.js dispatch > /tmp/dispatch.jsonl
+node replay.js dispatch '{"skew":8}' > /tmp/incast.jsonl
 node replay.js dispatch '{"sources":8,"gap":4,"delay":16,"mark":256,"mode":3}' > /tmp/eight.jsonl
 ~~~
 
@@ -23,9 +24,27 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory _book
 
 gen 取 4、5、6，nic 取 400、800，bytes 是单次载荷，depth 是全卡在途请求数，hbm 是可供 DMA 使用的显存带宽，share 是均分总带宽的活跃 GPU 数。各 GPU 共用同一个总窗口，未建模 QP 抢占与缓存失效。三条路径都收取生产 0.25 μs、传输固定成本 1 μs 和同步 0.5 μs。中转、直连与 GPU 发起的提交时间分别是 1.2、1、0.25 μs。中转前后还各有 0.55 μs 启动成本。提交率与提交时间分别代表稳态流水线能力和单次等待。
 
+以下公式中带宽用 B/s，时延用 s，请求率用次/s。直连路径的带宽 $B_0$ 取可用 HBM、PCIe、NIC 载荷带宽中的最小值。PCIe Gen4、Gen5、Gen6 x16 单向基准依次取 31.5、63、120 GB/s，再乘 85%。端口线速乘 94%，默认可用 HBM 为 180 GB/s。直连时 $B=B_0$。中转基线的两次复制串行执行，单次带宽 $B_c$ 取可用 HBM、有效 PCIe 与 42 GB/s 中的最小值，因此 $B=(1/B_0+2/B_c)^{-1}$。
+
+按中转、CPU 提交直连、GPU 发起的顺序，固定时延 $L_0$ 分别为 4.05、2.75、2.00 μs，提交率上限 $R_{\rm req}$ 分别为每秒 600 万、1200 万、4000 万条。单条请求在无排队时占用 $L_0+S/B$ 秒，在途深度 $D$ 最多覆盖 $DS$ 字节。取三项上限的最小值作乐观估计。
+
+$$
+B_{\rm eff}=\min\left(B,\ R_{\rm req} S,\ \frac{DS}{L_0+S/B}\right).
+$$
+
+要让后两项均不小于 $B$，需要 $S\ge B/R_{\rm req}$ 且 $(D-1)S\ge BL_0$。在 $D>1$ 时，能达到带宽上限的最小整字节载荷为
+
+$$
+S_{\rm sat}=\left\lceil\max\left(\frac{B}{R_{\rm req}},\frac{B L_0}{D-1}\right)\right\rceil .
+$$
+
+默认 32 条在途请求时，CPU 提交直连与 GPU 发起的饱和点分别为 4751 B 与 3455 B。前者在 4 KB 时的提交上限是 49.152 GB/s，实际还受到窗口约束。代码用 GB/s、μs 和每微秒请求数，1 GB/s 在 1 μs 内传输 1000 B。
+
 校验对每个工作点核对窗口守恒、请求率上界、可用数据带宽、单调性和饱和点。PCIe 基准是建模参数，Gen6 的 120 GB/s 已为 FLIT 等固定开销留出预算。没有用硬件代际推定实际 PCIe 事务效率。
 
 ## 专家派发
+
+默认 sources 为 4，skew 为 4，E0 份额 62.5%，四个目的端分别接收 40、8、8、8 MB。skew 为 0 时均分，为 8 时 100% 发往 E0。页面放大时以各策略最早的 CE、Xoff 或 Retry 为基准，从该时刻向下取整至整微秒后往前 8 μs 开始，最早从零开始，逐拍复算 64 μs。无事件时从零开始。默认区间为 160 至 224 μs。命令行导出仍保留原有的 opening 字段，使用 dispatch(defaults, true, 160) 可复算页面放大窗口。
 
 sources 取 2、4、8。skew 从 0 到 8，E0 的份额为 (8 + 3 × skew) / 32，其余各为 (8 − skew) / 32。以 64 KB 为块，所有可选配置的矩阵均为整数块。gap 是相邻源启动时间差，delay 是出队至源端处理 CNP 的额外时间，mark 是硬标记水位，buffer 是每个出口的最大占用，二者都用 KB。mode 从 0 到 3 依次为无控制、仅 PFC、仅 ECN 调速、PFC 与 ECN 调速。
 

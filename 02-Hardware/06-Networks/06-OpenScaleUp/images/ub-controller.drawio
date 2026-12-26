@@ -1,1 +1,55 @@
-<mxfile host="app.diagrams.net"><diagram name="Scale-Up"><mxGraphModel math="1" grid="1" background="#FFFFFF" adaptiveColors="auto" page="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="2" parent="1" vertex="1" value="" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#F8FAFB;strokeColor=#96A9B8;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263C4B;fontSize=16;fontStyle=0;"><mxGeometry x="0" y="0" width="640" height="365" as="geometry" /></mxCell><mxCell id="3" parent="1" vertex="1" value="UB Processing Unit" style="text;strokeColor=none;fillColor=none;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263C4B;fontSize=18;fontStyle=1;fontColor=#1C3444;"><mxGeometry x="0" y="5" width="640" height="39" as="geometry" /></mxCell><mxCell id="4" parent="1" vertex="1" value="UB Controller&lt;br&gt;&lt;br&gt;Transaction  /  Transport&lt;br&gt;Network  /  Data Link  /  PHY" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#F8EACF;strokeColor=#CBA362;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#754B13;fontSize=16;fontStyle=1;"><mxGeometry x="22" y="224" width="382" height="111" as="geometry" /></mxCell><mxCell id="5" parent="1" vertex="1" value="UMMU&lt;br&gt;&lt;br&gt;Translation&lt;br&gt;Access Control" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#EAE3F3;strokeColor=#A18CBB;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#56416D;fontSize=16;fontStyle=1;"><mxGeometry x="446" y="224" width="172" height="111" as="geometry" /></mxCell><mxCell id="6" edge="1" source="4" target="5" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endSize=7;endFill=1;dashed=1;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="7" parent="1" vertex="1" value="Load / Store&lt;br&gt;同步访问" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#D9ECDD;strokeColor=#74A685;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#214F39;fontSize=16;fontStyle=1;"><mxGeometry x="22" y="51" width="286" height="60" as="geometry" /></mxCell><mxCell id="8" parent="1" vertex="1" value="On-Chip Bus Interface" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#DFEAF2;strokeColor=#89A3B6;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#284959;fontSize=16;fontStyle=0;"><mxGeometry x="22" y="136" width="286" height="45" as="geometry" /></mxCell><mxCell id="9" edge="1" source="7" target="8" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="10" edge="1" source="8" target="4" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.5;exitY=1;entryX=0.374;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="11" parent="1" vertex="1" value="URMA&lt;br&gt;异步访问" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#D9ECDD;strokeColor=#74A685;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#214F39;fontSize=16;fontStyle=1;"><mxGeometry x="332" y="51" width="286" height="60" as="geometry" /></mxCell><mxCell id="12" parent="1" vertex="1" value="Jetty Interface" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#DFEAF2;strokeColor=#89A3B6;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#284959;fontSize=16;fontStyle=0;"><mxGeometry x="332" y="136" width="286" height="45" as="geometry" /></mxCell><mxCell id="13" edge="1" source="11" target="12" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="14" edge="1" source="12" target="4" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.17;exitY=1;entryX=0.94;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;"><mxGeometry relative="1" as="geometry" /></mxCell><mxCell id="15" parent="1" vertex="1" value="UB Link  /  UB Switch  /  UB Fabric" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#DFEAF2;strokeColor=#89A3B6;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#284959;fontSize=17;fontStyle=1;"><mxGeometry x="22" y="403" width="596" height="52" as="geometry" /></mxCell><mxCell id="16" edge="1" source="4" target="15" parent="1" style="html=1;strokeWidth=1.6;strokeColor=#2878AB;exitX=0.5;exitY=1;entryX=0.32046979865771813;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;"><mxGeometry relative="1" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram name="Scale-Up" id="0">
+    <mxGraphModel dx="1383" dy="1123" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="#FFFFFF" math="1" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=1;arcSize=5;strokeWidth=2;fillColor=#F8FAFB;strokeColor=#96A9B8;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263C4B;fontSize=16;fontStyle=0;" value="" vertex="1">
+          <mxGeometry height="365" width="640" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="text;strokeColor=none;fillColor=none;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#263C4B;fontSize=18;fontStyle=1;fontColor=#1C3444;" value="UB Processing Unit" vertex="1">
+          <mxGeometry height="39" width="640" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#F8EACF;strokeColor=#CBA362;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#754B13;fontSize=16;fontStyle=1;" value="UB Controller&lt;br&gt;&lt;br&gt;Transaction  /  Transport&lt;br&gt;Network  /  Data Link  /  PHY" vertex="1">
+          <mxGeometry height="111" width="382" x="22" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#EAE3F3;strokeColor=#A18CBB;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#56416D;fontSize=16;fontStyle=1;" value="UMMU&lt;br&gt;&lt;br&gt;Translation&lt;br&gt;Access Control" vertex="1">
+          <mxGeometry height="111" width="172" x="446" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="6" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endSize=7;endFill=1;dashed=1;" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#D9ECDD;strokeColor=#74A685;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#214F39;fontSize=16;fontStyle=1;" value="Load / Store&lt;br&gt;同步访问" vertex="1">
+          <mxGeometry height="60" width="286" x="22" y="51" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#DFEAF2;strokeColor=#89A3B6;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#284959;fontSize=16;fontStyle=0;" value="On-Chip Bus Interface" vertex="1">
+          <mxGeometry height="45" width="286" x="22" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="9" edge="1" parent="1" source="7" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" edge="1" parent="1" source="8" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.5;exitY=1;entryX=0.374;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#D9ECDD;strokeColor=#74A685;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#214F39;fontSize=16;fontStyle=1;" value="URMA&lt;br&gt;异步访问" vertex="1">
+          <mxGeometry height="60" width="286" x="332" y="51" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#DFEAF2;strokeColor=#89A3B6;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#284959;fontSize=16;fontStyle=0;" value="Jetty Interface" vertex="1">
+          <mxGeometry height="45" width="286" x="332" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="13" edge="1" parent="1" source="11" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;" target="12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="14" edge="1" parent="1" source="12" style="html=1;strokeWidth=1.6;strokeColor=#708DA4;exitX=0.17;exitY=1;entryX=0.94;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="rounded=1;arcSize=12;strokeWidth=2;fillColor=#DFEAF2;strokeColor=#89A3B6;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#284959;fontSize=17;fontStyle=1;" value="UB Link  /  UB Switch  /  UB Fabric" vertex="1">
+          <mxGeometry height="52" width="596" x="22" y="403" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" source="4" style="html=1;strokeWidth=1.6;strokeColor=#2878AB;exitX=0.5;exitY=1;entryX=0.32046979865771813;entryY=0;exitPerimeter=0;entryPerimeter=0;endArrow=block;endSize=7;endFill=1;startArrow=block;startFill=1;startSize=7;" target="15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

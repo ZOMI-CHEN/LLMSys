@@ -2,14 +2,19 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MoE 派发与光路重构</title>
+<title>超节点拓扑重构与通信性能</title>
 <link rel="stylesheet" href="../../../../assets/simulation.css">
 <link rel="stylesheet" href="lab.css">
 </head>
 <body data-lab="network"><main>
+<div class="experiment-heading"><h3>超节点拓扑重构与通信性能</h3><button id="restore">复位</button></div>
+<div id="inputs"></div>
+<div id="probe"></div>
+<details id="dispatch"><summary>八节点复算 · 专家落点与固定光路</summary>
 <div class="experiment-heading"><h3>MoE 派发与光路重构</h3><button id="reset">复位</button></div>
 <div id="controls"></div>
 <section id="view"></section>
-</main>
+</details></main>
 <script src="spec.js"></script><script src="model.js"></script><script src="view.js"></script>
+<script src="topology.js"></script><script src="dashboard.js"></script>
 </body></html>

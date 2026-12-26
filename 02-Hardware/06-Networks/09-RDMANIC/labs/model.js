@@ -29,13 +29,14 @@ function roof(c, index) {
 // one 4 KB payload per slot. The simulation follows each distinct packet.
 const P=4096, blocks=1024, ppb=16, total=blocks*ppb, dt=P/50000;
 const ticks=us=>Math.ceil(us/dt);
-const defaults={sources:4,skew:8,gap:0,delay:8,mark:128,mode:3,buffer:4096};
+const defaults={sources:4,skew:4,gap:0,delay:8,mark:128,mode:3,buffer:4096};
 const modes=['无控制','PFC','ECN 调速','PFC + ECN'];
 function matrix({sources,skew}) {
   const cold=(blocks/sources)*(8-skew)/32;
   return Array.from({length:sources},()=>[blocks/sources-3*cold,cold,cold,cold]);
 }
-function dispatch(c, trace=true) {
+function dispatch(c, trace=true, detailStart=0) {
+  const firstTick=Math.floor(detailStart/dt), lastTick=firstTick+ticks(64);
   const route=matrix(c), N=c.sources, ecn=!!(c.mode&2), pfc=!!(c.mode&1);
   const capacity=c.buffer/4, xoff=96, xon=48, stop=ticks(2), feedback=ticks(c.delay);
   const fifo=Array.from({length:4},()=>({packets:[],head:0,served:0,last:0}));
@@ -124,7 +125,7 @@ function dispatch(c, trace=true) {
       }
     }
     now++;
-    if(trace && now<=ticks(64)){
+    if(trace && now>=firstTick && now<=lastTick){
       opening.push([now*dt,(fifo[0].packets.length-fifo[0].head)*4]);
     }
     if(trace && (now%64===0||done===total)){

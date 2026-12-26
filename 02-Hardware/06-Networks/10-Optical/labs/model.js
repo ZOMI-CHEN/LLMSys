@@ -1,7 +1,7 @@
 'use strict';
 // Rates are decimal. All volumes are per sender, one direction, one dispatch phase.
 const optics = (() => {
-  const powerDefaults = {ports:128, rate:0.8, budget:800, dsp:15, lpo:10, npo:8, cpo:5,
+  const powerDefaults = {ports:128, rate:0.8, edge:160, budget:800, dsp:15, lpo:10, npo:8, cpo:5,
     base:500, laser:64, cooling:10, focus:0};
   const names = ['DSP','LPO','NPO','CPO'];
   function power(p) {
@@ -11,24 +11,38 @@ const optics = (() => {
       const io = capacity * energy;
       const heat = (p.base + p.laser + io) * p.cooling / 100;
       const maxPorts = Math.min(256, Math.floor((p.budget + 1e-9) / (p.rate * energy)));
-      return {name, energy, capacity, io, heat, total:p.base+p.laser+io+heat,
+      return {name, energy, capacity, density:capacity/p.edge, io, heat, total:p.base+p.laser+io+heat,
         maxPorts, usable:maxPorts*p.rate, margin:p.budget-io};
     });
   }
 
-  const defaults = {phase:2, tokens:4096, rounds:1, hot:16, mode:0, setup:10, cut:800};
+  const defaults = {phase:2, layout:0, tokens:4096, rounds:1, hot:16, mode:0, setup:10, cut:800};
   // A cyclic permutation across two groups of four. Replies use the inverse map.
   function pair(i,s) {return i<4 ? 4+(i+s)%4 : (i-s+4)%4;}
-  function matrix(p, spec) {
-    const {hidden_size:d,ffn:{top_k:k}}=spec;
-    // Rotate leftover expert assignments across the other three destinations.
-    // Entries are the expectation over the three rotations of the remainder.
-    const rest=k-p.hot;
-    const hot=p.mode===1?1:p.hot;
-    const cold=(p.mode===1?Math.min(3,rest):rest)/3;
-    const bytes=d*(p.mode===2?1:2)*p.tokens*p.rounds;
-    return Array.from({length:8},(_,i)=>Array.from({length:8},(_,j)=>
-      (i<4)===(j<4)?0:bytes*(j===pair(i,p.phase)?hot:cold)));
+  // Select the same expert IDs under both placements. A cyclic shift of the
+  // within-block indices changes individual experts but not the traffic counts.
+  function choices(p,spec,i,rotation=0,shift=0){
+    const block=spec.ffn.routed_experts/8, main=pair(i,p.phase);
+    const group=i<4?4:0;
+    return Array.from({length:spec.ffn.top_k},(_,t)=>{
+      const delta=t<p.hot?0:1+(t-p.hot+rotation)%3;
+      const bucket=group+(main+delta)%4;
+      const expert=bucket*block+(t+shift)%block;
+      const rank=p.layout===1?group+expert%4:bucket;
+      return {expert,rank};
+    });
+  }
+  function matrix(p,spec){
+    const bytes=spec.hidden_size*(p.mode===2?1:2)*p.tokens*p.rounds;
+    return Array.from({length:8},(_,i)=>{
+      const counts=Array(8).fill(0);
+      // Expected copies per token over the three rotations of spare slots.
+      for(let r=0;r<3;r++){
+        const ranks=choices(p,spec,i,r).map(x=>x.rank);
+        for(const j of p.mode===1?new Set(ranks):ranks)counts[j]++;
+      }
+      return counts.map(c=>c*bytes/3);
+    });
   }
   const delay = (gb,bw,setup=0) => setup + gb*8000/bw;
   function critical(eps,hybrid,setup) {
@@ -55,8 +69,8 @@ const optics = (() => {
       const volume=gb*n/p.rounds;
       return delay(volume,eps)/delay(volume,hybrid.bw,p.phase===0?0:t);
     };
-    return {demand,gb,paths,threshold,both,gain};
+    return {example:choices(p,spec,0),demand,gb,paths,threshold,both,gain};
   }
-  return {powerDefaults,names,power,defaults,pair,matrix,delay,critical,network};
+  return {powerDefaults,names,power,defaults,pair,choices,matrix,delay,critical,network};
 })();
 if(typeof module!=='undefined') module.exports=optics;

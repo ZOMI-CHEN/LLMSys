@@ -6,11 +6,12 @@ const fields=power?[
  ['focus','查看通路',optics.names],['ports','目标端口数',1,256,1,'个'],
  ['rate','单端口速率',[0.8,1.6,3.2],'Tb/s'],['budget','I/O 预算',0,2048,8,'W'],
  ...optics.names.map(n=>[n.toLowerCase(),n,2,25,0.5,'pJ/bit']),
- ['base','固定功耗',0,1200,25,'W'],['laser','光源电功耗',0,256,8,'W'],['cooling','冷却附加比例',0,30,1,'%']
+ ['edge','可布线边长',80,320,10,'mm'],['base','固定功耗',0,1200,25,'W'],['laser','光源电功耗',0,256,8,'W'],['cooling','冷却附加比例',0,30,1,'%']
 ]:[
  ['phase','目标通信阶段',['A · 原配对','B · 错开一位','C · 错开两位']],
  ['mode','派发方式',['BF16 · 每专家一份','BF16 · 每目的节点一份','FP8 · 每专家一份']],
- ['hot','主目的地专家数',4,spec.ffn.top_k,1,'个'],
+ ['layout','专家放置',['连续编号','组内交错']],
+ ['hot','主编号块内的专家数',4,spec.ffn.top_k,1,'个'],
  ['tokens','每节点每轮 token',[1,16,64,256,512,1024,2048,4096,8192,16384],'个'],
  ['rounds','稳定轮数',[1,2,4,8,16,32,64],'轮'],['setup','一次重构',0,40,1,'ms'],
  ['cut','EPS 单向割带宽',400,1600,100,'Gb/s']
@@ -107,7 +108,7 @@ function powerView(p){
   const items=[p.base,r.io,p.laser,r.heat], colors=['#6a798c','#147b71','#2360a2','#b95b09'];
   $('view').innerHTML=`
     <div class="path" style="--offset:${-22.62*p.focus}%"><img src="../images/integration.png" alt="${r.name} 电链路与光引擎"></div>
-    <div class="summary">${p.ports} × ${p.rate} Tb/s = ${fmt(r.capacity)} Tb/s。按 ${r.name} 满配，I/O ${fmt(r.io)} W，预算${r.margin>=0?'剩余':'缺口'} ${fmt(Math.abs(r.margin))} W，合计 ${fmt(r.total)} W。</div>
+    <div class="summary">${p.ports} × ${p.rate} Tb/s = ${fmt(r.capacity)} Tb/s，边缘带宽密度 ${fmt(r.density,3)} Tb/s/mm。按 ${r.name} 满配，I/O ${fmt(r.io)} W，预算${r.margin>=0?'剩余':'缺口'} ${fmt(Math.abs(r.margin))} W，合计 ${fmt(r.total)} W。</div>
     <div class="strip">${items.map((v,i)=>'<span style="width:'+v/r.total*100+'%;background:'+colors[i]+'"></span>').join('')}</div>
     ${legend(['固定','I/O','光源','冷却'].map((s,i)=>s+' '+fmt(items[i])+' W'),colors)}
     <small>假设满载收发，按单向容量归一化，四种方案共用固定项。预算只约束 I/O，最多 256 个端口。橙线为电链路，蓝线为光链路。</small>
@@ -140,6 +141,9 @@ function networkView(p){
     [v<.01?'<0.01':v.toFixed(2),Math.sign(v-1)*Math.min(.95,Math.abs(v-1)*1.7),rounds[j]===p.rounds&&times[i]===p.setup?'here':'']);
   $('view').innerHTML=`
   <small>${spec.name} · EP = 8 · 每节点 ${spec.ffn.routed_experts/8} 个路由专家。固定 EPS 接入全部端口，另两种配置各用一个 200 Gb/s 端口直连、一个接 EPS。</small>
+  <h4>N0 的一个 token · 路由专家与所在节点</h4>
+  <div class="experts">${n.example.map(({expert,rank})=>'<span style="border-color:'+palette[rank-4]+'">E'+expert+'<br><b>N'+rank+'</b></span>').join('')}</div>
+  <small>每块 32 个连续编号。保持编号，切换放置方式可比较同一组专家现在分布在哪些节点。下图仅画直连端口。</small>
   <div class="row">
     <div><h4>初始光路 A</h4><img src="../images/phase-a.png" alt="固定光路 A，N0 至 N3 依次接 N4 至 N7"></div>
     <div><h4>目标光路 ${ph.toUpperCase()}</h4><img src="../images/phase-${ph}.png" alt="目标光路 ${ph}"></div>
@@ -147,7 +151,7 @@ function networkView(p){
   <div class="row"><div><h4>派发占比（行发、列收，%）</h4>${grid}</div><div>
     <p>${range(4,i=>'N'+i+' ↔ N'+optics.pair(i,p.phase)).join('　')}</p>
     <p>橙框表示目标配对。固定 A 可直连 ${fmt(100*fixed.match)}%，目标光路可直连 ${fmt(100*dyn.match)}%。每个节点发出 ${num(n.gb)} GB。</p>
-    <small>每个 token 选 ${spec.ffn.top_k} 个对侧专家，余量轮转。矩阵为期望字节占比，点号表示无流量。只计派发，忽略同步与计算重叠。</small>
+    <small>每个 token 选 ${spec.ffn.top_k} 个对侧专家，剩余名额在另外三个编号块间轮转。矩阵为期望字节占比，点号表示无流量。只计派发，忽略同步与计算重叠。</small>
   </div></div>
   ${tiles(n.paths,r=>'<b>'+num(r.ms)+' ms</b>直连 '+fmt(r.direct)+' Gb/s<br>分组 '+fmt(r.packet)+' Gb/s<br>重构 '+r.setup+' ms')}
   <div class="summary">相对 EPS 的加速比为 ${num(base.ms/dyn.ms)}。${n.threshold===null?'改接后带宽未超过 EPS，增加发送量也无法获益。':'每节点发送量超过 '+n.threshold.toFixed(3)+' GB 时快于 EPS。'}${n.both===null?'无法同时快于两条固定基线。':n.both===n.threshold?'超过这一临界点也快于固定光路。':'要同时快于两条固定基线，须超过 '+n.both.toFixed(3)+' GB。'}</div>
@@ -163,7 +167,7 @@ function networkView(p){
   plot('latency',xmax,n.gb,x=>n.paths.map(r=>optics.delay(x,r.bw,r.setup)),['GB','ms'],[{x:n.threshold}]);
 }
 let width;
-function render(){width=$('view').clientWidth;(power?powerView:networkView)(read());}
+function render(){width=$('view').clientWidth;if(!width)return;(power?powerView:networkView)(read());}
 $('controls').oninput=render;
 $('reset').onclick=reset;
 reset();

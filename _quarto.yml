@@ -181,22 +181,24 @@ website:
             ]}
           ]},
           {"section": "第06章 大模型互联网络", "href": "02-Hardware/06-Networks/main.md", "contents": [
-            {"section": "互联基础", "contents": [
-              {"href": "02-Hardware/06-Networks/01-NetworkModel/section.qmd", "aria-label": "6.1 大模型通信负载"},
-              {"href": "02-Hardware/06-Networks/02-PhysicalLayer/section.qmd", "aria-label": "6.2 AI 互联物理层与链路"}
+            {"section": "大模型通信需求", "contents": [
+              {"href": "02-Hardware/06-Networks/01-NetworkModel/section.qmd", "aria-label": "6.1 大模型通信负载"}
             ]},
-            {"section": "Scale-Up 互联", "contents": [
-              {"href": "02-Hardware/06-Networks/03-PCIeCXL/section.qmd", "aria-label": "6.3 PCIe 与 CXL 互联架构"},
+            {"section": "物理链路与设备互联", "contents": [
+              {"href": "02-Hardware/06-Networks/02-PhysicalLayer/section.qmd", "aria-label": "6.2 AI 互联物理层与链路"},
+              {"href": "02-Hardware/06-Networks/03-PCIeCXL/section.qmd", "aria-label": "6.3 PCIe 与 CXL 互联架构"}
+            ]},
+            {"section": "Scale-Up 高速计算域", "contents": [
               {"href": "02-Hardware/06-Networks/04-ScaleUpArch/section.qmd", "aria-label": "6.4 Scale-Up 互联原理"},
               {"href": "02-Hardware/06-Networks/05-NVLink/section.qmd", "aria-label": "6.5 NVLink 与 NVSwitch"},
               {"href": "02-Hardware/06-Networks/06-OpenScaleUp/section.qmd", "aria-label": "6.6 新型 Scale-Up 互联架构"}
             ]},
-            {"section": "Scale-Out 网络", "contents": [
+            {"section": "Scale-Out 分布式网络", "contents": [
               {"href": "02-Hardware/06-Networks/07-ScaleOutArch/section.qmd", "aria-label": "6.7 Scale-Out 网络架构"},
               {"href": "02-Hardware/06-Networks/08-IBEthernet/section.qmd", "aria-label": "6.8 InfiniBand 与 AI Ethernet"},
               {"href": "02-Hardware/06-Networks/09-RDMANIC/section.qmd", "aria-label": "6.9 RDMA 与智能网卡架构"}
             ]},
-            {"section": "新型互联技术", "contents": [
+            {"section": "光电集成与可重构互联", "contents": [
               {"href": "02-Hardware/06-Networks/10-Optical/section.qmd", "aria-label": "6.10 光互联与光交换"}
             ]}
           ]},

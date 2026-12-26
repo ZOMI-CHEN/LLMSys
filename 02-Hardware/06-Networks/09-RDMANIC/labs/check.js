@@ -49,10 +49,21 @@ for(const sources of [2,4,8])for(const mode of [0,1,2,3])for(const k of [0,1,2])
   check({...defaults,sources,mode,skew:[8,7,4][k],delay:[64,1,16][k],
     gap:[0,256,4][k],mark:[1024,32,128][k],buffer:[1024,8192,2048][k]});
 }
-const a=check(defaults);
+const middle=check(defaults);
+assert.deepEqual(middle.route[0],[160,32,32,32]);
+near(middle.lower,838.8608);near(middle.end,1485.37344);near(middle.p99,1461.20704);
+near(middle.layer,1779.37344);
+assert.equal(middle.peak,1776);assert.equal(middle.retries,0);
+const focus=dispatch(defaults,true,160);
+near(focus.end,middle.end);
+assert(focus.opening[0][0]<=160 && focus.opening.at(-1)[0]>=224-dt);
+assert(middle.marks.every(([t])=>t>=160 && t<=224));
+assert.equal(Math.max(...focus.opening.map(p=>p[1])),1772);
+const extreme={...defaults,skew:8};
+const a=check(extreme);
 assert.equal(a.opening.length,Math.ceil(64/dt));
 near(a.end,2069.46304);near(a.p99,2058.81344);
 assert.equal(a.peak,1756);assert.equal(a.cnps,60);
-assert.equal(check({...defaults,delay:1}).peak,1096);
-assert.equal(check({...defaults,buffer:1024}).pauses,0);
+assert.equal(check({...extreme,delay:1}).peak,1096);
+assert.equal(check({...extreme,buffer:1024}).pauses,0);
 console.log('PASS',roofs,'roofline points,',rounds,'rounds');

@@ -338,7 +338,7 @@ d-Matrix 的 Corsair [[13]](#ref-13) 给出了块缩放整数进入数字阵列�
 
 沿 @fig-dc-blockflow 的红色箭头继续看，输入和权重旁的黑格保存附加信息，DIMC 输出标出了 int22 与 uint8，直到 Output Buffer 附近还保有比输入更宽的中间状态。结果经 SIMD 转换后才进入下一轮数据流。这里的位宽属于厂商展示的路径，不能用它反推所有 MX 格式的累加精度。
 
-![块浮点数据从输入、DIMC 到输出缓冲和 SIMD 的流向，d-Matrix，第 16 页 [[13]](#ref-13)](images/corsair-16.png){.lightbox #fig-dc-blockflow}
+![块浮点数据从输入、DIMC 到输出缓冲和 SIMD 的流向，d-Matrix，第 16 页 [[13]](#ref-13)](images/corsair-16.png){.lightbox #fig-dc-blockflow width=66%}
 
 ### 混合精度与可重构计算通路
 

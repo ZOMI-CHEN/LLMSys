@@ -1,0 +1,70 @@
+<mxfile host="Electron">
+  <diagram name="workload-demands" id="workload-demands">
+    <mxGraphModel grid="0" pageWidth="880" pageHeight="359" math="1" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" value="Workload" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="5" y="2" width="204" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" value="Message rate" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="218" y="2" width="209" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" value="Goodput" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="436" y="2" width="209" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="1" value="Tail latency" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+          <mxGeometry x="654" y="2" width="219" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" parent="1" value="&lt;b&gt;Training&lt;/b&gt;&lt;br&gt;Gradient AllReduce" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FFFFFF;">
+          <mxGeometry x="5" y="44" width="204" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="1" value="随分桶粒度变化" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#465671;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="218" y="44" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" value="大梯度桶持续传输" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#204DA8;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="436" y="44" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" value="最慢 rank 拖延同步" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#974600;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="654" y="44" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" value="&lt;b&gt;MoE Decode&lt;/b&gt;&lt;br&gt;Dispatch / Combine" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FFFFFF;">
+          <mxGeometry x="5" y="122" width="204" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" parent="1" value="每步多次小块收发" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#00635B;strokeColor=none;strokeWidth=1.7;fillColor=#E3F5F3;">
+          <mxGeometry x="218" y="122" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" value="随批量与路由变化" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#465671;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="436" y="122" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" parent="1" value="等待最慢专家返回" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#974600;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="654" y="122" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" value="&lt;b&gt;Prefill → Decode&lt;/b&gt;&lt;br&gt;KV cache transfer" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FFFFFF;">
+          <mxGeometry x="5" y="200" width="204" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" value="随 KV 分块变化" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#465671;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="218" y="200" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" value="集中传输长序列 KV" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#204DA8;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="436" y="200" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" parent="1" value="首批 KV 到齐时间" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#974600;strokeColor=none;strokeWidth=1.7;fillColor=#FFF0DE;">
+          <mxGeometry x="654" y="200" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" parent="1" value="&lt;b&gt;Video / Diffusion&lt;/b&gt;&lt;br&gt;Feature exchange" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FFFFFF;">
+          <mxGeometry x="5" y="278" width="204" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" parent="1" value="随切分方式变化" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#465671;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="218" y="278" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" parent="1" value="多步交换大块特征" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#204DA8;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+          <mxGeometry x="436" y="278" width="209" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" parent="1" value="同步点等待慢分片" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#465671;strokeColor=none;strokeWidth=1.7;fillColor=#F2F5F8;">
+          <mxGeometry x="654" y="278" width="219" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

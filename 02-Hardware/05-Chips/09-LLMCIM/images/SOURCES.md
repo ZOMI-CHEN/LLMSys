@@ -10,7 +10,7 @@
 | fig-m50-soc | m50-map | 后摩 [M50 芯片产品简介 1.0.0](https://developer.houmoai.com/hmdoc/v3/m50/hardware-manuals/chip-manuals/mxpcpjj/latest/M50_chip_introduction/intro/index.html) 图 1.1，据附件 1 用 draw.io 简化重绘，下方数据依赖为教学示例 |
 | fig-m50-soc 右侧 | m50-map | 后摩 [PostMo-Runtime 1.6.0](https://developer.houmoai.com/hmdoc/v3/software/software-manual/platform/pryxsyhzn/latest/runtime_user_guide/2_user_guide/2_func/hardware.html) 图 12，SFU、DMA 依据配套文字补足，未画未公开的物理连线 |
 | fig-ports | ports | draw.io 教学图。两种行地址表示满足或违反读写依赖的情形，非后摩内部结构 |
-| fig-cor12、fig-cor15、fig-cor17、fig-cor20 | corsair-12、corsair-15、corsair-17、corsair-20 | Sudeep Bhoja / d-Matrix，[Hot Chips 2025](https://hc2025.hotchips.org/assets/program/conference/day2/24_dMatrix_Bhoja_final.pdf)。文件数字为页码，整页栅格化，保留页脚和版权标识 |
+| fig-cor12、fig-cor17、fig-cor20 | corsair-12、corsair-17、corsair-20 | Sudeep Bhoja / d-Matrix，[Hot Chips 2025](https://hc2025.hotchips.org/assets/program/conference/day2/24_dMatrix_Bhoja_final.pdf)。文件数字为页码。节选 Chiplet 层级、存储结构和封装互联图。© 2025 d-Matrix |
 | fig-weight-grid、fig-block-path | weight-grid、block-path | 附件 5、6 的 draw.io 重绘。逻辑块与 INT8 教学通路，另附 MXINT8 两组尺度对齐示例 |
 | fig-nm-split、fig-nm-tiles | split、tiles | 沿用本节 draw.io 源稿，统一输入颜色、零基下标与 INT32 部分和 |
 | 实验一、实验二 | labs/model.js、labs/system.js、labs/view.js | 附件 7 的两种时序、实验曲线由计算结果生成。两组独立负载分别用于校准和上投影 |

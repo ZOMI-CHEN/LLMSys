@@ -36,9 +36,9 @@ By 张万豪, ZOMI
 
 把高速域从服务器扩大到机柜，Scale-Out 接入点随之分散到各个托盘。DGX GB200 NVL72 [[3]](#ref-3) 的一个计算托盘装有两颗 GB200 Superchip，每颗含一颗 Grace CPU 和两颗 B200 GPU。18 个计算托盘共 $18\times4=72$ 张 GPU。另有 9 个 NVLink 交换托盘，每托盘 2 颗交换芯片，每张 GPU 各用一条链路连到这 18 颗芯片。这样，托盘内四张卡是一个物理安装单元，72 张卡才构成完整的高速互联域。
 
-在 Pokiiri 的机柜实拍 [[4]](#ref-4)（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）中，@fig-so-rack 正面的两种托盘很容易区分。中间连续九层、面板较平整的是交换托盘，上方 10 层和下方 8 层带有密集接口和驱动器槽位的是计算托盘。机柜顶部另有管理交换设备。仅凭正面很容易漏看连接 GPU 的那张网，它的大量线缆都在背面。
+看 @fig-so-rack 中的两种托盘。中间连续九层、面板较平整的是交换托盘，上方 10 层和下方 8 层带有密集接口和驱动器槽位的是计算托盘。机柜顶部另有管理交换设备。仅凭正面很容易漏看连接 GPU 的那张网，它的大量线缆都在背面。
 
-![DGX GB200 机柜正面。摄影 Pokiiri，CC BY-SA 4.0，原图未改动](images/gb200-rack.jpg){#fig-so-rack width=33%}
+![DGX GB200 机柜正面 [[4]](#ref-4)](images/gb200-rack.jpg){#fig-so-rack width=33%}
 
 取出其中一个计算托盘，对照原厂[正面图 3](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html#gb200-front-tray)与[背面图 4](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html#gb200-rear-tray)。面向机房的接线一侧可以找到计算、存储和管理接口，朝向柜内的一侧则通过盲插连接器接入 NVLink 线缆组件。再看[硬件框图 5](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html#gb200-tray-block)，就能把这两面接回同一张 GPU。
 
@@ -267,7 +267,7 @@ $$
 
 Google TPU v4 [[20]](#ref-20) 把这类近邻连接做进专用加速器互联 ICI。@fig-so-racks 只有整套 4,096 芯片系统的八分之一。每柜有 64 颗芯片，组成一个 $4\times4\times4$ 的立方体。这里的转发由专用互联控制器承担。其他系统也可以用 FPGA 或 ASIC 路由器构造近邻网络。与前面从 GPU 经 PCIe 到 NIC 的路径相比，端点和转发设备的边界已经改变。
 
-![一套 TPU v4 系统的 64 个机柜中的 8 个。Jouppi 等，图 3，CC BY 4.0](images/tpu-racks.png){#fig-so-racks width=82%}
+![一套 TPU v4 系统的 64 个机柜中的 8 个（[[20]](#ref-20) 图 3）](images/tpu-racks.png){#fig-so-racks width=82%}
 
 Google Cloud 的 TPU v4 [[21]](#ref-21) 和 v5p [[22]](#ref-22) 文档都把完整立方体组成的三维环面与没有回绕的小分区分开描述。以 v5p 为例，规格表中每芯片 ICI 双向合计为 1,200 GB/s，另外列出的数据中心网络（DCN）为 50 Gb/s。前者连接计算近邻，后者通向更大的数据中心网络。两项规格的统计方向和单位不同，应分别核算。
 
@@ -305,13 +305,13 @@ Google 有两种容易混淆的网络。沿 @fig-so-google 左边从服务器机
 
 一个立方体有六个面，每面向外提供 $4\times4=16$ 条连接。@fig-so-cube 上半部用不同颜色区分三个维度，下半部把同一维度相对的两个面接到相应的 OCS。按维度和面内位置分组，一共需要 $3\times16=48$ 个光交换位置。每个位置从 64 个立方体各取一对端口，合计 128 个数据端口。
 
-![TPU v4 的立方体边界与分维度光交换。每种颜色表示一个维度的 16 台 OCS。Jouppi 等，图 1，CC BY 4.0](images/tpu-cube.png){#fig-so-cube width=55%}
+![TPU v4 的立方体边界与分维度光交换。每种颜色表示一个维度的 16 台 OCS（[[20]](#ref-20) 图 1）](images/tpu-cube.png){#fig-so-cube width=55%}
 
 OCS 建立的是输入与输出之间持续一段时间的光路。把相对的面接回本柜，可以闭合一个小环面；接向相邻机柜，则可以拼成更大的作业分区。Zu 等人 [[27]](#ref-27) 还分析了这种接法的共同故障域。一台 OCS 故障可能同时影响多个立方体上同一维度、同一位置的链路。选择可用的计算块时，控制系统还要检查它们之间能否拼出可用路径。
 
 如果一条回绕边把长轴末端接回原来的同一行，跨越长轴中部的流量仍集中在少量切面上。让部分回绕边错开行或平面，就给这些流量增加了借其他方向绕行的机会。@fig-so-twist 左侧用二维示意三维网络，红色虚线代表保留的电连接，蓝色回绕线改变了邻接关系。这种接法称为 Twisted Torus。右侧的 TPU v4 稳态 All-to-All 测量 [[20]](#ref-20) 给出了两种分区的结果。在 $4\times4\times8$ 的分区上，每芯片吞吐从 40.0 增至 65.4 GB/s，在 $4\times8\times8$ 上则从 39.6 增至 51.7 GB/s。两种形状收益不同，不能用同一个比例换算整个训练任务的加速比。
 
-![普通与扭转环面的回绕边及两种分区的实测吞吐。蓝柱为实测，红框标出距理想值的差额。Jouppi 等，图 5、6，CC BY 4.0](images/tpu-twist.png){#fig-so-twist}
+![普通与扭转环面的回绕边及两种分区的实测吞吐。蓝柱为实测，红框标出距理想值的差额（[[20]](#ref-20) 图 5、6）](images/tpu-twist.png){#fig-so-twist}
 
 **把七种接法放在一起比较。** 下表统一从一个计算端点数到另一个计算端点，计入两端的接入线。假定链路等速，讨论最短路。传统三层以两个汇聚模块共用核心为例，Dragonfly 按每对组至少一条直连计算。
 
@@ -355,7 +355,7 @@ NVIDIA 的 H100 SuperPOD [[2]](#ref-2) 在胖树上按位置对齐八组接口�
 
 Wang 等人的 Rail-only 研究 [[28]](#ref-28) 给出了一幅能看清这种规律的流量矩阵。@fig-so-map 的行列都是 GPU 编号。左侧深色小方块对应高速域内的张量并行通信，较远的浅色斜带把不同域中相同位置的 GPU 连在一起。右侧扩大到四个流水段后，又能看到流水段之间的依赖。网络工程师可以沿这些条带选出最值得对齐的一批端点。
 
-![GPT-1T 的通信矩阵。左侧放大一个流水段，右侧覆盖四个流水段。Wang 等，图 3，CC BY 4.0](images/rail-map.png){#fig-so-map width=82%}
+![GPT-1T 的通信矩阵。左侧放大一个流水段，右侧覆盖四个流水段（[[28]](#ref-28) 图 3）](images/rail-map.png){#fig-so-map width=82%}
 
 在真实机器上，要让这些条带留在目标 Rail，既要核对逻辑 rank 对应哪张 GPU，也要核对这张 GPU 实际使用哪个 NIC。跨 CPU 根复合体访问一张看似空闲的网卡，可能先在主机侧付出额外代价。即使网卡选择正确，还要问同一 Rail 的两个端点是否落在同一个 Leaf 或 SLG。
 
@@ -374,7 +374,7 @@ Wang 等人的 Rail-only 研究 [[28]](#ref-28) 给出了一幅能看清这种�
 
 **什么时候可以撤掉公共交换层？** Rail-Only 是 Wang 等人针对特定训练流量研究的进一步简化。如果几乎所有高频跨节点流量都留在各自 Rail 内，用于 Rail 间互通的 Spine 可能长期空闲。@fig-so-only 左侧的交换机仍能把任意两个 Rail 连起来，右侧去掉了这层互连。每条 Rail 可以把更多端口留给计算节点。规模增大后，某条 Rail 自己仍然可以用多层 Clos，省掉的是不同 Rail 之间的公共交换资源。
 
-![保留公共 Spine 和分离各 Rail 的两种组织。Wang 等，图 1、6，CC BY 4.0](images/rail-paper.png){#fig-so-only}
+![保留公共 Spine 和分离各 Rail 的两种组织（[[28]](#ref-28) 图 1、6）](images/rail-paper.png){#fig-so-only}
 
 让节点 A 的 G0 向节点 B 的 G1 发送数据。在左图可以从 A 的 N0 发出、经 Spine 到 B 的 N1。在右图，A 的 N0 只能到 B 的 N0。可以先把数据交给 B 的 G0，再借 B 的 Scale-Up 域转给 G1。也可以先在 A 内从 G0 交给 G1，再走 Rail 1。两种顺序消耗不同位置的域内带宽，也会改变哪张网卡成为热点。软件和硬件必须显式支持这条转发路径。
 
@@ -388,7 +388,7 @@ $$
 
 @fig-so-sweep 中的 GPT-1T 迭代时间模型 [[28]](#ref-28) 分别考察了两种域大小。域内只有 8 张卡时，横轴的域外带宽从 100 增至 400 Gb/s，几条曲线都明显下降。扩大到 256 张卡后，曲线平缓得多，几种域内带宽之间的间距却更显著。扩大高速域改变了需要离开它的通信量，网络投资的收益也跟着变了。
 
-![GPT-1T 估算迭代时间随域外带宽的变化。两图纵轴范围不同，HBD 表示高速域。Wang 等，图 9，CC BY 4.0](images/rail-sweep.png){#fig-so-sweep}
+![GPT-1T 估算迭代时间随域外带宽的变化。两图纵轴范围不同，HBD 表示高速域（[[28]](#ref-28) 图 9）](images/rail-sweep.png){#fig-so-sweep}
 
 ### Multi-Rail 与多平面网络
 
@@ -504,19 +504,12 @@ Google 的两张网展示了另一种取舍。Jupiter 重配汇聚块之间的�
 
 回到开头的 49,152 条链路。如果每一步都要让半数端点把数据送给另一半，先算最窄的平衡切面。如果主要沿固定维度交换，先把相邻计算放到相邻芯片。如果远端目的随 token 改变，就用实际流量矩阵检查最忙的下行。判断一张网是否合用，需要同时说清它接得下多少端点、这些端点之间有多少路，以及在最紧的时间窗口里哪些路会被一起占用。
 
-::: {.callout-note collapse="true" title="配图来源与复用说明"}
-
-端口与接线图为教学示意。传统数据中心图对照 Cisco [[9]](#ref-9) 第 2 页和 [[10]](#ref-10) 图 1、2。Meta 上图按 [[11]](#ref-11) 图 1、2 展开，下图依据 [[12]](#ref-12) 的 AI Zone 与跨区连接。DGX H100 对应 NVIDIA [[1]](#ref-1) 图 2、3 和 [[2]](#ref-2) 图 4、5。GB200 对应 [[3]](#ref-3) 图 2–5、[[6]](#ref-6) 图 8–10 与表 3，选路为示例。四叉胖树、Dragonfly 和汇聚块的电路分配分别依据 [[14]](#ref-14) 图 3、[[23]](#ref-23) 图 5、[[26]](#ref-26) 图 5 的机制绘制，简化了端口与部署细节。Rubin 计算网按 [[16]](#ref-16) 的图注 6–8 和架构表 3 绘制。厂商插图的使用条件见 [H100](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/notices.html)、[GB200](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/notices.html) 和 [Rubin NVL8](https://docs.nvidia.com/dgx-superpod/reference-architecture/scalable-infrastructure-rubin-nvl8-spectrumx/latest/notices.html) 文档声明。本文链接原图，以自绘示意分解接口和路径。机柜实拍的作者及许可随图标出。
-
-Wang、Ghobadi、Shakeri、Zhang 和 Hasani [[28]](#ref-28) 的图 1、3、6、9 与 Jouppi 等 [[20]](#ref-20) 的图 1、3、5、6 取自作者发布的 arXiv 版本，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。截取图面，图 1 与 6（Rail）、图 5 与 6（TPU）分别并排组合并添加分图标题，保留原始图例和数值。
-:::
-
 ## 参考与引用
 
 1. []{#ref-1}**参考架构** NVIDIA，[DGX SuperPOD Architecture](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/dgx-superpod-architecture.html)，DGX H100，2025
 2. []{#ref-2}**参考架构** NVIDIA，[Network Fabrics](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-h100/latest/network-fabrics.html)，DGX H100，2025
 3. []{#ref-3}**硬件文档** NVIDIA，[Key Components of the DGX SuperPOD](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html)，DGX GB200，2025
-4. []{#ref-4}**实物照片** Pokiiri，[Nvidia DGX GB200](https://commons.wikimedia.org/wiki/File:Nvidia_DGX_GB200.jpg)，Wikimedia Commons，2025，CC BY-SA 4.0
+4. []{#ref-4}**实物照片** [Nvidia DGX GB200](https://commons.wikimedia.org/wiki/File:Nvidia_DGX_GB200.jpg)，Wikimedia Commons，2025
 5. []{#ref-5}**参考架构** NVIDIA，[DGX SuperPOD Architecture](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-architecture.html)，DGX GB200，2025
 6. []{#ref-6}**参考架构** NVIDIA，[Network Fabrics](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html)，DGX GB200，2025
 7. []{#ref-7}**开发文档** NVIDIA，[1. Overview](https://docs.nvidia.com/cuda/gpudirect-rdma/)，GPUDirect RDMA 13.5

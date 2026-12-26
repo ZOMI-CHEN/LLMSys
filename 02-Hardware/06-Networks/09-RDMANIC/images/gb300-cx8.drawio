@@ -19,10 +19,10 @@
         <mxCell id="n6" parent="pci" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E7F6EC;">
           <mxGeometry x="540" y="5" width="305" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="n7" parent="pci" value="GPU" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#138855;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n7" parent="pci" value="Blackwell GPU" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#138855;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="13" width="305" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="n8" parent="pci" value="0009:06:00.0" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n8" parent="pci" value="PCIe Gen6 x16" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="44" width="305" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n9" parent="pci" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
@@ -31,16 +31,16 @@
         <mxCell id="n10" parent="pci" value="Data Direct Interface" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#295ED2;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="111" width="305" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="n11" parent="pci" value="0009:03:00.0" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n11" parent="pci" value="Peer DMA to GPU memory" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="142" width="305" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="n12" parent="pci" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E8EFFF;">
+        <mxCell id="n12" parent="pci" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=#E3F5F3;">
           <mxGeometry x="540" y="201" width="305" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="n13" parent="pci" value="CX8 NIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#295ED2;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n13" parent="pci" value="CX8 NIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#00877F;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="209" width="305" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="n14" parent="pci" value="0000:03:00.0" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n14" parent="pci" value="Network function" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="240" width="305" height="30" as="geometry" />
         </mxCell>
       </root>

@@ -197,7 +197,7 @@ $$
 
 @fig-net-xdit 上方展示了从噪声到视频的采样过程。每轮去噪都要调用下方的 DiT 主干，最后由 VAE 解码。xDiT [[9]](#ref-9) 展示了不同切分位置，这里只考察沿序列切分后，哪些时空块必须读到其他设备上的 KV。
 
-![从采样循环到多维并行，xDiT 图 2 [[9]](#ref-9)](images/xdit.png){#fig-net-xdit width=78%}
+![从采样循环到多维并行，据 xDiT 图 2 重绘 [[9]](#ref-9)](images/xdit.png){#fig-net-xdit width=78%}
 
 设视频的帧数、高、宽分别为 $D_t,D_h,D_w$，VAE 在三个轴上的压缩率为 $c_i$，潜空间中 patch 在各轴上的长度为 $p_i$。每个轴分别向上补齐，得到
 

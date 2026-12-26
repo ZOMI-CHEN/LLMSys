@@ -2,6 +2,17 @@
 
 # 6.10 光互联与光交换
 
+## 2026 年 12 月修订范围与资料映射
+
+本轮按以下四部分组织，早期构思留作查阅。正文、实验和图片来源分别见 [main.md](main.md)、[复算说明](labs/README.md) 与[图源清单](images/sources.md)。
+
+1. **AI 系统光互联架构**。对照 [DGX GB200](https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html) 和 [Atlas 950](https://www.huawei.com/cn/news/2026/7/atlas-950-superpod)，从柜内电连接推到 [A5 跨柜上联](https://support.huaweicloud.com/resmgmt-modelarts/resmgmt-a5_0003.html)，再比较长飞两种光纤的传播与密度约束。
+2. **硅光与光电集成架构**。把 Lane 演进并入光模块。以 [腾讯整机设计](https://www.c-fol.net/news/20_202610/20261015092148.html)、ODCC202603004、[新华三](https://www.h3c.com/cn/d_202610/2967211_30008_0.htm)说明近封装方案，以[曦智和盛科的 CPO 原型](https://www.xztech.ai/about-us/news/dynamic/97)说明共封装，以[奇点光子和奇异摩尔验证板](https://cn.photonicxai.com/news/details_524_903.html)说明解耦 I/O。实验一增加边缘带宽密度。
+3. **光交换硬件架构**。比较 Palomar 与 [InfiniteHBD](https://grace-liu.github.io/static/papers/25-SIGCOMM-infinitehbd.pdf) 图 3、8、10。分开核算光路损耗、器件响应、模块切换与作业停顿。
+4. **可重构光互联超节点**。比较 NVSwitch、TPU v4 与 InfiniteHBD 图 2、4、5。以 [OP32](https://www.xztech.ai/solution/op32) 说明硬件位置，以 [LightSphere X 报道](https://finance.sina.com.cn/roll/2026-07-18/doc-iniifhuc8405847.shtml) 区分集群与单域。保留 Jupiter。实验二按等端点速率比较三种接线，用已布边检查故障隔离，八节点 MoE 保留作对照。
+
+## 早期规划与资料
+
 **规划与性能分析**　承接第五章 Chiplet，从电链路损耗和距离限制出发，追踪激光器、调制器、光纤、探测器与 DSP。比较可插拔光模块、LPO、NPO、CPO 和 Optical I/O Chiplet；以 Google TPU 为例对照 EPS 与 MEMS OCS，按芯片、机柜与数据中心尺度分析 Scale-Up 和 Scale-Out 的带宽密度、距离、时延、能耗与重构成本。
 
 **大纲范围**　硅光、光模块、800G/1.6T/3.2T；光电集成：LPO、NPO、CPO；光交换：OCS、MEMS、光路重构；光电混合网络、带宽密度、传输距离与能耗
