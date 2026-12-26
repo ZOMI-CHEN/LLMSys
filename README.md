@@ -122,16 +122,16 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-| 互联基础 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ✅ |
-| 互联基础 | 6.2 AI 互联物理层与链路 | 从芯片 I/O 预算和超节点连接分析模型通信的带宽、延迟与能耗 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ✅ |
-| Scale-Up 互联 | 6.3 PCIe 与 CXL 互联架构 | 建立Host、加速器和内存之间的设备访问通路 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ✅ |
-| Scale-Up 互联 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArch/section.html) | ⭕ |
-| Scale-Up 互联 | 6.5 NVLink 与 NVSwitch | 从 GPU 直连到交换式互联，理解 NVIDIA 互联架构演进 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/05-NVLink/section.html) | ⭕ |
-| Scale-Up 互联 | 6.6 新型 Scale-Up 互联架构 | 比较 SUE、UALink、UB、OISA 的协议、硬件与互联机制 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/06-OpenScaleUp/section.html) | ⭕ |
-| Scale-Out 网络 | 6.7 Scale-Out 网络架构 | 通过网络拓扑实现跨节点、跨超节点的大规模扩展 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/07-ScaleOutArch/section.html) | ⭕ |
-| Scale-Out 网络 | 6.8 InfiniBand 与 AI Ethernet | 通过高性能网络协议与端网协同满足 AI 通信需求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/08-IBEthernet/section.html) | ⭕ |
-| Scale-Out 网络 | 6.9 RDMA 与智能网卡架构 | 从多 GPU 节点到专家派发，分析显存直连、网卡选型与尾延迟 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html#section-slide-downloads) | ⭕ |
-| 新型互联技术 | 6.10 光互联与光交换 | 通过光电集成与光交换提升互联带宽密度和扩展能力 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/10-Optical/section.html) | ⭕ |
+| 大模型通信需求 | 6.1 大模型通信负载 | 从模型计算需求推导通信负载与硬件互联需求 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/01-NetworkModel/section.html) | ✅ |
+| 物理链路与设备互联 | 6.2 AI 互联物理层与链路 | 从芯片 I/O 预算和超节点连接分析模型通信的带宽、延迟与能耗 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/02-PhysicalLayer/section.html) | ✅ |
+| 物理链路与设备互联 | 6.3 PCIe 与 CXL 互联架构 | 建立Host、加速器和内存之间的设备访问通路 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/03-PCIeCXL/section.html) | ✅ |
+| Scale-Up 高速计算域 | 6.4 Scale-Up 互联原理 | 通过内存访问语义、拓扑和交换建立高速计算域 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/04-ScaleUpArch/section.html) | ✅ |
+| Scale-Up 高速计算域 | 6.5 NVLink 与 NVSwitch | 从 GPU 直连到交换式互联，理解 NVIDIA 互联架构演进 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/05-NVLink/section.html) | ✅ |
+| Scale-Up 高速计算域 | 6.6 新型 Scale-Up 互联架构 | 比较 SUE、UALink、UB、OISA 的协议、硬件与互联机制 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/06-OpenScaleUp/section.html) | ✅ |
+| Scale-Out 分布式网络 | 6.7 Scale-Out 网络架构 | 通过网络拓扑实现跨节点、跨超节点的大规模扩展 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/07-ScaleOutArch/section.html) | ✅ |
+| Scale-Out 分布式网络 | 6.8 InfiniBand 与 AI Ethernet | 通过高性能网络协议与端网协同满足 AI 通信需求 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/08-IBEthernet/section.html) | ✅ |
+| Scale-Out 分布式网络 | 6.9 RDMA 与智能网卡架构 | 从多 GPU 节点到专家派发，分析显存直连、网卡选型与尾延迟 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/09-RDMANIC/section.html#section-slide-downloads) | ✅ |
+| 光电集成与可重构互联 | 6.10 光互联与光交换 | 通过光电集成与光交换提升互联带宽密度和扩展能力 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/06-Networks/10-Optical/section.html) | ✅ |
 
 #### [第07章 AI 存储系统](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/main.html)
 

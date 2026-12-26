@@ -4,10 +4,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontColor=#173653;fontStyle=1;fontSize=22;" value="一次链路异常怎样影响同步算子？" vertex="1">
+        <mxCell id="2" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontColor=#173653;fontStyle=1;fontSize=22;" value="(a)  一次链路异常怎样影响同步算子？" vertex="1">
           <mxGeometry height="32" width="1100" y="-10" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=#f4f8fc;strokeColor=#b4c9dc;strokeWidth=1.5;fontColor=#173653;fontStyle=0;fontSize=19;" value="物理信道劣化&#xa;误码或失锁" vertex="1">
+        <mxCell id="3" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=#f4f8fc;strokeColor=#b4c9dc;strokeWidth=1.5;fontColor=#173653;fontStyle=0;fontSize=19;" value="物理信道劣化&#10;误码或失锁" vertex="1">
           <mxGeometry height="66" width="229" x="10" y="84" as="geometry" />
         </mxCell>
         <mxCell id="4" edge="1" parent="1" source="3" style="endArrow=block;strokeColor=#173653;strokeWidth=2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;edgeStyle=orthogonalEdgeStyle;curveGeometry=1;curved=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="5">
@@ -67,7 +67,7 @@
         <mxCell id="16" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=#f4f8fc;strokeColor=#b4c9dc;strokeWidth=1.5;fontColor=#173653;fontStyle=0;fontSize=18;" value="" vertex="1">
           <mxGeometry height="264" width="1080" x="10" y="223" as="geometry" />
         </mxCell>
-        <mxCell id="17" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontColor=#173653;fontStyle=1;fontSize=20;" value="同步等待示例  ·  一次重传使最后一张卡晚到 40 μs" vertex="1">
+        <mxCell id="17" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontColor=#173653;fontStyle=1;fontSize=20;" value="(b)  同步等待示例  ·  一次重传使最后一张卡晚到 40 μs" vertex="1">
           <mxGeometry height="32" width="1074" x="12" y="231" as="geometry" />
         </mxCell>
         <mxCell id="18" parent="1" style="rounded=1;arcSize=13;html=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontColor=#173653;fontStyle=1;fontSize=17;" value="GPU 0" vertex="1">

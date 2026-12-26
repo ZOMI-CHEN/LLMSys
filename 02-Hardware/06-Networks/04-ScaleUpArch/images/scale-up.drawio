@@ -7,19 +7,19 @@
         <mxCell id="2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;strokeColor=#899CB1;" value="">
           <mxGeometry x="0" y="0" width="820" height="187" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Rack  /  Supernode">
+        <mxCell id="3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(a)  Rack  /  Supernode">
           <mxGeometry x="20" y="9" width="435" height="26" as="geometry" />
         </mxCell>
         <mxCell id="4" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;strokeColor=#2A68B2;" value="">
           <mxGeometry x="0" y="239" width="820" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontColor=#2A68B2;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Node  /  Compute tray 0">
+        <mxCell id="5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontColor=#2A68B2;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(b)  Node  /  Compute tray 0">
           <mxGeometry x="20" y="248" width="435" height="26" as="geometry" />
         </mxCell>
         <mxCell id="6" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;strokeColor=#2A68B2;" value="">
           <mxGeometry x="0" y="445" width="820" height="282" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontColor=#2A68B2;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Chip  /  GPU A">
+        <mxCell id="7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontColor=#2A68B2;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(c)  Chip  /  GPU A">
           <mxGeometry x="20" y="454" width="435" height="26" as="geometry" />
         </mxCell>
         <mxCell id="8" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=none;strokeColor=none;strokeWidth=2;opacity=0;" value="">

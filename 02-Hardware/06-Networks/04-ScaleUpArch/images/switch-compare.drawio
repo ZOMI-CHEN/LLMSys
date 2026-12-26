@@ -471,7 +471,7 @@
         <mxCell id="147" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#BB453E;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="2 → 1   Waiting">
           <mxGeometry x="78" y="761.0" width="155" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="148" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontColor=#188260;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Distinct destinations">
+        <mxCell id="148" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontColor=#188260;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(a)  Distinct destinations">
           <mxGeometry x="0" y="0" width="360" height="26" as="geometry" />
         </mxCell>
         <mxCell id="149" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;strokeWidth=2;fillColor=#FFF8EF;strokeColor=#D8974C;" value="">
@@ -540,7 +540,7 @@
         <mxCell id="170" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontColor=#188260;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="4 grants  ·  \(4b\)">
           <mxGeometry x="0" y="216" width="360" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="171" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontColor=#BB453E;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="One destination">
+        <mxCell id="171" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontColor=#BB453E;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(b)  One destination">
           <mxGeometry x="380" y="0" width="360" height="26" as="geometry" />
         </mxCell>
         <mxCell id="172" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;strokeWidth=2;fillColor=#FFF8EF;strokeColor=#D8974C;" value="">
@@ -631,6 +631,9 @@
         </mxCell>
         <mxCell id="199" parent="1" edge="1" source="197" target="198" style="html=1;edgeStyle=none;rounded=0;strokeColor=#AABCCD;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;startArrow=none;startSize=7;startFill=1;dashed=0;dashPattern=5 4;">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-c" parent="1" vertex="1" value="(c)" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#20354B;">
+          <mxGeometry x="-40" y="278" width="38" height="32" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

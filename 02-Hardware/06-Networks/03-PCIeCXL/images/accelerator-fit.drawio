@@ -12,7 +12,7 @@
             <mxGeometry height="300" width="298" x="-1" y="329" as="geometry" />
           </mxCell>
         </object>
-        <object label="另一种八卡底板  ·  HGX B200 NVL8" link="https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg" id="v13">
+        <object label="(d)  HGX B200 NVL8" link="https://commons.wikimedia.org/wiki/File:Nvidia_DGX-B200-HGX.jpg" id="v13">
           <mxCell parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#19314B;fontSize=24;fontStyle=1;fontFamily=Helvetica;html=1;" vertex="1">
             <mxGeometry height="40" width="540" x="331" y="334.5" as="geometry" />
           </mxCell>

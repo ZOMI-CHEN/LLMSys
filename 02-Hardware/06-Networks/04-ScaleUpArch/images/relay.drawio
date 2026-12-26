@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Direct peers only">
+        <mxCell id="2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(a)  Direct peers only">
           <mxGeometry x="0" y="0" width="640" height="26" as="geometry" />
         </mxCell>
         <mxCell id="3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=1;fillColor=#E2EFFD;strokeColor=#6994C9;strokeWidth=2;" value="A&lt;br&gt;Endpoint">
@@ -34,7 +34,7 @@
         <mxCell id="11" parent="1" edge="1" source="9" target="10" style="html=1;edgeStyle=none;rounded=0;strokeColor=#94ABC2;strokeWidth=2;endArrow=none;endFill=1;endSize=7;startArrow=none;startSize=7;startFill=1;dashed=1;dashPattern=5 4;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;fontColor=#20354B;" value="Explicit relay">
+        <mxCell id="12" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;fontColor=#20354B;" value="(b)  Explicit relay">
           <mxGeometry x="0" y="110" width="640" height="26" as="geometry" />
         </mxCell>
         <mxCell id="13" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=1;fillColor=#E2EFFD;strokeColor=#6994C9;strokeWidth=2;" value="A&lt;br&gt;Endpoint">
@@ -64,7 +64,7 @@
         <mxCell id="21" parent="1" edge="1" source="19" target="20" style="html=1;edgeStyle=none;rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;startArrow=none;startSize=7;startFill=1;dashed=0;dashPattern=5 4;strokeColor=#2A68B2;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="22" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;fontColor=#20354B;" value="Hardware forwarding">
+        <mxCell id="22" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;fontColor=#20354B;" value="(c)  Hardware forwarding">
           <mxGeometry x="0" y="220" width="640" height="26" as="geometry" />
         </mxCell>
         <mxCell id="23" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=1;fillColor=#E2EFFD;strokeColor=#6994C9;strokeWidth=2;" value="A&lt;br&gt;Endpoint">

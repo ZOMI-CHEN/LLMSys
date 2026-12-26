@@ -43,6 +43,12 @@
         <mxCell id="n14" parent="pci" value="Network function" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontStyle=0;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="540" y="240" width="305" height="30" as="geometry" />
         </mxCell>
+        <mxCell id="panel-a" parent="1" vertex="1" value="(a)" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#20354B;">
+          <mxGeometry x="-52" y="206" width="48" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-b" parent="1" vertex="1" value="(b)" style="text;html=1;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#20354B;">
+          <mxGeometry x="-52" y="619" width="48" height="52" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -7,7 +7,7 @@
         <mxCell id="n2" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FFFFFF;">
           <mxGeometry x="5" y="4" width="420" height="388" as="geometry" />
         </mxCell>
-        <mxCell id="n3" parent="1" value="A   Fabric hotspot" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n3" parent="1" value="(a)  Fabric hotspot" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="5" y="11" width="420" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n4" parent="1" value="Before" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
@@ -160,7 +160,7 @@
         <mxCell id="n53" parent="1" value="" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#78899F;strokeWidth=1.7;fillColor=#FFFFFF;">
           <mxGeometry x="449" y="4" width="420" height="388" as="geometry" />
         </mxCell>
-        <mxCell id="n54" parent="1" value="B   Receiver bottleneck" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n54" parent="1" value="(b)  Receiver bottleneck" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=21;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="449" y="11" width="420" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n55" parent="1" value="Before" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">

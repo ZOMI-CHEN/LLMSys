@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Full Mesh">
+        <mxCell id="2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(a)  Full Mesh">
           <mxGeometry x="0" y="0" width="270" height="26" as="geometry" />
         </mxCell>
         <mxCell id="3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=none;strokeColor=none;strokeWidth=2;opacity=0;" value="">
@@ -148,7 +148,7 @@
         <mxCell id="49" parent="1" edge="1" source="47" target="48" style="html=1;edgeStyle=none;rounded=0;strokeColor=#718AA6;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;startArrow=none;startSize=7;startFill=1;dashed=1;dashPattern=5 4;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="50" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="Leaf–Spine">
+        <mxCell id="50" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=18;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(b)  Leaf–Spine">
           <mxGeometry x="305" y="0" width="402" height="26" as="geometry" />
         </mxCell>
         <mxCell id="51" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=none;strokeColor=none;strokeWidth=2;opacity=0;" value="">

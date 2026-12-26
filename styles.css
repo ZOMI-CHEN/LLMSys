@@ -810,6 +810,19 @@ footer.footer { display: none; }
   box-shadow: none;
 }
 
+.llmsys-image-preview .goverlay {
+  background: rgb(0 0 0 / 70%);
+}
+
+.llmsys-image-preview .gslide:not(.zoomed) .gslide-image img {
+  max-width: 94vw;
+  max-height: 90vh;
+}
+
+.llmsys-image-preview figure a.lightbox img {
+  cursor: zoom-in;
+}
+
 #quarto-document-content figure > figcaption {
   text-align: center;
 }

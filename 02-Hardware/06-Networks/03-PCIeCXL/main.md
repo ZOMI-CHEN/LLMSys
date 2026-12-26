@@ -6,29 +6,31 @@
 
 ## PCIe 在 AI 系统中的角色
 
+把三条路径画在同一台机器上，GPU 之间可以用 NVLink 交换激活，同时经 PCIe 连接主机、存储和网卡。若还要扩展主机可寻址的内存，再看 CXL 设备接在哪个控制器下、哪些处理器有权访问。
+
 ### PCIe AI 节点与现代 AI 超节点 {#节点内部互联与拓扑}
 
-**用同一套交换网络连接计算与 I/O。** 在 Astera Labs 的八卡参考设计 [[22]](#ref-22) 中，沿 @fig-scorpio 左图从任意一张 GPU 卡 往上走，首先遇到一颗 PCI Express（PCIe）交换芯片。到主机、到相邻 GPU、到后端网卡（NIC）的数据都可能经过这里。右图把部分端口留给本地存储。
+**用同一套交换网络连接计算与 I/O。** 在 Astera Labs 的八卡参考设计 [[22]](#ref-22) 中，沿 @fig-scorpio (a) 从任意一张 GPU 卡往上走，首先遇到一颗 PCI Express（PCIe）交换芯片。到主机、到相邻 GPU、到后端网卡（NIC）的数据都可能经过这里。分图 (b) 把部分端口留给本地存储。
 
-![Astera Labs 八卡应用拓扑，单颗 320 Lane 交换芯片。左右分别展示扩展互联和存储连接](images/s4.png){#fig-scorpio width=100%}
+![单颗 320 Lane 交换芯片的八卡拓扑，(a) 扩展 GPU 间的互联; (b) 接入本地存储-Astera Labs [[22]](#ref-22)](images/s4.png){#fig-scorpio width=100%}
 
 例如，GPU 0 一边向 GPU 7 发送激活值，一边让网卡取走梯度。两笔数据会在交换芯片内分流，却要先挤过 GPU 0 的同一个发送口。若改成 SSD 把样本写入 GPU 0，样本走接收方向，PCIe 全双工链路允许两边同时工作。此时若接收梯度也要写入 GPU 0，争用又出现在接收方向。
 
-换成 @fig-dual 的两颗 160 Lane 芯片，每组四张卡仍有就近的网卡。左图两颗芯片之间没有直连，跨组流量必须另找平台允许的路径。右图增加交换芯片间连接，却要在两端各花一组端口。多张卡同时向另一组的网卡发数据时，这条连接又成为共享资源。
+换成 @fig-dual 的两颗 160 Lane 芯片，每组四张卡仍有就近的网卡。分图 (a) 两颗芯片之间没有直连，跨组流量必须另找平台允许的路径。分图 (b) 增加交换芯片间连接，却要在两端各花一组端口。多张卡同时向另一组的网卡发数据时，这条连接又成为共享资源。
 
-![Astera Labs 八卡应用拓扑，两颗 160 Lane 交换芯片。右侧方案可配置芯片间连接](images/s5.png){#fig-dual width=100%}
+![两颗 160 Lane 交换芯片的八卡拓扑，(a) 两组设备各自接入; (b) 两颗交换芯片之间增加直连-Astera Labs [[22]](#ref-22)](images/s5.png){#fig-dual width=100%}
 
 把网卡分到两颗交换芯片下，可以让每组 GPU 就近发送。要是所有训练进程仍绑定第一组网卡，另一组的梯度就要跨组。多装一颗交换芯片，只在流量也能分散到新端口时才有帮助。这种以 PCIe 为主的方案仍适用于私有云推理节点、多芯片 NPU 板卡和没有专用计算接口的加速器。
 
-**八张卡也可以分两套网络。** 对照 AMD ROCm 的两代平台图 [[2]](#ref-2) [[59]](#ref-59)，从 @fig-amdnode 右图任意一张 MI355X 出发，红线经过哪里，黄线又经过哪里？
+**八张卡也可以分两套网络。** 对照 AMD ROCm 的两代平台图 [[2]](#ref-2) [[59]](#ref-59)，从 @fig-amdnode (b) 任意一张 MI355X 出发，红线经过哪里，黄线又经过哪里？
 
-![AMD 八卡平台。左为 MI300X，右为 MI350X 与 MI355X 共用的节点架构。红线为 GPU 间 Infinity Fabric，黄线为 PCIe，浅蓝线为 CPU 互联。[放大查看](images/amd-system.png)](images/amd-system.png){#fig-amdnode width=100%}
+![两代 AMD 八卡平台，(a) MI300X 的模组互联; (b) MI350X 与 MI355X 的节点架构-AMD [[2]](#ref-2) [[59]](#ref-59)](images/amd-system.png){#fig-amdnode width=100%}
 
 沿红线能直接数到七个计算对端。再沿黄色的 PCIe 5.0 x16 链路，穿过 Retimer 和板边连接器，才会到达主机侧及可选的交换芯片。图中 GPU 0 给 GPU 7 的激活值可走 Infinity Fabric，网卡仍可通过 PCIe 取梯度。这样两笔数据不再平分同一个 PCIe 发送口，但仍可能同时读取源卡显存。判断瓶颈时，还要检查它们在芯片内部共享哪些资源。
 
 **把计算域扩大到一整柜。** NVIDIA DGX GB200 和 GB300 NVL72 都用 18 个计算托盘容纳 72 颗 GPU。厂商的[两代托盘框图](https://docs.nvidia.com/dgx/dgxgb200-user-guide/dgxgb200-user-guide.pdf#page=14) [[57]](#ref-57) 分别见图 7 和图 8。先对照 [GB300 托盘俯视图和接线图](../05-NVLink/section.qmd#fig-compute) [[58]](#ref-58) 找到 GPU、CPU 和网卡，再用 @fig-compute-tray 比较这三类系统。
 
-![按通信对象比较三种系统。Scorpio 取支持对等访问的方案，另两行选取平台上常用的计算路径。网卡列只看本机段，省略中间交换芯片。[放大查看](images/node-paths.png)](images/node-paths.png){#fig-compute-tray width=100%}
+![三种系统的 GPU 互联、主机接入与网卡通路-Astera Labs、NVIDIA [[22]](#ref-22) [[57]](#ref-57) [[58]](#ref-58)](images/node-paths.png){#fig-compute-tray width=100%}
 
 Grace CPU 通过 NVLink-C2C 连接本地 GPU。GPU 之间经 NVLink 和独立的 NVSwitch 交换托盘通信，即使对端在另一个计算托盘，也可以留在这个计算域。发往另一柜的数据则要经过网卡。每个计算托盘有四个集群网络端口，GB200 用 ConnectX-7，GB300 用 ConnectX-8，另外还配有 BlueField-3 DPU 和 NVMe SSD。托盘内的 PCIe 交换芯片与柜内的 NVSwitch 各有自己的端口预算。
 
@@ -36,45 +38,43 @@ Grace CPU 通过 NVLink-C2C 连接本地 GPU。GPU 之间经 NVLink 和独立的
 
 ### AI 加速卡与 I/O 硬件形态
 
-**从机箱里怎样认出这些连接？** 以数据中心推理卡 [NVIDIA L40S](https://www.nvidia.com/en-us/data-center/l40s/) [[62]](#ref-62) 为例，PCIe 插卡（AIC）通过板边金手指接入主板或转接板。@fig-boards 左上用一张卸下外壳的插卡 [[47]](#ref-47) 辨认这排触点。中间的 MI325X [[48]](#ref-48) 采用开放加速器模组（OAM），通过板对板连接器接入右侧的通用底板（UBB）[[49]](#ref-49)。
+**从机箱里怎样认出这些连接？** 以数据中心推理卡 [NVIDIA L40S](https://www.nvidia.com/en-us/data-center/l40s/) [[62]](#ref-62) 为例，PCIe 插卡（AIC）通过板边金手指接入主板或转接板。@fig-boards (a) 用一张卸下外壳的插卡 [[47]](#ref-47) 辨认这排触点。分图 (b) 的 MI325X [[48]](#ref-48) 采用开放加速器模组（OAM），分图 (c) 的通用底板（UBB）[[49]](#ref-49) 通过板对板连接器接入这类模组。
 
 []{#fig-hgx}
 
-![从插卡到八卡底板。上排为 Quadro P1000 触点、MI325X 模组与 OCP UBB 2.0 参考布局，下排为另一平台的 HGX B200 NVL8 实拍。各图独立缩放。[查看大图](images/accelerator-fit.png)](images/accelerator-fit.png){#fig-boards width=100%}
+![加速器插卡、模组与八卡底板，(a) PCIe 插卡的板边触点; (b) MI325X 模组; (c) UBB 2.0 的八组模组接口; (d) HGX B200 NVL8 底板 [[27]](#ref-27) [[47]](#ref-47) [[48]](#ref-48) [[49]](#ref-49)](images/accelerator-fit.png){#fig-boards width=100%}
 
-AMD [MI300X 模组](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html)和[八卡平台](https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html) [[3]](#ref-3) 把八个 OAM 装在一块 417 mm × 553 mm 的 UBB 2.0 上。主机接口和卡间接口都能从模组引到底板。再看下方 HGX B200 [[27]](#ref-27)，同样是八卡，它用的是 SXM。照片能告诉我们模组装在哪里，判断两张 GPU 能否直接通信，还得看接线与访问权限。
+AMD [MI300X 模组](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html)和[八卡平台](https://www.amd.com/en/products/accelerators/instinct/mi300/platform.html) [[3]](#ref-3) 把八个 OAM 装在一块 417 mm × 553 mm 的 UBB 2.0 上。主机接口和卡间接口都能从模组引到底板。再看分图 (d) 的 HGX B200 [[27]](#ref-27)，同样是八卡，它用的是 SXM。照片能告诉我们模组装在哪里，判断两张 GPU 能否直接通信，还得看接线与访问权限。
 
 **交换板在服务器的哪一层？** 沿 @fig-zion 从左往右看。Facebook Zion [[52]](#ref-52) 可以在 CPU 托盘与加速器托盘之间插入 Clear Creek。它用四颗 Gen4 交换芯片接入网卡和存储。右侧 Emerald Pools 自己还有四颗交换芯片。数服务器里的交换芯片和数一条路径经过的交换芯片，会得到不同的答案。
 
-![Zion 同一系统的主机、I/O 和加速器托盘。OCP 设计渲染图，已移去上盖。[查看大图](images/zion-trays.png)](images/zion-trays.png){#fig-zion width=100%}
+![Zion 系统的三类托盘，(a) Angels Landing 主机托盘; (b) Clear Creek I/O 托盘; (c) Emerald Pools 加速器托盘-OCP [[52]](#ref-52)](images/zion-trays.png){#fig-zion width=100%}
 
 在更大的系统里，交换芯片还可以集中装到独立托盘上。Meta Grand Teton 的[机械结构](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=9) [[53]](#ref-53) 把网卡、存储与交换板放在一起。稍后会对着这块板，数一数八张加速卡还需要多少个主机和外围端口。
 
 ## PCIe 芯片与交换架构
 
+从计算芯粒到网卡，一次传输先后受片内供数、外部接口和交换端口约束。
+
 ### 从 GPU Compute Die 到外部 I/O {#axi-d2d}
 
-把视线从底板移到一个模组中央。前面沿黄线看到的 PCIe 接口，究竟接到 GPU 内部的什么地方？
-
-**先看 MI300X 的封装。** AMD 的 CDNA 3 白皮书 [[1]](#ref-1) 在 [Figure 1](https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf#page=3) 标出计算芯粒、I/O 芯粒和 第三代高带宽内存（HBM3）堆栈的相对位置。该图也画了 CPU 芯粒，区分型号要看 Figure 2。看 @fig-dies (a) 中 AMD ROCm [[2]](#ref-2) 给出的两种布局。左侧 MI300A 有三颗 CPU 芯粒（CCD）和六颗加速器计算芯粒（XCD），右侧 MI300X 则有八颗 XCD。
+在 AMD ROCm [[2]](#ref-2) 的 @fig-dies (a) 中，左侧 MI300A 同时含 CPU 芯粒和加速器计算芯粒（XCD），右侧 MI300X 有八颗 XCD。对照 CDNA 3 白皮书 [[1]](#ref-1) 的 [Figure 1、2](https://www.amd.com/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf#page=3)，重点看计算结果从哪里进入 I/O 芯粒（IOD）。
 
 []{#fig-xcd}
 
-![从封装到计算芯粒。左上和下方为 AMD ROCm 原图，右上示意一颗 IOD 与计算芯粒、HBM3 的关系，各图独立缩放。[查看大图](images/mi300-views.png)](images/mi300-views.png){#fig-dies width=100%}
+![MI300 的封装与芯粒，(a) MI300A 与 MI300X 的封装布局; (b) I/O Die 连接计算芯粒和 HBM; (c) XCD 内部计算单元-AMD [[1]](#ref-1) [[2]](#ref-2)](images/mi300-views.png){#fig-dies width=100%}
 
-把 MI300X 的任意一颗 XCD 放大，看 @fig-dies (c)。左侧硬件调度器与中间四个异步计算引擎（ACE）负责分派工作，顶部的计算单元（CU）执行运算。图中从 CU0 排到 CU39，MI300X 每颗 XCD 实际启用 38 个 CU，八颗合计 304 个。沿一次访存往右看，这些 CU 共享 4 MB L2（16 个 256 KB 通道）。
-
-再沿 @fig-dies (b) 从 XCD 走到下方的 I/O Die（IOD）。白皮书第 10 页给出从 L2 往外的接口。每颗 XCD 以 16 条各宽 64 B 的通道连接 IOD，接口合计宽 1024 B。MI300X 有四颗 IOD，每颗上方堆叠两颗 XCD。IOD 集成 Infinity Cache 和 HBM3 接口，访问可以在缓存中得到满足，也可以继续到内存。这里的通道宽度缺少时钟、占用率和访问模式，不能直接换算成 PCIe 带宽。
+从 @fig-dies (c) 的计算单元沿共享 L2 走到 (b) 的 IOD。每颗 XCD 通过 16 条各宽 64 B 的通道连接 IOD，合计宽 1024 B。每颗 IOD 上方有两颗 XCD，下接 Infinity Cache 和 HBM3 接口。这里给出的是封装内的数据宽度，估算对外吞吐还得查实际启用的 PCIe 端口。
 
 MI300X 使用 AMD 自己的 Infinity Fabric。白皮书第 15 页指出，IOD 上的多用途链路可配置为 PCIe 5.0 x16。这里要区分两段传输。计算芯粒把结果写进 HBM 时可能已经跨过一次 Die 边界。之后若负责搬运的引擎和 HBM 控制器都在 I/O Die 一侧，向外发送同一块数据时就可以就地取数。
 
 **跟踪一份 64 MB 激活值。** 回到 @fig-scorpio 的 PCIe 节点，假定 GPU 0、GPU 7 已开通对等访问（Peer-to-Peer，P2P）。以下用独立 I/O Die 举例，实际产品也可以把这些模块放在同一颗 Die。GPU 0 产生连续的 BF16 张量，大小为 $8192\times4096\times2=67{,}108{,}864$ B。算例中 KB、MB、GB 分别按 $2^{10}$、$2^{20}$、$2^{30}$ B 换算，带宽按 $1\ \mathrm{GB/s}=10^9\ \mathrm{B/s}$ 计算，产品标称容量沿用厂商口径。
 
-![一份 64 MB 激活值从 GPU 0 到 GPU 7 的路径。两端都以 I/O Die 连接 HBM 为例](images/activation.png){#fig-chiplet width=100%}
+![跨 GPU 传输 64 MB 激活的数据路径](images/activation.png){#fig-chiplet width=100%}
 
 在 @fig-chiplet 顶端，AI Core 先把结果累积在寄存器或片上 SRAM，再按程序的布局写出。只要数据连续，搬运引擎只需知道地址和长度，无须知道张量有几行几列。沿箭头往下看，先定位两次 HBM 写入，再找出启动下一层所需的同步点。
 
-1. **产生与驻留，① 至 ③。** 计算芯粒（Compute Die）的缓存按行处理访存，片上网络（NoC）把请求送往负责该地址的内存控制器。图中内存控制器在 I/O Die，写出的数据要经两侧 Die-to-Die（D2D）适配器和物理层接口（PHY） 跨过封装内的连接，才能进入 HBM。此时数据仍在 GPU 0 上。
+1. **产生与驻留，① 至 ③。** 计算芯粒（Compute Die）的缓存按行处理访存，片上网络（NoC）把请求送往负责该地址的内存控制器。图中内存控制器在 I/O Die，写出的数据要经两侧 Die-to-Die（D2D）适配器和物理层接口（PHY）跨过封装内的连接，才能进入 HBM。此时数据仍在 GPU 0 上。
 2. **发起与搬运，③ 至 ⑤。** 驱动事先建立对端地址映射，提交描述符并设置依赖。等生产者的写入对直接内存访问引擎（DMA Engine）可见，DMA 才按地址读回数据、发起对等写。I/O NoC 把数据送到协议桥，PCIe 控制器组织事务，PHY 把链路层交下来的内容串行送上各条 Lane。信号经过封装引脚和板上走线，途中可能还有连接器和 Retimer。
 3. **交换与消费，⑥ 至 ⑦。** 独立交换芯片接收分组，按目标地址选择出口，缓冲并调度可发送的数据。第二条 PCIe 链路把它送到 GPU 7。接收控制器把对等窗口内的地址映射到本地缓冲区，经 NoC 和内存控制器写入 HBM。等写入对消费方可见、同步依赖满足，GPU 7 的 AI Core 才能安全读取。若片上缓存未命中，内存控制器从 HBM 取回的数据还要经 I/O NoC 和 D2D 送回计算芯粒。
 
@@ -82,26 +82,26 @@ MI300X 使用 AMD 自己的 Infinity Fabric。白皮书第 15 页指出，IOD �
 
 **在芯片和封装内，地址怎样传到 I/O Die？** 在一类通用设计中，AXI [[46]](#ref-46) 用一次突发请求描述一段连续访问，片上网络（NoC）把请求送到对应端口。若其他缓存可能持有更新的副本，还需要 CHI 等协议传递一致性请求。跨 Die 时，两端必须约定哪些信息跟着数据一起传。
 
-@fig-ucie 是 Synopsys 的通用 UCIe 协议栈 [[4]](#ref-4)。一种设计把 AXI 或 CHI C2C 事务通过 Streaming 送入 I/O Die，再由协议桥生成 PCIe 请求。另一种设计在计算侧就生成 PCIe 或 CXL 流量 [[5]](#ref-5)，I/O Die 接手外部链路。前者可在 I/O Die 统计桥接后的请求，后者在封装内就能观察到外部协议的流量。两种划分都不能直接套到 MI300X 上。
+沿 @fig-ucie 中 Synopsys 的通用 UCIe 协议栈 [[4]](#ref-4) 可以找到两种接法。一种设计把 AXI 或 CHI C2C 事务通过 Streaming 送入 I/O Die，再由协议桥生成 PCIe 请求。另一种设计在计算侧就生成 PCIe 或 CXL 流量 [[5]](#ref-5)，I/O Die 接手外部链路。前者可在 I/O Die 统计桥接后的请求，后者在封装内就能观察到外部协议的流量。两种划分都不能直接套到 MI300X 上。
 
-![Synopsys 白皮书 Figure 3。Streaming、CXL 和 PCIe 共享 UCIe 适配器与物理层](images/ucie.png){#fig-ucie width=54%}
+![UCIe 适配器承载的 Streaming、CXL 与 PCIe 协议-Synopsys [[4]](#ref-4)](images/ucie.png){#fig-ucie width=54%}
 
 []{#pcie-协议栈与事务传输}
 
-**把同一个 4 KB 块推过去，或让对方拉回来。** 固件、操作系统和驱动先通过根复合体（Root Complex，RC）枚举交换桥与设备，配置设备地址窗口（BAR）和沿途的桥窗口，再建立允许 P2P 的地址映射 [[23]](#ref-23)。这是控制面。之后只需按任务提交地址和长度，数据面就能在硬件中反复搬运，CPU 无须逐包处理。
+**把同一个 4 KB 块推过去，或让对方拉回来。** 固件、操作系统和驱动先通过根复合体（Root Complex，RC）枚举交换桥与设备，配置设备地址窗口（BAR）和沿途的桥窗口，再建立允许 P2P 的地址映射 [[23]](#ref-23)，完成控制面的配置。之后只需按任务提交地址和长度，数据面就能在硬件中反复搬运，CPU 无须逐包处理。
 
 - **源端主动写。** GPU 0 的 DMA 从显存取出 4 KB，控制器把地址和有效数据拆进若干 Memory Write（MWr）事务层包（TLP）。普通 Posted Write 没有逐笔返回的事务层完成包。GPU 7 何时能使用这 4 KB，取决于写入顺序、可见性和完成通知。
 - **接收端主动读。** GPU 7 发出带地址的 Memory Read（MRd），GPU 0 从 HBM 读出数据，用带数据的完成包（CplD）返回。GPU 7 用 Tag 匹配在途请求 [[7]](#ref-7)，把返回的数据写入目的缓冲区。请求和数据走相反方向，交换芯片只需识别事务与路由信息。
 
-读写两种情况下，PCIe 控制器都要组织事务并管理链路，PHY 负责把链路数据变成串行信号。控制器怎样接到片内总线，可对照 AMD PG194 的 [Figure 1](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8) [[6]](#ref-6) 和[请求头格式](https://cdrdv2-public.intel.com/654377/ug_pci_express_10_1.pdf#page=301) [[8]](#ref-8)。前者是 FPGA Gen3 桥接 IP，只用于说明接口分工。封装和物理链路的实现分别见 [5.10 节](../../05-Chips/10-Chiplets/section.qmd)与 [6.2 节](../02-PhysicalLayer/section.qmd)。
+读写两种情况下，PCIe 控制器都要组织事务并管理链路，PHY 负责把链路数据变成串行信号。控制器怎样接到片内总线，可看 AMD PG194 [[6]](#ref-6) 的 [Figure 1](https://www.xilinx.com/support/documents/ip_documentation/axi_pcie3/v3_0/pg194-axi-bridge-pcie-gen3.pdf#page=8)。对照 Altera 用户指南 [[8]](#ref-8) 的[请求头格式](https://cdrdv2-public.intel.com/654377/ug_pci_express_10_1.pdf#page=301)，还可以看到控制器要填写哪些字段。AMD 的示例是 FPGA Gen3 桥接 IP，只用于说明接口分工。封装和物理链路的实现分别见 [5.10 节](../../05-Chips/10-Chiplets/section.qmd)与 [6.2 节](../02-PhysicalLayer/section.qmd)。
 
 ### PCIe Switch 芯片与板卡架构 {#pcie-switch-硬件架构}
 
 一颗交换芯片要接多少设备？先把 GPU、主机、网卡和存储各自需要的端口列出来，再把端口宽度相加。芯片的 Lane 数给出可分配的物理通道总数，Port 数和允许的拆分方式决定哪些插槽能同时接出来。例如 x16 需要 16 条 Lane，却只占一个端口。
 
-**为什么用四颗交换芯片？** 看 Grand Teton 的[端口接线](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10) [[53]](#ref-53)。托盘接八张加速卡、八个 OCP NIC 3.0 和十六块 E1.S SSD。四颗 Broadcom PEX89144 [[14]](#ref-14) 各有 144 条 Gen5 Lane。沿 @fig-teton 从两条 CPU 连接向下数，每颗还接两张加速卡、两张网卡和四块 SSD。三类 x16 连接各占 32 条，加上四条 x4，共用 112 条。余下 32 条未计入这些数据口，其中 PEX0 另用 x4 管理加速器托盘。
+**为什么用四颗交换芯片？** 沿 Grand Teton 规范 [[53]](#ref-53) 的[端口接线](https://www.opencompute.org/documents/grand-teton-switch-tray-specification-v1-0-pdf/#page=10)看，托盘接八张加速卡、八个 OCP NIC 3.0 和十六块 E1.S SSD。四颗 Broadcom PEX89144 [[14]](#ref-14) 各有 144 条 Gen5 Lane。沿 @fig-teton 从两条 CPU 连接向下数，每颗还接两张加速卡、两张网卡和四块 SSD。三类 x16 连接各占 32 条，加上四条 x4，共用 112 条。余下 32 条未计入这些数据口，其中 PEX0 另用 x4 管理加速器托盘。
 
-![Grand Teton 单颗 PEX89144 的两个虚拟分区。下方按 144 条 Lane 计数，Other 包含未列入数据口的资源。依据 OCP 规范绘制](images/grand-teton.png){#fig-teton width=100%}
+![Grand Teton 的 PCIe 交换分区与 144 条 Lane 分配-Meta、Broadcom [[14]](#ref-14) [[53]](#ref-53)](images/grand-teton.png){#fig-teton width=100%}
 
 在 Synthetic Mode 下，片内管理核（MCPU）建立两个虚拟交换分区（Virtual Switch Partition）。从左侧 Root Port 枚举，只能看到本分区的一张加速卡、一张网卡和两块 SSD。左侧加速卡向同侧网卡发送数据，仍要检查对端映射和 ACS 策略。若改发给右侧加速卡，首先要确认跨分区是否存在可路由、已授权的窗口。同一片硅上的两个端口可以分属不同的 PCIe 层级。不能仅凭物理接线认定 P2P 可用。
 
@@ -109,9 +109,9 @@ MI300X 使用 AMD 自己的 Infinity Fabric。白皮书第 15 页指出，IOD �
 
 例如把 GPU 0 至 3 和一张 NIC 分给主机 A，其余设备分给 B。分区决定各自能枚举和访问的资源。两个独立的 PCIe 地址域需要通信时，可通过非透明桥（NTB）设置对端窗口及地址转换，限定允许穿越的范围。两边可以各自使用相同的总线号，不能直接把 A 的总线地址交给 B 使用。分区提供可见性边界，内部缓冲、链路和带宽配额还需分别核查。
 
-**两个源同时写向 GPU 7，谁先通过？** 对照另一款芯片 Marvell Structera S 50256 [[11]](#ref-11)。假设 GPU 0 与 GPU 7 分别接到 @fig-fabric 左上和左下的 x16 端口。沿一笔写入从入口看到出口，可以找到三处可能等待的地方。
+**两个源同时写向 GPU 7，谁先通过？** 以 Marvell Structera S 50256 [[11]](#ref-11) 为例，假设 GPU 0 与 GPU 7 分别接到 @fig-fabric 左上和左下的 x16 端口。沿一笔写入从入口看到出口，可以找到三处可能等待的地方。
 
-![Marvell Structera S 50256 的芯片功能框图。两侧为端口与包处理单元，中央为共享存储、调度和服务模块](images/s50256.png){#fig-fabric width=70%}
+![Structera S 50256 的端口、共享存储与调度-Marvell [[11]](#ref-11)](images/s50256.png){#fig-fabric width=70%}
 
 1. **入口与路由。** 在 PPL0（Port Logic）一侧，GPU 0 依据相邻端口通告的 Posted Header 和 Posted Data 信用发送。包处理单元（PPU）结合地址窗口、分区和转发策略确定目标出口。这里假设出口为端口 7。
 2. **缓冲与调度。** 端口 7 忙时，需要有地方保存等待的包。图中的 MMF（Shared Multi-bank Memory Fabric）把共享缓冲分成多个存储体，便于不同端口并行存取。多个访问集中在同一存储体时，内部带宽也可能成为约束。虚拟输出队列（VOQ）按目标出口区分待发工作。若 GPU 0 紧接着还有一包发往空闲的 NIC，调度器 SCH 可以在顺序规则允许时先选这条队列，减轻队首阻塞。
@@ -123,7 +123,7 @@ MI300X 使用 AMD 自己的 Infinity Fabric。白皮书第 15 页指出，IOD �
 
 []{#fig-board}
 
-![从封装丝印到 PCB 两面。左为 PEX8747 封装，中、右为 Antmicro 板卡的正反面。[查看大图](images/pcie-views.png)](images/pcie-views.png){#fig-asic width=100%}
+![PCIe 交换芯片与扩展板，(a) PEX8747 封装; (b) 板卡正面的交换芯片; (c) 背面的 M.2 接口 [[15]](#ref-15) [[16]](#ref-16)](images/pcie-views.png){#fig-asic width=100%}
 
 Microchip 的 [Switchtec PFX Gen5 封装与型号表](https://ww1.microchip.com/downloads/aemDocuments/documents/DCS/ProductDocuments/Brochures/Switchtec-PFX-Gen-5-Sell-Sheet-00003776.pdf) [[50]](#ref-50) 和[评估板](https://ww1.microchip.com/downloads/en/DeviceDoc/00003835.pdf#page=1) [[51]](#ref-51) 展示了两个层次。PM50052 的 52 指 Lane 数。评估板把交换芯片放在 RC 与端点之间，给链路配上连接器、时钟和供电。
 
@@ -161,24 +161,24 @@ $$
 
 第三行若把八张卡都绑到同一张 NIC，合计就只剩 55 GB/s。改变设备亲和性可以改变满载的出口，物理 Lane 数始终没变。
 
-厂商资料往往同时给出 Lane 数、可配置端口数和应用拓扑。以 @fig-pex [[12]](#ref-12) 为例，上图的两颗 PEX88000 分别接入主机，下图则在 GPU 和 NIC 所在的下层交换芯片与上层之间增加了交叉连接。多主机下还需要配置设备归属和 I/O 共享关系，不能按一棵透明桥树任意选路。
+厂商资料往往同时给出 Lane 数、可配置端口数和应用拓扑。以 @fig-pex [[12]](#ref-12) 为例，分图 (a) 的两颗 PEX88000 分别接入主机，分图 (b) 则在 GPU 和 NIC 所在的下层交换芯片与上层之间增加了交叉连接。多主机下还需要配置设备归属和 I/O 共享关系，不能按一棵透明桥树任意选路。
 
-![Broadcom PEX88000 的多主机 I/O 共享与多级交换应用，产品简报 Figure 3](images/pex.png){#fig-pex width=55%}
+![PEX88000 的两种应用，(a) 多主机共享 I/O; (b) 多级交换扩展-Broadcom [[12]](#ref-12)](images/pex.png){#fig-pex width=55%}
 
 把上层交换芯片、中间级联端口和两端设备放到同一张路径图上。每条级联链路都要在两端各占一个端口。与 @fig-dual 的两组直连相比，经上层芯片跨组多走一跳，也多了与其他组汇合的机会。判断加一颗芯片能否带来额外带宽，要看它是否给最拥挤的方向增加了独立出口。
 
 **同一条 x16 有几种带宽？** @fig-budget 把每代链路的原始单向速率与两档网卡放在同一条数轴上。PCIe 5.0 每条 Lane 为 32 GT/s，十六条合计 $32\times16/8=64$ GB/s。PCIe 6.0 和 7.0 的标称速率已包含多电平信号带来的比特率变化 [[10]](#ref-10)，无需再乘二。
 
-![PCIe x16 与单个网络端口的单向标称速率。条形长度按同一比例绘制，均未扣除开销](images/io-budget.png){#fig-budget width=100%}
+![PCIe x16 与网卡端口的单向标称速率](images/io-budget.png){#fig-budget width=100%}
 
 PCIe 5.0 x16 扣除 128b/130b 编码后只剩约 63.02 GB/s。PCIe 6.0 x16 原始带宽为 128 GB/s，扣除固定的链路开销后，留给 TLP 的上限是 118 GB/s。两者还要扣除包头、流控和空闲时间。以下用 **55 GB/s** 作为一条 Gen5 x16 的教学有效带宽。64 MB 激活值独占端口需要 1.22 ms，若还要满足 1.5 ms 的时限，留给启动、排队与同步的时间就只剩 0.28 ms。
 
 <details>
 <summary>从链路开销推算 PCIe 6.0 的有效空间</summary>
 
-从 @fig-phy-flit 上半部可以算出 PCIe 6.0 x16 的 TLP 区域上限为 $128\times236/256=118$ GB/s。看下方的 x8 字节布局，第一行分发字节 0 到 7，第二行分发 8 到 15。同一列相邻的两个字节相隔 8 个位置。接收端按 FLIT 边界重组这些字节，再检查完整性。即使错误只集中在一条 Lane 上，也可能触发整个 FLIT 的重放。
+从 @fig-phy-flit (a) 可以算出 PCIe 6.0 x16 的 TLP 区域上限为 $128\times236/256=118$ GB/s。看分图 (b) 的 x8 字节布局，第一行分发字节 0 到 7，第二行分发 8 到 15。同一列相邻的两个字节相隔 8 个位置。接收端按 FLIT 边界重组这些字节，再检查完整性。即使错误只集中在一条 Lane 上，也可能触发整个 FLIT 的重放。
 
-![PCIe 6.0 的 256 B FLIT 与 x8 字节分发，下方表格节选自 PCI-SIG 讲座第 15 页 [[9]](#ref-9)](images/flit-lanes.png){#fig-phy-flit}
+![PCIe 6.0 的 FLIT 传输，(a) 256 B FLIT 的字段布局; (b) 字节在八条 Lane 上的分发-PCI-SIG [[9]](#ref-9)](images/flit-lanes.png){#fig-phy-flit fig-alt="上方标出 256 B FLIT 内的各类字段，下方按八条 Lane 展开字节顺序"}
 
 对照 PCI-SIG 讲座第 16 页的[重放示例](images/flit.png) [[9]](#ref-9)，事务包可以跨越 FLIT 边界。236 B 的 TLP 区域还有包头和填充，因此 118 GB/s 仍高于应用能拿到的速率。
 
@@ -215,13 +215,13 @@ $$
 
 [6.1 节](../01-NetworkModel/section.qmd)给出了每次通信的数据量和允许时限。现在给 @fig-workloads 中的每条流再标两个量，**经过哪个端口，走哪个方向**。同样一份梯度，接收时可能推迟权重加载，发送时却可能和权重加载并行。
 
-![大模型业务与节点内的数据路径。下方箭头表示数据流向，独立的 PCIe GPU 通过主机访问 CXL 内存](images/workloads.png){#fig-workloads width=100%}
+![大模型计算中的节点内数据路径](images/workloads.png){#fig-workloads width=100%}
 
 ### Host-GPU 与 GPU-SSD 数据搬运 {#训练推理与多模态的数据通路}
 
 在 @fig-server 中，两颗 CPU 分别连接本地 DRAM。每侧画出根复合体的一个根端口（Root Port，RP），它接到交换芯片朝向主机的上行口。再沿不同下行口就能找到 GPU、网卡和 NVMe SSD。
 
-![双路八卡教学拓扑。每侧四张 GPU、一张网卡和一块 SSD 共用一条通往主机的 x16 链路](images/server.png){#fig-server width=100%}
+![双路八卡节点的 PCIe 上行共享](images/server.png){#fig-server width=100%}
 
 沿左半边看，GPU 0 加载 CPU 0 本地的权重时，数据依次经过内存控制器、RC、RP、Switch 0 和 GPU 的 PCIe 控制器，最后进入高带宽内存（HBM）。把目标换成 GPU 3，最后一段链路变了，RP 到 Switch 0 这一段没变。若改从 CPU 1 的 DRAM 取数，还要经过图上方的处理器间互联。非一致内存访问（NUMA）带来的远近差异，在 DMA 读取主机页时同样存在。
 
@@ -233,9 +233,9 @@ $$
 
 **如果数据直接来自存储呢？** @fig-io-directions 把同一张 GPU 的两条入站路径和两条出站路径对齐。先只看上半图，沿箭头找到两笔数据汇合的位置。
 
-![GPU 端口的两个方向。上半图是加载权重和接收梯度，下半图是发送梯度和写出检查点。只画支持直达时的有效载荷](images/io-directions.png){#fig-io-directions width=100%}
+![GPU 端口的双向数据流，(a) 加载权重; (b) 接收梯度; (c) 发送梯度; (d) 写出检查点](images/io-directions.png){#fig-io-directions width=100%}
 
-**GPU 从 SSD 读权重，谁来写显存？** 对照 @fig-scorpio 右图。在 GPUDirect Storage [[26]](#ref-26) 支持的本地直达路径上，软件提交 NVMe 读命令，SSD 控制器从介质取数，再发出携带权重的 PCIe MWr，经交换芯片写入映射好的 GPU 缓冲区。应用看到的是一次文件读，GPU 端口看到的却是入站写。若文件系统、驱动、对齐或拓扑条件不满足，传输可能经过暂存区。验证时可固定文件和读粒度，同时测量数据到达显存的时间与主机 DRAM 流量。
+**GPU 从 SSD 读权重，谁来写显存？** 对照 @fig-scorpio (b)。在 GPUDirect Storage [[26]](#ref-26) 支持的本地直达路径上，软件提交 NVMe 读命令，SSD 控制器从介质取数，再发出携带权重的 PCIe MWr，经交换芯片写入映射好的 GPU 缓冲区。应用看到的是一次文件读，GPU 端口看到的却是入站写。若文件系统、驱动、对齐或拓扑条件不满足，传输可能经过暂存区。验证时可固定文件和读粒度，同时测量数据到达显存的时间与主机 DRAM 流量。
 
 假设每 20 ms 要读入 1 GB 权重，存储阵列至少要持续提供 53.69 GB/s。若通往 GPU 的交换出口只能提供 55 GB/s，传完权重就要 19.52 ms。此时接收网卡再向**同一张 GPU** 写入 64 MB 梯度，两批数据共需至少 $(1024+64)\times2^{20}/(55\times10^9)\approx20.74$ ms。若改成网卡从 GPU **读取**梯度，大块载荷就走反方向。全双工链路的两个方向要分开算，不能把这两笔流量照样相加。
 
@@ -249,7 +249,7 @@ $$
 
 ### GPU-NIC 与 Scale-Out 通信
 
-**GPU 把梯度发往另一台机器，谁来读显存？** 对照 @fig-scorpio 左图，先找与 GPU 同挂一颗交换芯片的 Scale-Out 网卡（NIC）。在支持 GPUDirect RDMA [[25]](#ref-25) 的路径上，驱动先注册显存，发送队列等到梯度就绪。NIC 发出 MRd，GPU 返回的 CplD 把梯度送进 NIC。随后网卡经 InfiniBand 或以太网发往对端。接收侧的 NIC 可以用 MWr 写入目标显存，消费任务仍要等到写入可见。网络报文到达、显存写入完成、下一层开始计算，是三个不同的计时点。
+**GPU 把梯度发往另一台机器，数据走哪条路？** 在 @fig-scorpio (a) 找到与 GPU 同挂一颗交换芯片的网卡。启用 GPUDirect RDMA [[25]](#ref-25) 后，发送端 NIC 用 MRd 读取显存，GPU 经 CplD 返回梯度。接收端 NIC 可用 MWr 写入目标显存。先检查两端的 P2P 路径与可用带宽，谁提交请求、何时可用数据见 [6.9 的 GPU-NIC 数据通路](../09-RDMANIC/section.qmd#rdma-基本概述)。
 
 **800G 网卡能从这张 GPU 拿到多少数据？** 回看 @fig-budget。400 Gb/s 与 800 Gb/s 分别折合单向 50 和 100 GB/s。即使完全不计开销，网卡若只有一条 Gen5 x16 主机接口，最多也只得到 64 GB/s。换成 Gen6 x16，原始上限提高到 128 GB/s。还要检查 GPU 一端的代际、途经的交换上行和实际请求并发，才能判断能否持续供数。
 
@@ -259,7 +259,7 @@ $$
 
 真实机器上，四张卡未必共用一个根端口。对照 NVIDIA DGX A100 的[整机原图](https://docs.nvidia.com/dgx/dgxa100-user-guide/dgxa100-user-guide.pdf#page=22) [[28]](#ref-28)，沿每颗 CPU 向下能找到两条通向 GPU 交换芯片的分支。@fig-branches 按这四个局部连接域重新分组。每组两张 GPU、两张网卡和 NVMe 共用一颗交换芯片。图中只数连接这些分支的根端口，整机还有其他 I/O 连接。
 
-![DGX A100 的四组 PCIe 连接。依据用户指南第 14 页整理，省略独立的 NVLink 与 NVSwitch 网络及管理连接](images/branches.png){#fig-branches width=100%}
+![DGX A100 的四组 PCIe 连接-NVIDIA [[28]](#ref-28)](images/branches.png){#fig-branches width=100%}
 
 先选一张 GPU 和同组 NIC。若两端允许对等访问，网卡取走梯度时可以在这一组内完成转发。换成同一颗 CPU 下另一组的 NIC，数据就可能上行至根复合体再下行，甚至需要主机暂存。换到另一颗 CPU 一侧，还要检查跨处理器路径。给训练进程绑定网卡时，值得先确认这三种位置关系。
 
@@ -288,7 +288,7 @@ nvidia-smi topo -p2p r
 
 @fig-paths 左边的橙色箭头各携带 64 MB，公共上行链路一上一下共承载 128 MB 有效数据。右边的绿色箭头沿交换芯片直接把数据送入 GPU 7 暴露的窗口。两个端点各自的链路仍要承载 64 MB，省下的是主机路径上的两次传输。
 
-![主机暂存与同一交换芯片下的直接 P2P。箭头只追踪数据，不画反向读请求](images/paths.png){#fig-paths width=95%}
+![GPU 间的数据搬运，(a) 经主机内存暂存; (b) 同一交换芯片下的 P2P 直传](images/paths.png){#fig-paths width=95%}
 
 假定每段有效带宽均为 55 GB/s，忽略启动开销。一整块写完才开始读，约需 $2\times 1.22=2.44$ ms。直接转发且各跳流水工作时，理想稳态成本约为 1.22 ms。若把主机暂存区做成双缓冲，上一块向下读、下一块向上写可以同时进行，长流也可能接近单程吞吐。因此，直接路径带来的收益要同时看首块时延、主机内存流量和其他设备得到的剩余带宽。
 
@@ -322,11 +322,13 @@ $$
 
 把业务切换到**权重、激活与梯度同入 GPU 0**。三笔等长的 64 MB 消息从存储阵列、末卡和网卡发往同一接收口，每流约 18.33 GB/s，整轮至少 3.66 ms。再让 GPU 0 改为向网卡发梯度。入站只剩两笔，每流 27.5 GB/s，出站梯度可独占 55 GB/s，整轮下界缩至 2.44 ms。对照热力图，改变的是方向和竞争者，端口数量没有变。
 
-实验下方单独扫描 1 至 3 跳，固定端点合计 0.5 μs、每跳转发 0.1 μs，先令排队为零。55 GB/s 下，64 B 从一跳的 0.601 μs 增至三跳的 0.801 μs，256 KB 则从 5.366 增至 5.566 μs。多出的 0.2 μs 相同，对短控制消息的影响大得多。将排队调到每跳 0.5 μs，三跳还要多等 1.5 μs。这里的等待是外部输入，仅凭稳态利用率无法推算突发到达时的队长。
+实验下方单独扫描 1 至 3 次交换转发（图中每跳计一次转发），固定端点合计 0.5 μs、每跳转发 0.1 μs，先令排队为零。55 GB/s 下，64 B 从一跳的 0.601 μs 增至三跳的 0.801 μs，256 KB 则从 5.366 增至 5.566 μs。多出的 0.2 μs 相同，对短控制消息的影响大得多。将排队调到每跳 0.5 μs，三跳还要多等 1.5 μs。这里的等待是外部输入，仅凭稳态利用率无法推算突发到达时的队长。
 
 再想想开篇的停顿。若梯度和样本都在入卡，调整发起时间或分散目的卡可能有用。若每层卡间派发独占端口仍赶不上下一次计算，就要重新选择计算互联。
 
 ## CXL 内存互联与容量扩展
+
+扩展层可以放下更多权重、查找表和 KV Cache。推理能否按时完成，还取决于每一步必须取回多少数据，以及其中多少能提前取回。
 
 ### CXL 内存语义与硬件架构 {#cxl.iocxl.cache-与-cxl.mem}
 
@@ -338,7 +340,7 @@ $$
 
 把前面的两次访问放回控制器框图，可以看到不同设备省去了哪些电路。@fig-types 是 CXL 3.0 规范 [[29]](#ref-29) 的 Figure 2-1。三列右侧都有 I/O Bridge，区别集中在中间的 Coh Bridge 和左侧通向设备内存控制器（MC）的通路。
 
-![三类 CXL 设备的控制器结构 [[29]](#ref-29)](images/types.png){#fig-types width=100%}
+![三类 CXL 设备，(a) Type 1 缓存主机数据; (b) Type 2 兼有设备内存; (c) Type 3 提供内存扩展-CXL Consortium [[29]](#ref-29)](images/types.png){#fig-types width=100%}
 
 左侧 **Type 1** 支持 CXL.io 和 CXL.cache。设备可以一致地缓存主机数据，图中没有向主机暴露的 HDM。中间 **Type 2** 同时支持三种协议，可以有自己的设备内存，也能参与主机一致性事务。图中的 Optional Coh Cache 表明具体缓存组织仍由设备实现决定。右侧 **Type 3** 支持 CXL.io 和 CXL.mem，典型实现是带内存控制器的扩展设备。主机能缓存从它读出的数据，并不要求它通过 CXL.cache 缓存主机内存。
 
@@ -346,11 +348,11 @@ $$
 
 再看另一个独立的 IP 实现。Rambus CXL 3.1 Controller [[32]](#ref-32) 的 @fig-ram 顶部左侧是 Tx/Rx，右侧是两组 CPI。这里展示的是控制器内部的合流点，Arm 图中的 CXS 与这里的 CPI 不能按引脚直接相连。
 
-![Rambus CXL 3.1 Controller 官方框图。上方是事务接口，下方通过 PIPE 接 PHY](images/ram.png){#fig-ram width=94%}
+![CXL 控制器的事务接口与物理层连接-Rambus [[32]](#ref-32)](images/ram.png){#fig-ram width=94%}
 
-现在让 GPU 读取 Type 3 上的一个 KV 块。@fig-routes 的三排箭头都沿**数据返回方向**。判断走哪一排，先看 GPU 发出什么请求，再看这批字节是否在主机 DDR 落地。
+现在让 GPU 读取 Type 3 上的一个 KV 块。@fig-routes 的 (a)、(b)、(c) 分别对应下文的路径 A、B、C，箭头都沿**数据返回方向**。判断走哪条路径，先看 GPU 发出什么请求，再看这批字节是否在主机 DDR 落地。
 
-![扩展内存向加速器供数的三条路径。A 有显式暂存，B 保留主机路由，C 需要原生访问能力](images/routes.png){#fig-routes width=99%}
+![扩展内存向加速器供数的三条路径，(a) 主机 DDR 暂存; (b) 通过主机映射页发起 DMA; (c) 设备原生直访](images/routes.png){#fig-routes width=99%}
 
 - **A，主机 DDR 暂存。** 主机把扩展页复制到本地 DDR 缓冲区，再让 GPU 读这块缓冲区。每取回 $D$ 字节，主机暂存区逻辑上多出 $D$ 字节写和 $D$ 字节读。两段可以用双缓冲重叠，第一块仍要等源数据就绪。
 - **B，主机映射页 DMA。** 若主机允许把扩展页注册并映射给 GPU，GPU 可发出普通 PCIe MRd。RC 和主机地址路由把访问送往相应的 CXL 内存，GPU 收到 CplD 并写入 HBM。这里省去了显式 DDR 副本，主机桥和 GPU 的 PCIe 链路仍承担流量。
@@ -362,7 +364,7 @@ $$
 
 在路径 A 和 B 上，主机发出的读最终都要落到存储介质。Marvell Structera X 2504 [[34]](#ref-34) 把 CXL 2.0 接口与四个 DDR5 控制器集成在一起。@fig-xmem 的上沿只有一组 x16 接口，下沿却有四条内存通道。通道增加带来了更大的容量和介质并行度，主机端能读出多少还取决于中间各级。
 
-![Marvell Structera X 2504 内存扩展控制器功能框图。右上为主机接口，下方为四个 DDR5 控制器](images/x2504.png){#fig-xmem width=84%}
+![Structera X 2504 的主机接口与 DDR5 通道-Marvell [[34]](#ref-34)](images/x2504.png){#fig-xmem width=84%}
 
 沿一次主机缓存未命中的 CXL.mem Read 往下看。右上的协议控制器接收请求，端点完成地址解码，片上网络把请求送往设备内存子系统。若标称 56 MB 的末级缓存能提供有效数据，就有机会避免访问 DIMM。需要读介质时，内存控制器按设备地址选择通道，调度 DRAM 命令。数据准备好后经片上网络和 CXL 端口返回主机。每通道支持两条 DIMM，装满八条也只有四个通道。
 
@@ -370,9 +372,9 @@ $$
 
 ::: {layout-ncol=2}
 
-![Aurora A-Series · 四个空 DIMM 插槽](images/aurora.png){#fig-aurora width=100%}
+![Aurora A-Series 内存扩展卡的 DIMM 插槽-Astera Labs [[36]](#ref-36)](images/aurora.png){#fig-aurora width=100%}
 
-![CMM-D MD220 · 左侧为模块连接器](images/sam.png){#fig-sam width=100%}
+![CMM-D MD220 内存模块与主机连接器-Samsung [[37]](#ref-37)](images/sam.png){#fig-sam width=100%}
 
 :::
 
@@ -384,11 +386,11 @@ $$
 
 对照 @fig-fabric 与 @fig-cswitch，Marvell Structera S 20256 [[39]](#ref-39) 和 S 50256 都有 256 条 Lane、端口处理逻辑、共享缓冲与调度器。S 20256 还支持 CXL 2.0 及 Fabric Manager。主机要读取远端内存，必须先获得逻辑设备的访问权，并把主机物理地址映射到正确的设备范围。交换芯片不会自动把所有主机并入同一缓存一致性域。
 
-![Marvell Structera S 20256 的 CXL 交换结构](images/s20256.png){#fig-cswitch width=68%}
+![Structera S 20256 的 CXL 交换结构-Marvell [[39]](#ref-39)](images/s20256.png){#fig-cswitch width=68%}
 
 **一台 4U 机箱能给主机多大带宽？** 从 [Liqid EX-5410C 的正背面原图](https://docs.liqid.com/products/cec/overview#appearance) 找到正面的十个双宽内存槽，再看背后的五个 CDFP 口。[端口特写](https://docs.liqid.com/products/cec/overview#ports) 右侧两个网口用于管理。沿[开盖图](https://docs.liqid.com/products/cec/overview#inside) 对照 @fig-poolhw，机内的 XConn XC50256 [[56]](#ref-56) 有 16 个端口、256 条 Lane，五个外接口和十个模块各按 x16 计，合计占用 $15\times16=240$ 条。SNIA 的[早期参考系统](https://www.snia.org/sites/default/files/cmss/2023/SNIA-CMSS23-Bowman-Explore-the-CXL-Device-Ecosystem-and-Usage-Panel.pdf#page=21) [[54]](#ref-54) 可用来辨认芯片封装。
 
-![EX-5410C 的接口预算。按 Liqid 规格绘制，左为后面板，右为前面板。下方标出机内交换芯片，省略部分管理接口](images/liqid-ports.png){#fig-poolhw width=100%}
+![EX-5410C 的端口分配，(a) 后面板的主机连接; (b) 前面板的内存模组插槽-Liqid [[56]](#ref-56)](images/liqid-ports.png){#fig-poolhw width=100%}
 
 五个口承载 CXL 2.0，可接主机的 CXL 适配卡或上级交换机。每口按 Gen5 x16 算，单向原始带宽为 $32\times16/8=64$ GB/s。五口同向合计 **320 GB/s**，收发相加才是 640 GB/s。只接一口的主机即使分到全部模块，读流量也要挤过这一口。扣除编码、协议开销和争用后，实际可用带宽还会下降。
 
@@ -404,11 +406,11 @@ $$
 
 **共享（Sharing）**允许多台主机同时访问同一物理区域。对照 CXL 白皮书 [[40]](#ref-40) 中的 @fig-share，H1 和 H3 都能访问 D4 上的 S1。硬件一致性可以处理缓存副本的失效，应用仍需协调并发写入。八台主机各读一遍共享权重，省下的是副本容量，设备端仍要服务八份读取。
 
-![共享区域与独占分片共存的 CXL Fabric，CXL 3.0 白皮书 Figure 4](images/share.png){#fig-share width=64%}
+![CXL Fabric 中的共享区域与独占分片-CXL Consortium [[40]](#ref-40)](images/share.png){#fig-share width=64%}
 
-在 Marvell 展示的 16 TB 内存池案例 [[41]](#ref-41) 中，@fig-mf 上半部两颗 CPU 分别连接 PCIe 交换芯片，下半部两颗 CXL 交换芯片连接内存盒。沿 GPU 向上追，能找到主机路径，却看不到 GPU 原生直连内存池的证据。右侧的吞吐与首 token 延迟数字是厂商案例结果，不能直接作为单条链路的加速比。
+在 Marvell 展示的 16 TB 内存池案例 [[41]](#ref-41) 中，@fig-mf (a) 展示了两颗 CPU 分别接入 PCIe 交换芯片的方式。两颗 CXL 交换芯片连接内存盒。沿 GPU 向上追，能找到主机路径，却看不到 GPU 原生直连内存池的证据。分图 (b) 中的吞吐与首 token 延迟数字是厂商案例结果，不能直接作为单条链路的加速比。
 
-![Marvell 八卡双 CPU 内存池应用拓扑与厂商报告的推理结果。图中未指定每颗交换芯片的型号](images/mf.jpg){#fig-mf width=100%}
+![双路八卡的内存池应用，(a) CXL 交换拓扑; (b) 厂商报告的吞吐与首 token 延迟-Marvell [[41]](#ref-41)](images/mf.jpg){#fig-mf width=100%}
 
 还要区分**池化与链路聚合**。前者改变容量归属，后者增加同一逻辑连接的传输资源。CXL 4.0 的 Bundled Ports [[42]](#ref-42) 需要两端支持并启用，不能直接用来估算前面 CXL 2.0 机箱的单机带宽。
 
@@ -420,7 +422,7 @@ CXL 扩展卡可以增加一台主机的可用内存，交换芯片还能把设�
 
 **实验二 · HBM/CXL 内存分层与性能边界。** 在 @fig-instance 中给八张 GPU 各留 4 GB 缓存预算，合计 32 GB，权重、工作区与传输缓冲区另计。缓存均匀分片。八卡合用一条有效带宽 55 GB/s 的主机链路。
 
-![Decode 实验的教学拓扑。路径 A 和 B 共用主机的 CXL 端口和 PCIe 上行，图内带宽均按实例合计](images/instance.png){#fig-instance width=100%}
+![Decode 实验中的共享端口与带宽约束](images/instance.png){#fig-instance width=100%}
 
 主机另外有一组 CXL 连接，经同一颗 CXL 交换芯片访问 512 GB 扩展层。把这一路的总有效带宽设为 16、32、64 或 128 GB/s，代表不同配置，不能给每卡各算一份。纯 DDR 对照组可用 128 GB 主机空间。路径 C 另假设以支持原生直访的设备替换图中 PCIe GPU，直接接入内存 Fabric，仍共享上述扩展层带宽。
 
@@ -476,11 +478,11 @@ $T(B)$ 以 ms 计，无可行批次时吞吐为零。默认 MoE 算例中，纯 
 
 改变算子位置，还会改变链路上运的内容。Wang 等人 [[43]](#ref-43) 评估的 FlexGen 在 Prefill 时由 GPU 执行 Attention 和 MLP。看 @fig-flex 虚线右侧，Decode 时 Attention 移到了 CPU，可以就近读主机侧 KV，GPU 继续执行 MLP。
 
-![FlexGen 的 Prefill 与 Decode 数据路径。编号箭头标出加载、计算、卸载和设备间传输，原论文 Figure 10](images/flow.png){#fig-flex width=82%}
+![FlexGen 的 Prefill 与 Decode 分层数据搬运-Wang 等 [[43]](#ref-43)](images/flow.png){#fig-flex width=82% fig-alt="按编号对照 Prefill 和 Decode 时 GPU、CPU 与各级存储之间的数据流向"}
 
 在论文标注的 324 GB 配置下，输入长 2048，输出长 256，GPU 只保留 8% KV。@fig-rates 对比本地 DRAM 分别搭配远端 NUMA DRAM、CXL 内存和 NVMe 的结果。Prefill 和 Decode 都以 token/s 计，纵轴量程不同。
 
-![LLaMA 65B 与 OPT 66B 的实测吞吐。三组柱分别表示 Prefill、Decode 和整体结果，原论文 Figure 11](images/rates.png){#fig-rates width=86%}
+![LLaMA 65B 与 OPT 66B 的实测吞吐，(a) Prefill; (b) Decode; (c) 整体推理-Wang 等 [[43]](#ref-43)](images/rates.png){#fig-rates width=86% fig-alt="分别比较两种模型在不同存储配置下的 Prefill、Decode 和整体吞吐"}
 
 看最右侧的整体吞吐，论文报告本地 DRAM 加 CXL 与加远端 DRAM 的差距小于 3%，相对加 NVMe 则分别提高 24% 和 20%。这组结果包含具体的算子放置、硬件和卸载策略。前面仿真让加速器消费 KV，数据必须及时送到加速器，两组数字不能直接横向比较。
 

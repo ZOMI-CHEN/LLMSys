@@ -4,10 +4,10 @@ const presetsByModel={dense:{kind:1,p:0,n:5},moe:{kind:0,p:1,n:2,hot:2,layout:0}
 let pair=[1,0]
 const state={},colors=['#215cc2','#bf5108','#008269','#933eaa']
 const options={
- io:[['count','单向 Lane 数',seq(32,i=>i+1),15],['grade','单 Lane 原始速率','56 Gbps|112 Gbps|224 Gbps',1],['energy','每 bit 能耗 / pJ',[1,1.41,2,3.15,4,5,6,8,10],5],['eff','总效率 / %',[70,80,85,90,95,100],3],['edge','可用边缘 / mm',[2,3,4,5,6,8,10],3],['area','面积预算 / mm²',[1,2,3,4,5,6,8],3],['power','功耗预算 / W',[4,6,8,10,12,16,20,32],3],['reach','铜通路长度 / m',[.1,.25,.5,1,1.5,2,2.5,3],3]],
+ io:[['count','单向 Lane 数',seq(32,i=>i+1),15],['grade','单 Lane 原始速率','56 Gb/s|112 Gb/s|224 Gb/s',1],['energy','每 bit 能耗 / pJ',[1,1.41,2,3.15,4,5,6,8,10],5],['eff','总效率 / %',[70,80,85,90,95,100],3],['edge','可用边缘 / mm',[2,3,4,5,6,8,10],3],['area','面积预算 / mm²',[1,2,3,4,5,6,8],3],['power','功耗预算 / W',[4,6,8,10,12,16,20,32],3],['reach','铜通路长度 / m',[.1,.25,.5,1,1.5,2,2.5,3],3]],
  signal:[['pam','调制','NRZ|PAM4',1],['tau','信道 τ / UI',[.25,.45,.65,.85,1.05],2],['snr','SNR / dB',[8,12,16,20,24,28,32],3],['jitter','抖动 / UI',[0,.02,.04,.08,.12],2],...['FFE','CTLE','DFE','Retimer'].map((t,i)=>[i===3?'relay':t.toLowerCase(),t,'关闭|开启',+(i!==3)])],
  rate:[['lanes','Lane 数',[1,4,8,16],2],['baud','符号率 / GBd',[25,32,53.125,56,64,106.25,112],2],['pam','调制','NRZ|PAM4',1],['eff','效率 / %',[70,80,90,92.1875,100*16/17,98,100],4]],
- traffic:[['kind','工作负载','MoE EP|Dense TP|KV Cache|固定消息',1],['p','并行度',[4,8,16],0],['n','Token 数',[64,128,256,512,1024,4096],5],['hot','热点 Token / %',[0,25,50,75,100],2],['layout','专家放置','连续|轮转',0],['metric','曲线指标','通信时间|全组链路能耗',0],['path','物理路径','板内直连|Scale-Out · PCIe 5 x16|Scale-Out · PCIe 6 x16|机柜内 Scale-Up',1],['lanes','互联 Lane 数',[4,8,16],1],['rate','每路净 Gbps',[50,100,200],1],['fixed','每段延迟 / μs',[0,.1,.5,1,2,5],2],['span','距离倍数',[.5,1,2,4],1],['energy','每段 pJ/bit',[1,2,3,5,8,10,15],3],['weak','首段非 PCIe 链路','正常|宽度减半|速率减半',0],['extra','额外网络交换机',[0,1,2],0],['compute','计算时间 / μs',[0,5,20,100,500],2],['freq','请求频率 / Hz',[10,100,500,1000,2000],3],['size','消息 / KB',[64,1024,4096,16384],2]]
+ traffic:[['kind','工作负载','MoE EP|Dense TP|KV Cache|固定消息',1],['p','并行度',[4,8,16],0],['n','Token 数',[64,128,256,512,1024,4096],5],['hot','热点 Token / %',[0,25,50,75,100],2],['layout','专家放置','连续|轮转',0],['metric','曲线指标','通信时间|全组链路能耗',0],['path','物理路径','板内直连|Scale-Out · PCIe 5 x16|Scale-Out · PCIe 6 x16|机柜内 Scale-Up',1],['lanes','互联 Lane 数',[4,8,16],1],['rate','每路净速率（Gb/s）',[50,100,200],1],['fixed','每段延迟 / μs',[0,.1,.5,1,2,5],2],['span','距离倍数',[.5,1,2,4],1],['energy','每段 pJ/bit',[1,2,3,5,8,10,15],3],['weak','首段非 PCIe 链路','正常|宽度减半|速率减半',0],['extra','额外网络交换机',[0,1,2],0],['compute','计算时间 / μs',[0,5,20,100,500],2],['freq','请求频率 / Hz',[10,100,500,1000,2000],3],['size','消息 / KB',[64,1024,4096,16384],2]]
 }
 options.signal.push(['sample','采样相位 / UI',seq(18,i=>(i+6)/24),12])
 $('h3').textContent={io:'AI 芯片 I/O 带宽与功耗预算',signal:'波形、眼图与错误判决',rate:'单向链路带宽',traffic:'大模型通信与端到端物理路径'}[mode]
@@ -297,7 +297,7 @@ function showDistribution(s,z){
  $('#distribution').innerHTML=`
   <div class="wire"><b>GPU A</b>${flow}</div>
   <p>单向 GB/s · 橙色为限速段 · ${segments.length} 段 / ${conversions} 次主机与网络接口转换 / 总长 ${fmt(distance)} m · 每轮固定与传播 ${fmt(alpha,4)} μs</p>
-  <div class="actions"><strong>${port}</strong><span>首段非 PCIe ${s.weak===1?s.lanes/2:s.lanes} × ${s.weak===2?s.rate/2:s.rate} Gbps</span>
+  <div class="actions"><strong>${port}</strong><span>首段非 PCIe ${s.weak===1?s.lanes/2:s.lanes} × ${s.weak===2?s.rate/2:s.rate} Gb/s</span>
    <button id="play">播放分发</button><button id="next">下一拍</button><span id="tick"></span>
   </div>
   <div id="lanes"><span>16 B 块</span><div id="route" class="strip"></div></div>
@@ -350,7 +350,7 @@ function render(){
  if(mode==='signal')return showSignal(state)
  if(mode==='traffic')return showTraffic(state)
  const {lanes,baud,pam,eff}=state,b=lineRate(lanes,baud,pam,1)
- $('#result').innerHTML=`<h4>单向带宽与开销</h4>${metrics([['原始比特率',(8*b).toFixed(3)+' Gbps'],['有效带宽',(b*eff/100).toFixed(3)+' GB/s']])}
+ $('#result').innerHTML=`<h4>单向带宽与开销</h4>${metrics([['原始比特率',(8*b).toFixed(3)+' Gb/s'],['有效带宽',(b*eff/100).toFixed(3)+' GB/s']])}
  <div class="bar"><i style="width:${eff}%"></i><i style="background:#f9b657;width:${100-eff}%"></i></div>
  <div class="key"><span>有效数据 ${eff.toFixed(2)}%</span><span>综合开销 ${(100-eff).toFixed(2)}%</span></div>
  <p>达到 100 GB/s 至少需要 <strong>${Math.ceil(100*lanes/(b*eff/100)-1e-9)} 条</strong>同速 Lane。</p>`

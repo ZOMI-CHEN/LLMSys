@@ -7,25 +7,25 @@
         <mxCell id="2" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;" value="">
           <mxGeometry x="0" y="0" width="450" height="268" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="4 GPUs   /   Direct links">
+        <mxCell id="3" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(a)  4 GPUs   /   Direct links">
           <mxGeometry x="0" y="8" width="450" height="26" as="geometry" />
         </mxCell>
         <mxCell id="4" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;" value="">
           <mxGeometry x="464" y="0" width="450" height="268" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="8 GPUs   /   Parallel planes">
+        <mxCell id="5" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(b)  8 GPUs   /   Parallel planes">
           <mxGeometry x="464" y="8" width="450" height="26" as="geometry" />
         </mxCell>
         <mxCell id="6" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;" value="">
           <mxGeometry x="0" y="282" width="450" height="268" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="72 GPUs   /   Rack">
+        <mxCell id="7" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(c)  72 GPUs   /   Rack">
           <mxGeometry x="0" y="290" width="450" height="26" as="geometry" />
         </mxCell>
         <mxCell id="8" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=#F5F8FC;strokeColor=#AABCCD;strokeWidth=2;" value="">
           <mxGeometry x="464" y="282" width="450" height="268" as="geometry" />
         </mxCell>
-        <mxCell id="9" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="128 GPUs   /   Two tiers">
+        <mxCell id="9" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=20;fontColor=#20354B;fontStyle=1;fillColor=none;strokeColor=none;strokeWidth=2;" value="(d)  128 GPUs   /   Two tiers">
           <mxGeometry x="464" y="290" width="450" height="26" as="geometry" />
         </mxCell>
         <mxCell id="10" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=10;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=16;fontColor=#20354B;fontStyle=0;fillColor=none;strokeColor=none;strokeWidth=2;opacity=0;" value="">

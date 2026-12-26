@@ -167,7 +167,7 @@ label(0,355,600,'Scale-Up · Ring AllReduce　'+math_label(r'Y=Y_0+Y_1+Y_2+Y_3')
 label(0,384,600,f'{p} 个 rank · 每卡发送 {send} MB，接收 {send} MB',LABEL,gold[2])
 save('split')
 # Training, three different units of frequency.
-title(15,'梯度 · 每个训练 step 同步 BF16 分片')
+title(15,'(a)  梯度 · 每个训练 step 同步 BF16 分片')
 for i in range(2):
  x=10+i*380
  box(x,46,200,97,'',cloud)
@@ -179,7 +179,7 @@ label(210,134,180,'每步发、收各一份',LABEL,'ae653e')
 arrow(210,83,390,83,'b76b43')
 arrow(390,111,210,111,'b76b43')
 line(0,162,600,162)
-title(185,'每个 micro batch · 前向传激活值，反向传梯度')
+title(185,'(b)  每个 micro batch · 前向传激活值，反向传梯度')
 for i in range(3):
  x=i*231
  box(x,216,138,102,'',cloud)
@@ -191,7 +191,7 @@ for i in range(3):
   label(x-93,231,93,math_label('X_'+str(i-1)),LABEL,gold[2])
   label(x-93,301,93,math_label(r'\nabla_{X_'+str(i-1)+'}L'),LABEL,'ae653e')
 line(0,338,600,338)
-title(362,f'MoE · Top-{spec["k"]} 路由与结果合并')
+title(362,f'(c)  MoE · Top-{spec["k"]} 路由与结果合并')
 unit=H*2//1024
 remote=ep*(p-1)//p
 box(0,438,111,72,'GPU 0<br>Router',cloud)
@@ -239,10 +239,10 @@ for i,(c,txt) in enumerate([(mint,'域内 · FFN 部分和、同域专家输入�
  if i==2:r[-1].set('style',r[-1].get('style')+dash)
  label(96,y,500,txt,LABEL,c[2],0,'left')
 save('path')
-title(14,'Megatron Core · TP2 × CP2')
+title(14,'(a)  Megatron Core · TP2 × CP2')
 raw('cp',0,40,600)
 line(0,320,600,320)
-title(347,f'LLMSys-50B · CP4 · 每卡 {N//p} 个位置')
+title(347,f'(b)  LLMSys-50B · CP4 · 每卡 {N//p} 个位置')
 chunk=N//p*kv//MB
 for i in range(4):
  x=i*157

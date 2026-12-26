@@ -79,7 +79,7 @@
         <mxCell id="e26" parent="1" edge="1" source="n24" target="n25" style="rounded=0;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#295ED2;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n27" parent="1" value="Balanced" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n27" parent="1" value="(a)  Balanced" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="0" y="235" width="262" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n28" parent="1" value="GPU" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#138855;strokeWidth=1.7;fillColor=#E7F6EC;">
@@ -139,7 +139,7 @@
         <mxCell id="n46" parent="1" value="NIC" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#295ED2;strokeWidth=1.7;fillColor=#E8EFFF;">
           <mxGeometry x="459" y="188" width="70" height="42" as="geometry" />
         </mxCell>
-        <mxCell id="n47" parent="1" value="Incast" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n47" parent="1" value="(b)  Incast" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="275" y="235" width="262" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n48" parent="1" value="GPU" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#138855;strokeWidth=1.7;fillColor=#E7F6EC;">
@@ -199,7 +199,7 @@
         <mxCell id="e66" parent="1" edge="1" source="n64" target="n65" style="rounded=0;strokeWidth=4;endArrow=block;endFill=1;endSize=7;strokeColor=#CB3731;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n67" parent="1" value="Persistent hotspot" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
+        <mxCell id="n67" parent="1" value="(c)  Persistent hotspot" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;">
           <mxGeometry x="550" y="235" width="262" height="30" as="geometry" />
         </mxCell>
       </root>

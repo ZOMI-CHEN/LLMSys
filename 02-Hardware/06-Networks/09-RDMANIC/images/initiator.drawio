@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="n2" parent="1" value="Host Staging" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;">
+        <mxCell id="n2" parent="1" value="(a)  Host Staging" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;">
           <mxGeometry x="7" y="0" width="390" height="33" as="geometry" />
         </mxCell>
         <mxCell id="n3" parent="1" value="GPU HBM" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#138855;strokeWidth=1.7;fillColor=#E7F6EC;">
@@ -34,7 +34,7 @@
         <mxCell id="e11" parent="1" edge="1" source="n9" target="n10" style="rounded=0;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n12" parent="1" value="GPUDirect RDMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;">
+        <mxCell id="n12" parent="1" value="(b)  GPUDirect RDMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;">
           <mxGeometry x="7" y="140" width="390" height="33" as="geometry" />
         </mxCell>
         <mxCell id="n13" parent="1" value="GPU HBM" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#138855;strokeWidth=1.7;fillColor=#E7F6EC;">
@@ -64,7 +64,7 @@
         <mxCell id="e21" parent="1" edge="1" source="n19" target="n20" style="rounded=0;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;strokeColor=#78899F;dashed=0;exitX=0.5;exitY=0.5;entryX=0.5;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="n22" parent="1" value="GPU-Initiated RDMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;">
+        <mxCell id="n22" parent="1" value="(c)  GPU-Initiated RDMA" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=19;fontStyle=1;fontColor=#142034;strokeColor=none;strokeWidth=1.7;fillColor=none;align=left;">
           <mxGeometry x="7" y="280" width="390" height="33" as="geometry" />
         </mxCell>
         <mxCell id="n23" parent="1" value="GPU SM / HBM" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=14;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#142034;strokeColor=#138855;strokeWidth=1.7;fillColor=#E7F6EC;">

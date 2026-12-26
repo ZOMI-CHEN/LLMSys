@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 6.8 InfiniBand 与 AI Ethernet
+# 6.8 InfiniBand 与 AI Ethernet (DONE)
 
 ::: {.source-credit}
 By 张万豪, ZOMI
@@ -16,25 +16,25 @@ By 张万豪, ZOMI
 
 ### 从 AI 超节点到数据中心网络
 
-@fig-ibe-routes 顶部的每个机柜有 18 个计算托盘，每托盘配 4 张 GPU。沿 GPU 的 NVLink 向上，9 个交换托盘各有两颗 NVSwitch，18 颗芯片共同服务于柜内的 72 张 GPU。沿 PCIe 向下，每张 GPU 对应一颗 ConnectX-8。跨柜载荷可以由这颗网卡直接从显存取出，无须先在 NVSwitch 上转发一遍。
+从 @fig-ibe-routes 顶部的 GPU 沿 PCIe 向下找到 ConnectX-8。对同一笔跨柜写入，两条路径都由网卡从显存取数。区别从网卡发出第一个包时开始。
 
-![GB300 NVL72 的柜内互联与两种可选跨柜路径。每柜仅画一对 GPU 与网卡，绿色路径代表双平面中的一个平面 [[1]](#ref-1) [[2]](#ref-2) [[4]](#ref-4)](images/rack-fabrics.png){#fig-ibe-routes}
+![GB300 NVL72 的柜内互联与跨柜路径-NVIDIA [[1]](#ref-1) [[2]](#ref-2) [[4]](#ref-4)](images/rack-fabrics.png){#fig-ibe-routes}
 
 沿蓝线走，源网卡发出原生 InfiniBand（IB）报文，经过 Quantum Leaf、Spine 和目的 Leaf，到达另一柜的网卡。沿绿线走，网卡将远程写入封装进以太网帧，Spectrum 交换机按所配置的 IP 路径转发。图中画的是需要跨 Leaf 的传输，同一 Leaf 下的两个端点可以在本地完成交换。
 
-这也解释了为什么这里要在机柜出口放一颗网卡。[NVSwitch](../05-NVLink/section.qmd) 在 NVLink 域内转发 GPU 访问。两份参考设计都把这个域止于机柜边界。跨出这个域时，网卡接过一笔有地址、长度和访问权限的数据传输，负责分包并跟踪交付。外部交换机只需根据本网络的地址和队列状态转发，无须把另一柜的 GPU 接入本柜的 NVLink 域。采用其他[超节点互联](../06-OpenScaleUp/section.qmd)的系统，也要先找准各自的计算域边界。
+[6.7 的 Clos 网络](../07-ScaleOutArch/section.qmd#fig-so-four)给出了可选路径。现在把其中一台交换机放大，检查它根据哪些字段选择出口，以及多路输入同时请求这个出口时，数据在哪里等候。
 
 ### 网络适配器、交换机与 RDMA 协议
 
 同一只 800 Gb/s 接口，接到不同位置，承担的工作也不同。**网卡**连接计算设备与网络，**交换芯片**（Switch ASIC）在多个端口间查表、排队和调度，**交换机整机**再把芯片、端口、线卡、电源及管理软件组合起来。普通以太网交换机已有转发 IP 报文的能力。面向 AI 的设计还要应对多台服务器同时启动的长流和汇聚突发，因而格外关注缓冲如何分配、能否把流量移出繁忙出口、接收网卡能否处理换路引起的乱序。
 
-远程直接内存访问（RDMA）[[5]](#ref-5) 让一端在授权范围内读写对端内存。@fig-ibe-memory 从上到下依次画出常规 TCP Socket、使用主机缓冲区的 RDMA 和 GPUDirect RDMA。中间一行已经把传输处理交给网卡，GPU 数据仍需要在主机内存暂存。最下面一行要求显存映射和 PCIe 对等访问均可用 [[6]](#ref-6)，才能省掉这段中转。
+远程直接内存访问（RDMA）[[5]](#ref-5) 允许网卡在授权范围内访问内存。@fig-ibe-memory 中间一行仍经主机缓冲，最下方的 GPUDirect RDMA [[6]](#ref-6) 让网卡直接访问显存。两条路径都由网卡处理传输状态，交换芯片负责转发。
 
-![从 GPU 到网络的三条发送路径，省略连接建立、内存注册、同步和远端接收](images/rdma-memory.png){#fig-ibe-memory}
+![GPU 向网络发送数据的三条路径，(a) TCP Socket; (b) 经主机内存的 RDMA; (c) GPUDirect RDMA](images/rdma-memory.png){#fig-ibe-memory}
 
 在 @fig-ibe-stack 中，一次集合通信可以分解为多次远程操作。左边两列分别用原生 IB 和基于以太网的 RDMA（RoCEv2）承载相近的传输语义。[部署指南的封装图](images/roce-guide.png) [[7]](#ref-7) 用红色标出了两者复用的传输层。右列 Ultra Ethernet Transport（UET）[[8]](#ref-8) 有自己的交付规则，不能直接与 RoCEv2 端点互通。
 
-![集合通信、远程操作与网络承载的关系，各列省略控制面和可选封装](images/rdma-stack.png){#fig-ibe-stack}
+![集合通信、远程操作与网络承载](images/rdma-stack.png){#fig-ibe-stack}
 
 例如，同一次 NCCL AllReduce [[9]](#ref-9) 在两套网络上都要求各参与者拿到归约结果。这里取其中一次跨柜数据交换，假设后端用 RDMA Write 搬运 8,192 B。至于网卡内部如何执行这笔请求、集合通信库如何安排这些交换，分别见 [6.9 RDMA 与智能网卡架构](../09-RDMANIC/section.qmd)和[第 10 章的集合通信原语与算法](../../../03-Software/10-Collectives/02-Primitives/section.qmd)。
 
@@ -46,19 +46,19 @@ By 张万豪, ZOMI
 
 @fig-ibe-dgx 左上是计算托盘，右上是装在托盘上的网络夹层板（Mezzanine Board）。一块板上有两颗 ConnectX-8 ASIC [[10]](#ref-10)，每托盘装两块板。沿下方逻辑图的黄色连线看，四张 GPU 分别通过 PCIe Gen6 x16 路径与四颗网卡芯片相连。最右侧的 BlueField-3 B3240 另接存储与管理等南北向流量。图下方的两条 400 Gb/s 是每颗 ConnectX-8 在以太网参考设计中的拆分方式。
 
-![GB300 计算托盘、双 ConnectX-8 夹层板与托盘逻辑图。NVIDIA 硬件文档图 2、图 3 和网络硬件文档图 6，分图独立缩放 [[1]](#ref-1) [[10]](#ref-10)](images/gb-tray.png){#fig-ibe-dgx}
+![GB300 计算托盘的网络接口，(a) 计算托盘; (b) 双 ConnectX-8 夹层板; (c) GPU、CPU 与网卡的逻辑连接-NVIDIA [[1]](#ref-1) [[10]](#ref-10)](images/gb-tray.png){#fig-ibe-dgx}
 
 在 SuperPOD 的 IB 配置中，每颗 ConnectX-8 作为主机通道适配器（HCA），提供一个 800 Gb/s 的 XDR 接入端口。每托盘的计算网络端口单向合计 3.2 Tb/s。按 18 个托盘计，一柜有 36 块夹层板、72 颗 HCA，单向标称注入上限为 57.6 Tb/s，即 7,200 GB/s。这个数要求所有端口同时供满数据，未计封装、主机侧瓶颈和接收端限制。
 
 @fig-ibe-pod 的底部只画了首尾两柜，中间省略六柜。沿橙线看，每条线代表同一柜内 18 个托盘相同位置的 HCA，共 18 条 XDR 链路。同一位置构成一条 rail，四条 rail 各有两台 Leaf。红线向上连接 Spine，灰线通向 UFM 管理系统。一次跨 Leaf 写入只经过选中的出口，沿途依次是源 GPU、源 HCA、Quantum Leaf、Spine、对端 Leaf、对端 HCA 和目标 GPU。
 
-![DGX GB300 SuperPOD 计算网络，NVIDIA 参考架构图 8。前景为 8 柜、576 张 GPU，后方叠层表示扩展单元 [[2]](#ref-2)](images/gb-pod.png){#fig-ibe-pod}
+![DGX GB300 SuperPOD 的八柜计算网络-NVIDIA [[2]](#ref-2)](images/gb-pod.png){#fig-ibe-pod}
 
 按图中的分配，一台 Leaf 下接四柜同一 rail 的 72 个端口，另有 72 个端口可向上联。Quantum-X800 的 Q3400-RD 在这里提供 144 个 XDR 端口。参考架构把 8 柜作为一个扩展单元（Scalable Unit，SU），表 3 给出的最大两层配置为 16 个 SU、128 台 Leaf、72 台 Spine，共 9,216 张 GPU。图中顶部画的是扩展后的共享 Spine 层，不能把这 72 台都算到一个 SU 里。
 
 @fig-ibe-hw 把两种设备放在一起。左侧是独立的 ConnectX-8 适配器，便于和托盘里的夹层板对照，右侧是 Quantum-X800 交换系统。采购时还要区分物理笼位和逻辑端口。例如同系列的 Q3400-RA 在 XDR 组网清单 [[11]](#ref-11) 中用 72 个 OSFP 笼位引出 144 个端口，单向速率之和为 115.2 Tb/s。
 
-![ConnectX-8 与 Quantum-X800，NVIDIA 产品图，分图独立缩放 [[12]](#ref-12)](images/hardware.png){#fig-ibe-hw}
+![InfiniBand 硬件，(a) ConnectX-8 网卡; (b) Quantum-X800 交换机-NVIDIA [[12]](#ref-12)](images/hardware.png){#fig-ibe-hw}
 
 ### InfiniBand 交换、虚拟通道与网络内计算 {#infiniband-协议信用流控与网络内计算}
 
@@ -74,7 +74,7 @@ By 张万豪, ZOMI
 
 @fig-ibe-vl 中有两张表。下方的转发表 FDB 用 DLID 找到输出端口，上方的 SL to VL Map 再把输入端口、输出端口和 SL 映射为本跳输出 VL。按 IB QoS 的映射规则 [[15]](#ref-15)，同一个 SL 在两跳上可以得到不同的 VL，多个 SL 也可以共用一条 VL。这样，支持不同 VL 数量的交换机仍能互联，但共用 VL 的流量会共享相应的阻塞风险。
 
-![从 DLID 和 SL 到输出端口与 VL，Crupnicoff 等图 5 [[16]](#ref-16)](images/sl-vl.png){#fig-ibe-vl width="72%"}
+![从目的地址与服务等级到输出端口与虚拟通道-Crupnicoff 等 [[16]](#ref-16)](images/sl-vl.png){#fig-ibe-vl width="72%"}
 
 以 Quantum Leaf 的一条上联为例。出口仲裁器可以从多条 VL 中挑选下一包。普通数据 VL 必须有足够的下游缓冲额度（Credit）才有发送资格。VL 0 额度不足时，VL 1 仍有机会发包。这项检查只涉及相邻端口，无法据此判断远端写入是否完成。
 
@@ -82,7 +82,7 @@ By 张万豪, ZOMI
 
 还有一类流量可以在到达拥塞点以前就减少字节数。设八张 GPU 分别持有等长向量 $x_0,\ldots,x_7$，目标是逐元素求和。NVIDIA SHARP [[17]](#ref-17) 把支持的归约运算放到交换网络中的聚合节点执行。@fig-ibe-sharp 左侧的交换机只转发，端点按集合算法处理数据。右侧两台下层交换机先各算一个部分和，上层节点再把两个部分和合并。
 
-![八张 GPU 上的 Reduce，左侧画物理连接，右侧箭头画归约方向，省略结果分发](images/sharp.png){#fig-ibe-sharp}
+![八卡归约的计算位置，(a) 端点执行归约; (b) SHARP 在交换网络中执行归约](images/sharp.png){#fig-ibe-sharp}
 
 每个下层聚合节点接收四份 $D$ 字节的输入，只向父节点发送一份 $D$ 字节的部分和。相比直接转发，单条上行边少传 $3D$。端侧分层归约也能先合并再上行，这个比例不能直接换算成 AllReduce 加速比。实际还要分发结果，核对聚合树资源、数据类型、运算与归约顺序。MoE Dispatch 则要把每份激活值分别交给专家，不能用求和缩减流量。
 
@@ -96,7 +96,7 @@ RoCEv2 [[18]](#ref-18) 把 IB 传输报文封装进 UDP/IP，UDP 目的端口 47
 
 @fig-ibe-paths 将两条路径按硬件位置对齐。蓝色路径上的交换机查 DLID，绿色路径上的三层交换机查目的 IP。两端网卡看到的是同一笔写入，交换机看到的是需要逐跳转发的两个包。
 
-![同一笔 GPU 间 RC Write 的两条数据通路，中间用一台交换机代表交换网络](images/paths.png){#fig-ibe-paths}
+![GPU 间的 RC Write，(a) 原生 InfiniBand 转发; (b) 以太网承载 RoCEv2](images/paths.png){#fig-ibe-paths}
 
 要算首帧需要多久才能穿过交换机，先得知道帧长。Linux 的头部定义 [[19]](#ref-19) 给出了 LRH、基本传输头（BTH）等字段的长度。软件 RoCE 的操作码表 [[20]](#ref-20) 把 `WRITE_FIRST` 和 `WRITE_LAST` 区分开来。首包多一个远程地址扩展头（RETH）[[21]](#ref-21)，其中地址占 8 B，远端密钥和写入长度各占 4 B。以下取子网内 IB、无 VLAN 的 IPv4 RoCEv2，省略可选头，载荷已对齐，字段后标字节数。
 
@@ -111,7 +111,7 @@ RoCEv2  MAC 14 | IPv4 20 | UDP 8 | BTH 12 | [RETH 16] | Payload 4096 | ICRC 4 | 
 
 **首帧进入交换芯片。** 沿 @fig-ibe-switch 上方的实线看，接收端口的 SerDes 和物理层电路恢复数据，MAC 识别帧边界。入口流水线（Ingress Pipeline）的解析器从帧头提取查表字段。以跨子网转发为例，目的 IP 查表得到下一跳或下一跳组，选路逻辑确定出口，分类规则给出服务等级。后续各级可以传递这些结果，载荷不必参与每一次查表。
 
-![交换 ASIC 的逻辑数据通路与三种机制的硬件落点。虚线表示配置与计数，缓冲位置、流水级数和交换结构随芯片而异](images/switch-asic.png){#fig-ibe-switch}
+![交换 ASIC 的转发、缓冲与调度](images/switch-asic.png){#fig-ibe-switch}
 
 流量管理器（Traffic Manager）检查可用缓冲和队列限额。内部交换结构（Switch Fabric）负责把数据从入口送到选定出口。同一出口有多个就绪队列时，调度器可按优先级或权重选出下一帧。出口流水线（Egress Pipeline）按转发决定改写帧头并送交端口。经过一次 IPv4 路由转发，发出的帧使用本跳的源 MAC 和下一跳的目的 MAC，IP 头的 TTL 减一，头部校验和随之更新，发送 MAC 为新帧生成 FCS。目的 QP 和写入地址仍指向原来的远端。
 
@@ -133,7 +133,7 @@ $$
 
 @fig-ibe-crossbar 左侧，每个输入只有一个先进先出队列（FIFO），队首在右。输入 I0 的 A 和输入 I1 的 C 都请求 O0。假定本时隙 O0 选中 C，橙色虚线表示 A 的请求未获准。B 要去的 O1 明明空着，B 却排在 A 后面，连请求 O1 的机会也没有。这就是队首阻塞（Head-of-Line Blocking，HOL）。
 
-![同一时隙的两种排队方式。蓝线和绿线表示获准通过交叉开关的信元，橙色虚线表示等待中的请求](images/crossbar.png){#fig-ibe-crossbar}
+![交叉开关的入口排队方式，(a) 单一 FIFO 发生队首阻塞; (b) 虚拟输出队列允许不同出口并发转发](images/crossbar.png){#fig-ibe-crossbar}
 
 右侧采用虚拟输出队列（Virtual Output Queue，VOQ）[[24]](#ref-24)，在每个输入端按目的出口分别排队。O0 仍然选 C，I0 却可以同时把 B 送往 O1。两个交叉点同时接通，A 继续等待。VOQ 让去往不同出口的请求可以独立参与仲裁，争用 O0 的 A 和 C 仍需分时通过。
 
@@ -147,23 +147,23 @@ $$
 
 自适应路由还把出口负载等动态信息用于选择后续流量的路径。在两段突发的间隔大于路径时延差时换路，有助于保序，却很难及时拆开持续不停的长流。逐包选择可以更快用上空闲上联，但同一笔 Write 的末包可能比首包先到。交换机能以多细的粒度分流，还取决于接收网卡能处理多大的乱序。
 
-[]{#无损网络与端网协同}**交换机向谁报告拥塞？** @fig-ibe-feedback 的蓝线是数据路径。橙色虚线只到相邻上游，表示基于优先级的流控（PFC）。这是一种链路级机制。入口缓冲吃紧时，交换机可要求相邻发送端暂停相应优先级。显式拥塞通知（ECN）则是标记机制，交换机可按队列状态在支持 ECN 的 IP 包上置 CE 标记，包仍向接收端前进。
+[]{#无损网络与端网协同}**队列积压时，交换芯片能做什么？** 沿 @fig-ibe-feedback 的蓝线看，入口缓冲吃紧时，端口可用优先级流控（PFC）暂停相邻上游的对应优先级。出口队列积压时，交换芯片可在支持显式拥塞通知（ECN）的 IP 包上置 CE 标记，数据继续向前传送。
 
-![同一跳上的 PFC 暂停和跨端点的 ECN/CNP 反馈，橙色方格表示排队的报文](images/feedback.png){#fig-ibe-feedback}
+![逐跳暂停与端到端拥塞反馈](images/feedback.png){#fig-ibe-feedback}
 
-紫色虚线表示接收网卡发回的拥塞通知包（CNP）。DCQCN [[26]](#ref-26) 利用这条反馈路径在源网卡调速，属于端到端拥塞控制。Cumulus Linux [[27]](#ref-27) 既提供 PFC 配合 ECN 的无损配置，也提供使用 ECN 的有损配置。暂停如何传播、源网卡如何响应反馈，见 [6.9 的网络流控、可靠传输与拥塞控制](../09-RDMANIC/section.qmd#rdma-congestion)。
+橙色虚线止于相邻端口，紫色虚线则连接两端网卡。在 Cumulus Linux 的配置示例 [[27]](#ref-27) 中，启用 ECN 时可以按需选择是否同时启用 PFC。接收网卡何时发送拥塞通知包（CNP）、源网卡怎样按 DCQCN [[26]](#ref-26) 调速，见 [6.9 的反馈与队列分析](../09-RDMANIC/section.qmd#pfc-协议原理和特点)。
 
 在真实集群里，怎样判断一条上联繁忙是否源于哈希碰撞？@fig-ibe-meta 中，绿色的训练服务器先接灰色机架交换机 RTSW，再经橙色的 CTSW 互联。跨 AI Zone 还要经过蓝色的 ATSW。跨区上联存在超额订阅，同一批训练流放在哪些机架、哈希到哪些端口，会同时影响排队。
 
-![Meta 训练后端的区内和跨区连接，Gangidi 等图 6 [[28]](#ref-28)](images/meta.png){#fig-ibe-meta width="76%"}
+![训练后端的区内与跨区连接-Gangidi 等 [[28]](#ref-28)](images/meta.png){#fig-ibe-meta width="76%"}
 
 Meta 发现多个 QP 有时仍使用相同的 UDP 源端口，于是让交换芯片额外提取目的 QP 编号参与哈希，称为增强 ECMP（E-ECMP）。网卡怎样使用这些 QP 同样重要。看 @fig-ibe-qp 中原图标作 128 MB 的一组柱子。默认单 QP 归一化带宽约为 34%，把一条消息拆给 16 个 QP 后约为 22%，把连续的完整消息轮流交给 16 个 QP 则约为 66%。这些读数同时受哈希输入与消息分配影响。
 
-![AllReduce 的 QP 数量与分配策略实测，Gangidi 等图 7，横轴单位沿用原图 [[28]](#ref-28)](images/meta-qp.png){#fig-ibe-qp width="73%"}
+![AllReduce 中队列对数量与分配策略的实测效果-Gangidi 等 [[28]](#ref-28)](images/meta-qp.png){#fig-ibe-qp width="73%"}
 
 另一种办法是由流量工程（TE）控制器按流量矩阵指定路径。论文第 4.4.2 节在 16 条上联上测得，E-ECMP 的各链路利用率约为 40% 到 90%，TE 下集中在 80% 左右。@fig-ibe-te 对比 AlltoAll 与 AllReduce，红线为 TE，蓝线在图例中简写为 ECMP，正文称为 E-ECMP。作者报告这组基准改善约 5% 到 10%。
 
-![路径分配对集合通信总线带宽利用率的影响，Gangidi 等图 10 [[28]](#ref-28)](images/meta-te.png){#fig-ibe-te}
+![路径分配对集合通信带宽利用率的影响，(a) All-to-All; (b) AllReduce-Gangidi 等 [[28]](#ref-28)](images/meta-te.png){#fig-ibe-te}
 
 Meta 也建过两座各有 24,576 张 GPU 的集群 [[29]](#ref-29)，分别采用 RoCE 和 Quantum-2 IB。两者端口均为 400 Gb/s，但软硬件配置并非受控对照。回到 RoCE 集群，多链路同时故障时，控制器还得及时重算路径。Meta 在排序模型的 AI Zone 用 TE、以 E-ECMP 兜底，数据中心级部署则优先选择 E-ECMP。论文第 5.2 节还记载了 400G 升级中固件与 CNP 计数问题。该批部署保留 PFC 和通信库的接收端准入控制，没有启用 DCQCN。仅凭一张拓扑图无法判断生产集群实际打开了哪些能力。
 
@@ -220,7 +220,7 @@ $$
 
 把两套 GB300 设计都放大到 8 柜。@fig-ibe-spectrum 右上角的两个 GPU 网络平面各接收每张 GPU 的一条 400 Gb/s 链路。沿红线回到下方，一柜引出 144 条计算链路。左侧 CPU 与存储网络、带外管理网络另走各自的线。这里最容易算错的是扩展单元，图中一个 SU 只有一柜。
 
-![GB300 NVL72 的 8 柜 Spectrum-X 计算网络，NVIDIA 企业参考架构图 12，两个平面合计服务 576 张 GPU [[3]](#ref-3)](images/gb-ethernet.webp){#fig-ibe-spectrum}
+![GB300 NVL72 的双平面 Spectrum-X 计算网络-NVIDIA [[3]](#ref-3)](images/gb-ethernet.webp){#fig-ibe-spectrum}
 
 下表按两份参考架构 [[2]](#ref-2) [[3]](#ref-3) [[4]](#ref-4) 统一到相同的计算规模。只统计网卡发往第一跳的单向容量，链路的接收方向和交换机间上联均不重复计入。
 
@@ -237,7 +237,7 @@ $$
 
 @fig-ibe-spectrumhw 上方是 Spectrum-4 SN5000 系列的 SN5600 正面。按硬件手册 [[30]](#ref-30) 的配置，64 个 800 Gb/s 端口单向合计 51.2 Tb/s。SN5000 支持动态共享缓冲，多个端口可以按需分配缓冲空间。下方沿两台 Leaf 间的两条路径追踪同一批包。发送端控制注入速率，交换机决定下一跳，接收端要能处理两条路径的时延差。
 
-![SN5600 前面板与 Spectrum-X 端网协同，面板取自 NVIDIA 硬件手册，下图为逻辑路径 [[30]](#ref-30) [[31]](#ref-31)](images/spectrum-hw.png){#fig-ibe-spectrumhw}
+![Spectrum-X 端网协同，(a) SN5600 的前面板端口; (b) RoCE 自适应路由与速率反馈-NVIDIA [[30]](#ref-30) [[31]](#ref-31)](images/spectrum-hw.png){#fig-ibe-spectrumhw}
 
 下半图采用 NVIDIA 另一个公开组合 [[31]](#ref-31)，用 BlueField-3 SuperNIC 说明逐包选路。假设 11 号包遇到排队，交换机把 12 号包送往另一条上联。接收 SuperNIC 要能处理先到的 12 号包，源端则结合反馈调整注入。这套分工有助于理解 Spectrum-X 的端网协同。上表 GB300 的计算网卡仍是 ConnectX-8。
 
@@ -247,9 +247,9 @@ NVIDIA 的 Vera Rubin NVL72 参考架构 [[33]](#ref-33) [[34]](#ref-34) 又改�
 
 ### Broadcom 与 Ethernet 交换机生态
 
-@fig-ibe-arista 上半部是《Microprocessor Report》[[36]](#ref-36) 刊载的 Tomahawk 4 芯片框图。从左侧黄色 Port Block 进入，Ingress Pipeline 处理头部，中央的流量管理器分配共享缓冲，数据再经 Egress Pipeline 和目标端口发出。多个端口可以按需使用同一缓冲池，短时突发有机会借到空闲容量。若目的端口长期供不应求，再大的缓冲也只能推迟反压或丢包。
+@fig-ibe-arista (a) 是《Microprocessor Report》[[36]](#ref-36) 刊载的 Tomahawk 4 芯片框图。从左侧黄色 Port Block 进入，Ingress Pipeline 处理头部，中央的流量管理器分配共享缓冲，数据再经 Egress Pipeline 和目标端口发出。多个端口可以按需使用同一缓冲池，短时突发有机会借到空闲容量。若目的端口长期供不应求，再大的缓冲也只能推迟反压或丢包。
 
-![上为 Tomahawk 4 顶层框图，下为 Arista 7060X6 与 7800R4 实物及各自的芯片型号。分图独立缩放，左下整机采用下一代 Tomahawk 5 [[36]](#ref-36) [[37]](#ref-37) [[38]](#ref-38) [[39]](#ref-39)](images/tomahawk-arista.png){#fig-ibe-arista}
+![交换芯片与整机架构，(a) Tomahawk 4 的芯片结构; (b) 采用 Tomahawk 5 的 7060X6 叶交换机; (c) 7800R4 脊交换机 [[36]](#ref-36) [[37]](#ref-37) [[38]](#ref-38) [[39]](#ref-39)](images/tomahawk-arista.png){#fig-ibe-arista}
 
 再按 Arista 的 Etherlink 公告 [[39]](#ref-39) 对照下半部的整机。7060X6 AI Leaf 使用 Tomahawk 5，7800R4 AI Spine 使用 Jericho3-AI。Tomahawk 5 [[40]](#ref-40) 单芯片容量为 51.2 Tb/s，可提供 64 个 800 Gb/s 端口。Tomahawk 6 [[41]](#ref-41) 提高到 102.4 Tb/s。上方框图用于说明分组交换组织，具体的端口块数量和流水线布局只适用于图示代际。
 
@@ -257,31 +257,31 @@ Broadcom 的分组交换方案 [[42]](#ref-42) 允许设备根据本地出口负
 
 Broadcom 把 Jericho3-AI 与 Ramon3 组织成 Scheduled Fabric。@fig-ibe-jericho 中左下角两个发送端都从 TOR0 进入网络，右下角两个接收端都连在 TOR3。红、蓝两种流量各自经过两个 Spine，颜色代表流的归属，沿途的小方块表示内部单元。
 
-![Jericho 调度网络内的多路径分发，Broadcom 白皮书图 2 [[42]](#ref-42)](images/jericho.png){#fig-ibe-jericho width="76%"}
+![Jericho 调度网络的多路径分发-Broadcom [[42]](#ref-42)](images/jericho.png){#fig-ibe-jericho width="76%"}
 
 入口 Jericho3-AI 按目的出口维护 VOQ。目的侧按可排出的能力提供额度，获准发送的数据被切成 Cell，经多条 Ramon3 路径分发，再由出口重组为完整分组。入口需要存储等待授权的报文，出口要维护重组状态。外部网卡无须识别这些 Cell。
 
 @fig-ibe-aristafabric 把范围缩到一台 7800R4 机框内。左侧线卡的 VOQ 对应不同出口，中间交换网板分担传输，右侧线卡恢复要发出的报文。左上角的 WAIT 与 SEND 表示入口的等待与放行，取决于远端出口能接收多少数据。两台盒式 Leaf 通过 Ethernet 接入这样的 Spine 时，机框内调度仍止于 Spine 边界，外面的两条上联是否发生哈希碰撞要单独检查。
 
-![7800R4 的线卡、内部交换网板与分布式调度，Arista 数据表第 2 页 [[38]](#ref-38)](images/arista-fabric.png){#fig-ibe-aristafabric width="76%"}
+![7800R4 的线卡、交换网板与分布式调度-Arista [[38]](#ref-38)](images/arista-fabric.png){#fig-ibe-aristafabric width="76%"}
 
 ### 华为 AI Fabric 与国产智算网络
 
 在采用 RoCEv2 跨机通信的昇腾集群中，HCCL [[43]](#ref-43) 组织各 rank 间的数据交换。华为 AI Fabric [[44]](#ref-44) 将计算节点接入交换网络，并通过控制器和设备协同调整路径。要追踪两条流为何发生冲突，可以从整个集群看到一台机框内部。
 
-@fig-ibe-ce 上半部是华为网络级负载均衡（NSLB）[[45]](#ref-45) 在 NPU 集群中的工作方式。底部的计算节点接入 Leaf，彩色路径经过上层交换机。左侧调度平台分配任务，交换机上报信息，顶部 iMaster NCE 根据通信关系算路并下发配置。具体信息来源因模式而异。例如面向昇腾的 NSLB-DP 可由交换机从数据面还原通信关系，无须依赖调度平台提供任务信息。
+@fig-ibe-ce (a) 是华为网络级负载均衡（NSLB）[[45]](#ref-45) 在 NPU 集群中的工作方式。底部的计算节点接入 Leaf，彩色路径经过上层交换机。左侧调度平台分配任务，交换机上报信息，顶部 iMaster NCE 根据通信关系算路并下发配置。具体信息来源因模式而异。例如面向昇腾的 NSLB-DP 可由交换机从数据面还原通信关系，无须依赖调度平台提供任务信息。
 
-![上为华为 NSLB 配套 NPU 的工作机制原图，下为依据 CloudEngine 16800 手册绘制的跨线卡逻辑通路。两图独立，网板数量为示意 [[45]](#ref-45) [[46]](#ref-46)](images/ce-fabric.png){#fig-ibe-ce}
+![AI 集群的负载均衡与交换，(a) NSLB 选择网络路径; (b) CloudEngine 16800 的跨线卡转发-华为 [[45]](#ref-45) [[46]](#ref-46)](images/ce-fabric.png){#fig-ibe-ce}
 
 下半部画的是 CloudEngine 16800 [[46]](#ref-46) 内部的跨线卡路径。机框采用三级 Clos 正交架构，业务线卡通过正交连接器直接与交换网板相连。入口线卡按目标出口组织 VOQ，将报文拆成信元，分担到多个交换网板，再送往出口线卡。若出口 A 繁忙，面向出口 B 的队列仍有机会被服务。这里的网板选择只决定信元怎样穿过机框，它不能改变外部 Leaf 选了哪台 Spine。
 
 如果两条流的终点本来就是同一个忙碌端口，NSLB 能调整的空间就有限。iLossless 方案 [[47]](#ref-47) 中的 AI ECN [[48]](#ref-48) 根据流量变化调整标记门限，影响端侧何时收到拥塞反馈。运维时把 Telemetry 采集的端口流量、队列、标记和暂停时间对齐到同一次通信，才能区分上联碰撞与接收端持续满载。
 
-@fig-ibe-cn 上排左侧是 CloudEngine 9800 系列。以 CE9875-64EO [[49]](#ref-49) 为例，64 个 800GE 业务口集中在一台固定配置设备上。右侧是 CloudEngine 16800 系列的三种机框 [[50]](#ref-50)，可从前面板辨认一排排业务线卡。计算机框容量还须看实装线卡、交换网板及冗余配置。
+@fig-ibe-cn (a) 是 CloudEngine 9800 系列。以 CE9875-64EO [[49]](#ref-49) 为例，64 个 800GE 业务口集中在一台固定配置设备上。分图 (b) 是 CloudEngine 16800 系列的三种机框 [[50]](#ref-50)，可从前面板辨认一排排业务线卡。计算机框容量还须看实装线卡、交换网板及冗余配置。
 
-![国产 AI Ethernet 设备对照。上排为华为两个系列，中排为新华三，下排为锐捷与中兴。各图独立缩放，型号见图内标签 [[49]](#ref-49) [[46]](#ref-46) [[51]](#ref-51) [[52]](#ref-52) [[53]](#ref-53) [[54]](#ref-54)](images/switch-lineup.png){#fig-ibe-cn}
+![国产 AI 以太网交换设备，(a) 华为 CloudEngine 9800; (b) 华为 CloudEngine 16800; (c) 新华三 S9827; (d) 新华三 S9828; (e) 锐捷 RG-S9510; (f) 中兴 ZXR10 9900X [[46]](#ref-46) [[49]](#ref-49) [[51]](#ref-51) [[52]](#ref-52) [[53]](#ref-53) [[54]](#ref-54)](images/switch-lineup.png){#fig-ibe-cn}
 
-中排与下排的设备还说明，端口数相同，扩容和验收方法也会不同。
+分图 (c) 至 (f) 的设备还说明，端口数相同，扩容和验收方法也会不同。
 
 | 设备 | 公开配置与能力 | 组网时要核对的问题 |
 |---|---|---|
@@ -295,15 +295,15 @@ Broadcom 把 Jericho3-AI 与 Ramon3 组织成 Scheduled Fabric。@fig-ibe-jerich
 
 前面的产品大多保留了 RoCEv2 的端点语义。Ultra Ethernet Consortium（UEC）发布的规范 [[57]](#ref-57) 从传输两端重新定义交付行为。@fig-ibe-uet 右侧将应用请求与逐包交付分开。以可靠无序交付为例，发送端可让各包使用不同的选路信息，接收端按偏移放置已到数据、记录缺口，判定丢失后再补传。拥塞控制还要限制在途数据。
 
-![UET 的子层与接口，Ultra Ethernet 规范 1.1 图 3-1 [[8]](#ref-8)](images/uet.png){#fig-ibe-uet width="81%"}
+![UET 的子层与接口-UEC [[8]](#ref-8)](images/uet.png){#fig-ibe-uet width="81%"}
 
 规范提供了一种表达顺序与可靠性要求的方式。实际部署要核对网卡、软件和交换设备支持的模式。MetaRoCE [[58]](#ref-58) 也探索独立定位写入数据，具体包格式和互通条件各有约束。
 
 全调度以太网（GSE）[[59]](#ref-59) 则改变了交换网络内的调度范围。沿 @fig-ibe-gse 从下向上看，网卡先接边缘处理节点 GSP，GSP 经核心交换节点 GSF 互联，GSOS 负责全局配置与管理。吕勇介绍的实现 [[60]](#ref-60) 由源 GSP 向目的侧申请授权，出口拥塞时收紧相关队列的额度。调度按逻辑容器分担字节量，线上分组不一定要切成定长物理信元。
 
-![GSE 的控制层、网络层和计算层，吕勇图 1 [[60]](#ref-60)](images/gse.png){#fig-ibe-gse}
+![GSE 的控制层、网络层与计算层-吕勇 [[60]](#ref-60)](images/gse.png){#fig-ibe-gse}
 
-**实验二　AI 网络多路径传输与 MoE 动态流量。** 一个 MoE 层在 32 个节点之间分发 192 MB 激活值。所有端口都跑在 400 Gb/s，交换机之间有四条等价路径。假如某条路径忙，另外三条空着，把报文分散开就能让 GPU 早点拿到数据。假如四条路径最后都通向同一张繁忙的网卡，再多铺几条路能快多少？
+[]{#ibe-routing-lab}**实验二　多路径转发能释放多少交换容量？** 固定 32 个节点之间的 MoE 派发矩阵，比较 ECMP 与逐包分散（Spray）两种选路方式。先看四条等价路径中最忙的一条，再看它的传输时间能否降到端点接入下界以下。
 
 固定 32 个节点，每节点一个专家并行 rank，四个节点接一台 Leaf，每台 Leaf 各有一条链路通往四台 Spine 中的每一台。全部链路全双工，单向均为 400 Gb/s。在 LLMSys-500B-A40 的一层里，每个节点处理 32 个 token，256 个路由专家每节点放 8 个，共享专家在本地执行。
 
@@ -378,7 +378,7 @@ $$
 
 **两条链路能否同时传输？** @fig-ibe-budget 上方用 ConnectX-8 和 SN5600 展示端口所在的网卡与交换机。沿中间的蓝、绿两条路径看，发送端的两张网卡分别接入 Leaf A，经不同的 Spine 到达 Leaf B，最后从两个端口交给接收端。若两条路径在 Leaf B 汇入同一个 400 Gb/s 端口，前面增加多少条上联都无法满足这次交接。
 
-![NVIDIA 网卡与交换机产品图 [[12]](#ref-12) [[30]](#ref-30) 分别缩放。中间为双路接线示意，下方按实验一的模型估算，每格为一块数据，橙色块跨过交付期限](images/port-budget.png){#fig-ibe-budget}
+![双路接入的端口预算，(a) ConnectX-8 网卡; (b) SN5600 交换机; (c) 两条并行的 400 Gb/s 路径; (d) KV 块传输时间与交付期限-NVIDIA [[12]](#ref-12) [[30]](#ref-30)](images/port-budget.png){#fig-ibe-budget}
 
 即使两条路径都有足够的带宽，交接也要等较慢的一路。假设数据已按块放在对应 GPU 上，收发两端都能并行读写，两路同时启动。每条 400 Gb/s 链路传一块需要 1.28648 ms。设两路分别承担 $k_0$ 和 $k_1$ 块，$k_0+k_1=32$，则完成时间约为
 
@@ -394,7 +394,7 @@ $$
 
 在 Quantum 网络里，可以从目的 LID 对应的候选出口查起，结合各 VL 的信用等待和端口利用率判断有没有可用的替代路径。在 RoCEv2 网络里，先检查大流是否哈希到同一出口。若考虑启用 Spectrum-X 逐包选路，就用同一组流量复测上联负载与接收端完成时间。若换成框式 Spine，还要沿入口线卡的 VOQ、交换网板和出口线卡检查积压发生在哪里。
 
-实验二中，热点参数为 4，热门专家集中在同一接收端。把 ECMP 换成 Spray，阶段完成时间仅从 979.76 μs 降到 977.18 μs。保留 Spray，改为轮转放置专家，阶段时间降到 221.59 μs。在这组负载下，调整专家放置可以直接减轻最忙接收端的负担，扩充 Spine 对这个端口的容量没有帮助。
+实验二里，均匀选路有机会消除部分上联冲突。若最忙上联的传输时间已经低于接收端下界，继续增加 Spine 就很难让这一轮更早结束。
 
 **用作业完成时间验收。** 比较两套网络时，固定数据量、传输方向和计时边界。设 $D_{\mathrm{payload}}$ 是交付给应用的有效字节数，$B_{\mathrm{line}}$ 是参与发送的端口单向标称带宽之和。两种带宽采用相同单位时，有
 
@@ -417,7 +417,7 @@ $$
 
 从 GB300 机柜的一张 GPU 出发，柜内通信进入 NVLink 域，跨柜通信则经 ConnectX-8 到达第一台交换机。Quantum 路径靠子网转发表和 VL 信用逐跳前进。Spectrum-X 路径把流量分到不同平面，由交换机选择出口，网卡负责可靠交付。再向交换机内部看，单芯片共享缓冲和多线卡调度网络把排队与重组放在了不同位置。
 
-假设下一次扩容能把机柜的计算网卡数量翻倍，哪些传输会先受益？先数有数据可发的端口，再追踪这些流是否共用一条上联、一个机框出口或同一张接收网卡。实验一里，32 块数据用不满 72 张网卡。实验二里，分散路径也无法突破热门专家所在端口的容量。把这两种情况区分开，才能判断下一笔投入应该用于增加网卡、扩充交换容量，还是重新分配数据。
+实验一里，32 块数据用不满 72 张网卡。实验二里，同样的激活量换一种选路方式，就能改变最忙上联的负载。还有一种等待发生在路径已经选定之后。出口开始积压，到源网卡真正减速，其间又有多少数据进入队列？[6.9 节](../09-RDMANIC/section.qmd#rdma-congestion)将沿反馈路径计算这段等待。
 
 ## 参考与引用
 

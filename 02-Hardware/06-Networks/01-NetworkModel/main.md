@@ -6,7 +6,7 @@
 
 在 @fig-net-map 中，计算图决定哪些算子需要这份结果，部署位置决定哪些数据要跨设备。估算互联需求时，先问五个问题。**传什么、传多少、多久传一次、最晚何时完成、沿哪条路径传？**
 
-![从模型计算图到互联需求，以一次 FFN 输出归约为例](images/map.png){#fig-net-map width=85%}
+![FFN 输出归约的通信需求](images/map.png){#fig-net-map width=85%}
 
 ## 大模型通信负载的形成
 
@@ -23,7 +23,7 @@ Y_i=Z_iW_i,\qquad
 Y=ZW=\sum_{i=0}^{3}Y_i.
 $$
 
-![四卡分担 FFN 中间通道，FP8 矩阵乘输出的 BF16 部分和经归约后进入残差计算](images/split.png){#fig-net-split width=90%}
+![四卡矩阵乘法的部分和归约](images/split.png){#fig-net-split width=90%}
 
 @fig-net-split 中，每个橙色框里的 $Y_i$ 都有 $4096\times6144$ 个元素。按 BF16 保存，每份占 $4096\times6144\times2$ B，即 48 MB。下投影沿中间通道求和，因此还要将四张卡在相同位置上的元素相加。若残差在四卡上各保留一份，一次 AllReduce 就能让每卡拿到绿色框中的完整 $Y$。
 
@@ -45,7 +45,7 @@ $T_{\max}$ 是从发送端备好数据到接收端必须用到它为止的时间
 
 沿 @fig-net-path 的绿色路径，GPU 0 从 HBM 读出 FFN 部分和，经互联端点注入 Scale-Up 网络，GPU 1 接收后写入本地 HBM。若 GPU 0 选中的专家在域 B 的 GPU 2 上，输入激活就要沿橙线经过设备 I/O、源网卡（NIC）、Scale-Out 交换网络、远端网卡和设备 I/O，才能到达 GPU 2。Prefill 与 Decode 分离（P/D 分离）且跨域部署时，源端读出模型状态、网卡传输和目标端写入显存也会占用这条路径上的资源。
 
-![主机输入、域内归约与跨域传输。橙线以 GPU 0 和 GPU 2 为例](images/path.png){#fig-net-path width=90%}
+![主机输入、域内归约与跨域传输](images/path.png){#fig-net-path width=90%}
 
 紫色虚线从主机内存出发。以全书的 N-gram Embedding 为例，若在主机上查四张表，每个 token 取回四个 512 维 BF16 向量，共 4 KB，须在融合投影前经 PCIe 等主机接口送达加速器。主机侧编码器生成的输入特征也可走这条路径。具体经过哪些接口取决于模块位置和拓扑，同一个高速互联域可以跨越多个计算托盘。
 
@@ -55,9 +55,9 @@ $T_{\max}$ 是从发送端备好数据到接收端必须用到它为止的时间
 
 ### 模型参数与梯度同步
 
-@fig-net-parallel 上方是 LLMSys-50B 的两个模型副本。每个副本分布在四张卡上，两个副本以数据并行（DP）方式训练。假设所有主干参数参与训练，梯度在本地用 FP32 累积，同步时转为 BF16。一份完整梯度约 93.91 GB。均分到四个 rank 后，每份为 $50\,416\,609\,280\times2/4$ B，约 23.48 GB。
+@fig-net-parallel 上方是 LLMSys-50B 的两个模型副本。每个副本分布在四张卡上，两个副本以数据并行（DP）方式训练。假设所有主干参数参与训练，梯度在本地用 FP32 累积，同步时转为 BF16。一份完整梯度有 100,833,218,560 B，按本节口径约 93.91 GB，按厂商常用的十进制口径约 100.83 GB。均分到四个 rank 后，每份为 $50\,416\,609\,280\times2/4$ B，约 23.48 GB。
 
-![上方的两个副本同步对应的梯度分片，中间的相邻 stage 交换激活值与梯度，下方展示同一个 token 的 Dispatch 和 Combine](images/parallel.png){#fig-net-parallel width=90%}
+![三种并行方式的通信，(a) 数据并行同步梯度; (b) 流水线并行传递激活与梯度; (c) 专家并行分发并合并 token](images/parallel.png){#fig-net-parallel width=90%}
 
 假设两个副本分处不同高速域，持有相同参数分片的两个 rank 组成一组，执行 Ring AllReduce。每个 rank 在一个训练 step 内累计发送、接收各 23.48 GB。若每个 step 用时 500 ms，平均发送带宽约为 $25\,208\,304\,640/0.5\approx50.42\times10^9$ B/s，即 50.42 GB/s。多卡共用一张网卡时，还要把同一时间窗内各卡的发送量加起来。
 
@@ -69,7 +69,7 @@ $T_{\max}$ 是从发送端备好数据到接收端必须用到它为止的时间
 
 采用张量并行（TP）时，同一层的多个分片需要交换计算结果。Megatron-LM [[1]](#ref-1) 的 @fig-net-tp 中，两条计算支路在输出侧汇合。开篇的四卡 FFN 也有这样的汇合点。如果归约多用 3 μs，依赖完整结果的残差计算也要推迟 3 μs。
 
-![Megatron-LM 图 5 的 MLP 和自注意力分支，原图用两路分支说明汇合位置 [[1]](#ref-1)](images/tp.png){#fig-net-tp width=70%}
+![Megatron-LM 的张量并行，(a) MLP 分支在输出投影后归约; (b) 自注意力分支合并各头的计算结果-Narayanan 等 [[1]](#ref-1)](images/tp.png){#fig-net-tp width=70%}
 
 流水线并行（PP）将模型划分成多个 stage，每个 stage 包含连续的若干层，由一张或多张卡执行。训练时，一个 batch 拆成多个 **micro batch**，依次通过各个 stage。在 @fig-net-parallel 的中间一行，橙色箭头向右传递 stage $i$ 的输出激活 $X_i$，棕色箭头向左传回损失 $L$ 对它的梯度 $\nabla_{X_i}L$。
 
@@ -83,9 +83,9 @@ DeepSeek-V3 [[15]](#ref-15) 在训练时用 FP8 分发专家输入，Combine 保
 
 这样的 All-to-All 流量随路由变化。当多张卡同时把输入发往同一张卡时，接收端可能排队，推迟后续的 Combine。估算 DeepEP [[3]](#ref-3) 等通信库的实际发送量时，还要确认同一张卡上的多个专家能否共用一份输入，到达后再就地复制。跨域时，这一差异会直接反映在网卡出口上。
 
-采用上下文并行（CP）时，每张卡要接收哪些 KV 块，取决于本地 query 能访问哪些位置。@fig-net-cp 上半部是 Megatron Core [[4]](#ref-4) 的 TP2 × CP2 原图。下半部只沿序列切四份，每卡保留全部 KV head。假设各卡都遍历其余三段 K、V，Ring Attention [[5]](#ref-5) 可让这些块逐轮到达。
+采用上下文并行（CP）时，每张卡要接收哪些 KV 块，取决于本地 query 能访问哪些位置。@fig-net-cp (a) 是 Megatron Core [[4]](#ref-4) 的 TP2 × CP2 原图。分图 (b) 只沿序列切四份，每卡保留全部 KV head。假设各卡都遍历其余三段 K、V，Ring Attention [[5]](#ref-5) 可让这些块逐轮到达。
 
-![上方为 Megatron Core 图 1 [[4]](#ref-4)，下方为 50B 一层 GQA 的 CP4 交换，标出各卡初始 KV 块](images/context.png){#fig-net-cp width=90%}
+![上下文并行的 KV 交换，(a) 张量并行与上下文并行的组合; (b) 四卡交换各自持有的 KV 块-Megatron Core [[4]](#ref-4)](images/context.png){#fig-net-cp width=90%}
 
 设一层 GQA 有 $H_{\rm KV}$ 个 KV head，每个 head 的维度为 $d_h$，每个元素占 $b$ 字节。将 $N$ 个位置均分给 $p$ 张卡，遍历所有 KV 块时，每卡从远端接收
 
@@ -131,7 +131,7 @@ $$
 
 在 P/D 分离的部署中，Decode 实例需要先拿到 Prefill 处理提示词时生成的模型状态。@fig-net-separation 上方将交接画在两个阶段之间。实际可以逐层分块传输，只要各块在第一次读取前到达。DistServe [[7]](#ref-7) 的架构图给出了两类实例的连接方式。
 
-![请求级状态交接与逐层激活往返。下方分别为 DistServe 图 6 [[7]](#ref-7) 与 MegaScale-Infer 图 3 [[8]](#ref-8)，时间轴采用本书两个模型](images/separation.png){#fig-net-separation width=90%}
+![分离式推理的两种通信边界，(a) P/D 在请求切换阶段交接状态; (b) A/F 在模型层内往返传输激活-DistServe、MegaScale-Infer [[7]](#ref-7) [[8]](#ref-8)](images/separation.png){#fig-net-separation width=90%}
 
 在 MHA 或 GQA 层中，每个位置都要保存一份 K 和一份 V。单请求上下文长度为 $N$，有 $L$ 个这样的层，KV head 数为 $H_{\rm KV}$，每个 head 的维度为 $d_h$，每个元素占 $b_{\rm KV}$ 字节，逻辑容量为
 
@@ -147,7 +147,10 @@ $$
 
 在[模型状态交接实验](labs/state.html)中，保持 BF16，依次选择 1K、4K 和 16K 上下文。蓝色的 K、V 两列每行代表 1024 个 token。上下文增长到原来的 16 倍，GQA 的历史缓存从 64 MB 增至 1024 MB，GDN 则始终在原有的 196.5 MB 空间内更新状态。
 
+::: {.callout-note collapse="true" title="辅助演示　KV Cache 与递归状态交接"}
+
 <iframe id="fig-net-state" src="labs/state.html" title="LLMSys-50B 的 GQA 与 GDN 状态交接实验" width="100%" height="540" style="border:0"></iframe>
+:::
 
 切回 4K，单序列需交接 452.5 MB。在 100 GB/s 的有效带宽下，仅传输数据就需要 4.745 ms。若只把 GQA 的 K/V 改为 FP8，忽略缩放因子，交接量降至 324.5 MB。**K/V 的字节数减半，整次交接量只减少了约 28%。** 上下文越短，固定状态所占的比例越大。
 
@@ -189,7 +192,7 @@ $$
 
 @fig-net-modal 中，设备 A 上的 Vision Encoder 将 $448\times448$ 图像按 $14\times14$ 切成 1024 个 patch，输出 $1024\times2048$ 的 BF16 特征。Merge 把相邻 $2\times2$ 个位置拼成一个向量，形状变为 $256\times8192$，仍占 4 MB。Projector 再把宽度映射到 6144，才得到 3 MB 的输入。
 
-![视觉特征在设备 A 完成合并和投影，设备 B 收到 256 个视觉 token](images/modal.png){#fig-net-modal width=90%}
+![视觉特征的跨设备传输](images/modal.png){#fig-net-modal width=90%}
 
 把 Merge 和 Projector 移到设备 B，链路上传的就变成 4 MB。若语言模型只留出 0.1 ms 接收每张图的特征，前后两种放置分别需要至少 31.46 和 41.94 GB/s。若设备 I/O 的有效带宽为 40 GB/s，忽略固定开销，投影放在设备 A 时只需 78.64 μs，移到设备 B 后则要 104.86 μs，超出预算。
 
@@ -197,7 +200,7 @@ $$
 
 @fig-net-xdit 上方展示了从噪声到视频的采样过程。每轮去噪都要调用下方的 DiT 主干，最后由 VAE 解码。xDiT [[9]](#ref-9) 展示了不同切分位置，这里只考察沿序列切分后，哪些时空块必须读到其他设备上的 KV。
 
-![从采样循环到多维并行，据 xDiT 图 2 重绘 [[9]](#ref-9)](images/xdit.png){#fig-net-xdit width=78%}
+![xDiT 的采样循环与多维并行-xDiT [[9]](#ref-9)](images/xdit.png){#fig-net-xdit width=78%}
 
 设视频的帧数、高、宽分别为 $D_t,D_h,D_w$，VAE 在三个轴上的压缩率为 $c_i$，潜空间中 patch 在各轴上的长度为 $p_i$。每个轴分别向上补齐，得到
 
@@ -211,7 +214,7 @@ $$
 
 @fig-net-video 按时间连续切分，30 个时间片各含 3600 个位置。K、V 各宽 6144，按 BF16 传输。同一个位置的 K 和 V 只需向每张需要它的远端卡发送一次。采用全局注意力时，每个时间片都要发往另外三张卡，单层全组发送 $90\times3600\times2\times6144\times2$ B，约 7.416 GB。若注意力窗口只覆盖当前时间片和前后各一片，三处分界两侧各向对方发送一片，全组合计发送六个时间片的 K/V。
 
-![四卡的双向 KV 依赖。每片包含 45 × 80 个位置，正面网格为示意](images/video.png){#fig-net-video width=90%}
+![视频分片间的双向 KV 依赖](images/video.png){#fig-net-video width=90%}
 
 固定空间分辨率和卡数，帧数翻倍时，全局交换量翻倍，局部交换仍只经过三道边界。若改为沿高度切分，边界上的数据量取决于时间和宽度，帧数也会影响每次交换的字节数。局部注意力会改变感受野，生成质量需要另行评估。
 
@@ -233,7 +236,7 @@ $$
 
 @fig-net-buffers 中，NCCL [[10]](#ref-10) 用颜色标记数据来源。AllReduce 归约后每卡得到完整结果，ReduceScatter 只保留各自的一段，AllGather 则把各段拼齐。All-to-All 将不同片段发往不同目的端，底部的 P2P 只连接指定的两个 rank。
 
-![四种集合通信的输入输出布局 [[10]](#ref-10) 与底部的点对点传输示例](images/buffers.png){#fig-net-buffers}
+![集合通信与点对点传输，(a) AllReduce 归约并同步结果; (b) AllGather 收集分片; (c) ReduceScatter 归约后分片; (d) All-to-All 交换分片; (e) P2P 在端点间传输-NVIDIA [[10]](#ref-10)](images/buffers.png){#fig-net-buffers}
 
 设 AllReduce 输入的**逻辑大小**为 $S$。在理想的 Ring AllReduce 中，$p$ 张卡各自将输入均分为 $p$ 块。每张卡在 ReduceScatter 和 AllGather 两个阶段各发送 $p-1$ 块。因此每卡的**端点发送量**和接收量分别为
 
@@ -303,17 +306,21 @@ $$
 
 一次实验只检查当前的设备分组。将设备等分成两组，计算所有跨组链路在同一方向上的总带宽。遍历所有等分方式，取其中的最小值，就得到按单向带宽定义的**二分带宽**。判断特定流量能否无阻塞地通过，还要检查实际路由是否集中在少数端口。
 
-真实设备能帮助定位这些端口。@fig-net-h100 中，DGX H100/H200 [[12]](#ref-12) 的八颗 GPU 向下连接四颗 NVSwitch。向上则能找到与 GPU 对应的 ConnectX-7 网络接口及 CPU 侧的 PCIe 连接。对应 @fig-net-path 的绿色和橙色路径，域内归约要查 GPU 与 NVSwitch 的端口，跨节点分发还要查设备 I/O 和网卡。
+在 @fig-net-h100 的 DGX H100/H200 [[12]](#ref-12) 上，把域内归约映射到绿色的 NVSwitch，把跨节点分发映射到橙色的 ConnectX-7 接口。两类流量应分别查哪组端口计数器？
 
-![DGX H100/H200 系统拓扑，橙色标记 ConnectX-7 接口，绿色交换芯片为 NVSwitch [[12]](#ref-12)](images/h100.png){#fig-net-h100}
+![DGX H100/H200 的域内交换与跨节点网络-NVIDIA [[12]](#ref-12)](images/h100.png){#fig-net-h100}
 
-换到 @fig-net-gb200 的 DGX GB200 系统 [[13]](#ref-13)，一个计算托盘中的四颗 GPU 经中部的线缆组件接入下方九个 NVLink 交换托盘，顶部另有四个 ConnectX-7 接口。跨托盘通信仍可留在 Scale-Up 域内。跨集群的 Scale-Across 路径还要计入更长的传播时间，可以先核算权重发布一类时间预算较宽的任务。
+在 @fig-net-gb200 的 DGX GB200 [[13]](#ref-13) 中，跨托盘传输的激活仍可走下方的 NVLink 交换托盘，只有走对外网络的那部分才计入顶部网卡的流量。具体接线见 [6.5 的机柜级互联](../05-NVLink/section.qmd#blackwell-gb200-与-gb300-nvl72)。
 
-![DGX GB200 计算托盘、线缆组件与交换托盘，顶部为对外网络接口 [[13]](#ref-13)](images/gb200.png){#fig-net-gb200}
+![DGX GB200 计算托盘与交换托盘的线缆连接-NVIDIA [[13]](#ref-13)](images/gb200.png){#fig-net-gb200}
 
 工程校验时，先把每个 rank 对应到 GPU、网卡和交换机端口。在同一个归约或分发窗口内，对照发送、接收和上行计数器，再看最后到达的数据阻塞了哪个算子。若恰好还在读样本或写检查点，需核实计算和存储流量是否共用出口。只看整机平均带宽，很容易漏掉这一小段等待。
 
 ## 总结与思考
+
+[]{#net-demand}**怎样把一次通信交给硬件设计者分析？** 对每个同步窗口，记录通信对象 $D$、触发频率 $F$、各源设备 $i$ 和目的设备 $j$ 对应的 Rank、字节矩阵 $M_{ij}$、数据就绪时刻与最晚交付时刻。两者之差给出 $T_{\max}$。再按候选路径 $P$ 统计各方向的链路流量，分别核对注入带宽、接收带宽与跨区容量。
+
+从同一时刻计时，全组完成时间取各 Rank 完成时刻的最大值。若通信与一段独立计算同时启动，下一步需要二者都结束，那么计算结束后还要等 $\max(0,T_{\rm comm}-T_{\rm compute})$。有多段依赖时，沿实际时间线只累计阻塞下一步的等待。
 
 开篇的四卡 FFN 用 Ring AllReduce 合并 48 MB 的部分和，每卡发送 72 MB。从 312.5 μs 的预算中扣掉 9 μs 的固定开销，就能算出所需的有效带宽约为 249 GB/s。到了 Decode，同一层的每张卡只发 18 KB，首先要查的却是单次固定开销能否低于 7.8125 μs。沿着对象、规模、频率、期限和路径这五项逐一核算，就能判断该检查哪条链路、哪个方向和哪段时间。下一节[互联物理层与链路](../02-PhysicalLayer/section.qmd)继续讨论物理信号速率如何转化为可用带宽。
 

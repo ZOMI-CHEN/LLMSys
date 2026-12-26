@@ -16,6 +16,16 @@ document.addEventListener("DOMContentLoaded", () => {
     lightbox.reload();
   }
 
+  if (lightbox && document.body.classList.contains("llmsys-image-preview")) {
+    // GLightbox disables outside clicks on mobile, including taps on the backdrop.
+    document.addEventListener("click", event => {
+      if (event.target.closest(".glightbox-mobile .glightbox-container") &&
+          !event.target.closest(".gslide-media, .gslide-description, .gbtn")) {
+        lightbox.close();
+      }
+    });
+  }
+
   const tocTitle = document.querySelector("#TOC > #toc-title");
   const outline = document.querySelector("#TOC > ul");
   if (tocTitle && outline?.querySelector(":scope > li > ul .nav-link")) {
