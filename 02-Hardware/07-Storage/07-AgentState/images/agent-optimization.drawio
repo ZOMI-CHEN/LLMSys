@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="agent-optimization" id="agent-optimization">
+    <mxGraphModel math="1" background="#FFFFFF" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sched" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Agentic AI   ·   Session scheduling &amp; tool progress&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="800" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="work0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Context reuse   ·   保留哪些前缀？&lt;/b&gt;&lt;br&gt;SGLang  /  InferCept  /  TensorRT-LLM&lt;br&gt;ConServe">
+          <mxGeometry x="0" y="86" width="390" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="data0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;KV placement   ·   在哪里恢复？&lt;/b&gt;&lt;br&gt;HiCache  /  Mooncake&lt;br&gt;LMCache  /  Dynamo KVBM">
+          <mxGeometry x="0" y="204" width="390" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="work1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Memory retrieval   ·   复用哪些证据？&lt;/b&gt;&lt;br&gt;RAGCache  /  CacheBlend&lt;br&gt;Pancake">
+          <mxGeometry x="410" y="86" width="390" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="data1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Index updates   ·   怎样边查边写？&lt;/b&gt;&lt;br&gt;Milvus  /  DiskANN&lt;br&gt;SPFresh  /  OdinANN">
+          <mxGeometry x="410" y="204" width="390" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="io" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;AI I/O   ·   Local access  /  NIC  /  Switching fabric&lt;/b&gt;&lt;br&gt;Async reads  ·  KV transfers  ·  Index writes">
+          <mxGeometry x="0" y="322" width="800" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="sched-work0" edge="1" source="sched" target="work0" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.24375;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="work0-data0" edge="1" source="work0" target="data0" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="data0-io" edge="1" source="data0" target="io" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.24375;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sched-work1" edge="1" source="sched" target="work1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.75625;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="work1-data1" edge="1" source="work1" target="data1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="data1-io" edge="1" source="data1" target="io" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.75625;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tier0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;HBM / DRAM&lt;/b&gt;&lt;br&gt;Active set">
+          <mxGeometry x="0" y="414" width="188" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="io-tier0" edge="1" source="io" target="tier0" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.1175;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tier1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Local NVMe&lt;/b&gt;&lt;br&gt;Index pages">
+          <mxGeometry x="204" y="414" width="188" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="io-tier1" edge="1" source="io" target="tier1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.3725;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tier2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#F9EEDB;strokeColor=#BD9C67;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;CMX   ·   G3.5&lt;/b&gt;&lt;br&gt;Shared KV">
+          <mxGeometry x="408" y="414" width="188" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="io-tier2" edge="1" source="io" target="tier2" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.6275;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tier3" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Durable storage&lt;/b&gt;&lt;br&gt;Sources &amp; logs">
+          <mxGeometry x="612" y="414" width="188" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="io-tier3" edge="1" source="io" target="tier3" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.8825;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

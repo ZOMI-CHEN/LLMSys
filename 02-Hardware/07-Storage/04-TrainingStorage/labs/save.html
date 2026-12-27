@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkpoint 读写竞争与故障恢复</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<link rel="stylesheet" href="storage.css">
+<main id="save">
+<div class="experiment-heading"><h3>Checkpoint 读写竞争与故障恢复</h3><button id="reset">重置</button></div>
+<div id="controls"></div>
+<div id="results"></div>
+<details><summary>复算与模型假设</summary>
+<p>两组实验共用 <a href="model.js">model.js</a>。将它与 <a href="verify.cjs">verify.cjs</a> 存到同一目录，用 Node.js 18 或以上运行 <code>node verify.cjs</code>，可复算并在临时目录验证分片恢复。</p>
+<p id="assumptions"></p>
+</details>
+</main>
+<script src="model.js"></script>
+<script src="view.js"></script>
+</html>

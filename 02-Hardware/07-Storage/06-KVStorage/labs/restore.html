@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验二　存储架构与推理 Goodput</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<link rel="stylesheet" href="lab.css">
+<main id="restore">
+  <div class="experiment-heading"><h3>实验二　存储架构与推理 Goodput</h3><button id="reset">重置</button></div>
+  <nav><button id="open">开环 · 三类系统</button><button id="closed">闭环 · 回填与重算</button></nav>
+  <p>状态容量按 1024 递进（1 MB = 1024² B），带宽按 1 GB/s = 10⁹ B/s 计。</p>
+  <div id="controls"></div>
+  <div id="results"></div>
+</main>
+<script src="workload.js"></script>
+<script src="model.js"></script>
+<script src="view.js"></script>
+</html>

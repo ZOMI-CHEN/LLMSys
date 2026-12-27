@@ -42,6 +42,9 @@ for(const model of ['Dense','MoE'])for(const context of [4,8,16,32,64,128]){
 close(m.workload({...p,batch:1}).weights,39340422144/2-131072*6144/2+4096);
 close(m.system(p).ms,4.880754666);
 close(m.hybrid({...p,batch:12}).flash.ms,9.2777143);
+const sparsePages=m.hybrid({...p,batch:12,use:50});
+close(sparsePages.flash.ms,12.881076117);
+assert(sparsePages.flash.fit && sparsePages.flash.ms>p.target);
 close(m.hybrid({...p,batch:16,hot:240}).flash.ms,7.76655146);
 assert.equal(m.hybrid({...p,batch:16}).maxHot,246);
 console.error(count+' configurations passed');

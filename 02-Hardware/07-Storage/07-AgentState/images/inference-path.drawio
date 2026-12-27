@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="inference-path" id="inference-path">
+    <mxGraphModel math="1" background="#FFFFFF" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="one" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;(a)  Single-turn inference&lt;/b&gt;">
+          <mxGeometry x="0" y="0" width="760" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="q0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Request&lt;/b&gt;">
+          <mxGeometry x="0" y="48" width="172" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="q1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Prefill&lt;/b&gt;">
+          <mxGeometry x="196" y="48" width="172" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="q0-q1" edge="1" source="q0" target="q1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="q2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Decode&lt;/b&gt;">
+          <mxGeometry x="392" y="48" width="172" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="q1-q2" edge="1" source="q1" target="q2" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="q3" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Answer&lt;/b&gt;">
+          <mxGeometry x="588" y="48" width="172" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="q2-q3" edge="1" source="q2" target="q3" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="gpu" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;HBM  ·  Weights + KV Cache&lt;/b&gt;">
+          <mxGeometry x="196" y="143" width="368" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="q1-gpu" edge="1" source="q1" target="gpu" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.23369565217391305;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="q2-gpu" edge="1" source="q2" target="gpu" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.7663043478260869;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="loop" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;(b)  Agentic inference   ·   Round i → Round i + 1&lt;/b&gt;">
+          <mxGeometry x="0" y="220" width="760" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="x0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Prefill + Decode&lt;/b&gt;&lt;br&gt;Tool call">
+          <mxGeometry x="0" y="268" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="y0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;KV Cache&lt;/b&gt;&lt;br&gt;HBM ↔ host DRAM&lt;br&gt;Keep / Offload">
+          <mxGeometry x="0" y="392" width="220" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="x0-y0" edge="1" source="x0" target="y0" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="x1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#F9EEDB;strokeColor=#BD9C67;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Pause&lt;/b&gt;&lt;br&gt;Search / Tool">
+          <mxGeometry x="270" y="268" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="x0-x1" edge="1" source="x0" target="x1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Knowledge&lt;/b&gt;&lt;br&gt;DRAM + NVMe&lt;br&gt;Chunks / Objects">
+          <mxGeometry x="270" y="392" width="220" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="x1-y1" edge="1" source="x1" target="y1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="x2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Resume&lt;/b&gt;&lt;br&gt;Prefill + Decode">
+          <mxGeometry x="540" y="268" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="x1-x2" edge="1" source="x1" target="x2" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Task state&lt;/b&gt;&lt;br&gt;Durable storage&lt;br&gt;Events / Artifacts">
+          <mxGeometry x="540" y="392" width="220" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="x2-y2" edge="1" source="x2" target="y2" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

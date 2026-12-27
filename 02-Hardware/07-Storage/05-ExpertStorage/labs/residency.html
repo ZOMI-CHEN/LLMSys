@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型权重 · residency</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<link rel="stylesheet" href="weight.css">
+<main id="residency">
+  <div class="experiment-heading"><h3></h3><button id="reset">重置</button></div>
+  <details id="map1k"><summary>1,024 卡集群 · 副本分发路径 · 展开拓扑</summary><img src="../images/deploy-path.png" alt="1,024 卡集群 · 副本分发路径" style="display:block;width:100%"><small>按 NVIDIA 参考规模绘制，设备图取自 NVIDIA、Supermicro。箭头跟踪书中示例，实际仿真按下方参数计算。</small></details>
+  <div id="controls"></div>
+  <section id="results"></section>
+</main>
+<script src="spec.js"></script>
+<script src="model.js"></script>
+<script src="view.js"></script>
+</html>

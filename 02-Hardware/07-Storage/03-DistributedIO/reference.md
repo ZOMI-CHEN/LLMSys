@@ -2,6 +2,12 @@
 
 # 7.3 分布式存储与 AI I/O
 
+## 本轮整合计划与依据
+
+先看 [3FS vnext 论文](https://github.com/deepseek-ai/3FS/blob/vnext/docs/3fs_paper.pdf) Figure 3 的后训练与评估，再从最慢 Rank 回查客户端、分片与副本。§5 的训练集群与 Figure 7 的 KV 集群分开统计。原图按 TiB/s，网口按十进制 GB/s。以 Ceres 实物与 DBox 接线对照盘到网络的路径，转入 7.6 时只带入整请求读取的计时边界。
+
+---
+
 **大纲范围**　从芯片、节点、超节点到数据中心的存储扩展；本地 NVMe SSD、CXL 内存扩展与池化；分布式文件系统、对象存储和 AI 存储集群；GPU、NIC 与存储设备之间的 I/O 路径。计划占全章 10%。
 
 # **7.3 分布式存储与 AI I/O：章节规划与写作建议**

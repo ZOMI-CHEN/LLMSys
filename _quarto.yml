@@ -208,10 +208,10 @@ website:
               {"href": "02-Hardware/07-Storage/03-DistributedIO/section.qmd", "aria-label": "7.3 分布式存储与 AI I/O"}
             ]},
             {"section": "AI 数据存储架构", "contents": [
-              {"href": "02-Hardware/07-Storage/04-TrainingStorage/section.qmd", "aria-label": "7.4 训练数据与训练状态存储"},
-              {"href": "02-Hardware/07-Storage/05-ExpertStorage/section.qmd", "aria-label": "7.5 模型权重与专家存储"},
-              {"href": "02-Hardware/07-Storage/06-KVStorage/section.qmd", "aria-label": "7.6 KV Cache 与推理状态存储"},
-              {"href": "02-Hardware/07-Storage/07-AgentState/section.qmd", "aria-label": "7.7 Agent 与知识存储"}
+              {"href": "02-Hardware/07-Storage/04-TrainingStorage/section.qmd", "aria-label": "7.4 训练数据"},
+              {"href": "02-Hardware/07-Storage/05-ExpertStorage/section.qmd", "aria-label": "7.5 模型权重"},
+              {"href": "02-Hardware/07-Storage/06-KVStorage/section.qmd", "aria-label": "7.6 推理与 KV Cache"},
+              {"href": "02-Hardware/07-Storage/07-AgentState/section.qmd", "aria-label": "7.7 Agent 与 Memory"}
             ]}
           ]},
           {"section": "第08章 超节点与 AI 集群", "href": "02-Hardware/08-Clusters/main.md", "contents": [

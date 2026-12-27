@@ -48,7 +48,7 @@ function limits(){
   const max=curve.filter(v=>v.fit).length, good=curve.filter(v=>v.fit&&v.ms<=p.target).length;
   const moe=p.model==='MoE', hi=Math.ceil(Math.max(p.target,...curve.filter(v=>v.fit).map(v=>v.ms))/4)*4;
   const idx=p.arch;
-  let s='<div class="summary"><b>'+w.name+' · '+(w.fit?fmt(w.ms)+' ms / step':'容量不足')+'</b>　需求 '+gb(w.C)+' / '+gb(w.cap)+' GB<br>扫描范围内，容量允许的最大 Batch 为 '+max+'，同时满足时间预算的最大 Batch 为 '+good+'。</div>';
+  let s='<div class="summary"><b>'+w.name+' · '+(w.fit?fmt(w.ms,3)+' ms / step':'容量不足')+'</b>　需求 '+gb(w.C)+' / '+gb(w.cap)+' GB<br>扫描范围内，容量允许的最大 Batch 为 '+max+'，同时满足时间预算的最大 Batch 为 '+good+'。</div>';
   s+='<details><summary>模型结构与单步数据通路</summary>'+path(moe?[['DSA × 48',0],['每 4 层共享索引',2],['每层 1 共享 + 16 / 256',3]]:[['3 GDN + 1 GQA',3],['重复 16 次',0],['64 × Dense FFN',2]]);
   s+=moe?'每层预计触及 '+fmt(256*w.coverage,1)+' 个不同的路由专家。':'循环状态每步读写，GQA 读取全部历史位置。';
   s+=path([[idx===5?'SRAM ∥ 3D DRAM':w.name,idx],[idx<3?'PHY + Interposer':idx===4?'Local port':idx===5?'Local + Vertical I/O':'Vertical I/O',1],['Tile buffer',3],['Compute',2]]);
@@ -60,7 +60,7 @@ function limits(){
     rows.map((a,i)=>dot(X(a.cap/G),Y(a.bw),C[i],i===idx?8:5)).join('')+
     (w.C/G<=512?line(X(w.C/G),t,X(w.C/G),b,'#485962','4 3'):''),true);
   s+='<small>大点为所选组织。竖虚线为容量需求，'+(w.C/G>512?'已超出横轴。':'线右侧才有空间。')+'</small>';
-  s+='<div class="data"><b>组织</b><b>GB</b><b>TB/s</b><b>ms / 步</b>'+rows.map((a,i)=>'<span><i style="background:'+C[i]+'"></i>'+a.name+'</span><span>'+a.cap/G+'</span><span>'+fmt(a.bw)+'</span><span class="'+(a.fit&&a.ms<=p.target?'ok':'warn')+'">'+(a.fit?fmt(a.ms):'放不下')+'</span>').join('')+'</div>';
+  s+='<div class="data"><b>组织</b><b>GB</b><b>TB/s</b><b>ms / 步</b>'+rows.map((a,i)=>'<span><i style="background:'+C[i]+'"></i>'+a.name+'</span><span>'+a.cap/G+'</span><span>'+fmt(a.bw)+'</span><span class="'+(a.fit&&a.ms<=p.target?'ok':'warn')+'">'+(a.fit?fmt(a.ms,3):'放不下')+'</span>').join('')+'</div>';
   s+=chart('Batch 与单步访存时间下界（ms）',[1,32,64,96,128],range(0,hi,hi/4),(X,Y,line,dot,text,l,r,t,b)=>
     '<rect x="'+X(Math.max(1,max))+'" y="'+t+'" width="'+(r-X(Math.max(1,max)))+'" height="'+(b-t)+'" fill="#f7e6de"/>'+
     line(l,Y(p.target),r,Y(p.target),C[4],'5 3')+line(X(p.batch),t,X(p.batch),b,'#59626a','3 2')+
@@ -82,7 +82,7 @@ function status(q){
 function tiers(){
   const q=M.hybrid(p), f=q.flash;
   const verdict=['扩容且达标','不慢于全 HBM，达标','慢于全 HBM，达标','可驻留但超时','混合方案容量不足'];
-  let s='<div class="summary"><b>'+verdict[status(q)]+'</b>　'+(f.fit?fmt(f.ms)+' ms / 步':'HBM 缺 '+gb(f.need-M.H)+' GB')+'<br>当前容量最多允许每层保留 '+(q.maxHot<0?'0 个专家，仍然放不下。':q.maxHot+' 个路由专家。')+'</div>';
+  let s='<div class="summary"><b>'+verdict[status(q)]+'</b>　'+(f.fit?fmt(f.ms,3)+' ms / 步':'HBM 缺 '+gb(f.need-M.H)+' GB')+'<br>当前容量最多允许每层保留 '+(q.maxHot<0?'0 个专家，仍然放不下。':q.maxHot+' 个路由专家。')+'</div>';
   const viable=[];
   for(let hot=0;hot<=256;hot++){
     const r=M.hybrid({...p,hot}).flash;
@@ -110,13 +110,13 @@ function tiers(){
   }
   s+='<small>两种外置层各按 '+gb(M.tier)+' GB 计算。每层 '+p.hot+' / 256 驻留，均匀路由下，预计触及 '+fmt((256-p.hot)*q.coverage,1)+' 个非驻留专家。</small>';
   s+=path([['HBF 整页 '+gb(q.fetch*100/p.use)+' GB',3],['有效 '+gb(q.fetch)+' GB',1],['Tile SRAM',2]]);
-  s+='<div class="data"><b>方案</b><b>本地 ms</b><b>暴露 ms</b><b>合计 ms</b>'+[q.all,q.host,f].map(a=>'<span>'+a.name+'</span>'+(a.fit?'<span>'+fmt(a.base)+'</span><span>'+fmt(a.exposed)+'</span><span class="'+(a.ms<=p.target?'ok':'warn')+'">'+fmt(a.ms)+'</span>':'<span>—</span><span>—</span><span class="warn">放不下</span>')).join('')+'</div>';
+  s+='<div class="data"><b>方案</b><b>本地 ms</b><b>暴露 ms</b><b>合计 ms</b>'+[q.all,q.host,f].map(a=>'<span>'+a.name+'</span>'+(a.fit?'<span>'+fmt(a.base,3)+'</span><span>'+fmt(a.exposed,3)+'</span><span class="'+(a.ms<=p.target?'ok':'warn')+'">'+fmt(a.ms,3)+'</span>':'<span>—</span><span>—</span><span class="warn">放不下</span>')).join('')+'</div>';
   s+='<details><summary>请求时间轴与带宽门槛</summary>';
   if(f.fit){
     const timeline=(name,v,c)=>'<div class="line"><span>'+name+'</span>'+bar(v,f.ms,c)+'</div>';
     s+=timeline('本地计算窗',[q.local],C)+timeline('HBF 读取',[q.local-q.hide,f.start,f.transfer],['transparent',C[1],C[3]])+
        timeline('关键路径',[q.local-f.overlap,f.overlap,f.exposed],[C[0],C[2],C[4]]);
-    s+='<div style="display:flex;justify-content:space-between;margin-left:80px"><small>0</small><small>'+fmt(f.ms/2)+'</small><small>'+fmt(f.ms)+' ms</small></div>';
+    s+='<div style="display:flex;justify-content:space-between;margin-left:80px"><small>0</small><small>'+fmt(f.ms/2,3)+'</small><small>'+fmt(f.ms,3)+' ms</small></div>';
     s+=keys(['本地 '+fmt(q.local),'启动 '+fmt(f.start),'重叠 '+fmt(f.overlap),'传输 '+fmt(f.transfer),'暴露 '+fmt(f.exposed)]);
     s+='<small>将 48 层的服务时间合并展示。窗口限于 HBM 供数期间可同时执行的计算，启动段汇总各层首字节等待。</small>';
   }else s+='<p>减少驻留数、Batch 或上下文长度后再比较时序。</p>';

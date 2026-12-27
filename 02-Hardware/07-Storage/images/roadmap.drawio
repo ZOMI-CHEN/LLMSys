@@ -7,7 +7,7 @@
         <mxCell id="frame" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=52;strokeColor=none;fillColor=none;fontSize=24;verticalAlign=top;spacingTop=26;spacingLeft=24;align=center;fontStyle=1;fontColor=#141414;html=1;fontFamily=Helvetica;" value="第七章技术主线" vertex="1">
           <mxGeometry height="588" width="1228" x="16" y="12" as="geometry" />
         </mxCell>
-        <mxCell id="tier0" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F2FF;fontSize=22;fontColor=#1F5BB9;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="AI 存储硬件架构" vertex="1">
+        <mxCell id="tier0" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F2FF;fontSize=22;fontColor=#1F5BB9;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="硬件供给　·　AI 存储硬件架构" vertex="1">
           <mxGeometry height="186" width="1175" x="27" y="90" as="geometry" />
         </mxCell>
         <mxCell id="s1" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.1 存储介质与分层&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;SRAM、DRAM 与 NAND&lt;/div&gt;" vertex="1">
@@ -25,19 +25,19 @@
         <mxCell id="right3" edge="1" parent="tier0" source="s2" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#1F5BB9;exitX=1;exitY=0.5;exitDx=15;exitDy=0;entryX=0;entryY=0.5;entryDx=-15;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="tier1" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F5EF;fontSize=22;fontColor=#107C49;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="AI 数据存储架构" vertex="1">
+        <mxCell id="tier1" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F5EF;fontSize=22;fontColor=#107C49;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="访问需求　·　AI 数据存储架构" vertex="1">
           <mxGeometry height="186" width="1175" x="27" y="372" as="geometry" />
         </mxCell>
-        <mxCell id="s4" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.4 训练数据与状态&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;样本预取与检查点&lt;/div&gt;" vertex="1">
+        <mxCell id="s4" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.4 训练数据&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;样本、轨迹与训练状态&lt;/div&gt;" vertex="1">
           <mxGeometry height="103" width="270" x="19" y="64" as="geometry" />
         </mxCell>
-        <mxCell id="s5" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.5 模型权重与专家&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;权重分片与稀疏查表&lt;/div&gt;" vertex="1">
+        <mxCell id="s5" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.5 模型权重&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;主干分片与专家参数&lt;/div&gt;" vertex="1">
           <mxGeometry height="103" width="270" x="308" y="64" as="geometry" />
         </mxCell>
-        <mxCell id="s6" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.6 KV Cache&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;推理状态复用与迁移&lt;/div&gt;" vertex="1">
+        <mxCell id="s6" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.6 推理与 KV Cache&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;活跃状态与历史回填&lt;/div&gt;" vertex="1">
           <mxGeometry height="103" width="270" x="597" y="64" as="geometry" />
         </mxCell>
-        <mxCell id="s7" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.7 Agent 与知识&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;索引、记忆与恢复&lt;/div&gt;" vertex="1">
+        <mxCell id="s7" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;7.7 Agent 与 Memory&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;知识、任务与工作区&lt;/div&gt;" vertex="1">
           <mxGeometry height="103" width="270" x="886" y="64" as="geometry" />
         </mxCell>
         <mxCell id="flow0" parent="frame" edge="1" source="tier0" target="tier1" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=2;strokeColor=#1F5BB9;exitX=0.42;exitY=1;exitDy=24;entryX=0.42;entryY=0;entryDy=-24;exitPerimeter=0;entryPerimeter=0;">

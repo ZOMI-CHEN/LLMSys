@@ -16,7 +16,7 @@ python3 verify.py
 node -e 'const m=require("./memory.js");for(let hot=0;hot<=256;hot++){const r=m.hybrid({...m.defaults,batch:16,hot});if(r.flash.fit&&r.flash.ms<=10)console.log(hot,r.flash.need/1e9,r.flash.ms)}'
 ```
 
-实验一默认 MoE、Batch 8、32K，HBM4E 约 4.881 ms。实验二默认 Batch 12，其余参数见 memory.js 中 defaults，约 9.278 ms。模型参数、单位、来源及适用范围见正文。GB 是十进制，512 × 2^30 B 的外置容量约合 549.76 GB。实验二使用单外置路径，服务时间按 48 层启动开销加有效流量除以带宽计算，未模拟队列、算力、分片通信或实测设备。热力图的颜色判定使用未舍入值。
+实验一默认 MoE、Batch 8、32K，HBM4E 约 4.881 ms。实验二默认 Batch 12，其余参数见 memory.js 中 defaults，约 9.278 ms。只把页内利用率从 75% 降到 50%，应显示 12.881 ms，超过默认的 10 ms 预算。模型参数、单位、来源及适用范围见正文。GB 是十进制，512 × 2^30 B 的外置容量约合 549.76 GB。实验二使用单外置路径，服务时间按 48 层启动开销加有效流量除以带宽计算，未模拟队列、算力、分片通信或实测设备。热力图的颜色判定使用未舍入值。
 
 在仓库根目录运行以下命令生成嵌入页。
 
