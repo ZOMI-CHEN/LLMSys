@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px system-ui,sans-serif;background:white}
+main{padding:clamp(10px,3.1vw,26px);font-variant-numeric:tabular-nums}
+main :is(#controls,#inputs){grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));padding:12px;gap:6px 18px;margin:10px 0 4px}
+main #inputs{margin:0 0 12px}
+details{margin:0 0 6px}
+summary{cursor:pointer;color:#116258;font-size:14px;font-weight:600;padding:10px 0}
+.charts{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
+@media(min-width:660px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main .legend{margin:5px 0 3px}
+main label input[type=range]{height:27px}
+main small{font-size:13px;line-height:1.45}
+h4{margin:15px 0 6px;font-size:16px}
+p{margin:6px 0}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px;margin:12px 0}
+.metrics div{padding-left:10px;border-left:3px solid #55a79c;font-size:13px}
+strong{display:block;color:#075c57;font-size:19px}
+.note{padding:10px 13px;background:#eef6f4;border-radius:6px}
+.stack{display:flex;border-radius:4px;height:17px;overflow:hidden;margin:6px 0}
+.stack span,.bar i{background:#376cc1}
+.stack span+span{background:#14856d}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 80px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.row b{text-align:right}
+.bar{height:13px;background:#edf1f5;border-radius:3px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.flow{font-size:14px;color:#435468;margin:2px 0 9px}
+.plot{margin:6px 0 10px}
+.plot svg{display:block;overflow:visible}
+.plot output{display:block;font-size:13px;min-height:24px;color:#364c62}
+.legend{font-size:13px;display:flex;gap:6px 18px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:clamp(11px,2.9vw,15px);margin:12px auto;text-align:center}
+.heat span{display:grid;align-items:center;min-height:29px;border-radius:4px}
+.chosen{outline:2px solid #192d43;outline-offset:1px;font-weight:bold}
+small{color:#506371;display:block;margin:6px 0}
+@media(max-width:390px){.row{grid-template-columns:65px minmax(0,1fr) 72px;font-size:13px}main #controls{padding:10px}.heat{gap:2px}}
+
+@media(min-width:660px){
+  .ranks .row{grid-template-columns:52px minmax(0,1fr) 78px;gap:6px;font-size:13px}
+  .ranks h4{font-size:15px}
+  .ranks .note{font-size:14px}
+}

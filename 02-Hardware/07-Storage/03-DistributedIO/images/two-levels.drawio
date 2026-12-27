@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="two-levels" id="two-levels">
+    <mxGraphModel math="1" background="#FFFFFF" adaptiveColors="auto" page="0" grid="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" parent="1" value="Storage Cluster" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=#61738A;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=1;verticalAlign=top;align=left;spacing=9;dashed=1;" vertex="1">
+          <mxGeometry x="10" y="169" width="690" height="258" as="geometry" />
+        </mxCell>
+        <mxCell id="lv0" parent="1" value="AI Compute Cluster&lt;br&gt;GPU / NPU" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#E7F5EB;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="110.0" y="10" width="490" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="lv1" parent="1" value="Storage Fabric" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#EFF5FF;strokeColor=#2863D9;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=0;" vertex="1">
+          <mxGeometry x="221.0" y="104" width="268" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="link1" parent="1" source="lv0" target="lv1" edge="1" style="html=1;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lv2" parent="1" value="Storage Services   ·   CNodes" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#E4EDFF;strokeColor=#2863D9;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="110.0" y="209" width="490" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="link2" parent="1" source="lv1" target="lv2" edge="1" style="html=1;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lv3" parent="1" value="NVMe Fabric" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFF6EB;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=0;" vertex="1">
+          <mxGeometry x="221.0" y="297" width="268" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="link3" parent="1" source="lv2" target="lv3" edge="1" style="html=1;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;strokeColor=#CF7713;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lv4" parent="1" value="DBox   ·   DNodes + NVMe SSDs" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFEAD4;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="110.0" y="361" width="490" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="link4" parent="1" source="lv3" target="lv4" edge="1" style="html=1;strokeWidth=1.6;endArrow=none;endFill=1;endSize=7;strokeColor=#CF7713;dashed=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

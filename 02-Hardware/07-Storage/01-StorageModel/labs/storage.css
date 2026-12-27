@@ -1,0 +1,47 @@
+body { margin:0; font:15px system-ui,sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1050px; margin:auto; padding:clamp(12px,3vw,25px) }
+main #controls { grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr)); padding:14px; gap:10px 18px }
+b, strong { color:#106760 }
+h4 { margin:23px 0 9px; font-size:16px }
+p { margin:9px 0 }
+small { display:block; color:#4f6470; font-size:13px }
+.flow,.metrics { display:flex; gap:6px; flex-wrap:wrap; align-items:stretch; margin:12px 0 }
+.flow span,.metrics div { flex:1 1 100px; padding:8px; border:1px solid #c0d4df; background:#f2f7fc; border-radius:6px; text-align:center }
+.flow span.slow { color:#973d13; background:#fff4e9; border-color:#eaa068 }
+.flow i { align-self:center; font-style:normal }
+.metrics div { background:#f1f8f6; border:0 }
+.metrics b { font-size:18px; display:block }
+.row { display:grid; grid-template-columns:87px 1fr 85px; gap:6px; align-items:center; font-size:13px; padding:3px 4px }
+.row :last-child { text-align:right }
+.track { height:15px; display:flex; background:#eff3f5; border-radius:2px; overflow:hidden }
+.on { background:#fff3dc; border-radius:4px }
+table { width:100%; table-layout:fixed; text-align:center; border-spacing:3px; font-size:13px }
+td { padding:6px 0; border-radius:4px; color:#183848 }
+td.focus { outline:2px solid #133751; outline-offset:-2px }
+svg { display:block; width:100%; overflow:visible }
+.read { display:block; min-height:24px; color:#123e54; font-size:14px }
+circle { cursor:crosshair }
+circle:focus { stroke:#14283e; stroke-width:3px }
+.legend { font-size:13px }
+.legend span { display:inline-block; margin-right:12px }
+.legend i { display:inline-block; width:10px; height:10px; margin-right:4px }
+@media(max-width:500px){
+  main { font-size:14px }
+  .flow { display:grid; grid-template-columns:1fr 12px 1fr }
+  .flow i:nth-child(4){display:none}
+  .row {grid-template-columns:76px 1fr 66px;font-size:12px}
+  td,th {font-size:11px}
+  table {border-spacing:2px}
+}
+main #controls [hidden] { display:none }
+.layers {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;height:18px;margin:10px 0 6px}
+.layers .GDN {background:#2474a4}
+.layers .GQA {background:#148271}
+.layers .DSA {background:#8254b3}
+@media(max-width:570px) {
+  .flow {display:flex;flex-direction:column;gap:2px}
+  .flow span {flex:auto;padding:5px}
+  .flow i:nth-child(n) {display:inline;transform:rotate(90deg);line-height:1.15}
+  .flow br {display:none}
+  .flow span {word-spacing:3px}
+}

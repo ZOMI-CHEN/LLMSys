@@ -43,7 +43,7 @@ $$
 
 这次更新做了 $mnk$ 次乘加，却只有 $mn$ 个输出位置。只要完整的归约维还没走完，写入这些位置的是下一次更新的输入。走完以后，允许谁来读、能否改变精度，就取决于下游计算。
 
-看 @fig-npu-block 上半部分。沿蓝色 QKV 投影向右，查询参与第一次矩阵乘，键和值还要与橙色的 KV cache 交换数据。接下来绿色的 Softmax 把每一行变成概率，蓝色的 $PV$ 才具备左操作数。下半部分接收上半部分残差相加的结果。两路 FFN 投影即使同时结束，Down 投影也要等门控分支完成 SiLU，再与另一支逐元素相乘。
+矩阵单元算完一块输出后，下一次矩阵乘常常还得等向量单元。如 @fig-npu-block 所示，蓝色的 QKV 投影完成后，查询参与第一次矩阵乘，键和值还要与橙色的 KV cache 交换数据。接下来绿色的 Softmax 把每一行变成概率，蓝色的 $PV$ 才具备左操作数。门控 FFN 接收自注意力与残差相加的结果。两路 FFN 投影即使同时结束，Down 投影也要等门控分支完成 SiLU，再与另一支逐元素相乘。
 
 ![采用 Pre-Norm 和门控 FFN 的 Transformer Block。蓝色为矩阵计算，绿色为向量计算，橙色为数据，虚线举例标出分块控制](images/block.png){#fig-npu-block width=88%}
 
@@ -86,7 +86,7 @@ $$
 
 在相同假设下，八个阵列合计需要 4.096 TB/s。这里测量的是阵列入口。若两种输入从上一级各读一次后都能向阵列提供四次有效输入，上一级的理想平均需求就降到每阵列 128 GB/s。若仅权重能复用四次，需求则为 $256+256/4=320$ GB/s。把权重的复用倍数套给所有数据，会高估片上存储的收益。
 
-@fig-npu-memory 把这两个统计位置分开了。上排从左往右依次以缓存行、可复用分块、行列操作数供数。直接存储器访问（Direct Memory Access，DMA）引擎按描述好的地址和长度成批传输数据。下排蓝色双向箭头标出部分和的反复更新。只有归约完成的结果才沿橙色箭头走向写回端。
+@fig-npu-memory 把这两个统计位置分开了。沿输入复用路径，数据从 L2 中的缓存行变成片上暂存区中的分块，再拆成阵列需要的行列操作数。直接存储器访问（Direct Memory Access，DMA）引擎按描述好的地址和长度成批传输数据。局部累加路径上的蓝色双向箭头标出部分和的反复更新。只有归约完成的结果才沿橙色箭头走向写回端。
 
 ![阵列入口的局部带宽、输入分块复用和输出端的累加回路。512 GB/s 为假设的双路输入总和](images/memory.png){#fig-npu-memory}
 
@@ -118,7 +118,7 @@ $$
 
 ### AI Core 与计算单元组织
 
-Liao 等人在 Hot Chips 31 公开的 DaVinci Core [[2]](#ref-2) 把数据路径和指令路径画在了同一张图上。沿 @fig-npu-davinci 左侧的 L1 Buffer 和存储传输引擎（Memory Transfer Engine，MTE）往上看，两路输入经过 Buffer A L0 和 Buffer B L0 到达红色的 Cube。图中这套 $16^3$ 配置给出了 4096 个 FP16 MAC，部分和沿右侧累加路径更新 Buffer C L0。
+矩阵乘的两路输入要一起到达，输出的部分和却要留在片上，等下一轮乘加继续更新。为满足这两种访问需求，Liao 等人在 Hot Chips 31 公开的 DaVinci Core [[2]](#ref-2) 给输入和累加结果各自安排了缓冲。如 @fig-npu-davinci 所示，存储传输引擎（Memory Transfer Engine，MTE）从 L1 Buffer 搬出数据，经 Buffer A L0 和 Buffer B L0 两路送入红色的 Cube。图中这套 $16^3$ 配置给出了 4096 个 FP16 MAC，部分和沿右侧累加路径更新 Buffer C L0。
 
 ![DaVinci Core 的矩阵通路、向量通路和指令队列。华为 [DaVinci: A Scalable Architecture for Neural Network Computing，Hot Chips 31，第 9 页][src-davinci] [[2]](#ref-2)](images/davinci.png){#fig-npu-davinci .lightbox}
 
@@ -268,7 +268,7 @@ $$
 
 第二行的终点又是下一轮矩阵输入的起点。GM 是全局地址空间。一次对同一地址先写后读，可能在片上缓存中完成交接，也可能在读之前已经发生替换。@fig-npu-cube 左侧把 L2 Cache 单独画出，正好提醒我们，不能从一条 GM 箭头直接推断 HBM 控制器收到了多少字节。
 
-在支持局部直传的分离架构上，矩阵结果还可以走另一条路。先沿华为 Fixpipe 文档 [[5]](#ref-5) 中 @fig-npu-fixpipe 的左侧从 L0C 向下，再沿底部向右读。矩阵结果在传输途中就有机会完成部分后处理。
+如果向量侧紧接着就要消费矩阵结果，能否省去写回 GM 再读出的过程？在支持局部直传的分离架构上，华为文档 [[5]](#ref-5) 给出了一条更短的路径。如 @fig-npu-fixpipe 所示，L0C 中的结果可以经过底部的处理流水直接送入 UB。这样，搬运途中还可以完成部分后处理。
 
 ![矩阵结果输出时的转换、激活和写出路径。华为 CANN 9.1.0 beta2 [《Fixpipe》功能说明示意图][src-fixpipe] [[5]](#ref-5)](images/fixpipe.png){#fig-npu-fixpipe .lightbox width=100%}
 
@@ -332,7 +332,7 @@ $$
 
 ### 指令控制与异步计算流水
 
-沿 @fig-npu-queues 中橙色虚线，从指令缓存（ICache）走到 Scalar。标量指令可以直接执行，其他指令由 Scalar 分发到相应的指令序列。AIC 一侧有 Cube、Fixpipe、MTE1 和 MTE2，AIV 一侧有 Vector、MTE2 和 MTE3。华为的指令分类说明 [[4]](#ref-4) 指出，同一序列按进入顺序执行，不同序列可以并行推进。与 GPU 从就绪的 Warp 中选择指令相比，这里更容易直接看到哪个引擎的队列在等数据。
+当 Cube 正在计算当前块时，能否同时搬入下一块、送走上一块的结果？这取决于三个操作能否独立推进。如 @fig-npu-queues 所示，橙色虚线从指令缓存（ICache）通向 Scalar，再分叉到不同的执行队列。标量指令可以直接执行，其他指令由 Scalar 分发到相应的指令序列。AIC 一侧有 Cube、Fixpipe、MTE1 和 MTE2，AIV 一侧有 Vector、MTE2 和 MTE3。华为的指令分类说明 [[4]](#ref-4) 指出，同一序列按进入顺序执行，不同序列可以并行推进。与 GPU 从就绪的 Warp 中选择指令相比，这里更容易直接看到哪个引擎的队列在等数据。
 
 ![指令缓存、标量控制与分类指令序列。华为 CANN 9.1.0 [Basic Architecture，图 7][src-queues] [[4]](#ref-4)](images/queues.png){#fig-npu-queues .lightbox}
 
@@ -379,17 +379,17 @@ $$
 
 ### TPU v1 与矩阵计算架构
 
-Jouppi 等人 [[7]](#ref-7) 披露了 TPU v1 的逻辑结构与芯片布局。先看 @fig-npu-vone 左图的两条输入线。Host通过 PCIe 和Host接口与芯片交换数据，片上的 Unified Buffer 保存激活。权重则从独立的 DDR3 存储系统经 Weight FIFO 进入矩阵单元。左侧激活和上方权重的来源不同，阵列能否连续工作，取决于两边能否同时跟上。
+矩阵阵列每拍都要用到激活和权重。若两者都从服务器经 PCIe 送入，阵列很快就会受限于同一条输入链路。Jouppi 等人 [[7]](#ref-7) 介绍的 TPU v1 将这两路数据分开。如 @fig-npu-vone 的 (a) 所示，host 经 PCIe 送来的激活可以保存在片上 Unified Buffer 中，权重则由独立的 DDR3 存储系统经 Weight FIFO 送入矩阵单元。
 
 ![TPU v1 的逻辑框图与芯片面积分布。Jouppi 等，[In-Datacenter Performance Analysis of a Tensor Processing Unit，ISCA 2017，图 1、2][src-tpu-v1] [[7]](#ref-7)](images/tpu-v1.png){#fig-npu-vone .lightbox}
 
-左图的三个带宽数字对应三种不同的复用范围。Host经 PCIe 接口传输数据，图上标为 14 GB/s。DDR3 到 Weight FIFO 的权重路径为 30 GB/s。片上 Unified Buffer 一侧经 Systolic Data Setup 向矩阵单元供给激活，带宽为 167 GB/s。一次Host传入的激活可以留在片上供后续层使用，后面两条路径也不必每次都向Host重新取数。
+(a) 中的三个带宽数字对应不同的复用范围。host 经 PCIe 接口传输数据，图上标为 14 GB/s。DDR3 到 Weight FIFO 的权重路径为 30 GB/s。片上 Unified Buffer 一侧经 Systolic Data Setup 向矩阵单元供给激活，带宽为 167 GB/s。host 一次传入的激活可以留在片上供后续层使用，后面两条路径也不必每次都向 host 重新取数。
 
 权重入口只有 30 GB/s，为什么能配合 167 GB/s 的片上供数？Weight FIFO 提前排好下一块权重，当前权重装入阵列后，可以接连与多行激活相乘。若每换一行激活都要从 DDR3 装入一整块权重，FIFO 很快就会耗尽。复用降低了对外部权重带宽的持续需求，FIFO 则吸收短时的到达波动。小批量下复用次数不足，权重装载仍然会让阵列停下来。
 
-右图黄色的矩阵单元占芯片面积的 24%，蓝色的 24 MB Unified Buffer 占 29%，仅这一块激活存储就比整个乘加阵列大。其下方还有占 6% 的 Accumulators。两处蓝色存储有不同的写入者。矩阵单元把部分和交给累加器，激活流水从累加器取出结果，做非线性或其他后处理，再把可供下一层读取的数据写进 Unified Buffer。这里的 Unified Buffer 服务于第一代 TPU 的激活复用，与昇腾向量侧同名存储的接口并不相同。
+这种复用需要付出芯片面积的代价。(b) 中黄色的矩阵单元占芯片面积的 24%，蓝色的 24 MB Unified Buffer 占 29%，仅这一块激活存储就比整个乘加阵列大。其下方还有占 6% 的 Accumulators。两处蓝色存储有不同的写入者。矩阵单元把部分和交给累加器，激活流水从累加器取出结果，做非线性或其他后处理，再把可供下一层读取的数据写进 Unified Buffer。这里的 Unified Buffer 服务于第一代 TPU 的激活复用，与昇腾向量侧同名存储的接口并不相同。
 
-@fig-npu-vboard 左侧是当时接入服务器的 PCIe 板卡。把视线从板卡移到右侧的阵列，水平方向的 Data 经过已装入权重的乘加单元，竖直方向传递部分和。底边一排加号下方的小存储块，正是上一幅图中单独划出来的累加器。一次阵列输出只更新其中一组位置。
+板卡每接收一批激活，阵列内部就要完成许多轮局部累加。@fig-npu-vboard 的 (a) 是接入服务器的 PCIe 板卡，(b) 展开了芯片内的脉动阵列。激活沿 Data 箭头横向流过已经装好权重的乘加单元，部分和则沿列向下传递。每列末端的加号把本轮结果加到下方小存储块里保留的旧值上，这些存储块就是前图中的累加器。
 
 ![TPU v1 板卡与脉动阵列输出端。Jouppi 等，[In-Datacenter Performance Analysis of a Tensor Processing Unit，ISCA 2017，图 3、4][src-tpu-board] [[7]](#ref-7)](images/tpu-board.png){#fig-npu-vboard .lightbox}
 
@@ -506,13 +506,13 @@ VPU 以二维 SIMD 方式组织计算。一个 FP32 向量由 8 个 sublane 和 
 
 一次查表要先根据索引定位行，再取回对应向量。即使再增加一倍矩阵乘加资源，也无法提前知道下一行的地址。论文中 SparseCore 约占芯片面积和功耗的 5%。论文图 9 的推荐模型对照中，将 Embedding 放到 CPU 内存后，TPU v4 的性能下降到原来的约 $1/5$ 至 $1/7$。这个差距包含存储位置、带宽和专用处理能力的共同影响，不能照搬给稠密矩阵乘。
 
-Google 在第八代 TPU 的技术披露 [[14]](#ref-14) 中给出了两种资源配比。先看面向大规模预训练的 8t。@fig-npu-eightt 中央 TensorCore 的蓝色 VPU + Vmem 两侧连接 MXU 和 XLU。向下看，TensorCore 和左侧的 SparseCore 都接入横向的 Memory and DMA Interconnect，再经下方的控制器访问 HBM3E，向右则可到达芯片间互联 ICI。
+查表和矩阵乘有了各自的执行单元，还会互相拖慢吗？在 Google 第八代 TPU [[14]](#ref-14) 中，8t 面向大规模预训练。@fig-npu-eightt 中央 TensorCore 的蓝色 VPU + Vmem 两侧连接 MXU 和 XLU。向下看，TensorCore 和左侧的 SparseCore 都接入横向的 Memory and DMA Interconnect，再经下方的控制器访问 HBM3E，向右则可到达芯片间互联 ICI。
 
 ![TPU 8t 的逻辑芯粒、HBM3E 控制器与互联芯粒。Google Cloud，《Inside the eighth-generation TPU: An architecture deep dive》2026，[ASIC 原图][src-tpu8t] [[14]](#ref-14)](images/tpu8t.png){#fig-npu-eightt .lightbox}
 
 在 8t 的这组 TensorCore 内，两侧的 MXU 执行矩阵计算，XLU 服务跨 lane 交换，中央的 VPU 和 Vmem 为向量计算和局部数据复用提供资源。沿下方六个 HBM3E 控制器向上追踪，多路请求最终都要经过中间的存储互联。假如预训练中的一次查表与一次大矩阵乘同时取数，SparseCore 可以独立处理索引，两个任务是否都能按时拿到输入，仍取决于共享的数据路径。扩大计算资源与保持供数能力需要一起设计。
 
-再看面向后训练与高并发推理的 8i。@fig-npu-eighti 上方有两组 TensorCore，各自下接存储与 DMA 互联。右侧芯粒增加了标为 SC-CAE 的集合通信加速引擎（Collectives Acceleration Engine，CAE）。如果下一步生成需要汇总多个核心的局部结果，每个核心算完自己的部分后还得等待归约。把这类汇总交给专用硬件，可以缩短频繁出现在 token 之间的同步过程。
+在后训练和高并发推理中，生成下一个 token 还可能要等多个核心汇总本轮结果。即使每个核心都提前算完了自己的部分，归约没完成，下一步也无法开始。如 @fig-npu-eighti 所示，8i 的两组 TensorCore 各自接入存储与 DMA 互联，右侧芯粒中标为 SC-CAE 的集合通信加速引擎（Collectives Acceleration Engine，CAE）则为这类反复出现的汇总操作提供了专用通路。
 
 ![TPU 8i 的双 TensorCore 与 CAE 协作路径。Google Cloud，《Inside the eighth-generation TPU: An architecture deep dive》2026，[ASIC 原图][src-tpu8i] [[14]](#ref-14)](images/tpu8i.png){#fig-npu-eighti .lightbox}
 
@@ -672,14 +672,14 @@ $$
 
 | 硬件资源 | 数据中心 NPU | SoC 内集成的 NPU | 独立端侧 NPU |
 |---|---|---|---|
-| 主要数据来源 | HBM 等 | 共享 LPDDR | 本地存储与Host |
-| 搬运路径 | HBM 接口、NoC、芯片互联 | SoC 片上互联 | PCIe 等Host接口及本地通路 |
-| 共享资源 | 多核共用存储控制器和互联 | CPU、ISP、GPU 等共享内存带宽 | Host接口及上游带宽 |
+| 主要数据来源 | HBM 等 | 共享 LPDDR | 本地存储与 host |
+| 搬运路径 | HBM 接口、NoC、芯片互联 | SoC 片上互联 | PCIe 等 host 接口及本地通路 |
+| 共享资源 | 多核共用存储控制器和互联 | CPU、ISP、GPU 等共享内存带宽 | host 接口及上游带宽 |
 | 主要限制 | 持续吞吐与功耗 | 持续功耗和实时带宽 | 接口传输、功耗和散热 |
 
 :::
 
-独立模块还要单独计算跨Host接口的字节。例如 Hailo-8 M.2 模块 [[16]](#ref-16) 有 PCIe Gen 3 两条或四条通道的配置。若前面的 120 MB 大多在模块内部产生并消费，直接用它除以 PCIe 带宽会高估接口时间。若中间状态每帧都要返回Host再送回模块，额外的往返和同步就会占用本来留给计算的时间。
+独立模块还要单独计算跨 host 接口的字节。例如 Hailo-8 M.2 模块 [[16]](#ref-16) 有 PCIe Gen 3 两条或四条通道的配置。若前面的 120 MB 大多在模块内部产生并消费，直接用它除以 PCIe 带宽会高估接口时间。若中间状态每帧都要返回 host 再送回模块，额外的往返和同步就会占用本来留给计算的时间。
 
 ## 总结与思考
 

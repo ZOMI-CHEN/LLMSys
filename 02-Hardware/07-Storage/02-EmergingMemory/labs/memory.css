@@ -1,0 +1,37 @@
+body{margin:0;font:15px/1.55 system-ui,sans-serif;background:white}
+main{padding:clamp(12px,2.3vw,24px);font-variant-numeric:tabular-nums}
+h4{margin:1.3rem 0 .45rem;font-size:16px}
+p{margin:.6rem 0}
+small,.legend{font-size:13px;color:#465e66;display:block}
+main label select{background:white;color:inherit;border:1px solid #adbfbd;border-radius:6px}
+.summary{background:#ebf5f3;padding:12px 15px;border-left:4px solid #147468}
+.summary b{color:#095d57}
+.flex,.keys,.path{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:.65rem 0}
+.keys{font-size:13px;gap:4px 14px}
+i{display:inline-block;width:11px;height:11px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.path{gap:6px;font-size:13px}
+.path span{padding:5px 8px;background:#edf1f4;border-bottom:3px solid #537a96}
+.bar{display:flex;background:#eff2f4;height:15px;margin:5px 0 9px;overflow:hidden}
+.bar span{min-width:0}
+svg{display:block;width:100%;overflow:visible;margin:10px 0}
+text{font:12px system-ui;fill:#354c57}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.grid>div{min-width:0}
+.data{display:grid;grid-template-columns:minmax(92px,1.1fr) repeat(3,1fr);align-items:center;gap:6px 4px;font-size:13px;margin:12px 0}
+.data>*:not(:nth-child(4n+1)){text-align:right}
+.warn{color:#994022}
+.ok{color:#10675b}
+.heat{display:grid;gap:3px;align-items:stretch;text-align:center;font-size:12px;margin-top:12px}
+.heat button{color:#173039;min-width:0;padding:0;border:0;cursor:pointer;border-radius:3px;font-size:12px}
+.heat span{align-self:center}
+.heat button[aria-pressed=true]{outline:2px solid #152f42;outline-offset:-3px;font-weight:bold}
+.line{display:flex;gap:4px;align-items:center;font-size:13px;margin-top:7px}
+.line>span{flex:0 0 76px}
+.line .bar{flex:1;margin:0;height:18px}
+@media(max-width:450px){main{font-size:14px}.data,.heat,.heat button{font-size:11px}.data{grid-template-columns:1.4fr 1fr 1fr 1fr}main #controls{padding:10px;gap:9px}}
+.scan{display:flex;height:14px;position:relative;margin:12px 2px 4px}
+.scan span{flex:1}
+.scan em{position:absolute;top:-4px;height:22px;width:3px;transform:translateX(-50%);background:#203140;box-shadow:0 0 0 1px white}
+.ticks{display:flex;justify-content:space-between;color:#465e66;font-size:12px}
+details{margin:12px 0}
+summary{color:#145b68;font-weight:600;cursor:pointer;padding:6px 0}

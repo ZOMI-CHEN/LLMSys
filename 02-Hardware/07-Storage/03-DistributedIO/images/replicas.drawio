@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="replicas" id="replicas">
+    <mxGraphModel math="1" background="#FFFFFF" adaptiveColors="auto" page="0" grid="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="manager" parent="1" value="Cluster Manager" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#F0EBFA;strokeColor=#8163A8;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="10" y="12" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="meta" parent="1" value="Metadata Service" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#F0EBFA;strokeColor=#8163A8;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="470" y="12" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" value="Client   ·   FUSE / USRBIO" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#E4F1FE;strokeColor=#2863D9;fontFamily=Helvetica;fontColor=#192635;fontSize=18;fontStyle=1;" vertex="1">
+          <mxGeometry x="10" y="125" width="680" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="ctlmanager" parent="1" source="manager" target="client" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#61738A;dashed=1;exitX=0.5;exitY=1;entryX=0.16176470588235295;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="labelmanager" parent="1" value="Routing table" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=14;fontStyle=0;" vertex="1">
+          <mxGeometry x="125" y="80" width="115" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="ctlmeta" parent="1" source="meta" target="client" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#61738A;dashed=1;exitX=0.5;exitY=1;entryX=0.8382352941176471;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="labelmeta" parent="1" value="File layout" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFFFFF;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=14;fontStyle=0;" vertex="1">
+          <mxGeometry x="585" y="80" width="115" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="ch0" parent="1" value="" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#F6FBF8;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=0;" vertex="1">
+          <mxGeometry x="10" y="254" width="320" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="ch1" parent="1" value="" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFFAF4;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=0;" vertex="1">
+          <mxGeometry x="370" y="254" width="320" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="name0" parent="1" value="Chain 0   ·   Chunks 0, 2" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=1;" vertex="1">
+          <mxGeometry x="10" y="258" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="target00" parent="1" value="Node A&lt;br&gt;Target" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#DEF3E6;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="23" y="302" width="82" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="target01" parent="1" value="Node B&lt;br&gt;Target" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#DEF3E6;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="129" y="302" width="82" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="repltarget01" parent="1" edge="1" source="target00" target="target01" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#61738A;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="target02" parent="1" value="Node C&lt;br&gt;Target" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#DEF3E6;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="235" y="302" width="82" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="repltarget02" parent="1" edge="1" source="target01" target="target02" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#61738A;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="load0" parent="1" source="ch0" target="client" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=0.5;exitY=0;entryX=0.23529411764705882;entryY=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tag0" parent="1" value="RDMA Write" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="178" y="207" width="110" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="name1" parent="1" value="Chain 1   ·   Chunks 1, 3" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=1;" vertex="1">
+          <mxGeometry x="370" y="258" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="target10" parent="1" value="Node D&lt;br&gt;Target" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFE4C7;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="383" y="302" width="82" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="target11" parent="1" value="Node E&lt;br&gt;Target" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFE4C7;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="489" y="302" width="82" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="repltarget11" parent="1" edge="1" source="target10" target="target11" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#61738A;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="target12" parent="1" value="Node F&lt;br&gt;Target" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFE4C7;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="595" y="302" width="82" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="repltarget12" parent="1" edge="1" source="target11" target="target12" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#61738A;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="load1" parent="1" source="ch1" target="client" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=0.5;exitY=0;entryX=0.7647058823529411;entryY=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tag1" parent="1" value="RDMA Write" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=15;fontStyle=0;" vertex="1">
+          <mxGeometry x="538" y="207" width="110" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

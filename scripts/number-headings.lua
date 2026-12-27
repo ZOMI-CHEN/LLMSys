@@ -7,6 +7,22 @@ function Pandoc(doc)
 
   local counts = {0, 0, 0}
 
+  -- Quarto's automatic preview covers figures but skips inline illustrations.
+  if quarto.doc.is_format("html") and doc.meta.lightbox then
+    doc = doc:walk({
+      traverse = "topdown",
+      Link = function(link) return link, false end,
+      Figure = function(figure) return figure, false end,
+      Image = function(image)
+        if image.src:match("^images/") and not image.classes:includes("nolightbox")
+            and not image.classes:includes("lightbox") then
+          image.classes:insert("lightbox")
+          return image
+        end
+      end
+    })
+  end
+
   return doc:walk({
     OrderedList = function(list)
       for _, item in ipairs(list.content) do

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>7.2 实验技术说明</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:46rem;padding:1em;margin:auto;font:17px/1.8 system-ui,sans-serif;color:#203140}
+  h1,h2,h3{line-height:1.4;color:#145b68}
+  a{color:#115883}math[display=block],table,pre{display:block;max-width:100%;overflow:auto;padding:.5rem 0}
+  td,th{padding:.4rem;border-bottom:1px solid #b9cbd3}math{font-size:1.05em}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">7.2 实验技术说明</h1>
+</header>
+<p><a href="limits.html">实验一</a> · <a href="tiers.html">实验二</a> ·
+<a href="memory.js">模型代码</a> · <a href="README.md">复算步骤</a></p>
+<h2 id="实验一-容量流量与单步时间">实验一　容量、流量与单步时间</h2>
+<h3 id="从模型参数到常驻空间">从模型参数到常驻空间</h3>
+<p>现在把芯片放回完整的 Decode 步骤。每步为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+条序列各生成一个 token，已有上下文长度为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>。下文用
+1 K = 1024 个 token、1 GB =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>9</mn></msup><annotation encoding="application/x-tex">10^9</annotation></semantics></math>
+B、1 TB/s =
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>12</mn></msup><annotation encoding="application/x-tex">10^{12}</annotation></semantics></math>
+B/s。实验只估算访存时间下界。端到端 TPOT
+还取决于计算、通信、排队及执行重叠。</p>
+<p>先看驻留。沿用全书 v1.2 模型规格，把主干和额外 80B 的 N-gram
+表都按理想 FP4 存放，暂不计量化元数据、分片副本和碎片。LLMSys-50B Dense
+与 LLMSys-500B-A40 的主干分别为 50,416,609,280 和 501,384,950,784
+个参数。加上表以后，权重容量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>W</mi></msub><annotation encoding="application/x-tex">C_W</annotation></semantics></math>
+分别是 65.208 和 290.692 GB。预留 8 GB
+运行时空间，状态按追加一个位置后的长度计算。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>C</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>C</mi><mi>W</mi></msub><mo>+</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">V</mi></mrow></msub><mo>+</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>B</mi><mi mathvariant="normal">max</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌊</mo><mfrac><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>−</mo><msub><mi>C</mi><mi>W</mi></msub><mo>−</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="true" form="postfix">⌋</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+C_{\mathrm{req}}&amp;=C_W+C_{\mathrm{KV}}+C_{\mathrm{runtime}},\\
+B_{\max}&amp;=\left\lfloor\frac{C_{\mathrm{local}}-C_W-C_{\mathrm{runtime}}}{c_{\mathrm{state}}(S+1)}\right\rfloor .
+\end{aligned}
+</annotation></semantics></math></p>
+<p>这里
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">V</mi></mrow></msub><mo>=</mo><mi>B</mi><mspace width="0.167em"></mspace><msub><mi>c</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C_{\mathrm{KV}}=B\,c_{\mathrm{state}}(S+1)</annotation></semantics></math>
+也包括递归和卷积状态。若分子为负，模型本身就无法常驻。MoE 的 DSA
+每层保存 576 个 BF16 元素，12 个独立 Indexer 各存 128 个 BF16
+元素。因此单序列每个位置保存
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>48</mn><mo>×</mo><mn>576</mn><mo>+</mo><mn>12</mn><mo>×</mo><mn>128</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>58</mn><mspace width="0.167em"></mspace><mn>368</mn></mrow><annotation encoding="application/x-tex">2(48\times576+12\times128)=58\,368</annotation></semantics></math>
+B。容量随整个上下文增长，主 KV 每步只读选中的至多 2048
+个历史位置，索引仍要遍历全部历史。</p>
+<p>Dense 的 16 层 GQA 每个位置读写
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>4</mn><mo>×</mo><mn>256</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>65</mn><mspace width="0.167em"></mspace><mn>536</mn></mrow><annotation encoding="application/x-tex">16\times2\times4\times256\times2=65\,536</annotation></semantics></math>
+B。48 层 GDN 另存
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>48</mn><mo>×</mo><mn>64</mn><mo>×</mo><msup><mn>128</mn><mn>2</mn></msup><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">R=48\times64\times128^2\times4</annotation></semantics></math>
+B 的 FP32 递归状态和 4 个卷积槽，每槽
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mn>48</mn><mo>×</mo><mn>12</mn><mspace width="0.167em"></mspace><mn>288</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">U=48\times12\,288\times2</annotation></semantics></math>
+B。因此
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>65</mn><mspace width="0.167em"></mspace><mn>536</mn><mi>s</mi><mo>+</mo><mi>R</mi><mo>+</mo><mn>4</mn><mi>U</mi></mrow><annotation encoding="application/x-tex">c_{\mathrm{state}}(s)=65\,536s+R+4U</annotation></semantics></math>。每步读旧递归状态和
+3 个历史槽，写新递归状态和 1 个槽。两种模型都允许当前 token
+直接使用刚产生的数据。</p>
+<h3 id="一批请求实际读出的字节">一批请求实际读出的字节</h3>
+<p>再看权重流量。MoE 的每个路由专家有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>3</mn><mo>×</mo><mn>6144</mn><mo>×</mo><mn>2176</mn></mrow><annotation encoding="application/x-tex">X=3\times6144\times2176</annotation></semantics></math>
+个参数。每层 256 个路由专家，每个 token 不放回地选 16 个。假设不同 token
+独立均匀路由，某专家一次未被选中的概率为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">15/16</annotation></semantics></math>，全批未被选中的概率为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mi>/</mi><mn>16</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>B</mi></msup></mrow><annotation encoding="application/x-tex">(15/16)^B</annotation></semantics></math>。所以每层预计要读的不同路由专家数为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>256</mn><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mi>/</mi><mn>16</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>B</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+N_{\mathrm{used}}(B)=256\left[1-(15/16)^B\right].
+</annotation></semantics></math></p>
+<p>将所有路由专家的容量记为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>R</mi></msub><mo>=</mo><mn>48</mn><mo>×</mo><mn>256</mn><mi>X</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">C_R=48\times256X/2</annotation></semantics></math>，输入
+Embedding 与 N-gram 表合计占
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>T</mi></msub><annotation encoding="application/x-tex">C_T</annotation></semantics></math>。其余权重含共享专家和输出头，每步读一次。输入
+Embedding 与四张 N-gram 表合计每个 token 只取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6144</mn><mo>+</mo><mn>2048</mn></mrow><annotation encoding="application/x-tex">6144+2048</annotation></semantics></math>
+个元素。批内相同专家只读一次，跨步不保留已取到计算缓冲区的副本。于是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>D</mi><mi>W</mi></msub><mo>=</mo><mrow></mrow></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>C</mi><mi>W</mi></msub><mo>−</mo><msub><mi>C</mi><mi>T</mi></msub><mo>−</mo><msub><mi>C</mi><mi>R</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><mfrac><mrow><mi>B</mi><mo stretchy="false" form="prefix">(</mo><mn>6144</mn><mo>+</mo><mn>2048</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><msub><mi>C</mi><mi>R</mi></msub><mfrac><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><mn>256</mn></mfrac><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+D_W={}&amp;C_W-C_T-C_R\\
+ &amp;+\frac{B(6144+2048)}{2}\\
+ &amp;+C_R\frac{N_{\mathrm{used}}(B)}{256}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>Dense 直接取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>R</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C_R=0</annotation></semantics></math>。在
+MoE
+中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">B=8</annotation></semantics></math>
+时预计触及约 103.24 个不同路由专家。把 8
+份激活参数量直接相加会重复计算共享权重和碰巧选中同一专家的部分，把整张输入表都算成流量则会高估查表开销。</p>
+<p>把权重读、状态读和状态写相加得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">D_{\mathrm{step}}</annotation></semantics></math>。若数据流经多段接口，每一段都按实际经过的字节
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>i</mi></msub><annotation encoding="application/x-tex">D_i</annotation></semantics></math>
+和单位比特能耗
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>i</mi></msub><annotation encoding="application/x-tex">e_i</annotation></semantics></math>
+计费。串行经过的两段即使传的是同一份数据，也要分别计能耗。</p>
+<h3 id="带宽与搬运能耗">带宽与搬运能耗</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>t</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mfrac><msub><mi>D</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mrow><mi>B</mi><msub><mi>W</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>E</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mn>8</mn><msub><mi>D</mi><mi>i</mi></msub><msub><mi>e</mi><mi>i</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+t_{\mathrm{memory}}&amp;\geq\frac{D_{\mathrm{step}}}{BW_{\mathrm{effective}}},\\
+E_{\mathrm{movement}}&amp;=\sum_i8D_i e_i .
+\end{aligned}
+</annotation></semantics></math></p>
+<p>下面统一比较八个并行存储域组成的抽象系统。表中每行给出<strong>每域</strong>参数。前三行用前文接口工作点，标称容量按相同数值的十进制
+GB
+作教学预算。其余容量、速率和所有能耗系数都用于敏感性分析。每个字节另计
+0.1 pJ/bit 的片内搬运。域数相同并不意味着面积、成本或散热预算相同。</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>每域组织</th>
+<th style="text-align: right;">容量（GB）</th>
+<th style="text-align: right;">峰值（TB/s）</th>
+<th style="text-align: right;">阵列（pJ/bit）</th>
+<th style="text-align: right;">裸片间接口（pJ/bit）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HBM3E</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">1.1776</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>HBM4</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">2.9952</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.6</td>
+</tr>
+<tr>
+<td>HBM4E</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">3.584</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr>
+<td>3D DRAM</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+<tr>
+<td>同片 SRAM</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SRAM + 3D DRAM</td>
+<td style="text-align: right;">12 + 32</td>
+<td style="text-align: right;">12 和 6</td>
+<td style="text-align: right;">分层计</td>
+<td style="text-align: right;">分层计</td>
+</tr>
+</tbody>
+</table>
+<p>混合行将所有对象按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>:</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">12:32</annotation></semantics></math>
+分条，两条路径独立并行。若第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+路分到流量比例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math>，整机有效带宽为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mi>η</mi><msub><mi>b</mi><mi>i</mi></msub><mi>/</mi><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min_i(8\eta b_i/f_i)</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math>
+是每域该路的峰值。默认
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>75</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\eta=75\%</annotation></semantics></math>，SRAM
+一路有富余，3D DRAM 一路先饱和，合计有效带宽只有 49.5
+TB/s。两路峰值相加会掩盖这处不均衡。</p>
+<h3 id="单片带宽与跨片容量">单片带宽与跨片容量</h3>
+<p>按 WSE-3 每片标称 44 GB 估算，290.692 GB 权重即使完全均分，也至少需要
+7
+片晶圆。这是只计权重的容量下界，实际可用空间还要扣除代码、状态、缓冲与副本。整片聚合的本地
+SRAM 带宽不能当作晶圆之间的链路速率。</p>
+<p>例如一次解码要读取 20 GB，若全部数据都在 100 TB/s
+的本地路径上，理想传输时间为 0.2 ms。若其中 1 GB 必须临时通过 100 GB/s
+的板间链路取回，单是这段传输就要 10
+ms。这里用假设链路演示跨层等待，未把它当作 WSE-3
+的硬件配置或新增实验。</p>
+<h3 id="两个工作点">两个工作点</h3>
+<p>默认 MoE、Batch 8、32K 上下文需要 313.994 GB，单步流量为 104.956
+GB。HBM3E 和 HBM4 的八域容量都只有 288 GB，加宽接口仍然放不下。HBM4E 的
+384 GB 可以容纳它，按 21.504 TB/s 算得 4.881 ms，搬运能耗约 3.023 J。把
+Batch 向右拖，10 ms 预算允许的最大值为 27，容量允许的最大值却是
+44。<strong>在耗尽容量之前，系统就先碰到了带宽限制。</strong></p>
+<p>切换为 Dense，同一工作点只需 92.037 GB，可以放入 96 GB 的 SRAM
+系统。但当 Batch 从 9 增到 10，递归状态与历史 KV
+就会挤掉最后的余量。保留较小的片上工作集、把其余数据放到 3D
+DRAM，可以用部分带宽换回并发空间。对于反复更新时空特征的视频生成和世界模型，应把每一轮的激活读写代入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><annotation encoding="application/x-tex">D_{\mathrm{step}}</annotation></semantics></math>，不能套用
+MoE 的专家覆盖率。</p>
+<h2 id="tier">实验二　容量扩展与暴露时间</h2>
+<h3 id="外置集合与批内访问">外置集合与批内访问</h3>
+<p>固定 LLMSys-500B-A40、320 GB HBM 和 24 TB/s 有效本地带宽，比较全
+HBM、HBM 加 host DRAM、HBM 加 HBF。两种外置层容量均按
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>512</mn><mo>×</mo><msup><mn>2</mn><mn>30</mn></msup></mrow><annotation encoding="application/x-tex">512\times2^{30}</annotation></semantics></math>
+B。host 路径取 128 GB/s 和每层 2 μs，HBF 默认取 3.072 TB/s 和每层 20
+μs。带宽档位参考 OCP，时延、host 通路和其余配置均为教学假设。这里保持
+HBM 不变，比较增加容量后的可行范围，不作等成本或等封装面积比较。</p>
+<p>令每层有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+个路由专家留在
+HBM。实验允许把这组专家当作预先选好的热集合，但仍采用均匀路由，不额外奖励热度预测。跨
+48 层移动同一数量的专家，腾出的容量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">C_{\mathrm{off}}</annotation></semantics></math>
+与每步要取回的有效字节
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">D_{\mathrm{off}}</annotation></semantics></math>
+分别是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>C</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>C</mi><mi>R</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>h</mi><mn>256</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>D</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mi>/</mi><mn>16</mn><msup><mo stretchy="false" form="postfix">)</mo><mi>B</mi></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+C_{\mathrm{off}}&amp;=C_R\left(1-\frac{h}{256}\right),\\
+D_{\mathrm{off}}&amp;=C_{\mathrm{off}}\left[1-(15/16)^B\right].
+\end{aligned}
+</annotation></semantics></math></p>
+<p>先要求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></msub><mo>−</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>≤</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{req}}-C_{\mathrm{off}}\le C_{\mathrm{HBM}}</annotation></semantics></math>
+且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mo>≤</mo><msub><mi>C</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_{\mathrm{off}}\le C_{\mathrm{ext}}</annotation></semantics></math>。每多留一个专家，48
+层合计要多占
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>48</mn><mi>X</mi><mi>/</mi><mn>2</mn><mo>=</mo><mn>962</mn><mspace width="0.167em"></mspace><mn>592</mn><mspace width="0.167em"></mspace><mn>768</mn></mrow><annotation encoding="application/x-tex">48X/2=962\,592\,768</annotation></semantics></math>
+B。可减少的读流量还要乘上批内覆盖率。若真实路由有明显的冷热差别，应逐专家统计一批内至少命中一次的概率。驻留专家占比不能直接当作访问命中率。</p>
+<p>外置权重直接进入片上缓冲，临时空间纳入前面的预留项。若系统必须先把权重写到
+HBM 再读出，每字节还要给 HBM
+增加一次写和一次读，下面的直达路径会低估代价。设 HBF
+在整页读取时的持续有效带宽为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>，其中有用数据的比例为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。实验假设整页服务受限，应用只能用到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">uF</annotation></semantics></math>。当瓶颈在阵列一侧而链路只返回所需片段时，更一般的上限是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><msub><mi>F</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>,</mo><mi>B</mi><msub><mi>W</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(uF_{\mathrm{array}}, BW_{\mathrm{user}})</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">y</mi></mrow></msub><annotation encoding="application/x-tex">F_{\mathrm{array}}</annotation></semantics></math>
+以完整页计。如果已经测得目标稀疏模式下的有效带宽，就应直接填入该值并将
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+设为 100%，避免重复打折。</p>
+<h3 id="重叠窗口与最低持续带宽">重叠窗口与最低持续带宽</h3>
+<p>设每层合并为一组访问，每组付一次启动延迟
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>。只要有外置专家，就按
+48
+组串行启动估算，层内请求并行，跨层不合并启动。若没有外置流量，外置服务时间为零。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+为一步内允许提前读取的总窗口，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>H</mi></msub><annotation encoding="application/x-tex">T_H</annotation></semantics></math>
+为本地工作时间，以 HBM 供数时间近似。可隐藏的时间最多为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>,</mo><msub><mi>T</mi><mi>H</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min(W,T_H)</annotation></semantics></math>。于是有</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>T</mi><mi>H</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub></mrow><mrow><mi>B</mi><msub><mi>W</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">M</mi></mrow></msub></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>T</mi><mi>F</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>48</mn><mi>L</mi><mo>+</mo><mfrac><msub><mi>D</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mi>u</mi><mi>F</mi></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>T</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>T</mi><mi>H</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><msub><mi>T</mi><mi>F</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">min</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>,</mo><msub><mi>T</mi><mi>H</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+T_H&amp;=\frac{D_{\mathrm{step}}-D_{\mathrm{off}}}{BW_{\mathrm{HBM}}},\\
+T_F&amp;=48L+\frac{D_{\mathrm{off}}}{uF},\\
+T_{\mathrm{mix}}&amp;=T_H+\max\{0,T_F-\min(W,T_H)\}.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>这里把各层的启动、传输和可重叠时间汇总成一条时间轴，假定本地计算可与供数重叠。窗口设为零就是串行读取。窗口再大，也只能隐藏已有的独立工作。host
+DRAM 用同一递推，取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u=1</annotation></semantics></math>，替换该路径的带宽和启动时间。真实系统还会有跨层依赖、路由偏斜与排队，尤其是很小的外置集合可能在部分层完全未被访问，固定
+48 次启动对此偏保守。</p>
+<p>给定每步访存预算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mo>*</mo></msub><annotation encoding="application/x-tex">T_*</annotation></semantics></math>，先检查
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>H</mi></msub><mo>≤</mo><msub><mi>T</mi><mo>*</mo></msub></mrow><annotation encoding="application/x-tex">T_H\le T_*</annotation></semantics></math>。若有外置流量，要满足预算，所需整页带宽至少为</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mfrac><msub><mi>D</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mrow><mi>u</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>T</mi><mo>*</mo></msub><mo>−</mo><msub><mi>T</mi><mi>H</mi></msub><mo>+</mo><mi mathvariant="normal">min</mi><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>,</mo><msub><mi>T</mi><mi>H</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mn>48</mn><mi>L</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F_{\min}=\frac{D_{\mathrm{off}}}
+{u\left[T_*-T_H+\min(W,T_H)-48L\right]}.
+</annotation></semantics></math></p>
+<p>分母非正，连启动时间都无法容纳，增加带宽也无济于事。如果全 HBM
+装得下，代入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mo>*</mo></msub><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi></mrow></msub><mi>/</mi><mi>B</mi><msub><mi>W</mi><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">M</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_*=D_{\mathrm{step}}/BW_{\mathrm{HBM}}</annotation></semantics></math>
+可以求追平它的带宽。如果全 HBM
+已经装不下，就用服务预算判断扩容是否有用，此时没有可比较的单机全 HBM
+实际延迟。</p>
+<h3 id="热力图与驻留数扫描">热力图与驻留数扫描</h3>
+<p>默认 Batch 12、32K、每层驻留 224 个专家。全 HBM 需要 321.644 GB，差
+1.644 GB。将每层 32 个专家外移，腾出 30.803 GB，其中每步预计要取回
+16.604 GB。页内利用率为 75% 时，整页传输需 7.207 ms，加上
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>48</mn><mo>×</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">48\times20</annotation></semantics></math>
+μs 的启动等待，再扣除 4 ms 重叠，暴露 4.167 ms。加上本地 5.111 ms，合计
+<strong>9.278 ms</strong>。同样的放置走 host 路径约需 130.928 ms。</p>
+<p>此时 10 ms 预算对应的整页带宽下限为 2.792 TB/s。只把页内利用率降到
+50%，时间就增至 12.881 ms。恢复 75%，将可重叠窗口减到零，则需要 13.278
+ms。再把 Batch 降到 8，全 HBM 已经能容纳全部数据，只需 4.373
+ms，混合路径要 6.352
+ms。热力图用不同颜色区分了扩容后首次可行、可行但比全 HBM
+慢，以及已经超时的工作点。</p>
+<p>还可以反过来找驻留范围。固定 Batch
+16、32K，逐个增加每层驻留的专家数。保留 224 个时只用掉 298.492 GB
+HBM，却要等 11.658 ms。保留 240 个时占用 313.894 GB，时间降到 7.767
+ms。到 247 个时占用 320.632
+GB，容量又不够了。按默认参数枚举，<strong>231 到 246
+个</strong>同时满足两项约束。在这一段扫描范围内，带宽和时延给出了驻留数的下界，容量给出了上界。继续增加驻留数也未必一直加速。一旦外置访问已完全隐藏，多留的权重就只会增加本地路径的流量。</p>
+<p>最后把 Batch 切回 12、驻留数切回 224，将上下文从 32K 拉到
+64K。混合路径的 HBM 占用增至 313.793 GB，时间只从 9.278 增到 9.328
+ms。主 KV 仍只读 2048 个位置，增加的主要是索引扫描量和常驻容量。拉到
+128K，单是混合路径就需要 359.695 GB HBM。再快的 HBF 也无法为仍留在 HBM
+里的状态腾出空间，必须改变放置或并发。</p>
+<h2 id="补充验证-stream-blocking">补充验证　Stream Blocking</h2>
+<p><a
+href="https://ramyadhadidi.github.io/files/dMatrix-Raptor-ISCA.pdf">Nair
+等，图 6</a> 的每条通道有三个 Bank，一次并行取回 96 B，计算端每次需要
+128 B。</p>
+<p>如果每个 flit 都独立读两次，就要搬 192 B 才用上 128 B。多搬的 64 B
+占总流量的三分之一，相对有效载荷则多了 50%。直接把相邻 flit
+错开塞满列也能消除浪费，可是控制器要缓存 192
+B，并根据起始偏移移动数据。论文图 6 (a) 展示了这条带移位器的路径。观察
+(b) 的彩色编号，同一编号的三个片段占据完整一列，第四个片段和另外两个
+flit 共享一列。</p>
+<p>这种布局称为 <strong>Stream Blocking</strong>。令第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+个 flit 由 96 B 主体
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
+和 32 B 尾块
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>i</mi></msub><annotation encoding="application/x-tex">P_i</annotation></semantics></math>
+组成。以一次列访问为一拍。第一拍读出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>,</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>P</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">P_0,P_1,P_2</annotation></semantics></math>，接下来三拍依次读出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>,</mo><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><msub><mi>A</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">A_0,A_1,A_2</annotation></semantics></math>。每取出一份主体，就从固定位置拼上对应尾块。下面的代码用三个不同的字节序列验证拼接顺序。</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>flits <span class="op">=</span> [<span class="bu">bytes</span>((i <span class="op">*</span> <span class="dv">17</span> <span class="op">+</span> j) <span class="op">%</span> <span class="dv">256</span> <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">128</span>)) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)]</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>columns <span class="op">=</span> [<span class="st">b&quot;&quot;</span>.join(f[<span class="dv">96</span>:] <span class="cf">for</span> f <span class="kw">in</span> flits)] <span class="op">+</span> [f[:<span class="dv">96</span>] <span class="cf">for</span> f <span class="kw">in</span> flits]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [<span class="bu">len</span>(c) <span class="cf">for</span> c <span class="kw">in</span> columns] <span class="op">==</span> [<span class="dv">96</span>] <span class="op">*</span> <span class="dv">4</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>partials, <span class="op">*</span>bodies <span class="op">=</span> columns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>out <span class="op">=</span> [body <span class="op">+</span> partials[<span class="dv">32</span><span class="op">*</span>i:<span class="dv">32</span><span class="op">*</span>(i<span class="op">+</span><span class="dv">1</span>)] <span class="cf">for</span> i, body <span class="kw">in</span> <span class="bu">enumerate</span>(bodies)]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> out <span class="op">==</span> flits</span></code></pre></div>
+<p>连续读三个
+flit，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>96</mn><mo>=</mo><mn>3</mn><mo>×</mo><mn>128</mn><mo>=</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">4\times96=3\times128=384</annotation></semantics></math>
+B，四次列访问的每个字节都用上了。若只读第一个 flit
+就跳到别处，剩余两个尾块可能一个也用不上。<strong>流式布局提高的是连续供数效率，第一块仍要等两次取数。</strong>
+矩阵分块要同时满足行缓冲局部性和每通道近似连续的访问顺序，这正是计算布局会影响存储带宽的地方。</p>
+<p><a href="stream_blocking.py">下载验证程序</a> 后运行 python3
+stream_blocking.py。所有断言通过时程序正常退出。</p>
+</body>
+</html>

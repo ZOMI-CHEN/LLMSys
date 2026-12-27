@@ -819,7 +819,7 @@ footer.footer { display: none; }
   max-height: 90vh;
 }
 
-.llmsys-image-preview figure a.lightbox img {
+.llmsys-image-preview main a.lightbox img {
   cursor: zoom-in;
 }
 

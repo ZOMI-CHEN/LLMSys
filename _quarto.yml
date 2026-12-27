@@ -203,7 +203,7 @@ website:
           ]},
           {"section": "第07章 AI 存储系统", "href": "02-Hardware/07-Storage/main.md", "contents": [
             {"section": "AI 存储硬件架构", "contents": [
-              {"href": "02-Hardware/07-Storage/01-StorageModel/section.qmd", "aria-label": "7.1 存储介质与分层架构"},
+              {"href": "02-Hardware/07-Storage/01-StorageModel/section.qmd", "aria-label": "7.1 存储介质与存储分层"},
               {"href": "02-Hardware/07-Storage/02-EmergingMemory/section.qmd", "aria-label": "7.2 新型 AI 存储架构"},
               {"href": "02-Hardware/07-Storage/03-DistributedIO/section.qmd", "aria-label": "7.3 分布式存储与 AI I/O"}
             ]},
@@ -350,6 +350,8 @@ format:
   html:
     theme: cosmo
     css: styles.css
+    lightbox: true
+    body-classes: llmsys-image-preview
     include-in-header: assets/navigation.html
     toc: true
     toc-title: Content

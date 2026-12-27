@@ -1,0 +1,87 @@
+<mxfile host="Electron"><diagram id="mss" name="mss"><mxGraphModel adaptiveColors="auto" math="1" background="#FFFFFF" grid="1">
+<root>
+<mxCell id="0"/>
+<mxCell id="1" parent="0"/>
+<mxCell id="c0" parent="1" vertex="1" value="CPU" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#DEEBFA;strokeColor=#597088;fontStyle=1;">
+<mxGeometry x="11" y="5" width="172" height="54" as="geometry"/>
+</mxCell>
+<mxCell id="n2" parent="1" vertex="1" value="Low latency" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;">
+<mxGeometry x="11" y="65" width="155" height="32" as="geometry"/>
+</mxCell>
+<mxCell id="c1" parent="1" vertex="1" value="GPU" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E6DDF8;strokeColor=#597088;fontStyle=1;">
+<mxGeometry x="212" y="5" width="172" height="54" as="geometry"/>
+</mxCell>
+<mxCell id="n3" parent="1" vertex="1" value="Throughput" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;">
+<mxGeometry x="212" y="65" width="155" height="32" as="geometry"/>
+</mxCell>
+<mxCell id="c2" parent="1" vertex="1" value="Camera / CSI" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#FDE5C8;strokeColor=#597088;fontStyle=1;">
+<mxGeometry x="413" y="5" width="172" height="54" as="geometry"/>
+</mxCell>
+<mxCell id="n4" parent="1" vertex="1" value="Real time" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;">
+<mxGeometry x="413" y="65" width="155" height="32" as="geometry"/>
+</mxCell>
+<mxCell id="c3" parent="1" vertex="1" value="Video Codec" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#D4F1EC;strokeColor=#597088;fontStyle=1;">
+<mxGeometry x="614" y="5" width="172" height="54" as="geometry"/>
+</mxCell>
+<mxCell id="n5" parent="1" vertex="1" value="Streaming" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;">
+<mxGeometry x="614" y="65" width="155" height="32" as="geometry"/>
+</mxCell>
+<mxCell id="bb" parent="1" vertex="1" value="MSS Data Backbone" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E6EEF7;strokeColor=#2D6595;">
+<mxGeometry x="0" y="117" width="798" height="46" as="geometry"/>
+</mxCell>
+<mxCell id="e6" edge="1" parent="1" source="c0" target="bb" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.94;exitY=1;entryX=0.216390977443609;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e7" edge="1" parent="1" source="c1" target="bb" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.94;exitY=1;entryX=0.4682706766917293;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e8" edge="1" parent="1" source="c2" target="bb" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.94;exitY=1;entryX=0.7201503759398495;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e9" edge="1" parent="1" source="c3" target="bb" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.94;exitY=1;entryX=0.9720300751879699;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="hub" parent="1" vertex="1" value="MSS Hub  ·  Arbitration / SMMU" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#DDEFEF;strokeColor=#1A7D74;">
+<mxGeometry x="0" y="202" width="487" height="51" as="geometry"/>
+</mxCell>
+<mxCell id="mcf" parent="1" vertex="1" value="Memory Controller Fabric" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#DDEFEF;strokeColor=#1A7D74;">
+<mxGeometry x="0" y="297" width="487" height="51" as="geometry"/>
+</mxCell>
+<mxCell id="scf" parent="1" vertex="1" value="Scalable Coherence Fabric" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E7DFF7;strokeColor=#7859AF;">
+<mxGeometry x="550" y="297" width="248" height="51" as="geometry"/>
+</mxCell>
+<mxCell id="n10" parent="1" vertex="1" value="I/O coherent requests" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#6D4A96;">
+<mxGeometry x="533" y="246" width="265" height="41" as="geometry"/>
+</mxCell>
+<mxCell id="e11" edge="1" parent="1" source="bb" target="hub" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.305;exitY=1;entryX=0.5;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e12" edge="1" parent="1" source="hub" target="mcf" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e13" edge="1" parent="1" source="mcf" target="scf" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#7859AF;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;startArrow=block;startFill=1;startSize=7;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="mc" parent="1" vertex="1" value="MC Channels  ·  Row scheduling / DRAM control" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=19;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E3EFE5;strokeColor=#1A7D74;">
+<mxGeometry x="0" y="391" width="798" height="51" as="geometry"/>
+</mxCell>
+<mxCell id="e14" edge="1" parent="1" source="mcf" target="mc" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#51657C;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.305;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="ram" parent="1" vertex="1" value="DRAM I/O   →   256-bit LPDDR5X" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#D0E9E4;strokeColor=#1A7D74;fontStyle=1;">
+<mxGeometry x="0" y="487" width="798" height="55" as="geometry"/>
+</mxCell>
+<mxCell id="e15" edge="1" parent="1" source="mc" target="ram" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#1A7D74;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.16;exitY=1;entryX=0.16;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e16" edge="1" parent="1" source="mc" target="ram" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#1A7D74;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.38;exitY=1;entryX=0.38;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e17" edge="1" parent="1" source="mc" target="ram" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#1A7D74;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.62;exitY=1;entryX=0.62;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="e18" edge="1" parent="1" source="mc" target="ram" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;strokeColor=#1A7D74;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;exitX=0.84;exitY=1;entryX=0.84;entryY=0;">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+</root>
+</mxGraphModel></diagram></mxfile>

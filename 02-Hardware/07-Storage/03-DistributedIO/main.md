@@ -2,390 +2,394 @@
 
 # 7.3 分布式存储与 AI I/O
 
-同一份训练数据，命中节点上的 NVMe SSD 时只需经过本机 I/O 路径。若分片位于远端，数据还要经过存储节点、网络和计算节点的网卡。多张 GPU 同时读取时，一条共用的上行链路就可能限制所有读者。CXL 内存扩展与池化解决的是另一类需求，主机可以把更大的工作集留在可寻址的内存里。
+设想两个作业共用一套存储。一个在读训练样本，另一个每隔 20 分钟保存一次检查点（Checkpoint）。平时训练很平稳，可一到保存检查点的时候，总有几个进程迟迟拿不到下一批样本，整组 GPU 都得等。两个作业读写的是不同文件，监控上也还有空闲带宽，为什么会相互影响？
 
-沿着一次读取，可以分开检查两个问题。分布式文件系统或对象存储如何定位数据？定位之后，数据如何进入 GPU？在文件系统与设备拓扑支持 GPUDirect Storage 时，DMA 可以绕过主机内存中的中转缓冲。下面以 DeepSeek 3FS 为例，跟踪客户端、元数据服务与存储节点之间的请求，不预设每次读取都能直达 GPU。
+以 NVIDIA DGX GB200 SuperPOD [[1]](#ref-1) 为例，@fig-io-su 左下方的八个计算机架组成一个可扩展单元（Scalable Unit，SU）。从右侧的 High Performance Storage 出发，沿黑色虚线到存储侧的叶交换机（Leaf），再沿橙色连线上行到脊交换机（Spine）。读出的样本从这里沿绿色连线回到计算侧 Leaf，最后进入左下方的机架。写检查点时，数据沿相反方向流动。
+
+![一个可扩展单元内的存储与带内以太网，Figure 13-NVIDIA [[1]](#ref-1)](images/nv13.png){#fig-io-su .lightbox}
+
+全双工链路可以同时收发，读和写未必会在网口上排队。可这两个文件的某些分片可能恰好落在同一块 SSD 上。若读请求排在一批写请求后面，其他盘即使空闲也帮不上忙。要缩短这次等待，就得知道样本还有哪些副本，能走哪些路径，以及 GPU 最晚什么时候要用到它。
 
 ::: {.source-credit}
-By ZOMI
+By ZOMI、吴冠霆
 :::
 
+## AI 集群存储架构
 
+最省带宽的做法，是让一部分读取留在计算节点里。同一份样本第一次读可能穿过整个数据中心，第二次读能否留在本机，取决于缓存的位置和作业的调度。
 
-author by: 吴冠霆
+### 从 AI 节点、超节点到数据中心 {#从-ai-节点超节点到数据中心}
 
-DeepSeek 3FS 是一个基于深度学习的文件系统，旨在提供高效的文件访问和处理能力。它采用了分布式存储和计算架构，能够支持大规模数据处理和分析任务。
+训练进程可以一边同步本轮梯度，一边预取下一批样本。@fig-io-fabrics 中，超节点内的 GPU 通过绿色的 Scale-Up 互联交换梯度，跨超节点时则走灰色的 Scale-Out 网络。再从底部任选一个存储节点，沿蓝线向上看。蓝色虚线穿过灰带却没有在此接入，表示样本可以经独立的存储网络送到同一台计算节点。
 
-!!!!!!!!!!!!!!!
-内容太多太杂，要精简现在字数太多，多些文字少些列表，多些图和介绍
+![两个 AI 超节点和三个存储节点。蓝色虚线表示独立接入存储网络的链路，穿过灰带处没有交换端口](images/fabrics.png){#fig-io-fabrics .lightbox}
 
-DeepSeek 3FS 具有以下特点：
+刚读过的数据能在本机留多久？GPU 的 HBM 要优先容纳权重、激活和计算用的临时空间。解码后的样本可以在 host DRAM 里保留几个批次。想让下一轮训练也用上这份数据，容量更大的本地 NVMe 更合适。
 
-- 分布式存储：采用分布式文件系统架构，支持多节点存储和访问。
-- 深度学习支持：支持 AI 模型的训练和推理。
-- 高效性能：采用了优化的存储和计算算法，提供快速的文件访问和处理速度。
-- 可扩展性：支持水平扩展，能够适应不同规模的文件系统需求。
-- 安全性：提供安全的文件访问和处理机制。
-- 易用性：提供简单易用的接口和工具，方便用户进行文件系统管理和操作。
-- 可扩展性：支持水平扩展，能够适应不同规模的文件系统需求。
+不过，即便 NVLink 已经把多个计算托盘连成了超节点，每块 SSD 仍接在某个托盘的 I/O 控制器上。以 DGX Vera Rubin NVL72 [[2]](#ref-2) 为例，@fig-io-rubin 两侧的 Bay B 各有两个 E1.S NVMe 缓存盘位，中央的 BlueField-4 DPU 负责以太网存储接入和系统管理通信。每个托盘另有一块 E1.S 启动盘。
 
-!!!!!!!!!!!!!!!
-下面图片没有解释
+![Vera Rubin 计算托盘正面，四个缓存盘位分列两侧-NVIDIA [[2]](#ref-2)](images/rubin-front.png){#fig-io-rubin .lightbox}
 
-![DeepSeek 3FS 思维导图](images/08Deepseek3FS01.png)
+把面板和 @fig-io-rubin-pcie 对起来看，顶部四个 E1.S 图标就是缓存盘，CPU 1 右侧另有一块启动盘。以最左边的缓存盘为例，紫色的 PCIe 连线通向 CPU 0，CPU 0 再通过浅蓝色的 C2C 链路连接 GPU 0 和 GPU 1。若读者换成 GPU 3，它就位于 CPU 1 一侧，数据可能要多跨一个互联。底部密集的 NVLink 连线描述的是 GPU 之间的互联，单看它们无法判断本地盘读得有多快。
 
-## 架构概览
+![计算托盘内的 NVMe、PCIe Switch、CPU 与 GPU 连接-NVIDIA [[2]](#ref-2)](images/rubin-pcie.png){#fig-io-rubin-pcie .lightbox width=85%}
 
-3FS 整个系统由四个部分组成，分别是**集群管理（Cluster Manager）、客户端（Client）、元数据服务（Meta Service）、存储服务（Storage Service）**。所有组件均接入 RDMA 网络实现高速互联，DeepSeek 内部实际使用的是 InfiniBand。
+Rubin 用户手册 [[3]](#ref-3) 给出了一种读缓存配置。四块盘用 RAID 0 组成一个卷，启用 `cachefilesd` 后，首次读取共享文件时可以在本地留一份。即使本地卷损坏，原文件仍在共享存储上。
 
-!!!!!!!!!!!!!!!
-下面的内容感觉是大模型生成的，不要用这种方式，看得不清楚
+检查点则相反，最新的一份状态最初只在计算节点上。先写本地盘、再异步传到共享文件系统，可以让训练提前恢复计算。可在传完之前，整台机器一旦失效，其他节点就可能只能从上一个检查点恢复。因此，保存检查点要记下两个时刻。一个是训练进程何时恢复计算，另一个是换台机器何时能从这份检查点恢复训练。
 
-1. Cluster Manager 是整个集群的中控，承担节点管理的职责：
+### 计算网络与存储网络 {#计算网络与存储网络}
 
-- 采用多节点热备份的方式解决自身的高可用问题，选Host制复用 Meta Service 依赖的 FoundationDB 实现；
-- Meta Service 和 Storage Service 的所有节点，均通过周期性心跳机制维持在线状态，一旦这些节点状态有变化，由 Cluster Manager 负责通知到整个集群；
+后台回写把网络传输推迟到了训练继续运行的时候。此时，写检查点和同步梯度就可能争用同一批端口。
 
-2. Client 同样通过心跳向 Cluster Manager 汇报在线状态，如果失联，由 Cluster Manager 帮助回收该 Client 上的文件写打开状态。Client 可以通过两种方式接入 3FS：
+GB200 SuperPOD [[1]](#ref-1) 把跨机架的 GPU 集合通信放在独立的 InfiniBand 网络上。@fig-io-super 里每层灰色底板都代表一个 SU，最前面那层复用了 @fig-io-su 的存储与带内管理以太网。新增的红线从本组两台 Spine 向上接到 Super Spine。这样一来，各组仍有自己的存储网络，跨组读写才需要走到最上层。
 
-- FUSE 客户端 hf3fs_fuse 方便易用，提供了对常见 POSIX 接口的支持，可快速对接各类应用，但性能不是最优的；
-- 原生客户端 USRBIO 提供的是 SDK 接入方式，应用需要改造代码才能使用，但性能相比 FUSE 客户端可提升 3-5 倍。
+![经 Super Spine 互联的多个 SU，Figure 14-NVIDIA [[1]](#ref-1)](images/nv14.png){#fig-io-super .lightbox}
 
-3. Meta Service 提供元数据服务，采用存算分离设计：
+把[机架连接图](https://images.openai.com/static-rsc-4/3jUYadgYJ0OE2gbKfigE_fxbm_lCZk4L1F1OKh7vkqvedzEuE7Hk2LPwwHyNjU3Bl7Mre8N7YY-YI3F2aan5cRTHxfkll8JVlixZGJI1gTYpKdWREBVMkFWJ66ZKfo7MmZdNsRlS3JFUFpsxPzpavomFUS4aCepnBYUKBl_gPgk?purpose=inline)简化成 @fig-io-underlay，就能比较同一份样本放在不同位置时的路径。假设读者在左框的 GB200 Rack，样本也在左框的 High Speed Storage。读出的数据从右边一组 Leaf 上行到本组 Spine，再从左边一组 Leaf 下行，全程留在框内。若样本只在右框，数据就要沿斜线经过框外的 Super Spine 才能回来。多个 SU 同时读取右框的热门分片时，会争用右框通往上层的端口。即使为存储划出专用 VXLAN，这些物理端口的容量也不会增加。
 
-- 元数据持久化存储到 FoundationDB 中，FoundationDB 同时提供事务机制支撑上层实现文件系统目录树语义；
-- Meta Service 的节点本身是无状态、可横向扩展的，负责将 POSIX 定义的目录树操作翻译成 FoundationDB 的读写事务来执行。
+![存储以太网的底层交换路径和端点，Figure 15-NVIDIA [[1]](#ref-1)](images/nv15.png){#fig-io-underlay .lightbox}
 
-4. Storage Service 提供数据存储服务，采用存算一体设计：
+这套设计在每个 SU 的存储设备侧提供 16 路 800 Gb/s 连接，单向合计 1,600 GB/s。计算侧的下行与上行带宽之比为 5∶3，所有下行端口同时满速发送，上行便会排队。对反复被多个 SU 读取的热门数据，把副本放到读者所在的 SU，就能省下跨单元的那段带宽。
 
-- 每个存储节点管理本地 SSD 存储资源，提供读写能力；
-- 每份数据 3 副本存储，采用的链式复制协议 CRAQ（Chain Replication with Apportioned Queries）提供 write-all-read-any 语义，对读更友好；
-- 系统将数据进行分块，尽可能打散到多个节点的 SSD 上进行数据和负载均摊。
+另一种做法是共用一套高速网络，尽量让流量留在本区。Fire-Flyer 2 [[4]](#ref-4) 把 GPU 通信和分布式文件系统 3FS 的读写都放到 InfiniBand 上。@fig-io-ff 中，上下两棵胖树分别属于 A、B 两区。区内的 Leaf 和 Spine 之间连线密集，跨区却只有中间两台交换机可走。
 
-![DeepSeek 3FS 整体架构图](images/08Deepseek3FS02.png)
+![Fire-Flyer 2 的双区胖树与有限的跨区连接，Figure 5-An 等 [[4]](#ref-4)](images/fireflyer.png){#fig-io-ff .lightbox width=82%}
 
-## 集群管理
+图中蓝色箭头标出了 GPU 节点和存储节点在 Leaf 上的接入位置。按[两区的端口分配](https://images.openai.com/static-rsc-4/5hXsE7so4Y65mrWzYhT_f6YVpX0Eif4mnl12ApEsqFBHSZiTVVWxMnWiB7p51MAU5YBXMJFzevIvDdF980sv7pSEmvzZG41xK37Akwk9nUA6f6zNrnawTCHLy2JEfv_eigqEDFPN0GTh-DlJoKbjDxru2eupxA3y8owsD9poYsk?purpose=inline)，每区有 800 个端口，接入约 600 台计算节点。每台存储服务器把两张网卡分别接到两个区，因而两边都能就近读到同一批盘，不必绕经中间两台交换机。
 
-### 整体架构
+这样保住了跨区带宽，区内却还有两处可能排队。梯度和文件数据经过同一个交换端口时，团队把 HFReduce、NCCL 和 3FS 流量分到不同虚拟通道，由交换机在队列间仲裁。几十台存储服务器同时向一台计算节点回送数据时，瓶颈又转到接收端。3FS 让服务端在发送前先申请许可，由接收端决定同一时刻放行多少个发送者。
 
-3FS 集群可以部署单个或多个管理服务节点 mgmtd。这些 mgmtd 中只有一个主节点，承接所有的集群管理响应诉求，其它均为备节点仅对外提供查询主的响应。其它角色节点都需要定期向主 mgmtd 汇报心跳保持在线状态才能提供服务。
+有些作业选择共用网络，是因为单独留给存储的入口太窄了。以智能体发起的一次分布式查询为例，GPU 先扫描共享存储上的 Parquet 文件，再按分组键把记录重新分发给其他服务器（Shuffle）。扫描时最忙的是存储到计算节点的路径，重分发时最忙的可能是计算节点之间的路径。
 
-![集群管理架构图](images/08Deepseek3FS03.png)
+NVIDIA 在这类负载上的测试与建模 [[5]](#ref-5) 显示，扫描最密集的压缩数据时，要让 GPU 充分发挥性能，每卡至少需要 35 GB/s 的存储供给。对照 @fig-io-scan 左侧，一台 Vera RTX PRO 服务器的八张 GPU 共用一颗 800 Gb/s 的 BlueField-4 DPU，Scale-In 入口均分下来每卡只有 12.5 GB/s。后端再加闪存，也填不上这个缺口。
 
-### 节点管理
+![Vera RTX PRO 服务器的安全接入与数据传输路径，每卡带宽按单向线速计。依据 NVIDIA 数据处理参考架构 [[5]](#ref-5)](images/scan-fabric.png){#fig-io-scan .lightbox}
 
-每个节点启动后，需要向主 mgmtd 上报必要的信息建立租约。mgmtd 将收到的节点信息持久化到 FoundationDB 中，以保证切主后这些信息不会丢失。节点信息包括节点 ID、Host名、服务地址、节点类别、节点状态、最后心跳的时间戳、配置信息、标签、软件版本等。
+于是这套参考架构让存储读取和 Shuffle 都走右侧的 Scale-Out 网络。ConnectX SuperNIC 经 Spectrum-X 以太网为每卡提供最高 50 GB/s 的网络带宽，BlueField-4 继续负责安全接入。扫描与 Shuffle 错峰时，都能用到高速端口。若下一批文件已经开始预取，上一批记录还在重分发，两股流量就得分摊同一方向上的接收带宽。
 
-租约建立之后，节点需要向主 mgmtd 周期发送心跳对租约进行续租。租约双方根据以下规则判断租约是否有效：
+因此，决定是否共用网络，关键在于哪些流量会在同一时段、同一方向上相遇。上述 35 GB/s 只针对高强度扫描。Rubin 手册 [[3]](#ref-3) 也为远端并行文件系统提供了多种接法，默认走融合以太网，也可用 InfiniBand。
 
-- 如果节点超过 T 秒（可配置，默认 60s）没有上报心跳，主 mgmtd 判断节点租约失效；
-- 如果节点与主 mgmtd 超过 T/2  秒未能续上租约，本节点自动退出。
+## AI 分布式存储系统
 
-对于元数据节点和客户端，租约有效意味着服务是可用的。但对于存储服务节点，情况要复杂一些。一个存储节点上会有多个 CRAQ 的 Target，每个 Target 是否可服务的状态是不一致的，节点可服务不能代表一个 Target 可服务。因此，Target 的服务状态会进一步细分为以下几种：
+现在把视角移到网线的另一端。计算节点还在等数据，交换机却没有排队，存储服务器的网卡也没跑满。沿着读请求往回查，先看这台服务器上到底有几块盘在工作。
 
-<center>表 1 Target 服务状态分类 </center>
+### 全闪存存储节点与硬件架构 {#存储节点与全闪存硬件架构}
 
-| **状态** | **可读** | **可写** | **说明** |
-| :---: | :---: | :---: | :---: |
-| serving | 是 | 是 | 服务在线，可以响应客户端请求 |
-| syncing | 否 | 是 | 服务在线，正在进行数据恢复 |
-| waiting | 否 | 否 | 服务在线，数据恢复尚未启动 |
-| lastsrv | 否 | 否 | 服务离线，且是 CRAQ 最后一个可以提供服务的 Target |
-| offline | 否 | 否 | 服务离线或磁盘介质损坏 |
+按照 Fire-Flyer 2 的单机配置 [[4]](#ref-4)，要让多少块盘同时工作，才能把两张网卡跑满？从 @fig-io-budget 底部的绿色横条往上看，50 GB/s 的单向出口由两张 200 Gb/s 的 ConnectX-6 网卡平分，每张最多传 25 GB/s。再往上，16 块 NVMe SSD 的读流量经中间灰框里的 PCIe 和存储服务汇入这两个出口。
 
-元数据和存储节点（包括其上的 Target）的信息，以及下文会描述的 CRAQ 复制链表信息，共同组成了集群的路由信息（RoutingInfo）。路由信息由主 mgmtd 广播到所有的节点，每个节点在需要的时候通过它找到其它节点。
+![Fire-Flyer 2 单节点带宽预算，按论文 Table IV 的设备清单绘制，连线表示带宽汇聚关系 [[4]](#ref-4)](images/ff-budget.png){#fig-io-budget .lightbox width=85%}
 
-### 选Host制
+如果 16 块盘均匀分担，每块只需提供 3.125 GB/s。假如这批请求恰好只读其中四块，每块就得提供 12.5 GB/s，连 PCIe 4.0 ×4 单向约 7.88 GB/s 的接口上限都不够。其余 12 块盘虽然空闲，却没有这批请求要读的数据。这时增加网口只会让更多带宽闲着。
 
-mgmtd 的选Host制基于租约和 FoundationDB 读写事务实现。租约信息 LeaseInfo 记录在 FoundationDB 中，包括节点 ID、租约失效时间、软件版本信息。如果租约有效，节点 ID 记录的节点即是当前的主。每个 mgmtd 每 10s 执行一次 FoundationDB 读写事务进行租约检查，具体流程如下图所示。
+要让空闲盘分担读取，先得有路能到达它，再得有数据可读。@fig-io-products (a)、(b) 展示了两种设备的正面，(c) 则能看到盘和可抽换的托盘。仅从正面数盘位，很难看出哪些部件共用一条路径。沿着盘到网口的方向，可以分别考察两种故障。一个控制器离线，或是一台交换机掉电，读请求还能走哪条路？
 
-![选Host制](images/08Deepseek3FS04.png)
+[]{#fig-io-a800}[]{#fig-io-ddn}
 
-- 通过周期性续租，读取 LeaseInfo 中的租约信息，判断当前是否有主节点；
-- 如果有主节点，检查主节点的租约是否有效；
-- 如果主节点的租约有效，直接返回；
-- 如果主节点的租约无效，通过 FoundationDB 读写事务，尝试将 LeaseInfo 中的节点 ID 替换为当前节点 ID，以建立新的租约；
-- 如果替换成功，当前节点成为主节点，返回；
-- 如果替换失败，当前节点继续等待。
+![(a) 华为 A800 控制框 [[6]](#ref-6)，(b) DDN AI400X2T [[7]](#ref-7)，(c) VAST Ceres 开盖视图 [[8]](#ref-8)](images/flash-platforms.png){#fig-io-products .lightbox}
 
-选Host制的正确性
+**控制器离线，盘还能读吗？** @fig-io-products (a) 中的华为 [OceanStor A800](https://images.openai.com/static-rsc-4/ucd1LDFnSHBKm4qSFbxis1KPAqHMEc9Y9rjoOiYzz2v05BCX_jo4HELeDIr8d6TL5De-xNy8SGv3vpwDPYDdenA_jVI9aVh0G9I6DfOiMp5_ksKuHOm3mKGM54z36fmqXSqXljcowaAK2P22JoPQyX-he4stno7NFXCLOuGPm0Y?purpose=inline) [[6]](#ref-6) 在一个 8U 框内装有两个控制器和最多 64 块 SSD。如果两个控制器各管一半盘，其中一个掉线，就有一半数据无法访问。
 
-- LeaseInfo 的读取和写入在同一个 FoundationDB 读写事务里完成，FoundationDB 读写事务确保了即使多个 mgmtd 并发进行租约检查，执行过程也是串行一个一个的，避免了多个 mgmtd 交织处理分别认为自己成为主的情况。
-- 发生切主之后新主会静默 120s 才提供服务，远大于租约有效时长 60s，这个时间差可以保证老主上的在运行任务有充足的时间处理完，避免出现新主、老主并发处理的情况。
+解决办法是让两个控制器都能访问同一块盘。华为白皮书 [[9]](#ref-9) 给出了实物和接线的对照。@fig-io-a800-io (a) 中，控制器从正面插入，接口模块和硬盘盒从背面插入，连接器正交对接，省去公共背板。每个[控制器模块](images/a800-board.jpg)内有两层板，每层两颗 CPU，四颗 CPU 彼此直连。
 
-## 客户端服务
+![(a) A800 控制框的正交对插结构，(b) 共享接口模块与双控、双端口盘的互联。华为白皮书图 2-1、2-9 [[9]](#ref-9)](images/a800-io.png){#fig-io-a800-io .lightbox}
 
-### 整体架构
+在 @fig-io-a800-io (b) 中，任选底部一个硬盘盒，沿黄色连线向上都能走到 Ctrl-A 和 Ctrl-B。PALM NVMe SSD 有两个端口，顶部的共享接口模块也能接入两控。即使 Ctrl-A 离线，从网口经 Ctrl-B 到原盘的路径仍然完整。
 
-![客户端服务架构图](images/08Deepseek3FS05.png)
+正常读写也能用上这套连接。接口模块通过 PCIe 5.0 ×16 接入，DPU [[10]](#ref-10) 可以处理数据请求，利用 PCIe 点对点传输（P2P）在接口模块和盘之间搬运数据，省去控制器 CPU 和内存的中转。
 
-3FS 提供了 FUSE 客户端 hf3fs_fuse 和原生客户端 USRBIO：
+框内两控之间走绿色的 RoCE 链路。扩到多个框后，布线的重点变成避免多个控制框共同依赖一台交换机。[SmartMatrix 互联图](images/a800-matrix.png)中，每个区域（Zone）都有两套 RoCE 交换平面，区域之间再通过上层双平面互联。
 
-- FUSE 客户端适配门槛较低，开箱即用。在 FUSE 客户端中，用户进程每个请求都需要经过内核 VFS、FUSE 转发给用户态 FUSE Daemon 进行处理，存在 4 次“内核 - 用户态”上下文切换，数据经过 1-2 次拷贝。这些上下文切换和数据拷贝开销导致 FUSE 客户端的性能存在瓶颈；
-- USRBIO 是一套用户态、异步、零拷贝 API，使用时需要业务修改源代码来适配，使用门槛高。每个读写请求直接从用户进程发送给 FUSE Daemon，消除了上下文切换和数据拷贝开销，从而实现了极致的性能。
+把故障点移到机箱外。即使盘做了双路连接，若两个控制器各自只接一台交换机，断开一台交换机就会让一个控制器失去全部对外数据路径。
 
-### FUSE 客户端
+因此，给 @fig-io-products (b) 中的 [DDN AI400X2 Turbo](https://images.openai.com/static-rsc-4/jd_RoYfROdvIdRSpLJv-JgDmhw0n781cefXWJVHehcy5rWcz0RVblFTjkUa3g3nyhnpLamEdS9OeNU7zqkb-e1GzijBjbHTW293dKZqCFJrQupezgAgguaoz1hBfC8RDWCbnbCJI8NEYW8FbcbrsUBavANAUGO_vjnc8NJbWQJ0?purpose=inline) 布线时，除了数端口，更要看每个端口接到哪里。按[设备规格](images/ddn-spec.png) [[11]](#ref-11)，AI400X2 和 AI400X2T 都用双端口 NVMe 盘，分别提供 8 和 16 个 200 Gb/s 端口，标称顺序读上限分别为 90 和 115 GB/s。
 
-UFUSE 客户端基于 libfuse lowlevel api 实现，要求 libfuse 3.16.1 及以上版本。和其它业界实现相比，最大的特色是使用了 C++20 协程，其它方面大同小异。具体见表 2。
+在 HGX H100 参考设计 [[12]](#ref-12) 中，AI400X2T 实际接出八个数据口。@fig-io-ddn-io (a) 中，绿色分支线把 2、6、10、14 号口接到 A，蓝色分支线把 4、8、12、16 号口接到 B。两种颜色都跨过了上下控制器的分界。断开任意一台交换机，每个控制器仍有两个数据口可用。另有 I 口供控制器直连，M 和 B 口用于带外管理。
 
-!!!!!!!!!!!!!!!!
-内容太复杂了，下面的表格没法看，用文字和图表示
+![(a) AI400X2T 后面板与两台 SN5600 的接线，(b) 127 台 HGX H100 共用的存储集群。DDN 参考架构 Figure 7–9 [[12]](#ref-12)](images/ddn-io.png){#fig-io-ddn-io .lightbox}
 
-<center>表 2 FUSE 客户端特点分析 </center>
+剩下四个 200 Gb/s 口，单向合计最多 100 GB/s。哪怕盘和控制器完全正常，此时也达不到标称的 115 GB/s。**能在故障后继续服务，与能在故障后维持原来的吞吐，是两项不同的设计目标。**
 
-| **分类** | **实现** | **分析** |
-| :---: | :---: | :---: |
-| POSIX 兼容性 | 不支持文件锁、xattr，其他主流操作均支持 | 文件锁功能对于有多机强一致性要求的业务（如数据库）比较重要。 |
-| 目录遍历 | 实现了 readdirplus 版本的接口。<br><br>一次完整的目录遍历会包含一次 opendir、一次 closedir、多次 readdirplus 调用，其中 opendir 和 closedir 会分别触发一次 FUSE 请求，readdirplus 会触发多次 FUSE 请求。<br><br>第一次调用 readdirplus 时，3FS 分批从 Meta Service 获取到完整的文件列表（不包含文件属性），缓存到内存中。这个缓存会在 closedir 的时候释放。<br><br>每次 readdirplus 时，从缓存中拿到本次要返回的文件列表，向 Meta Service 发送一次 RPC  Batch 获取到这些文件的属性。 | 该实现对文件属性的获取优化如下：<br>1. 相比 readdir 版本，readdirplus 版本会将文件属性信息一并待会给内核缓存，可以有效减少接下来一段时间的 stat 调用。<br>2. 在获取属性的时候采取了 Batch 方式，比并行多个操作更高效。<br>这个实现对于有着千万级及以上文件的巨型目录不够友好：<br>1. 第一次 readdirplus 调用会卡住非常长时间。<br>2. 缓存住全部文件列表需要的内存较多。<br>以上缺点可通过业务侧的合理控制目录大小来规避。 |
-| 预读 | FUSE readahead 参数默认调整到 16MB。 | 16MB readahead 参数对于顺序读场景（如模型加载）比较友好。 |
-| 读写缓存 | dio 写直接落到后端。<br>buffered IO 启用了 page cache。 每个文件的写只有单路并发，会维护一个 1MB（可调整） write bufffer，顺序写积累到某一阈值再往下刷写。 | write buffer 的设计是一个面向写吞吐优化的设计，对顺序写比较友好。 |
-| 文件长度延迟更新 | 数据下刷后不会马上向 Meta Service 更新文件 size，而是由后台任务周期（默认 30s ）或者 close、fsync 触发更新。 | 该设计是可降低 Meta Service 的写压力，但是相对地松懈了写数据的一致性。 |
-| 异步 close | close 操作会立即返回，不会等待数据落盘。 | 该设计是为了提高写性能，但是会降低写数据的一致性。 |
-| 写打开文件延迟删除 | 文件以写模式打开时，会和 Meta Service 建立 session，可以保护文件在使用过程中不被删除。<br>文件以读模式打开时无此保护，在读的时候文件如果被删除会报错。 | 分开处理读写模式在语义和效率之间取得一定平衡。 |
-| 递归删除目录 | 提供了定制的 rm -rf 能力，将目录直接发送到 Meta Service 后台处理，客户侧直接返回结果。 | rm -rf 在现实中是非常高频的使用方式，但是大目录执行会非常慢，因为 POSIX 标准并没有定义递归删除目录的接口，会以“递归遍历所有目录 + 单并发删除”的方式模拟。<br>3FS 的实现方式借鉴了 HDFS 的实现方式，在实现效率和用户体验上都会有大幅提升。 |
+@fig-io-ddn-io (b) 中，127 台计算服务器共用 12 台存储设备。两台处理文件名和属性，另外十台提供文件内容。每台数据设备运行四个对象存储服务器实例（OSS），管理八个对象存储目标（OST）。所以，大文件读得很快，大量小文件却迟迟打不开，这两件事完全可能同时发生。
 
-### USRBIO 客户端
+还有一种常见的失衡。文件服务器忙不过来，旁边的服务器却有空闲 CPU。要让后者直接接手请求，得先让它能访问原来的盘。为此，可以像 @fig-io-products (c) 的 [Ceres 机箱](images/ceres-front.webp)那样，把盘柜接到多台服务器共享的后端网络上。
 
-基于共享内存 RingBuffer 的通信机制被广泛应用在高性能存储、网络领域，在 DPDK、io_uring 中均有相关实现，一般采用无锁、零拷贝设计，相比其它通信机制有明显的性能提升。3FS 借鉴了此思路实现了 USRBIO 客户端，和原有的 FUSE 实现相比，有以下几个优化点：
+在 @fig-io-ceres 的拆解图 [[13]](#ref-13) 中，右侧并排的长条是提供容量的 E1.L 闪存盘，旁边的八块 U.2 盘承担低延迟存储。沿左侧两个拉手往里看，每个拉手对应一个可热插拔的 DNode 托盘。托盘上的 DPU 负责网络接入，靠近盘的一端则是冗余 PCIe 交换芯片。
 
-- 整个执行路径非常精简，完全在用户态实现，不再需要陷入内核经过 VFS、FUSE 内核模块处理。
-- 读写数据的 buffer 和 RDMA 打通，整个处理过程没有拷贝开销。
-- 只加速最关键的读写操作，其他操作复用 FUSE 现有逻辑，在效率和兼容性之间取得了很好的平衡。此点和 GPU Direct Storage 的设计思路有异曲同工之处。
+![Ceres 机箱内的 DNode 托盘、冗余 PCIe 交换芯片与两组 SSD-VAST Data [[13]](#ref-13)](images/ceres-internal.webp){#fig-io-ceres .lightbox}
 
-![USRBIO 客户端实例图](images/08Deepseek3FS06.png)
+把这两个托盘对应到 @fig-io-dbox 中并列的两个 DNode。底部左边是存储级内存（SCM），右边是闪存。两组介质向上都有交叉连线，表示左右两侧的 DNode 都能经 PCIe 交换芯片访问它们。若左侧托盘离线，右侧仍能从顶部的 NVMe Fabric 接收请求，读到原来的盘。DBox [[14]](#ref-14) 由此保留了访问路径，无需先把数据搬到另一组盘上。
 
-!!!!!!!!!!!!!!!!
-用文字，不要大模型的列表方式，比较难理解
+![DBox 内的 DNode、NIC、PCIe 交换与双路介质连接-VAST Data [[14]](#ref-14)](images/vast-dbox.png){#fig-io-dbox .lightbox}
 
-在实现上，USRBIO 使用了多个共享内存文件：
+网口和盘都留出了余量，处理协议、校验和加密的 CPU 仍可能先饱和。这些工作里，有些在数据经过网卡时就能完成。
 
-- 每个 USRBIO 实例使用一个 lov 文件和一个 lor 文件
-  - lov 文件用来存放读写数据的 buffer。
-    - 用户提前规划好需要使用的总容量。
-    - 文件创建之后 FUSE Daemon 将其注册成 RDMA memory buffer，进而实现整个链路的零拷贝。
-- lor 文件用来实现 loRing
-  - 用户提前规划好并发度，创建多个 lor 文件，每个文件对应一个 loRing。
-  - 在整个文件上抽象出了提交队列（sqe entries）和完成队列（cqe entries）。
-  - 文件的尾部是提交完成队列的信号量， FUSE Daemon 在处理完 IO 后通过此信号量通知到用户进程。
-- 一个挂载点的所有 USRBIO 共享 3 个 submit sem 文件
-  - 此 3 个文件作为 IO 提交事件的信号量（submit sem），每一个文件代表一个优先级。
-  - 一旦某个 USRBIO 实例有 IO 提交，会通过该信号量通知到 FUSE Daemon。///（就会将其对应的 submit sem 文件减 1，FUSE Daemon 会在处理完 IO 后将其加 1。）
-- 所有共享内存文件在挂载点 3fs-virt/iovs/ 目录下均建有 symlink，指向 /dev/shm 下的对应文件。
+NVIDIA 在 2026 年 3 月发布的 BlueField-4 STX 参考架构 [[15]](#ref-15) 把这部分工作交给专用处理器。@fig-io-stx (a) 中的[机架](images/stx-rack.jpg)按层装入 (b) 所示的[存储托盘](images/stx-tray.jpg)。托盘中央并排的两颗芯片，在 (c) 的[处理器板卡](images/stx-processor.jpg)上看得更清楚。Vera CPU 和 ConnectX-9 SuperNIC 组合在一起，让托盘在接入 Spectrum-X 以太网的同时，也能就地处理存储请求。
 
-lov、lor 共享内存文件通过 symlink 注册给 FUSE Daemon。下一章节将会进一步描述。
+![(a) STX 机架 [[15]](#ref-15)，(b) 存储托盘 [[16]](#ref-16)，(c) BlueField-4 STX 存储处理器 [[17]](#ref-17)-NVIDIA](images/stx-hardware.png){#fig-io-stx .lightbox}
 
-symlink 黑魔法
+沿 @fig-io-roles 的浅色横带看，三类托盘都有 BlueField，承担的工作却不同。左侧是运行训练和推理的 Rubin GPU 托盘，中间是运行调度器等控制服务的 Vera CPU 托盘。两者都用集成 Grace CPU 的 BlueField-4 DPU 分担 host 的网络和存储接入工作。右侧的 STX 托盘直接连接 SSD，负责提供共享 KV Cache。
 
-通常一个文件系统如果想实现一些非标准化的功能，采用在 ioctl 接口上集成是一个较为标准的做法。3FS 里除了用到此种方式外，对于 USRBIO、递归删除目录、禁用回收站的 rename、修改 conf 等功能，采用了在 symlink 接口上集成的非常规做法。
+以读取缓存为例，按 NVIDIA 的部署方式 [[18]](#ref-18)，数据从右侧 SSD 读出，存储处理器可在传输途中完成校验和加密，再由左侧 DPU 接收。中间的调度器决定任务放在哪里，缓存内容无需经它转发。这样能腾出 CPU 时间，却解决不了前面只有四块盘在忙的问题。要让其余盘也参与，还得看文件是怎么写进去的。
 
-3FS 采用此做法原因推测如下：
+![Rubin 计算托盘、Vera CPU 托盘和共享 KV Cache 存储托盘的处理器分工，Figure 1-NVIDIA [[18]](#ref-18)](images/bluefield-roles.webp){#fig-io-roles .lightbox}
 
-- ioctl 需要提供专门的工具或写代码来使用，但 symlink 只要有挂载点就可以直接使用。
-- 和其他接口相比，symlink 相对低频，可传递的参数更多。
+### DeepSeek 3FS 与并行存储 {#分布式文件与对象的并行访问}
 
-symlink 的完整处理逻辑如下：
+四个训练进程打开同一份样本文件，各读其中一段。整份文件若只放在一台服务器上，四个进程就得共用这台机器的出口带宽。若文件散布在上百台机器上，进程又该去哪里找自己要的那一段？
 
-- 当目标目录为挂载点 3fs-virt 的 rm-rf、iovs、set-conf 目录时：
-  - rm-rf：将 link 路径递归删除，请求发送给元数据服务处理；
-  - iovs：建立 lov 或 lor， 根据 target 文件后缀判定是否 ior；
-  - set-conf：设置 config 为 target 文件中的配置。
-- 当 link 路径以 mv：开头，rename 紧跟其后的 link 文件路径到 target 路径，禁用回收站。
-- 其他 symlink 请求 Meta Service 进行处理。
+答案取决于存储对外提供的接口。NVMe-oF 让上层按逻辑块地址访问远端设备。对象存储允许应用按对象键和字节范围取数。并行文件系统则让应用继续使用文件名和偏移量，由文件系统客户端找到分片、选择副本。
 
-FFRecord
+DeepSeek 的 3FS [[19]](#ref-19) 把“找到文件”和“读出数据”分开处理。@fig-io-overview 中，两种应用接口都汇入同一个用户态客户端。打开文件时，客户端走左侧的 Metadata Path，向元数据服务查询目录项和文件属性，这些信息保存在底部的 FoundationDB 中。
 
-3FS 没有对小文件做调优，直接存取大量小文件性能会比较差。为了弥补这个短板，3FS 专门设计了 FFRecord（Fire Flyer Record） 文件格式，将小文件进行合并，减少文件数量，充分发挥系统的大 IO 读写能力。
+拿到布局信息后，客户端就能在本地查右侧的放置表（Chain Table）。例如，图中 Data Chunk 的箭头指向第 2 行，这一行列出 A、B、D，正好对应下面三台块服务器。客户端据此沿 Data Path 直接向块服务器取数，不必每读一块就回头查一次目录。
 
-FFRecord 文件格式具有以下特点：
+![3FS 用户态客户端、元数据路径与数据放置，论文 Figure 1-DeepSeek [[19]](#ref-19)，[MIT 许可](images/3fs-vnext-LICENSE.txt)](images/3fs-overview.png){#fig-io-overview .lightbox width=77%}
 
-- 合并多个小文件，减少了训练时打开大量小文件的开销；
-- 支持随机 Batch 读取，提升读取速度；
-- 包含数据校验，保证读取的数据完整可靠。
+回到那四个训练进程。把文件切成 12 个等大的数据块（Chunk），轮流放到四个目标上，这种排布称为条带化。@fig-io-stripes 只画出每块的一个可读位置。四个进程（各对应一个 Rank）同时读第 0、1、2、3 块时，四列各接到一个请求。可如果采样器接连要第 0、4、8 块，三个请求就会全挤到第一列。
 
-以下是 FFRecord 文件格式的存储布局：
+![四个 Rank 并行读取同一文件的 12 个 Chunk，图中每个块只画出一个可读位置](images/stripes.png){#fig-io-stripes .lightbox}
 
-![FFRecord 文件格式](images/08Deepseek3FS07.png)
+**文件分布均匀，访问仍可能集中。** 若业务允许，可以先从不同列并发预取，再按采样顺序组批。若所有进程都急着读同一块，就得看有没有其他副本能帮忙。
 
-如图所示，在 FFRecord 文件格式中，每一条样本的数据会进行序列化按顺序写入，同时文件头部包含了每一条样本在文件中的偏移量和 crc32 校验和，方便做随机读取和数据校验。
+还有一种情况是四列都有数据可读，客户端却发得太慢。小请求逐个提交、逐个等待，上一块还在路上，下一块所在的盘就只能闲着。3FS 的 `main` 分支 [[20]](#ref-20) 保留 FUSE 文件接口，同时允许应用通过 USRBIO 将一批请求放进共享环形队列。用户态客户端一次取出多个请求，分发给不同服务器。数据读出后，服务器用 RDMA Write 写入已注册的客户端缓冲区。
 
-## 元数据服务
+批量提交的好处，在带宽峰值上未必看得出来。3FS 论文 [[19]](#ref-19) 的单客户端测试中，POSIX 异步 I/O 和 USRBIO 在高并发下都能逼近 200 Gb/s 的网卡上限。固定请求大小和并发度再比较，USRBIO 通常能以更低的延迟交付数据。
 
-### 整体架构
+**副本放在哪里，决定了谁来接手故障流量。** @fig-io-chain 顶部两条虚线分别把路由表和文件布局送给客户端。下面以两条三副本链为例，块 0 和块 2 放在绿色的链 0，块 1 和块 3 放在橙色的链 1。
 
-业界基于分布式高性能 KV 存储系统，构建大规模文件系统元数据组件已成共识，如 Google Colossus、Microsoft ADLS 等。3FS 元数据服务使用相同设计思路，底层基于支持事务的分布式 KV 存储系统，上层元数据代理负责对外提供 POSIX 语义接口。总体来说，支持了大部分 POSIX 接口，并提供通用元数据处理能力：inode、dentry 元数据管理，支持按目录继承 chain 策略、后台数据垃圾回收等特性。
+以块 0 为例，写入沿灰色箭头从 A 传到 B，再传到 C。采用 CRAQ 链式复制后，只要没有并发改写，A、B、C 中任一台都能沿蓝色箭头把数据直接写回客户端缓冲区。读一次块 0 只需其中一台响应，另外两台可以同时服务其他读者。
 
-![元数据服务架构图](images/08Deepseek3FS14.png)
+![3FS 客户端取得路由和文件布局。链内灰箭头为写入转发，蓝箭头为读取返回。机制依据 DeepSeek [[20]](#ref-20) 与 Fire-Flyer 2 [[4]](#ref-4)](images/replicas.png){#fig-io-chain .lightbox}
 
-3FS 选择使用 FoundationDB 作为底层的 KV 存储系统。FoundationDB 是一个具有事务语义的分布式 KV 存储，提供了 NoSQL 的高扩展，高可用和灵活性，同时保证了可序列化（serializable）的强 ACID 语义。该架构简化了元数据整体设计，将可靠性、扩展性等分布式系统通用能力下沉到分布式 KV 存储，元数据服务节点只是充当文件存储元数据的代理（Proxy），负责语义解析。
+故障会放大副本放置的差异。假如 A 上所有数据都只在 B、C 上留副本，A 一旦离线，整个集群里能接手这批请求的就只有 B、C。
 
-利用 FoundationDB SSI 隔离级别的事务能力，目录树操作串行化，冲突处理、一致性问题等都交由 FoundationDB 解决。元数据服务只用在事务内实现元数据操作语义到 KV 操作的转换，降低了语义实现复杂度。
+3FS 论文 [[19]](#ref-19) 的表 4 给出了一个只有七台机器的例子。A 参加三条链，同链的伙伴分别是 B 和 C、E 和 D、F 和 G。A 离线后，六台幸存机器各出现在一条受影响的链上。只要三条链原先的访问热度相近，额外流量就有机会摊到六台机器上。
 
-存算分离架构下，各元数据服务节点无状态，客户端请求可打到任意节点。但元数据服务内部通过 inode id hash，保证同目录下创建、同一文件更新等请求转发到固定元数据节点上累积 Batch 处理，以减少事务冲突，提升吞吐。计算、存储具备独立扩展能力。
+这种安排来自平衡不完全区组设计（BIBD）。部署工具 [[21]](#ref-21) 在上线前生成放置表，尽量让每台机器参与的链数相近，也让任意两台机器成为伙伴的次数相近。这种平衡针对的是节点组合，实际负载还要看每条链上的数据有多热。
 
-### 数据模型
+**读取可以从多份副本里选一份，写入却得把每份都存好。** 对长期保留的训练集，副本占用的容量很可观。3FS 的 `vnext` 分支 [[22]](#ref-22) 引入了纠删码（EC）。按 1 KB 为 1,024 字节计，512 KB 的块存双副本要占 1,024 KB。换成 8+2 编码，把八个 64 KB 的数据片和两个同样大小的校验片分到十台机器，只占 640 KB。
 
-元数据服务采用 inode 和 dentry 分离的设计思路，两种数据结构有不同的 schema 定义。具体实现时，采用了“将主键编码成 key，并添加不同前缀”的方式模拟出两张逻辑表，除主键外的其它的字段存放到 value 中。
+读完整块时，原来只需等一台服务器，现在得凑齐八片，最慢的一片决定完成时间。3FS 可以在读八个数据片的同时多读一个校验片。若一片数据迟迟未到，就用先到的七个数据片和一个校验片还原它。这样多读了 64 KB，却不用等最慢的那块盘。
 
-<center>表 3 数据模型逻辑表分析</center>
+修改几个字节也变麻烦了，因为数据和校验要一起更新。3FS 对局部改写使用副本，已编码的块要先转回副本。写满且一段时间没有改动的块，可以在后台转成纠删码。若一次就写入完整块，客户端也可以直接编码写入。
 
-| **逻辑表名** | **key** | **value** | **分析** |
-| :---: | :---: | :---: | :--- |
-| Dentry Table | "DENT" + parent inode_id + dentry_name | parent_id，name，inode_type，dirAcl，uuid，gcInfo | Inode 和 Dentry 编码到两张逻辑表，且 FoundationDB 按照范围分片，全局有序，从而将不同类型数据从物理上隔离开，对 Readdir 场景遍历 dentry 友好。<br><br> Dentry Table 的 key 把父目录 innode id 作为了前缀，同一目录下的 dentry 物理上时连续放置的，Readdir 请求可通过扫描（scan）连续读取。 |
-| Inode Table | "INODE" + inode_id | 基本属性：<br>user, group, permissions;<br>access/modificaition/change times;<br><br>附加属性：<br>1. File: file length, chunk size;<br>2. Directory: parent innode_id, 子目录/文件默认布局配置（链表、块大小、条带大小）;<br>3. Symlink: 目标路径。 | inode_id 小端存储，利用 inode id 连续分配和 FoundationDB 全局有序的特性，可以将 inode 散列到 FoundationDB 侧的不同数据分片上，点读（GetAttr）请求集群内分布更加均衡，提升系统吞吐；<br><br>同一文件的 inode 和 dentry 并没有做数据亲和性处理，dentry 和 inode 可能散布在 FoundationDB 不同的数据分片上，搜索时需要跨分片多读取一次 inode。 |
+推理引擎遇到的麻烦更早一步。新一轮对话到来时，它拿到的是输入前缀，想找的是此前为这段前缀算好的键值缓存（KV Cache）。早期 3FS 把缓存存成文件，引擎得先把缓存块对应到文件，才能读取。
 
-### 语义实现
+对照 @fig-io-kv-path 的两行，变化发生在推理引擎和存储服务之间。上面的文件路径要先把缓存键映射到文件。下面的 `vnext` 专用客户端 [[23]](#ref-23) 允许引擎按键查表，直接调用 Chunk API。存储端按前缀哈希和缓存类型等信息定位块，仍能沿用文件数据的批量读写和 SSD 空间管理机制。图中的箭头表示接口调用，数据最终写入哪种内存还取决于传输路径。
 
-在定义好的 inode、entry 结构之上，如何通过 FoundationDB 的读写事务正确实现各类 POSIX 元数据操作，是元数据服务中最重要的问题。但 POSIX 元数据操作有很多种，因此我们从这些操作中抽取了几种比较有代表性的常见操作来展开说明。
+![3FS 的文件访问与专用 KV Cache 访问路径-依据 DeepSeek 两个分支的接口说明 [[22]](#ref-22)](images/kv-path.png){#fig-io-kv-path .lightbox}
 
-<center>表 4 常见元数据操作实现</center>
+@fig-io-evolution 中间的蓝框保留了早期 3FS 的副本机制，又增加了纠删码。沿左支往下看，训练作业可以沿用 FUSE、USRBIO，也可以用原生文件或 Blob 客户端。论文中的 240 节点实例用双副本保存训练状态等数据。右支的 300 节点推理集群则用专用客户端访问缓存块，用纠删码保护数据。底部两框是两套部署实例，接口本身并不限定保护方式。
 
-| **分类** | **实现** | **分析** |
-| :---: | :--- | :--- |
-| 文件创建 | 同一个读写事务内：写目标文件的 dentry、inode、file session（写打开创建）；将父目录 inode、目标 dentry 加入读冲突列表。<br><br>创建文件时，根据父目录配置的条带（stripe）配置，从 chain table 中选取复制链（replication chains）。创建目录时则继承自父目录的条带配置。<br><br>1. 孤儿节点<br>文件创建和父目录删除并发的场景，可能导致孤儿节点的产生。3FS 通过在同一读写事务中把父目录 inode 加入读写冲突列表（addConflictRange），避免父目录被删除导致孤儿节点产生；<br><br>2. inode_id 分配<br>元数据服务以积累 Batch 处理（一次 4096 个）的方式分配 inode_id，并通过拆解 key（默认 32），进一步减少事务冲突。 | 1. 元数据内部通过 parent inode_id hash 保证同目录下创建请求发到固定的元数据节点上，并在元数据点上对这些请求进行合并处理，减少事务冲突和提高吞吐量；<br><br>2. 依靠 FoundationDB 的事务能力使文件创建操作变得简单，但没有元数据缓存，每次都需要先从底层读取父目录 inode 信息，不能进一步减少延迟；<br><br>3. 标准的 POSIX 语义创建文件、目录时是需要更新父目录的属性（nlink、atime/ctime）的，3FS 为了减少冲突，并没有更新父目录属性，这样的裁剪型做法，更偏向于特定场景的性能极致优化，忽略通用文件语义的需求；<br><br>4. 每个节点 Batch 分配 inode_id，提升了文件创建性能。 |
+![从早期 3FS 到不同工作负载的客户端和生产部署。依据 Fire-Flyer 2 [[4]](#ref-4)、3FS 论文 [[19]](#ref-19) 和 vnext 接口说明 [[22]](#ref-22)](images/3fs-evolution.png){#fig-io-evolution .lightbox}
 
-## 存储服务
+### 存算分离与新型 AI 存储架构 {#存算分离与-ai-存储集群}
 
-### 整体架构
+增加一批 GPU，不必给每台新机器都配齐整个数据集。但如果新作业带来的文件打开请求压满了存储端 CPU，能否只增加文件服务的算力？这取决于计算和存储在哪一层分开。
 
-3FS 面向高吞吐能力设计，系统吞吐能力跟随 SSD 和网络带宽线性扩展，即使个别 SSD 等存储介质发生故障，也能依旧提供很高的吞吐能力。3FS 采用分摊查询的链式复制 CRAQ 来保证数据的可靠性，CRAQ 的 write-all-read-any 特性对于重读场景非常友好。
+@fig-io-levels 中有两层分离。第一层在蓝色的存储网络两端。GPU 节点按计算需求增减，训练数据留在共享存储里。3FS 和基于 Lustre 的 DDN EXAScaler [[24]](#ref-24) 都可以这样部署。至于能不能只增加文件服务的处理能力，要看虚线框里的第二层。
 
-![存储服务架构图](images/08Deepseek3FS08.png)
+![计算集群与共享存储的边界，以及存储系统内部的服务与介质分离。虚线框内以 VAST DASE 为例 [[14]](#ref-14)](images/two-levels.png){#fig-io-levels .lightbox width=79%}
 
-如图所示，每个数据节点通过 ext4 或者 XFS 文件系统管理其分配的多块 NVME DISK，对内部模块提供标准的 POSIX 接口。数据节点包含几个关键模块：
+虚线框里，蓝色的 CNode 负责文件服务、元数据处理和数据保护，橙色的 DNode 留在盘柜里连接 SSD。两者之间还有一张后端网络 NVMe Fabric。
 
-- Chunk Engine 提供 chunk 分配管理；
-- MetaStore 负责记录分配管理信息并将其持久化到 RocksDB 中；
-- 主 IO Handle 提供正常的读写操作。
+以 VAST DASE 为例，沿 @fig-io-dase 的[共享访问路径](https://images.openai.com/static-rsc-4/StpV7jbV7lO0oKH5b0Zacex3ao3Vq6jouz5HBpwsd2XUehBSzSuITRGBAq8oaKZjqKJye9GwFosodRyey22Cds8MoGRPB52M2FnE03Cq1eGONCplyMh_Gljv8mXVa_nfu_OXY5X-098ilKPZLjKYbv97BnhKUeIZwrOSInJ2Bw8?purpose=inline)从顶部任选两个 CNode 往下看，它们都连接到中间同一张网络，可以访问下方三个 DNode。最底部的 One Namespace 表示这些数据对外呈现为同一个命名空间。新增 CNode 不需要先搬来一份旧数据，就能开始分担请求。
 
-各个数据节点间组成不同的链式复制组，节点之间有复制链间写 IO，数据恢复 sync 写 IO。
+![多个 CNode 通过 NVMe Fabric 访问同一命名空间中的数据-VAST Data [[14]](#ref-14)](images/vast-dase.png){#fig-io-dase .lightbox}
 
-### CRAQ
+这正好适用于文件打开请求压满 CNode 的情形。若瓶颈在盘柜出口，更多 CNode 只会把请求更快地送到同一个队列。此时要看后端链路是否有余量，以及热门分片能否移到其他盘柜。
 
-链式复制是将多个数据接几点组成一条链 chain，写从链首开始，传播到链尾，链尾写完后，逐级向前发送确认信息。标准 CRAQ 的读全部由链尾处理，因为尾部才是完全写完的数据。
+实际部署时，文件服务和介质接入也可以放回同一台机器。VAST 与 Supermicro 的 EBox [[25]](#ref-25) 就在一台服务器上运行一个 CNode 和两个 DNode 容器。软件仍能分别调度这些角色，但主机一旦掉电，三个实例会一起退出。
 
-多条链组成 chain table，存放在元数据节点，client 和数据节点通过心跳机制，从元数据节点获取到最新的 chain table 并缓存。一个集群可以有多个 chain table，用于隔离故障域，以及隔离不同类型的任务（如离线和线上任务）。
+从 @fig-io-daos 左上角的单路服务器看，网卡和 NVMe 盘分别通过 PCIe 接到 CPU，CPU 上方是存放持久索引的存储级内存。DAOS [[26]](#ref-26) 通过用户态 SPDK 访问 NVMe。右上角的双路服务器把这组连接重复了两次。两颗 CPU 通过 UPI 互联，各有本地网卡和盘，各运行一个服务实例。
 
-3FS 的写采用全链路 RDMA，链的后继节点采用单边 RDMA 从前序节点读取数据，相比前序节点通过 RDMA 发送数据，少了数据切包（即在 Rocev2 协议中，RDMA 从应用层获取的数据切割成大小相同的数据段，每个数据段封装为 UDP/IP/Ethernet 数据包，传输至网络中）等操作，性能更高。而 3FS 的读，可以向多个数据节点同时发送读请求，数据节点通过比较 commit version 和 update version 来读取已经提交的数据，多节点读相比标准 CRAQ 的尾节点读，显著提高了吞吐。
+下半幅的两个黑圈指向同一种双路服务器，区别在于橙色节点放在哪里。左边采用集中部署（Pooled），橙色的存储节点都在机架右侧。右边的超融合部署（Hyper-converged）把它们分散在计算节点之间，本地作业和远端读者便要分享这些机器的 CPU 和网卡。
 
-### 数据打散
+![DAOS 的单路与双路服务器、SCM 和 NVMe 数据布局，Figure 2-1-DAOS [[26]](#ref-26)，[项目许可](images/daos-LICENSE.txt)](images/daos.png){#fig-io-daos .lightbox}
 
-传统的链式复制以固定节点形成 chain table。
+多轮对话也有类似的取舍。第一轮由服务器 A 处理，KV Cache 留在 A 的本地盘。第二轮到来时 A 正忙，空闲的 B 要么等 A 传来缓存，要么重新计算前缀。如果始终让 A 处理这段对话，请求又得排队。
 
-![传统做法与 3FS 做法](images/08Deepseek3FS09.png)
+如果多台机器能读到同一份缓存，调度器就多了一种选择。NVIDIA CMX [[27]](#ref-27) 用 STX 存储托盘组成 @fig-io-cmx-rack 中的独立机架，让一组计算节点通过 Spectrum-X 以太网共享闪存。
 
-如图所示，节点（Node）A 只与 节点（Node）B、C 形成链（chain）。如果节点 A 故障，只能节点 B、C 分担读的压力。
+![CMX 机架与存储托盘-NVIDIA [[16]](#ref-16)](images/cmx-platform.jpg){#fig-io-cmx-rack .lightbox width=72%}
 
-3FS 采用了分摊式的打散方法。一个节点承担多个链，多个链的数据在集群内多个节点进行数据分摊。如图所示，节点 A 可与节点 B-F 组成多个链。如果节点 A 发生故障，节点 B-F 更多节点分担读的压力，从而避免因节点 A 产生的节点读瓶颈。
+先看 @fig-io-cmx 中蓝色区域右边的支路。本地 SSD（G3）接在系统内存（G2）这一侧。即使 GPU HBM（G1）里的缓存已经换出到 G3，它仍留在原来的机器上。再看蓝色区域下沿，存储前端和后端隔着一条标为 Spectrum-X Ethernet 的网络连接。越过这条边界，才到了多台机器都能访问的共享闪存 G3.5。最下方的 G4 继续保存需要持久化的文件、对象和历史状态。
 
-### 文件创建流程
+![CMX 的计算侧前端、Spectrum-X Ethernet 与闪存后端-Blocks & Files [[28]](#ref-28)，分层依据 NVIDIA [[27]](#ref-27)](images/cmx-tier.jpg){#fig-io-cmx .lightbox width=88%}
 
-- 步骤 1: 分配基础数据库读写事务；
-- 步骤 2: 事务内写目标文件的 dentry、inode；创建文件是继承父目录布局，根据 stripe size 选取多条链，并记录在 inode 中；写打开创建场景，还会写入对应的文件 session；
-- 步骤 3: 事务内将父目录 inode、目标 dentry 加入读冲突列表，保证父目录未被删除及检查目标文件已存在的场景。
-- 步骤 4: 提交读写事务，分配成功。
+现在让 B 接手这段对话。若前缀已在共享层，B 的 DPU 就从图中的 Storage Front End 发起 RDMA 请求，由 Storage Back End 的 STX 处理器访问 NVMe。DOCA Memos [[16]](#ref-16) 提供键值接口，Dynamo 也可以优先把请求送往已有缓存的节点。
 
-### 读写流程
+3FS 的专用客户端让引擎按前缀找回缓存块，CMX 还定义了共享介质的位置和传输路径。无论采用哪种设计，一次命中能省下多少时间，取决于取回全部缓存和在 B 上重算前缀哪一个更快。
 
-**1.写数据流程：**
+## AI I/O 与 GPU 直通
 
-![写数据流程](images/08Deepseek3FS10.png)
+要比较取回和重算，就得把计时终点放在 GPU 真正能用上数据的那一刻。存储客户端报告读取完成时，数据可能还在 host 内存里。
 
-如图所示，步骤如下：
+### GPUDirect Storage 与数据通路 {#传统-io-与-gpudirect-storage}
 
-- 步骤 1: 客户端（Client）获取数据的目标链（chain），并向链首节点 A 发送写请求；
-- 步骤 2: 节点 A 检查链的版本（version），并锁住 chunk，保证对同一 chunk 的串行写，再用单边 RDMA 从 client 读取数据，写入本地 chunk，记录更新版本（updateVer）；
-- 步骤 3: 节点 A 将写请求传播到节点 B 和节点 C，节点 B、C 的处理流程和节点 A 一致；
-- 步骤 4: 链的尾节点 C 写完数据后，将回复传播到节点 B，节点 B 更新 commitVer 为 updateVer；
-- 步骤 5: 节点 B 将回复传播到节点 A，节点 A 处理流程与节点 B 一致；
-- 步骤 6: 节点 A 回复客户端写完成。
+假设远端返回了 1 MB 数据。沿 @fig-io-gds 的黄色箭头，网卡把它写入 host DRAM，GPU 的复制引擎再从这里把它读走。网络只传了 1 MB，内存控制器却至少承担了 1 MB 写和 1 MB 读。即使文件系统绕开了页缓存，这两次访问仍可能存在。
 
-**2.读数据流程：**
+![传统 I/O、本地 GDS 和远端 GDS 的计算节点数据通路，Figure 1-NVIDIA [[29]](#ref-29)](images/gds-paths.png){#fig-io-gds .lightbox}
 
-![读数据流程](images/08Deepseek3FS11.png)
+如果能提前告诉设备最后要写入哪段显存，就有机会省去这趟往返。NVIDIA GPUDirect Storage（GDS）[[29]](#ref-29) 让兼容设备直接以 GPU 内存为 DMA 端点。中间的绿色箭头对应[本地 P2P 读取](https://images.openai.com/static-rsc-4/Cwrbgo7F-XG55mB-Lw_jCwim_idQZ1XL615QrS0bthAfvBHHbXFYozmH7wIOLwDi1-l1D66ZasvVhI71p37riv6K31b0qtqXOj6uLKyMn_kG3zG79ehPSTSJOqImJxdEsbr5Da81VcJsEhN-lCsePHMhmDiGvBNZGbMSHqZD7_A?purpose=inline) [[30]](#ref-30)，NVMe 控制器经 PCIe 交换芯片把数据送进显存。右侧的远端读取则由计算节点的网卡完成最后一段传输。CPU 仍然负责打开文件、注册缓冲区和提交请求。
 
-如图所示，步骤如下：
+这也解释了为什么看到“支持 RDMA”还不够。3FS 服务端可以直接向客户端注册的缓冲区写数据，这段缓冲区仍可能在 host DRAM 里。GPUDirect RDMA 使网卡具备访问 GPU 内存的能力，文件系统和客户端还要把这次文件读取对应到正确的 GPU 缓冲区。
 
-- 步骤 1: 客户端（Client）获取数据的目标链（chain），并向链的某个节点 X 发送读请求；
-- 步骤 2: 节点 X 检查本地版本（commitVer）和 更新版本（updateVer）是否一致；
-  - 步骤 2.1: 如果不一致，说明有其他正在传输的写请求，通知客户端重试；
-  - 步骤 2.2：如果一致，则从本地 chunk 读取数据，并通过 RDMA 写给客户端；
+同一块网卡给两张 GPU 送数据，速度可能差很多。@fig-io-routing (a) 中，网卡与目标 GPU 0 共用一颗 PCIe 交换芯片，数据在芯片下面就能完成传输。换一种接法，网卡离 GPU 1 很近，去 GPU 0 却要跨越 PCIe 根端口。这时，多复制一次反而可能更快。
 
-**3.文件布局：**
+![(a) 同一 PCIe 交换芯片下的直接传输，(b) 通过邻近 GPU 和 NVLink 动态路由。依据 NVIDIA GDS Overview Guide 第 3.1.6 节 [[31]](#ref-31)](images/gds-routing.png){#fig-io-routing .lightbox}
 
-![文件布局](images/08Deepseek3FS12.png)
+在 @fig-io-routing (b) 中，cuFile 先让网卡把数据写到 GPU 1 的中转缓冲区，再经 NVLink 复制到 GPU 0。GDS 动态路由（Dynamic Routing）用这两段较快的传输替代一次代价高的跨根端口传输。收益取决于能省下多少跨端口时间，还要扣掉额外复制的开销。如果梯度同步也在占用 NVLink，训练时的收益就可能小于单独测试读取时的收益。
 
-如图所示，一个文件在创建时，会按照父目录配置的布局规则，包括 chain table 以及 stripe size，从对应的 chain table 中选择多个 chain 来存储和并行写入文件数据。chain range 的信息会记录到 inode 元数据中，包括起始 chain id 以及 seed 信息（用来随机分摊打散）等。在这个基础上，文件数据被进一步按照父目录布局中配置的 chunk size 均分成固定大小的 chunk（官方推荐 64KB、512KB、4MB 3 个设置，默认 512KB），每个 chunk 根据 index 被分配到文件的一个链上，chunk id 由 inode id + track + chunk index 构成。当前 track 始终为 0，后续会支持多 track 功能，主要给未来实现链动态扩展用。
+GDS v1.20 指南 [[31]](#ref-31) 中，网络文件系统的 `properties.rdma_dynamic_routing` 默认关闭。启用后，cuFile 根据挂载点、可用网卡和 GPU 拓扑选路。目标 GPU 已有高效路径时，无需中转。
 
-访问数据时用户只需要访问 Meta Service 一次就能获得链的信息和文件长度，之后根据读写的字节范围就可以计算出由哪些链进行处理。
+本地盘也有类似的判断陷阱。@fig-io-rubin-pcie 中能找到从 SSD 到 GPU 的物理路径，但软件看到的是四盘组成的 RAID 0 卷。v1.20 发布说明 [[32]](#ref-32) 列出的限制是 NVMe P2PDMA 模式不支持 RAID 0 和多路径 NVMe。仅凭这张硬件图，无法断定缓存卷能用上这种模式。
 
-假设一个文件的 chunk size 是 512KB，stripe size 是 200，对应的会从 chain table 里分配 200 条链用来存储这个文件的所有 chunk。在文件写满 100MB（512KB * 200）之前，其实并不是所有的 chain 都会有 chunk 存储。在一些需要和存储服务交互的操作中，比如计算文件长度（需要获得所有链上最后一个 chunk 的长度）、或者 Trucate 操作，需要向所有潜在可能存放 chunk 的存储服务发起请求。但是对不满 100MB（不满 stripe size 个 chunk）的小文件来说，向 200 个 chain 的存储服务都发起网络请求无疑将会带来不必要的网络延时开销。
+要确认实际路径，可以先用 `nvidia-smi topo -m` 和 `gdscheck -p` 查看设备拓扑与驱动支持。再核对挂载点、缓冲区注册和请求对齐方式。即使应用调用了 cuFile [[33]](#ref-33)，请求仍可能在兼容模式下经 POSIX I/O 完成。
 
-为了优化这种场景，3FS 引入了动态（Dynamic Stripe Size）的机制。其主要作用是维护可能放有 chunk 的链的数量，类似于 C++ vector 的扩容策略，每次 *2 来扩容，在达到 stripe size 之后就不再扩容。这个值的作用主要针对小文件，缩小存放有这个文件数据的链的数量，减少需要和存储服务通信的数量。
+在同一挂载点用 `gdsio` 做一次对照。固定文件范围、请求大小和线程数，分别走 host 中转和 GDS，记录 `gds_stats` 的兼容路径计数，再对齐网卡收包量、host 内存流量和 GPU 接收字节。若交付给 GPU 的数据量相同，host 内存流量明显下降，总用时却几乎不变，该怎样解释？
 
-通过固定切分 chunk 的方式，能够有效规避数据读写过程中与元数据服务交互的次数，降低元数据服务的压力，但也相应的引入另一个弊端，即对写容错不够友好，当前写入过程中，如果一个 chunk 写失败，是不支持切入下一个 chunk 的继续写入的，只能在失败的 chunk 上反复重试直至成功或者超时失败。
+### 存储带宽瓶颈与工程优化 {#端到端硬件数据通路与带宽瓶颈}
 
-**4.单机引擎：**
+假如远端每秒只能送来 24 GB，而原来的中转路径已经接得住，省掉中转就只能释放内存带宽，装载时间仍由远端决定。对连续的大块读取，把存储控制器、两端网卡、交换网络、PCIe 和 GPU 入口都换算成同一方向、同一时间段内能向这组读者交付的有效带宽，流水线的理想供给上限为
 
-Chunk Engine 由 chunk data files、Allocator、LevelDB/RocksDB 组成。其中 chunk data file 为数据文件；Allocator 负责 chunk 的分配和回收；LevelDB/RocksDB 负责记录本地元数据信息，默认使用 LevelDB。
+$$
+B_{\mathrm{IO}}=\min(B_1,B_2,\ldots,B_n).
+$$
 
-为确保查询性能高效，内存中全量保留一份元数据，同时提供线程级安全的访问机制，API 包括：
+这里最容易高估的是共享资源。一张网卡服务八张 GPU，分给单卡的带宽只占一部分。若经 host 中转，也要扣除同一份数据先写后读的代价。
 
-<center> 表 5 内存元数据接口 </center>
+应用每次只提交几 KB，设备可能花大半时间等下一条请求。@fig-io-gds-size 给出了 NVIDIA 在两张网卡上测得的结果。沿横轴从左向右，请求逐渐增大。对照左轴，蓝柱是经 host 中转的读带宽，红柱是 GDS 读带宽。到 256 KB 时，两柱几乎等高。到 8 MB（横轴 8192）时，红柱已是蓝柱的约 1.5 倍。
 
-| **API 接口** | **作用** |
-| :---: | :---: |
-| Open/Close | 初始化 Engine，从 RocksDB 中加载元数据 |
-| Get | 通过 hash map cache 获取元数据引用计数 |
-| Update | 采用 Copy On Write（COW） 机制，以整块的方式进行更新，旧块可读，知道无引用才释放回收 |
-| Commit |  Batch 提交的方式写入 RocksDB/LevelDB |
+![两张网卡下请求大小与 GPU 读取带宽的关系，Figure 2-NVIDIA [[29]](#ref-29)](images/gds-size.png){#fig-io-gds-size .lightbox width=85%}
 
-**5.Chunk 相关：**
+再看右轴，黄色曲线表示吞吐比，青色虚线标出两条路径吞吐相等的位置。左端的黄色曲线虽然高于虚线，两根柱子却都很矮，说明相对增益并不意味着链路已经用满。绿色曲线另示 CPU 利用率的相对变化。
 
-Chunk 大小范围为 64KB - 64MB，按照 2 的幂次递增，共 11 种，Allocator 会选择最接近实际空间大小的物理块进行分配。
+小请求时，合并相邻读取或增加在途请求，能让设备在等待一条请求完成时继续处理别的请求。曲线进入平台期后，再加并发可能只是拉长排队时间。
 
-对于每种物理块大小，以 256 个物理块组成一个资源池（Resource Pool），通过 Bitmap 标识空间状态，为 0 代表空间可回收状态，分配的时候优先分配空闲可回收的物理块。
+因此，要估计搬运 $D$ 字节需要多久，应选用相同请求大小、并发度和缓存条件下测得的有效带宽 $B_{\mathrm{eff}}$。
 
-其写入流程如下：
+$$
+T_{\mathrm{IO}}\approx\frac{D}{B_{\mathrm{eff}}}.
+$$
 
-- 修改写：采用 Copy On Write 机制，Allocator 优先分配新的物理块，系统读取已存在的 Chunk Data 到内存，然后填充更新数据，拼装完成后写入新分配的物理块；
-- 尾部追加写：数据直接写入已存在的 block，会新生成一份元数据，包括新写入的 location 信息和已经存在的 chunk 元数据信息，原子性地写入到 LevelDB/RocksDB 中去，以避免覆盖写带来的写放大问题。
+**实验一　不同 I/O 路径下的模型装载。** 八张 GPU 均分 500 GB 权重。假设显存足够，本地缓存和远端存储可以同时读。把更多权重留在更快的本地盘上，装载时间会一直缩短吗？
 
-### 数据恢复流程
+<iframe src="labs/node.html" title="实验一　单节点权重装载与 I/O 路径" width="100%" height="1250" style="border:0"></iframe>
 
-**1.数据恢复：**
+[独立打开单节点装载实验](labs/node.html)
 
-存储服务崩溃、重启、介质故障，对应的存储 Target 不参与数据写操作，会被移动到链的末尾。当服务重新启动的时候，offline 节点上对应存储 Target 的数据为老数据，需要与正常节点的数据进行补齐，才能保证数据一致性。offline 的节点周期性的从集群管理拉取最新的 chain table 信息，直到该节点上所有的存储 Target 在 chain table 中都被标记为 offline 以后，才开始发送心跳。
+先看远端独立读取。默认远端每秒能送来 24 GB，搬完 500 GB 至少需要 20.83 秒。本地盘每秒能读 40 GB。把命中率调到 25%，本地分走 125 GB，远端仍然最后完成，用时降到约 15.63 秒。
 
-这样可以保证该节点上的所有存储 Target 各自独立进入恢复流程。数据恢复采用了一种 full-chunk-replace 写的方式，支持边写边恢复，即上游节点发现下游的 offline 节点恢复，开始通过链式复制把写请求转发给下游节点，此时，哪怕客户端只是写了部分数据，也会直接把完整的 chunk 复制给下游，实现 chunk 数据的恢复。
+继续调到 62.5%，两路恰好同时完成，共享的 64 GB/s 入口也刚好用满。再往右调，远端先空闲下来，GPU 却还在等本地盘。曲线在这里掉头，是因为实验规定命中的字节都要从本地读，远端不能帮忙分担。
 
-**2.流程：**
+把共享入口降到 24 GB/s，情况又变了。无论数据从哪里来，都要经过这个入口。预热仍然能节省远端流量，却无法满足实验中每卡 4 GB/s 的目标。这个数取自一类高分辨率视觉训练需求 [[34]](#ref-34)，用在具体作业上时，应根据每步要读的字节数和允许的预取时间重新估算。
 
-数据恢复过程整体分成为两个大步骤：**取回远端元数据（Fetch Remote Meta）**、**同 Step 据（Sync Data）**。其中 Local node 代表前继正常节点，Remote node 为恢复节点。
+## AI 存储集群的规模化扩展
 
-![取回远端元数据流程](images/08Deepseek3FS13.png)
+单机装载由最后完成的那一路决定。扩大到整个集群，最晚交付的那一份数据，却很容易淹没在所有节点的吞吐总和里。
 
-如图所示，取回远端元数据流程如下：
+### 真实集群与存储资源配比 {#并发-io-与存储带宽扩展}
 
-- 步骤 1：Local Node 向 Remote Node 发起元数据获取，Remote Node 读取本地元数据；
-- 步骤 2：Remote Node 向 Local Node 返回元数据信息，Local Node 对比数据差异；
-- 步骤 3：若数据有差异，Local Node 读取本地 chunk 数据到内存；
-- 步骤 4：Remote Node 单边读取 Local Node chunk 内存数据；
-- 步骤 5：Remote Node 申请新 chunk， 并把数据写入新 chunk。
+扩容时，按容量配足了盘，未必也配足了带宽。把 Fire-Flyer 2 技术报告 [[4]](#ref-4) 与 3FS 论文 [[19]](#ref-19) 的两套配置按单台服务器对齐，就能看出差别。
 
-同 Step 据的原则：
+| 硬件 | Fire-Flyer 2，180 台 | 3FS 新论文，240 台 |
+|---|---|---|
+| CPU | 64 核 AMD EPYC 7742 | 96 核 AMD EPYC 9A85 |
+| DRAM | 512 GB DDR4 | 12 × 96 GB DDR5，合计 1,152 GB |
+| NVMe SSD | 16 × 15.36 TB，PCIe 4.0 ×4 | 20 × 30.72 TB，PCIe 5.0 ×4 |
+| RDMA 网卡 | 2 × 200 Gb/s ConnectX-6，InfiniBand | 2 × 400 Gb/s ConnectX-7，RoCE |
+| 单台原始容量 | 245.76 TB | 614.4 TB |
+| 单台单向端口总线速 | 50 GB/s | 100 GB/s |
 
-- 如果 chunk Local Node 存在 Remote Node 不存在时，需要同步；
-- 如果 Remto Node 存在 Local Node 不存在时，需要删除；
-- 如果 Local Node 的链版本（chain version）大于 Remote Node 的链版本，需要同步；
-- 如果 Local Node 的链版本（chain version）与 Remote Node 的链版本相同，但是提交版本（commit version）不同，需要同步；
-- 其他情况，包括完全相同的数据，或者正在写入的请求数据，不需要同步。
+单台原始容量增至 2.5 倍，网络出口只增至 2 倍。即便一直按端口线速向外传，读遍新机器上的数据也要多花四分之一的时间。容量还要给数据保护留出空间。240 台机器共有约 147.5 PB 原始容量，采用双副本后，论文报告的可用容量约为 64 PB（二进制，折合十进制约 72 PB）。
+
+**压力测试看的是请求足够多时能读多快。** Fire-Flyer 2 的 2,880 块盘通过 360 张网卡对外服务，单向理论出口合计 9 TB/s，报告记录的聚合读取达到 8 TB/s。@fig-io-stress 是 3FS `main` 仓库 [[35]](#ref-35) 公布的另一轮测试。500 多台客户端同时发起大块读取，后台还有训练作业在跑。为便于对照纵轴，下面三幅图的带宽都按原图的二进制口径读数，1 TB 按 2⁴⁰ 字节计，约合十进制的 1.10 TB。
+
+![大块并发读取期间的聚合吞吐时间序列-DeepSeek [[35]](#ref-35)，© 2025 DeepSeek，[MIT 许可](images/3fs-LICENSE.txt)](images/3fs-stress.jpg){#fig-io-stress .lightbox}
+
+从 07:30 到 07:40，读带宽在起初的爬升后大多保持在 6.6 TB/s 以上。深蓝线有几次陡降，但左轴从 6.0 起画，最深的谷底仍有约 6.3 TB/s，随后带宽很快回升。
+
+把观察窗口从十分钟拉长到一天，读写节奏就更清楚了。@fig-io-production 记录了 240 节点集群同时运行后训练和评估作业的一天。上半幅的读流量随任务起伏，下半幅却有一排间距几乎相等的写入尖峰。
+
+![240 台存储节点同时服务后训练和评估作业，论文 Figure 3-DeepSeek [[19]](#ref-19)](images/3fs-production.png){#fig-io-production .lightbox width=85%}
+
+全天平均读带宽为 0.96 TB/s，峰值为 4.67 TB/s。读峰值低于前面的压测结果，只能说明这些作业当时读走了多少数据，不能据此给两套集群的读性能排名。
+
+下半幅相邻两条竖向网格线之间是四小时，能数出约十二个接近 3 TB/s 的橙色尖峰，对应每隔约 20 分钟保存一次检查点。写带宽全天平均只有 0.25 TB/s，峰值却有 3.23 TB/s。论文记录每次突发持续约 6 秒。这几秒的写带宽约是日均值的 12 倍。至于同时读样本的作业有没有受影响，还得把读请求的完成时间与写入尖峰对齐。
+
+推理时，许多请求可能共用一段前缀。若缓存块分散在多块 SSD 上，一块盘失效就可能让许多请求同时读不全自己的前缀，迫使 GPU 重算。即使缓存丢了不影响结果的正确性，也值得为它留校验片。DeepSeek 用 300 台相同配置的服务器保存约 100 PB 的 KV Cache（二进制，折合十进制约 112.6 PB），其中 DeepSeek-V4 的缓存采用 10+2 纠删码。
+
+@fig-io-kv-prod 上半幅中，蓝色读曲线在清晨降到约 3 TB/s，下午四点前后又接近 10 TB/s，橙色写曲线始终贴近底部。全天平均聚合读带宽为 6.3 TB/s，峰值为 10.8 TB/s。
+
+![专用推理存储集群一天内的读写带宽和延迟分位数，论文 Figure 7-DeepSeek [[19]](#ref-19)](images/3fs-kv.png){#fig-io-kv-prod .lightbox width=85%}
+
+把视线沿 16:00 的竖线移到下半幅。浅蓝色的读延迟中位数（P50）在十几毫秒，深蓝色的 P99 却超过了 100 ms。这里一次读取要等一条推理请求所需的缓存块全部到齐才算完成。全天读延迟中位数为 14.7 ms，但对最慢的那部分请求，按中位数安排预取就很可能来不及。
+
+反过来，单盘变慢也未必能从客户端察觉。3FS 论文 [[19]](#ref-19) 记录了一次约 108 分钟的单盘恢复。替换盘一边响应前台读写，一边接收恢复数据，I/O 延迟从约 2 ms 增至 4 ms，四个受观测客户端的带宽和延迟却基本稳定。前面讨论的副本布局在这里起了作用。一个文件分布在数十到数百条链上，只有少量请求会碰到正在恢复的盘。
+
+### 并发 I/O 与 GPU 利用率 {#存储瓶颈与-gpu-利用率}
+
+少量慢请求能否拖住整组 GPU，要看它们有没有赶上计算进度。训练进程一边计算当前批次，一边预取下一批。只要数据在本轮计算结束前到齐，慢一点也无妨。若下一步需要所有 Rank 同步，最后一个没拿到数据的 Rank 就决定了大家还要等多久。
+
+**实验二　存储集群扩展与访问热点。** 先把存储节点数翻倍，观察图 A 的总带宽和图 B 的需求满足率。再保持硬件不变，只改变图 C 中一个 Rank 的延迟。两次调整中，哪一次能让 GPU 更早开始下一轮计算？
+
+图 B 沿用每卡 4 GB/s 的示例目标。DDN 档用手册标称的顺序读上限，3FS 档只用两张网卡的单向总线速。生产实测值单独列出，不参与曲线计算。
+
+<iframe src="labs/cluster.html" title="实验二　分布式存储扩展、带宽满足率与 Rank 等待" width="100%" height="1500" style="border:0"></iframe>
+
+[独立打开存储集群扩展实验](labs/cluster.html)
+
+默认 32 台教学节点已经能用满 800 GB/s 的网络，增加到 64 台，图 A 的蓝线继续上升，绿线却保持水平。把网络放宽到 4,096 GB/s，再让 10% 的读取固定落到同一台机器，其余均摊。这时从 32 台扩到 64 台，供给也只从约 312 增至 351 GB/s。新节点能分走均摊的部分，分不走那固定的 10%。要继续提速，得让更多节点也能读到热门分片。
+
+重置后看图 C。八个 Rank 中有七个在 44 ms 内读完，只有 Rank 5 用了 100 ms。本轮计算持续 80 ms，前七个 Rank 即使再快一倍，也消不掉最后的 20 ms 等待。展开“高级参数”，把 Rank 5 的额外延迟调到零，最慢的 Rank 在 44 ms 就能完成。集群带宽没变，等待却消失了。
+
+实验只画出了数据就绪对计算起点的影响。绿色时间段里，GPU 内部的执行单元有多忙，还需要用计算侧的性能计数器来判断。
+
+真实作业还有解码和组批。可以用 MLPerf Storage 的 Training 测试 [[36]](#ref-36) 先测存储到客户端 DRAM 的供给能力。它用计算时间模拟加速器，Unet3D 偏重大块读取，RetinaNet 更容易暴露小文件打开和请求率的限制。再回到训练现场，把最后一笔读取完成、解码组批结束、首个依赖算子启动这三个时刻放在一起。假如视频早就读完，GPU 等的却是最后几帧解码，继续扩盘就无济于事。
+
+[实验计算模型](labs/model.js) · [交互与曲线](labs/view.js) · [独立校验](labs/verify.py) · [公式、复算与 GDS 对照步骤](labs/README.md)
 
 ## 总结与思考
 
-!!!!!!!!!!!!!!!
-加总结
+开篇两个作业碰巧同时读写，只给出了一个排查的时间窗口。先找到最后一个就绪的 Rank，看它等的是读盘、传输还是解码。若样本和检查点落在同一块盘上，写入尖峰过后这块盘的读延迟又恢复正常，可以只改一个条件，让该 Rank 在下一次保存期间从另一块盘上的副本读取。观察原盘仍在忙着写入时，样本能否赶在本轮计算结束前到达。即使集群总吞吐没有提高，只要这段等待消失了，训练就能更早进入下一步。
 
 ## 参考与引用
 
-!!!!!!!!!!!!!!!
-加引用的材料
+1. []{#ref-1}**参考架构** NVIDIA，[Network Fabrics](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/network-fabrics.html)，2025
+2. []{#ref-2}**硬件手册** NVIDIA，[Hardware](https://docs.nvidia.com/dgx/dgxvr-user-guide/hardware.html)，NVIDIA DGX VR NVL72 User Guide
+3. []{#ref-3}**用户手册** NVIDIA，[Storage](https://docs.nvidia.com/dgx/dgxvr-user-guide/storage.html)，NVIDIA DGX VR NVL72 User Guide
+4. []{#ref-4}**论文** Wei An 等，[Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning](https://arxiv.org/pdf/2408.14158v1)，2024，arXiv:2408.14158v1
+5. []{#ref-5}**技术文章** Hiral Jasani 等，[Scaling Data Processing for Agentic Workloads with NVIDIA Reference Architecture](https://developer.nvidia.com/blog/scaling-data-processing-for-agentic-workloads-with-nvidia-reference-architecture/)，NVIDIA，2026
+6. []{#ref-6}**产品资料** 华为，[OceanStor A800 - Next-Gen High-Performance Distributed File Storage](https://e.huawei.com/en/products/storage/ai-storage/oceanstor-a800)
+7. []{#ref-7}**技术报道** Joseph F. Kovar，[The 21 Hottest Products At Nvidia GTC 2024](https://www.crn.com/news/components-peripherals/2024/nvidia-gtc-2024-21-of-the-hottest-products-from-partners)，CRN，2024
+8. []{#ref-8}**产品手册** VAST Data，[DBox DF-3015/DF-3060 Ceres Datasheet](https://docs.vastdata.com/reference/docs/dbox-df-3015df-3060-ceres-datasheet)
+9. []{#ref-9}**白皮书** 华为，[OceanStor A800 V700R001C10 产品技术白皮书](https://e.huawei.com/cn/documents/products/storage/cb2b54f7f1824083984c5461b2b86b03)，第 2 章，2025
+10. []{#ref-10}**产品资料** 华为，[OceanStor A800 新一代高性能 AI 存储](https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/622634117547430898b2bd9444ea6d85/M3T1A590N1184511404857528593/%E5%8D%8E%E4%B8%BAOceanStor%20A800%20%E5%AD%98%E5%82%A8%E5%BD%A9%E9%A1%B5.pdf)，2025
+11. []{#ref-11}**产品手册** DDN，[DDN A3I® Storage Platforms](https://www.ddn.com/wp-content/uploads/2024/09/ddn-a3i-data-sheet-2024-rebrand-v4-1.pdf)，2022
+12. []{#ref-12}**参考架构** DDN，[DDN A3I Solutions for NVIDIA Cloud Partners](https://www.ddn.com/wp-content/uploads/2024/08/FINAL-DDN-NCP-RA-20240626-A3I-X2-Turbo-WITH-NCP-1.1-GA-1.pdf)，第 3.2–3.3 节，2024
+13. []{#ref-13}**技术文章** Jeff Denworth，[Building The Storage Ecosystem For Hyperscale](https://www.vastdata.com/blog/ceres-storage-platform-concept)，VAST Data，2022
+14. []{#ref-14}**白皮书** VAST Data，[The VAST AI Operating System White Paper](https://www.vastdata.com/whitepaper)
+15. []{#ref-15}**发布资料** NVIDIA，[NVIDIA Launches BlueField-4 STX Storage Architecture With Broad Industry Adoption](https://nvidianews.nvidia.com/news/nvidia-launches-bluefield-4-stx-storage-architecture-with-broad-industry-adoption)，2026
+16. []{#ref-16}**产品资料** NVIDIA，[NVIDIA CMX Context Memory Storage Platform](https://www.nvidia.com/en-us/data-center/ai-storage/cmx/)
+17. []{#ref-17}**产品资料** NVIDIA，[Foundation for AI-Native Data Platforms | NVIDIA STX](https://www.nvidia.com/en-us/data-center/ai-storage/stx/)
+18. []{#ref-18}**技术文章** Ronil Prasad，[Scaling Agentic AI Factories Through Extreme Co-Design with NVIDIA BlueField](https://developer.nvidia.com/blog/scaling-agentic-ai-factories-through-extreme-co-design-with-nvidia-bluefield/)，NVIDIA，2026
+19. []{#ref-19}**技术论文** DeepSeek，[Deployed System: 3FS: A High-Bandwidth Distributed File System for AI Infrastructure](https://github.com/deepseek-ai/3FS/blob/20e7166e210ee281e4a9994f148545c1e6a21006/docs/3fs_paper.pdf)，3FS vnext，20e7166
+20. []{#ref-20}**设计文档** DeepSeek，[Design Notes](https://github.com/deepseek-ai/3FS/blob/e23f2af4a0c39a4270888737a35a7327a5e59a5d/docs/design_notes.md)，e23f2af
+21. []{#ref-21}**部署文档** DeepSeek，[How to generate chain tables](https://github.com/deepseek-ai/3FS/blob/20e7166e210ee281e4a9994f148545c1e6a21006/deploy/data_placement/README.md)，3FS vnext，20e7166
+22. []{#ref-22}**开源项目** DeepSeek，[Fire-Flyer File System (3FS)](https://github.com/deepseek-ai/3FS/blob/20e7166e210ee281e4a9994f148545c1e6a21006/README.md)，vnext，20e7166
+23. []{#ref-23}**接口文档** DeepSeek，[kvcache-lib](https://github.com/deepseek-ai/3FS/blob/20e7166e210ee281e4a9994f148545c1e6a21006/src/client/kvcache/lib/README.md)，3FS vnext，20e7166
+24. []{#ref-24}**工程指南** NVIDIA，[GPUDirect Storage Installation and Troubleshooting Guide](https://docs.nvidia.com/gpudirect-storage/pdf/troubleshooting-guide.pdf)，v1.20
+25. []{#ref-25}**产品资料** VAST Data，[Supermicro & VAST Data Platform - Accelerate AI Pipelines](https://www.vastdata.com/technology/supermicro)
+26. []{#ref-26}**架构文档** DAOS，[Architecture](https://docs.daos.io/latest/overview/architecture/)，v2.8
+27. []{#ref-27}**技术文章** Moshe Anschel 等，[Introducing NVIDIA BlueField-4-Powered CMX Context Memory Storage Platform for the Next Frontier of AI](https://developer.nvidia.com/blog/introducing-nvidia-bluefield-4-powered-inference-context-memory-storage-platform-for-the-next-frontier-of-ai/)，NVIDIA，2026
+28. []{#ref-28}**技术报道** Chris Mellor，[Nvidia and its partners' KV Cache extenders](https://www.blocksandfiles.com/ai-ml/2026/03/30/nvidia-and-its-partners-kv-cache-extenders/5209284)，Blocks & Files，2026
+29. []{#ref-29}**技术概述** NVIDIA，[Accelerating GPU-Storage Communication with NVIDIA Magnum IO GPUDirect Storage](https://developer.download.nvidia.com/public-files/magnum-io/accelerating-gpu-storage-communication-with-nvidia-magnum-io-gpudirect-storage-technical-overview.pdf)，2021
+30. []{#ref-30}**技术报道** Carol Sliwa，[Nvidia finalizes GPUDirect Storage 1.0 to accelerate AI, HPC](https://www.techtarget.com/searchstorage/news/252503292/Nvidia-finalizes-GPUDirect-Storage-10-to-accelerate-AI-HPC)，TechTarget，2021
+31. []{#ref-31}**工程指南** NVIDIA，[GPUDirect Storage Overview Guide](https://docs.nvidia.com/gpudirect-storage/pdf/overview-guide.pdf)，v1.20，第 3.1.6 节
+32. []{#ref-32}**发布说明** NVIDIA，[GPUDirect Storage Release Notes](https://docs.nvidia.com/gpudirect-storage/pdf/release-notes.pdf)，v1.20，Known Limitations
+33. []{#ref-33}**工程指南** NVIDIA，[Best Practices Guide](https://docs.nvidia.com/gpudirect-storage/pdf/best-practices-guide.pdf)，v1.20
+34. []{#ref-34}**设计指南** NVIDIA，[Storage Architecture](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/storage-architecture.html)，2025
+35. []{#ref-35}**开源项目** DeepSeek，[Fire-Flyer File System](https://github.com/deepseek-ai/3FS/blob/e23f2af4a0c39a4270888737a35a7327a5e59a5d/README.md)，e23f2af
+36. []{#ref-36}**基准测试** MLCommons，[Benchmark MLPerf Storage | MLCommons V3.0 Results](https://mlcommons.org/benchmarks/storage/)

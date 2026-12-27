@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="gds-routing" id="gds-routing">
+    <mxGraphModel math="1" background="#FFFFFF" adaptiveColors="auto" page="0" grid="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="panela" parent="1" style="group;" vertex="1">
+          <mxGeometry x="0" y="6" width="770" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="atitle" parent="panela" value="(a)   Direct DMA   ·   Shared PCIe switch" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=18;fontStyle=1;align=left;" vertex="1">
+          <mxGeometry x="8" y="0" width="740" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="anic" parent="panela" value="Storage NIC" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#EAF1FF;strokeColor=#2863D9;fontFamily=Helvetica;fontColor=#192635;fontSize=18;fontStyle=1;" vertex="1">
+          <mxGeometry x="10" y="70" width="170" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="amid" parent="panela" value="PCIe Switch" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#F1F4F8;strokeColor=#61738A;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="295" y="70" width="184" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="agpu" parent="panela" value="GPU 0&lt;br&gt;Target buffer" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#E6F6EE;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="594" y="70" width="170" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="lanic" parent="panela" source="anic" target="amid" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lamid" parent="panela" source="amid" target="agpu" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="al" parent="panela" value="PCIe" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=1;" vertex="1">
+          <mxGeometry x="180" y="67" width="115" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="ar" parent="panela" value="PCIe" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=1;" vertex="1">
+          <mxGeometry x="479" y="67" width="115" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="panelb" parent="1" style="group;" vertex="1">
+          <mxGeometry x="0" y="164" width="770" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="btitle" parent="panelb" value="(b)   Dynamic Routing   ·   GPU_MEM_NVLINKS" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=18;fontStyle=1;align=left;" vertex="1">
+          <mxGeometry x="8" y="0" width="740" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="bnic" parent="panelb" value="Storage NIC" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#EAF1FF;strokeColor=#2863D9;fontFamily=Helvetica;fontColor=#192635;fontSize=18;fontStyle=1;" vertex="1">
+          <mxGeometry x="10" y="70" width="170" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="bmid" parent="panelb" value="GPU 1&lt;br&gt;Bounce buffer" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#FFF1DF;strokeColor=#CF7713;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="295" y="70" width="184" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="bgpu" parent="panelb" value="GPU 0&lt;br&gt;Target buffer" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=#E6F6EE;strokeColor=#149D58;fontFamily=Helvetica;fontColor=#192635;fontSize=17;fontStyle=1;" vertex="1">
+          <mxGeometry x="594" y="70" width="170" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="lbnic" parent="panelb" source="bnic" target="bmid" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#2863D9;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbmid" parent="panelb" source="bmid" target="bgpu" edge="1" style="html=1;strokeWidth=1.6;endArrow=block;endFill=1;endSize=7;strokeColor=#149D58;dashed=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bl" parent="panelb" value="PCIe P2P" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=1;" vertex="1">
+          <mxGeometry x="180" y="67" width="115" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="br" parent="panelb" value="NVLink" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;strokeWidth=2;fillColor=none;strokeColor=none;fontFamily=Helvetica;fontColor=#192635;fontSize=16;fontStyle=1;" vertex="1">
+          <mxGeometry x="479" y="67" width="115" height="35" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

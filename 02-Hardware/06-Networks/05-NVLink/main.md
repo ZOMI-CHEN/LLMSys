@@ -14,7 +14,7 @@ GPU A 位于机柜最上层，GPU B 位于最下层。A 要从 B 的显存中读
 
 []{#从单-gpu-到多-gpu-计算系统}在一颗 GPU 内，线程可以通过片上互联访问不同的 L2 缓存分区。把模型拆到多颗 GPU 上，线程需要的权重就可能落在另一颗 GPU 的显存中。NVLink 为 GPU 之间的读写提供高速链路。每颗 GPU 能引出的链路有限，该接给谁？
 
-@fig-generations (a) 和 (b) 给出了两种接法。DGX-1 用 NVLink 直接连接相邻的 GPU。每颗 P100 只有四条链路，最多直连其余七颗 GPU 中的四颗。DGX-2 把链路接到 NVSwitch，由交换芯片根据请求的目标选择出口。这样，同一条链路就能先后访问不同的 GPU。
+若把每条链路固定接给一个邻居，远端显存能否一步到达，在布板时就决定了。@fig-generations (a) 中，DGX-1 的每颗 P100 只有四条 NVLink，最多直连其余七颗 GPU 中的四颗。分图 (b) 中的 DGX-2 把这些链路接到 NVSwitch，由交换芯片根据每笔请求的目的地选择出口。同一条链路因而可以先后访问不同 GPU。
 
 ![NVLink 系统的规模演进，(a) DGX-1 直连; (b) DGX-2 双基板交换; (c) DGX A100; (d) DGX H100; (e) 32 节点 H100; (f) DGX GH200; (g) Blackwell NVL72; (h) Vera Rubin NVL72-NVIDIA [[1]](#ref-1) [[2]](#ref-2) [[3]](#ref-3) [[4]](#ref-4) [[5]](#ref-5)](images/evolution.png){#fig-generations width=100%}
 
@@ -73,7 +73,7 @@ TL 还负责同步、链路聚合、流控与虚通道（VC）。虚通道共用
 
 **从报文到 Lane。** 链路按 Flit 依次传送变长的 Packet。GP100 白皮书 [[7]](#ref-7) 中，简单读命令只占 1 个 Flit，带地址扩展、写入 256 B 的请求则占 18 个。每个 Flit 为 128 bit，后者合计 288 B，数据占 16 个 Flit 的等效容量，另有 32 B 开销。这个例子不能用来推断其他报文的头部大小。
 
-@fig-gp100 中，每条链路的数据链路层（Data Link Layer，DL）用 25 bit 循环冗余校验（CRC）保护报文。GP100 的校验范围跨过包的边界，覆盖当前报文头和前一段载荷（若有）。发送端把已发送的包留在重放缓冲区，收到相邻接收端的确认（ACK）才回收。校验失败时接收端不发确认，发送端超时后重放。收到 ACK 只说明相邻设备收到了报文。要完成一次读，GPU A 还得等 B 把数据送回来。
+报文在途中出错，最早能发现错误的是接收这段链路的设备。为了将重传限制在出错的那段链路上，@fig-gp100 中每条链路的数据链路层（Data Link Layer，DL）都用 25 bit 循环冗余校验（CRC）保护报文。GP100 的校验范围跨过包的边界，覆盖当前报文头和前一段载荷（若有）。发送端把已发的包留在重放缓冲区，收到相邻接收端的确认（ACK）才回收。校验失败时接收端不发确认，发送端超时后重放。即使请求已经得到这一跳的确认，GPU A 仍要等 B 把数据送回来，读操作才算完成。
 
 GP100 的 PHY 与控制器之间以 1.25 GHz 传递 128 bit Flit，恰好是单向 20 GB/s。物理层逻辑（PL）处理成帧、扰码和 Lane 对齐，串行器把并行数据转换为每条 Lane 上依次发送的比特，接收端的解串器再将它们还原。两者合称 SerDes。接收端从各条差分线恢复数据和时钟，消除 Lane 之间的到达偏差，再把对齐的内容交给 DL。Flit 描述这里的传输粒度，Lane 描述信号实际经过的物理通路。
 
@@ -81,7 +81,7 @@ GP100 的 PHY 与控制器之间以 1.25 GHz 传递 128 bit Flit，恰好是单�
 
 ![GPU 对等访存通路，(a) Volta 的片上访问路径; (b) H100 SXM 的 NVLink 端口-NVIDIA [[2]](#ref-2) [[8]](#ref-8) [[12]](#ref-12)](images/endpoint.png){#fig-volta width=100%}
 
-[]{#fig-interface}右下图把 Hopper 的线程块、SM、L2 与 NVLink 端口连在一起。接口尽量贴近 L2 的访问语义，让大量线程块能并发发出小请求。图中没有规定每次远端读都在请求方 L2 分配缓存行。
+[]{#fig-interface}分图 (b) 把 Hopper 的线程块、SM、L2 与 NVLink 端口连在一起。接口尽量贴近 L2 的访问语义，让大量线程块能并发发出小请求。图中没有规定每次远端读都在请求方 L2 分配缓存行。
 
 **把报文放回机柜。** 沿 @fig-remote-read 的读请求路径追踪其中一笔请求。A 的内存管理单元（MMU）解析地址，片上互联把请求送入 NVLink 控制器。SerDes 把报文送上铜缆，信号从计算托盘进入交换托盘。入口分类并查路由，通过 XBAR 从另一端口发出，再经一段铜缆进入 B。
 
@@ -89,7 +89,7 @@ GP100 的 PHY 与控制器之间以 1.25 GHz 传递 128 bit Flit，恰好是单�
 
 B 能从 L2 取到数据时，直接沿绿色路径返回。未命中时，内存控制器从 HBM 取数。响应经交换托盘回到 A，与未完成的读匹配，依赖这些值的指令才能继续。逐跳 ACK 只能释放重放缓冲，不能替代这一步。普通 Load 也不会自动触发交换机归约。
 
-沿 @fig-remote-read 再看一次方向。如果 A、C 同时读取 B 上的不同数据，去程的短请求从两个入口汇向 B，回程两份载荷却要先共用 B 的发送口，到了交换芯片才分开。测量时只看 A 的发送计数器，就会漏掉大部分流量。
+两颗 GPU 可以同时向 B 发出读请求，B 却未必能同时把两份数据发出去。假设在 @fig-remote-read 所示的读取过程中，GPU C 也开始读取 B 上的另一块权重。两笔短请求从不同入口汇向 B，回程的两份载荷却要共用 B 的发送口，到了交换芯片才分开。测量时只看 A 的发送计数器，就会漏掉大部分流量。
 
 如果 A 一次只能发起一笔 4 KB 读取，等 1 µs 收到数据后才发下一笔，那么即使链路完全空闲，吞吐量也只有 4.096 GB/s。要用满 H100 的单向 450 GB/s，A 在这 1 µs 内需要同时等待约 110 个 4 KB 块返回。这些已经请求但尚未返回的数据，称为**在途数据**。
 
@@ -101,7 +101,7 @@ B 能从 L2 取到数据时，直接沿绿色路径返回。未命中时，内�
 
 []{#nvlink-network-与-nvlink-c2c}两台独立启动的服务器可能使用数值相同的物理地址。Hopper 的 NVLink Network [[12]](#ref-12) 为导出的存储引入独立的网络地址空间。
 
-沿 @fig-network 的红箭头，源 GPU 的 MMU 将 VA 转成网络地址。蓝箭头带着这个地址穿过交换网络，目标端的 Link TLB 再把它译为本地 PA，沿紫箭头访问 HBM。
+网络需要知道把请求送到哪颗 GPU，目标 GPU 则需要知道读本地显存的哪个位置。@fig-network 用三种颜色区分这两次地址转换和中间的传输。沿红箭头，源 GPU 的 MMU 将 VA 译成网络地址。蓝箭头将这个地址带过交换网络。目标端的 Link TLB 再把它译为本地 PA，沿紫箭头访问 HBM。
 
 ![Hopper 的虚拟地址、网络地址与目标物理地址-NVIDIA [[18]](#ref-18)](images/network.png){#fig-network width=100%}
 
@@ -121,13 +121,13 @@ Ampere 八卡互通仍要逐对检查权限和原子能力。Hopper 的网络地
 
 ## NVSwitch 交换芯片架构 {#nvswitch-交换芯片架构演进}
 
-放大 @fig-remote-read 中的交换托盘。能接多少 GPU，先看每颗交换芯片（ASIC）有多少端口。@fig-switch-generations 中，前四列的端口数从 18 增至 72，最后两列保持不变。Rubin 把每个托盘能装下的 ASIC 从两颗增至四颗，给同一批 GPU 提供了更多并行通路。
+要在不增加交换跳数的前提下连接更多 GPU，每颗交换芯片（ASIC）就得有足够的端口接到这些 GPU。若 GPU 数量保持不变，还可以增加并行的交换平面。@fig-remote-read 中的交换托盘同时受这两个条件约束。@fig-switch-generations 的前四列中，端口数从 18 增至 72，最后两列保持不变。Rubin 把每个托盘能装下的 ASIC 从两颗增至四颗，给同一批 GPU 提供了更多并行通路。
 
 ![五代 NVSwitch 的端口与交换容量-NVIDIA [[8]](#ref-8) [[10]](#ref-10) [[18]](#ref-18) [[21]](#ref-21) [[22]](#ref-22)](images/switch-generations.png){#fig-switch-generations width=100%}
 
 ### 从十八端口到七十二端口 {#第一代与第二代-nvswitch-的端口扩展}
 
-第一代 NVSwitch 的芯片布局与逻辑图可以相互核对。@fig-first (a) 两侧反复排列的是 PHY 和端口逻辑，中央是 XBAR，下方是管理逻辑。分图 (b) 把 18 个端口中的首尾两个展开。沿右上角 NVLink 0 的输入箭头向左走，先过 PHY、DL 和 TL，再进入 Port Logic 0。蓝色 PCIe I/O 旁的管理逻辑 [[8]](#ref-8) 负责配置、维护和错误报告。
+每增加一个端口，芯片就要多配置一套接收和发送电路，而端口之间还要共享内部的交叉开关（XBAR）。第一代 NVSwitch 的布局清楚地反映了这个分工。@fig-first (a) 的两侧反复排列着 PHY 和端口逻辑，中央是 XBAR，下方是管理逻辑。分图 (b) 把 18 个端口中的首尾两个展开。NVLink 0 的输入先过 PHY、DL 和 TL，再进入 Port Logic 0。蓝色 PCIe I/O 旁的管理逻辑 [[8]](#ref-8) 负责配置、维护和错误报告。
 
 ![第一代 NVSwitch，(a) 芯片布局; (b) 端口逻辑与 18×18 交叉开关-NVIDIA [[8]](#ref-8)](images/first.png){#fig-first width=100%}
 
@@ -151,7 +151,7 @@ Ampere 八卡互通仍要逐对检查权限和原子能力。Hopper 的网络地
 
 读请求到达 NVSwitch 后，怎样找到通往 B 的出口？@fig-first (b) 中，入口逻辑先识别报文类型，转成芯片内部使用的格式，再由路由逻辑（Routing）选出目的端口。交叉开关（XBAR）负责把入口接到这个出口。出口逻辑跟踪事务，并把数据重新组织成下一段链路上的报文。
 
-沿 @fig-reliability 从右向左，外部链路用 CRC 检错、重放，进入芯片后的 SRAM 和 XBAR 数据通路由 ECC 保护。Port Logic 还要检查访问权限并分配缓冲。若请求通过了 CRC 却没有访问权限，重放不能解决问题。
+报文通过了链路校验，仍可能因为无权访问目标地址而被拒绝。@fig-reliability 把这几项检查分开。外部链路用 CRC 检错并通过重放恢复，芯片内的 SRAM 和 XBAR 数据通路由 ECC 保护，Port Logic 还要检查访问权限并分配缓冲。重复发送同一笔请求无法解决权限问题。
 
 ![第一代 NVSwitch 的链路重试与内部纠错-NVIDIA [[8]](#ref-8)](images/reliability.png){#fig-reliability width=92%}
 
@@ -175,7 +175,7 @@ MoE 的不同 token 若都选中了 B 上的专家，多个平面最终都要把
 
 现在让数据反向流动。七颗 GPU 分别向 B 发送不同的 token，交换机必须把七份数据都送到 B。若七份数据恰好是同一个梯度向量的部分和，B 可能只需拿到一份相加后的结果。这两种流量即使字节数、起点和终点都相同，交换芯片能做的工作也不同。
 
-看 @fig-hopper-die (b) 的 SHARP 单元。只有建立了归约组并由通信库或指令明确提交相应操作，交换芯片才会调用这里的计算单元。普通报文仍按地址转发。
+交换机仅凭目的地址无法判断七份数据能否相加。通信库或指令必须明确提交归约操作，并事先建立归约组，交换芯片才会调用 @fig-hopper-die (b) 中的 SHARP 单元。普通报文仍按地址转发。
 
 SHARP（Scalable Hierarchical Aggregation and Reduction Protocol）控制器管理并发归约组，第三代公开上限 [[18]](#ref-18) 为 128 组。归约 ALU 支持加法、最小值、最大值和部分逻辑操作，支持的格式包括整数、FP16、BF16、FP32 和 FP64，FP32 峰值为 400 GFLOPS。Scratch SRAM 给计算提供临时工作空间。例如先到的部分和要有地方保存，才能和后到的贡献合并。这里的组数不能用来推算每组缓存容量。
 
@@ -246,7 +246,7 @@ DGX GH200 白皮书第 9 页 [[26]](#ref-26) 说明每台二级交换设备通�
 
 ### Blackwell 与 Rubin 机柜级互联 {#blackwell-gb200-与-gb300-nvl72}
 
-[]{#fig-rack}把 @fig-gb300-system 中间的 9 个交换托盘作为分界，上下分别是 10 个和 8 个计算托盘。Blackwell 与 Rubin 都保留了这 18 个计算托盘，每个装两颗 CPU 和四颗 GPU，整柜共 72 颗 GPU。两代系统的 GPU 数量相同，为什么 Rubin 能提供更多带宽？关键在于每个交换托盘容纳了多少颗交换芯片。
+[]{#fig-rack}Blackwell 与 Rubin 的机柜都装有 18 个计算托盘，每个托盘有两颗 CPU 和四颗 GPU，整柜共 72 颗 GPU。计算端点数量不变，Rubin 的互联带宽为什么还能增加？关键在于每个交换托盘能装下多少颗交换芯片。@fig-gb300-system 中间的 9 个交换托盘把计算托盘分成两组，上方 10 个，下方 8 个。
 
 把一个计算托盘抽出来。@fig-compute (a) [[28]](#ref-28) 标出 GB300 上的四颗 Blackwell Ultra GPU、两颗 Grace CPU、ConnectX-8 和 BlueField-3。分图 (b) 的紫色双箭头是 NVLink-C2C，连接 Grace 与两侧 GPU。蓝色和橙色路径通向网卡、存储及其他 I/O。读取本托盘 CPU 内存和读取另一托盘的 GPU 内存，在离开 GPU 时就选择了不同的接口。
 
@@ -328,11 +328,11 @@ nvbandwidth -t device_to_device_memcpy_read_ce
 
 ### NVLink Fusion 异构互联 {#nvlink-fusion-与异构超节点兼容架构}
 
-NVLink Fusion [[31]](#ref-31) 给出了两种接入点。@fig-fusion-endpoints 左侧换掉与 Rubin 配套的 CPU，右侧保留 Vera CPU，换成定制加速器（XPU）。两种方案对开篇那次读取的影响不同。
+若要把定制芯片接入现有计算域，首先得确定由谁把远端访问送上 NVLink。替换 CPU 时，原有 GPU 还在。若替换 GPU，定制加速器就得提供接入交换网络的通路。NVLink Fusion [[31]](#ref-31) 支持这两种接法。@fig-fusion-endpoints 左侧换掉与 Rubin 配套的 CPU，右侧保留 Vera CPU，换成定制加速器（XPU）。
 
 ![NVLink Fusion 的异构接入，(a) 定制 CPU 连接 Rubin GPU; (b) Vera CPU 连接定制 XPU-NVIDIA [[31]](#ref-31)](images/fusion-endpoints.png){#fig-fusion-endpoints width=100%}
 
-**定制 CPU。** 左图从 CPU 片上互联经 CHI 接口、C2C Hub 和 NVLink-C2C PHY 到达 Rubin。集成方要让逻辑 IP、I/O、host 内存控制器和一致性机制配合，处理地址范围、原子操作和内存顺序。通往其他 GPU 的机柜网络仍由 Rubin 接入。
+**定制 CPU。** 在分图 (a) 中，CPU 片上互联经 CHI 接口、C2C Hub 和 NVLink-C2C PHY 到达 Rubin。集成方要让逻辑 IP、I/O、host 内存控制器和一致性机制配合，处理地址范围、原子操作和内存顺序。通往其他 GPU 的机柜网络仍由 Rubin 接入。
 
 **定制 XPU。** @fig-fusion-stack (a) 中，计算核心（PE）和 HBM 控制器接入片上网络（NoC）。封装内与 UCIe 兼容的链路层和物理层承载类 CHI 事务。NVLink Chiplet 转换事务表示，经控制器和高速 PHY 接入交换网络。UCIe 只覆盖两个裸片间的连接。
 
@@ -419,7 +419,7 @@ $$
 
 **计算假设。** 一次路由专家调用包括门控、上投影和下投影，按一次乘加计两次浮点操作，每个分支约需 $6\times6144\times2176$ 次浮点操作。假设每颗 GPU 持续提供 **250 TFLOPS**，用调用次数最多的 GPU 估计计算时间。均匀 Prefill 时每卡处理 8,192 个分支，约需 2.63 ms。这个算力是可调的教学假设。
 
-@fig-moe-time 中的两条绿色区段一样长。扩大通信域缩短的是两端的蓝色和橙色区段。四个八卡域中，两次通信合计约 3,029.90 µs。改成单域后只需 226.71 µs。把相同的计算时间加回去，单层串行时间从 5.66 ms 降至 2.86 ms。**分域与单域的通信时间比为 13.36 倍，单层串行时间比为 1.98 倍。**
+扩大计算域没有改变每个专家要做的乘加，改变的是激活派发和结果返回所需的时间。@fig-moe-time 中的两段绿色区间一样长，缩短的是两端的蓝色和橙色区间。四个八卡域中，两次通信合计约 3,029.90 µs，改成单域后只需 226.71 µs。把相同的计算时间加回去，单层串行时间从 5.66 ms 降至 2.86 ms。**通信时间相差 13.36 倍，单层串行时间只相差 1.98 倍。**
 
 ![Prefill 阶段专家分发、计算与合并的仿真耗时](images/moe-time.png){#fig-moe-time width=100%}
 
