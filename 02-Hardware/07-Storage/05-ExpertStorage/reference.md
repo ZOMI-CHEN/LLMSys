@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　沿 v42 核对读盘、跨机与机内复制。切换到 v43 后，以 expert-path 的双路径区分常驻 E37 的激活传输与未驻留时额外的权重调入。
+
+**原课件对照**　ZOMI，[05Challenge.pdf，第 15、23 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/05Challenge.pdf#page=15)的检查点聚合与分发沿 E37 追踪。结合 [PyTorch DCP](https://docs.pytorch.org/docs/stable/distributed.checkpoint.html) 和 Safetensors 索引区分训练布局、仓库分片与部署布局。
+
 以 v42 为线索追踪 E37。合并 DGX B200 后面板与 PCIe 通路，拓扑详图放入扩展阅读。提交与 GDS 分别回指 7.4、7.3。按 model-spec.md 的三块专家矩阵核算跨机派发、复制和冷加载的时间边界，用专家分布实验验证负载偏斜。
 
 ---

@@ -31,6 +31,13 @@ const storage = (() => {
     "host": {latency: 1, grain: 1024, source: 100},
     "固态盘": {latency: 80, grain: 4096, source: 10},
   };
+  // Q is time-averaged occupancy. L includes all waiting and transfer.
+  function steadyIO(bytes, q, latencyUs, limitGBs) {
+    const iops = q * 1e6 / latencyUs;
+    const required = iops * bytes / 1e9;
+    const minimumUs = q * bytes / (limitGBs * 1000);
+    return {iops, required, minimumUs, feasible: required <= limitGBs};
+  }
   function stage(p) {
     const a = p.grain / (1000 * p.source), b = row / (1000 * p.link);
     const q = Math.min(p.depth, p.ready);
@@ -64,6 +71,6 @@ const storage = (() => {
     return {...stage(p), rows, mean, wait, p99, distribution, miss: 1-h**tables,
             lowerBytes: tables * (1-h) * p.grain, misses: tables * (1-h), linkBytes: tables * (1-h) * row};
   }
-  return {models, sizes, embedding, row, parts, load, profiles, stage, timeline, lookup, probe};
+  return {models, sizes, embedding, row, parts, load, profiles, stage, timeline, lookup, probe, steadyIO};
 })();
 if (typeof module !== "undefined") module.exports = storage;

@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　以 fabrics 图作为 7.4–7.7 共用的物理路径参照。计算与存储共网时按方向核算，保留 3FS vnext 原文单位和十进制换算。
+
+**原课件对照**　ZOMI，[03Connect.pdf，第 6–15 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/03Connect.pdf#page=6)与[04Object.pdf，第 6–16 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/04Object.pdf#page=6)分别讨论接入和寻址。对照[02Hardware.pdf，第 20–29 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/02Hardware.pdf#page=20)与 SNIA、NVMe、S3 的接口定义，按 A:70 的区间比较三种读法。硬件例图复用 7.1 的 Micron 9550 和本节 DDN、A800，产品不与三种接口逐列绑定。
+
 先看 [3FS vnext 论文](https://github.com/deepseek-ai/3FS/blob/vnext/docs/3fs_paper.pdf) Figure 3 的后训练与评估，再从最慢 Rank 回查客户端、分片与副本。§5 的训练集群与 Figure 7 的 KV 集群分开统计。原图按 TiB/s，网口按十进制 GB/s。以 Ceres 实物与 DBox 接线对照盘到网络的路径，转入 7.6 时只带入整请求读取的计时边界。
 
 ---

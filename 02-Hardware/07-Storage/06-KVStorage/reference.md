@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　复用 choices、cluster-path 和现有部署表。分开记录历史恢复的首字时延、逐层补取的生成时延和相同负载下的达标吞吐。
+
+**原课件对照**　ZOMI，[05Challenge.pdf，第 15、23 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/05Challenge.pdf#page=15)的在线数据访问落实到 16K 回填。按 7.1 的平均在途量比较块组与 4096 B 请求，按 7.6 的整请求时序验收。
+
 在 32K 路径上分开标记历史驻留、稀疏读取和回填。以 [DeepInfer 问答](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md) 对照 3FS Figure 7 的延迟口径。Maurya 等，[KVStream v1](https://arxiv.org/abs/2610.31827v1)，2026-10-22 预印本。取 [PDF](https://arxiv.org/pdf/2610.31827v1) p.3 Figure 4 与 p.10 Figure 12，配合 §4.1、§6.2 和 Figure 24 区分双路读取与主存命中。arXiv v1 标注 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，按原面板裁取，图注保留作者、图号及许可链接。
 
 ---

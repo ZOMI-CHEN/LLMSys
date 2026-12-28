@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　state-lifetime 上半图按执行、任务、工作区、知识划分恢复边界，下半图用 T42 时区偏差区分核验后的知识与模型发布。
+
+**原课件对照**　ZOMI，[05Challenge.pdf，第 15、23 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/05Challenge.pdf#page=15)的日志和业务数据回流按 T42 的时间戳校验分成知识发布和后训练采样。对照[08Future.pdf，第 11、17 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/08Future.pdf#page=11)收束本章。
+
 从 T42 的任务日志追到沙箱文件、外部挂载、版本和工具回执。[Filestore agent volumes](https://cloud.google.com/blog/products/storage-data-transfer/filestore-agent-volumes) 以 2026-11-09 更新为准。[OpenAI Sandboxes](https://developers.openai.com/api/docs/guides/agents/sandboxes) 的挂载条目单独恢复。两者语义分开说明，扩展 shared-task 教学图，沿用企业节点图的设备。以 一波 64 项任务比较 75% 和 100% 远端命中。
 
 ---

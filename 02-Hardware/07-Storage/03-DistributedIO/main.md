@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 7.3 分布式存储与 AI I/O
+# 7.3 分布式存储与 AI I/O (DONE)
 
 设想两个作业共用一套存储。一个在读训练样本，另一个每隔 20 分钟保存一次检查点（Checkpoint）。平时训练很平稳，可一到保存检查点的时候，总有几个进程迟迟拿不到下一批样本，整组 GPU 都得等。两个作业读写的是不同文件，监控上也还有空闲带宽，为什么会相互影响？
 
@@ -26,13 +26,35 @@ By ZOMI、吴冠霆
 
 最省带宽的做法，是让一部分读取留在计算节点里。同一份样本第一次读可能穿过整个数据中心，第二次读能否留在本机，取决于缓存的位置和作业的调度。
 
+### 连接方式与访问语义 {#storage-access}
+
+训练进程要读数据流 A 的第 70 号样本。索引告诉它，样本位于分片 A1 内。此时有三个不同的问题。机器怎样接到设备？加载器用什么名字找到这段字节？几台服务器合起来怎样保存和供应 A1？
+
+**连接方式。** 计算托盘上的 NVMe 缓存盘经本地 PCIe 接入，这种直接连接称为 DAS（Direct Attached Storage）。若把设备接到交换网络上，主机就能经网络访问远端存储，这类连接可统称为 Fabric-Attached Storage。实际部署常用两个名称 [[37]](#ref-37)。存储区域网络（SAN）常把远端卷以块设备形式交给主机，由主机管理上面的文件系统。网络附加存储（NAS）则由服务端管理文件系统，客户端通过 NFS 等协议访问共享目录。两者都可以使用以太网，仅凭网线判断不了应用看到哪一层。
+
+**访问语义。** 假设 A1 中每份样本占 1,000,000 B，不计头部，编号从 64 开始。A:70 的起点就是 6,000,000 B。沿 @fig-io-address 三条路径往下看，变化的是谁负责把这个偏移换算成设备请求。
+
+![同一段样本的三种读取方式。(a) 块缓存，(b) 并行文件，(c) 对象范围读，(d) [Micron 9550](../01-StorageModel/section.qmd#fig-sm-devices)、DDN AI400X2T [[8]](#ref-8) 与华为 A800 [[7]](#ref-7) 的硬件示例。设备与上方接口没有逐列对应关系](images/addressing.png){#fig-io-address .lightbox width=100%}
+
+- **(a) 块（Block）。** 若缓存管理器直接管理一个 NVMe 命名空间 [[38]](#ref-38)，它要记住 A1 在卷中的位置。假设 A1 连续存放且起点对齐，逻辑块大小为 4096 B。目标范围从相对逻辑块号（LBA）1464 开始，块内偏移为 3456 B，要读 245 块。控制器再把 LBA 映射到实际介质。改用 NVMe over Fabrics（NVMe-oF）访问远端命名空间，仍可以按块号读。
+- **(b) 文件（File）。** 加载器按路径打开 A1，再从偏移 6,000,000 B 处读 1,000,000 B。NFS 客户端可以用文件句柄向服务器读数据。Lustre、3FS 等并行文件系统的客户端还可依据文件布局，向相应的存储节点发起读取。分片跨两台机器时，一次应用读取可能拆成多笔 I/O。
+- **(c) 对象（Object）。** 若 A1 是桶中的一个对象，加载器可以按桶名和对象键发起 S3 GetObject 请求 [[39]](#ref-39)，指定 `Range: bytes=6000000-6999999`。区间两端都包含在内。服务端负责定位底层数据。若预计马上要读 A:71，也可以取回整片，放入[本地分片缓存](../04-TrainingStorage/section.qmd#fig-train-sample)。
+
+**系统组织。** 看 (d) 中的盘和存储节点。单台服务器可以集中管理多块盘，也可以与其他服务器共同保存分片和副本。把这批服务器独立于 GPU 集群部署，就能分别扩充容量和算力。在计算端增加本地缓存后，第二次读 A1 可能完全不经过网络。集中或分布描述数据由谁管理，存算分离描述资源能否独立扩展，分层缓存决定一次读取实际走多远。
+
+同理，Tensor、Vector 描述应用怎样组织数据，`.bin` 和 Safetensors 涉及文件命名或字节布局，检查点则是一组用于恢复的状态。它们都可以写成共享文件，也可以上传成对象。即便 Lustre 内部把数据交给对象存储服务器，训练进程看到的仍可以是文件路径。
+
 ### 从 AI 节点、超节点到数据中心 {#从-ai-节点超节点到数据中心}
 
-训练进程可以一边同步本轮梯度，一边预取下一批样本。@fig-io-fabrics 中，超节点内的 GPU 通过绿色的 Scale-Up 互联交换梯度，跨超节点时则走灰色的 Scale-Out 网络。再从底部任选一个存储节点，沿蓝线向上看。蓝色虚线穿过灰带却没有在此接入，表示样本可以经独立的存储网络送到同一台计算节点。
+训练进程一边同步梯度，一边预取下一批样本。沿 @fig-io-fabrics 追踪这两份数据，可以辨认三条通路。
 
-![两个 AI 超节点和三个存储节点。蓝色虚线表示独立接入存储网络的链路，穿过灰带处没有交换端口](images/fabrics.png){#fig-io-fabrics .lightbox}
+- **域内互联（Scale-Up）**　沿绿色连线，同一超节点的 GPU 交换张量分片。互联域可以覆盖一台服务器，也可以跨越多个计算托盘。
+- **跨域计算网（Scale-Out Compute Fabric）**　沿灰色实线，两个超节点同步梯度。扩容时，同一条路也可以传送已有 GPU 上的权重副本。
+- **存储网（Storage Fabric）**　从底部 SSD 阵列沿蓝线上行，预取的样本进入计算节点。检查点写回时，数据沿相反方向流动。
 
-刚读过的数据能在本机留多久？GPU 的 HBM 要优先容纳权重、激活和计算用的临时空间。解码后的样本可以在 host DRAM 里保留几个批次。想让下一轮训练也用上这份数据，容量更大的本地 NVMe 更合适。
+![集群的三条数据通路。示例采用独立存储网，蓝色虚线穿过灰带处没有交换端口](images/fabrics.png){#fig-io-fabrics .lightbox}
+
+图中三条路径按通信双方和用途划分。若跨域计算和存储 I/O 共用网卡或交换机上行口，就要把同一方向的流量合并核算。样本一旦命中本地 NVMe，便不再占用共享存储出口，但仍可能与通信缓冲区争用 PCIe 或主存带宽。
 
 不过，即便 NVLink 已经把多个计算托盘连成了超节点，每块 SSD 仍接在某个托盘的 I/O 控制器上。以 DGX Vera Rubin NVL72 [[3]](#ref-3) 为例，@fig-io-rubin 两侧的 Bay B 各有两个 E1.S NVMe 缓存盘位，中央的 BlueField-4 DPU 负责以太网存储接入和系统管理通信。每个托盘另有一块 E1.S 启动盘。
 
@@ -44,7 +66,7 @@ By ZOMI、吴冠霆
 
 Rubin 用户手册 [[4]](#ref-4) 给出了一种读缓存配置。四块盘用 RAID 0 组成一个卷，启用 `cachefilesd` 后，首次读取共享文件时可以在本地留一份。即使本地卷损坏，原文件仍在共享存储上。
 
-检查点则相反，最新的一份状态最初只在计算节点上。先写本地盘、再异步传到共享文件系统，可以让训练提前恢复计算。可在传完之前，整台机器一旦失效，其他节点就可能只能从上一个检查点恢复。因此，保存检查点要记下两个时刻。一个是训练进程何时恢复计算，另一个是换台机器何时能从这份检查点恢复训练。
+本地读缓存丢了可以回源。最新检查点若只写到本机，整机失效时却可能丢失。因而要分别记录训练何时继续计算、另一台机器何时能从该版本恢复，详见 [7.4 的故障恢复](../04-TrainingStorage/section.qmd#fig-train-racks)。
 
 ### 计算网络与存储网络 {#计算网络与存储网络}
 
@@ -144,7 +166,7 @@ NVIDIA 在 2026 年 3 月发布的 BlueField-4 STX 参考架构 [[16]](#ref-16) 
 
 四个训练进程打开同一份样本文件，各读其中一段。整份文件若只放在一台服务器上，四个进程就得共用这台机器的出口带宽。若文件散布在上百台机器上，进程又该去哪里找自己要的那一段？
 
-答案取决于存储对外提供的接口。NVMe-oF 让上层按逻辑块地址访问远端设备。对象存储允许应用按对象键和字节范围取数。并行文件系统则让应用继续使用文件名和偏移量，由文件系统客户端找到分片、选择副本。
+沿 @fig-io-address (b) 继续追踪 A1。应用只给出文件偏移和长度，客户端要把它们换成一组服务器地址。
 
 DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开处理。@fig-io-overview 中，两种应用接口都汇入同一个用户态客户端。打开文件时，客户端走左侧的 Metadata Path，向元数据服务查询目录项和文件属性，这些信息保存在底部的 FoundationDB 中。
 
@@ -395,3 +417,6 @@ $$
 34. []{#ref-34}**设计指南** NVIDIA，[Storage Architecture](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/storage-architecture.html)，2025
 35. []{#ref-35}**开源项目** DeepSeek，[Fire-Flyer File System](https://github.com/deepseek-ai/3FS/blob/e23f2af4a0c39a4270888737a35a7327a5e59a5d/README.md)，e23f2af
 36. []{#ref-36}**基准测试** MLCommons，[Benchmark MLPerf Storage | MLCommons V3.0 Results](https://mlcommons.org/benchmarks/storage/)
+37. []{#ref-37}**术语说明** SNIA，[Centralized vs. Distributed Storage](https://www.snia.org/sites/default/files/ESF/Centralized-vs-Distributed-Storage-Final.pdf#page=11)，第 11 页，DAS、SAN 与 NAS。
+38. []{#ref-38}**接口说明** NVM Express，[NVMe Namespaces](https://nvmexpress.org/resource/nvme-namespaces/)，命名空间与逻辑块。
+39. []{#ref-39}**对象接口** Amazon S3，[GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)，Key 与 Range。

@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　图 38 对照接口、垂直布局、局部复用与静态权重分页。按文献 [43]、[1]、[19]、[46] 分别标明产品、样品、原型与接口规范。
+
+**原课件对照**　ZOMI，[08Future.pdf，第 6–11 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/08Future.pdf#page=6)的存算方向按物理尺度展开。对照 Raptor、HBF、Grace 及共享缓存，区分物理堆叠、近存执行和资源池化。
+
 保留 Raptor 从 Bank 到权重缓冲及实测曲线的连续证据。对照 model-spec.md V1.2、labs/memory.js 的 FP4 全量权重与 7.5 FP8 主干。OCP HBF v0.7.0 图 47 后比较 75% 和 50% 的有效页比例，区分接口上限与教学估算。
 
 ---

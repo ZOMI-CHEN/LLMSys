@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　章首页分层图保留八张设备与封装图，区分本地 NVMe 与 HBF 候选路径。用同一张负载表对照稠密权重带宽、稀疏访问延迟和任务恢复，DDR5 与 MRDIMM 的缓冲器图并排阅读。
+
+**原课件对照**　ZOMI，[01Introduce.pdf，第 7–9 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/01Introduce.pdf#page=7)与[02Hardware.pdf，第 6–18 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/02Hardware.pdf#page=6)用于区分介质和设备。[05Challenge.pdf，第 19–34 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/05Challenge.pdf#page=19)的访问指标按 Little 定律重算，区分平均在途数和队列上限。章首页结合[05Challenge.pdf，第 15、23 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/05Challenge.pdf#page=15)组织业务回流和设备层次。
+
 从权重、查表、历史状态的地址确定时刻出发。对照 DRAM 实物与布线、HBM 剖面与 CT、NAND 阵列与截面、SSD 控制器与通道。工序和拆解放入扩展阅读。用 Jetson Thor 模组手册 §2.8 的控制器路径，分别核算相机缓冲余量和动作推理帧预算。
 
 ---

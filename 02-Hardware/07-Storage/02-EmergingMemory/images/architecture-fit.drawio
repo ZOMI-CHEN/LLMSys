@@ -1,1 +1,82 @@
-<mxfile host="app.diagrams.net"><diagram name="architecture-fit" id="architecture-fit"><mxGraphModel math="1" background="#FFFFFF" page="0" grid="1" adaptiveColors="auto"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="group-2" style="group;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="798" height="70" as="geometry" /></mxCell><mxCell id="2" parent="group-2" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#3175BD;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" /></mxCell><mxCell id="3" parent="group-2" vertex="1" value="HBM / Custom HBM" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#3175BD;strokeWidth=1.1;fillColor=#DEECFB;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" /></mxCell><mxCell id="4" parent="group-2" vertex="1" value="扩宽接口，调整控制器位置" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" /></mxCell><mxCell id="5" parent="group-2" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#3175BD;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" /></mxCell><mxCell id="6" parent="group-2" vertex="1" value="训练、高并发推理" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" /></mxCell><mxCell id="group-8" style="group;" vertex="1" parent="1"><mxGeometry x="0" y="83" width="798" height="70" as="geometry" /></mxCell><mxCell id="8" parent="group-8" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#098E87;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" /></mxCell><mxCell id="9" parent="group-8" vertex="1" value="3D DRAM" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#098E87;strokeWidth=1.1;fillColor=#D8F0EA;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" /></mxCell><mxCell id="10" parent="group-8" vertex="1" value="靠近计算块，并行供数" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" /></mxCell><mxCell id="11" parent="group-8" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#098E87;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" /></mxCell><mxCell id="12" parent="group-8" vertex="1" value="生成式推理、端侧视觉" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" /></mxCell><mxCell id="group-14" style="group;" vertex="1" parent="1"><mxGeometry x="0" y="166" width="798" height="70" as="geometry" /></mxCell><mxCell id="14" parent="group-14" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#8C60B9;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" /></mxCell><mxCell id="15" parent="group-14" vertex="1" value="SRAM / 3D SRAM" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#8C60B9;strokeWidth=1.1;fillColor=#EDE2F6;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" /></mxCell><mxCell id="16" parent="group-14" vertex="1" value="保留局部工作集，减少往返" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" /></mxCell><mxCell id="17" parent="group-14" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#8C60B9;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" /></mxCell><mxCell id="18" parent="group-14" vertex="1" value="语音流、低延迟解码" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" /></mxCell><mxCell id="group-20" style="group;" vertex="1" parent="1"><mxGeometry x="0" y="249" width="798" height="70" as="geometry" /></mxCell><mxCell id="20" parent="group-20" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#CA8023;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" /></mxCell><mxCell id="21" parent="group-20" vertex="1" value="HBM + HBF" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#CA8023;strokeWidth=1.1;fillColor=#FAEBD6;rounded=1;absoluteArcSize=1;arcSize=10;"><mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" /></mxCell><mxCell id="22" parent="group-20" vertex="1" value="分开存放静态权重与活跃状态" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" /></mxCell><mxCell id="23" parent="group-20" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#CA8023;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" /></mxCell><mxCell id="24" parent="group-20" vertex="1" value="大规模 MoE、扩散模型" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;"><mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net">
+  <diagram name="architecture-fit" id="architecture-fit">
+    <mxGraphModel math="1" background="#FFFFFF" page="0" grid="1" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="group-2" style="group;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="2" parent="group-2" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#3175BD;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="group-2" vertex="1" value="HBM / Custom HBM" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#3175BD;strokeWidth=1.1;fillColor=#DEECFB;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="group-2" vertex="1" value="封装内加宽接口，分通道供数" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="group-2" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#3175BD;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="group-2" vertex="1" value="连续读能否用满通道？" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="group-8" style="group;" vertex="1" parent="1">
+          <mxGeometry x="0" y="83" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="group-8" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#098E87;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="group-8" vertex="1" value="3D DRAM" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#098E87;strokeWidth=1.1;fillColor=#D8F0EA;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="group-8" vertex="1" value="DRAM 与计算逻辑垂直对接" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="group-8" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#098E87;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="group-8" vertex="1" value="分块能否就近读出？" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="group-14" style="group;" vertex="1" parent="1">
+          <mxGeometry x="0" y="166" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="group-14" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#8C60B9;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="group-14" vertex="1" value="SRAM / 3D SRAM" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#8C60B9;strokeWidth=1.1;fillColor=#EDE2F6;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="group-14" vertex="1" value="让工作集留在计算单元附近" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="group-14" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#8C60B9;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="group-14" vertex="1" value="复用前会被替换吗？" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="group-20" style="group;" vertex="1" parent="1">
+          <mxGeometry x="0" y="249" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="group-20" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=#CA8023;strokeWidth=1.1;fillColor=#ffffff;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="798" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="group-20" vertex="1" value="HBM + HBF" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontStyle=1;fontColor=#182B3A;strokeColor=#CA8023;strokeWidth=1.1;fillColor=#FAEBD6;rounded=1;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="0.0" y="0.0" width="219" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="group-20" vertex="1" value="HBM 存活跃状态，HBF 存权重" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=1;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="222.0" y="22.0" width="314" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="group-20" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=14;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=#CA8023;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="532.0" y="13.0" width="1" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="group-20" vertex="1" value="能否提前取齐权重页？" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontStyle=0;fontColor=#182B3A;strokeColor=none;strokeWidth=1.6;fillColor=none;rounded=0;absoluteArcSize=1;arcSize=10;">
+          <mxGeometry x="536.0" y="22.0" width="254" height="25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

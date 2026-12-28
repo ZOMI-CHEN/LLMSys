@@ -44,7 +44,28 @@ function set(id,value) {
     $(id).setAttribute("aria-valuetext",value+unit);
   }
 }
+function readIO() {
+  const bytes = +$("ioBytes").value, q = +$("ioQ").value, us = +$("ioL").value;
+  const limit = 10, r = storage.steadyIO(bytes, q, us, limit);
+  $("ioQLabel").textContent = q;
+  $("ioLLabel").textContent = us+" μs";
+  $("ioL").setAttribute("aria-valuetext",us+" 微秒");
+  $("io-values").innerHTML = metrics([
+    ["理论 IOPS",Math.round(r.iops).toLocaleString("en-US")],
+    ["所需带宽",f(r.required,r.required<1?3:2)+" GB/s"],
+    ["10 GB/s 接口的延迟下限",f(r.minimumUs,2)+" μs"]
+  ]);
+  $("io-note").textContent = r.feasible ?
+    "未超过 10 GB/s。还需确认设备能否持续完成这么多次 I/O。" :
+    "超过 10 GB/s。维持当前在途数时，平均完成延迟至少为 "+f(r.minimumUs,2)+" μs。";
+}
+if (!loading) $("io-budget").addEventListener("input", readIO);
 function reset() {
+  if (!loading) {
+    $("ioBytes").selectedIndex = 0;
+    for (const id of ["ioQ","ioL"]) $(id).value = $(id).defaultValue;
+    readIO();
+  }
   for(const id in knobs) set(id,knobs[id][2]);
   render();
 }

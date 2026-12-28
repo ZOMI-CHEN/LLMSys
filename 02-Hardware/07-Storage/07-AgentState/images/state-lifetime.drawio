@@ -1,9 +1,86 @@
-<mxfile host="app.diagrams.net"><diagram id="state-lifetime" name="state-lifetime"><mxGraphModel adaptiveColors="auto" background="#FFFFFF" math="1" grid="1" page="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
-<mxCell id="stage0" value="&lt;b&gt;Working state&lt;/b&gt;&lt;br&gt;Context · Temporary variables" style="rounded=1;absoluteArcSize=1;arcSize=12;align=center;verticalAlign=middle;html=1;whiteSpace=wrap;shadow=0;strokeWidth=2;fontFamily=Helvetica;fontSize=18;fontColor=#233F59;strokeColor=#7B98B5;fillColor=#E1EBF6;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="674" height="76" as="geometry"/></mxCell>
-<mxCell id="stage1" value="&lt;b&gt;Task state&lt;/b&gt;&lt;br&gt;Checkpoint · Tool results · Event log" style="rounded=1;absoluteArcSize=1;arcSize=12;align=center;verticalAlign=middle;html=1;whiteSpace=wrap;shadow=0;strokeWidth=2;fontFamily=Helvetica;fontSize=18;fontColor=#224E3D;strokeColor=#579379;fillColor=#DDEFE6;" vertex="1" parent="1"><mxGeometry x="29" y="107" width="616" height="76" as="geometry"/></mxCell>
-<mxCell id="line36" edge="1" parent="1" source="stage0" target="stage1" style="html=1;rounded=0;curved=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#627D8B;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=1;dashPattern=6 4;"><mxGeometry relative="1" as="geometry"/></mxCell>
-<mxCell id="stage2" value="&lt;b&gt;Long-term memory&lt;/b&gt;&lt;br&gt;Preferences · Facts · Task summaries" style="rounded=1;absoluteArcSize=1;arcSize=12;align=center;verticalAlign=middle;html=1;whiteSpace=wrap;shadow=0;strokeWidth=2;fontFamily=Helvetica;fontSize=18;fontColor=#344163;strokeColor=#8895B4;fillColor=#E9EBF5;" vertex="1" parent="1"><mxGeometry x="58" y="214" width="558" height="76" as="geometry"/></mxCell>
-<mxCell id="line37" edge="1" parent="1" source="stage1" target="stage2" style="html=1;rounded=0;curved=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#627D8B;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=1;dashPattern=6 4;"><mxGeometry relative="1" as="geometry"/></mxCell>
-<mxCell id="stage3" value="&lt;b&gt;Experience &amp; archive&lt;/b&gt;&lt;br&gt;Feedback · Artifacts · Versions" style="rounded=1;absoluteArcSize=1;arcSize=12;align=center;verticalAlign=middle;html=1;whiteSpace=wrap;shadow=0;strokeWidth=2;fontFamily=Helvetica;fontSize=18;fontColor=#624C28;strokeColor=#B39665;fillColor=#F6EDDB;" vertex="1" parent="1"><mxGeometry x="87" y="321" width="500" height="76" as="geometry"/></mxCell>
-<mxCell id="line38" edge="1" parent="1" source="stage2" target="stage3" style="html=1;rounded=0;curved=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#627D8B;strokeWidth=1.6;endArrow=block;endSize=7;endFill=1;dashed=1;dashPattern=6 4;"><mxGeometry relative="1" as="geometry"/></mxCell>
-</root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net">
+  <diagram id="state-lifetime" name="state-lifetime">
+    <mxGraphModel adaptiveColors="auto" background="#FFFFFF" math="1" grid="1" page="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a" value="&lt;b&gt;(a)　T42 换机后，哪些数据要找回来？&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#243D57;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="900" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="data0" value="&lt;b&gt;执行状态&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;上下文、KV Cache&lt;br&gt;低时延访问，可重算&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#194B8D;fillColor=#EAF3FF;strokeColor=#79A4DE;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="0" y="54" width="216" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="data1" value="&lt;b&gt;任务状态&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;事件日志、工具回执&lt;br&gt;持久提交，核对进度&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#105E56;fillColor=#E1F4EF;strokeColor=#53A896;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="228" y="54" width="216" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="data2" value="&lt;b&gt;工作区状态&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;草稿、代码、视频片段&lt;br&gt;快照恢复，重新挂载&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#523E8B;fillColor=#F0EDFB;strokeColor=#9786C8;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="456" y="54" width="216" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="data3" value="&lt;b&gt;长期知识&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;手册、索引、核验记录&lt;br&gt;按版本检索与追溯&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#794504;fillColor=#FFF2DA;strokeColor=#DDA955;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="684" y="54" width="216" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="b" value="&lt;b&gt;(b)　一次时区纠错，怎样影响后续任务？&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=21;fontColor=#243D57;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="0" y="190" width="900" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="run" value="&lt;b&gt;Agent 执行&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;按时间截取录像&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#194B8D;fillColor=#EAF3FF;strokeColor=#79A4DE;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="0" y="246" width="228" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="log" value="&lt;b&gt;归档尝试与回执&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;关联原片版本、时间戳&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#253F5B;fillColor=#F1F5FA;strokeColor=#B1C2D5;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="302" y="246" width="274" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="verify" value="&lt;b&gt;核验与筛选&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;比对报警记录，检查权限&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#253F5B;fillColor=#F1F5FA;strokeColor=#B1C2D5;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="650" y="246" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="kb" value="&lt;b&gt;更新知识库&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;写入适用范围，更新索引&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#105E56;fillColor=#E1F4EF;strokeColor=#53A896;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="292" y="374" width="314" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="train" value="&lt;b&gt;构建后训练集&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;脱敏去重，划分训练与评测集&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#523E8B;fillColor=#F0EDFB;strokeColor=#9786C8;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="292" y="494" width="314" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="index" value="&lt;b&gt;发布知识版本&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;检索时区规则&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#105E56;fillColor=#E1F4EF;strokeColor=#53A896;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="0" y="374" width="228" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="model" value="&lt;b&gt;发布模型版本&lt;/b&gt;&lt;div style=&quot;font-size:17px;line-height:1.45;margin-top:5px&quot;&gt;训练后通过独立评测&lt;/div&gt;" style="rounded=1;absoluteArcSize=1;arcSize=18;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;fontColor=#523E8B;fillColor=#F0EDFB;strokeColor=#9786C8;strokeWidth=1.8;" vertex="1" parent="1">
+          <mxGeometry x="0" y="494" width="228" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="run-log" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#557699;strokeWidth=1.6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="run" target="log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="log-verify" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#557699;strokeWidth=1.6;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="log" target="verify">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="verify-kb" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#21826F;strokeWidth=1.6;exitX=0.32;exitY=1;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="verify" target="kb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="730" y="414" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="verify-train" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#7760AF;strokeWidth=1.6;exitX=0.68;exitY=1;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="verify" target="train">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="534" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="kb-index" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#21826F;strokeWidth=1.6;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="kb" target="index">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="train-model" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#7760AF;strokeWidth=1.6;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="train" target="model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="index-run" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#21826F;strokeWidth=1.6;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="index" target="run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="model-run" style="html=1;endArrow=block;endFill=1;endSize=7;strokeColor=#7760AF;strokeWidth=1.6;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;rounded=1;" edge="1" parent="1" source="model" target="run">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-28" y="534" />
+              <mxPoint x="-28" y="286" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

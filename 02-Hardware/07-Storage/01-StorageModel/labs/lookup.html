@@ -7,6 +7,19 @@
 <link rel="stylesheet" href="storage.css">
 <main id="lookup">
   <div class="experiment-heading"><h3>四行查找与预取窗口</h3><button id="reset">重置</button></div>
+  <section id="io-budget" aria-labelledby="io-heading">
+    <h4 id="io-heading">稳态 I/O · 给定平均完成延迟，接口要多快？</h4>
+    <div class="io-knobs">
+      <label>每次请求<select id="ioBytes">
+        <option value="4096">4 KB</option><option value="65536">64 KB</option><option value="1048576">1 MB</option>
+      </select></label>
+      <label>平均在途数 <b id="ioQLabel"></b><input id="ioQ" type="range" min="1" max="128" value="32"></label>
+      <label>平均完成延迟 <b id="ioLLabel"></b><input id="ioL" type="range" min="10" max="500" step="10" value="100"></label>
+    </div>
+    <div aria-live="polite"><div id="io-values"></div><p id="io-note"></p></div>
+    <small>此处 1 KB = 1024 B，1 MB = 1024 KB。完成延迟含排队和传输，以下四行时间线另行模拟。</small>
+  </section>
+  <h4>四行查找 · 给定固定时延，最后一行何时到？</h4>
   <div id="controls"></div>
   <section id="result"></section>
 </main>

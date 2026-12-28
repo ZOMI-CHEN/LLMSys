@@ -132,5 +132,18 @@ def check_models():
 
 if __name__ == "__main__":
     check_article()
+    inputs = list(itertools.product((4096, 65536, 1048576), (1, 4, 32, 128), range(10, 501, 10)))
+    script = """const s=require('./model.js');
+    const tests=JSON.parse(require('fs').readFileSync(0,'utf8'));
+    console.log(JSON.stringify(tests.map(args => s.steadyIO(...args, 10))));"""
+    rows = json.loads(subprocess.check_output(["node","-e",script], cwd=HERE,
+                                               input=json.dumps(inputs), text=True))
+    assert len(rows) == len(inputs)
+    for (size, q, us), r in zip(inputs, rows):
+        close(r["iops"] * us * 1e-6, q)
+        close(r["required"] * 1e9, size * q / (us * 1e-6))
+        close(r["minimumUs"] * 1e-6 * 10**10, size * q)
+        assert r["feasible"] == (size * q <= us * 10000)
+    print(len(rows), "steady I/O cases passed")
     check_models()
     print("PASS")

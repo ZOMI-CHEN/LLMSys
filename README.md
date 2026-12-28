@@ -137,13 +137,13 @@
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-| AI 存储硬件架构 | 7.1 存储介质与存储分层 | 从芯片到集群，比较训练、云端推理和端侧 AI 的存储层次与数据通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/01-StorageModel/section.html) | ⭕ |
-| AI 存储硬件架构 | 7.2 新型 AI 存储架构 | 比较定制 HBM、3D DRAM、3D SRAM 与 HBM + HBF 的数据通路 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/02-EmergingMemory/section.html) | ⭕ |
-| AI 存储硬件架构 | 7.3 分布式存储与 AI I/O | 从本地 NVMe、CXL 内存池到存储集群，追踪数据进入 GPU 的路径 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/03-DistributedIO/section.html) | ⭕ |
-| AI 数据存储架构 | 7.4 训练数据 | 沿数据加载、训练状态、Rollout 和检查点恢复估算容量与带宽 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/04-TrainingStorage/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/04-TrainingStorage/section.html#section-slide-downloads) | ⭕ |
-| AI 数据存储架构 | 7.5 模型权重 | 按专家热度和查表粒度安排权重分片、量化、加载与预取 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/05-ExpertStorage/section.html) | ⭕ |
-| AI 数据存储架构 | 7.6 推理与 KV Cache | 比较 KV、潜变量和递归状态的驻留、复用、迁移与重算成本 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/06-KVStorage/section.html) | ⭕ |
-| AI 数据存储架构 | 7.7 Agent 与 Memory | 组织 RAG 索引、长短期记忆和执行轨迹，支持多 Agent 共享与恢复 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/07-AgentState/section.html) | ⭕ |
+| AI 存储硬件架构 | 7.1 存储介质与存储分层 | 从芯片到集群，比较训练、云端推理和端侧 AI 的存储层次与数据通路 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/01-StorageModel/section.html) | ✅ |
+| AI 存储硬件架构 | 7.2 新型 AI 存储架构 | 比较定制 HBM、3D DRAM、3D SRAM 与 HBM + HBF 的数据通路 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/02-EmergingMemory/section.html) | ✅ |
+| AI 存储硬件架构 | 7.3 分布式存储与 AI I/O | 从本地 NVMe、CXL 内存池到存储集群，追踪数据进入 GPU 的路径 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/03-DistributedIO/section.html) | ✅ |
+| AI 数据存储架构 | 7.4 训练数据 | 沿数据加载、训练状态、Rollout 和检查点恢复估算容量与带宽 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/04-TrainingStorage/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/04-TrainingStorage/section.html#section-slide-downloads) | ✅ |
+| AI 数据存储架构 | 7.5 模型权重 | 按专家热度和查表粒度安排权重分片、量化、加载与预取 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/05-ExpertStorage/section.html) | ✅ |
+| AI 数据存储架构 | 7.6 推理与 KV Cache | 比较 KV、潜变量和递归状态的驻留、复用、迁移与重算成本 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/06-KVStorage/section.html) | ✅ |
+| AI 数据存储架构 | 7.7 Agent 与 Memory | 组织 RAG 索引、长短期记忆和执行轨迹，支持多 Agent 共享与恢复 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/07-AgentState/section.html) | ✅ |
 
 #### [第08章 超节点与 AI 集群](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/main.html)
 

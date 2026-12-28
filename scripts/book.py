@@ -333,6 +333,7 @@ def prepare():
             "01-Foundations/03-Agents/",
             "02-Hardware/05-Chips/01-ChipWorkloads/",
             "02-Hardware/06-Networks/",
+            "02-Hardware/07-Storage/",
         ))
         if done and not styled_done:
             title += " (DONE)"

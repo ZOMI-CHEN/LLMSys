@@ -4,6 +4,10 @@
 
 ## 本轮整合计划与依据
 
+**图文分工**　沿 600–602 步划分实际等待，实物端口置于折叠对照。Seed Figure 11 与 Table 5 区分跨主机最大值、平均值和 §5.2 的取数精度。视频抽帧为延伸示例。
+
+**原课件对照**　ZOMI，[06Optimizer.pdf，第 16–26 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/06Optimizer.pdf#page=16)的 Shuffle 与 I/O 等待映射到第 601 步。[07Checkpoint.pdf，第 18–24 页](https://github.com/Infrasys-AI/AIInfra/blob/main/02StorComm/05StorforAI/07Checkpoint.pdf#page=18)的六种优化分别对照文件数、复制量、分块重叠、提交与重启。按 [PyTorch 序列化说明](https://docs.pytorch.org/docs/stable/notes/serialization)区分归档内部条目和独立文件。
+
 以第 600 步的可恢复边界贯穿输入、评估与重启。Chen 等，[OSDI 2026 论文主页](https://www.usenix.org/conference/osdi26/presentation/chen-luofan)及[会议版 PDF](https://www.usenix.org/system/files/osdi26-chen-luofan.pdf)，2026 年 7 月。Figure 1（p.350）用于伴随评估，Figures 10、11（p.358）配合 Table 5 和 §5.3–5.4 讲确定性加载与变换，Figure 8（p.356）配合 §4.4 讲 2,048 卡恢复。四图分别从会议 PDF 裁取，原图版权归原权利人，按 [USENIX 复用说明](https://www.usenix.org/production-faq)，出版前向作者核实图件复用许可。
 
 ---
