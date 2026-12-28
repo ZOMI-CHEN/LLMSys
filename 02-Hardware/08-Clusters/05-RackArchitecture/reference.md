@@ -9,6 +9,6 @@
 ## 关联章节
 
 - [8.2 超节点架构](../02-Supernodes/reference.md)
-- [8.4 AI 服务器与 IO](../04-ServerIO/reference.md)
-- [8.6 供配电与散热](../06-PowerCooling/reference.md)
-- [8.7 万卡集群建设与交付](../07-ClusterDelivery/reference.md)
+- [8.4 AI 服务器 & 机柜结构](../04-ServerIO/reference.md)
+- [8.6 集群供配电 & 散热](../06-PowerCooling/reference.md)
+- [8.7 万卡集群建设 & 交付](../07-ClusterDelivery/reference.md)

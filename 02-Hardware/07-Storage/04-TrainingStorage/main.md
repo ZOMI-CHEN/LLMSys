@@ -44,13 +44,13 @@ By ZOMI、吴冠霆
 
 在 NVIDIA 的 [DGX GB200 SuperPOD 存储网络图](../03-DistributedIO/section.qmd#fig-io-su)中，存储和带内管理共用以太网 [[3]](#ref-3)。
 
-@fig-train-oob 中的 SN2201 同时连接存储设备和配电单元。这里的绿色 1 Gbps 链路只用于带外管理，不计入样本读取带宽。
+@fig-train-oob (a) 中的 SN2201 同时连接存储设备和配电单元。这里的绿色 1 Gbps 链路只用于带外管理，不计入样本读取带宽。
 
-![计算机架和存储设备的带外管理网络，Figure 17-NVIDIA [[3]](#ref-3)](images/dgx-network.jpg){#fig-train-oob .lightbox width=85%}
+[]{#fig-train-tray}
 
-再看 @fig-train-tray 的计算托盘。数据经两侧的 BlueField-3 接口到达，中央四个 E1.S 盘位可用作本地缓存。按 DGX GB200 手册 [[4]](#ref-4) [[5]](#ref-5)，这四块盘合计 15,360 GB，启动盘另计。
+![(a) 计算机架和存储设备的带外管理网络，NVIDIA 原图 17 [[3]](#ref-3)。(b) DGX GB200 计算托盘的缓存盘位与网络接口，NVIDIA [[4]](#ref-4)](images/gb200-ports.png){#fig-train-oob .lightbox width=100%}
 
-![DGX GB200 计算托盘正面的缓存盘位与网络接口-NVIDIA [[4]](#ref-4)](images/tray.png){#fig-train-tray .lightbox}
+再看 @fig-train-oob (b) 的计算托盘。数据经两侧的 BlueField-3 接口到达，中央四个 E1.S 盘位可用作本地缓存。按 DGX GB200 手册 [[4]](#ref-4) [[5]](#ref-5)，这四块盘合计 15,360 GB，启动盘另计。
 
 ::::
 
@@ -280,7 +280,7 @@ $$
 
 **更新。** 训练进程从就绪集合领取样本，按需要装入旧策略概率、奖励或优势估计等字段。假设算法使用同一提示词下四条回答的组内相对奖励，那么第三条即使先拿到分数，也要等这一组收齐，或执行预先约定的缺样处理。其他已经齐备的组仍可以先算。局部字段就绪和算法允许更新，是两个不同的条件。
 
-哪些字段要保留到最后，取决于消费它们的分支。HybridFlow [[21]](#ref-21) 的 @fig-train-dag (a) 中，生成结果分别送入参考模型、奖励模型和 Critic。@fig-train-dag (b) 增加了成本模型，(c) 中的分支又有所不同。一次评分完成只能说明一个消费者已经用完这份输入。
+哪些字段要保留到最后，取决于消费它们的分支。HybridFlow [[21]](#ref-21) 的 @fig-train-dag (a) 中，生成结果分别送入参考模型、奖励模型和 Critic。@fig-train-dag (b) 增加了成本模型，@fig-train-dag (c) 中的分支又有所不同。一次评分完成只能说明一个消费者已经用完这份输入。
 
 ![三种 RLHF 数据依赖，(a) PPO，(b) Safe-RLHF，(c) ReMax，Figure 1-HybridFlow [[21]](#ref-21)](images/hybrid-dag.png){#fig-train-dag .lightbox}
 
@@ -290,7 +290,7 @@ $$
 
 ### 分布式轨迹存储与传输
 
-若主控进程先收齐所有回答，再把整批分发给各个分支，所有大字段都要经过主控的网卡，等待下游消费时还要占用主控内存。DataProto 定义了批次怎样组织，并不要求这样中转。看 verl 文档中的 TransferQueue [[23]](#ref-23)，@fig-train-tq 用虚线表示元数据，用实线表示实际载荷。沿实线从右侧的 Actor Rollout 走到左侧的 Actor Update，中间经过 Storage Unit，绕开了 Controller。
+若主控进程先收齐所有回答，再把整批分发给各个分支，所有大字段都要经过主控的网卡，等待下游消费时还要占用主控内存。DataProto 定义了批次怎样组织，并不要求这样中转。看 verl 文档中的 TransferQueue [[23]](#ref-23)，@fig-train-tq 用虚线表示元数据，用实线表示实际载荷。沿实线从 Actor Rollout 走到 Actor Update，中间经过 Storage Unit，绕开了 Controller。
 
 ![控制器、存储单元与各计算任务间的元数据和载荷传输，TransferQueue 官方架构图 [[23]](#ref-23)](images/transferqueue-arch.png){#fig-train-tq .lightbox width=84%}
 
@@ -430,9 +430,9 @@ Dressage 团队 [[24]](#ref-24) 在两台八卡服务器上用 Qwen3.6-35B-A3B �
 
 一旦第一块冻结并校验完，写者就能上传它，同时准备第二块。这样做让序列化和上传重叠。若训练线程仍等到清单发布才返回，它依然是同步保存。@fig-train-async 的第 601 步可以先开始，是因为训练允许后台继续写。只有当最后一块也满足持久化要求，才能把整份快照列为远端恢复点。
 
-暂存本身也可能很慢。CheckFreq [[30]](#ref-30) 把保存拆成捕获快照（snapshot）和持久化（persist）两阶段。@fig-train-checkfreq (a) 中，黑色停顿覆盖两阶段。(b) 把持久化移到后台，仍需等快照捕获完成。(c) 利用下一轮前向、反向只读相应权重的窗口，进一步重叠捕获工作。若到下一次权重更新前仍未复制完，就必须推迟更新，或者保留可独立读取的旧版本。
+暂存本身也可能很慢。CheckFreq [[30]](#ref-30) 把保存拆成捕获快照（snapshot）和持久化（persist）两阶段。@fig-train-checkfreq (a) 中，黑色停顿覆盖两阶段。@fig-train-checkfreq (b) 把持久化移到后台，仍需等快照捕获完成。@fig-train-checkfreq (c) 利用下一轮前向、反向只读相应权重的窗口，进一步重叠捕获工作。若到下一次权重更新前仍未复制完，就必须推迟更新，或者保留可独立读取的旧版本。
 
-![同步、仅重叠持久化、同时重叠捕获与持久化，Figure 4-CheckFreq [[30]](#ref-30)](images/checkfreq.png){#fig-train-checkfreq .lightbox}
+![(a) 同步保存、(b) 仅重叠持久化、(c) 同时重叠捕获与持久化，Figure 4-CheckFreq [[30]](#ref-30)](images/checkfreq.png){#fig-train-checkfreq .lightbox}
 
 DataStates-LLM [[31]](#ref-31) 进一步利用模型和优化器分片的只读窗口，在多级缓冲之间异步搬运。只读窗口要按对象判断。权重可能一直到下次优化器更新才改写，随机数状态、步号和某些层的运行统计却可能在下一次前向就改变。小而易变的状态可以在边界上立即复制，大张量留给后台处理。
 
@@ -440,7 +440,7 @@ DataStates-LLM [[31]](#ref-31) 进一步利用模型和优化器分片的只读�
 
 ![DeepSpeed 运行时中比较的保存引擎，Figure 6-DataStates-LLM [[31]](#ref-31)](images/datastates-engine.png){#fig-train-engine .lightbox width=75%}
 
-这也改变了对吞吐量的解读。@fig-train-datastates 中，横轴从 32 张 GPU 增至 512 张，红色虚线给出每卡快照量，柱形表示 30B 模型的聚合检查点吞吐。论文第 6.4 节用总快照量除以**训练被阻塞的时间**。最右侧 1,201 GB/s 的读数说明应用观察到的暂停很短，用它去估算远端磁盘何时写完就会过于乐观。
+这也改变了对吞吐量的解读。@fig-train-datastates 中，横轴从 32 张 GPU 增至 512 张，红色虚线给出每卡快照量，柱形表示 30B 模型的聚合检查点吞吐。论文第 6.4 节用总快照量除以**训练被阻塞的时间**。512 张 GPU 对应的 1,201 GB/s 的读数说明应用观察到的暂停很短，用它去估算远端磁盘何时写完就会过于乐观。
 
 ![固定 30B 模型、改变数据并行度时的应用可见吞吐与每卡快照量，Figure 10-DataStates-LLM [[31]](#ref-31)](images/datastates-throughput.png){#fig-train-datastates .lightbox width=74%}
 
@@ -455,9 +455,9 @@ DataStates-LLM [[31]](#ref-31) 进一步利用模型和优化器分片的只读�
 | 对端节点 | 单个节点丢失，从对端补取它的分片 | 副本已确认完成，且没有与原节点同时失效 |
 | 远端持久化存储 | 整组计算节点替换，按新布局恢复 | 数据、元数据和提交记录均满足后端保护策略 |
 
-**从同一个检查点重启，哪些文件最忙？** 假设第 600 步已提交，所有 Rank 同时启动。各自的专家分片可以分散读，全局元数据和保存时已经去重的共享参数却可能只有少量文件。@fig-seed-hot (a) 的下载延迟分布接近 1 时仍有长尾。(b) 按文件负载从小到大累加，最右侧 5% 的文件贡献了 38.8% 的负载。这里先用 0.5 秒窗口求各文件的峰值请求率，再对这些峰值求和，各文件的峰值未必同时出现。
+**从同一个检查点重启，哪些文件最忙？** 假设第 600 步已提交，所有 Rank 同时启动。各自的专家分片可以分散读，全局元数据和保存时已经去重的共享参数却可能只有少量文件。@fig-seed-hot (a) 的下载延迟分布接近 1 时仍有长尾。@fig-seed-hot (b) 按文件负载从小到大累加，负载最高的 5% 的文件贡献了 38.8% 的负载。这里先用 0.5 秒窗口求各文件的峰值请求率，再对这些峰值求和，各文件的峰值未必同时出现。
 
-![集中恢复时的文件下载时延与累计负载。Chen 等，OSDI 2026，Figure 8 [[6]](#ref-6)](images/seed-fig8.png){#fig-seed-hot .lightbox width=80%}
+![集中恢复时的 (a) 文件下载时延分布与 (b) 累计负载分布。Chen 等，OSDI 2026，Figure 8 [[6]](#ref-6)](images/seed-fig8.png){#fig-seed-hot .lightbox width=80%}
 
 在独立的 2,048 卡对照实验中，训练框架提前告知并行布局和访问范围，存储服务在重启前把热点元数据与重复读取的参数文件从默认 3 副本扩到 128 副本。检查点加载从 38.48 秒缩短到 22.78 秒，降幅 **40.8%** [[6]](#ref-6)。只扩读热点可以少搬冷分片。等到读请求已经堆积才复制，复制流量反而会挤占重启所需的带宽。
 

@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 8.9 大模型压测与集群评估
+# 8.9 集群性能 & 大模型压测
 
 **大纲范围**　50B Dense、500B-A40 MoE 的预训练、后训练与推理压测；MFU、Tokens/s、TTFT、TPOT、Goodput、Scaling Efficiency；MLPerf、集群有效算力、模型扩展线性度、能效与 TCO
 
@@ -13,6 +13,6 @@
 ## 关联章节
 
 - [0.4 大模型性能建模](../../../00-Overview/04-Performance/section.qmd)
-- [8.8 集群硬件压测](../08-HardwareBenchmarks/reference.md)
+- [8.8 万卡集群硬件压测](../08-HardwareBenchmarks/reference.md)
 - [11.12 大规模预训练实践](../../../03-Software/11-PreTraining/12-TrainingCases/reference.md)
 - [13.1 大模型推理执行流程](../../../03-Software/13-Inference/01-InferenceFlow/reference.md)

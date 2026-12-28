@@ -14,25 +14,25 @@
 
 ### 存储层级与硬件组织
 
-片上空间按当前计算分块来安排，显存往往需要容纳许多层的权重，而机器断电后还得有一份可以恢复的模型。@fig-sm-tiers 把这些不同的需求放在同一张图里。沿左侧箭头向上，访问延迟通常更低，本地带宽和单位容量成本更高。向下则有更大的可用容量。
+片上空间按当前计算分块来安排，显存往往需要容纳许多层的权重，而机器断电后还得有一份可以恢复的模型。@fig-sm-tiers 把这些不同的需求放在同一张图里。越接近计算单元，访问延迟通常越低，本地带宽和单位容量成本更高。向下则有更大的可用容量。
 
 ![AI 存储层次与典型用途。各层表示数据可能驻留的位置，箭头表示一般趋势，实际访问可以跨层](images/tiers.png){#fig-sm-tiers .lightbox width=100%}
 
-顺着右侧的用途栏（Typical role）从下往上读。底层的共享存储保存数据集和训练状态（Dataset / Checkpoint），本地 NVMe SSD 可以缓存一份副本（Local cache）。启动时，主机侧的 DDR 或 LPDDR 可以暂存数据（Staging），显存用来容纳正在计算的张量（Active tensors）。到了顶部，同一块权重在 SRAM 里反复使用（Reuse），寄存器只需留住当前指令的操作数（Operands）。
+顺着用途栏（Typical role）从下往上读。底层的共享存储保存数据集和训练状态（Dataset / Checkpoint），本地 NVMe SSD 可以缓存一份副本（Local cache）。启动时，主机侧的 DDR 或 LPDDR 可以暂存数据（Staging），显存用来容纳正在计算的张量（Active tensors）。到了顶部，同一块权重在 SRAM 里反复使用（Reuse），寄存器只需留住当前指令的操作数（Operands）。
 
 这些是数据可能停留的位置。服务器若能从本地 SSD 直接读到模型，就不用再去访问共享存储。要看清哪些路段可以省去，可以从 @fig-sm-hierarchy 底部的两条支路出发，沿箭头追踪一次加载。
 
 ![独立加速器服务器的典型读取路径。紫色虚线表示 Host Memory 到 HBM 的逻辑复制，实际传输经过 host 接口](images/hierarchy.png){#fig-sm-hierarchy .lightbox width=100%}
 
-- **先找到权重。** 从虚线框外的共享存储（Shared Storage）出发，数据经网络进入网卡（NIC / DPU），再沿灰线到达 CPU 一侧。若本地已有副本，从左下方的 Local NVMe SSD 出发即可。两条支路都能借助 CPU 一侧的内存控制器（Memory Controller），把权重暂存在右边的 DDR 或 LPDDR 中。
-- **再跨过设备边界。** 紫色虚线（DMA via host link）标出了从 Host Memory 到 HBM 的复制。图中真正跨入加速器板卡（Accelerator PCB）的接口在左边，标为 PCIe / C2C。进入封装（Accelerator Package）后，数据才写入右侧紫色的 HBM 堆栈。
-- **最后取出当前分块。** 顺着 HBM 左侧的紫色实线，读出的数据经 HBM Controller 进入计算芯片（Compute Die）内的 L2 Cache / NoC。再沿绿色箭头向上，经过寄存器或片上缓冲区（Register File / SRAM Buffer），最终送到乘加阵列（Tensor Core / MAC Array）。
+- **先找到权重。** 从虚线框外的共享存储（Shared Storage）出发，数据经网络进入网卡（NIC / DPU），再沿灰线到达 CPU 一侧。若本地已有副本，从 Local NVMe SSD 出发即可。两条支路都能借助 CPU 一侧的内存控制器（Memory Controller），把权重暂存在 DDR 或 LPDDR 中。
+- **再跨过设备边界。** 紫色虚线（DMA via host link）标出了从 Host Memory 到 HBM 的复制。图中真正跨入加速器板卡（Accelerator PCB）的接口标为 PCIe / C2C。进入封装（Accelerator Package）后，数据才写入紫色的 HBM 堆栈。
+- **最后取出当前分块。** 顺着 HBM 引出的紫色实线，读出的数据经 HBM Controller 进入计算芯片（Compute Die）内的 L2 Cache / NoC。再沿绿色箭头向上，经过寄存器或片上缓冲区（Register File / SRAM Buffer），最终送到乘加阵列（Tensor Core / MAC Array）。
 
-一块模组也可能包含多个独立的内存域。@fig-sm-gb 上方两条引线各指向一颗 GPU，中间是 Grace CPU，底部是网卡（ConnectX-8 SuperNICs）。假如两颗 GPU 各持有一半权重，执行时一颗 GPU 能否就地取得所需的整块数据，取决于权重如何分片。
+一块模组也可能包含多个独立的内存域。@fig-sm-gb (a) 中，两颗 GPU 与一颗 Grace CPU 共用一块模组，模组上还有网卡（ConnectX-8 SuperNICs）。假如两颗 GPU 各持有一半权重，执行时一颗 GPU 能否就地取得所需的整块数据，取决于权重如何分片。
 
-![Grace Blackwell Ultra Superchip 上的 GPU、Grace CPU 和网卡。NVIDIA，原图 7 [[1]](#ref-1)](images/gb300.webp){#fig-sm-gb .lightbox width=100%}
+![(a) Grace Blackwell Ultra Superchip 上的 GPU、CPU 和网卡，NVIDIA 原图 7。(b) 单颗 Blackwell Ultra GPU 的计算裸片与 HBM 控制器 [[1]](#ref-1)](images/blackwell-domains.png){#fig-sm-gb .lightbox width=100%}
 
-把其中一颗 GPU 的[芯片布局](images/blackwell.webp)放大，可以看到上、下两排 HBM CTRL 连着本地显存。图中左右两个 Compute Die 共同构成这颗 GPU。另一颗 GPU 有自己的控制器。若计算要用另一半权重，就得通过互联读取，或者把输入交给持有权重的 GPU 去算。**把两份容量相加，可以估算模型能否分片放下，却不能据此估算单颗 GPU 的读取时间。**
+@fig-sm-gb (b) 中，两个 Compute Die 共同构成一颗 GPU，HBM CTRL 连接本地显存。另一颗 GPU 有自己的控制器。若计算要用另一半权重，就得通过互联读取，或者把输入交给持有权重的 GPU 去算。**把两份容量相加，可以估算模型能否分片放下，却不能据此估算单颗 GPU 的读取时间。**
 
 ### AI 存储对象与访问特征
 
@@ -40,18 +40,18 @@
 
 ![一次 Decode 中的四种访问模式。(a) Dense 权重分块，(b) MoE 专家选择，(c) N-gram 分散选行，(d) KV Cache 追加。方格表示逻辑分块，面积不代表实际容量](images/access.png){#fig-sm-access .lightbox width=100%}
 
-**地址什么时候确定？** @fig-sm-access (a) 的 Dense 权重在推理期间保持不变，下一层要读的矩阵块可以提前从 HBM 搬到片上 SRAM，批内多个 token 共用一次读取。(b) 的 MoE 权重同样可以长期保留，但要等路由器给出专家编号才知道去哪里取。若冷专家留在 host 内存，跨 PCIe 调入的等待可能超过本次计算时间。
+**地址什么时候确定？** @fig-sm-access (a) 的 Dense 权重在推理期间保持不变，下一层要读的矩阵块可以提前从 HBM 搬到片上 SRAM，批内多个 token 共用一次读取。@fig-sm-access (b) 的 MoE 权重同样可以长期保留，但要等路由器给出专家编号才知道去哪里取。若冷专家留在 host 内存，跨 PCIe 调入的等待可能超过本次计算时间。
 
-(c) 的 N-gram 表可以远大于显存。拿到 token ID 就能算出行号，在 host 发起四次分散读取。四行共 4096 B，最迟返回的一行决定投影何时开始。(d) 的 KV Cache 则随请求更新，每步向活跃显存块追加记录。下一步先要找到这条序列的历史块，稀疏注意力还要选出要读的位置。长会话要为全部历史留容量，每步带宽则按实际触及的记录估算。
+@fig-sm-access (c) 的 N-gram 表可以远大于显存。拿到 token ID 就能算出行号，在 host 发起四次分散读取。四行共 4096 B，最迟返回的一行决定投影何时开始。@fig-sm-access (d) 的 KV Cache 则随请求更新，每步向活跃显存块追加记录。下一步先要找到这条序列的历史块，稀疏注意力还要选出要读的位置。长会话要为全部历史留容量，每步带宽则按实际触及的记录估算。
 
 中间结果的存储需求还取决于它要保留多久。沿 @fig-sm-streams 的箭头找到最后一个使用者，才能判断原来的缓冲区何时可以覆盖。
 
 ![从输入到下一次使用的数据依赖。(a) 视频特征分块，(b) Diffusion 去噪，(c) 世界模型的状态递推，(d) VLA 的帧缓冲区交接](images/streams.png){#fig-sm-streams .lightbox width=100%}
 
-- **(a) 视频生成。** 左侧叠放的平面表示时间、高度和宽度（T × H × W）。从这三个维度切出一块放进 Tile buffer，就可以先计算右侧的 Activation。若下一块也依赖当前块的边界，边界数据还得留下或重新读取。
-- **(b) Diffusion。** 去噪器（Denoiser）同时读左边的 Latent t 和上方的权重（Weights）。右边输出的 Latent t − 1 会成为下一步的输入。权重跨步复用，Latent 则逐步更新。
-- **(c) 世界模型。** 当前状态（State t）和动作（Action）一起送入预测模块（Predict）。从同一起点试两种动作，可以共用左侧状态，右侧两份预测结果（State t + 1）却要分别保存。
-- **(d) VLA。** 相机和图像处理器（Camera / ISP）把帧写入 LPDDR 中的环形缓冲区（ring buffer）。右侧的视觉与策略模型（Vision → Policy）必须在写指针绕回之前读完仍需使用的数据。
+- @fig-sm-streams (a) **视频生成。** 叠放的平面表示时间、高度和宽度（T × H × W）。从这三个维度切出一块放进 Tile buffer，就可以先计算输出的 Activation。若下一块也依赖当前块的边界，边界数据还得留下或重新读取。
+- @fig-sm-streams (b) **Diffusion。** 去噪器（Denoiser）同时读 Latent t 和权重（Weights）。输出的 Latent t − 1 会成为下一步的输入。权重跨步复用，Latent 则逐步更新。
+- @fig-sm-streams (c) **世界模型。** 当前状态（State t）和动作（Action）一起送入预测模块（Predict）。从同一起点试两种动作，可以共用起始状态，但两份预测结果（State t + 1）却要分别保存。
+- @fig-sm-streams (d) **VLA。** 相机和图像处理器（Camera / ISP）把帧写入 LPDDR 中的环形缓冲区（ring buffer）。视觉与策略模型（Vision → Policy）必须在写指针绕回之前读完仍需使用的数据。
 
 ### 存储特性与 AI 负载需求 {#存储特性与控制器}
 
@@ -115,15 +115,15 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 **容量、带宽和延迟。** 容量按每个物理内存域的峰值占用核算。已释放的区域可以复用，双缓冲需要同时留出两份空间。在 $T$ 秒内向算子交付 $D$ Byte 有效数据，平均有效带宽为 $B_{\rm eff}=D/T$。对齐填充和未使用的数据占用接口，却不计入 $D$。即使平均带宽达到要求，最后一个必需分块晚到也会让算子等待。
 
-在 @fig-sm-scale (a) 中，向右看容量（Capacity），向上看带宽（Bandwidth），两轴每跨一个主刻度都相差 10 倍。左上角的 WSE-3 [[2]](#ref-2) 只有 44 GB SRAM，却汇总了整片晶圆的并行端口。右下角的 9550 PRO 能保存 15,360 GB，标出的 14 GB/s 则是一块 SSD 的顺序读上限。中间的 DRAM 各点取本地内存接口峰值，例如绿色的 EPYC 9654 [[3]](#ref-3) 按单颗 CPU 的 12 条通道各配一条 64 GB DDR5-4800 估算。这些点可以帮助判断量级，不能当作同一负载下的性能排名。
+在 @fig-sm-scale (a) 中，横轴表示容量（Capacity），纵轴表示带宽（Bandwidth），两轴每跨一个主刻度都相差 10 倍。 WSE-3 [[2]](#ref-2) 只有 44 GB SRAM，却汇总了整片晶圆的并行端口。 9550 PRO 能保存 15,360 GB，标出的 14 GB/s 则是一块 SSD 的顺序读上限。中间的 DRAM 各点取本地内存接口峰值，例如绿色的 EPYC 9654 [[3]](#ref-3) 按单颗 CPU 的 12 条通道各配一条 64 GB DDR5-4800 估算。这些点可以帮助判断量级，不能当作同一负载下的性能排名。
 
 ![(a) 容量与带宽量级，圆点半径随容量的对数增大。(b) 有效带宽，(c) 访问延迟，(d) 相对功耗 [[4]](#ref-4) [[5]](#ref-5) [[6]](#ref-6)](images/scale.png){#fig-sm-scale .lightbox width=100%}
 
-右侧每对横条只改变一组条件。三组横条分别使用 GB/s、周期和相对功率，长度只能在同组内比较。
+@fig-sm-scale (b)–(d) 中，每对横条只改变一组条件。三组横条分别使用 GB/s、周期和相对功率，长度只能在同组内比较。
 
-- **(b) GB200 · Triad。** Graddon 等 [[4]](#ref-4) 用 GB200 上的同一颗 GPU 处理相同规模的数据。绿色的本地显存（Local HBM）有效带宽中位数为 3963 GB/s，蓝色的主机映射内存（Host mapped）只有 304 GB/s。后者多走了一段 CPU 与 GPU 之间的互联。
-- **(c) H100 · DRAM access。** Liu 等 [[5]](#ref-5) 测得经本地和远端 L2 节点（Local / Remote L2 node）访问 DRAM 的延迟分布分别集中在约 554 和 728 个周期。这里的两个节点都在同一颗 H100 上，蓝条更长意味着等待更久。
-- **(d) 128 GB 模组功耗（module power）。** Micron [[6]](#ref-6) 固定总容量 128 GB 和总位宽 128 bit，以两条 RDIMM 的功耗为 1，一条 SOCAMM2 约为 0.33。这个比例只适用于该配置。
+- @fig-sm-scale (b) **GB200 · Triad。** Graddon 等 [[4]](#ref-4) 用 GB200 上的同一颗 GPU 处理相同规模的数据。绿色的本地显存（Local HBM）有效带宽中位数为 3963 GB/s，蓝色的主机映射内存（Host mapped）只有 304 GB/s。后者多走了一段 CPU 与 GPU 之间的互联。
+- @fig-sm-scale (c) **H100 · DRAM access。** Liu 等 [[5]](#ref-5) 测得经本地和远端 L2 节点（Local / Remote L2 node）访问 DRAM 的延迟分布分别集中在约 554 和 728 个周期。这里的两个节点都在同一颗 H100 上，蓝条更长意味着等待更久。
+- @fig-sm-scale (d) **128 GB 模组功耗（module power）。** Micron [[6]](#ref-6) 固定总容量 128 GB 和总位宽 128 bit，以两条 RDIMM 的功耗为 1，一条 SOCAMM2 约为 0.33。这个比例只适用于该配置。
 
 **功率与单位传输能耗。** 功率以 W 计，表示每秒消耗的能量。单位数据能耗以 pJ/bit 等单位表示，数值越低，传输同样多的数据越省能。比较时应在同一时间窗口、同一硬件范围内，用平均功率除以实际交付的有效 bit 速率。HBM 的短连线有助于降低每 bit 的传输能耗，但大量数据线同时工作时，总功率仍可能高于 LPDDR。
 
@@ -133,9 +133,9 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 ![(a) SRAM 片上控制逻辑，(b) DRAM 内存控制器，(c) SSD 存储控制器。箭头表示读请求的处理顺序，省略数据回传。参考 OpenRAM、AMD DDR 与 HBM 控制器 IP、Microchip Flashtec [[7]](#ref-7) [[8]](#ref-8) [[9]](#ref-9) [[10]](#ref-10)](images/controllers.png){#fig-sm-controllers .lightbox width=100%}
 
-- **(a) SRAM 片上控制逻辑。** 端口请求（Port request）先交给 Bank 仲裁器（Bank arbiter）。若两个请求争用同一单端口 Bank，仲裁器只能放行一个。行列译码电路（Row / column decode）再从 SRAM array 中选出目标字。
-- **(b) DRAM 内存控制器。** 地址映射（Address map）确定通道、Bank 和行列。调度器（Scheduler）从请求队列（Request queue）中选择可执行的操作，经 PHY 发出激活、读取或预充电命令（ACT、RD、PRE）。若后到的请求恰好能读当前打开的行，先处理它就能少换一次行。AMD 的 HBM 控制器 [[9]](#ref-9) 支持这样的重排。
-- **(c) SSD 存储控制器。** 控制器从 NVMe queues 取出命令。闪存转换层 FTL 先把逻辑块地址映射到物理页（LBA → page），通道调度器（Channel scheduler）才知道哪些 NAND Die 可以并行读取。读出的数据经纠错后由 DMA 送回。图中只画了从左到右的请求路径。
+- @fig-sm-controllers (a) **SRAM 片上控制逻辑。** 端口请求（Port request）先交给 Bank 仲裁器（Bank arbiter）。若两个请求争用同一单端口 Bank，仲裁器只能放行一个。行列译码电路（Row / column decode）再从 SRAM array 中选出目标字。
+- @fig-sm-controllers (b) **DRAM 内存控制器。** 地址映射（Address map）确定通道、Bank 和行列。调度器（Scheduler）从请求队列（Request queue）中选择可执行的操作，经 PHY 发出激活、读取或预充电命令（ACT、RD、PRE）。若后到的请求恰好能读当前打开的行，先处理它就能少换一次行。AMD 的 HBM 控制器 [[9]](#ref-9) 支持这样的重排。
+- @fig-sm-controllers (c) **SSD 存储控制器。** 控制器从 NVMe queues 取出命令。闪存转换层 FTL 先把逻辑块地址映射到物理页（LBA → page），通道调度器（Channel scheduler）才知道哪些 NAND Die 可以并行读取。读出的数据经纠错后由 DMA 送回。图中只画了请求路径。
 
 沿数据线还能看到其他芯片。物理层（PHY）负责信号收发与采样，DDR 模组上的 RCD 转发命令、地址和时钟，MRDIMM 的 MDB 复用数据线，常规 HBM 的 Base Die 把封装接口接到堆栈内部。要判断哪些请求可以换序执行，还得回到持有请求队列的控制器。
 
@@ -149,11 +149,11 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 回到开头的矩阵乘。两个 $64\times64$ 的 BF16 矩阵块相乘，左矩阵的每个元素都要和右矩阵同一行的 64 个元素分别相乘。若每次乘加都从片外取两个操作数，又没有缓存命中，仅输入就要读 $64^3\times4=1{,}048{,}576$ Byte。若把两个矩阵块各读一次，片外只需传 $2\times64^2\times2=16{,}384$ Byte。多用一块片上空间，就有机会把片外输入流量降到原来的 $1/64$。
 
-这些乘加仍然要取得操作数。**在片外省下的重复读取，现在要由片上的存储和连线来承担。** 在 @fig-sm-openram 的虚线框内，右上方占据最大面积的是存储阵列（Bit Cell Array）。每个 SRAM 单元在供电时保持 1 bit 状态，无需周期性刷新。要从阵列中取出一个字，还要用到它左边和下边的电路。
+这些乘加仍然要取得操作数。**在片外省下的重复读取，现在要由片上的存储和连线来承担。** 在 @fig-sm-openram 的虚线框内，占据最大面积的是存储阵列（Bit Cell Array）。每个 SRAM 单元在供电时保持 1 bit 状态，无需周期性刷新。要从阵列中取出一个字，还要用到行译码和列选择等外围电路。
 
 ![OpenRAM 的 Bank 组织。Bit Cell Array 之外还需要译码、列选择、读出和写入电路。Batten 与 Brzozowski，Cornell ECE 5745 [[7]](#ref-7)](images/openram.png){#fig-sm-openram .lightbox width=80%}
 
-从左下方地址总线（ADDR）进入，行地址经预译码和译码（Predecoder、Decoder），由字线驱动器（Wordline Driver）选中一行。沿阵列下方看，列选择器（Column Mux）选出所需的列，感测放大器（Sense Amp Array）读出数据，最后经底部双向总线（DATA）送出。写入时，同一条总线接收数据，写驱动器（Write Driver Array）负责把它们写入选中的单元。
+从地址总线（ADDR）进入，行地址经预译码和译码（Predecoder、Decoder），由字线驱动器（Wordline Driver）选中一行。沿阵列下方看，列选择器（Column Mux）选出所需的列，感测放大器（Sense Amp Array）读出数据，最后经底部双向总线（DATA）送出。写入时，同一条总线接收数据，写驱动器（Write Driver Array）负责把它们写入选中的单元。
 
 读出一个字，需要阵列和外围电路一起工作。给同一阵列多开一个读口，需要增加相应的选通和读出电路。另一种办法是将地址分给多个 Bank，让每个 Bank 独立选行、读数。两种设计能否同时交付两个操作数，取决于请求的类型和地址。
 
@@ -163,7 +163,7 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 ![(a) 深色格表示两个并行访问的字，(b) 绿色条表示各 Bank 当前打开的行，(c) 比较四个单端口 Bank 在两种行跨度下读取一列所需的周期。参考 NVIDIA 与 RowClone [[11]](#ref-11) [[12]](#ref-12)](images/banks.png){#fig-sm-banks .lightbox width=100%}
 
-看 (c) 的第一行。相邻两行起点相隔 4 个字（Row stride），同一列的地址 0、4、8、12 全落在橙色的 Bank 0 一格内，其余三个 Bank 空闲。最右列（Cycles）显示，读完这四个字至少需要四个周期。
+看 @fig-sm-banks (c) 的第一行。相邻两行起点相隔 4 个字（Row stride），同一列的地址 0、4、8、12 全落在橙色的 Bank 0 一格内，其余三个 Bank 空闲。周期数（Cycles）显示，读完这四个字至少需要四个周期。
 
 这种 Bank 冲突（Bank Conflict）[[11]](#ref-11) 可以用空间换取并行度。第二行在每个矩阵行末尾补一个字，行跨度变成 5，地址 0、5、10、15 恰好分到四个绿色格子里，一个周期就能读齐。代价是矩阵多占四分之一的空间。如果为此装不下下一块输入，就可能失去预取的机会。
 
@@ -173,7 +173,7 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 ![Ampere 上的两条路径。(a) 寄存器中转，(b) 异步复制。NVIDIA，原图 1、2 [[13]](#ref-13)](images/ampere.png){#fig-sm-ampere .lightbox width=100%}
 
-在 (a) 中，箭头先向下进入寄存器（Registers），再沿弧线折回 Shared Memory。Ampere 的异步复制 [[13]](#ref-13) 在 (b) 中用一条短弧线绕过了寄存器。下方的寄存器框变浅，表示这次复制无需寄存器中转，线程仍然可以用寄存器执行当前计算。
+在 @fig-sm-ampere (a) 中，箭头先向下进入寄存器（Registers），再沿弧线折回 Shared Memory。Ampere 的异步复制 [[13]](#ref-13) 在 @fig-sm-ampere (b) 中用一条短弧线绕过了寄存器。下方的寄存器框变浅，表示这次复制无需寄存器中转，线程仍然可以用寄存器执行当前计算。
 
 异步复制让搬运与计算有机会重叠，使用新数据前仍要确认复制完成。前面算出的 64 倍输入流量差则来自操作数复用。若每个数只用一次，即使搬运完全隐藏在计算之后，片外仍要传同样多的数据。
 
@@ -181,21 +181,15 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 ::::: {.callout-note collapse="true" title="芯片细读　从一条字线到分布式 SRAM"}
 
-(a) 中红色字线（word line）选中一行，蓝色位线（bit line）把信号送到读出电路。在 (b) 的芯片照片中，CPU 和矩阵单元（Matrix Unit）旁两片重复的阵列就是 SRAM。增加本地容量要占用这些计算单元周围的面积。
+@fig-sm-cell (a) 中红色字线（word line）选中一行，蓝色位线（bit line）把信号送到读出电路。在 @fig-sm-cell (b) 的芯片照片中，CPU 和矩阵单元（Matrix Unit）旁两片重复的阵列就是 SRAM。增加本地容量要占用这些计算单元周围的面积。
 
-![(a) 行列选择，Huang、Lai，第 4 页。(b) SRAM 与计算单元的面积分布，SoC Labs。](images/cell-die.png){.lightbox width=100%}
+![(a) 行列选择，Huang、Lai，第 4 页。(b) SRAM 与计算单元的面积分布，SoC Labs。](images/cell-die.png){#fig-sm-cell .lightbox width=100%}
 
-沿 GA102 的存储框图从右往左追踪一次读取。右端 GDDR6X 连接显存控制器（memory controller），从显存返回的数据经交叉开关（crossbar）到达共享的 L2。继续向左，才进入单个 SM 的 L1 Cache 所在的片上存储区。最左侧的寄存器组属于更小的 SM 分区。图中的 ×12、×84 和 ×4 分别修饰不同层级，不能把这些资源都当成一个线程能独占的容量。
+在 @fig-sm-chips (a) 中，GDDR6X 连接显存控制器（memory controller），返回的数据经交叉开关（crossbar）到达共享的 L2，再进入单个 SM 的 L1 Cache 所在的片上存储区。寄存器组属于更小的 SM 分区。图中的 ×12、×84 和 ×4 分别修饰不同层级，不能把这些资源都当成一个线程能独占的容量。
 
-![Ampere GA102 的存储层次。TechSpot，图中容量与接口限定于该芯片](images/ga102.jpg){.lightbox width=100%}
+![(a) Ampere GA102 的存储层次，TechSpot。(b) Cerebras 单个 PE 的存储端口与乘加单元 [[14]](#ref-14)。(c) Untether AI 的 Memory Bank，Hot Chips [[15]](#ref-15)](images/sram-chips.png){#fig-sm-chips .lightbox width=100%}
 
-在 Cerebras 的单个处理单元里，四组 Bank 为下方四个 FMAC 供数。读出标为 2 × 64 bit，写入为 64 bit，读写两个方向的供给能力并不相同。
-
-![Cerebras 处理单元的存储端口与乘加单元。单个 PE 的组织示例 [[14]](#ref-14)](images/pe-banks.jpg){.lightbox width=62%}
-
-再把范围扩展到多个处理单元。Untether AI 将 SRAM Array 和 PE 交错排列，横向绿色和纵向蓝色通路负责跨组传输。把连续两步计算放在同一组，才有机会省去这段通信。
-
-![Untether AI 的 Memory Bank。右侧是 SRAM、PE 与片上互联，Hot Chips [[15]](#ref-15)](images/speedai.jpg){.lightbox width=100%}
+在 @fig-sm-chips (b) 所示的 Cerebras 处理单元里，四组 Bank 为四个 FMAC 供数。读出标为 2 × 64 bit，写入为 64 bit，读写两个方向的供给能力并不相同。再把范围扩展到多个处理单元。@fig-sm-chips (c) 中，Untether AI 将 SRAM Array 和 PE 交错排列，横向绿色和纵向蓝色通路负责跨组传输。把连续两步计算放在同一组，才有机会省去这段通信。
 
 :::::
 
@@ -205,11 +199,11 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 为了分摊感测和恢复的开销，DRAM 一次打开整行，再从中选取需要的列。于是，**两次读取即使传输相同数量的数据，第二次要等多久，还取决于第一次打开了哪一行。**
 
-判断两次访问能否共用一次开行，先看地址落在哪里。@fig-sm-rank 左上方是一组协同工作的器件（Rank）。控制器在选定的通道上向这一组器件发出命令，各颗芯片（Chip / Device）分别提供数据字的一部分。沿虚线放大到右下方，一颗器件内部又划分为多个 Bank。
+判断两次访问能否共用一次开行，先看地址落在哪里。@fig-sm-rank 中，控制器面对的是一组协同工作的器件（Rank）。控制器在选定的通道上向这一组器件发出命令，各颗芯片（Chip / Device）分别提供数据字的一部分。沿虚线放大，一颗器件内部又划分为多个 Bank。
 
-![从 Rank、DRAM Device 到 Bank 和子阵列的逐级放大。左下为阵列的局部读出结构，右侧显示片内分区 [[16]](#ref-16)](images/dram-rank.jpg){#fig-sm-rank .lightbox width=100%}
+![从 Rank、DRAM Device 到 Bank 和子阵列的逐级放大。展示片内分区与阵列的局部读出结构 [[16]](#ref-16)](images/dram-rank.jpg){#fig-sm-rank .lightbox width=100%}
 
-从图中右下角的 Bank 沿虚线向左看，标成 MAT 的小阵列里，红色的局部字线（Local Wordline）横向选中一行，蓝色的局部位线（Local Bitline）纵向接到感测放大器（Sense Amplifier）。控制器发出 ACT 命令后，感测放大器暂时保留整行数据，构成行缓冲区（Row Buffer）。RowClone [[12]](#ref-12) 讨论的片内数据搬移也利用了这种整行操作。
+沿虚线放大一个 Bank，标成 MAT 的小阵列里，红色的局部字线（Local Wordline）横向选中一行，蓝色的局部位线（Local Bitline）纵向接到感测放大器（Sense Amplifier）。控制器发出 ACT 命令后，感测放大器暂时保留整行数据，构成行缓冲区（Row Buffer）。RowClone [[12]](#ref-12) 讨论的片内数据搬移也利用了这种整行操作。
 
 回到 @fig-sm-banks (b)，两条深绿色横带位于不同高度，表示两个 Bank 可以各自打开不同的行。下方各有一个 Row Buffer，上方却共用数据总线（shared DQ bus）。列命令从已经打开的行中选取数据。
 
@@ -223,11 +217,11 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 :::::: {.callout-note collapse="true" title="时序细读　同组和跨组的列命令间隔"}
 
-两个 Bank 的列命令还需要隔开一定时间。@fig-sm-group 左侧把一颗 DDR5 器件的 32 个 Bank 画成 8 个组（Bank Group），右侧单独放大了第 5 号组。
+两个 Bank 的列命令还需要隔开一定时间。@fig-sm-group 把一颗 DDR5 器件的 32 个 Bank 画成 8 个组（Bank Group），并单独放大了第 5 号组。
 
-![DDR5 Bank Group 及组内、跨组时序约束。右侧放大一个含四个 Bank 的组。Micron，原图 1 [[17]](#ref-17)](images/bankgroup.png){#fig-sm-group .lightbox width=100%}
+![DDR5 Bank Group 及组内、跨组时序约束。局部放大一个含四个 Bank 的组。Micron，原图 1 [[17]](#ref-17)](images/bankgroup.png){#fig-sm-group .lightbox width=100%}
 
-右侧四个蓝色小块共用一部分组内通路，灰色双箭头标为 Long Timings。以连续列读取为例，同组两次命令的间隔受 $t_{\rm CCD,L}$ 约束。左侧跨组的箭头标为 Short Timings，对应较短的 $t_{\rm CCD,S}$。图中的箭头比较命令间隔，并不表示数据在 Bank 之间移动。
+第 5 号组内的四个蓝色小块共用一部分组内通路，灰色双箭头标为 Long Timings。以连续列读取为例，同组两次命令的间隔受 $t_{\rm CCD,L}$ 约束。跨组的箭头标为 Short Timings，对应较短的 $t_{\rm CCD,S}$。图中的箭头比较命令间隔，并不表示数据在 Bank 之间移动。
 
 因此，连续读取能否接近峰值，取决于控制器能否在一段数据传输结束前准备好下一段。顺序扫描往往能复用已经打开的行。随机读取虽然更容易换行，但只要地址彼此独立、又分散到不同 Bank，控制器仍有机会交错发出命令。反过来，沿索引逐项查找时，下一个地址要等本次读取返回才能确定，多出的 Bank 也只能闲置。
 
@@ -235,27 +229,11 @@ SRAM 和 DRAM 断电后会丢失内容，NAND Flash 可以在断电后保留数�
 
 ::::: {.callout-note collapse="true" title="阵列细读　从行地址、列地址到 Bank Group"}
 
-把一颗芯片逐级放大。RowClone 的示意图从左侧存储通道（Memory Channel）进入 Bank，再沿虚线放大到子阵列（Subarray）。下方红色的一整行对应同一次激活。另一张图把两个地址拆开，行地址（Row Address）从左边进入，列地址（Column Address）在下方选出真正送往 Data Bus 的部分。
+@fig-sm-address (a) 从存储通道（Memory Channel）逐级放大到 Bank 和子阵列（Subarray）。红色的一整行对应同一次激活。@fig-sm-address (b) 将地址拆成两部分，行地址（Row Address）选中一行，列地址（Column Address）选出真正送往 Data Bus 的部分。
 
-:::: {.storage-views style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:1rem;align-items:center"}
+![(a) 从通道到子阵列，RowClone，第 11 页 [[12]](#ref-12)。(b) 行列选择，Algorithmica [[18]](#ref-18)。(c) DDR5 裸片上的 Bank Group 和 Bank，SK hynix，经 Notebookcheck [[19]](#ref-19)](images/dram-address.png){#fig-sm-address .lightbox width=100%}
 
-::: {style="min-width:0;align-self:center"}
-
-![从通道到 DRAM 子阵列。RowClone，DRAM Chip Organization，第 11 页 [[12]](#ref-12)](images/rowclone.jpg){.lightbox width=100%}
-
-:::
-
-::: {style="min-width:0;align-self:center"}
-
-![行地址负责开行，列地址选择输出。Algorithmica [[18]](#ref-18)](images/row-path.jpg){.lightbox width=100%}
-
-:::
-
-::::
-
-在这张 DDR5 芯片照片上，左下方黄色大框标出一整个 Bank Group，右下方小框只覆盖一个 Bank。这两个框标出了控制器交错调度时可以选择的两级资源。具体的命令间隔仍要查器件时序。
-
-![DDR5 Die 上的 Bank Group 和 Bank。SK hynix，经 Notebookcheck [[19]](#ref-19)](images/ddr-die.jpg){.lightbox width=58%}
+在 @fig-sm-address (c) 的 DDR5 芯片照片上，黄色大框标出一整个 Bank Group，小框只覆盖一个 Bank。这两个框标出了控制器交错调度时可以选择的两级资源。具体的命令间隔仍要查器件时序。
 
 :::::
 
@@ -267,49 +245,33 @@ $$
 
 计算时只数有效数据位。若规格已经给出每 Pin 的 Gb/s，不再乘一次双沿系数。若从符号率出发，先按信号编码换成数据率。使用一整颗器件的总位宽时，也不能再乘器件内部的通道数。读写切换、刷新、行冲突和负载不均衡都会使持续有效带宽低于峰值。
 
-增加通道、加宽接口和提高每根线的速率都能提升带宽。实际能用哪种办法，取决于芯片周围留给接口的空间。@fig-sm-dram 的接口图 (a) 中的 CPU 可以连接多个 DDR 通道（more channels per CPU），(b) 中的 SoC 则以多条窄通道（many narrow channels）连接附近的 LPDDR。
+增加通道、加宽接口和提高每根线的速率都能提升带宽。实际能用哪种办法，取决于芯片周围留给接口的空间。@fig-sm-dram (a) 中的 CPU 可以连接多个 DDR 通道（more channels per CPU），@fig-sm-dram (b) 中的 SoC 则以多条窄通道（many narrow channels）连接附近的 LPDDR。
 
 []{#fig-sm-products}
 
-![接口与实物对照。接口图 (a)–(d) 分别为 DDR、LPDDR、GDDR 和 HBM。实物组 (a)–(f) 为 RDIMM、MRDIMM、LPCAMM2、SOCAMM2、LPDDR5X 和 GDDR7。Micron [[20]](#ref-20) [[21]](#ref-21) [[22]](#ref-22) [[23]](#ref-23)](images/dram-compare.png){#fig-sm-dram .lightbox}
+![接口与实物对照。(a) DDR、(b) LPDDR、(c) GDDR、(d) HBM 的接口组织。(e) RDIMM、(f) MRDIMM、(g) LPCAMM2、(h) SOCAMM2、(i) LPDDR5X、(j) GDDR7 实物。Micron [[20]](#ref-20) [[21]](#ref-21) [[22]](#ref-22) [[23]](#ref-23)](images/dram-compare.png){#fig-sm-dram .lightbox}
 
-接口图 (c) 的 GDDR 用点对点连接提高单线速率，(d) 的 HBM 则靠中介层引出大量短线。实物组 (a)、(b) 都能插入插槽，内部通路却不同。判断供数能力，要沿着器件一直数到控制器，找出可以同时工作的数据线。
+@fig-sm-dram (c) 的 GDDR 用点对点连接提高单线速率，@fig-sm-dram (d) 的 HBM 则靠中介层引出大量短线。@fig-sm-dram (e)、(f) 中的两种模组 都能插入插槽，内部通路却不同。判断供数能力，要沿着器件一直数到控制器，找出可以同时工作的数据线。
 
-**DDR 扩容要区分增加通道和增加 Rank。** 同样多装一条 DIMM，接入 CPU 的空闲通道，可以同时增加容量和可用数据线。接到已有的通道上，新增的 Rank 就得与原来的 Rank 轮流使用同一组线。@fig-sm-rd 的模组图用绿色和黄色双箭头标出两个可独立调度的子通道（Subchannel A、B）。沿箭头向上看，左右两组 DRAM 分列在 RCD 和 PMIC 两边。
+**DDR 扩容要区分增加通道和增加 Rank。** 同样多装一条 DIMM，接入 CPU 的空闲通道，可以同时增加容量和可用数据线。接到已有的通道上，新增的 Rank 就得与原来的 Rank 轮流使用同一组线。@fig-sm-rd (a) 用绿色和黄色双箭头标出两个可独立调度的子通道（Subchannel A、B）。
 
 []{#fig-sm-mux}
 
-![DDR5 模组和子通道。模组图为 Micron 2Rx4 RDIMM，图 1 [[24]](#ref-24)。接线图比较 (a) RDIMM 与 (b) MRDIMM，橙线为命令与时钟，绿线为数据 [[21]](#ref-21)](images/ddr-path.png){#fig-sm-rd .lightbox}
+![DDR5 模组和子通道。(a) 为 Micron 2Rx4 RDIMM，图 1 [[24]](#ref-24)。接线图比较 (b) RDIMM 与 (c) MRDIMM，橙线为命令与时钟，绿线为数据 [[21]](#ref-21)](images/ddr-path.png){#fig-sm-rd .lightbox}
 
 每个子通道的 40 bit 包含 32 bit 数据和 8 bit 校验。默认突发长度为 16，一次可传 $32\times16/8=64$ B 有效数据。普通 RDIMM 的 RCD 分发命令、地址和时钟，数据从选中的 Rank 直接送上总线。
 
 以 Micron 教程 [[25]](#ref-25) 第 10 页的 8 通道 DDR5-4800 为例，每个通道按两个 32 bit 数据子通道计算，峰值为 $8\times(2\times32)\times4.8/8=307.2$ GB/s。如果插入更多 DIMM 后平台需要降低传输速率，容量增加的同时，峰值带宽甚至可能下降。
 
-3DS RDIMM [[26]](#ref-26) 在封装内堆叠多颗 Die，扩充容量。对照 @fig-sm-rd 的接线图，(a) 中两个 Rank 轮流使用总线，(b) 的 MRDIMM [[21]](#ref-21) 用数据缓冲器交错汇入两路数据。按 8800 MT/s 和两个 32 bit 子通道算，host 侧合计峰值为 70.4 GB/s。孤立的查表请求没有第二批数据可以交错，首行延迟很难按相同比例下降。
+3DS RDIMM [[26]](#ref-26) 在封装内堆叠多颗 Die，扩充容量。@fig-sm-rd (b) 中两个 Rank 轮流使用总线，@fig-sm-rd (c) 的 MRDIMM [[21]](#ref-21) 用数据缓冲器交错汇入两路数据。按 8800 MT/s 和两个 32 bit 子通道算，host 侧合计峰值为 70.4 GB/s。孤立的查表请求没有第二批数据可以交错，首行延迟很难按相同比例下降。
 
 ::::: {.callout-note collapse="true" title="模组细读　哪些信号经过 RCD，哪些经过数据缓冲器"}
 
-对照下面两张模组图。中央的 RCD 或 MRCD 分发命令和时钟，沿板边排列的 DB 或 MDB 收发数据。沿数据线向下追到连接器，就能看出缓冲器怎样隔开控制器与多颗 DRAM 的电气负载。
+对照 @fig-sm-buffers (a)、(b) 中的两种模组。中央的 RCD 或 MRCD 分发命令和时钟，沿板边排列的 DB 或 MDB 收发数据。沿数据线向下追到连接器，就能看出缓冲器怎样隔开控制器与多颗 DRAM 的电气负载。
 
-:::: {.storage-views style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:1rem;align-items:center"}
+![(a) DDR5 模组的 RCD 与 DB，FPGA 技术网 [[27]](#ref-27)。(b) MRDIMM 的 MRCD 与 MDB，黑线为控制，蓝线为数据，澜起科技 [[28]](#ref-28)。(c) 两个 Rank 共用主机接口，Lenovo Press [[29]](#ref-29)](images/dimm-buffers.png){#fig-sm-buffers .lightbox width=100%}
 
-::: {style="min-width:0"}
-
-![DDR5 模组中绿色的 DB 位于数据通路上，FPGA 技术网 [[27]](#ref-27)](images/dimm-db.jpg){.lightbox width=100%}
-
-:::
-
-::: {style="min-width:0"}
-
-![MRDIMM 上的 MRCD 与 MDB。黑线为控制，蓝线为数据，澜起科技 [[28]](#ref-28)](images/montage.jpg){.lightbox width=100%}
-
-:::
-
-::::
-
-把两路数据从模组一直追到 CPU。下面橙色的 Rank 0 和蓝色的 Rank 1 在 DATA BUFFER 处汇合，紫色线表示复用后的主机接口。沿箭头读数，两路各 64 Byte，在 CPU 一侧合为 128 Byte。若在相同时间内传完，主机侧就要提供单路两倍的数据率。
-
-![两个 Rank 通过数据缓冲器共用更高速的 CPU 接口。Lenovo Press [[29]](#ref-29)](images/rank-mux.jpg){.lightbox width=85%}
+把两路数据从模组一直追到 CPU。@fig-sm-buffers (c) 中，橙色的 Rank 0 和蓝色的 Rank 1 在 DATA BUFFER 处汇合，紫色线表示复用后的主机接口。沿箭头读数，两路各 64 Byte，在 CPU 一侧合为 128 Byte。若在相同时间内传完，主机侧就要提供单路两倍的数据率。
 
 :::::
 
@@ -321,45 +283,29 @@ $$
 
 ![Grace CPU 设计时比较的三种内存配置。NVIDIA，原图 3 [[30]](#ref-30)](images/grace-memory.png){#fig-sm-grace .lightbox width=100%}
 
-在功耗受限的服务器上，32 通道 LPDDR5X 可以同时提供 512 GB 和 546 GB/s。按这组设计的单位容量功耗估计，DDR5 约为 LPDDR5X 的 8 倍。@fig-sm-dram 实物组 (c)、(d) 的 LPCAMM2 [[31]](#ref-31) 和 SOCAMM2 [[6]](#ref-6) 还允许更换模组。
+在功耗受限的服务器上，32 通道 LPDDR5X 可以同时提供 512 GB 和 546 GB/s。按这组设计的单位容量功耗估计，DDR5 约为 LPDDR5X 的 8 倍。@fig-sm-dram (g)、(h) 的 LPCAMM2 [[31]](#ref-31) 和 SOCAMM2 [[6]](#ref-6) 还允许更换模组。
 
 ::::: {.callout-note collapse="true" title="内存域细读　同一颗 CPU 的本地访问和跨芯片访问"}
 
-在单颗 Grace CPU 的框图中，灰色的内存控制器（MC）分列两侧，各自连接外侧蓝色的 LPDDR5X。再看双 CPU 的配置，两套本地内存没有合并。若左边的 CPU 要用右边的内存，就得走中间的 NVLink-C2C。
+@fig-sm-grace-domains (a) 中，Grace CPU 的内存控制器（MC）各自连接一组 LPDDR5X。@fig-sm-grace-domains (b) 中，两颗 CPU 各有本地内存，一颗 CPU 要访问另一颗的内存，就得走 NVLink-C2C。
 
-:::: {.storage-views style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:1rem;align-items:center"}
+![(a) Grace CPU 的内存控制器和 LPDDR5X。(b) 双 Grace CPU 与各自的本地内存 [[32]](#ref-32)。(c) Grace Hopper Superchip，NVIDIA 早期架构示例 [[33]](#ref-33) [[34]](#ref-34)](images/grace-domains.png){#fig-sm-grace-domains .lightbox width=100%}
 
-::: {style="min-width:0;align-self:center"}
-
-![Grace CPU 两侧的 MC 与 LPDDR5X，图为芯片功能布局](images/grace-mc.jpg){.lightbox width=100%}
-
-:::
-
-::: {style="min-width:0;align-self:center"}
-
-![双 Grace CPU 与各自的本地内存。中间的 C2C 连接两个内存域 [[32]](#ref-32)](images/grace-pair.jpg){.lightbox width=100%}
-
-:::
-
-::::
-
-将第二颗 CPU 换成 GPU，互联两端的带宽差异就更加明显。下面 NVIDIA 的 Grace Hopper 早期架构图用蓝色标出 CPU 的 LPDDR5X，用橙色标出 GPU 的 HBM3。两者之间的白色方框标着 NVLink C2C。GPU 远读 CPU 的数据时，CPU 侧 LPDDR5X 和中间的 C2C 都要承担流量。只有把数据复制到 HBM 等情形才会再占用本地显存写带宽。图中的容量和带宽属于当时的设计示例。
-
-![Grace Hopper Superchip。左侧是 Grace 与 LPDDR5X，右侧是 Hopper 与 HBM3，NVIDIA [[33]](#ref-33) [[34]](#ref-34)](images/grace-hopper.png){.lightbox width=100%}
+将第二颗 CPU 换成 GPU，互联两端的带宽差异就更加明显。@fig-sm-grace-domains (c) 用蓝色标出 CPU 的 LPDDR5X，用橙色标出 GPU 的 HBM3。两者之间的白色方框标着 NVLink C2C。GPU 远读 CPU 的数据时，CPU 侧 LPDDR5X 和中间的 C2C 都要承担流量。只有把数据复制到 HBM 等情形才会再占用本地显存写带宽。图中的容量和带宽属于当时的设计示例。
 
 :::::
 
-**GDDR 在有限的位宽上提高每 Pin 数据率。** 这种设计常用于独立显存，能让 GPU 以较少的板级连线获得较高的带宽。@fig-sm-palit 中 GPU 上方有四颗 GDDR7，左右各两颗。按拆解资料 [[35]](#ref-35)，每颗容量 16 Gb，八颗共 16 GB。它们各有 32 bit 独立数据线，合起来就是 256 bit。
+**GDDR 在有限的位宽上提高每 Pin 数据率。** 这种设计常用于独立显存，能让 GPU 以较少的板级连线获得较高的带宽。@fig-sm-palit (a) 展示了 GDDR7 封装。@fig-sm-palit (b) 中，一颗 GPU 连接八颗 GDDR7。按拆解资料 [[35]](#ref-35)，每颗容量 16 Gb，八颗共 16 GB。它们各有 32 bit 独立数据线，合起来就是 256 bit。
 
-![Palit RTX 5070 Ti GamingPro OC 的 GPU 与八颗 GDDR7，四颗在上方，两侧各两颗。iXBT 拆解图 [[35]](#ref-35)](images/palit.jpg){#fig-sm-palit .lightbox width=100%}
+![(a) Micron GDDR7 [[23]](#ref-23)。(b) Palit RTX 5070 Ti GamingPro OC 的显存布局，iXBT 拆解图 [[35]](#ref-35)。两图分别展示封装与布线，未指定该板卡的颗粒供应商](images/gddr-board.png){#fig-sm-palit .lightbox width=100%}
 
 这恰好和前面 LPDDR 的例子一样宽。每 Pin 从 8.533 Gb/s 提高到 28 Gb/s，带宽就从约 273 GB/s 提高到 896 GB/s。若控制器和器件都支持 32 Gb/s [[23]](#ref-23)，同样的连接可以达到 $8\times32\times32/8=1024$ GB/s。只把每颗显存的容量翻倍，保持位宽与速率不变，读完相同一层权重的时间下界就不会变。
 
 ::::: {.callout-note collapse="true" title="封装细读　从焊球面到板上走线"}
 
-(a)、(b) 背面的焊球负责数据、控制和供电等不同任务。比较 (c) 的可拆卸模组与 (d) 直接围绕 GPU 放置的显存，可以看到两种板级取舍。压接连接器允许整组更换，紧邻 GPU 的器件则有利于缩短点对点连线。
+@fig-sm-board (a)、(b) 背面的焊球负责数据、控制和供电等不同任务。比较 @fig-sm-board (c) 的可拆卸模组与 @fig-sm-board (d) 直接围绕 GPU 放置的显存，可以看到两种板级取舍。压接连接器允许整组更换，紧邻 GPU 的器件则有利于缩短点对点连线。
 
-![(a) LPDDR5X 和 (b) GDDR7，Micron [[23]](#ref-23)。(c) LPCAMM2 拆解，iFixit [[36]](#ref-36)。(d) 板载显存布局。另见 [GDDR7 焊球面](images/gddr-pair.jpg)。](images/board-io.png){.lightbox width=100%}
+![(a) LPDDR5X 和 (b) GDDR7，Micron [[23]](#ref-23)。(c) LPCAMM2 拆解，iFixit [[36]](#ref-36)。(d) 板载显存布局。另见 [GDDR7 焊球面](images/gddr-pair.jpg)。](images/board-io.png){#fig-sm-board .lightbox width=100%}
 
 :::::
 
@@ -369,17 +315,17 @@ $$
 
 HBM 把 DRAM 从板上移到计算芯片旁边，借助封装内的高密度布线，在很短的距离上并排接出大量数据线。封装面积有限，DRAM 又需要足够大的容量，于是多颗存储芯片沿垂直方向堆叠起来。**横向看接口有多宽，纵向看同一片面积叠了多少容量。**
 
-**宽接口也要能服务小请求。** @fig-sm-stack (a) 左上角从 HBM3 每个堆栈的 16 条通道中选了一条放大。64 bit 通道分成两个 32 bit 伪通道（Pseudo channel 0、1），各自访问一组 Bank 和数据线，共享部分命令与地址资源。以突发长度 8 为例，一个伪通道传输 $32\times8/8=32$ Byte，其他伪通道仍可服务不同地址的请求。
+**宽接口也要能服务小请求。** @fig-sm-stack (a) 从 HBM3 每个堆栈的 16 条通道中选了一条放大。64 bit 通道分成两个 32 bit 伪通道（Pseudo channel 0、1），各自访问一组 Bank 和数据线，共享部分命令与地址资源。以突发长度 8 为例，一个伪通道传输 $32\times8/8=32$ Byte，其他伪通道仍可服务不同地址的请求。
 
-再从左下角的计算芯片（Compute Die）出发。内存控制器（Memory Controller）通过 PHY 发出信号，经橙色微凸点（Micro-bumps）接到绿色的中介层（Interposer）。灰色的封装基板（Package Substrate）位于它的下方。短而密的走线横向延伸到右侧堆栈底部的 Base Die。图中间的 1024 DQ 指一个堆栈的对外数据位宽。
+再从计算芯片（Compute Die）出发。内存控制器（Memory Controller）通过 PHY 发出信号，经橙色微凸点（Micro-bumps）接到绿色的中介层（Interposer）。灰色的封装基板（Package Substrate）位于它的下方。短而密的走线横向延伸到堆栈底部的 Base Die。图中间的 1024 DQ 指一个堆栈的对外数据位宽。
 
 []{#fig-sm-slices}
 
 ![(a) HBM 通道、控制器与封装剖面，依据 Micron 教程第 8、9 页和 SK hynix 资料 [[25]](#ref-25) [[37]](#ref-37)。(b) HBM 纳米 CT，Excillum 图 6 [[38]](#ref-38)](images/hbm-compare.png){#fig-sm-stack .lightbox}
 
-@fig-sm-stack (a) 右侧的 DRAM Die 0 到 Die 7 共用底部的 1024 根数据线。若把八层增加到十二层，每层容量相同，堆栈容量就增加 50%。只要底部位宽和每 Pin 速率不变，峰值带宽就不变。
+@fig-sm-stack (a) 中的 DRAM Die 0 到 Die 7 共用底部的 1024 根数据线。若把八层增加到十二层，每层容量相同，堆栈容量就增加 50%。只要底部位宽和每 Pin 速率不变，峰值带宽就不变。
 
-在 (b) 的纵切面中，直径约 5 μm 的 TSV 穿过硅片，约 20 μm 的微凸点接通相邻两层。切到水平面，亮点展开成二维阵列。对照 (a) 的底座就能看出，增加层间连接和增加 GPU 的对外数据线是两件事。
+在 @fig-sm-stack (b) 的纵切面中，直径约 5 μm 的 TSV 穿过硅片，约 20 μm 的微凸点接通相邻两层。切到水平面，亮点展开成二维阵列。对照 @fig-sm-stack (a) 的底座就能看出，增加层间连接和增加 GPU 的对外数据线是两件事。
 
 若要让每秒传出的数据也增加，就要在 GPU 旁并排接入更多独立的堆栈，或者加宽每个堆栈的对外接口。前者需要 GPU 同时提供更多控制器通路、PHY 和封装连线。
 
@@ -399,33 +345,29 @@ $$
 
 ::::: {.callout-note collapse="true" title="封装细读　从 TSV 制造、纳米 CT 到封装实物"}
 
-如果每层的信号都从芯片边缘引出，堆得越高，留给引线的空间就越紧。下面左图的金属线从各层边缘弯向基板（Wire Bonding）。右图的放大区里，触点排成密集的二维阵列。硅通孔让芯片内部也能布置垂直连线，信号不必都绕到边缘。
+如果每层的信号都从芯片边缘引出，堆得越高，留给引线的空间就越紧。@fig-sm-bond (a) 的金属线从各层边缘弯向基板（Wire Bonding）。@fig-sm-bond (b) 的放大区里，触点排成密集的二维阵列。硅通孔让芯片内部也能布置垂直连线，信号不必都绕到边缘。
 
-![引线键合与 TSV 堆叠的实物对照。Hanol Publishing，SK hynix 封装技术文章图 2 [[39]](#ref-39)](images/wire-tsv.png){.lightbox width=81%}
+![(a) 引线键合与 (b) TSV 堆叠。Hanol Publishing，SK hynix 封装技术文章图 2 [[39]](#ref-39)](images/bond-types.png){#fig-sm-bond .lightbox width=100%}
 
-**硅通孔是怎样贯穿一层芯片的？** 下图 (a) 先从正面刻出盲孔（Etch），(b) 填铜并磨平表面（Fill）。此时铜柱仍埋在硅里。到 (c) 从背面减薄晶圆（Reveal），铜柱另一端才露出来。(d) 中灰色的微凸点把两层芯片各自的铜柱连起来。铜柱穿过硅，凸点跨过两颗芯片之间的间隙。
+**硅通孔是怎样贯穿一层芯片的？** @fig-sm-tsv-process (a) 先从正面刻出盲孔（Etch），@fig-sm-tsv-process (b) 填铜并磨平表面（Fill）。此时铜柱仍埋在硅里。到 @fig-sm-tsv-process (c) 从背面减薄晶圆（Reveal），铜柱另一端才露出来。@fig-sm-tsv-process (d) 中灰色的微凸点把两层芯片各自的铜柱连起来。铜柱穿过硅，凸点跨过两颗芯片之间的间隙。
 
-![TSV 的四个步骤。(a) 刻蚀，(b) 填铜，(c) 背面减薄，(d) 堆叠。按 SK hynix 所列工序简化绘制，省略绝缘层、临时载片及部分金属化步骤 [[40]](#ref-40)](images/tsv-process.png){.lightbox width=100%}
+![TSV 的四个步骤。(a) 刻蚀，(b) 填铜，(c) 背面减薄，(d) 堆叠。按 SK hynix 所列工序简化绘制，省略绝缘层、临时载片及部分金属化步骤 [[40]](#ref-40)](images/tsv-process.png){#fig-sm-tsv-process .lightbox width=100%}
 
 厂商流程图把减薄前后最容易忽略的两步画了出来。第 7 步先将晶圆固定在临时载片（Carrier wafer）上，再做背面减薄和钝化。到第 11 步拆下载片，薄晶圆由胶带支撑。这样才能在加工背面时保护已经完成的正面结构。
 
-![TSV 封装工序。按从左到右、从上到下的顺序阅读。Hanol Publishing，SK hynix 原图 6 [[40]](#ref-40)](images/tsv-steps.png){.lightbox width=70%}
+![TSV 封装工序。按工序编号阅读。Hanol Publishing，SK hynix 原图 6 [[40]](#ref-40)](images/tsv-steps.png){.lightbox width=70%}
 
-再把上面的剖面与 X 射线纳米 CT 对照。下方扫描图左栏是局部扫描（ROI scan），中栏放大了贯穿数层的细线和层间亮点，右栏从体数据中重建出多层触点阵列。金色是重建时的着色。
+把封装剖面与 X 射线纳米 CT 对照。局部扫描（ROI scan）放大后可见贯穿数层的细线和层间亮点，从体数据中还可以重建出多层触点阵列。金色是重建时的着色。
 
 ![HBM 局部扫描、放大与三维重建。Excillum，原图 5 [[38]](#ref-38)](images/hbm-ct-roi.png){.lightbox width=100%}
 
-(a)、(b) 的封装底面排满触点，其中也包括电源、地和控制信号。(c) 是标注 16Hi 的展会样品，(d) 的放大模型把右侧存储层展开。沿 INTERPOSER 横向走到 GPU，就能把层间连接和堆栈对外接口区分开。
+@fig-sm-assembly (a)、(b) 的封装底面排满触点，其中也包括电源、地和控制信号。@fig-sm-assembly (c) 是标注 16Hi 的展会样品，@fig-sm-assembly (d) 的放大模型把存储层展开。沿 INTERPOSER 横向走到 GPU，就能把层间连接和堆栈对外接口区分开。
 
-![(a) Micron HBM4，Hardwareluxx。(b) 16Hi 封装，iPon [[41]](#ref-41)。(c) 样品与 (d) 内部模型，SK hynix [[42]](#ref-42)。](images/hbm-assembly.png){.lightbox width=100%}
+![(a) Micron HBM4，Hardwareluxx。(b) 16Hi 封装，iPon [[41]](#ref-41)。(c) 样品与 (d) 内部模型，SK hynix [[42]](#ref-42)。](images/hbm-assembly.png){#fig-sm-assembly .lightbox width=100%}
 
-在下面的封装图里，从右侧的处理器 PHY 出发，经过中介层到达左侧 Logic Die 的 PHY，才转向堆栈内部。
+在 @fig-sm-interposer (a) 中，信号从处理器 PHY 出发，经中介层到达 Logic Die 的 PHY，才转向堆栈内部。@fig-sm-interposer (b) 中，标有 1024 data links 的连线仍留在硅中介层（Silicon interposer）上，没有下到显卡 PCB。每增加一个能并行传输的堆栈，处理器一侧也需要相应的控制器、PHY 和布线资源。
 
-![从处理器 PHY 到堆栈底部的逻辑芯片。Eliyan，Creative Strategies](images/tsv.jpg){.lightbox width=86%}
-
-imec 的剖面把 GPU 画在左边。标有 1024 data links 的连线仍留在硅中介层（Silicon interposer）上，没有下到显卡 PCB。每增加一个能并行传输的堆栈，处理器一侧也需要相应的控制器、PHY 和布线资源。
-
-![从芯片到显卡的封装截面。图中标注的是早期 HBM 接口示例，imec [[43]](#ref-43)](images/imec.jpg){.lightbox width=84%}
+![(a) 处理器与堆栈底座的连接，Eliyan，经 Creative Strategies。(b) 从芯片到显卡的封装截面，早期 HBM 接口示例，imec [[43]](#ref-43)](images/hbm-interposer.png){#fig-sm-interposer .lightbox width=100%}
 
 :::::
 
@@ -433,13 +375,13 @@ imec 的剖面把 GPU 画在左边。标有 1024 data links 的连线仍留在�
 
 推理服务重启时，需要找回整份模型。断电后，HBM 里的权重也会丢失。NAND Flash 能在断电后保留数据，每个单元用不同的阈值电压区间表示存储状态。对于规模越来越大的模型文件和训练数据集，接下来的问题是怎样在有限的芯片面积里保存更多数据。
 
-@fig-sm-nand (a) 中，平面 NAND 的横向通道在 V-NAND 中竖了起来。(b) 黄色虚线以上是一颗 Die 内的多层存储阵列，下面是 CMOS 外围电路。和堆叠多颗 DRAM Die 的 HBM 相比，这里的层数描述的是单颗 Die 的内部结构。
+@fig-sm-nand (a) 中，平面 NAND 的横向通道在 V-NAND 中竖了起来。@fig-sm-nand (b) 黄色虚线以上是一颗 Die 内的多层存储阵列，下面是 CMOS 外围电路。和堆叠多颗 DRAM Die 的 HBM 相比，这里的层数描述的是单颗 Die 的内部结构。
 
 []{#fig-sm-bics}[]{#fig-sm-flash}
 
 ![从阵列到读写粒度。(a) 平面与垂直 NAND，Samsung 图 9 [[44]](#ref-44)。(b) 第八代 BiCS FLASH 截面，KIOXIA 图 4，© 2023 IEEE [[45]](#ref-45)。(c) Plane、擦除块和页的组织示意 [[46]](#ref-46)](images/nand-path.png){#fig-sm-nand .lightbox}
 
-沿 (c) 中的橙色引线把 Plane 1 的 Block 1 放大。若读取右边绿色的 Page 2，芯片先把这一页感测到左下方的 Page buffer 1，再从缓冲区输出所需数据。编程也以页为基本单位（read / program），但要擦除这一页，右侧边框中的其他页也会一起被擦除（Block 1 · erase）。这正是更新一小段数据也可能触发其他数据搬移的原因。
+沿 @fig-sm-nand (c) 中的橙色引线把 Plane 1 的 Block 1 放大。若读取绿色的 Page 2，芯片先把这一页感测到 Page buffer 1，再从缓冲区输出所需数据。编程也以页为基本单位（read / program），但要擦除这一页，同一块中的其他页也会一起被擦除（Block 1 · erase）。这正是更新一小段数据也可能触发其他数据搬移的原因。
 
 假如一页有 16,384 Byte，应用只读其中 4096 Byte，在未命中缓存且器件整页感测的情况下，阵列准备的数据量是请求量的四倍。控制器仍可只把需要的部分传回主机。**阵列、设备接口和应用看到的流量可以各不相同。**
 
@@ -449,29 +391,15 @@ TLC 和 QLC 每个单元分别存 3 和 4 bit。增加三分之一容量，要�
 
 ::::: {.callout-note collapse="true" title="截面细读　字线层数、有效存储层与页大小"}
 
-沿垂直通道再看一个单元。下图 (a) 竖起的是栅极（Vertical gate），(b) 竖起的是通道（Vertical channel）。在 (b) 里，同一根橙色通道依次穿过相邻字线 WLₙ₋₁、WLₙ、WLₙ₊₁。把许多这样的通道排成阵列，就得到 Samsung 图中的一列列存储孔（Memory holes），顶部的位线（Bit lines）通过触点与它们相连。
+沿垂直通道再看一个单元。@fig-sm-channel (a) 竖起的是栅极（Vertical gate），@fig-sm-channel (b) 竖起的是通道（Vertical channel）。在垂直通道结构里，同一根橙色通道依次穿过相邻字线 WLₙ₋₁、WLₙ、WLₙ₊₁。
 
-:::: {.storage-views style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:1rem;align-items:center"}
+![(a) 垂直栅极与 (b) 垂直通道。NAND 循环特性研究原图](images/v-channel.jpg){#fig-sm-channel .lightbox width=100%}
 
-::: {style="min-width:0;align-self:center"}
+把许多这样的通道排成阵列，就得到 @fig-sm-cross (a) 中的一列列存储孔（Memory holes），顶部的位线（Bit lines）通过触点与它们相连。在 @fig-sm-cross (b) 的两款早期 32 层器件的截面上，中心的 32 Active Gates 对应有效存储层。上下两端还可以看到选择栅（Select Gate）和虚设栅（Dummy Gates）。如果把截面里所有横条都当成可存储数据的字线，就会高估容量。
 
-![垂直栅极与垂直通道。NAND 循环特性研究原图](images/v-channel.jpg){.lightbox width=100%}
+![(a) 字线、存储孔与位线，Samsung，经 ComputerBase。(b) Samsung 3D V-NAND 与 Micron 3D FG-NAND 的截面，TechInsights，经 3DNews](images/nand-cross.png){#fig-sm-cross .lightbox width=100%}
 
-:::
-
-::: {style="min-width:0;align-self:center"}
-
-![字线堆叠、存储孔与位线。Samsung，经 ComputerBase](images/vertical-nand.jpg){.lightbox width=100%}
-
-:::
-
-::::
-
-在下面两款早期 32 层器件的截面上，中心的 32 Active Gates 对应有效存储层。上下两端还可以看到选择栅（Select Gate）和虚设栅（Dummy Gates）。如果把截面里所有横条都当成可存储数据的字线，就会高估容量。
-
-![Samsung 3D V-NAND 与 Micron 3D FG-NAND 的截面。TechInsights，经 3DNews](images/techinsights.jpg){.lightbox width=90%}
-
-从封装（Package）依次放大到 Die、Plane、Block，最右端才是一页（Page）。前面的 16,384 Byte 取自这张图的示例。页大小由器件组织决定，不能从纵向的层数推算。
+从封装（Package）依次放大到 Die、Plane、Block，继续细分才是一页（Page）。前面的 16,384 Byte 取自这张图的示例。页大小由器件组织决定，不能从纵向的层数推算。
 
 ![从封装到单页的组织示例。图中的 Die、Plane 数量和页大小取自 NewMaxx 示例，具体配置随器件而异](images/nand-package.jpg){.lightbox width=100%}
 
@@ -481,13 +409,13 @@ TLC 和 QLC 每个单元分别存 3 和 4 bit。增加三分之一容量，要�
 
 应用每次保存 Checkpoint，可能只想覆盖文件中的一小段。若直接擦除原来的 NAND 块，邻近的有效页也会丢失。SSD 控制器把新内容写进空闲页，再让原来的逻辑地址指向新位置。这样，应用仍能覆盖同一地址，盘内却能把更新和擦除安排在不同时间。
 
-@fig-sm-devices 的通路图中，NVMe SSD 通过 PCIe 接入 host，UFS 走串行接口，eMMC 走并行总线。三条路径最终都要经过控制器才能访问 NAND。
+@fig-sm-devices (a) 中的 NVMe SSD 通过 PCIe 接入 host，@fig-sm-devices (b) 中的 UFS 走串行接口，@fig-sm-devices (c) 中的 eMMC 走并行总线。三条路径最终都要经过控制器才能访问 NAND。
 
 []{#fig-sm-drives}
 
-![NVMe、UFS、eMMC 的控制器路径 [[48]](#ref-48) [[49]](#ref-49) [[50]](#ref-50) 与实物。(a) Samsung 840 PRO，Tom’s Hardware [[51]](#ref-51)。(b) Micron 7450 的 M.2 和 U.3 形态 [[52]](#ref-52)。(c) Micron 9550 E3.S [[53]](#ref-53)。(d) Samsung UFS 4.0 [[49]](#ref-49)。(e) KIOXIA e-MMC [[50]](#ref-50)。(f) Samsung BM1743 双层板，ServeTheHome [[54]](#ref-54)。](images/drive-path.png){#fig-sm-devices .lightbox width=100%}
+![(a) NVMe、(b) UFS、(c) eMMC 的控制器路径 [[48]](#ref-48) [[49]](#ref-49) [[50]](#ref-50) 与实物。(d) Samsung 840 PRO，Tom’s Hardware [[51]](#ref-51)。(e) Micron 7450 的 M.2 和 U.3 形态 [[52]](#ref-52)。(f) Micron 9550 E3.S [[53]](#ref-53)。(g) Samsung UFS 4.0 [[49]](#ref-49)。(h) KIOXIA e-MMC [[50]](#ref-50)。(i) Samsung BM1743 双层板，ServeTheHome [[54]](#ref-54)。](images/drive-path.png){#fig-sm-devices .lightbox width=100%}
 
-实物组 (b)、(c) 的 M.2、U.3 和 E3.S 形态不同，都可以使用 NVMe。(d)、(e) 把 NAND 和控制器封装在一起，直接焊在系统板上。再看 (f) 双层板，增加一层板能装下更多 NAND，却没有增加连接 host 的接口。
+@fig-sm-devices (e)、(f) 的 M.2、U.3 和 E3.S 形态不同，都可以使用 NVMe。@fig-sm-devices (g)、(h) 把 NAND 和控制器封装在一起，直接焊在系统板上。再看 @fig-sm-devices (i) 双层板，增加一层板能装下更多 NAND，却没有增加连接 host 的接口。
 
 **从逻辑地址到物理页。** 读取权重时，host 把逻辑块地址和目标缓冲区描述写入 NVMe 提交队列，通知控制器。控制器通过 FTL 查找物理页，盘内 DRAM 若缓存了相应的映射，就能省下一次读取映射的开销。读出的数据经 ECC 校验和纠错，再由 DMA 送入目标缓冲区。控制器向完成队列写入结果，host 据此确认读取是否成功。
 
@@ -509,7 +437,7 @@ Samsung 白皮书 [[48]](#ref-48) 中的 @fig-sm-ftl 从写入一侧展示了盘
 
 更新映射还带来一个可靠性问题。新页已经写好，指向新页的映射却仍在易失缓存里，此时掉电，重启后就可能找不到刚写入的数据。带硬件掉电保护的 SSD 可以用电容短时供电，让控制器完成受保护数据与映射的持久化 [[56]](#ref-56)。
 
-@fig-sm-plp (a) 两端的黄框分别对应 (b) 的储能电容和 (c) 的控制器。断电时，电容能给盘内电路供电，却无法替主机继续提交写请求。因此，判断一份 Checkpoint 是否可恢复，要分清哪些数据还在主机缓冲区、哪些已由设备接收，以及哪些已满足持久化要求。
+@fig-sm-plp (a) 两端的黄框分别对应 @fig-sm-plp (b) 的储能电容和 @fig-sm-plp (c) 的控制器。断电时，电容能给盘内电路供电，却无法替主机继续提交写请求。因此，判断一份 Checkpoint 是否可恢复，要分清哪些数据还在主机缓冲区、哪些已由设备接收，以及哪些已满足持久化要求。
 
 ![(a) Intel DC P4500，(b) 储能电容，(c) 控制器与 PCIe 接口。ServeTheHome [[57]](#ref-57)。](images/power-loss.png){#fig-sm-plp .lightbox width=100%}
 
@@ -517,9 +445,9 @@ Samsung 白皮书 [[48]](#ref-48) 中的 @fig-sm-ftl 从写入一侧展示了盘
 
 ::::: {.callout-note collapse="true" title="拆解对照　从板上的封装能推断出什么"}
 
-(a) 左边是 SATA 连接器，旁边的方形芯片是控制器，右侧和下沿共有八颗 NAND 封装。(b) 同一系列有多种长短和外形。(c) 是 @fig-sm-devices 实物组 (f) 合上外壳后的 U.2 设备。数封装可以了解板上空间如何分配，却不能据此确定盘内有多少独立通道。
+@fig-sm-boards (a) 中，SATA 连接器旁的方形芯片是控制器，板上共有八颗 NAND 封装。@fig-sm-boards (b) 展示了同一系列的多种外形。@fig-sm-boards (c) 是 @fig-sm-devices (i) 的双层板合上外壳后的 U.2 设备。数封装可以了解板上空间如何分配，却不能据此确定盘内有多少独立通道。
 
-![(a) Samsung 840 PRO，StorageReview [[58]](#ref-58)。(b) Micron 7450 [[52]](#ref-52)。(c) Samsung BM1743，ServeTheHome [[54]](#ref-54)。](images/drive-boards.png){.lightbox width=100%}
+![(a) Samsung 840 PRO，StorageReview [[58]](#ref-58)。(b) Micron 7450 [[52]](#ref-52)。(c) Samsung BM1743，ServeTheHome [[54]](#ref-54)。](images/drive-boards.png){#fig-sm-boards .lightbox width=100%}
 
 :::::
 
@@ -561,9 +489,9 @@ $$
 
 表留在设备外时，最有价值的信息是**什么时候能确定要读哪几行**。在 Engram 论文 [[60]](#ref-60) 的 @fig-sm-engram (a) 中，两侧紫色的 Engram 模块之间画了双向虚线（All2All）。训练时，表分片放在不同设备上，请求可能需要到另一侧取回对应的行。
 
-![Engram 的训练分片与推理预取。Cheng 等，原图 2 [[60]](#ref-60)](images/engram.png){#fig-sm-engram .lightbox width=100%}
+![Engram 的 (a) 训练分片与 (b) 推理预取。Cheng 等，原图 2 [[60]](#ref-60)](images/engram.png){#fig-sm-engram .lightbox width=100%}
 
-推理时，从 (b) 底部的 Input IDs 出发，会看到两条同时开始的路径。左边实线沿设备计算路径（On Device Computation）经过 Vocab Embedding 和普通的 Transformer Block。右边虚线沿主机通信路径（On Host Communication）到达紫色圆柱（Offloaded Engram），再把查表结果送到带 Engram 的层。两条路径第一次汇合的位置，就是最早一批结果必须到齐的地方。相比之下，MoE 路由往往要等本层输入就绪，留给预取的时间更短。
+推理时，从 @fig-sm-engram (b) 中的 Input IDs 出发，会看到两条同时开始的路径。实线沿设备计算路径（On Device Computation）经过 Vocab Embedding 和普通的 Transformer Block。虚线沿主机通信路径（On Host Communication）到达紫色圆柱（Offloaded Engram），再把查表结果送到带 Engram 的层。两条路径第一次汇合的位置，就是最早一批结果必须到齐的地方。相比之下，MoE 路由往往要等本层输入就绪，留给预取的时间更短。
 
 以参考模型的 N-gram Embedding 为例，当前 Token 和历史 ID 确定后，CPU 即可并行定位四张表中的四行。第一层 Transformer 计算期间，CPU 取出设备侧未命中的行，回传到 GPU。四行拼接后才能执行投影，因而决定投影启动时间的是**最后一行到达的时刻**。
 
@@ -646,17 +574,17 @@ $$
 
 假设训练平时从不缺样本，每到保存 Checkpoint 时，GPU 却要停下来等下一批数据。即使写入已经放到后台，停顿也可能发生。GPU 在读写当前训练步的状态，节点在准备下一批数据，上一轮的状态还在向共享存储传输。三件事在软件中可以并行，经过的 Host Memory 和 PCIe 端口却可能重合。
 
-在 @fig-sm-dgx 中选定左下方绿色的 GPU 0，分别向上、向下追踪。上方橙色方框代表 ConnectX-7 网络模组（Network Module），紫色细线标出了这一侧通往 CPU 0 的 PCIe 连接。继续向左上方看，四块 NVMe 接到紫色的 PCIe 交换芯片（PCIe Switches），蓝色的 BlueField-3 也接在这一侧。右半部的 GPU 4 到 GPU 7 则靠近 CPU 1。
+在 @fig-sm-dgx 中选定绿色的 GPU 0，分别向上、向下追踪。上方橙色方框代表 ConnectX-7 网络模组（Network Module），紫色细线标出了这一侧通往 CPU 0 的 PCIe 连接。在同一分支上，四块 NVMe 接到紫色的 PCIe 交换芯片（PCIe Switches），蓝色的 BlueField-3 也接在这一侧。GPU 4 到 GPU 7 则靠近 CPU 1。
 
 ![DGX B200 单节点系统拓扑。绿色方框为 GPU，底部为 NVSwitch，上方为 CPU、NVMe 和网卡 [[61]](#ref-61)](images/dgx-b200.png){#fig-sm-dgx .lightbox width=100%}
 
-从 GPU 0 向下，成束的连线通向底部两颗青绿色的 NVSwitch。8 颗 GPU 都接入这一交换网络，训练时可以经此交换参数和梯度。对照硬件指南 [[61]](#ref-61) 的图例，紫色 PCIe 交换芯片和青色 NVSwitch 服务于不同的通路。即使 GPU 间交换没有拥塞，流向网卡或 SSD 的数据也可能在上半部排队。
+从 GPU 0 向下，成束的连线通向底部两颗青绿色的 NVSwitch。8 颗 GPU 都接入这一交换网络，训练时可以经此交换参数和梯度。对照硬件指南 [[61]](#ref-61) 的图例，紫色 PCIe 交换芯片和青色 NVSwitch 服务于不同的通路。即使 GPU 间交换没有拥塞，流向网卡或 SSD 的数据也可能在 PCIe 交换芯片处排队。
 
 **设备内存按分片核算。** 以常见混合精度 AdamW 布局为例，BF16 权重和梯度、FP32 权重副本及两个 FP32 矩合计 16 Byte/参数。仅 LLMSys-50B 约 504.17 亿个 Backbone 参数的训练状态就要约 807 GB。节点的 1440 GB HBM 分属 8 颗 GPU。每颗 GPU 都要给本地分片、临时聚合的参数、Activation 和通信缓冲区留出空间。只要有一颗在聚合时超出容量，其他 GPU 上的空闲空间也无法直接补上。
 
 **样本经过节点时，缓冲区的位置也会影响传输。** 本地 NVMe 命中的压缩样本通常先读进 Host Memory，经 CPU 解码、拼批，再通过 PCIe 送到 GPU。若缓冲区由 CPU 1 的内存控制器管理，目标 GPU 却挂在 CPU 0 一侧，数据还要跨过处理器间互联。如果解码也交给 GPU，并且存储路径支持 GDS，压缩样本就有机会绕过 Host Memory。
 
-**本地没有命中的样本还要走存储网络。** 在 SuperPOD 的拓扑 [[62]](#ref-62) 中，可以从 @fig-sm-pod 右下方的高速存储（HS Storage）选一条路走到左下方的 B200-001。先沿黑色虚线到存储侧叶交换机 SLeaf-90，再沿橙线上行到脊交换机（Spine），从那里经计算侧的 SLeaf-01 下行到节点。
+**本地没有命中的样本还要走存储网络。** 在 SuperPOD 的拓扑 [[62]](#ref-62) 中，可以从 @fig-sm-pod 中的高速存储（HS Storage）选一条路走到 B200-001。先沿黑色虚线到存储侧叶交换机 SLeaf-90，再沿橙线上行到脊交换机（Spine），从那里经计算侧的 SLeaf-01 下行到节点。
 
 ![DGX SuperPOD 存储网络。黑色虚线表示配置可变的存储接入，橙线表示 400 Gbps NDR，蓝绿色线表示 200 Gbps NDR。NVIDIA，原图 6 [[62]](#ref-62)](images/superpod.png){#fig-sm-pod .lightbox width=100%}
 
@@ -672,11 +600,11 @@ $$
 
 推理服务扩大并发时，权重可以在请求间共享，每条会话却要保存自己的状态。空闲显存逐渐用尽后，移走同样大小的一块数据，可能只在下一次请求到达时读回一次，也可能在每轮 Decode 都要读回。两种选择释放的容量相同，对生成速度的影响却很不一样。
 
-可以把这个问题缩小到一次读取。@fig-sm-cloud (a) 中，GPU 周围的显存放不下更多数据时，可以借用 Host Memory。(b) 中，机架里的其他 GPU 也有显存可用。(c) 中，相邻算子若能在卡内的 SRAM 里交接数据，甚至可以省掉一次显存写回。三种方案改变的分别是数据由谁保管、计算在哪里执行，以及中间结果是否需要离开芯片。
+可以把这个问题缩小到一次读取。@fig-sm-cloud (a) 中，GPU 周围的显存放不下更多数据时，可以借用 Host Memory。@fig-sm-cloud (b) 中，机架里的其他 GPU 也有显存可用。@fig-sm-cloud (c) 中，相邻算子若能在卡内的 SRAM 里交接数据，甚至可以省掉一次显存写回。三种方案改变的分别是数据由谁保管、计算在哪里执行，以及中间结果是否需要离开芯片。
 
 ![云端推理硬件的三种形态。(a) NVIDIA H200 SXM 模组 [[64]](#ref-64)。(b) GB300 NVL72 机柜，Kvantech 产品图 [[65]](#ref-65)。(c) Qualcomm Cloud AI 100 Ultra 加速卡 [[66]](#ref-66)](images/cloud-hardware.png){#fig-sm-cloud .lightbox width=100%}
 
-**借用 Host Memory 时，先算每轮可以取回多少。** 例如 (a) 的 H200 SXM 有 141 GB 本地 HBM3E [[64]](#ref-64)。模型从 SSD 读入后，把低频访问的权重留在 CPU 的 DDR 中，能给会话状态腾出显存。要让这些权重及时赶上计算，就得在用到它们之前完成跨接口传输。
+**借用 Host Memory 时，先算每轮可以取回多少。** 例如 @fig-sm-cloud (a) 的 H200 SXM 有 141 GB 本地 HBM3E [[64]](#ref-64)。模型从 SSD 读入后，把低频访问的权重留在 CPU 的 DDR 中，能给会话状态腾出显存。要让这些权重及时赶上计算，就得在用到它们之前完成跨接口传输。
 
 这时可以用实验一的办法做一次反推。假设每轮计算留给预取的时间只有 1 ms，单向 PCIe 链路能持续交付 50 GB/s，那么一轮至多取回 50 MB。这个上限还假定地址早已确定，链路完全空闲。如果每轮都要读回一大块权重，增加 Host Memory 容量很难改善生成速度。若只有少数离散行需要取回，则要像实验二那样检查最慢请求能否赶上计算。
 
@@ -689,31 +617,23 @@ $$
 
 ::::: {.callout-note collapse="true" title="执行顺序　同一份权重何时可以复用"}
 
-FlexGen 的图里，每一行代表一个批次，同一列的方块使用同一层权重。沿 (a) 的红线横向走，处理完一个批次再换下一行时，开头几层的权重可能已经被换出。(b) 的红线先向下穿过同一列，再转向下一列。这样权重块留在显存期间就能服务多个批次，代价是第一批请求要等后面的批次用完这一层才继续前进。
+FlexGen 的执行顺序图中，每一行代表一个批次，同一列的方块使用同一层权重。沿 @fig-sm-flex (a) 的红线横向走，处理完一个批次再换下一行时，开头几层的权重可能已经被换出。@fig-sm-flex (b) 的红线先向下穿过同一列，再转向下一列。这样权重块留在显存期间就能服务多个批次，代价是第一批请求要等后面的批次用完这一层才继续前进。
 
-![逐行执行（Row-by-row）与分块执行（Zig-zag block）。Sheng 等，FlexGen 原图 3 [[67]](#ref-67)](images/flexgen.png){.lightbox width=87%}
+![(a) 逐行执行（Row-by-row）与 (b) 分块执行（Zig-zag block）。Sheng 等，FlexGen 原图 3 [[67]](#ref-67)](images/flexgen.png){#fig-sm-flex .lightbox width=87%}
 
 :::::
 
 **借用另一颗 GPU 的显存时，可以把计算一起移过去。** 假设某层权重已经驻留在对端。把权重搬回本地，要传完整的权重块。把输入发往对端执行，再收回结果，跨互联的就只有输入和输出。若后两者小得多，对端又有空闲算力，第二种办法可能更快。
 
-以 @fig-sm-cloud (b) 的 GB300 NVL72 为例，72 颗 GPU 接入同一 NVLink 域 [[68]](#ref-68)。@fig-sm-tray 展开其中一个计算托盘（Compute Tray），两颗 Grace CPU 各连接两颗 GPU。以 GPU 0 为起点，沿 A、B、C 三条路径读取同一块数据，实际占用的接口各不相同。
+以 @fig-sm-cloud (b) 的 GB300 NVL72 为例，72 颗 GPU 接入同一 NVLink 域 [[68]](#ref-68)。@fig-sm-tray (a) 中，两组计算托盘各有 10 个和 8 个，组间有 9 个 NVLink 交换托盘。@fig-sm-tray (b) 展开其中一个计算托盘（Compute Tray），两颗 Grace CPU 各连接两颗 GPU。以 GPU 0 为起点，沿 A、B、C 三条路径读取同一块数据，实际占用的接口各不相同。
 
-![GB300 NVL72 单个计算托盘的存储拓扑。A 为本地 HBM，B 为配对 Grace 的内存，C 为对端 GPU 显存。依据 NVIDIA 参考架构图 2、3 绘制，省略 CPU 间互联与外设 [[68]](#ref-68)](images/gbtray.png){#fig-sm-tray .lightbox width=100%}
+![(a) GB300 NVL72 机架与交换托盘，NVIDIA [[68]](#ref-68)。(b) 单个计算托盘的存储拓扑。A 为本地 HBM，B 为配对 Grace 的内存，C 为对端 GPU 显存。依据 NVIDIA 参考架构图 2、3 绘制，省略 CPU 间互联与外设 [[68]](#ref-68)](images/nvl72-placement.png){#fig-sm-tray .lightbox width=100%}
 
 - **A，读本地显存（Local HBM）。** 沿紫色短线向下，GPU 0 直接访问自己的 Local HBM3e，无需其他 GPU 参与。
 - **B，读配对 CPU 的内存（Grace LPDDR5X）。** 沿蓝线向上走 NVLink-C2C，到 Grace CPU 0 后再沿绿色连线读 LPDDR5X。GPU 1 也连接这颗 CPU，两个 GPU 同时取数时会共享 CPU 一侧的内存带宽。
 - **C，读另一颗 GPU 的显存（Peer GPU HBM）。** 沿橙线向下离开计算托盘，经过交换托盘（NVLink Switch Trays），再向上到 GPU 2，由它访问自己的 HBM。虽然 GPU 0 和 GPU 2 同在一个计算托盘里，这次读取仍要经过外部交换网络。
 
 同一份权重沿这三条路径到达 GPU 0，能用的带宽不同。Blackwell Ultra 的架构资料 [[1]](#ref-1) 给出每颗 GPU 本地 HBM3E 峰值 8 TB/s，NVLink 则是每颗 GPU 收发双向合计 1.8 TB/s。不能把后一个数当成单向远读带宽。走蓝色路径时，还得给 CPU 自身的访存和一致性流量留出余量。走橙色路径时，对端 GPU 也可能正在读同一组 HBM。
-
-::::: {.callout-note collapse="true" title="机架细读　同一托盘上的 GPU 为什么还要访问交换托盘"}
-
-机架上方的 10 个计算托盘（Compute Trays）和下方的 8 个计算托盘之间，夹着 9 个 NVLink 交换托盘。@fig-sm-tray 中橙色路径 C 向下越过计算托盘的边界，再返回对端 GPU，经过的正是这组交换设备。
-
-![NVL72 机架中的计算托盘、交换托盘与供电单元。NVIDIA [[68]](#ref-68)](images/nvl72.jpg){.lightbox width=66%}
-
-:::::
 
 Grace 与配对 GPU 支持一致性访问。统一虚拟地址让程序能找到这份数据，一致性机制约束各处理器看到的缓存内容。物理页的位置仍决定读取经过哪条路径。如果同一分片每一步都要远读，本地又有空间，先付一次复制开销就可以避免后续的重复传输。
 
@@ -723,13 +643,13 @@ Grace 与配对 GPU 支持一致性访问。统一虚拟地址让程序能找到
 
 把一个视觉模型从 CPU 迁到独立 dNPU 后，单个算子可能快了很多，处理一帧图像的时间却变化不大。一个常见原因是模型中间有个算子仍在 CPU 上执行。前一层算完要把特征图传回 host，后一层开始前又要把结果送回设备。此时，每帧跨接口传输的可能是两张很大的中间特征图，远多于最初的图像和最后的识别结果。
 
-@fig-sm-dnpu 左边的 Host 框内，CPU 配置传输（CPU / DMA setup），CPU 一侧的内存控制器（Memory Controller）负责访问下方的 DDR 或 LPDDR。沿 PCIe / C2C 向右看，两种设备都有从 DMA 到 SRAM 再到计算阵列（NPU Array）的通路。差别在于，当前分块用完之后，下一块从哪里来。
+@fig-sm-dnpu 的 Host 框内，CPU 配置传输（CPU / DMA setup），CPU 一侧的内存控制器（Memory Controller）负责访问下方的 DDR 或 LPDDR。从 PCIe / C2C 进入设备，两种设备都有从 DMA 到 SRAM 再到计算阵列（NPU Array）的通路。差别在于，当前分块用完之后，下一块从哪里来。
 
 ![独立 dNPU 的两种存储组织。(a) 由设备控制器管理本地 LPDDR，(b) 主要使用片上 SRAM。PCIe 与 C2C 表示可选连接，箭头表示可能的数据交换](images/dnpu.png){#fig-sm-dnpu .lightbox width=100%}
 
-在 @fig-sm-dnpu (a) 中，设备内存控制器（Device MC）连着本地 LPDDR。模型与工作区只要放得下，初始化时传一次权重，以后每帧就能从本地 LPDDR 分块调入 SRAM。在 (b) 中，DMA 下方少了整条本地 DRAM 支路。编译器必须安排好片上数据的生存期，让当前分块和下一步要用的中间结果都能留下。
+在 @fig-sm-dnpu (a) 中，设备内存控制器（Device MC）连着本地 LPDDR。模型与工作区只要放得下，初始化时传一次权重，以后每帧就能从本地 LPDDR 分块调入 SRAM。在 @fig-sm-dnpu (b) 中，DMA 下方少了整条本地 DRAM 支路。编译器必须安排好片上数据的生存期，让当前分块和下一步要用的中间结果都能留下。
 
-@fig-sm-hailo 给出了这两种设计的实物。(a) 的处理器下方还有一颗长方形存储封装。这个型号通过 PCIe Gen3 ×4 连接主机，模组配有 4 GB 或 8 GB LPDDR4/4X。对照 (b)，板长和金手指各不相同，三块模组上的处理器却都能依靠片上存储运行，不依赖外部 DRAM。
+@fig-sm-hailo 给出了这两种设计的实物。@fig-sm-hailo (a) 的处理器下方还有一颗长方形存储封装。这个型号通过 PCIe Gen3 ×4 连接主机，模组配有 4 GB 或 8 GB LPDDR4/4X。对照 @fig-sm-hailo (b)，板长和金手指各不相同，三块模组上的处理器却都能依靠片上存储运行，不依赖外部 DRAM。
 
 ![同为 M.2 模组，(a) Hailo-10H 带本地 LPDDR [[69]](#ref-69)，(b) Hailo-8 使用片上存储 [[70]](#ref-70)。](images/edge-memory.png){#fig-sm-hailo .lightbox width=100%}
 
@@ -745,23 +665,9 @@ Grace 与配对 GPU 支持一致性访问。统一虚拟地址让程序能找到
 
 ::::: {.callout-note collapse="true" title="芯片细读　视觉推理与视频编码如何共用外部内存"}
 
-QCS8550 的框图将 CPU、GPU 和 NPU 画在左侧，把视频处理单元（VPU）竖排在右侧。两种图例中，Kryo 和 Adreno 分别对应 CPU 和 GPU。各单元可以有自己的缓存，外部内存则共用选型手册列出的 4 × 16 bit LPDDR5/5X 接口。
+@fig-sm-qcs (a) 列出 QCS8550 的 CPU、GPU 和 NPU。对照 @fig-sm-qcs (b)，Kryo 和 Adreno 分别对应 CPU 和 GPU。各单元可以有自己的缓存，但它们和视频处理单元（VPU）共用选型手册列出的 4 × 16 bit LPDDR5/5X 接口。
 
-:::: {.storage-views style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:1rem;align-items:center"}
-
-::: {style="min-width:0;align-self:center"}
-
-![QCS8550 系列处理单元。Qualcomm 官网 [[71]](#ref-71)](images/qcs8550.jpg){.lightbox width=100%}
-
-:::
-
-::: {style="min-width:0;align-self:center"}
-
-![Kryo、Adreno 与视频处理单元。Qualcomm 产品简报第 1 页 [[71]](#ref-71)](images/qcs-brief.png){.lightbox width=100%}
-
-:::
-
-::::
+![(a) QCS8550 系列处理单元，Qualcomm 官网。(b) Kryo、Adreno 与视频处理单元，Qualcomm 产品简报第 1 页 [[71]](#ref-71)](images/qcs-units.png){#fig-sm-qcs .lightbox width=100%}
 
 :::::
 
@@ -769,29 +675,23 @@ QCS8550 的框图将 CPU、GPU 和 NPU 画在左侧，把视频处理单元（VP
 
 即使两个单元使用同一个缓冲区，读取也不一定发生在同一层。若生产者写入的缓存行可由一致性互联直接提供给消费者，就可能省去一次外部访问。如果两者之间只有共享的 DRAM，生产者仍须让写入对消费者可见，消费者再经自己的端口读回数据。省去一次显式复制与省去所有 LPDDR 流量是两件事。
 
-把一次性加载和逐帧计算分开，才容易判断哪条接口会影响帧率。@fig-sm-thor 中，风扇下方斜放的是 T5000 模组。左侧的 128 GB LPDDR5X 属于这个模组，右侧 1 TB NVMe SSD 的引线却指向下方的载板。启动时，权重要从载板上的 SSD 进入模组。只要权重保持驻留，以后每帧的读取就留在模组内。
+把一次性加载和逐帧计算分开，才容易判断哪条接口会影响帧率。@fig-sm-thor (a) 中，128 GB LPDDR5X 位于 T5000 模组内，1 TB NVMe SSD 则装在载板上。启动时，权重要从载板上的 SSD 进入模组。只要权重保持驻留，以后每帧的读取就留在模组内。
 
-![Jetson AGX Thor 开发套件的散热器、T5000 模组、载板与 NVMe SSD。NVIDIA [[73]](#ref-73)](images/jetson-thor.jpg){#fig-sm-thor .lightbox width=100%}
+![(a) Jetson AGX Thor 开发套件的散热器、模组、载板与 SSD，NVIDIA [[73]](#ref-73)。(b) 模组边界与外设接口，NVIDIA 手册图 2-1 [[74]](#ref-74)](images/thor-board.png){#fig-sm-thor .lightbox width=87%}
 
-::::: {.callout-note collapse="true" title="模组细读　哪些请求会越过模组边界"}
+@fig-sm-thor (b) 中，LPDDR5X 直接连接 Thor SoC，PCIe 和相机串行接口（CSI）则跨过模组边界连接外设。即便权重已驻留，相机仍要通过外部接口不断送入新帧。
 
-在系统框图中，绿色 Thor SoC 上方单列了 LPDDR5X。右边的 PCIe 和相机串行接口（CSI）箭头则伸出模组边界，连接外设。由此可以判断，即便权重已驻留，相机仍要通过外部接口不断送入新帧。
-
-![Jetson Thor 模组边界与外设接口。NVIDIA 手册图 2-1 [[74]](#ref-74)](images/thor-module.png){.lightbox width=100%}
-
-:::::
-
-进入模组以后，各路数据在哪里相遇？@fig-sm-thorchip 中间的三个 GPC 属于 GPU，下方标有 32 MB L2。右列 ACCEL 中的 HDR ISP 处理相机图像，VIDEO DECODE 和 VIDEO ENCODE 负责视频编解码。左列的 CPU 核心也有各自的 L2。
+进入模组以后，各路数据在哪里相遇？@fig-sm-thorchip 中间的三个 GPC 属于 GPU，下方标有 32 MB L2。ACCEL 中的 HDR ISP 处理相机图像，VIDEO DECODE 和 VIDEO ENCODE 负责视频编解码。CPU 核心也有各自的 L2。
 
 ![Thor SoC 的 CPU、GPU、图像与视频加速单元，以及底部的系统缓存和 LPDDR5X 接口。NVIDIA 开发者论坛所载架构图 [[75]](#ref-75)](images/thor-soc.jpg){#fig-sm-thorchip .lightbox width=100%}
 
-底部的 16 MB System Cache 和 256-bit LPDDR5X 标出了系统缓存与外部内存接口。图中左下角的 273 GB/s 对应整套 LPDDR5X 接口。图像写入、GPU 读取权重、编码器读取上一帧，凡是需要访问外部内存的流量，都要分享这一带宽。哪些请求会经过一致性处理，还需看内存子系统的实际路径。
+底部的 16 MB System Cache 和 256-bit LPDDR5X 标出了系统缓存与外部内存接口。标出的 273 GB/s 对应整套 LPDDR5X 接口。图像写入、GPU 读取权重、编码器读取上一帧，凡是需要访问外部内存的流量，都要分享这一带宽。哪些请求会经过一致性处理，还需看内存子系统的实际路径。
 
 NVIDIA 在模组手册[第 2.8 节 Memory Subsystem](https://developer.nvidia.com/downloads/assets/embedded/secure/jetson/thor/docs/jetson-thor-series-modules-datasheet_ds-11945-001.pdf#page=24) 说明了这些请求怎样汇合。@fig-sm-mss 顶部的四个入口分别强调 CPU 的低延迟（Low latency）、GPU 的吞吐量（Throughput）、相机输入的实时性（Real time）和视频编解码的连续传输（Streaming）。沿灰色箭头向下，它们先汇入 MSS Data Backbone，再由 MSS Hub 仲裁并通过 SMMU 做地址翻译。
 
 ![Jetson Thor 内存子系统的请求路径。按 NVIDIA 模组手册第 2.8 节绘制，简化了响应方向与特殊通路 [[74]](#ref-74)](images/mss.png){#fig-sm-mss .lightbox width=100%}
 
-在内存控制器互联（Memory Controller Fabric）处，右边紫色支路通向一致性互联（Scalable Coherence Fabric）。需要 I/O 一致性处理的请求才走这条支路。沿主路向下，通道控制器（MC Channels）负责行调度和 DRAM 命令，底部绿色箭头表示请求分散到多个通道，最终经 DRAM I/O 访问 LPDDR5X。
+在内存控制器互联（Memory Controller Fabric）处，紫色支路通向一致性互联（Scalable Coherence Fabric）。需要 I/O 一致性处理的请求才走这条支路。沿主路向下，通道控制器（MC Channels）负责行调度和 DRAM 命令，底部绿色箭头表示请求分散到多个通道，最终经 DRAM I/O 访问 LPDDR5X。
 
 这就给内存调度带来了矛盾。假如 GPU 的下一次读取正好命中已经打开的行，继续服务 GPU 有利于提高吞吐量。此时相机的输入缓冲区若已接近满载，再多等一会儿却可能丢帧。Thor 通过虚拟通道隔离不同类别的流量，为实时流提供带宽保障。要为这类流量设置合适的 QoS，得从缓冲区剩余空间和输入速率反推相机还能等多久。
 
@@ -803,9 +703,9 @@ NVIDIA 在模组手册[第 2.8 节 Memory Subsystem](https://developer.nvidia.co
 
 ::::: {.callout-note collapse="true" title="系统实物对照　主机、板卡和模组的内存归属"}
 
-(a) 两颗处理器各自靠近一组 DIMM，分配 DMA 缓冲区时要核对其 NUMA 归属。(b) 板卡下沿的金手指连接主机，片上和板载内存属于设备一侧。(c) 散热器和载板之间是计算模组，系统内存随模组一起安装。
+@fig-sm-boundaries (a) 两颗处理器各自靠近一组 DIMM，分配 DMA 缓冲区时要核对其 NUMA 归属。@fig-sm-boundaries (b) 板卡下沿的金手指连接主机，片上和板载内存属于设备一侧。@fig-sm-boundaries (c) 散热器和载板之间是计算模组，系统内存随模组一起安装。
 
-![(a) DGX B200 主板 [[61]](#ref-61)。(b) Cloud AI 100 Ultra 板卡 [[66]](#ref-66)。(c) Jetson AGX Thor 模组和载板 [[73]](#ref-73)。](images/system-boundaries.png){.lightbox width=100%}
+![(a) DGX B200 主板 [[61]](#ref-61)。(b) Cloud AI 100 Ultra 板卡 [[66]](#ref-66)。(c) Jetson AGX Thor 模组和载板 [[73]](#ref-73)。](images/system-boundaries.png){#fig-sm-boundaries .lightbox width=100%}
 
 :::::
 
@@ -865,7 +765,7 @@ NVIDIA 在模组手册[第 2.8 节 Memory Subsystem](https://developer.nvidia.co
 - Jetson Thor 手册 [[74]](#ref-74) 的[系统框图](https://developer.nvidia.com/downloads/assets/embedded/secure/jetson/thor/docs/jetson-thor-series-modules-datasheet_ds-11945-001.pdf#page=13)取自图 2-1。内存子系统示意图依据第 2.8 节的技术描述独立绘制，论坛图单独列明出处。第三方产品图、课件与论坛插图的来源链接用于核对出处，转载授权以权利人的许可为准。
 - Micron [产品图库及使用条件](https://www.micron.com/about/press/image-gallery/products-technology)允许在规定范围内完整署名使用图库照片，仅作等比缩放。该许可范围限于图库。Micron 白皮书与简报分别摘取 [Bank Group 图 1](https://www.mouser.com/pdfDocs/ddr5_new_features_white_paper.pdf#page=1) 和 [RDIMM 图 1](https://www.mouser.com/pdfDocs/ddr5_key_module_features_tech_brief2.pdf#page=1) 供结构对照。
 - SK hynix 的展会样品和内部结构模型见 [[42]](#ref-42)。引线与 TSV 对比图及工序图由 Hanol Publishing 提供 [[39]](#ref-39) [[40]](#ref-40)。[图片使用说明](https://news.skhynix.com/en/terms-of-use/)。NAND 层级图按通用结构重绘，原始示例中的页大小、每块页数仅适用于特定器件。早期 32 层剖面与第八代 BiCS FLASH 按各自代际标注。
-- 产品量级图左侧各点的圆半径随容量的对数线性增长，坐标由规格计算。实测对照依据 Graddon 等图 2 的 1,073,741,824 Byte 测试规模、Liu 等的 H100 DRAM 延迟分布及 Micron SOCAMM2 发布说明脚注 1。
+- @fig-sm-scale (a) 中各点的圆半径随容量的对数线性增长，坐标由规格计算。实测对照依据 Graddon 等图 2 的 1,073,741,824 Byte 测试规模、Liu 等的 H100 DRAM 延迟分布及 Micron SOCAMM2 发布说明脚注 1。
 
 **实验代码**　[模型与时间递推](labs/model.js) · [交互图表](labs/view.js) · [独立复算与检查](labs/verify.py) · [复现说明](labs/README.md)
 :::

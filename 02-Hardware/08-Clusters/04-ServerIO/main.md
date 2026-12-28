@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 8.4 AI 服务器与 IO
+# 8.4 AI 服务器 & 机柜结构
 
 ::: {.source-credit}
 By ZOMI

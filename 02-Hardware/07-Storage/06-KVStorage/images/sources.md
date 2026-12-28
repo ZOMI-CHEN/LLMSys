@@ -23,7 +23,7 @@
 | [cmx-stack.jpg](cmx-stack.jpg) | CMX（d） | 43 | [来图](https://images.openai.com/static-rsc-4/lPvRXm1xkNcbQEq6hE3fWRJwiHUSXVMQwSkUrhVk2wMs2XXNi4yTpWuf0EbdisX7PM07YtMXnDTTptEFUFR_dAlOy0HCEE7LQpvCyxwBv9gIkZee1DijFFgmWwHHbPNGiygTABl8g31rPmu9zmXX1rVzEJuKUkVyHwb2ItgOfrA?purpose=inline) |
 | [m900.jpg](m900.jpg) | M900（a） | 45 | [来图](https://images.openai.com/static-rsc-4/F6aJtYdqT1u3Nxg_jA-jP_Ryii31y9VMWZl-tPLW64WAuWUnEuV2XK7pXoO85j8z_kLn96Yq7tEh_SgNoSKvGLtzZL5XxtXC6d7FVlJG8qLM6BcPUUPmIEqw4csmwTR2mmSMs2IGykfWHrHyycDk9RabnC9PuzhJrKVr70CC_MA?purpose=inline) |
 | [cms.jpg](cms.jpg) | EMS/CMS（b） | 46 | [来图](https://images.openai.com/static-rsc-4/j0TLy9XeZh5d0N-9NwF8W1DACTiSCaXBUXZa1iKsqdYoTaN5pwvc-bolqy0lh-d4ZXpc9XHkb1BT084-cNW4nPh5dCHZo4YwHPzShVU26-BnqiT9RRwP78bTa8E763g-5TaG0_YNXT9NllpgECLyDbtiQ-KlgwZ11uAUaeWOy6o?purpose=inline) |
-| [cm10.jpg](cm10.jpg) | SSD及集群存储端 | 30 | [来图](https://images.openai.com/static-rsc-4/OuVwcBlAv-y785BUQG3xoZupQx1bP5leX8pvZuRwueVmRI0m6XrqtyowTOS8SN3Ryd-uEbpTQdiSbE9_DduwNHFlAwZgH5oxRyTa6-zXzpEKkpvj4iZPEYWFNkl03kCNOC0pQZ99TRyW0HNqEBgSY3zUeq_kYxnA1pieHjeG5WE?purpose=inline) |
+| [cm10.jpg](cm10.jpg) | [托盘与 SSD](flash-endpoints.png) (b)，[组图源稿](flash-endpoints.drawio) 中 (a) 取自 [STX 存储托盘](../../03-DistributedIO/images/stx-tray.jpg) | 30 | [来图](https://images.openai.com/static-rsc-4/OuVwcBlAv-y785BUQG3xoZupQx1bP5leX8pvZuRwueVmRI0m6XrqtyowTOS8SN3Ryd-uEbpTQdiSbE9_DduwNHFlAwZgH5oxRyTa6-zXzpEKkpvj4iZPEYWFNkl03kCNOC0pQZ99TRyW0HNqEBgSY3zUeq_kYxnA1pieHjeG5WE?purpose=inline) |
 
 ## 并行存储读取
 

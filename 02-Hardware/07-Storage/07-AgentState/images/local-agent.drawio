@@ -22,32 +22,38 @@
         <mxCell id="caption1" vertex="1" parent="product1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;(b)  Rear I/O&lt;/b&gt;">
           <mxGeometry x="0" y="182" width="370" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="p0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Grace CPU&lt;/b&gt;&lt;br&gt;Agent · Tools">
-          <mxGeometry x="0" y="240" width="240" height="80" as="geometry" />
+        <mxCell id="flow-panel" parent="1" vertex="1" style="group;html=1;connectable=0;recursiveResize=1;">
+          <mxGeometry x="0" y="240" width="760" height="350" as="geometry" />
         </mxCell>
-        <mxCell id="p1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Blackwell GPU&lt;/b&gt;&lt;br&gt;Prefill · Decode">
-          <mxGeometry x="260" y="240" width="240" height="80" as="geometry" />
+        <mxCell id="p0" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Grace CPU&lt;/b&gt;&lt;br&gt;Agent · Tools">
+          <mxGeometry x="0" y="0" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="p2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;NIC&lt;/b&gt;&lt;br&gt;Remote API / Sync">
-          <mxGeometry x="520" y="240" width="240" height="80" as="geometry" />
+        <mxCell id="p1" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Blackwell GPU&lt;/b&gt;&lt;br&gt;Prefill · Decode">
+          <mxGeometry x="260" y="0" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="mem" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Unified DRAM  ·  128 GB LPDDR5x&lt;/b&gt;&lt;br&gt;Weights + KV Cache + Hot index + Tool buffers">
-          <mxGeometry x="0" y="362" width="760" height="70" as="geometry" />
+        <mxCell id="p2" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;NIC&lt;/b&gt;&lt;br&gt;Remote API / Sync">
+          <mxGeometry x="520" y="0" width="240" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="p0-mem" edge="1" source="p0" target="mem" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.15789473684210525;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="mem" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Unified DRAM  ·  128 GB LPDDR5x&lt;/b&gt;&lt;br&gt;Weights + KV Cache + Hot index + Tool buffers">
+          <mxGeometry x="0" y="122" width="760" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-mem" edge="1" source="p0" target="mem" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.15789473684210525;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="p1-mem" edge="1" source="p1" target="mem" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="p1-mem" edge="1" source="p1" target="mem" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="p2-mem" edge="1" source="p2" target="mem" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.8421052631578947;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="p2-mem" edge="1" source="p2" target="mem" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.8421052631578947;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ssd" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#F9EEDB;strokeColor=#BD9C67;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Local NVMe SSD&lt;/b&gt;&lt;br&gt;Model files · Knowledge · Index · Task log · Reports">
-          <mxGeometry x="0" y="474" width="760" height="70" as="geometry" />
+        <mxCell id="ssd" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#F9EEDB;strokeColor=#BD9C67;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Local NVMe SSD&lt;/b&gt;&lt;br&gt;Model files · Knowledge · Index · Task log · Reports">
+          <mxGeometry x="0" y="234" width="760" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="mem-ssd" edge="1" source="mem" target="ssd" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="mem-ssd" edge="1" source="mem" target="ssd" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-label" parent="flow-panel" value="(c)  本地存储与统一内存" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=1.2;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#183552;" vertex="1">
+          <mxGeometry x="0" y="314" width="760" height="36" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

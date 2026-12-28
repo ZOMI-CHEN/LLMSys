@@ -7,13 +7,13 @@ aliases: ["/02-Hardware/07-Storage/10-StoragePerformance/section.html"]
 
 沿 @fig-workload-tiers 顶部的四列看，准备数据要以可承受的成本保留几年的原片，训练要在 GPU 算完上一批之前送齐下一批，推理要在每一步读到权重和历史状态。等报告交付，工程师还要能按版本和时间戳找回证据。把所有录像都放进显存代价高昂，每算一步都去远端取数又会让 GPU 空等。
 
-![大模型工作负载与存储分层。右侧自上而下为 [Groq 处理器裸片](02-EmergingMemory/section.qmd#fig-sram-products)、[Micron HBM4](01-StorageModel/section.qmd#hbm)、[DDR5 与 LPDDR5X](01-StorageModel/section.qmd#fig-sm-dram)、[NVMe SSD](01-StorageModel/section.qmd#fig-sm-devices) 与 [HBF 封装示意](05-ExpertStorage/section.qmd#fig-w-package)、[DDN AI400X2T 与华为 OceanStor A800](03-DistributedIO/section.qmd#fig-io-products)](images/workload-tiers.png){#fig-workload-tiers .lightbox fig-align="center" width=100% style="max-width: 740px; margin-inline: auto;" fig-alt="数据准备、模型训练、模型推理和 Agent 对容量、吞吐、时延及持久化的要求各不相同。系统通过分片、缓存、预取、复用、调度、持久化和故障恢复，在片上缓存、显存、主存、闪存与共享存储间安排数据。"}
+![大模型工作负载与存储分层。两侧箭头表示典型取舍，橙色虚线表示可选的 HBF 路径。实物与封装图见 [Groq](02-EmergingMemory/section.qmd#fig-sram-products)、[HBM](01-StorageModel/section.qmd#hbm)、[内存模组](01-StorageModel/section.qmd#fig-sm-dram)、[NVMe SSD](01-StorageModel/section.qmd#fig-sm-devices)、[全闪存储](03-DistributedIO/section.qmd#fig-io-products)、[容量存储](04-TrainingStorage/section.qmd#fig-train-flow)与 [HBF](05-ExpertStorage/section.qmd#fig-w-package)](images/workload-tiers.png){#fig-workload-tiers .lightbox fig-align="center" width=100% style="max-width: 774px; margin-inline: auto;" fig-alt="四类工作负载对数据容量、访问粒度、频率、带宽、延迟和生命周期的要求不同。沿阶梯向上追求低延迟、高带宽，向下追求大容量、低成本。HBF 以橙色虚线标出，可按需选用。"}
 
-从图底部的阶梯往上看，越靠近计算单元，需要保留的数据越少。共享存储保留原片，SSD 缓存常用分片，主机内存暂存解码后的帧。高带宽内存（HBM）容纳当前批次和模型权重，片上 SRAM 留住正在复用的分块。系统可以按需跨层取数。
+沿左侧箭头向上看，越靠近计算单元，越看重**低延迟、高带宽**。片上 SRAM 留住正在复用的分块，高带宽内存（HBM）容纳当前批次和模型权重。沿右侧箭头向下看，长期保存录像更看重**大容量、低成本**。原片可以保存在以硬盘（HDD）为后端的对象存储里，常用片段则缓存在分布式全闪存储或本地 SSD 上。实际读取可以跨层。
 
 以 [7.1 的 N-gram 查表](01-StorageModel/section.qmd#fig-sm-engram)为例，四张 BF16 表共占 **160 GB**，一个 token 从每张表各取一行，有效数据只有 **4 × 512 × 2 = 4096 B**。整表可以留在主机内存，GPU 只接收选中的行。能否赶上投影计算，取决于最后一行何时到达。
 
-同样使用闪存，NVMe SSD 经 PCIe 接入节点，可以缓存样本或暂存检查点。[OCP HBF v0.7.0 的设计](02-EmergingMemory/section.qmd#fig-hbf-path)则经封装内的 UCIe 接口读取静态权重。这是高带宽闪存（HBF）的一种接入方案。
+图中橙色虚线标出的高带宽闪存（HBF）与本地 NVMe SSD 都使用闪存。SSD 经 PCIe 接入节点，适合缓存样本或暂存检查点。[OCP HBF v0.7.0 的设计](02-EmergingMemory/section.qmd#fig-hbf-path)则经封装内的 UCIe 接口读取静态权重。这是 HBF 的一种接入方案。
 
 @fig-storage-roadmap 把两条线索放在一起。**硬件供给侧（7.1–7.3）**回答各层能放多少、能传多快、一次访问要等多久。**模型需求侧（7.4–7.7）**回答每次读写多少、多久访问一次、最晚何时要用。两者对照，才能决定哪些数据常驻，哪些提前搬运，哪些丢失后可以重建。
 

@@ -19,7 +19,7 @@
 
 1. [fabric-map.png](fabric-map.png) · [draw.io](fabric-map.drawio)　1,024 卡集群中的一次权重分发。橙线从共享存储读出 v42，蓝线把它送到另一台 DGX，绿色标出同机第二份副本。设备取自 NVIDIA 与 Supermicro，连接为部署示例 [[1]](../section.html#ref-1) [[2]](../section.html#ref-2) [[3]](../section.html#ref-3)
 2. [pod.png](pod.png) · [draw.io](pod.drawio)　从机柜到交换网络。(a) 单个 SU，(b) 网络和管理机柜，(c) 存储网，(d) 计算网。NVIDIA DGX SuperPOD B200 参考架构图 2、3、6、5 [[1]](../section.html#ref-1) [[2]](../section.html#ref-2)
-3. [b200-node.png](b200-node.png) · [draw.io](b200-node.drawio)　DGX B200 节点。上组为[b200-trays.png](b200-trays.png) · [draw.io](b200-trays.drawio)　节点放大。(a) 后面板，(b) 网络模块与 DPU，(c) 主板托盘，(d) GPU 托盘。箭头标示接口和器件位置。NVIDIA [[2]](../section.html#ref-2) [[4]](../section.html#ref-4)。下组为[b200-pcie.png](b200-pcie.png) · [draw.io](b200-pcie.drawio)　从计算端口追到 GPU。(a) ConnectX-7 模块和 OSFP 端口映射，(b) 双路 CPU、PCIe、BlueField-3、GPU 与 NVSwitch 的连接。NVIDIA [[4]](../section.html#ref-4)
+3. [b200-node.png](b200-node.png) · [draw.io](b200-node.drawio)　DGX B200 节点。(a)–(d) 取自[b200-trays.png](b200-trays.png) · [draw.io](b200-trays.drawio)　节点放大。(a) 后面板，(b) 网络模块与 DPU，(c) 主板托盘，(d) GPU 托盘。箭头标示接口和器件位置。NVIDIA [[2]](../section.html#ref-2) [[4]](../section.html#ref-4)。(e)、(f) 取自[b200-pcie.png](b200-pcie.png) · [draw.io](b200-pcie.drawio)　从计算端口追到 GPU。组图 (e) 为 ConnectX-7 模块和 OSFP 端口映射，(f) 为双路 CPU、PCIe、BlueField-3、GPU 与 NVSwitch 的连接。NVIDIA [[4]](../section.html#ref-4)
 4. [packages.png](packages.png) · [draw.io](packages.drawio)　芯片与存储介质。(a) B200 封装展示图，HardwareZone [[5]](../section.html#ref-5)，(b) NVIDIA H200 SXM 模组 [[6]](../section.html#ref-6)，(c) Sandisk HBF 堆栈方案 [[7]](../section.html#ref-7)
 5. [dense.jpg](dense.jpg)　多头注意力中的投影矩阵与稠密 FFN 的两次线性变换。Huijeong Kim [[8]](../section.html#ref-8)
 6. [moe.jpg](moe.jpg)　共享专家与路由专家在同一个 FFN 位置汇合。ByteByteGo [[9]](../section.html#ref-9)

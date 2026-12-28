@@ -22,44 +22,50 @@
         <mxCell id="caption1" vertex="1" parent="product1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;(b)  GPU tray&lt;/b&gt;">
           <mxGeometry x="0" y="182" width="370" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="p0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Inference A · NIC&lt;/b&gt;&lt;br&gt;GPU / HBM&lt;br&gt;Host DRAM">
-          <mxGeometry x="0" y="242" width="240" height="90" as="geometry" />
+        <mxCell id="flow-panel" parent="1" vertex="1" style="group;html=1;connectable=0;recursiveResize=1;">
+          <mxGeometry x="0" y="242" width="760" height="366" as="geometry" />
         </mxCell>
-        <mxCell id="p1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Inference B · NIC&lt;/b&gt;&lt;br&gt;GPU / HBM&lt;br&gt;Host DRAM">
-          <mxGeometry x="260" y="242" width="240" height="90" as="geometry" />
+        <mxCell id="p0" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Inference A · NIC&lt;/b&gt;&lt;br&gt;GPU / HBM&lt;br&gt;Host DRAM">
+          <mxGeometry x="0" y="0" width="240" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="p2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Agent + Tools · NIC&lt;/b&gt;&lt;br&gt;CPU / DRAM&lt;br&gt;Video processing">
-          <mxGeometry x="520" y="242" width="240" height="90" as="geometry" />
+        <mxCell id="p1" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Inference B · NIC&lt;/b&gt;&lt;br&gt;GPU / HBM&lt;br&gt;Host DRAM">
+          <mxGeometry x="260" y="0" width="240" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="net" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Ethernet switches   ·   RPC / Storage I/O&lt;/b&gt;">
-          <mxGeometry x="0" y="375" width="760" height="52" as="geometry" />
+        <mxCell id="p2" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#E1ECF7;strokeColor=#7898B8;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Agent + Tools · NIC&lt;/b&gt;&lt;br&gt;CPU / DRAM&lt;br&gt;Video processing">
+          <mxGeometry x="520" y="0" width="240" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="p0-net" edge="1" source="p0" target="net" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.15789473684210525;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="net" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#EAEFF4;strokeColor=#8594A7;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Ethernet switches   ·   RPC / Storage I/O&lt;/b&gt;">
+          <mxGeometry x="0" y="133" width="760" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p0-net" edge="1" source="p0" target="net" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.15789473684210525;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="p1-net" edge="1" source="p1" target="net" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="p1-net" edge="1" source="p1" target="net" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="p2-net" edge="1" source="p2" target="net" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.8421052631578947;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="p2-net" edge="1" source="p2" target="net" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.8421052631578947;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="s0" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Milvus · NIC&lt;/b&gt;&lt;br&gt;DRAM + NVMe&lt;br&gt;Search / Index">
-          <mxGeometry x="0" y="470" width="240" height="92" as="geometry" />
+        <mxCell id="s0" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Milvus · NIC&lt;/b&gt;&lt;br&gt;DRAM + NVMe&lt;br&gt;Search / Index">
+          <mxGeometry x="0" y="228" width="240" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="s1" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;State service · NIC&lt;/b&gt;&lt;br&gt;Log + Checkpoint&lt;br&gt;Task versions">
-          <mxGeometry x="260" y="470" width="240" height="92" as="geometry" />
+        <mxCell id="s1" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;State service · NIC&lt;/b&gt;&lt;br&gt;Log + Checkpoint&lt;br&gt;Task versions">
+          <mxGeometry x="260" y="228" width="240" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="s2" vertex="1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Object store · NIC&lt;/b&gt;&lt;br&gt;Files · Video&lt;br&gt;Segments / Artifacts">
-          <mxGeometry x="520" y="470" width="240" height="92" as="geometry" />
+        <mxCell id="s2" vertex="1" parent="flow-panel" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#DFF1E9;strokeColor=#5B997C;fontColor=#203D51;fontSize=17;fontFamily=Helvetica;whiteSpace=wrap;html=1;" value="&lt;b&gt;Object store · NIC&lt;/b&gt;&lt;br&gt;Files · Video&lt;br&gt;Segments / Artifacts">
+          <mxGeometry x="520" y="228" width="240" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="net-s0" edge="1" source="net" target="s0" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.15789473684210525;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="net-s0" edge="1" source="net" target="s0" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.15789473684210525;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="net-s1" edge="1" source="net" target="s1" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="net-s1" edge="1" source="net" target="s1" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="net-s2" edge="1" source="net" target="s2" parent="1" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.8421052631578947;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
+        <mxCell id="net-s2" edge="1" source="net" target="s2" parent="flow-panel" style="html=1;rounded=0;strokeWidth=1.6;strokeColor=#496777;endArrow=block;endFill=1;endSize=7;exitX=0.8421052631578947;exitY=1;entryX=0.5;entryY=0;startArrow=block;startSize=7;startFill=1;">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-label" parent="flow-panel" value="(c)  推理节点与共享服务" style="rounded=1;absoluteArcSize=1;arcSize=10;strokeWidth=1.2;strokeColor=none;fillColor=none;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#183552;" vertex="1">
+          <mxGeometry x="0" y="330" width="760" height="36" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

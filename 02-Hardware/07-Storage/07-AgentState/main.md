@@ -36,9 +36,9 @@ T42 需要同时追踪几份寿命不同的数据。向量索引帮 A 找到手�
 
 ### 个人设备上的统一内存与本地 SSD
 
-在 @fig-agent-local (a) 的 DGX Spark [[2]](#ref-2) 上，Grace CPU 执行 Agent 和工具，Blackwell GPU 运行模型。按硬件指南 [[3]](#ref-3)，两者共享 128 GB LPDDR5x。模型文件、手册、向量索引和增量日志可以保存在本地 NVMe SSD。读录像时，工具先按时间定位片段，只把需要解码的部分读入内存。
+在 @fig-agent-local (a) 的 DGX Spark [[2]](#ref-2) 上，Grace CPU 执行 Agent 和工具，Blackwell GPU 运行模型。按硬件指南 [[3]](#ref-3)，两者共享 128 GB LPDDR5x。模型文件、手册、向量索引和增量日志可以保存在本地 NVMe SSD。沿 @fig-agent-local (c) 的路径读录像时，工具先按时间定位片段，只把需要解码的部分读入内存。
 
-![(a) DGX Spark 桌面设备 [[2]](#ref-2)，(b) 设备后面板 [[3]](#ref-3)。下方为本地推理的逻辑读写路径，产品图来自 NVIDIA](images/local-agent.png){#fig-agent-local .lightbox width=93%}
+![(a) DGX Spark 桌面设备 [[2]](#ref-2)，(b) 设备后面板 [[3]](#ref-3)。(c) 为本地推理的逻辑读写路径，产品图来自 NVIDIA](images/local-agent.png){#fig-agent-local .lightbox width=93%}
 
 假设运行时和系统预留 16 GB，量化权重占 64 GB，KV 与临时缓冲区共占 12 GB，索引至多还剩 36 GB。后面会算出，1000 万条 1024 维 FP32 向量仅数据就有 40.96 GB。此时可以降低向量精度，把热点页留在内存，冷页从 SSD 按需读。统一内存设备上，把同一份数据从 GPU 可用区域改归 CPU 管理，并不会凭空多出一个 128 GB 的内存池。
 
@@ -46,9 +46,9 @@ T42 需要同时追踪几份寿命不同的数据。向量索引帮 A 找到手�
 
 ### 企业节点间的知识共享
 
-把 T42 放到企业私有云，检索和工具服务可以独立扩容。@fig-agent-enterprise (a) 中 DGX B200 [[4]](#ref-4) 的计算接口和存储接口位于不同位置，(b) 的 GPU 托盘有 8 颗 B200。图下方将各类业务流量画在同一交换网络上，实际部署可以分网。GPU 之间的高速互联无法代替检索节点接入共享存储的网卡。
+把 T42 放到企业私有云，检索和工具服务可以独立扩容。@fig-agent-enterprise (a) 中 DGX B200 [[4]](#ref-4) 的计算接口和存储接口位于不同位置，@fig-agent-enterprise (b) 的 GPU 托盘有 8 颗 B200。@fig-agent-enterprise (c) 将各类业务流量画在同一交换网络上，实际部署可以分网。GPU 之间的高速互联无法代替检索节点接入共享存储的网卡。
 
-![(a) DGX B200 后面板，(b) GPU 托盘-NVIDIA [[4]](#ref-4)。下方为两台推理服务器共享检索、状态和对象存储服务的示例](images/enterprise-agent.png){#fig-agent-enterprise .lightbox width=100%}
+![(a) DGX B200 后面板，(b) GPU 托盘-NVIDIA [[4]](#ref-4)。(c) 为两台推理服务器共享检索、状态和对象存储服务的示例](images/enterprise-agent.png){#fig-agent-enterprise .lightbox width=100%}
 
 以 A 查询“停机前是否出现手册所述的报警信号”为例，数据会经过三次交接。
 
@@ -60,11 +60,11 @@ T42 需要同时追踪几份寿命不同的数据。向量索引帮 A 找到手�
 
 ### 大规模集群中的交错执行
 
-在 @fig-agent-fleet 中，一批任务正在 Prefill，另一批正在 Decode，还有任务在等待录像、检索或子 Agent。虚线表示调度决策，实线表示数据搬运。图中把 Prefill 与 Decode 拆开部署，因而首轮已经要交接一次 KV。之后若请求迁移到另一节点，还可能再搬一次。两笔流量要分别计入网络预算。
+在 @fig-agent-fleet (c) 中，一批任务正在 Prefill，另一批正在 Decode，还有任务在等待录像、检索或子 Agent。虚线表示调度决策，实线表示数据搬运。图中把 Prefill 与 Decode 拆开部署，因而首轮已经要交接一次 KV。之后若请求迁移到另一节点，还可能再搬一次。两笔流量要分别计入网络预算。
 
-![(a) BlueField-4 STX 机架 [[5]](#ref-5)，(b) 存储托盘 [[6]](#ref-6)-NVIDIA。下方为分离部署示意，KV 层可按需淘汰，任务状态独立持久化](images/fleet-agent.png){#fig-agent-fleet .lightbox width=100%}
+![(a) BlueField-4 STX 机架 [[5]](#ref-5)，(b) 存储托盘 [[6]](#ref-6)-NVIDIA。(c) 为分离部署示意，KV 层可按需淘汰，任务状态独立持久化](images/fleet-agent.png){#fig-agent-fleet .lightbox width=100%}
 
-把 (a)、(b) 放回 [7.3 的集群通路图](../03-DistributedIO/section.qmd#fig-io-fabrics)。即使像 DGX SuperPOD B200 [[7]](#ref-7) 那样单设存储网，索引冷加载、KV 回迁和报告写入仍可能共用出口。大量工具同时返回时，小块证据读取就可能排在视频大文件之后。
+把 @fig-agent-fleet (a)、(b) 放回 [7.3 的集群通路图](../03-DistributedIO/section.qmd#fig-io-fabrics)。即使像 DGX SuperPOD B200 [[7]](#ref-7) 那样单设存储网，索引冷加载、KV 回迁和报告写入仍可能共用出口。大量工具同时返回时，小块证据读取就可能排在视频大文件之后。
 
 **物理卡数、在线任务数和推理 Batch Size 是三个不同的量。** 卡数决定可用资源，在线任务包括所有等待者，Batch Size 只计一次执行中实际被选中的序列。一条序列可能由多张卡并行计算，一个任务也可能同时展开多个分支。即使等待中的任务没有占用当前批次的计算位置，它留下的 KV 仍可能挤掉下一批请求。
 
@@ -182,7 +182,7 @@ SPFresh [[13]](#ref-13) 将更新限制在受影响的向量分区附近。新�
 
 ### 分布式向量数据库的读写通路
 
-把 @fig-agent-enterprise 的 Milvus 节点展开，内部还可以再拆分。查询服务扩容时，新节点还要知道哪些分段已经建好索引、最近一次写入在哪里。Milvus 2.6 架构 [[15]](#ref-15) 把计算节点与持久存储分开。如 @fig-agent-milvus 所示，右侧的元数据存储、预写日志（WAL）和对象存储分别保存管理信息、可恢复的写入记录和成批的数据及索引文件。
+把 @fig-agent-enterprise 的 Milvus 节点展开，内部还可以再拆分。查询服务扩容时，新节点还要知道哪些分段已经建好索引、最近一次写入在哪里。Milvus 2.6 架构 [[15]](#ref-15) 把计算节点与持久存储分开。如 @fig-agent-milvus 所示，元数据存储、预写日志（WAL）和对象存储分别保存管理信息、可恢复的写入记录和成批的数据及索引文件。
 
 ![Milvus 2.6 的流式节点、查询节点、数据节点与持久存储-Milvus [[15]](#ref-15)](images/milvus.png){#fig-agent-milvus .lightbox width=100%}
 
@@ -257,19 +257,17 @@ LangGraph [[17]](#ref-17) 的 Checkpointer 保存线程内状态，Store 支持�
 
 **任务快照和文件快照的节奏可以不同。** 以下只数任务状态的字节，不含 S73 的文件。每 10 步提交一份 1000 KB 快照，第 73 步后已写 7000 KB。若每步另记 4 KB 事件，累计多写 292 KB。恢复时先读第 70 步快照，再按序回放 71–73。只要日志覆盖所有不确定输入和工具结果，就无需再执行这三步。若最后两条尚未落盘，则还要重做两步。
 
-Temporal 的事件历史 [[23]](#ref-23) 说明了回放的边界。对照官方示例 [[24]](#ref-24) 中的 @fig-agent-events 与 @fig-agent-history，事件 5 和 6 只能确认工具已调度并开始执行。直到第 7 条完成事件写入，接替的 Worker 才有可复用的结果。按 Temporal 的幂等性建议 [[25]](#ref-25)，若外部操作已经生效但回执丢失，重试时仍需接收端按幂等键去重或先查询结果。
+Temporal 的事件历史 [[23]](#ref-23) 说明了回放的边界。在官方示例 [[24]](#ref-24) 中，@fig-agent-events (a) 的事件 5 和 6 只能确认工具已调度并开始执行。@fig-agent-events (b) 中，接替的 Worker 读回并回放历史，看到第 7 条完成事件后才有可复用的结果。按 Temporal 的幂等性建议 [[25]](#ref-25)，若外部操作已经生效但回执丢失，重试时仍需接收端按幂等键去重或先查询结果。
 
-![工具调度与开始事件-Temporal Web UI [[24]](#ref-24)](images/temporal-events.png){#fig-agent-events .lightbox width=59%}
+[]{#fig-agent-history}
 
-从服务端读取历史时，接替者还需要回放后续完成事件，才能确定从哪里继续。
-
-![Worker 取回包含完成事件的历史-Temporal [[24]](#ref-24)](images/temporal-history.png){#fig-agent-history .lightbox width=54%}
+![(a) Temporal Web UI 中的工具调度与开始事件。(b) Worker 取回含完成事件的历史，Temporal [[24]](#ref-24)](images/temporal-replay.png){#fig-agent-events .lightbox width=100%}
 
 ## Agentic AI 存储系统优化
 
 一条证据从磁盘送到模型，需要经历检索、原文读取、网络传输和前缀计算。命中向量索引页只能省掉部分随机读，命中检索结果可以省掉整次搜索，命中兼容的 KV 才能进一步省掉前缀计算。选择缓存层时，先看任务实际在等哪一步。
 
-在 @fig-agent-opt 中，沿左侧读，A 等待录像时要决定把前缀放在哪里，返回时要找到能接着用它的推理节点。沿右侧读，B 需要查到正确版本的证据，并决定是否把新经验写回索引。两边都可能向同一台存储节点发起 I/O。只有把两条路径放在一起，才能解释为什么后台更新也会让续推变慢。
+在 @fig-agent-opt 中，A 等待录像时要决定把前缀放在哪里，返回时要找到能接着用它的推理节点。B 需要查到正确版本的证据，并决定是否把新经验写回索引。两条路径都可能向同一台存储节点发起 I/O。只有把两条路径放在一起，才能解释为什么后台更新也会让续推变慢。
 
 ![Agentic AI 存储优化全景。箭头连接调度决策与其依赖的数据服务，列出的系统分别代表不同方案，未作为一套技术栈联合验证](images/agent-optimization.png){#fig-agent-opt .lightbox width=100%}
 

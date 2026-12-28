@@ -12,7 +12,7 @@
 
 **写入尖峰期间，读样本的 GPU 等了吗？** 上半幅只记录每秒读了多少数据。先找出同步训练中最后拿到样本的进程（Rank），将其预取队列耗尽、读请求完成和 GPU 等待的时刻与尖峰对齐。若等待发生在数据到达之后，应查客户端解码。若读请求本身变慢，再沿分片编号查服务盘、网口和可选副本。
 
-以 NVIDIA DGX GB200 SuperPOD [[2]](#ref-2) 为例，@fig-io-su 左下方的八个计算机架组成一个可扩展单元（Scalable Unit，SU）。从右侧的 High Performance Storage 出发，沿黑色虚线到存储侧的叶交换机（Leaf），再沿橙色连线上行到脊交换机（Spine）。读出的样本从这里沿绿色连线回到计算侧 Leaf，最后进入左下方的机架。写检查点时，数据沿相反方向流动。
+以 NVIDIA DGX GB200 SuperPOD [[2]](#ref-2) 为例，@fig-io-su 中的八个计算机架组成一个可扩展单元（Scalable Unit，SU）。从 High Performance Storage 出发，沿黑色虚线到存储侧的叶交换机（Leaf），再沿橙色连线上行到脊交换机（Spine）。读出的样本从这里沿绿色连线回到计算侧 Leaf，最后进入计算机架。写检查点时，数据沿相反方向流动。
 
 ![一个可扩展单元内的存储与带内以太网，Figure 13-NVIDIA [[2]](#ref-2)](images/nv13.png){#fig-io-su .lightbox}
 
@@ -36,11 +36,11 @@ By ZOMI、吴冠霆
 
 ![同一段样本的三种读取方式。(a) 块缓存，(b) 并行文件，(c) 对象范围读，(d) [Micron 9550](../01-StorageModel/section.qmd#fig-sm-devices)、DDN AI400X2T [[8]](#ref-8) 与华为 A800 [[7]](#ref-7) 的硬件示例。设备与上方接口没有逐列对应关系](images/addressing.png){#fig-io-address .lightbox width=100%}
 
-- **(a) 块（Block）。** 若缓存管理器直接管理一个 NVMe 命名空间 [[38]](#ref-38)，它要记住 A1 在卷中的位置。假设 A1 连续存放且起点对齐，逻辑块大小为 4096 B。目标范围从相对逻辑块号（LBA）1464 开始，块内偏移为 3456 B，要读 245 块。控制器再把 LBA 映射到实际介质。改用 NVMe over Fabrics（NVMe-oF）访问远端命名空间，仍可以按块号读。
-- **(b) 文件（File）。** 加载器按路径打开 A1，再从偏移 6,000,000 B 处读 1,000,000 B。NFS 客户端可以用文件句柄向服务器读数据。Lustre、3FS 等并行文件系统的客户端还可依据文件布局，向相应的存储节点发起读取。分片跨两台机器时，一次应用读取可能拆成多笔 I/O。
-- **(c) 对象（Object）。** 若 A1 是桶中的一个对象，加载器可以按桶名和对象键发起 S3 GetObject 请求 [[39]](#ref-39)，指定 `Range: bytes=6000000-6999999`。区间两端都包含在内。服务端负责定位底层数据。若预计马上要读 A:71，也可以取回整片，放入[本地分片缓存](../04-TrainingStorage/section.qmd#fig-train-sample)。
+- @fig-io-address (a) **块（Block）。** 若缓存管理器直接管理一个 NVMe 命名空间 [[38]](#ref-38)，它要记住 A1 在卷中的位置。假设 A1 连续存放且起点对齐，逻辑块大小为 4096 B。目标范围从相对逻辑块号（LBA）1464 开始，块内偏移为 3456 B，要读 245 块。控制器再把 LBA 映射到实际介质。改用 NVMe over Fabrics（NVMe-oF）访问远端命名空间，仍可以按块号读。
+- @fig-io-address (b) **文件（File）。** 加载器按路径打开 A1，再从偏移 6,000,000 B 处读 1,000,000 B。NFS 客户端可以用文件句柄向服务器读数据。Lustre、3FS 等并行文件系统的客户端还可依据文件布局，向相应的存储节点发起读取。分片跨两台机器时，一次应用读取可能拆成多笔 I/O。
+- @fig-io-address (c) **对象（Object）。** 若 A1 是桶中的一个对象，加载器可以按桶名和对象键发起 S3 GetObject 请求 [[39]](#ref-39)，指定 `Range: bytes=6000000-6999999`。区间两端都包含在内。服务端负责定位底层数据。若预计马上要读 A:71，也可以取回整片，放入[本地分片缓存](../04-TrainingStorage/section.qmd#fig-train-sample)。
 
-**系统组织。** 看 (d) 中的盘和存储节点。单台服务器可以集中管理多块盘，也可以与其他服务器共同保存分片和副本。把这批服务器独立于 GPU 集群部署，就能分别扩充容量和算力。在计算端增加本地缓存后，第二次读 A1 可能完全不经过网络。集中或分布描述数据由谁管理，存算分离描述资源能否独立扩展，分层缓存决定一次读取实际走多远。
+**系统组织。** 看 @fig-io-address (d) 中的盘和存储节点。单台服务器可以集中管理多块盘，也可以与其他服务器共同保存分片和副本。把这批服务器独立于 GPU 集群部署，就能分别扩充容量和算力。在计算端增加本地缓存后，第二次读 A1 可能完全不经过网络。集中或分布描述数据由谁管理，存算分离描述资源能否独立扩展，分层缓存决定一次读取实际走多远。
 
 同理，Tensor、Vector 描述应用怎样组织数据，`.bin` 和 Safetensors 涉及文件命名或字节布局，检查点则是一组用于恢复的状态。它们都可以写成共享文件，也可以上传成对象。即便 Lustre 内部把数据交给对象存储服务器，训练进程看到的仍可以是文件路径。
 
@@ -56,13 +56,13 @@ By ZOMI、吴冠霆
 
 图中三条路径按通信双方和用途划分。若跨域计算和存储 I/O 共用网卡或交换机上行口，就要把同一方向的流量合并核算。样本一旦命中本地 NVMe，便不再占用共享存储出口，但仍可能与通信缓冲区争用 PCIe 或主存带宽。
 
-不过，即便 NVLink 已经把多个计算托盘连成了超节点，每块 SSD 仍接在某个托盘的 I/O 控制器上。以 DGX Vera Rubin NVL72 [[3]](#ref-3) 为例，@fig-io-rubin 两侧的 Bay B 各有两个 E1.S NVMe 缓存盘位，中央的 BlueField-4 DPU 负责以太网存储接入和系统管理通信。每个托盘另有一块 E1.S 启动盘。
+不过，即便 NVLink 已经把多个计算托盘连成了超节点，每块 SSD 仍接在某个托盘的 I/O 控制器上。以 DGX Vera Rubin NVL72 [[3]](#ref-3) 为例，@fig-io-rubin (a) 中的两个 Bay B 各有两个 E1.S NVMe 缓存盘位，中央的 BlueField-4 DPU 负责以太网存储接入和系统管理通信。每个托盘另有一块 E1.S 启动盘。
 
-![Vera Rubin 计算托盘正面，四个缓存盘位分列两侧-NVIDIA [[3]](#ref-3)](images/rubin-front.png){#fig-io-rubin .lightbox}
+[]{#fig-io-rubin-pcie}
 
-把面板和 @fig-io-rubin-pcie 对起来看，顶部四个 E1.S 图标就是缓存盘，CPU 1 右侧另有一块启动盘。以最左边的缓存盘为例，紫色的 PCIe 连线通向 CPU 0，CPU 0 再通过浅蓝色的 C2C 链路连接 GPU 0 和 GPU 1。若读者换成 GPU 3，它就位于 CPU 1 一侧，数据可能要多跨一个互联。底部密集的 NVLink 连线描述的是 GPU 之间的互联，单看它们无法判断本地盘读得有多快。
+![(a) Vera Rubin 计算托盘的四个 E1.S 缓存盘位。(b) 托盘内的 NVMe、PCIe Switch、CPU 与 GPU 连接，NVIDIA [[3]](#ref-3)](images/rubin-tray.png){#fig-io-rubin .lightbox width=100%}
 
-![计算托盘内的 NVMe、PCIe Switch、CPU 与 GPU 连接-NVIDIA [[3]](#ref-3)](images/rubin-pcie.png){#fig-io-rubin-pcie .lightbox width=85%}
+@fig-io-rubin (b) 中的四块 E1.S 缓存盘分别接入两颗 CPU，CPU 1 另有一块启动盘。以其中一块接入 CPU 0 的盘为例，紫色的 PCIe 连线通向 CPU 0，CPU 0 再通过浅蓝色的 C2C 链路连接 GPU 0 和 GPU 1。若读者换成 GPU 3，它就位于 CPU 1 一侧，数据可能要多跨一个互联。底部密集的 NVLink 连线描述的是 GPU 之间的互联，单看它们无法判断本地盘读得有多快。
 
 Rubin 用户手册 [[4]](#ref-4) 给出了一种读缓存配置。四块盘用 RAID 0 组成一个卷，启用 `cachefilesd` 后，首次读取共享文件时可以在本地留一份。即使本地卷损坏，原文件仍在共享存储上。
 
@@ -76,7 +76,7 @@ GB200 SuperPOD [[2]](#ref-2) 把跨机架的 GPU 集合通信放在独立的 Inf
 
 ![经 Super Spine 互联的多个 SU，Figure 14-NVIDIA [[2]](#ref-2)](images/nv14.png){#fig-io-super .lightbox}
 
-把[机架连接图](https://images.openai.com/static-rsc-4/3jUYadgYJ0OE2gbKfigE_fxbm_lCZk4L1F1OKh7vkqvedzEuE7Hk2LPwwHyNjU3Bl7Mre8N7YY-YI3F2aan5cRTHxfkll8JVlixZGJI1gTYpKdWREBVMkFWJ66ZKfo7MmZdNsRlS3JFUFpsxPzpavomFUS4aCepnBYUKBl_gPgk?purpose=inline)简化成 @fig-io-underlay，就能比较同一份样本放在不同位置时的路径。假设读者在左框的 GB200 Rack，样本也在左框的 High Speed Storage。读出的数据从右边一组 Leaf 上行到本组 Spine，再从左边一组 Leaf 下行，全程留在框内。若样本只在右框，数据就要沿斜线经过框外的 Super Spine 才能回来。多个 SU 同时读取右框的热门分片时，会争用右框通往上层的端口。即使为存储划出专用 VXLAN，这些物理端口的容量也不会增加。
+把[机架连接图](https://images.openai.com/static-rsc-4/3jUYadgYJ0OE2gbKfigE_fxbm_lCZk4L1F1OKh7vkqvedzEuE7Hk2LPwwHyNjU3Bl7Mre8N7YY-YI3F2aan5cRTHxfkll8JVlixZGJI1gTYpKdWREBVMkFWJ66ZKfo7MmZdNsRlS3JFUFpsxPzpavomFUS4aCepnBYUKBl_gPgk?purpose=inline)简化成 @fig-io-underlay，就能比较同一份样本放在不同位置时的路径。当 GB200 Rack 与 High Speed Storage 在同一个 SU 内时，样本从存储侧 Leaf 上行到本组 Spine，再经计算侧 Leaf 下行。若样本只在另一个 SU，数据还要经过 Super Spine。多个 SU 同时读取同一热门分片时，会争用存放该分片的 SU 的上行端口。即使为存储划出专用 VXLAN，这些物理端口的容量也不会增加。
 
 ![存储以太网的底层交换路径和端点，Figure 15-NVIDIA [[2]](#ref-2)](images/nv15.png){#fig-io-underlay .lightbox}
 
@@ -92,11 +92,11 @@ GB200 SuperPOD [[2]](#ref-2) 把跨机架的 GPU 集合通信放在独立的 Inf
 
 有些作业选择共用网络，是因为单独留给存储的入口太窄了。以智能体发起的一次分布式查询为例，GPU 先扫描共享存储上的 Parquet 文件，再按分组键把记录重新分发给其他服务器（Shuffle）。扫描时最忙的是存储到计算节点的路径，重分发时最忙的可能是计算节点之间的路径。
 
-NVIDIA 在这类负载上的测试与建模 [[6]](#ref-6) 显示，扫描最密集的压缩数据时，要让 GPU 充分发挥性能，每卡至少需要 35 GB/s 的存储供给。对照 @fig-io-scan 左侧，一台 Vera RTX PRO 服务器的八张 GPU 共用一颗 800 Gb/s 的 BlueField-4 DPU，Scale-In 入口均分下来每卡只有 12.5 GB/s。后端再加闪存，也填不上这个缺口。
+NVIDIA 在这类负载上的测试与建模 [[6]](#ref-6) 显示，扫描最密集的压缩数据时，要让 GPU 充分发挥性能，每卡至少需要 35 GB/s 的存储供给。看 @fig-io-scan 中的 Scale-In 路径，一台 Vera RTX PRO 服务器的八张 GPU 共用一颗 800 Gb/s 的 BlueField-4 DPU，Scale-In 入口均分下来每卡只有 12.5 GB/s。后端再加闪存，也填不上这个缺口。
 
 ![Vera RTX PRO 服务器的安全接入与数据传输路径，每卡带宽按单向线速计。依据 NVIDIA 数据处理参考架构 [[6]](#ref-6)](images/scan-fabric.png){#fig-io-scan .lightbox}
 
-于是这套参考架构让存储读取和 Shuffle 都走右侧的 Scale-Out 网络。ConnectX SuperNIC 经 Spectrum-X 以太网为每卡提供最高 50 GB/s 的网络带宽，BlueField-4 继续负责安全接入。扫描与 Shuffle 错峰时，都能用到高速端口。若下一批文件已经开始预取，上一批记录还在重分发，两股流量就得分摊同一方向上的接收带宽。
+于是这套参考架构让存储读取和 Shuffle 都走 Scale-Out 网络。ConnectX SuperNIC 经 Spectrum-X 以太网为每卡提供最高 50 GB/s 的网络带宽，BlueField-4 继续负责安全接入。扫描与 Shuffle 错峰时，都能用到高速端口。若下一批文件已经开始预取，上一批记录还在重分发，两股流量就得分摊同一方向上的接收带宽。
 
 因此，决定是否共用网络，关键在于哪些流量会在同一时段、同一方向上相遇。上述 35 GB/s 只针对高强度扫描。Rubin 手册 [[4]](#ref-4) 也为远端并行文件系统提供了多种接法，默认走融合以太网，也可用 InfiniBand。
 
@@ -142,7 +142,7 @@ NVIDIA 在这类负载上的测试与建模 [[6]](#ref-6) 显示，扫描最密�
 
 ::::::
 
-**从一块盘追到 GPU。** 对照 @fig-io-products (c) 和 @fig-io-ceres (a)，[Ceres 机箱](images/ceres-front.webp)右侧的 E1.L 闪存盘提供容量，八块 U.2 盘提供低延迟存储。左侧两只拉手对应两个可抽换的 DNode 托盘。沿 (b) 自下而上，闪存经冗余 PCIe Switch 接到两侧托盘。一次读只需选一条可用路径，经托盘的 DPU 和网口把数据送上后端网络。
+**从一块盘追到 GPU。** 对照 @fig-io-products (c) 和 @fig-io-ceres (a)，[Ceres 机箱](images/ceres-front.webp)中的 E1.L 闪存盘提供容量，八块 U.2 盘提供低延迟存储。机箱上的两只拉手对应两个可抽换的 DNode 托盘。在 @fig-io-ceres (b) 中，闪存经冗余 PCIe Switch 接到两侧托盘。一次读只需选一条可用路径，经托盘的 DPU 和网口把数据送上后端网络。
 
 []{#fig-io-dbox}
 
@@ -152,15 +152,15 @@ NVIDIA 在这类负载上的测试与建模 [[6]](#ref-6) 显示，扫描最密�
 
 网口和盘都留出了余量，处理协议、校验和加密的 CPU 仍可能先饱和。这些工作里，有些在数据经过网卡时就能完成。
 
-NVIDIA 在 2026 年 3 月发布的 BlueField-4 STX 参考架构 [[16]](#ref-16) 把这部分工作交给专用处理器。@fig-io-stx (a) 中的[机架](images/stx-rack.jpg)按层装入 (b) 所示的[存储托盘](images/stx-tray.jpg)。托盘中央并排的两颗芯片，在 (c) 的[处理器板卡](images/stx-processor.jpg)上看得更清楚。Vera CPU 和 ConnectX-9 SuperNIC 组合在一起，让托盘在接入 Spectrum-X 以太网的同时，也能就地处理存储请求。
+NVIDIA 在 2026 年 3 月发布的 BlueField-4 STX 参考架构 [[16]](#ref-16) 把这部分工作交给专用处理器。@fig-io-stx (a) 中的[机架](images/stx-rack.jpg)按层装入 @fig-io-stx (b) 所示的[存储托盘](images/stx-tray.jpg)。托盘中央并排的两颗芯片，在 @fig-io-stx (c) 的[处理器板卡](images/stx-processor.jpg)上看得更清楚。Vera CPU 和 ConnectX-9 SuperNIC 组合在一起，让托盘在接入 Spectrum-X 以太网的同时，也能就地处理存储请求。
 
 []{#fig-io-roles}
 
-![上组 (a) STX 机架 [[16]](#ref-16)，(b) 存储托盘 [[17]](#ref-17)，(c) 存储处理器 [[18]](#ref-18)。下组为计算、控制与存储托盘分工，NVIDIA 图 1 [[19]](#ref-19)](images/stx-path.png){#fig-io-stx .lightbox}
+![(a) STX 机架 [[16]](#ref-16)，(b) 存储托盘 [[17]](#ref-17)，(c) 存储处理器 [[18]](#ref-18)。(d) 计算、控制与存储托盘分工，NVIDIA 图 1 [[19]](#ref-19)](images/stx-path.png){#fig-io-stx .lightbox}
 
-沿 @fig-io-stx 下组的浅色横带看，三类托盘都有 BlueField，承担的工作却不同。左侧是运行训练和推理的 Rubin GPU 托盘，中间是运行调度器等控制服务的 Vera CPU 托盘。两者都用集成 Grace CPU 的 BlueField-4 DPU 分担 host 的网络和存储接入工作。右侧的 STX 托盘直接连接 SSD，负责提供共享 KV Cache。
+在 @fig-io-stx (d) 中，三类托盘都有 BlueField，承担的工作却不同。Rubin GPU 托盘运行训练和推理，Vera CPU 托盘运行调度器等控制服务。两者都用集成 Grace CPU 的 BlueField-4 DPU 分担 host 的网络和存储接入工作。STX 托盘直接连接 SSD，负责提供共享 KV Cache。
 
-以读取缓存为例，按 NVIDIA 的部署方式 [[19]](#ref-19)，数据从右侧 SSD 读出，存储处理器可在传输途中完成校验和加密，再由左侧 DPU 接收。中间的调度器决定任务放在哪里，缓存内容无需经它转发。这样能腾出 CPU 时间，却解决不了前面只有四块盘在忙的问题。要让其余盘也参与，还得看文件是怎么写进去的。
+以读取缓存为例，按 NVIDIA 的部署方式 [[19]](#ref-19)，数据从 STX 托盘的 SSD 读出，存储处理器可在传输途中完成校验和加密，再由计算节点的 DPU 接收。调度器决定任务放在哪里，缓存内容无需经它转发。这样能腾出 CPU 时间，却解决不了前面只有四块盘在忙的问题。要让其余盘也参与，还得看文件是怎么写进去的。
 
 ### DeepSeek 3FS 与并行存储 {#分布式文件与对象的并行访问}
 
@@ -168,9 +168,9 @@ NVIDIA 在 2026 年 3 月发布的 BlueField-4 STX 参考架构 [[16]](#ref-16) 
 
 沿 @fig-io-address (b) 继续追踪 A1。应用只给出文件偏移和长度，客户端要把它们换成一组服务器地址。
 
-DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开处理。@fig-io-overview 中，两种应用接口都汇入同一个用户态客户端。打开文件时，客户端走左侧的 Metadata Path，向元数据服务查询目录项和文件属性，这些信息保存在底部的 FoundationDB 中。
+DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开处理。@fig-io-overview 中，两种应用接口都汇入同一个用户态客户端。打开文件时，客户端走 Metadata Path，向元数据服务查询目录项和文件属性，这些信息保存在底部的 FoundationDB 中。
 
-拿到布局信息后，客户端就能在本地查右侧的放置表（Chain Table）。例如，图中 Data Chunk 的箭头指向第 2 行，这一行列出 A、B、D，正好对应下面三台块服务器。客户端据此沿 Data Path 直接向块服务器取数，不必每读一块就回头查一次目录。
+拿到布局信息后，客户端就能在本地查放置表（Chain Table）。例如，图中 Data Chunk 的箭头指向第 2 行，这一行列出 A、B、D，正好对应下面三台块服务器。客户端据此沿 Data Path 直接向块服务器取数，不必每读一块就回头查一次目录。
 
 ![3FS 用户态客户端、元数据路径与数据放置，论文 Figure 1-DeepSeek [[1]](#ref-1)，[MIT 许可](images/3fs-vnext-LICENSE.txt)](images/3fs-overview.png){#fig-io-overview .lightbox width=77%}
 
@@ -208,7 +208,7 @@ DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开�
 
 ![3FS 的文件访问与专用 KV Cache 访问路径-依据 DeepSeek 两个分支的接口说明 [[22]](#ref-22)](images/kv-path.png){#fig-io-kv-path .lightbox}
 
-@fig-io-evolution 中间的蓝框保留了早期 3FS 的副本机制，又增加了纠删码。沿左支往下看，训练作业可以沿用 FUSE、USRBIO，也可以用原生文件或 Blob 客户端。论文中的 240 节点实例用双副本保存训练状态等数据。右支的 300 节点推理集群则用专用客户端访问缓存块，用纠删码保护数据。底部两框是两套部署实例，接口本身并不限定保护方式。
+@fig-io-evolution 中间的蓝框保留了早期 3FS 的副本机制，又增加了纠删码。训练作业可以沿用 FUSE、USRBIO，也可以用原生文件或 Blob 客户端。论文中的 240 节点实例用双副本保存训练状态等数据。另一个 300 节点推理集群则用专用客户端访问缓存块，用纠删码保护数据。底部两框是两套部署实例，接口本身并不限定保护方式。
 
 ![从早期 3FS 到不同工作负载的客户端和生产部署。依据 Fire-Flyer 2 [[5]](#ref-5)、3FS 论文 [[1]](#ref-1) 和 vnext 接口说明 [[22]](#ref-22)](images/3fs-evolution.png){#fig-io-evolution .lightbox}
 
@@ -230,21 +230,21 @@ DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开�
 
 实际部署时，文件服务和介质接入也可以放回同一台机器。VAST 与 Supermicro 的 EBox [[25]](#ref-25) 就在一台服务器上运行一个 CNode 和两个 DNode 容器。软件仍能分别调度这些角色，但主机一旦掉电，三个实例会一起退出。
 
-从 @fig-io-daos 左上角的单路服务器看，网卡和 NVMe 盘分别通过 PCIe 接到 CPU，CPU 上方是存放持久索引的存储级内存。DAOS [[26]](#ref-26) 通过用户态 SPDK 访问 NVMe。右上角的双路服务器把这组连接重复了两次。两颗 CPU 通过 UPI 互联，各有本地网卡和盘，各运行一个服务实例。
+从 @fig-io-daos 中的单路服务器看，网卡和 NVMe 盘分别通过 PCIe 接到 CPU，CPU 上方是存放持久索引的存储级内存。DAOS [[26]](#ref-26) 通过用户态 SPDK 访问 NVMe。双路服务器把这组连接重复了两次。两颗 CPU 通过 UPI 互联，各有本地网卡和盘，各运行一个服务实例。
 
-下半幅的两个黑圈指向同一种双路服务器，区别在于橙色节点放在哪里。左边采用集中部署（Pooled），橙色的存储节点都在机架右侧。右边的超融合部署（Hyper-converged）把它们分散在计算节点之间，本地作业和远端读者便要分享这些机器的 CPU 和网卡。
+部署图中的两个黑圈指向同一种双路服务器，区别在于橙色节点放在哪里。集中部署（Pooled）将橙色的存储节点放在一起。超融合部署（Hyper-converged）则把它们分散在计算节点之间，本地作业和远端读者便要分享这些机器的 CPU 和网卡。
 
 ![DAOS 的单路与双路服务器、SCM 和 NVMe 数据布局，Figure 2-1-DAOS [[26]](#ref-26)，[项目许可](images/daos-LICENSE.txt)](images/daos.png){#fig-io-daos .lightbox}
 
 多轮对话也有类似的取舍。第一轮由服务器 A 处理，KV Cache 留在 A 的本地盘。第二轮到来时 A 正忙，空闲的 B 要么等 A 传来缓存，要么重新计算前缀。如果始终让 A 处理这段对话，请求又得排队。
 
-如果多台机器能读到同一份缓存，调度器就多了一种选择。NVIDIA CMX [[27]](#ref-27) 用 STX 存储托盘组成 @fig-io-cmx-rack 中的独立机架，让一组计算节点通过 Spectrum-X 以太网共享闪存。
+如果多台机器能读到同一份缓存，调度器就多了一种选择。NVIDIA CMX [[27]](#ref-27) 用 STX 存储托盘组成 @fig-io-cmx (a) 中的独立机架，让一组计算节点通过 Spectrum-X 以太网共享闪存。
 
-![CMX 机架与存储托盘-NVIDIA [[17]](#ref-17)](images/cmx-platform.jpg){#fig-io-cmx-rack .lightbox width=72%}
+[]{#fig-io-cmx-rack}
 
-先看 @fig-io-cmx 中蓝色区域右边的支路。本地 SSD（G3）接在系统内存（G2）这一侧。即使 GPU HBM（G1）里的缓存已经换出到 G3，它仍留在原来的机器上。再看蓝色区域下沿，存储前端和后端隔着一条标为 Spectrum-X Ethernet 的网络连接。越过这条边界，才到了多台机器都能访问的共享闪存 G3.5。最下方的 G4 继续保存需要持久化的文件、对象和历史状态。
+![(a) CMX 机架与存储托盘，NVIDIA [[17]](#ref-17)。(b) 计算侧前端、Spectrum-X Ethernet 与闪存后端，Blocks & Files [[28]](#ref-28)，分层依据 NVIDIA [[27]](#ref-27)](images/cmx-access.png){#fig-io-cmx .lightbox width=86%}
 
-![CMX 的计算侧前端、Spectrum-X Ethernet 与闪存后端-Blocks & Files [[28]](#ref-28)，分层依据 NVIDIA [[27]](#ref-27)](images/cmx-tier.jpg){#fig-io-cmx .lightbox width=88%}
+@fig-io-cmx (b) 中，本地 SSD（G3）接在系统内存（G2）这一侧。即使 GPU HBM（G1）里的缓存已经换出到 G3，它仍留在原来的机器上。再看蓝色区域下沿，存储前端和后端隔着一条标为 Spectrum-X Ethernet 的网络连接。越过这条边界，才到了多台机器都能访问的共享闪存 G3.5。最下方的 G4 继续保存需要持久化的文件、对象和历史状态。
 
 现在让 B 接手这段对话。若前缀已在共享层，B 的 DPU 就从图中的 Storage Front End 发起 RDMA 请求，由 Storage Back End 的 STX 处理器访问 NVMe。DOCA Memos [[17]](#ref-17) 提供键值接口，Dynamo 也可以优先把请求送往已有缓存的节点。
 
@@ -260,7 +260,7 @@ DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开�
 
 ![传统 I/O、本地 GDS 和远端 GDS 的计算节点数据通路，Figure 1-NVIDIA [[29]](#ref-29)](images/gds-paths.png){#fig-io-gds .lightbox}
 
-如果能提前告诉设备最后要写入哪段显存，就有机会省去这趟往返。NVIDIA GPUDirect Storage（GDS）[[29]](#ref-29) 让兼容设备直接以 GPU 内存为 DMA 端点。中间的绿色箭头对应[本地 P2P 读取](https://images.openai.com/static-rsc-4/Cwrbgo7F-XG55mB-Lw_jCwim_idQZ1XL615QrS0bthAfvBHHbXFYozmH7wIOLwDi1-l1D66ZasvVhI71p37riv6K31b0qtqXOj6uLKyMn_kG3zG79ehPSTSJOqImJxdEsbr5Da81VcJsEhN-lCsePHMhmDiGvBNZGbMSHqZD7_A?purpose=inline) [[30]](#ref-30)，NVMe 控制器经 PCIe 交换芯片把数据送进显存。右侧的远端读取则由计算节点的网卡完成最后一段传输。CPU 仍然负责打开文件、注册缓冲区和提交请求。
+如果能提前告诉设备最后要写入哪段显存，就有机会省去这趟往返。NVIDIA GPUDirect Storage（GDS）[[29]](#ref-29) 让兼容设备直接以 GPU 内存为 DMA 端点。中间的绿色箭头对应[本地 P2P 读取](https://images.openai.com/static-rsc-4/Cwrbgo7F-XG55mB-Lw_jCwim_idQZ1XL615QrS0bthAfvBHHbXFYozmH7wIOLwDi1-l1D66ZasvVhI71p37riv6K31b0qtqXOj6uLKyMn_kG3zG79ehPSTSJOqImJxdEsbr5Da81VcJsEhN-lCsePHMhmDiGvBNZGbMSHqZD7_A?purpose=inline) [[30]](#ref-30)，NVMe 控制器经 PCIe 交换芯片把数据送进显存。远端读取则由计算节点的网卡完成最后一段传输。CPU 仍然负责打开文件、注册缓冲区和提交请求。
 
 这也解释了为什么看到“支持 RDMA”还不够。3FS 服务端可以直接向客户端注册的缓冲区写数据，这段缓冲区仍可能在 host DRAM 里。GPUDirect RDMA 使网卡具备访问 GPU 内存的能力，文件系统和客户端还要把这次文件读取对应到正确的 GPU 缓冲区。
 
@@ -272,7 +272,7 @@ DeepSeek 的 3FS [[1]](#ref-1) 把“找到文件”和“读出数据”分开�
 
 GDS v1.20 指南 [[31]](#ref-31) 中，网络文件系统的 `properties.rdma_dynamic_routing` 默认关闭。启用后，cuFile 根据挂载点、可用网卡和 GPU 拓扑选路。目标 GPU 已有高效路径时，无需中转。
 
-本地盘也有类似的判断陷阱。@fig-io-rubin-pcie 中能找到从 SSD 到 GPU 的物理路径，但软件看到的是四盘组成的 RAID 0 卷。v1.20 发布说明 [[32]](#ref-32) 列出的限制是 NVMe P2PDMA 模式不支持 RAID 0 和多路径 NVMe。仅凭这张硬件图，无法断定缓存卷能用上这种模式。
+本地盘也有类似的判断陷阱。@fig-io-rubin (b) 中能找到从 SSD 到 GPU 的物理路径，但软件看到的是四盘组成的 RAID 0 卷。v1.20 发布说明 [[32]](#ref-32) 列出的限制是 NVMe P2PDMA 模式不支持 RAID 0 和多路径 NVMe。仅凭这张硬件图，无法断定缓存卷能用上这种模式。
 
 要确认实际路径，可以先用 `nvidia-smi topo -m` 和 `gdscheck -p` 查看设备拓扑与驱动支持。再核对挂载点、缓冲区注册和请求对齐方式。即使应用调用了 cuFile [[33]](#ref-33)，请求仍可能在兼容模式下经 POSIX I/O 完成。
 
@@ -288,11 +288,11 @@ $$
 
 这里最容易高估的是共享资源。一张网卡服务八张 GPU，分给单卡的带宽只占一部分。若经 host 中转，也要扣除同一份数据先写后读的代价。
 
-应用每次只提交几 KB，设备可能花大半时间等下一条请求。@fig-io-gds-size 给出了 NVIDIA 在两张网卡上测得的结果。沿横轴从左向右，请求逐渐增大。对照左轴，蓝柱是经 host 中转的读带宽，红柱是 GDS 读带宽。到 256 KB 时，两柱几乎等高。到 8 MB（横轴 8192）时，红柱已是蓝柱的约 1.5 倍。
+应用每次只提交几 KB，设备可能花大半时间等下一条请求。@fig-io-gds-size 给出了 NVIDIA 在两张网卡上测得的结果。横轴表示请求大小，蓝柱是经 host 中转的读带宽，红柱是 GDS 读带宽。到 256 KB 时，两柱几乎等高。到 8 MB（横轴 8192）时，红柱已是蓝柱的约 1.5 倍。
 
 ![两张网卡下请求大小与 GPU 读取带宽的关系，Figure 2-NVIDIA [[29]](#ref-29)](images/gds-size.png){#fig-io-gds-size .lightbox width=85%}
 
-再看右轴，黄色曲线表示吞吐比，青色虚线标出两条路径吞吐相等的位置。左端的黄色曲线虽然高于虚线，两根柱子却都很矮，说明相对增益并不意味着链路已经用满。绿色曲线另示 CPU 利用率的相对变化。
+黄色曲线表示吞吐比，青色虚线标出两条路径吞吐相等的位置。小请求对应的黄色曲线虽然高于虚线，两根柱子却都很矮，说明相对增益并不意味着链路已经用满。绿色曲线另示 CPU 利用率的相对变化。
 
 小请求时，合并相邻读取或增加在途请求，能让设备在等待一条请求完成时继续处理别的请求。曲线进入平台期后，再加并发可能只是拉长排队时间。
 
@@ -310,7 +310,7 @@ $$
 
 先看远端独立读取。默认远端每秒能送来 24 GB，搬完 500 GB 至少需要 20.83 秒。本地盘每秒能读 40 GB。把命中率调到 25%，本地分走 125 GB，远端仍然最后完成，用时降到约 15.63 秒。
 
-继续调到 62.5%，两路恰好同时完成，共享的 64 GB/s 入口也刚好用满。再往右调，远端先空闲下来，GPU 却还在等本地盘。曲线在这里掉头，是因为实验规定命中的字节都要从本地读，远端不能帮忙分担。
+继续调到 62.5%，两路恰好同时完成，共享的 64 GB/s 入口也刚好用满。继续提高命中率，远端先空闲下来，GPU 却还在等本地盘。曲线在这里掉头，是因为实验规定命中的字节都要从本地读，远端不能帮忙分担。
 
 把共享入口降到 24 GB/s，情况又变了。无论数据从哪里来，都要经过这个入口。预热仍然能节省远端流量，却无法满足实验中每卡 4 GB/s 的目标。这个数取自一类高分辨率视觉训练需求 [[34]](#ref-34)，用在具体作业上时，应根据每步要读的字节数和允许的预取时间重新估算。
 
@@ -337,7 +337,7 @@ $$
 
 ![大块并发读取期间的聚合吞吐时间序列-DeepSeek [[35]](#ref-35)，© 2025 DeepSeek，[MIT 许可](images/3fs-LICENSE.txt)](images/3fs-stress.jpg){#fig-io-stress .lightbox}
 
-从 07:30 到 07:40，读带宽在起初的爬升后大多保持在 6.6 TiB/s（约 7.26 TB/s）以上。深蓝线有几次陡降，但左轴从 6.0 起画，最深的谷底仍有约 6.3 TiB/s，随后带宽很快回升。把压测值与开篇 @fig-io-production 的峰值相比，后者反映作业实际发出的负载，不能用它判断集群的饱和带宽。
+从 07:30 到 07:40，读带宽在起初的爬升后大多保持在 6.6 TiB/s（约 7.26 TB/s）以上。深蓝线有几次陡降，但带宽轴从 6.0 起画，最深的谷底仍有约 6.3 TiB/s，随后带宽很快回升。把压测值与开篇 @fig-io-production 的峰值相比，后者反映作业实际发出的负载，不能用它判断集群的饱和带宽。
 
 推理时，许多请求可能共用一段前缀。若缓存块分散在多块 SSD 上，一块盘失效就可能让许多请求同时读不全自己的前缀，迫使 GPU 重算。即使缓存丢了不影响结果的正确性，也值得为它留校验片。DeepSeek 用 300 台相同配置的服务器保存约 100 PiB（约 112.6 PB）的 KV Cache，其中 DeepSeek-V4 的缓存采用 10+2 纠删码。
 

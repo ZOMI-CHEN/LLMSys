@@ -1,6 +1,6 @@
 <!--Copyright © ZOMI 适用于[License](https://github.com/ZOMI-CHEN/LLMSys)版权许可-->
 
-# 8.4 AI 服务器与 IO
+# 8.4 AI 服务器 & 机柜结构
 
 **大纲范围**　CPU、GPU/NPU、NIC、DPU；Host 与NPU协同、PCIe Root Complex、PCIe Switch、NUMA、GPU-NIC Affinity；Host DRAM、SOCAMM、CXL Memory Expansion；硬件拓扑、Host 内存路径与数据通路
 

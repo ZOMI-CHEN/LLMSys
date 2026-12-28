@@ -22,11 +22,11 @@
 
 比较 @fig-hbm-bars 前两行，三星 HBM3E 和 HBM4 的蓝色容量条一样长，绿色带宽条却相差一倍多。两款产品都叠了 12 层，每层 24 Gbit，合计 36 GB。对照两代产品的接口参数 [[4]](#ref-4) [[5]](#ref-5)，数据线从 1024 根增至 2048 根，每根线的速率从 9.2 提到 11.7 Gb/s。按每字节 8 bit 换算，HBM4 单栈理论带宽接近 3 TB/s，是前者的 2.54 倍。
 
-![Samsung 单堆栈标称容量与理论单向带宽。左列给出位宽和每引脚速率，HBM4E 取送样工作点 [[1]](#ref-1) [[4]](#ref-4) [[5]](#ref-5)](images/hbm-bars.png){#fig-hbm-bars width=100%}
+![Samsung 单堆栈标称容量与理论单向带宽。表中给出位宽和每引脚速率，HBM4E 取送样工作点 [[1]](#ref-1) [[4]](#ref-4) [[5]](#ref-5)](images/hbm-bars.png){#fig-hbm-bars width=100%}
 
 HBM4E 样品 [[1]](#ref-1) 保持 2048 bit 位宽，把每引脚速率提高到 14 Gb/s，单栈带宽达到 3.584 TB/s。与此同时，每层密度增至 32 Gbit，整栈容量从 36 GB 增至 48 GB。对装有八颗堆栈的系统，前一项改进能缩短读取同一批权重的时间，后一项则多出 96 GB 空间，可以容纳更多请求的 KV Cache，或留给训练时反复更新的优化器状态。
 
-读取一块权重时，能用上多少带宽，取决于有多少条通道同时工作。在 @fig-hbm-section 右侧的剖面中，数据先从上层 DRAM 向下汇到底座，再沿硅中介层上的走线横向送到处理器。左侧放大了底座，物理接口（PHY）周围标着 CHa 到 CHp，分别对应 16 个通道。按 Micron 的通道表 [[6]](#ref-6)，HBM3E 的 1024 根数据线分给这 16 个通道，每个通道占 64 bit。HBM4 将通道数增至 32 个，每个通道仍分成两个 32 bit 伪通道。
+读取一块权重时，能用上多少带宽，取决于有多少条通道同时工作。在 @fig-hbm-section 的剖面中，数据先从上层 DRAM 向下汇到底座，再沿硅中介层上的走线横向送到处理器。在底座放大图中，物理接口（PHY）周围标着 CHa 到 CHp，分别对应 16 个通道。按 Micron 的通道表 [[6]](#ref-6)，HBM3E 的 1024 根数据线分给这 16 个通道，每个通道占 64 bit。HBM4 将通道数增至 32 个，每个通道仍分成两个 32 bit 伪通道。
 
 ![HBM 底座、堆栈及通向处理器的中介层布线。图示为 16 通道、1024 I/O 的封装，SK hynix，Hot Chips 38，第 2 页局部 [[7]](#ref-7)](images/hbm-section.png){#fig-hbm-section width=100%}
 
@@ -38,27 +38,27 @@ HBM4E 样品 [[1]](#ref-1) 保持 2048 bit 位宽，把每引脚速率提高到 
 
 通道越多，xPU 上就要有越多逻辑来跟踪各个存储体的忙闲、安排读写和刷新。其中不少决定只涉及一颗堆栈内部的状态。例如，一个存储体正在刷新，另一个已经准备好读数据，安排后者先读就不需要知道其他堆栈在做什么。这部分工作可以移到 HBM 的逻辑底座。
 
-底座与上层 DRAM 分开制造，可以单独选用适合数字逻辑的工艺。三星 HBM4E 样品 [[1]](#ref-1) 就采用了 4 nm 逻辑底座，为接口和测试电路之外的功能腾出了空间。三星展示的定制化 HBM（Custom HBM，cHBM）[[8]](#ref-8) [[9]](#ref-9) 就利用了这部分空间。对照 @fig-foundry 两侧，两种方案都保留了橙色的 HBM4 Core，右侧将它下方的标准底座换成了蓝色的定制底座。右上角的放大图里，底座既有管理上层 DRAM 的控制器（Mem. Ctrl），还可以加入扩容逻辑，接入右下角基板上的额外存储器（Extended Memory）。
+底座与上层 DRAM 分开制造，可以单独选用适合数字逻辑的工艺。三星 HBM4E 样品 [[1]](#ref-1) 就采用了 4 nm 逻辑底座，为接口和测试电路之外的功能腾出了空间。三星展示的定制化 HBM（Custom HBM，cHBM）[[8]](#ref-8) [[9]](#ref-9) 就利用了这部分空间。@fig-foundry 中的两种方案都保留了橙色的 HBM4 Core，定制方案将它下方的标准底座换成了蓝色的定制底座。放大图中，定制底座既有管理上层 DRAM 的控制器（Mem. Ctrl），还可以加入扩容逻辑，接入基板上的额外存储器（Extended Memory）。
 
 ![标准 HBM4 与采用逻辑工艺的定制底座，Samsung Foundry [[10]](#ref-10)](images/chbm-foundry.jpg){#fig-foundry width=100%}
 
-以读取一块权重为例。在 @fig-custom 左侧的标准方案中，xPU 上的内存控制器（Memory Controller，MC）要选定存储体（Bank），判断目标行是否已经打开，再按 DRAM 时序发出命令。底座负责将命令送到相应的裸片。
+以读取一块权重为例。在 @fig-custom (a) 的标准方案中，xPU 上的内存控制器（Memory Controller，MC）要选定存储体（Bank），判断目标行是否已经打开，再按 DRAM 时序发出命令。底座负责将命令送到相应的裸片。
 
-![标准 HBM 与一种控制器下移的定制方案，依据 Samsung 的底座架构报告 [[11]](#ref-11)](images/custom-hbm.png){#fig-custom width=100%}
+![(a) 标准 HBM 与 (b) 一种控制器下移的定制方案，依据 Samsung 的底座架构报告 [[11]](#ref-11)](images/custom-hbm.png){#fig-custom width=100%}
 
-换成右侧的方案，xPU 只需把面向这颗堆栈的读请求送上裸片间互联（Die-to-Die，D2D）。具体先服务哪个 Bank、何时插入刷新，都由底座上的控制器安排。跨堆栈的数据分配仍由 xPU 统筹，两端还要约定请求队列满时如何暂停发送、出错后怎样上报。
+换成 @fig-custom (b) 的定制方案，xPU 只需把面向这颗堆栈的读请求送上裸片间互联（Die-to-Die，D2D）。具体先服务哪个 Bank、何时插入刷新，都由底座上的控制器安排。跨堆栈的数据分配仍由 xPU 统筹，两端还要约定请求队列满时如何暂停发送、出错后怎样上报。
 
 这项调整首先改变的是芯片面积分配。@fig-floorplan 中蓝色的 HBM Ctrl 移到 TSV PHY 旁，xPU 原来放控制器的位置变成了可供其他逻辑使用的区域（Reclaimed Area）。底座则多了一组队列和控制电路，产生的热量要从 DRAM 下方导出去。至于那块权重，它仍要完整地跨过中介层。
 
 ![控制器迁移前后的 xPU 与底座平面图，Samsung，Hot Chips 38，第 13 页局部 [[11]](#ref-11)](images/mc-layout.png){#fig-floorplan width=100%}
 
-要让跨片传输的字节数也降下来，就得让底座处理一部分数据。例如，xPU 需要的是多行向量逐元素相加的结果。如果在底座增加处理单元（PE），就可以在本地读出各行、完成归约，只把一行结果送回去。DRAM 内部仍要读完全部输入，节省的是底座到 xPU 这一段的流量。这也是 @fig-options 前两列的区别。cHBM 和 aHBM 都通过 D2D 连接 xPU，aHBM 的紫色方框里多了一个能就地处理数据的 PE。
+要让跨片传输的字节数也降下来，就得让底座处理一部分数据。例如，xPU 需要的是多行向量逐元素相加的结果。如果在底座增加处理单元（PE），就可以在本地读出各行、完成归约，只把一行结果送回去。DRAM 内部仍要读完全部输入，节省的是底座到 xPU 这一段的流量。这也是 @fig-options (a) 和 @fig-options (b) 的区别。cHBM 和 aHBM 都通过 D2D 连接 xPU，aHBM 的紫色方框里多了一个能就地处理数据的 PE。
 
-![Samsung 的三种设计方向。依次突出控制器、底座处理单元和垂直端口，层数示意 [[11]](#ref-11)](images/hbm-options.png){#fig-options width=100%}
+![Samsung 的三种设计方向。(a) cHBM 下移控制器，(b) aHBM 在底座增加处理单元，(c) zHBM 分布式布置垂直端口，层数示意 [[11]](#ref-11)](images/hbm-options.png){#fig-options width=100%}
 
 但如果矩阵乘需要每一个权重，底座就不能先把多行合成一行。即便控制器已经下移，这些数据仍要从阵列各处汇集到边缘，再送到 xPU 内部的计算块。此时，缩短传输距离比继续往底座里加功能更直接。
 
-在 @fig-zhbm 左侧的俯视图里，传统堆栈的 Bank 分列在中央 TSV 区两边，离得远的 Bank 也得把数据送到这条狭长的区域。zHBM 将端口分散到各组 Bank 附近。再看右侧剖面，黄色连线从存储层向下穿过中间层（Interlayer），直达绿色的 xPU。这样，整个重叠面都能用来布置 I/O，代价是上下两层的供电和散热要一起设计。
+在 @fig-zhbm 的俯视图里，传统堆栈的 Bank 分列在中央 TSV 区两边，离得远的 Bank 也得把数据送到这条狭长的区域。zHBM 将端口分散到各组 Bank 附近。再看封装剖面，黄色连线从存储层向下穿过中间层（Interlayer），直达绿色的 xPU。这样，整个重叠面都能用来布置 I/O，代价是上下两层的供电和散热要一起设计。
 
 ![从集中式 TSV 区域到分布式垂直 I/O，Samsung，Hot Chips 38，第 22 页局部 [[11]](#ref-11)](images/z-io.png){#fig-zhbm width=100%}
 
@@ -68,17 +68,17 @@ HBM4E 样品 [[1]](#ref-1) 保持 2048 bit 位宽，把每引脚速率提高到 
 
 即使 HBM 接口足够快，一块权重从芯片边缘走到远端的计算单元，仍会占用片上网络。若许多计算单元同时取数，拥塞就可能从封装接口转移到芯片内部。把 DRAM 与计算逻辑直接叠在一起，目的就在于让各个计算区域都能就近读到自己的数据。
 
-这里容易混淆的是“叠”的对象。@fig-levels 左侧把多片 DRAM 叠成 HBM，中间把 DRAM 和使用它的计算逻辑叠在一起。右侧则深入一片 DRAM 内部，在不同高度制造存储单元，解决的是单位面积能存多少位的问题。
+这里容易混淆的是“叠”的对象。@fig-levels (a) 把多片 DRAM 叠成 HBM，@fig-levels (b) 把 DRAM 和使用它的计算逻辑叠在一起。@fig-levels (c) 则深入一片 DRAM 内部，在不同高度制造存储单元，解决的是单位面积能存多少位的问题。
 
-![HBM 封装、裸片级垂直集成与单元级堆叠](images/dram-levels.png){#fig-levels width=100%}
+![(a) HBM 封装、(b) 裸片级垂直集成与 (c) 单元级堆叠](images/dram-levels.png){#fig-levels width=100%}
 
 ### 3D DRAM 硬件架构
 
-把一层投影矩阵按输出维度切成四份，交给四个计算块（Compute Tile）。它们可以共用同一个输入向量，却各自需要不同的权重。在 @fig-tile-io 左侧的布局中，四个 Bank 即使同时读完，数据也要先汇到边缘接口，再经片上网络分送给四个 Tile。只要其中一份迟到，下一道需要完整输出的运算就得等。
+把一层投影矩阵按输出维度切成四份，交给四个计算块（Compute Tile）。它们可以共用同一个输入向量，却各自需要不同的权重。在 @fig-tile-io (a) 的布局中，四个 Bank 即使同时读完，数据也要先汇到边缘接口，再经片上网络分送给四个 Tile。只要其中一份迟到，下一道需要完整输出的运算就得等。
 
-![同一组 Bank 与 Tile 的侧向供数和垂直供数，示意两种端口布局](images/tile-io.png){#fig-tile-io width=100%}
+![同一组 Bank 与 Tile 的(a) 侧向供数和 (b) 垂直供数，示意两种端口布局](images/tile-io.png){#fig-tile-io width=100%}
 
-右侧把存储裸片和计算裸片面对面连接，让每个 Tile 都有一组通往附近 Bank 的短连线。原来集中在芯片边缘的端口可以铺到整个重叠面上。设计者由此可以增加并行线数、降低单线速率，还能把片上网络留给真正需要共享的输入向量。
+@fig-tile-io (b) 把存储裸片和计算裸片面对面连接，让每个 Tile 都有一组通往附近 Bank 的短连线。原来集中在芯片边缘的端口可以铺到整个重叠面上。设计者由此可以增加并行线数、降低单线速率，还能把片上网络留给真正需要共享的输入向量。
 
 这种布局有一个前提。把同一矩阵的四个分片都放进 Bank 0，另外三组垂直连线就会闲着。只有把分片分别放到对应 Tile 附近，硬件提供的四条短路径才能一起工作。矩阵怎么切、切完放在哪里，直接决定了垂直互联能省下多少等待。
 
@@ -86,27 +86,27 @@ HBM4E 样品 [[1]](#ref-1) 保持 2048 bit 位宽，把每引脚速率提高到 
 
 小批量解码很适合观察这种取舍。每一步都要读很多权重，读进来却只能给少量请求共用。把经常访问的分块放到计算单元下方，可以加快读取，但一片逻辑裸片下面能放的 DRAM 有限。
 
-以 d-Matrix 的 Raptor 为例，@fig-raptor-card (a) 中每个 Chiplet 有 4 GB 近端 DRAM，读带宽为 12.5 TB/s。八个 Chiplet 同时读取本地数据，整卡合计可达 **100 TB/s，容量却只有 32 GB**。四张卡组成一个计算托盘。在 (b) 的 NVLink Fusion 集成方案 [[13]](#ref-13) 中，跨卡交换数据还得经过互联网络，不能按卡内的 100 TB/s 估算传输时间。
+以 d-Matrix 的 Raptor 为例，@fig-raptor-card (a) 中每个 Chiplet 有 4 GB 近端 DRAM，读带宽为 12.5 TB/s。八个 Chiplet 同时读取本地数据，整卡合计可达 **100 TB/s，容量却只有 32 GB**。四张卡组成一个计算托盘。在 @fig-raptor-card (b) 的 NVLink Fusion 集成方案 [[13]](#ref-13) 中，跨卡交换数据还得经过互联网络，不能按卡内的 100 TB/s 估算传输时间。
 
 ![(a) 从 Chiplet 到机架的配置，d-Matrix 与 Meta，Hot Chips 38，第 13 页 [[14]](#ref-14)　(b) Raptor 计算托盘、NVLink 交换托盘和 MGX 机架方案，d-Matrix，经 DIGITIMES [[15]](#ref-15)](images/raptor-system.png){#fig-raptor-card width=100%}
 
 为了容纳其余权重，Raptor 还在同一封装里放入了容量更大的 LPDDR5X。Nair 等的早期硅片论文 [[16]](#ref-16) 描述了每卡 2 至 4 个多芯片模块（MCM）的设计。每个模块里，4 个 Chiplet 还连着 **8 颗 LPDDR5X-9600，合计 128 GB**。图中的八芯粒配置因此另有 256 GB 存放模型参数和 KV Cache。若每一步都得临时从 LPDDR5X 取回同一块权重，解码速度就会受这条较慢的路径限制。
 
-再看 100 TB/s 来自哪里。@fig-raptor-package (a) 中，计算逻辑位于定制 DRAM 上方，两者直接相连。(b) 的硅片截面上有两排大小不同的凸点。权重通过上方间距仅 36 μm 的微凸点进入逻辑裸片，下方较大的 C4 凸点连接封装。这样，计算裸片的一面可以密集取数，另一面靠近散热器。
+再看 100 TB/s 来自哪里。@fig-raptor-package (a) 中，计算逻辑位于定制 DRAM 上方，两者直接相连。@fig-raptor-package (b) 的硅片截面上有两排大小不同的凸点。权重通过上方间距仅 36 μm 的微凸点进入逻辑裸片，下方较大的 C4 凸点连接封装。这样，计算裸片的一面可以密集取数，另一面靠近散热器。
 
 ![(a) d-Matrix Raptor 封装分解，The Next Platform [[17]](#ref-17)　(b) 芯片定位与 X 射线截面，Nair 等，图 1 [[16]](#ref-16)](images/raptor-package.png){#fig-raptor-package width=100%}
 
-要让这么多连接同时工作，还得把它们分给足够多的计算单元。沿 @fig-raptor-arch 右侧的箭头逐级放大，一个 Chiplet 的逻辑裸片分成 4 个 Gang，每个 Gang 又分成 4 个 Slice。每个 Slice 里，排成四行四列的黄色方块各代表一个带权重缓冲的张量引擎（Tensor Engine，TE），下方还有一个 SIMD 核。这样算下来，逻辑侧共有 256 个 TE，左下角的存储裸片则有 840 个物理 Bank。
+要让这么多连接同时工作，还得把它们分给足够多的计算单元。沿 @fig-raptor-arch 的箭头逐级放大，一个 Chiplet 的逻辑裸片分成 4 个 Gang，每个 Gang 又分成 4 个 Slice。每个 Slice 里，排成四行四列的黄色方块各代表一个带权重缓冲的张量引擎（Tensor Engine，TE），下方还有一个 SIMD 核。这样算下来，逻辑侧共有 256 个 TE，存储裸片则有 840 个物理 Bank。
 
 ![Raptor 的逻辑与 DRAM 堆叠，以及 Gang、Slice、TE 和 Bank 的组织，Nair 等，图 4 [[16]](#ref-16)](images/raptor-arch.png){#fig-raptor-arch width=100%}
 
-每个 TE 都有自己的一条权重通道。以 @fig-bank 左端的虚线框为例，Bank 0、1、2 通过 Channel 0 把数据送进 Weight Buffer 0。每条通道占用三个 Bank，256 条通道就用去 768 个，余下 72 个用作备件。另一份操作数走的是共享路径。论文第 IV-A 节描述了输入激活如何从 Slice 的 SRAM 分发给各个 TE。于是，同一个 Slice 内的 16 个引擎既能共用输入向量，又能各自并行读权重。
+每个 TE 都有自己的一条权重通道。以 @fig-bank 中的虚线框为例，Bank 0、1、2 通过 Channel 0 把数据送进 Weight Buffer 0。每条通道占用三个 Bank，256 条通道就用去 768 个，余下 72 个用作备件。另一份操作数走的是共享路径。论文第 IV-A 节描述了输入激活如何从 Slice 的 SRAM 分发给各个 TE。于是，同一个 Slice 内的 16 个引擎既能共用输入向量，又能各自并行读权重。
 
 ![三个 Bank 对应一个通道，通道直达独立的权重缓冲，Nair 等，图 5 [[16]](#ref-16)](images/raptor-bank.png){#fig-bank width=100%}
 
-三个 Bank 一次能并行读出 96 B，TE 却按 128 B 接收。在 @fig-block 下方的两张表里，每格代表 32 B，四个粉色格子正好组成一个传输块。在 (a) 中，它们分散在不同列，控制器要在 192 B 缓冲里移位拼接。在 (b) 的 Stream Blocking 布局中，三个粉色格子在同一列（Column 1）对齐，一次就能读出 96 B。剩下的 32 B 与另外两个块的尾部共用一列（Column 3），可以一起读入缓存。顺序读这三个块时，只需额外读一次就能补齐三份数据。
+三个 Bank 一次能并行读出 96 B，TE 却按 128 B 接收。在 @fig-block 下方的两张表里，每格代表 32 B，四个粉色格子正好组成一个传输块。在 @fig-block (a) 中，它们分散在不同列，控制器要在 192 B 缓冲里移位拼接。在 @fig-block (b) 的 Stream Blocking 布局中，三个粉色格子在同一列（Column 1）对齐，一次就能读出 96 B。剩下的 32 B 与另外两个块的尾部共用一列（Column 3），可以一起读入缓存。顺序读这三个块时，只需额外读一次就能补齐三份数据。
 
-![普通列错位与 Stream Blocking 的布局，Nair 等，图 6 [[16]](#ref-16)](images/raptor-block.png){#fig-block width=100%}
+![(a) 普通列错位与 (b) Stream Blocking 的布局，Nair 等，图 6 [[16]](#ref-16)](images/raptor-block.png){#fig-block width=100%}
 
 这也解释了整卡带宽的测试条件。@fig-raptor-limits (a) 的橙线对应每通道三个 Bank。DRAM 在 700 MHz 下连续读完整行时，多个传输块分摊了一次行激活的开销，平均每个 128 B 块约需 2.5 ns，整卡约 **105 TB/s**。这与系统图标出的 100 TB/s 相符，却不能用来估算随机跳到另一行后首块数据要等多久。
 
@@ -118,7 +118,7 @@ HBM4E 样品 [[1]](#ref-1) 保持 2048 bit 位宽，把每引脚速率提高到 
 
 垂直连接还让存储和逻辑可以各自选择制造工艺。把 DRAM 嵌入逻辑芯片时，存储单元要做得密、能长时间保持数据，控制和接口电路却需要速度更快的逻辑晶体管。把两种电路做在同一片晶圆上，工艺选择就得兼顾两边。
 
-西安紫光国芯团队的 SeDRAM 把两片晶圆分开制造，再将对应区域混合键合。看 @fig-sedram (a) 下方，两列存储阵列之间的触点与右边逻辑裸片上的触点一一对齐。两片晶圆面对面贴合后，阵列就能就近接入逻辑电路。(b) 展示了一个 LPDDR4/4X 实例，沿晶圆旁的引线放大，能看到存储层的 1 Gbit 单元和逻辑层的 A、B 两个通道。
+西安紫光国芯团队的 SeDRAM 把两片晶圆分开制造，再将对应区域混合键合。看 @fig-sedram (a) 下方，两列存储阵列之间的触点与逻辑裸片上的触点一一对齐。两片晶圆面对面贴合后，阵列就能就近接入逻辑电路。@fig-sedram (b) 展示了一个 LPDDR4/4X 实例，沿晶圆旁的引线放大，能看到存储层的 1 Gbit 单元和逻辑层的 A、B 两个通道。
 
 ![(a) SeDRAM 阵列与逻辑　(b) 晶圆及版图，Wang 等，图 1、15，组合排版，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) [[18]](#ref-18)](images/sedram-bond.png){#fig-sedram width=100%}
 
@@ -142,7 +142,7 @@ Winbond 的 CUBE（Customized Ultra-Bandwidth Elements）[[22]](#ref-22) [[23]](
 
 ![(a) CUBE 与 SoC 的一种堆叠剖面 [[22]](#ref-22)　(b) 容量与带宽的设计范围，Winbond 产品资料第 1 页 [[24]](#ref-24)](images/cube-stack.png){#fig-cube width=100%}
 
-对反复处理大幅特征图的加速器，容量决定能留下多少特征图，带宽决定下一层能多快读完它们。在 @fig-cube (b) 中，横轴向右表示容量增大，纵轴向上表示带宽提高。沿红色箭头从左下走到右上，增加堆叠规模可以同时扩展两者。厂商列举的 CUBE 典型配置容量超过 8 GB、带宽超过 1 TB/s。实际能铺开多少并行通路，还取决于可用面积。
+对反复处理大幅特征图的加速器，容量决定能留下多少特征图，带宽决定下一层能多快读完它们。在 @fig-cube (b) 中，横轴表示容量，纵轴表示带宽。沿红色箭头看，增加堆叠规模可以同时扩展两者。厂商列举的 CUBE 典型配置容量超过 8 GB、带宽超过 1 TB/s。实际能铺开多少并行通路，还取决于可用面积。
 
 电池供电的摄像头只要能按帧率处理图像，就更关心连续运行时的功耗。CUBE-Lite 省去了独立的 LPDDR PHY。早期产品资料 [[24]](#ref-24) 列出 8–16 GB/s 的带宽范围，2026 年 11 月发布公告 [[25]](#ref-25) 给出的具体工作点是最高 8 GB/s、约 70 mW。
 
@@ -164,11 +164,11 @@ Winbond 的 CUBE（Customized Ultra-Bandwidth Elements）[[22]](#ref-22) [[23]](
 
 仍以按输出维度切分的投影矩阵为例。负责同一组输出的核心，每一步都要用到同一组权重。只要把权重和计算任务一起分给各个核心，后续每一步就只需把新的输入向量送过去，权重可以留在原地。
 
-Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约 90 万个核心，共 44 GB SRAM。早期架构图 (b) 展示了这类晶圆如何分配存储空间。沿引线从右向左看，绿色网格中的一格是一颗裸片，放大后是由许多 Tile 组成的红色网格。再放大一个 Tile，才看到并排的路由器和计算单元，本地 SRAM 就在计算单元内。
+Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约 90 万个核心，共 44 GB SRAM。早期架构图 @fig-wse (b) 展示了这类晶圆如何分配存储空间。沿引线看，绿色网格中的一格是一颗裸片，放大后是由许多 Tile 组成的红色网格。再放大一个 Tile，才看到并排的路由器和计算单元，本地 SRAM 就在计算单元内。
 
 ![(a) WSE-3 晶圆实物，Cerebras，经 TIME [[29]](#ref-29)　(b) Cerebras 在 WSE-2 时期展示的网格结构，经 Tom’s Hardware [[30]](#ref-30)](images/wse-scale.png){#fig-wse width=100%}
 
-这样，每个核心就在原地读取自己的权重，网格负责传递共享输入和计算结果。处理单元（PE）通过网格与邻居相连，具体连接方式见 Cerebras SDK [[31]](#ref-31) 中的示意图 @fig-wafer (a)。一个 PE 无法直接读取邻居的 SRAM。若两个 PE 需要同一份输入，数据可以经 (b) 中的 Fabric Router 转发，接收端再交给本地处理器或写入自己的 SRAM。
+这样，每个核心就在原地读取自己的权重，网格负责传递共享输入和计算结果。处理单元（PE）通过网格与邻居相连，具体连接方式见 Cerebras SDK [[31]](#ref-31) 中的示意图 @fig-wafer (a)。一个 PE 无法直接读取邻居的 SRAM。若两个 PE 需要同一份输入，数据可以经 @fig-wafer (b) 中的 Fabric Router 转发，接收端再交给本地处理器或写入自己的 SRAM。
 
 ![(a) 晶圆上的 PE 网格　(b) 路由器、处理器与本地存储，Cerebras SDK [[31]](#ref-31)　(c) WSE-3 单核资源，Jiahan Xie [[32]](#ref-32)](images/wse-pe.png){#fig-wafer width=100%}
 
@@ -176,21 +176,21 @@ Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约
 
 若分块放不下，跨系统通信可能抵消本地读取的收益。Cerebras 在 Hot Chips 2026 披露的 CS-6 路线 [[35]](#ref-35) 计划用堆叠 DRAM 扩容，前面的实物与规格均对应 WSE-3。
 
-@fig-sram-products 对比两种取数办法。(a) Groq 把读数时刻排进计算流水，(b) d-Matrix Corsair 用板上内存为片上 SRAM 换入权重。
+@fig-sram-products 对比两种取数办法。@fig-sram-products (a) Groq 把读数时刻排进计算流水，@fig-sram-products (b) d-Matrix Corsair 用板上内存为片上 SRAM 换入权重。
 
 ![(a) Groq 处理器裸片图，Цифровой океан [[36]](#ref-36)　(b) d-Matrix Corsair 整卡，Pathfounders [[37]](#ref-37)](images/sram-products.png){#fig-sram-products width=100%}
 
-@fig-slices (a) 的每个 Tile 兼有访存和计算单元。(b) 的 Groq TSP 将同类单元集中成列。指令沿蓝色箭头下发，数据沿灰色箭头横穿存储列和计算列。
+@fig-slices (a) 的每个 Tile 兼有访存和计算单元。@fig-slices (b) 的 Groq TSP 将同类单元集中成列。指令沿蓝色箭头下发，数据沿灰色箭头横穿存储列和计算列。
 
-![从二维 Tile 网格到按功能划分的切片，Abts 等，ISCA 2020，图 1 [[38]](#ref-38)](images/groq-slices.jpg){#fig-slices width=86%}
+![(a) 二维 Tile 网格与 (b) 按功能划分的切片，Abts 等，ISCA 2020，图 1 [[38]](#ref-38)](images/groq-slices.jpg){#fig-slices width=86%}
 
-@fig-groq 中，220 MB SRAM 分布在向量单元两侧，外侧是矩阵乘单元。已知传输拍数，编译器就能从乘加时刻倒推读数时刻。若专家地址要等路由结果出来才能确定，可提前排程的时间就短得多。
+@fig-groq (a) 的 Groq TSP 中，220 MB SRAM 分布在向量单元两侧，外侧是矩阵乘单元。已知传输拍数，编译器就能从乘加时刻倒推读数时刻。若专家地址要等路由结果出来才能确定，可提前排程的时间就短得多。
 
-![Groq TSP 的存储分区和执行单元，Groq 2020 年资料，经 Cambrian AI Research [[39]](#ref-39)](images/groq-tsp.jpg){#fig-groq width=100%}
+[]{#fig-corsair}
 
-@fig-corsair 中的两个封装各有 4 个 Chiplet。8 个 Chiplet 共用板上最多 256 GB、400 GB/s 的 LPDDR5，片上 SRAM 合计仅 2 GB，标称聚合带宽却达 150 TB/s [[40]](#ref-40) [[41]](#ref-41)。
+![(a) Groq TSP 的存储分区与执行单元，Groq 2020 年资料，经 Cambrian AI Research [[39]](#ref-39)。(b) Corsair 的片上 SRAM、板上 LPDDR5 与卡间接口，d-Matrix，经 Vik’s Newsletter [[41]](#ref-41)](images/sram-feed.png){#fig-groq .lightbox width=92%}
 
-![Corsair 的片上 SRAM、板上 LPDDR5 与卡间接口，d-Matrix，经 Vik’s Newsletter [[41]](#ref-41)](images/corsair.jpg){#fig-corsair width=100%}
+@fig-groq (b) 中 d-Matrix Corsair 的两个封装各有 4 个 Chiplet。8 个 Chiplet 共用板上最多 256 GB、400 GB/s 的 LPDDR5，片上 SRAM 合计仅 2 GB，标称聚合带宽却达 150 TB/s [[40]](#ref-40) [[41]](#ref-41)。
 
 例如，把 1 GB 权重从 LPDDR5 搬进 SRAM，即使跑满 400 GB/s 也要 2.5 ms。此后若能在本地连续用十步，每步平均只分摊 0.25 ms 的搬入时间。若每一步都要换一批权重，这 2.5 ms 就得反复支付，再快的 SRAM 也消除不了首次装入的等待。
 
@@ -214,7 +214,7 @@ Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约
 
 :::
 
-垂直堆叠可以在保留计算阵列的同时增加 SRAM。以 AMD Milan-X [[43]](#ref-43) [[44]](#ref-44) 为例，@fig-cache (a) 拆解照片里覆盖在 CPU 核心裸片（CCD）上方的硅，有一部分只是用来补齐高度的垫片（Shim）。真正扩展 L3 缓存的是 (b) 中通过铜互联接到 CCD 的那片 SRAM。
+垂直堆叠可以在保留计算阵列的同时增加 SRAM。以 AMD Milan-X [[43]](#ref-43) [[44]](#ref-44) 为例，@fig-cache (a) 拆解照片里覆盖在 CPU 核心裸片（CCD）上方的硅，有一部分只是用来补齐高度的垫片（Shim）。真正扩展 L3 缓存的是 @fig-cache (b) 中通过铜互联接到 CCD 的那片 SRAM。
 
 ![(a) AMD 3D V-Cache 结构与 Tom Wassick 拆解图，经 Tom’s Hardware [[44]](#ref-44)　(b) 早期堆叠方案的连接剖面示意 [[43]](#ref-43) [[44]](#ref-44)](images/cache-section.png){#fig-cache width=100%}
 
@@ -264,7 +264,7 @@ Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约
 
 各区域读出的数据沿 @fig-hbf-products (b) 中的 TSV 汇到底座，再经 PHY 和中介层送往处理器。Sandisk 当时提出的目标是在相近成本下提供 8 至 16 倍的容量，并接近 HBM 带宽。2026 年 Sandisk 与 SK hynix 公布的首版 OCP 技术规范 [[48]](#ref-48) 进一步明确了接口和通道组织。从计算单元实际收到的字节来看，这个目标能否实现，很大程度上取决于权重怎样分页、这些页又怎样分布到各条通道。
 
-先看一页里的数据能用上多少。沿 @fig-hbf-path 的蓝色箭头，xPU 发出的读请求经 UCIe 进入底座。按底座规范 [[46]](#ref-46)，中间的控制器先查页缓冲。若命中，所需片段就能沿绿色箭头返回。若未命中，请求还要向右经过 NAND PHY，再沿橙色虚线所示的 TSV 到达上方的存储层。此时哪怕计算只需要几十个字节，也要等阵列完成感测，控制器将整页读入缓冲并完成纠错。
+先看一页里的数据能用上多少。沿 @fig-hbf-path 的蓝色箭头，xPU 发出的读请求经 UCIe 进入底座。按底座规范 [[46]](#ref-46)，中间的控制器先查页缓冲。若命中，所需片段就能沿绿色箭头返回。若未命中，请求还要经过 NAND PHY，再沿橙色虚线所示的 TSV 到达上方的存储层。此时哪怕计算只需要几十个字节，也要等阵列完成感测，控制器将整页读入缓冲并完成纠错。
 
 ![HBF 读请求与数据返回路径，依据 OCP HBF v0.7.0 [[46]](#ref-46)](images/hbf-path.png){#fig-hbf-path width=100%}
 
@@ -284,7 +284,7 @@ Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约
 
 闪存适合成块读取，而解码中的 KV Cache 每一步都要追加数据。若这些小更新也走 NAND，就得先凑齐页，还要承担编程、擦除和写放大的开销。把两种存储器接到同一个 xPU 上，就可以让 HBM 接住频繁更新的状态，让 HBF 专门读取大块权重。
 
-从 @fig-attach (a) 的多堆栈连接出发，将一侧换成 HBM，就得到 (b) 的候选布局。左侧由 HBM 控制器和宽并行 PHY 负责读写，右侧经 UCIe PHY 访问 HBF。两边可以独立发出请求，返回的数据仍要共用片上网络和计算单元附近的 SRAM。
+从 @fig-attach (a) 的多堆栈连接出发，将一侧换成 HBM，就得到 @fig-attach (b) 的候选布局。HBM 路径由控制器和宽并行 PHY 负责读写，另一条路径经 UCIe PHY 访问 HBF。两边可以独立发出请求，返回的数据仍要共用片上网络和计算单元附近的 SRAM。
 
 ![(a) 多个 HBF 堆栈接入 xPU，OCP v0.7.0，图 2 [[46]](#ref-46)　(b) HBM 与 HBF 共封装的候选俯视布局，数量和尺寸示意，非商用芯片版图](images/hbf-attach.png){#fig-attach width=100%}
 
@@ -298,7 +298,7 @@ Cerebras 将这种分工扩展到整片晶圆。@fig-wse (a) 中的 WSE-3 有约
 
 同样是只读权重，有的地址容易提前确定，有的却要等上一道运算结束。视频扩散模型（Diffusion）每轮去噪都使用同一组权重，通常可以在计算当前分块时预取下一块。逐轮改写的潜变量和世界模型滚动更新的时序特征，则更适合留在可频繁写入的存储层。
 
-MoE 的专家权重也很少改写，但哪几个专家会被选中，要等路由结果出来才知道。在 @fig-tiers 左侧，HBM 与 xPU 之间的双向箭头表示活跃的 KV Cache 可以随生成过程不断读写。右侧则把读请求（Read）和返回的权重（Data）分开画出。若选中的专家只在 HBF 里，计算块就得等权重送到本地 SRAM 才能开工。把常用专家留在 HBM 可以减少这样的等待。多移一些专家到 HBF，又能腾出空间接纳更多请求。Hot Chips 38 的系统分析 [[49]](#ref-49) 比较了不同的部署方案。HBM 的剩余容量决定至少要移走多少权重，每一步的时间预算则限制了最多能移走多少。
+MoE 的专家权重也很少改写，但哪几个专家会被选中，要等路由结果出来才知道。在 @fig-tiers 中，HBM 与 xPU 之间的双向箭头表示活跃的 KV Cache 可以随生成过程不断读写。HBF 路径则把读请求（Read）和返回的权重（Data）分开画出。若选中的专家只在 HBF 里，计算块就得等权重送到本地 SRAM 才能开工。把常用专家留在 HBM 可以减少这样的等待。多移一些专家到 HBF，又能腾出空间接纳更多请求。Hot Chips 38 的系统分析 [[49]](#ref-49) 比较了不同的部署方案。HBM 的剩余容量决定至少要移走多少权重，每一步的时间预算则限制了最多能移走多少。
 
 ![面向推理的分层放置示例。两条独立路径分别向片上 SRAM 提供活跃状态和只读分块](images/hbf-tiers.png){#fig-tiers width=100%}
 
@@ -326,7 +326,7 @@ MoE 的专家权重也很少改写，但哪几个专家会被选中，要等路�
 
 最后两行还可以配合使用。以扩散模型为例，静态权重按页放到 HBF，反复更新的潜变量留在 HBM，多个图像块复用已调入 SRAM 的权重。若下一页的地址知道得太晚，腾出的 HBM 容量仍要以计算等待为代价。
 
-![四种架构怎样改变权重的存放位置与交付方式，右列给出判断收益的条件](images/architecture-fit.png){#fig-fit width=100% .lightbox}
+![四种架构怎样改变权重的存放位置与交付方式，并给出判断收益的条件](images/architecture-fit.png){#fig-fit width=100% .lightbox}
 
 这些设计的证据各有适用范围。Milan-X 的堆叠缓存是商用产品 [[43]](#ref-43)，三星 12 层 HBM4E 的指标来自厂商样品 [[1]](#ref-1)，多层 mini-TSV 数据来自研究原型 [[19]](#ref-19)。OCP v0.7.0 [[46]](#ref-46) 描述 HBF 接口，@fig-attach (b) 是候选布局，端到端时间还要给定页利用率和并发度才能估算。
 
