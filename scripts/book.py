@@ -34,6 +34,13 @@ RENAMED_DIRECTORIES = {
     "02-Hardware/07-Storage/05-ExpertStorage": "02-Hardware/07-Storage/07-ExpertStorage",
     "02-Hardware/07-Storage/06-KVStorage": "02-Hardware/07-Storage/08-KVStorage",
     "02-Hardware/07-Storage/07-AgentState": "02-Hardware/07-Storage/09-AgentState",
+    "02-Hardware/08-Clusters/02-ServerIO": "02-Hardware/08-Clusters/04-ServerIO",
+    "02-Hardware/08-Clusters/03-Supernodes": "02-Hardware/08-Clusters/02-Supernodes",
+    "02-Hardware/08-Clusters/04-ClusterExecution": "02-Hardware/08-Clusters/03-ClusterExecution",
+    "02-Hardware/08-Clusters/05-PowerCooling": "02-Hardware/08-Clusters/06-PowerCooling",
+    "02-Hardware/08-Clusters/06-ClusterDelivery": "02-Hardware/08-Clusters/07-ClusterDelivery",
+    "02-Hardware/08-Clusters/07-HardwareBenchmarks": "02-Hardware/08-Clusters/08-HardwareBenchmarks",
+    "02-Hardware/08-Clusters/08-ModelBenchmarks": "02-Hardware/08-Clusters/09-ModelBenchmarks",
     "03-Software/14-AgenticInfra": "03-Software/14-DistributedServing",
 }
 NETWORK_PREVIOUS_DIRECTORIES = {
@@ -131,11 +138,12 @@ def deck_modified_date(deck):
         return "—"
 
 
-def downloads_for(directory, decks):
+def downloads_for(directory, decks, *, unnumbered=False):
     if not decks:
         return ""
     custom = directory / "downloads.md"
-    heading = "\n\n## Materials {#section-slide-downloads}\n\n"
+    style = " .unnumbered" if unnumbered else ""
+    heading = f"\n\n## Materials {{#section-slide-downloads{style}}}\n\n"
     if custom.is_file():
         return heading + custom.read_text(encoding="utf-8")
     rows = []
@@ -165,7 +173,7 @@ def article_done(main):
 
 
 def course_videos(content):
-    match = re.search(r"^## 本节视频[ \t]*\n(?:.(?!^## ))*", content, re.M | re.S)
+    match = re.search(r"^## 本节视频(?:[ \t]+\{[^}\n]*\})?[ \t]*\n(?:.(?!^## ))*", content, re.M | re.S)
     return match[0].rstrip() if match and "<iframe" in match[0] else ""
 
 
@@ -290,10 +298,16 @@ def normalize_article(path):
     return content
 
 
+def renamed_directories():
+    yield from RENAMED_DIRECTORIES.items()
+    # Keep both earlier paths for the cluster execution page and its slides.
+    yield "02-Hardware/08-Clusters/04-ClusterExecution", "02-Hardware/08-Clusters/02-ClusterExecution"
+
+
 def previous_section_urls(page):
     directory = Path(page).parent
     urls = []
-    for current, previous in RENAMED_DIRECTORIES.items():
+    for current, previous in renamed_directories():
         if directory.is_relative_to(current):
             old_directory = Path(previous) / directory.relative_to(current)
             urls.append(f"/{old_directory}/section.html")
@@ -308,6 +322,8 @@ def previous_section_urls(page):
     if page.startswith("02-Hardware/07-Storage/"):
         for old_name in STORAGE_MERGED_DIRECTORIES.get(directory.name, []):
             urls.append(f"/{directory.parent}/{old_name}/section.html")
+    if page == "02-Hardware/08-Clusters/02-ServerIO/section.qmd":
+        urls.append(f"/{directory.parent}/05-RackArchitecture/section.html")
     return urls
 
 
@@ -355,7 +371,8 @@ def prepare():
         number_classes = ".llmsys-heading-number"
         if styled_done:
             number_classes += " .llmsys-section-done"
-        display_title = f"[{number}]{{{number_classes}}} {label}"
+        # Quarto matches sidebar and breadcrumb titles against their rendered innerHTML.
+        display_title = f"[{number}]{{{number_classes}}} {html.escape(label, quote=False)}"
         sidebar_titles.append(display_title)
         decks = decks_for(source.parent)
         urls = previous_section_urls(page)
@@ -365,7 +382,10 @@ def prepare():
             f"llmsys-section: {json.dumps(number)}\n{GENERATED}\n"
             f"{aliases}{source_actions(config, source, title, decks)}---\n\n"
         )
-        outputs[target] = metadata + content.rstrip() + downloads_for(source.parent, decks) + "\n"
+        # Keep downloads in the same numbering scheme as the other end matter.
+        end_matter = re.search(r"^## 参考与引用[ \t]+\{[^}\n]*\.unnumbered\b", content, re.M)
+        downloads = downloads_for(source.parent, decks, unnumbered=bool(end_matter))
+        outputs[target] = metadata + content.rstrip() + downloads + "\n"
     for target, content in outputs.items():
         if not target.exists() or target.read_text(encoding="utf-8") != content:
             target.write_text(content, encoding="utf-8")
@@ -384,7 +404,7 @@ def navigation_is_current(signature):
 def sync_renamed_media():
     # Preserve direct downloads and relative dependencies of embedded labs.
     output = ROOT / "_book"
-    for current, previous in RENAMED_DIRECTORIES.items():
+    for current, previous in renamed_directories():
         directory = output / current
         for section in directory.rglob("section.html"):
             destination = output / previous / section.parent.relative_to(directory)

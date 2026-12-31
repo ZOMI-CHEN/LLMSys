@@ -145,19 +145,18 @@
 | AI 数据存储架构 | 7.6 推理与 KV Cache | 比较 KV、潜变量和递归状态的驻留、复用、迁移与重算成本 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/06-KVStorage/section.html) | ✅ |
 | AI 数据存储架构 | 7.7 Agent 与 Memory | 组织 RAG 索引、长短期记忆和执行轨迹，支持多 Agent 共享与恢复 | [正文](https://zomi-chen.github.io/LLMSys/02-Hardware/07-Storage/07-AgentState/section.html) | ✅ |
 
-#### [第08章 超节点与 AI 集群](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/main.html)
+#### [第08章 计算集群](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/main.html)
 
 | **大纲** | **Title** | **Details** | **Link** | **State** |
 | --- | --- | --- | --- | --- |
-|  | 8.1 HPC 到 AI 数据中心 | 从 HPC 到 AI 数据中心，理解计算、网络、存储和机电的要求 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/01-AIFactory/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/01-AIFactory/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/01-AIFactory/section.html#本节视频) | ⭕ |
-|  | 8.2 超节点架构 | 把 NPU 组成高速互联域，识别域内带宽与跨域边界 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/02-Supernodes/section.html) | ⭕ |
-|  | 8.3 AI 集群执行架构 | 沿训练和推理的数据流划分网络平面与资源池 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/03-ClusterExecution/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/03-ClusterExecution/section.html#section-slide-downloads) | ⭕ |
-|  | 8.4 AI 服务器 & 机柜结构 | 追踪 CPU、 NPU 、网卡和存储之间的 I/O 路径 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/04-ServerIO/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/04-ServerIO/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/04-ServerIO/section.html#本节视频) | ⭕ |
-|  | 8.5 AI 机柜结构 | 把计算、交换、供电和冷却装进可交付的机柜 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/05-RackArchitecture/section.html) | ⭕ |
-|  | 8.6 集群供配电 & 散热 | 从机柜功率密度反推配电与冷却方案 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/06-PowerCooling/section.html) | ⭕ |
-|  | 8.7 万卡集群建设 & 交付 | 按故障域、冗余和验收流程把集群扩展到万卡 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/07-ClusterDelivery/section.html) | ⭕ |
-|  | 8.8 万卡集群硬件压测 | 用单卡、节点和集群压测分辨硬件与网络瓶颈 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/08-HardwareBenchmarks/section.html) | ⭕ |
-|  | 8.9 集群性能 & 大模型压测 | 用真实模型负载评估集群扩展效率、吞吐和时延 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/09-ModelBenchmarks/section.html) | ⭕ |
+| AI 集群体系架构 | 8.1 从 HPC 到 AI 数据中心 | 从超算与互联网集群的演进理解 AI Infra 五层系统架构 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/01-AIFactory/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/01-AIFactory/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/01-AIFactory/section.html#本节视频) | ⭕ |
+| AI 集群体系架构 | 8.2 AI 服务器与机柜结构 | 沿服务器内的 I/O 路径，追踪计算托盘与交换托盘的连接 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/02-ServerIO/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/02-ServerIO/section.html#section-slide-downloads)&nbsp;·&nbsp;[视频](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/02-ServerIO/section.html#本节视频) | ⭕ |
+| AI 集群体系架构 | 8.3 超节点架构 | 比较超节点的高速互联域、域内带宽与跨域通信路径 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/03-Supernodes/section.html) | ⭕ |
+| AI 集群体系架构 | 8.4 AI 集群执行架构 | 沿训练和推理的数据流划分网络平面与资源池 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/04-ClusterExecution/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/04-ClusterExecution/section.html#section-slide-downloads) | ⭕ |
+| AI 集群建设与交付 | 8.5 集群供配电与散热 | 从机柜功率密度反推配电与冷却方案 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/05-PowerCooling/section.html) | ⭕ |
+| AI 集群建设与交付 | 8.6 万卡集群建设与交付 | 按故障域、冗余和验收流程把集群扩展到万卡 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/06-ClusterDelivery/section.html)&nbsp;·&nbsp;[课件](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/06-ClusterDelivery/section.html#section-slide-downloads) | ⭕ |
+| AI 集群性能评估 | 8.7 万卡集群硬件压测 | 用单卡、节点和集群压测分辨硬件与网络瓶颈 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/07-HardwareBenchmarks/section.html) | ⭕ |
+| AI 集群性能评估 | 8.8 大模型端到端压测 | 用真实模型负载评估集群扩展效率、吞吐和时延 | [参考](https://zomi-chen.github.io/LLMSys/02-Hardware/08-Clusters/08-ModelBenchmarks/section.html) | ⭕ |
 
 <a id="课程细节-3"></a>
 

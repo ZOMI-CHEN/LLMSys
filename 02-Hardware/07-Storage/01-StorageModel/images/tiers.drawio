@@ -1,63 +1,67 @@
-<mxfile host="Electron"><diagram id="tiers" name="tiers"><mxGraphModel adaptiveColors="auto" math="1" background="#FFFFFF" grid="1">
-<root>
-<mxCell id="0"/>
-<mxCell id="1" parent="0"/>
-<mxCell id="n2" parent="1" vertex="1" value="Typical role" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontStyle=1;">
-<mxGeometry x="582" y="0" width="211" height="40" as="geometry"/>
-</mxCell>
-<mxCell id="n3" parent="1" vertex="1" value="Memory hierarchy" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontStyle=1;">
-<mxGeometry x="154" y="0" width="347" height="40" as="geometry"/>
-</mxCell>
-<mxCell id="n4" parent="1" vertex="1" value="Registers" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#D3E3F9;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.18085106382978725;">
-<mxGeometry x="231" y="46" width="188" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n5" parent="1" vertex="1" value="Operands" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;">
-<mxGeometry x="580" y="46" width="219" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n6" parent="1" vertex="1" value="SRAM  ·  L1 / L2" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#CAEDE8;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.1297709923664122;">
-<mxGeometry x="194" y="102" width="262" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n7" parent="1" vertex="1" value="Reuse" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;">
-<mxGeometry x="580" y="102" width="219" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n8" parent="1" vertex="1" value="Device Memory  ·  HBM / GDDR" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E5DAFC;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.10119047619047619;">
-<mxGeometry x="157" y="158" width="336" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n9" parent="1" vertex="1" value="Active tensors" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;">
-<mxGeometry x="580" y="158" width="219" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n10" parent="1" vertex="1" value="Host Memory  ·  DDR / LPDDR" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#DCEDEB;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.08292682926829269;">
-<mxGeometry x="120" y="214" width="410" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n11" parent="1" vertex="1" value="Staging / offload" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;">
-<mxGeometry x="580" y="214" width="219" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n12" parent="1" vertex="1" value="Local NVMe SSD" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#FFE8CB;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.07024793388429752;">
-<mxGeometry x="83" y="270" width="484" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n13" parent="1" vertex="1" value="Local cache" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;">
-<mxGeometry x="580" y="270" width="219" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n14" parent="1" vertex="1" value="Shared Storage  ·  File / Object" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E2E9F0;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.06093189964157706;">
-<mxGeometry x="46" y="326" width="558" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n15" parent="1" vertex="1" value="Dataset / Checkpoint" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;">
-<mxGeometry x="580" y="326" width="219" height="51" as="geometry"/>
-</mxCell>
-<mxCell id="n16" parent="1" vertex="1" value="更低访问延迟&lt;br&gt;更高单位容量成本" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#216996;">
-<mxGeometry x="0" y="38" width="170" height="60" as="geometry"/>
-</mxCell>
-<mxCell id="n17" parent="1" vertex="1" value="更高本地带宽" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#216996;">
-<mxGeometry x="0" y="104" width="170" height="32" as="geometry"/>
-</mxCell>
-<mxCell id="n18" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=16;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#3885AF;strokeColor=none;shape=singleArrow;direction=north;">
-<mxGeometry x="25" y="148" width="38" height="103" as="geometry"/>
-</mxCell>
-<mxCell id="n19" parent="1" vertex="1" value="" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=16;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#6B8398;strokeColor=none;shape=singleArrow;direction=south;">
-<mxGeometry x="25" y="255" width="38" height="70" as="geometry"/>
-</mxCell>
-<mxCell id="n20" parent="1" vertex="1" value="更大可用容量" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#304D69;fontStyle=1;">
-<mxGeometry x="0" y="385" width="650" height="38" as="geometry"/>
-</mxCell>
-</root>
-</mxGraphModel></diagram></mxfile>
+<mxfile host="Electron">
+  <diagram id="tiers" name="tiers">
+    <mxGraphModel dx="983" dy="723" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#FFFFFF" math="1" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontStyle=1;" value="Typical role" vertex="1">
+          <mxGeometry height="40" width="211" x="582" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=20;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontStyle=1;" value="Memory hierarchy" vertex="1">
+          <mxGeometry height="40" width="347" x="154" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#D3E3F9;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.18085106382978725;" value="Registers" vertex="1">
+          <mxGeometry height="51" width="188" x="231" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;" value="Operands" vertex="1">
+          <mxGeometry height="51" width="219" x="580" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#CAEDE8;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.1297709923664122;" value="SRAM  ·  L1 / L2" vertex="1">
+          <mxGeometry height="51" width="262" x="194" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;" value="Reuse" vertex="1">
+          <mxGeometry height="51" width="219" x="580" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E5DAFC;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.10119047619047619;" value="Device Memory  ·  HBM / GDDR" vertex="1">
+          <mxGeometry height="51" width="336" x="157" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;" value="Active tensors" vertex="1">
+          <mxGeometry height="51" width="219" x="580" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#DCEDEB;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.08292682926829269;" value="Host Memory  ·  DDR / LPDDR" vertex="1">
+          <mxGeometry height="51" width="410" x="120" y="214" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;" value="Staging / offload" vertex="1">
+          <mxGeometry height="51" width="219" x="580" y="214" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#FFE8CB;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.07024793388429752;" value="Local NVMe SSD" vertex="1">
+          <mxGeometry height="51" width="484" x="83" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;" value="Local cache" vertex="1">
+          <mxGeometry height="51" width="219" x="580" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#E2E9F0;strokeColor=#566C86;shape=trapezoid;perimeter=trapezoidPerimeter;size=0.06093189964157706;" value="Shared Storage  ·  File / Object" vertex="1">
+          <mxGeometry height="51" width="558" x="46" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#405269;" value="Dataset / Checkpoint" vertex="1">
+          <mxGeometry height="51" width="219" x="580" y="326" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#216996;" value="更低访问延迟&lt;br&gt;更高单位容量成本" vertex="1">
+          <mxGeometry height="60" width="170" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=17;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#216996;" value="更高本地带宽" vertex="1">
+          <mxGeometry height="32" width="170" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=16;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#3885AF;strokeColor=none;shape=singleArrow;direction=north;" value="" vertex="1">
+          <mxGeometry height="103" width="38" x="25" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=16;fontColor=#182637;rounded=0;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=#6B8398;strokeColor=none;shape=singleArrow;direction=south;" value="" vertex="1">
+          <mxGeometry height="70" width="38" x="25" y="255" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=18;fontColor=#182637;rounded=1;absoluteArcSize=1;arcSize=12;strokeWidth=2;fillColor=none;strokeColor=none;fontColor=#304D69;fontStyle=1;" value="更大可用容量" vertex="1">
+          <mxGeometry height="38" width="650" y="385" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验二　机柜布局与加速器密度</title>
+<link rel="stylesheet" href="../../../../assets/simulation.css">
+<link rel="stylesheet" href="integration.css">
+<main id="rack">
+  <div class="experiment-heading"><h3>实验二　机柜布局与加速器密度</h3><button id="reset">重置</button></div>
+  <form id="controls"></form>
+  <div id="map"></div>
+  <div id="result" aria-live="polite"></div>
+  <section id="compare"></section>
+  <section id="layouts"></section>
+  <section id="heat"></section>
+  <section id="plot"></section>
+  <div id="tip" aria-live="polite"></div>
+  <small>悬停曲线或聚焦后按左右键读取数值。<a href="integration.py" download>下载 Python 仿真</a>，运行 <code>python3 integration.py</code> 复算。</small>
+</main>
+<script src="inputs.js"></script>
+<script src="model.js"></script>
+<script src="view.js"></script>
+</html>

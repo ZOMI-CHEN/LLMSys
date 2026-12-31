@@ -214,16 +214,21 @@ website:
               {"href": "02-Hardware/07-Storage/07-AgentState/section.qmd", "aria-label": "7.7 Agent 与 Memory"}
             ]}
           ]},
-          {"section": "第08章 超节点与 AI 集群", "href": "02-Hardware/08-Clusters/main.md", "contents": [
-            {"href": "02-Hardware/08-Clusters/01-AIFactory/section.qmd", "aria-label": "8.1 HPC 到 AI 数据中心"},
-            {"href": "02-Hardware/08-Clusters/02-Supernodes/section.qmd", "aria-label": "8.2 超节点架构"},
-            {"href": "02-Hardware/08-Clusters/03-ClusterExecution/section.qmd", "aria-label": "8.3 AI 集群执行架构"},
-            {"href": "02-Hardware/08-Clusters/04-ServerIO/section.qmd", "aria-label": "8.4 AI 服务器 & 机柜结构"},
-            {"href": "02-Hardware/08-Clusters/05-RackArchitecture/section.qmd", "aria-label": "8.5 AI 机柜结构"},
-            {"href": "02-Hardware/08-Clusters/06-PowerCooling/section.qmd", "aria-label": "8.6 集群供配电 & 散热"},
-            {"href": "02-Hardware/08-Clusters/07-ClusterDelivery/section.qmd", "aria-label": "8.7 万卡集群建设 & 交付"},
-            {"href": "02-Hardware/08-Clusters/08-HardwareBenchmarks/section.qmd", "aria-label": "8.8 万卡集群硬件压测"},
-            {"href": "02-Hardware/08-Clusters/09-ModelBenchmarks/section.qmd", "aria-label": "8.9 集群性能 & 大模型压测"}
+          {"section": "第08章 计算集群", "href": "02-Hardware/08-Clusters/main.md", "contents": [
+            {"section": "AI 集群体系架构", "contents": [
+              {"href": "02-Hardware/08-Clusters/01-AIFactory/section.qmd", "aria-label": "8.1 从 HPC 到 AI 数据中心"},
+              {"href": "02-Hardware/08-Clusters/02-ServerIO/section.qmd", "aria-label": "8.2 AI 服务器与机柜结构"},
+              {"href": "02-Hardware/08-Clusters/03-Supernodes/section.qmd", "aria-label": "8.3 超节点架构"},
+              {"href": "02-Hardware/08-Clusters/04-ClusterExecution/section.qmd", "aria-label": "8.4 AI 集群执行架构"}
+            ]},
+            {"section": "AI 集群建设与交付", "contents": [
+              {"href": "02-Hardware/08-Clusters/05-PowerCooling/section.qmd", "aria-label": "8.5 集群供配电与散热"},
+              {"href": "02-Hardware/08-Clusters/06-ClusterDelivery/section.qmd", "aria-label": "8.6 万卡集群建设与交付"}
+            ]},
+            {"section": "AI 集群性能评估", "contents": [
+              {"href": "02-Hardware/08-Clusters/07-HardwareBenchmarks/section.qmd", "aria-label": "8.7 万卡集群硬件压测"},
+              {"href": "02-Hardware/08-Clusters/08-ModelBenchmarks/section.qmd", "aria-label": "8.8 大模型端到端压测"}
+            ]}
           ]}
         ]},
         {"section": "第三篇 大模型基础软件", "contents": [

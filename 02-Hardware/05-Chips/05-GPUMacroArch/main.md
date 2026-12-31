@@ -606,7 +606,7 @@ Vera Rubin 保留了每托盘四颗 GPU 的组织。沿 @fig-vrtray 上面的横
 
 从 HGX B200 换成 GB200 NVL72，端点总和扩大九倍，一颗 GPU 的注入规格却没有提高。改变的是能把多大的并行组留在高速域内。表中最后一列把同一份数据的源端和目的端都计入了端点预算，无法据此推出二分带宽或一次归约的有效吞吐。
 
-交换芯片怎样管理链路和执行归约，见 [6.5 NVLink 与 NVSwitch](../../06-Networks/05-NVLink/section.qmd)。整机部署见 [8.2 超节点架构](../../08-Clusters/02-Supernodes/section.qmd)。
+交换芯片怎样管理链路和执行归约，见 [6.5 NVLink 与 NVSwitch](../../06-Networks/05-NVLink/section.qmd)。整机部署见 [8.3 超节点架构](../../08-Clusters/03-Supernodes/section.qmd)。
 
 机柜内带宽翻倍后，哪些传输能变快？只要目标仍在这 72 颗 GPU 中，分发过程就有机会使用更多 NVLink 资源。一旦目标在另一个独立的 NVLink 域里，还要另算 ConnectX 和计算网络的容量。
 

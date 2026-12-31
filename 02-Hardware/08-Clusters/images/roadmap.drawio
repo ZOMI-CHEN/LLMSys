@@ -1,0 +1,67 @@
+<mxfile host="Electron">
+  <diagram id="roadmap" name="第八章技术主线">
+    <mxGraphModel dx="1461" dy="1095" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1252" pageHeight="855" background="#ffffff" math="1" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=52;strokeColor=none;fillColor=none;fontSize=24;verticalAlign=top;spacingTop=26;spacingLeft=24;align=center;fontStyle=1;fontColor=#141414;html=1;fontFamily=Helvetica;" value="第八章技术主线" vertex="1">
+          <mxGeometry height="834" width="1228" x="16" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="tier0" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F2FF;fontSize=22;fontColor=#1F5BB9;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="AI 集群体系架构" vertex="1">
+          <mxGeometry height="186" width="1175" x="27" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.1 从 HPC 到 AI&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;计算与数据访问&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="249" x="19" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.2 服务器与机柜&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;设备与线缆连接&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="249" x="315" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="right2" edge="1" parent="tier0" source="s1" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#1F5BB9;exitX=1;exitY=0.5;exitDx=13;exitDy=0;entryX=0;entryY=0.5;entryDx=-13;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.3 超节点架构&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;高速互联域边界&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="249" x="611" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="right3" edge="1" parent="tier0" source="s2" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#1F5BB9;exitX=1;exitY=0.5;exitDx=13;exitDy=0;entryX=0;entryY=0.5;entryDx=-13;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" parent="tier0" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.4 集群执行架构&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;训练与推理流量&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="249" x="907" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="right4" edge="1" parent="tier0" source="s3" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#1F5BB9;exitX=1;exitY=0.5;exitDx=13;exitDy=0;entryX=0;entryY=0.5;entryDx=-13;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tier1" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#E8F5EF;fontSize=22;fontColor=#107C49;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="AI 集群建设与交付" vertex="1">
+          <mxGeometry height="186" width="1175" x="27" y="353" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.5 集群供配电与散热&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;机柜功率与冷却能力&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="541" x="19" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="s6" parent="tier1" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.6 万卡集群建设与交付&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;分批部署、故障隔离与验收&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="541" x="615" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="right6" edge="1" parent="tier1" source="s5" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#107C49;exitX=1;exitY=0.5;exitDx=13;exitDy=0;entryX=0;entryY=0.5;entryDx=-13;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow1" parent="frame" edge="1" source="tier0" target="tier1" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#666666;exitX=0.5;exitY=1;exitDy=25;entryX=0.5;entryY=0;entryDy=-25;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tier2" parent="frame" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=38;fillColor=#FFF2E3;fontSize=22;fontColor=#B45608;verticalAlign=top;spacingTop=18;spacingLeft=17;html=1;fontFamily=Helvetica;" value="AI 集群性能评估" vertex="1">
+          <mxGeometry height="186" width="1175" x="27" y="616" as="geometry" />
+        </mxCell>
+        <mxCell id="s7" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.7 万卡集群硬件压测&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;逐级测试计算、通信与存储性能&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="541" x="19" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="s8" parent="tier2" style="rounded=1;absoluteArcSize=1;strokeColor=none;align=left;arcSize=26;spacingLeft=11;fontSize=24;fontColor=#121212;fillColor=#ffffff;html=1;fontFamily=Helvetica;" value="&lt;b&gt;8.8 大模型端到端压测&lt;/b&gt;&lt;div style=&quot;margin-top:12px;font-size:22px;color:#606060&quot;&gt;训练扩展效率与推理达标吞吐&lt;/div&gt;" vertex="1">
+          <mxGeometry height="103" width="541" x="615" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="right8" edge="1" parent="tier2" source="s7" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#B45608;exitX=1;exitY=0.5;exitDx=13;exitDy=0;entryX=0;entryY=0.5;entryDx=-13;entryDy=0;exitPerimeter=0;entryPerimeter=0;" target="s8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow2" parent="frame" edge="1" source="tier1" target="tier2" style="html=1;rounded=0;endArrow=block;endFill=1;endSize=7;strokeWidth=1.6;strokeColor=#666666;exitX=0.5;exitY=1;exitDy=25;entryX=0.5;entryY=0;entryDy=-25;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
